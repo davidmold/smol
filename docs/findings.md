@@ -1,6 +1,8 @@
 # What we've learned
 
-In roughly the order it was found. "Survival" means still alive at 1M steps unless stated.
+In roughly the order it was found, each section kept as written, with later corrections added
+and dated rather than overwritten. The current verdicts are in `docs/README.md`. "Survival" means
+still alive at 1M steps unless stated.
 Most batches use the same 40 seeds (RANDSEED 18018, 19019, ... 57057) on a 125x100 grid.
 
 ## The chemistry in brief
@@ -1528,7 +1530,8 @@ parasite time): in gmt later hosts do better (beta_H > 0 in 9/10) and later para
 
 So the escalation within gmt is clear, but that the tail check causes it is not yet shown, and MT
 is longer and slower than the seed machine (510 steps per copy against 455). A confirmation round
-with tests fixed in advance is running: `experiments/parasites/CONFIRM_PLAN.md`.
+with tests fixed in advance followed (`experiments/parasites/CONFIRM_PLAN.md`); it did not
+confirm the result (section 36).
 
 **Wider mechanism assay on the original sets (Nov 22, after an outside review; `mech2.py`,
 `mech2_existing.txt`).** Machines, parasites and genes covering 80% of each class, all 10 x 10
@@ -1546,35 +1549,6 @@ no longer copy earlier genes either: a password change, not a defence. In gmt th
 more parasite-specific (specificity trend gmt vs gmq p = 0.026, vs gm p = 0.12) and parasites
 improve more consistently (gmt vs gmq p = 0.04). Suggestive of reciprocal, parasite-directed
 adaptation in gmt only; the confirmation runs test it (plan addendum).
-
-## Caveats on the measurements (review, 20 Oct)
-
-- **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
-  (and `species.tsv` registered its species) before checking for room to place it. In a full
-  copy-strand world only ~4% of attempts are placed; in a filling classic world ~39%. All copy
-  counts and partnership shares in sections 7 and 10 are attempts. The drift null's rate of new
-  species is calibrated from `species.tsv`, which includes never-placed products, so it is too
-  high.
-- **The novelty metric is narrow.** It compares each window with the previous one only, so a
-  family that returns counts as new; a small sequence change with a large functional effect stays
-  inside a family; the null fixes population size, has no space and uses its own mutation
-  process, so real-vs-null differences are not purely selection.
-- **The big runs are one run per condition.** Blocks are spatial sub-samples, not replicates.
-- **"Expensive ratchet" is not yet decomposed.** Useful innovations might be hard to reach,
-  reachable but unable to invade, or able to invade but unable to persist. These call for
-  different experiments (replay, introduction at low abundance, persistence after invasion).
-- **Run length.** Hickinbotham, Stepney & Hogeweg (2021) report replicator length and reaction
-  time rising, and parasitic reactions falling to near zero by 1.5M, in the second half of 2M-step
-  runs (12 of 20 runs went extinct). Most of our runs stop at 1M.
-
-## The pattern across everything
-
-Short and fast wins on length whenever nothing stops it: changes to binding, interruption,
-reaction symmetry, copying mechanics, translation, damage and space all left that pressure in
-place, and only the designed cross pair held its length. But length is not the whole story:
-interactions keep changing after lengths settle (parasitism down, mutual copying up), and the
-one new organisation that evolved by itself, obligate partnerships, forms self-maintaining
-ecologies. Whether it builds on itself is the current question.
 
 ## 36. Confirmation round: the tail-check arms race is not confirmed (Nov 23)
 
@@ -1653,7 +1627,18 @@ treated matrix cells as independent, and a control that came out flat by chance.
 `timeshift_agg.py` from a path where it did not exist); they were regenerated on Nov 23. The
 primary analysis (`confirm_stats.py`) reads the simulation logs directly and was not affected.
 
-## 37. What drives the password turnover? Contests of evolved transitions (Nov 24)
+## 37. What drives the password turnover? Contests and lineage replays (Nov 24-25)
+
+**In brief (added 29 Nov; the section grew in stages, each kept as written).** Later
+machine-gene pairs beat earlier ones without parasites (+0.21 gene share from an equal start).
+The translation-start label that changed with them is close to neutral on both backgrounds
+(round 2), usually silent in translation (readout), and matters mainly when its length changes
+(per-transition view). Most "transitions" are shifts between long-coexisting branches (ancestry).
+In lineage replays in the earlier worlds, the evolved background helps a rare founder establish
+whichever label it carries. So the labels hitchhike on better machine-gene pairs; any parasite
+part is at most a few percent and unresolved. Round 1's weak escape signal was partly an artefact
+of contaminated parasite pools, and the first scoring of the replays undercounted lineages; both
+were found and fixed, and the superseded results are kept.
 
 Proposed by an outside review of section 36. Scripts: `pw_scan.py` (`pw_scan.txt`),
 `pw_compete.py`, `pw_pipeline.sh`; results `pwc_find.txt`, `pwc_transitions.json`,
@@ -1692,7 +1677,7 @@ predicted for escape and erosion (p0 unaffected). Rescored without them (45 tran
 14): evolved pairs pB - p0 +0.007 (26/45, p = 0.095), pA - pB -0.008 (18/45 positive, p = 0.028);
 password alone pB - p0 +0.023 (11/14, p = 0.12), pA - pB -0.008 (5/14 positive, p = 0.39). The
 escape signal of the password alone is not significant once they are removed. A second round with
-the pools cleaned, a reciprocal swap and more seeds is running (`pw_compete2.py`).
+the pools cleaned, a reciprocal swap and more seeds followed (`pw_compete2.py`; "Round 2" below).
 
 **Also:** evolved genes rarely carry the exact complement of their machine's password; the label
 test aligns, so a partial match finds the start. "Password" is a loose term for a label whose
@@ -1860,3 +1845,43 @@ these cases: the label rose because it was linked to a background that establish
 because of what the label itself does. What made those backgrounds better was not identified, and
 the role of parasites remains unresolved (they are present in these worlds but were not varied).
 Exploratory; uncorrected p values; 13 transitions.
+
+## Caveats on the measurements (review, 20 Oct; about sections 1-16)
+
+- **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
+  (and `species.tsv` registered its species) before checking for room to place it. In a full
+  copy-strand world only ~4% of attempts are placed; in a filling classic world ~39%. All copy
+  counts and partnership shares in sections 7 and 10 are attempts. The drift null's rate of new
+  species is calibrated from `species.tsv`, which includes never-placed products, so it is too
+  high.
+- **The novelty metric is narrow.** It compares each window with the previous one only, so a
+  family that returns counts as new; a small sequence change with a large functional effect stays
+  inside a family; the null fixes population size, has no space and uses its own mutation
+  process, so real-vs-null differences are not purely selection.
+- **The big runs are one run per condition.** Blocks are spatial sub-samples, not replicates.
+- **"Expensive ratchet" is not yet decomposed.** Useful innovations might be hard to reach,
+  reachable but unable to invade, or able to invade but unable to persist. These call for
+  different experiments (replay, introduction at low abundance, persistence after invasion).
+- **Run length.** Hickinbotham, Stepney & Hogeweg (2021) report replicator length and reaction
+  time rising, and parasitic reactions falling to near zero by 1.5M, in the second half of 2M-step
+  runs (12 of 20 runs went extinct). Most of our runs stop at 1M.
+
+## The pattern across everything
+
+*Written 20 October, about sections 1-16:*
+
+
+Short and fast wins on length whenever nothing stops it: changes to binding, interruption,
+reaction symmetry, copying mechanics, translation, damage and space all left that pressure in
+place, and only the designed cross pair held its length. But length is not the whole story:
+interactions keep changing after lengths settle (parasitism down, mutual copying up), and the
+one new organisation that evolved by itself, obligate partnerships, forms self-maintaining
+ecologies. Whether it builds on itself is the current question.
+
+*Added 29 November, about sections 17-37:* the parasitism thread has a clear verdict. In
+baseline Stringmol parasites are real and limiting, but they produce turnover, not an escalating
+arms race, and no variant tried (richer recognition, gene and machine, a designed recognition
+step) changed that. Where the turnover could be dissected, it is compatibility drifting with
+machine-gene pairs that are better overall, which parasites, born as copies of current hosts,
+inherit by descent. The verdict with its evidence is in `docs/README.md`; the summary for outside
+readers is `docs/parasitism.md`.
