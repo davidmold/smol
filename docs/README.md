@@ -1,8 +1,9 @@
 # Stringmol / smol: start here
 
-Status as of **20 October 2026**. This folder is the one place to pick the project up from.
+Status as of **29 November 2026**. This folder is the one place to pick the project up from.
 It summarises everything; the long design documents on claude.ai are linked at the bottom
-and are not needed to follow what has been done.
+and are not needed to follow what has been done. The section "Where things stood on 20 October"
+is kept as it was written then; everything from findings 17 on is summarised in the verdict below.
 
 ## The question
 
@@ -15,7 +16,68 @@ Working assumption (from the roadmap): **the ratchet is expensive, not just undi
 The useful experiments measure what makes a population escape a stuck state, rather than
 waiting for complexity to appear.
 
-## Where things stand, in one paragraph
+## Verdict: baseline Stringmol and parasitism (findings 17-37, 15-25 Nov)
+
+**Question.** Hickinbotham, Stepney & Hogeweg (2021, *R. Soc. Open Sci.* 8: 210441) argue
+that parasitism drives the evolution of complex replication in Stringmol, through an arms race
+between replicators and their parasites. Does the evidence, in their own worlds and in
+variations built to give an arms race every chance, support that?
+
+**Verdict. Parasitism in baseline Stringmol is real and limiting, but it produces turnover, not
+an escalating arms race, and no variant tried changed that.** In detail:
+
+- **Parasites hold the population down** (18): removing them at 1M raised the population in 8/8
+  published runs. The simulator matches the C++ code reaction for reaction (17) and the published
+  runs statistically at world level (29), so these are the paper's own dynamics.
+- **Parasites shape which replicators win, but did not build them.** Self-scan beats its
+  non-scanning contemporaries when parasites are present (24, 26), and its hold rises with how
+  far parasites can multiply (30). But self-scan, shortening and a second `?` all arise in
+  10/10 runs where no parasite lineage can exist (22, 23, 27), by a mutational route through
+  parasite-like intermediates.
+- **Hosts cope by stalling, not by discriminating** (20, 28): later replicators hold established
+  parasites without copying them, but still copy their own fresh mutants about 2/3 as readily
+  as kin, flat for 2M steps (clear improvement in 2 of 8 runs only).
+- **Parasite lineages persist and adapt** (25, 26): about half of parasite species, and most
+  parasitism, descend from other parasites; they adapt to a new defence.
+- **No arms race in the published worlds** (19, 31): in a full time-shift matrix, parasites are
+  most harmful to the world of their own time and less harmful the further they are moved, in
+  either direction. That is turnover, fast in the first million steps and nearly settled in the
+  second, not escalation.
+- **No arms race when the conditions are made more favourable:**
+  - richer recognition (QSEARCH, a password-like label test): still turnover (32);
+  - gene separated from machine (TRANSLATE): one early improvement of the parasites, then static;
+    the machine sits at a mutational optimum (33, 34);
+  - gene and machine plus a designed-in recognition step (a tail check): a 10-run escalation (35)
+    did not survive a 110-run confirmation with its tests and thresholds fixed in advance
+    (`experiments/parasites/CONFIRM_PLAN.md`): no difference from the same rules without the
+    check or with a dummy check of the same length and speed (36).
+- **What the turnover is, where it could be dissected** (gene-and-machine worlds, 36, 37): host
+  and parasite compatibility keep changing, but by machines moving to new translation-start
+  labels (losing compatibility with old genes as well as old parasites), not by defences aimed
+  at parasites. Later machine-gene pairs win without parasites (+0.21 gene share from an equal
+  start); the label itself is close to neutral on both backgrounds and usually silent in
+  translation; in lineage replays in the earlier worlds the evolved background helps a rare
+  founder establish whichever label it carries. So the labels hitchhike on generally better
+  machine-gene pairs. Any part played by parasites is at most a few percent and unresolved.
+
+**What this settles, and what it does not.** It settles, for these chemistries and world sizes,
+that parasites do not push Stringmol into an open-ended escalation; the mechanism that would
+need to accumulate (defence and counter-defence) does not appear, because the host's main
+response is a cheap change of compatibility that parasites, born as copies of current hosts,
+inherit by descent. It does not settle what made the winning machine-gene backgrounds better,
+whether a recognition step could evolve rather than be designed in, or whether a separate
+parasite lineage (one the hosts cannot produce) would behave differently.
+
+**Method notes worth keeping.** Two outside reviews shaped findings 35-37. The lessons: count
+runs, not matrix cells, as the unit (35's pooled t overstated the evidence); fix tests and
+thresholds before the runs; check completeness before scoring; verify that inputs to a contest
+cannot contaminate it (37's first round had five parasite pools containing a competitor); and
+keep superseded results on record rather than overwrite them.
+
+Summary for outside readers: [parasitism.md](parasitism.md). Code and data are public at
+github.com/davidmold/smol, archived on Zenodo (all versions: doi:10.5281/zenodo.24443699).
+
+## Where things stood on 20 October (as written then)
 
 Baseline Stringmol makes one large sequence transition early (the 64-symbol seed shrinks to
 ~30 symbols), after which lengths stay roughly stable. But ecological interactions keep
@@ -43,7 +105,7 @@ The current exploratory thread is side-on (VERTICAL) worlds with support, light 
 chemistry-dependent decay, aiming at tree-like structure; so far fragile molecules win and
 the only stratification seen was a lid of stable junk smothering the copiers.
 
-## Current focus (from 20 Oct evening)
+### Focus on 20 October
 
 Side-on worlds are paused. The three priorities are:
 1. **Partnership isolation**: do the evolved obligate pairs persist, invade from rarity, survive
@@ -62,16 +124,16 @@ prevents the next transition.
 | File | What it holds |
 |---|---|
 | [findings.md](findings.md) | Everything learned, experiment by experiment, with the numbers |
-| [parasitism.md](parasitism.md) | Parasitism in Stringmol: what the evidence shows. Summary of findings 17-30 against the 2021 paper (snapshot of the Claude Doc) |
+| [parasitism.md](parasitism.md) | Parasitism in Stringmol: what the evidence shows. Summary of findings 17-37 against the 2021 paper (snapshot of the Claude Doc) |
 | [experiments.md](experiments.md) | Every run condition: where it is on aida, how it was configured, its outcome |
 | [switches.md](switches.md) | Every config key of the simulator, its default and what it does |
 | [tools.md](tools.md) | Machines, code locations, binaries, analysis scripts, dashboard, deploying, data handling |
-| [next.md](next.md) | Open questions and candidate next steps |
+| [next.md](next.md) | Open questions and candidate next steps (as of 29 Oct; the parasitism thread's open questions are at the end of the verdict above) |
 
 ## Machines and code at a glance
 
-- **chasca** (WSL, David's PC): the Rust simulator `smol` in `~/projects/smol` (git, local
-  only: **no remote, so no off-machine backup**). Edit and test here.
+- **chasca** (WSL, David's PC): the Rust simulator `smol` in `~/projects/smol` (git; public
+  at github.com/davidmold/smol since 22 Nov, releases archived on Zenodo). Edit and test here.
 - **aida** (`ssh aida`, Ubuntu, 12 threads, 2x RTX 5060 Ti): runs everything. `~/smol` is a
   deployed copy of the Rust code plus all runs in `~/smol/runs`. `~/stringmol` is the C++ fork
   and the Python analysis scripts (families, novelty, drift null).
@@ -80,12 +142,14 @@ prevents the next transition.
 
 ## Running right now (on aida)
 
-Nothing (29 Oct, evening). The disturbance experiment and everything before it are finished. The original three big 400x300 runs were stopped on 23 Oct
-(classic 9.8M, copy strand 10.0M, gradient 12.9M).
+Nothing (29 Nov). The last batch, the lineage replays of findings 37, finished on 25 Nov.
 
 ## The long-form documents (claude.ai)
 
 These are living documents; this folder summarises them as of the date above.
+
+- [Parasitism in Stringmol: what the evidence shows](https://claude.ai/artifact/1XnDH1UierZ44hP6AhUrtf):
+  the working version of `parasitism.md` (findings 17-37).
 
 - [Stringmol roadmap](https://claude.ai/artifact/UrRNvz3KaX2CGM7Jh71URX): purpose, tracks,
   dated results. Its "Where things stand" and checklists date from 16 Oct and are partly stale;
