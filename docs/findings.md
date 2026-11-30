@@ -1905,6 +1905,61 @@ mainly by exploiting the newcomer less (fewer resident-run copies of it), not by
 faithfully. Caveats: few copy events per site (median about 5), so the mechanistic readout has
 less power than planned; one world state (seed21021 at 9.9M); two genotypes.
 
+## 39. Does a processive ecology transition again? Continuations (Nov 30; big world still running)
+
+Plan and criteria fixed before the results: `experiments/continue/CONT_PLAN.md` (commit 4bec08a).
+Scripts `cont_setup.py`, `cont_scan.py`, `cont_pipeline.sh`, `restore_classic.sh`; results
+`cont_summary_small.txt`, `cont_small_scans.json`; exploratory `cont_motif.py` ->
+`cont_motif_small.txt`. Runs on aida in `~/smol/runs/cont/`.
+
+**Design.** The three worlds where a processive lineage established in findings 15 (base rep3,
+base rep18, clustered rep35), from 10.3M, 4 reseeds each, continued 10M steps to 20.3M with
+chemistry and mutation unchanged: 12 runs, all completed, none extinct. The big world
+(`big/classic_400x300`, restored from S3 with its checksum verified) is continuing from 9.8M to
+15M and will be added here.
+
+**The pre-registered criterion did not work as intended.** A "next transition" was defined as
+novel molecules (normalised edit distance > 0.3 to every sequence of the species making up 90% of
+molecules 1M steps earlier) at >= 10% for >= 3 consecutive samples, with a self-copier among them.
+It is met in all 12 runs (streaks 3-45 samples), but because novel molecules are >= 10% in almost
+every sample of almost every run: these processive populations are diverse and keep changing,
+so within any 1M steps most molecules move more than 0.3 from the previous dominant set. The
+criterion was validated only for sensitivity (it flags the original processive transition in the
+disturbance run), not for specificity in an established processive world. So it cannot separate an
+invasion from ongoing churn, and **no "next transition" is claimed on its basis**. The readings
+fixed in advance therefore cannot be applied as intended; what happened is described instead.
+
+**Processive state (the other pre-set criterion, share < 1% for >= 3 samples):** lost in 3 of 12
+runs (base rep3 r1 and r2, base rep18 r2), all from the base worlds; a fourth (base rep3 r3) fell
+from 0.75 to 0.1-0.3. All 4 clustered-rep35 reseeds kept it (0.90-0.95 at the end). So the
+processive state is not stable in every world: 3 of 8 base-world reseeds lost it within 10M steps.
+
+**What happened (descriptive):**
+- **Persistence with lengthening** (6 runs: base rep18 r1, r3, r4; base rep3 r4; clustered r3,
+  r4): processive share 0.79-0.93 throughout, molecule-weighted median length rising from 46-69
+  to 115-169 symbols. The dominant sequences are long, diverse, with repetitive stretches; the
+  copy region is still recognisable (e.g. `...>CDQHP$===?`).
+- **Loss and reversion** (base rep3 r2): processive share 0.91 -> 0 by 18M, and the S21-family copy
+  core `>C$==` returned to 62% of molecules: back to the non-processive resident family.
+- **Sharp replacement by much shorter processive replicators** (clustered r2, and in a milder form
+  r1): in r2, between 11.4M and 12M a ~16-symbol replicator (`?=?R>O>B^$O%>C^>` and relatives)
+  swept from rare to dominant (novel share 0.99 at 11.4M; median length 66 -> 19 in 0.6M steps) and
+  held 0.93-0.96 processive to the end, median length 16. In r1, ~30-symbol forms
+  (`====T=====?X>J>B^$O%>C$$HH=V>YXX`) with the copy loop rearranged took over by 12M.
+- *Exploratory motif check (added after the results):* the S21 copy-core motif `>C$==` fell from
+  28-58% to about 0 in every run except base rep3 r2 (where it returned with the non-processive
+  family). The motif test is crude: the copy region is usually rearranged rather than lost.
+
+**Reading.** Within 10M steps the processive state is not an end point: it was lost in 3 of 12
+runs, replaced by much shorter processive forms in 1-2, and elsewhere persisted while lengthening
+two- to threefold and diversifying. Whether any of this is a transition to a new organisation
+cannot be settled by the criterion we fixed (it was not specific enough). The clearest candidate,
+the sweep of a ~16-symbol replicator in clustered r2, goes towards "short and fast", the same
+pressure seen throughout, not towards greater complexity. The lengthening in the persisting
+worlds is the more interesting open point: it echoes the big world's second transition (processive
+replicators about twice as long, section 10), but whether the extra length does anything (or is
+repetitive filler) was not tested.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
