@@ -1,0 +1,18 @@
+240 runs scored; missing: none
+
+Establishment (processive share >= 10% at the end AND the introduced lineage alive / spread):
+  W26  family     16/60 = 0.27   (proc >= 10%: 16; lineage alive/spread: 17)
+  W26  nonfamily   9/60 = 0.15   (proc >= 10%: 9; lineage alive/spread: 11)
+  E1   family      8/60 = 0.13   (proc >= 10%: 9; lineage alive/spread: 11)
+  E1   nonfamily  18/60 = 0.30   (proc >= 10%: 19; lineage alive/spread: 21)
+
+Interaction (establishment): W26 family advantage +0.117, E1 -0.167; D = +0.283; one-sided permutation p = 0.0052
+W26 alone, family vs non-family: 16/60 vs 9/60; one-sided Fisher p = 0.0884
+
+Mechanistic readout (first 5k steps: products of residents running their code on a lineage member):
+  W26  family     products    329, pooled member share 0.483; sites with >= 5 products 25, median site share 0.400
+  W26  nonfamily  products    417, pooled member share 0.456; sites with >= 5 products 26, median site share 0.422
+  E1   family     products    416, pooled member share 0.387; sites with >= 5 products 30, median site share 0.389
+  E1   nonfamily  products    260, pooled member share 0.431; sites with >= 5 products 16, median site share 0.429
+W26 site share, family vs non-family: medians 0.400 vs 0.422 [difference 95% CI -0.176, +0.280]; one-sided Mann-Whitney p = 0.403
+Interaction (site member share, 17 sites with both): W26 +0.156, E1 -0.115; D = +0.271; one-sided permutation p = 0.0965

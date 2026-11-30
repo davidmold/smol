@@ -1846,6 +1846,65 @@ because of what the label itself does. What made those backgrounds better was no
 the role of parasites remains unresolved (they are present in these worlds but were not varied).
 Exploratory; uncorrected p values; 13 transitions.
 
+## 38. Test of the findings-16 prediction: neighbourhood x genotype (Nov 29-30)
+
+Plan, tests and readings fixed before the runs: `experiments/whyfail/F16_TEST_PLAN.md` (commit
+991ea0f). Script `f16_test.py`, `f16_pipeline.sh`; sites `f16_sites.json`; results
+`f16_score.txt`, `f16_results.json`. Runs on aida in `~/smol/runs/f16/`.
+
+**Scope.** This is about the barrier to *entering* the processive state (why spontaneous
+processive lineages usually fail on arrival), not about whether anything lies beyond it.
+
+**Design.** seed21021 at 9.9M, chemistry and mutation unchanged. An adjacent pair of W26 (S21
+family) or of E1 (unrelated processive) replaced the residents at 60 family sites (>= 70% of the
+10 neighbouring cells carry the `>C$==` copy core; median 0.75) and 60 non-family sites (< 30%;
+median 0.08), drawn at random with Chebyshev spacing >= 4 between any two sites; W26 and E1 at the
+same site share their random streams. 240 runs of 200k steps, lineage traced; all completed.
+
+**Establishment** (processive share >= 10% at 200k and the introduced lineage alive or spread):
+
+| | family sites | non-family sites | family advantage |
+|---|---|---|---|
+| W26 | 16/60 (0.27) | 9/60 (0.15) | +0.12 |
+| E1 | 8/60 (0.13) | 18/60 (0.30) | -0.17 |
+
+- **Interaction (primary): D = +0.28, one-sided permutation p = 0.005. Passes.** W26 does better
+  among its own family and E1 does worse there: the pattern predicted, including the reverse for
+  E1. Which neighbourhood helps depends on the newcomer.
+- W26 alone, family vs non-family: 16/60 vs 9/60, one-sided Fisher p = 0.088 (not significant on
+  its own).
+
+**Mechanistic readout** (first 5k steps: placed products of residents running their code on a
+lineage member; share that are new lineage members):
+
+| | products | pooled member share | sites with >= 5 products | median site share |
+|---|---|---|---|---|
+| W26 family | 329 | 0.48 | 25 | 0.40 |
+| W26 non-family | 417 | 0.46 | 26 | 0.42 |
+| E1 family | 416 | 0.39 | 30 | 0.39 |
+| E1 non-family | 260 | 0.43 | 16 | 0.43 |
+
+- W26 site share, family vs non-family: medians 0.40 vs 0.42 (difference 95% CI -0.18 to +0.28),
+  one-sided Mann-Whitney p = 0.40. Interaction on site shares (17 sites with both genotypes
+  qualifying): D = +0.27, p = 0.097.
+- The pooled shares lean the predicted way for both genotypes (W26 +0.03 at family sites, E1
+  -0.04), but the differences are small and not significant. The faithful-copying mechanism
+  findings 16 proposed (residents of the newcomer's own family copying it into new members) is
+  not shown by this readout. The number of resident-on-member products also runs the other way
+  for each genotype: fewer at W26's family sites (5.5 per site against 7.0) and more at E1's
+  (6.9 against 4.3), i.e. newcomers are used as templates less often among compatible residents.
+
+**Reading, by the readings fixed in advance.** Neither "supported" (establishment interaction
+significant *and* mechanistic readout agreeing) nor "mechanism real, effect smaller" (the reverse)
+applies, and the account is not "wrong" (W26 does better at family sites, E1 worse, and the
+interaction is significant). By the plan this is **inconclusive overall**, with a clear split:
+the neighbourhood x genotype interaction on establishment is **confirmed on new, well-spaced
+sites**, while the specific copy-fidelity mechanism is **not supported** by the first-5k-step
+readout. What the data suggest instead (not tested in advance): compatible neighbours help
+mainly by exploiting the newcomer less (fewer resident-run copies of it), not by copying it more
+faithfully. Caveats: few copy events per site (median about 5), so the mechanistic readout has
+less power than planned; one world state (seed21021 at 9.9M); two genotypes.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
