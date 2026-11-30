@@ -1965,10 +1965,11 @@ repetitive filler) was not tested.
 output before adding here). Early (~11.4M) vs late (~20.2M) top replicators of each run, traced
 step by step (`smol-react --steptrace`), probed pairwise, and competed 50:50 (1,000 + 1,000, 20k
 steps; 3 seeds with mutation off, 2 with it on):
-- **The extra length is mostly unexecuted.** Opcode density falls from 24-50% to 13-30% in the
-  lengthening runs and the executed fraction of the string from 51-92% to 28-70% (e.g. a
+- **The extra length is mostly unexecuted.** In the lengthening runs opcode density falls from
+  24-50% to 13-24% and the executed fraction of the string from 51-92% to 28-70% (e.g. a
   158-symbol base rep3 r3 replicator executes 28% of itself); exact self-copies per 5,000 steps
-  fall from 23-40 to 16-20.
+  fall from 23-40 to 16-20. Clustered r3 is the exception: its 84-symbol late form is 57%
+  opcodes, executes 86% of itself and makes 31 copies per 5,000 steps.
 - **Length wins by taking over relatives.** When two molecules bind, the one whose aligned region
   starts later is the active copier. In most lengthening runs the self-binding start moves right
   as filler is inserted ahead of it (e.g. base rep3 r4 39 -> 99, clustered r4 22 -> 84; base
