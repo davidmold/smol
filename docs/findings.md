@@ -1960,6 +1960,43 @@ worlds is the more interesting open point: it echoes the big world's second tran
 replicators about twice as long, section 10), but whether the extra length does anything (or is
 repetitive filler) was not tested.
 
+**Addendum (Nov 30): what the lengthening is** (a separate analysis session; `cont_settle.py`,
+`cont_settle_results.txt`, `cont_settle_results.json`; exploratory, checked against its own
+output before adding here). Early (~11.4M) vs late (~20.2M) top replicators of each run, traced
+step by step (`smol-react --steptrace`), probed pairwise, and competed 50:50 (1,000 + 1,000, 20k
+steps; 3 seeds with mutation off, 2 with it on):
+- **The extra length is mostly unexecuted.** Opcode density falls from 24-50% to 13-30% in the
+  lengthening runs and the executed fraction of the string from 51-92% to 28-70% (e.g. a
+  158-symbol base rep3 r3 replicator executes 28% of itself); exact self-copies per 5,000 steps
+  fall from 23-40 to 16-20.
+- **Length wins by taking over relatives.** When two molecules bind, the one whose aligned region
+  starts later is the active copier. In most lengthening runs the self-binding start moves right
+  as filler is inserted ahead of it (e.g. base rep3 r4 39 -> 99, clustered r4 22 -> 84; base
+  rep18 r1 is an exception, 70 -> 74). In the early-vs-late contests the outcome splits on
+  whether the two still bind each other: where they do, the later form is always the copier and
+  wins (late share 0.94, 0.59, 0.98); where they no longer bind, the shorter, faster early form
+  wins (0.22, 0.06, 0.004, 0.001). So longer forms spread by hijacking shorter relatives that share
+  their binding motif, and are less fit once that link is gone.
+- **All three runs that lost the processive state bloated first** (median length 104-143) before
+  collapsing.
+- **The compact form beats the bloated ones.** The 16-symbol replicator of clustered r2 executes
+  all of itself, makes 83 exact copies per 5,000 steps, beats its 69-symbol ancestor (0.91) and
+  every bloated 113-129-mer tested (0.99-1.00); after it took over, novel molecules stayed rare for
+  the remaining 8M steps.
+- **Caveat on "the same algorithm":** copying stays processive throughout, but the analysis's own
+  executed-grammar comparison marks 5 of 9 runs as a changed program (e.g. clustered r1 and r3 late
+  forms copy through long repeated `=+` stretches without the early loop). The contests are small
+  (3 + 2 seeds, no statistics).
+- **Metric note:** global edit distance and substring containment both fire constantly here
+  (median rolling distance 0.59-0.76 per 1M) because unexecuted filler drifts fast; executed
+  grammar, functional mode and early-vs-late contests are what revealed the dynamics.
+
+**Part A reading (small worlds).** In 120M small-world steps inside the processive state no new
+kind of replicator appeared: populations either bloated through intra-lineage takeover (sometimes
+collapsing back to a non-processive ecology) or snapped down to a compact processive optimum and
+stayed there; program variations stayed within processive copying. The big world is still to be
+added.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
