@@ -45,7 +45,7 @@ Our hypothesis is that three structural constraints in baseline Stringmol explai
 **The competing explanation: evolvability.** The language may be expressive enough but too
 brittle to evolve into anything new: Stringmol programs have little neutral room (the copy core
 of a hand-built self-replicator tolerated no single substitution at most positions, and a
-60-round local search could not make it meaningfully more robust; `experiments/selfrep/`). On
+60-round local search could not make it meaningfully more robust; exploratory, not kept). On
 that view the ceiling is in the language after all, as a matter of how it evolves rather than
 what it can express. Part B is designed to tell the two apart (section 4): if candidates that
 change the physics produce new functional classes where the baseline control, run identically,
@@ -88,8 +88,8 @@ separately as ecological load, not counted as a new kind of replicator.)*
 **Net gain, always.** Every class that involves copying is scored on net gain: more exact
 copies come out of a reaction (products plus surviving active and passive, `smol-react
 --final`) than went in. A molecule that merely cuts itself loose and is destroyed (2 in,
-2 out) is not a copier; an automated search found exactly that loophole within a few rounds
-(`experiments/selfrep/sr_search_v1_cleaveloophole.log`).
+2 out) is not a copier; an automated search for robust self-replicators found exactly that
+loophole within a few rounds.
 
 ### Primary criteria ("the ladder test")
 
