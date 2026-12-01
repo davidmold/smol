@@ -137,6 +137,9 @@ fn main() {
         if cfg.live_every > 0 && t % cfg.live_every == 0 {
             out.live(dir, &world).unwrap();
         }
+        if world.energy_on && t % cfg.copy_every == 0 {
+            smol::output::energy_log(dir, &mut world, t).unwrap();
+        }
         if t % cfg.copy_every == 0 {
             out.flush_copies(t).unwrap();
             out.flush_lives(&mut world).unwrap();

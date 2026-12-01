@@ -36,6 +36,31 @@ pub struct Stats {
     pub pf_passed: u64,
 }
 
+/// CELL_ENERGY: energy flows since the output layer last drained them (energy.tsv).
+/// Ledger: change in total_energy() = influx - (all heat terms).
+#[derive(Clone, Debug, Default)]
+pub struct EnergyStats {
+    pub influx: f64,
+    /// lost when molecules are removed (1 - E_RETURN per symbol)
+    pub heat_decay: f64,
+    /// lost when products found no room (or were blocked)
+    pub heat_lost: f64,
+    /// lost in lysis (1 - E_LYSIS)
+    pub heat_lysis: f64,
+    /// copy charges not turned into string length (overwrites, deletions, hidden symbols)
+    pub heat_copy: f64,
+    /// overflow past E_MAX / E_MOL_MAX
+    pub heat_cap: f64,
+    pub spent_mol: f64,
+    pub spent_cell: f64,
+    pub copies_paid: u64,
+    pub stalls: u64,
+    pub lysis_events: u64,
+    pub lysed_syms: u64,
+    /// executing species -> (spent from tank, spent from cell, symbols lysed)
+    pub sp: HashMap<u32, (f64, f64, u64)>,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Bond {
     Free,
@@ -63,6 +88,8 @@ pub struct Mol {
     /// TRACESEQ lineage tag (not checkpointed) and the step of the current bind (for the trace)
     pub tag: bool,
     pub bound_at: u64,
+    /// CELL_ENERGY: private energy tank (checkpointed when CELL_ENERGY is on)
+    pub energy: f64,
 }
 
 /// TRACESEQ: event log for one introduced sequence and its descendants (trace.tsv).
@@ -168,6 +195,22 @@ pub struct World {
     products: Vec<Vec<u8>>,
     label: Vec<u8>,
     other: Vec<u8>,
+    /// SMOL_CUTLOG (environment variable, a file path): log every `%` that cuts the partner
+    /// (Part B gate G0). Diagnostic only: not a config key, not checkpointed, no effect on dynamics.
+    cutlog: Option<std::io::BufWriter<std::fs::File>>,
+    /// CELL_ENERGY / LYSIS (see config.rs)
+    pub energy_on: bool,
+    pub lysis: bool,
+    pub e_max: f64,
+    pub e_influx: f64,
+    pub e_diffuse: f64,
+    pub e_return: f64,
+    pub e_mol_max: f64,
+    pub e_lysis: f64,
+    /// energy per cell (empty when CELL_ENERGY is off)
+    pub cell_energy: Vec<f64>,
+    e_buf: Vec<f64>,
+    pub e_stats: EnergyStats,
 }
 
 /// 128-bit key for a sequence: two SipHash values (fixed keys, so deterministic).
@@ -241,6 +284,23 @@ impl World {
             products: Vec::new(),
             label: Vec::new(),
             other: Vec::new(),
+            cutlog: std::env::var("SMOL_CUTLOG").ok().map(|f| {
+                use std::io::Write;
+                let mut w = std::io::BufWriter::new(std::fs::File::create(f).expect("SMOL_CUTLOG: cannot create file"));
+                writeln!(w, "step\tside\tsp_exec\tsp_other\tcut_len\tremain\tcut_is_exec_copy").unwrap();
+                w
+            }),
+            energy_on: cfg.cell_energy,
+            lysis: cfg.lysis,
+            e_max: cfg.e_max,
+            e_influx: cfg.e_influx,
+            e_diffuse: cfg.e_diffuse,
+            e_return: cfg.e_return,
+            e_mol_max: cfg.e_mol_max,
+            e_lysis: cfg.e_lysis,
+            cell_energy: if cfg.cell_energy { vec![cfg.e_init.min(cfg.e_max); cfg.gridx * cfg.depth * cfg.gridy] } else { Vec::new() },
+            e_buf: if cfg.cell_energy { vec![0.0; cfg.gridx * cfg.depth * cfg.gridy] } else { Vec::new() },
+            e_stats: EnergyStats::default(),
         };
         for (seq, x, y) in &cfg.agents {
             if w.grid[w.cell(*x, *y)] != 0 {
@@ -262,7 +322,7 @@ impl World {
     }
 
     fn add(&mut self, strand: Strand, x: usize, y: usize, species: u32) -> usize {
-        let m = Mol { strand, x, y, species, bond: Bond::Free, alive: true, born: self.step, made: 0, copied: 0, tag: false, bound_at: 0 };
+        let m = Mol { strand, x, y, species, bond: Bond::Free, alive: true, born: self.step, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0 };
         let idx = if let Some(i) = self.free_slots.pop() {
             self.mols[i] = m;
             i
@@ -287,6 +347,14 @@ impl World {
         let (x, y) = (self.mols[idx].x, self.mols[idx].y);
         let c = self.cell(x, y);
         self.grid[c] = 0;
+        if self.energy_on {
+            let len = self.mols[idx].strand.len() as f64;
+            let ret = len * self.e_return + self.mols[idx].energy;
+            self.mols[idx].energy = 0.0;
+            self.e_stats.heat_decay += len * (1.0 - self.e_return);
+            let over = self.add_cell_energy(c, ret);
+            self.e_stats.heat_cap += over;
+        }
         if self.offspring_log {
             let m = &self.mols[idx];
             let e = self.lives.entry(m.species).or_default();
@@ -496,7 +564,7 @@ impl World {
                 let mut ptr = Pointers::at_bind(act_idx, pas_idx);
                 let mut prods: Vec<Vec<u8>> = Vec::new();
                 let mut rng = Xoshiro::new(0x5eed + trial);
-                let mut ctx = Ctx { tab: &self.tab, al: &mut self.al, params, label: Vec::new(), other: Vec::new(), nascent: None };
+                let mut ctx = Ctx { tab: &self.tab, al: &mut self.al, params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
                 for _ in 0..5000 {
                     let o = exec_step(&mut ptr, &mut own, &mut partner, &mut ctx, &mut rng, &mut prods);
                     if prods.iter().any(|q| &q[..] == seq) {
@@ -531,6 +599,7 @@ impl World {
                 || (exact && (self.pf_prob >= 1.0 || self.rng.next_f64() < self.pf_prob));
             if block {
                 self.stats.blocked += 1;
+                self.dissolve_lost(near, seq.len());
                 return;
             }
             if exact {
@@ -556,6 +625,7 @@ impl World {
                                 other, o.born, o.species, o.tag as u8, sp);
                 self.tr(l);
             }
+            self.dissolve_lost(near, seq.len());
             return; // no room: the product is lost
         }
         if self.offspring_log {
@@ -658,6 +728,9 @@ impl World {
 
     pub fn step(&mut self, obs: &mut dyn Observer) {
         let now = self.step + 1;
+        if self.energy_on {
+            self.energy_influx();
+        }
         let (de, du, ..) = self.disturb;
         if de > 0 && now % de == 0 && (du == 0 || now <= du) {
             let n = self.disturb_now(now, obs);
@@ -951,6 +1024,15 @@ impl World {
             }
         }
         let nascent = self.take_nascent(act, false);
+        let ebefore = if self.energy_on { self.energy_pre(act, pas, &ptr) } else { None };
+        if ebefore == Some(usize::MAX) {
+            // CELL_ENERGY: not enough energy for this copy; nothing moves this turn
+            self.stats.instr += 1;
+            if self.twosided {
+                self.passive_turn(act, pas, sp_act, sp_pas, obs);
+            }
+            return;
+        }
         let (own, partner) = two_mut(&mut self.mols, act, pas);
         let mut ctx = Ctx {
             tab: &self.tab,
@@ -959,12 +1041,23 @@ impl World {
             label: std::mem::take(&mut self.label),
             other: std::mem::take(&mut self.other),
             nascent,
+            cut_partner: 0,
         };
         self.products.clear();
         let out = exec_step(&mut ptr, &mut own.strand, &mut partner.strand, &mut ctx, &mut self.rng, &mut self.products);
         self.label = ctx.label;
         self.other = ctx.other;
         let nascent = ctx.nascent;
+        let cut = ctx.cut_partner;
+        if cut > 0 {
+            self.log_cut('a', act, pas, sp_act, sp_pas, cut);
+        }
+        if let Some(before) = ebefore {
+            self.energy_post(act, pas, sp_act, before);
+        }
+        if self.lysis && cut > 0 {
+            self.lyse(act, pas, sp_act, cut);
+        }
         if let Bond::Active { ptr: p, nas, .. } = &mut self.mols[act].bond {
             *p = ptr;
             if let Some(n) = nascent {
@@ -985,6 +1078,160 @@ impl World {
         self.finish(out, act, pas, sp_act, sp_pas, obs);
     }
 
+    // ---- CELL_ENERGY / LYSIS -------------------------------------------------------------
+
+    /// Add to a cell, capped at E_MAX; returns the overflow (lost).
+    fn add_cell_energy(&mut self, c: usize, amount: f64) -> f64 {
+        let kept = amount.min((self.e_max - self.cell_energy[c]).max(0.0));
+        self.cell_energy[c] += kept;
+        amount - kept
+    }
+
+    /// Add to a molecule's tank, capped at E_MOL_MAX, overflow to its cell; returns what is lost.
+    fn add_mol_energy(&mut self, idx: usize, amount: f64) -> f64 {
+        let to_mol = amount.min((self.e_mol_max - self.mols[idx].energy).max(0.0));
+        self.mols[idx].energy += to_mol;
+        let spill = amount - to_mol;
+        if spill > 0.0 {
+            let c = self.cell(self.mols[idx].x, self.mols[idx].y);
+            self.add_cell_energy(c, spill)
+        } else {
+            0.0
+        }
+    }
+
+    /// Influx (capped at E_MAX) and conservative 4-neighbour diffusion on the torus.
+    fn energy_influx(&mut self) {
+        let (cap, inf) = (self.e_max, self.e_influx);
+        let mut added = 0.0;
+        for e in self.cell_energy.iter_mut() {
+            let a = (cap - *e).max(0.0).min(inf);
+            *e += a;
+            added += a;
+        }
+        self.e_stats.influx += added;
+        let d = self.e_diffuse;
+        if d > 0.0 {
+            let (gx, gy) = (self.gx, self.gy);
+            let ce = &self.cell_energy;
+            for y in 0..gy {
+                let (up, mid, dn) = (((y + gy - 1) % gy) * gx, y * gx, ((y + 1) % gy) * gx);
+                for x in 0..gx {
+                    let (l, r) = ((x + gx - 1) % gx, (x + 1) % gx);
+                    let c = ce[mid + x];
+                    let nb = ce[up + x] + ce[dn + x] + ce[mid + l] + ce[mid + r];
+                    self.e_buf[mid + x] = c + d * (nb - 4.0 * c);
+                }
+            }
+            std::mem::swap(&mut self.cell_energy, &mut self.e_buf);
+            // diffusion can lift a cell a hair above E_MAX; that excess is lost
+            let mut over = 0.0;
+            for e in self.cell_energy.iter_mut() {
+                if *e > cap {
+                    over += *e - cap;
+                    *e = cap;
+                }
+            }
+            self.e_stats.heat_cap += over;
+        }
+    }
+
+    fn energy_avail(&self, idx: usize) -> f64 {
+        self.mols[idx].energy + self.cell_energy[self.cell(self.mols[idx].x, self.mols[idx].y)]
+    }
+
+    /// Before `exec` runs one instruction against `other` with pointers `p`: None if it is not a
+    /// copy that would write, Some(usize::MAX) if it is one but cannot be paid for (stall), else
+    /// Some(total string length of the pair now).
+    fn energy_pre(&mut self, exec: usize, other: usize, p: &Pointers) -> Option<usize> {
+        use crate::reaction::{I, R, W};
+        let (own, par) = (&self.mols[exec].strand, &self.mols[other].strand);
+        let at = |side: usize, pos: usize| if side == 1 { own.at(pos) } else { par.at(pos) };
+        if at(p.side[I], p.get(I)) != b'=' {
+            return None;
+        }
+        let maxl = self.chem.maxl;
+        if p.get(W) >= maxl || p.get(R) >= maxl || at(p.side[R], p.get(R)) == 0 {
+            return None; // ends the reaction or reads nothing: no write, no charge
+        }
+        if self.energy_avail(exec) < 2.0 {
+            self.e_stats.stalls += 1;
+            return Some(usize::MAX);
+        }
+        Some(own.len() + par.len())
+    }
+
+    /// After a paid copy: charge max(1, growth) from the tank, then the cell.
+    fn energy_post(&mut self, exec: usize, other: usize, sp_exec: u32, before: usize) {
+        let prod: usize = self.products.iter().map(|q| q.len()).sum();
+        let after = self.mols[exec].strand.len() + self.mols[other].strand.len() + prod;
+        let grew = after as f64 - before as f64;
+        let charge = grew.max(1.0);
+        let from_mol = self.mols[exec].energy.min(charge);
+        let from_cell = charge - from_mol;
+        self.mols[exec].energy -= from_mol;
+        let c = self.cell(self.mols[exec].x, self.mols[exec].y);
+        self.cell_energy[c] -= from_cell;
+        let st = &mut self.e_stats;
+        st.heat_copy += charge - grew;
+        st.spent_mol += from_mol;
+        st.spent_cell += from_cell;
+        st.copies_paid += 1;
+        let e = st.sp.entry(sp_exec).or_insert((0.0, 0.0, 0));
+        e.0 += from_mol;
+        e.1 += from_cell;
+    }
+
+    /// LYSIS: the piece `exec` just cut from `other` (the last product) is dissolved into
+    /// `exec`'s tank instead of being placed.
+    fn lyse(&mut self, exec: usize, other: usize, sp_exec: u32, cut: usize) {
+        let piece = self.products.pop().expect("a partner cut pushes a product");
+        debug_assert_eq!(piece.len(), cut);
+        let mut raw = piece.len() as f64;
+        if self.mols[other].strand.is_empty() {
+            raw += self.mols[other].energy;
+            self.mols[other].energy = 0.0;
+        }
+        let gain = raw * self.e_lysis;
+        let over = self.add_mol_energy(exec, gain);
+        let st = &mut self.e_stats;
+        st.heat_lysis += raw - gain;
+        st.heat_cap += over;
+        st.lysis_events += 1;
+        st.lysed_syms += piece.len() as u64;
+        st.sp.entry(sp_exec).or_insert((0.0, 0.0, 0)).2 += piece.len() as u64;
+    }
+
+    /// A product that could not be placed returns E_RETURN per symbol to its maker's cell.
+    fn dissolve_lost(&mut self, near: usize, len: usize) {
+        if !self.energy_on {
+            return;
+        }
+        let c = self.cell(self.mols[near].x, self.mols[near].y);
+        let ret = len as f64 * self.e_return;
+        self.e_stats.heat_lost += len as f64 - ret;
+        let over = self.add_cell_energy(c, ret);
+        self.e_stats.heat_cap += over;
+    }
+
+    /// Energy in cells, tanks and string length (the conserved total).
+    pub fn total_energy(&self) -> f64 {
+        let cells: f64 = self.cell_energy.iter().sum();
+        let mols: f64 = self.mols.iter().filter(|m| m.alive).map(|m| m.strand.len() as f64 + m.energy).sum();
+        cells + mols
+    }
+
+    /// SMOL_CUTLOG: one line per partner cut. `exec` executed the `%`; the cut piece is the last
+    /// product pushed; cut_is_exec_copy = it equals the executor's own string (replication by
+    /// writing onto the partner and cutting it off, rather than predation-like damage).
+    fn log_cut(&mut self, side: char, exec: usize, other: usize, sp_exec: u32, sp_other: u32, n: usize) {
+        if let Some(w) = self.cutlog.as_mut() {
+            use std::io::Write;
+            let copy = self.products.last().map_or(false, |c| c.as_slice() == self.mols[exec].strand.seq());
+            writeln!(w, "{}\t{}\t{}\t{}\t{}\t{}\t{}", self.step, side, sp_exec, sp_other, n, self.mols[other].strand.len(), copy as u8).unwrap();
+        }
+    }
+
     /// TWOSIDED: one instruction of the passive's own program, seen from its side (its own
     /// string is side 1). The active's pointers are pulled back if the passive cut a string.
     fn passive_turn(&mut self, act: usize, pas: usize, sp_act: u32, sp_pas: u32, obs: &mut dyn Observer) {
@@ -999,6 +1246,12 @@ impl World {
             _ => unreachable!(),
         };
         let nascent = self.take_nascent(act, true);
+        let ebefore = if self.energy_on { self.energy_pre(pas, act, &pptr) } else { None };
+        if ebefore == Some(usize::MAX) {
+            // CELL_ENERGY: the passive cannot pay for its copy; its pointers stay put
+            self.finish(Outcome::Continue, act, pas, sp_act, sp_pas, obs);
+            return;
+        }
         let (own, partner) = two_mut(&mut self.mols, pas, act);
         let mut ctx = Ctx {
             tab: &self.tab,
@@ -1007,12 +1260,23 @@ impl World {
             label: std::mem::take(&mut self.label),
             other: std::mem::take(&mut self.other),
             nascent,
+            cut_partner: 0,
         };
         self.products.clear();
         let out = exec_step(&mut pptr, &mut own.strand, &mut partner.strand, &mut ctx, &mut self.rng, &mut self.products);
         self.label = ctx.label;
         self.other = ctx.other;
         let nascent = ctx.nascent;
+        let cut = ctx.cut_partner;
+        if cut > 0 {
+            self.log_cut('p', pas, act, sp_pas, sp_act, cut);
+        }
+        if let Some(before) = ebefore {
+            self.energy_post(pas, act, sp_pas, before);
+        }
+        if self.lysis && cut > 0 {
+            self.lyse(pas, act, sp_pas, cut);
+        }
         let (alen, plen) = (self.mols[act].strand.len(), self.mols[pas].strand.len());
         if let Bond::Active { ptr, pptr: Some(pp), pnas, .. } = &mut self.mols[act].bond {
             *pp = pptr;
@@ -1155,6 +1419,8 @@ impl World {
             let (x, y): (usize, usize) = (p[1].parse().unwrap(), p[2].parse().unwrap());
             let species: u32 = p[3].parse().unwrap();
             let seq: Vec<u8> = p[4].bytes().map(|c| if c == b'.' { 0 } else { c }).collect();
+            let energy = p.iter().find_map(|t| t.strip_prefix("e=")).map(|v| f64::from_bits(u64::from_str_radix(v, 16).unwrap())).unwrap_or(0.0);
+            let p: Vec<&str> = p.iter().copied().filter(|t| !t.starts_with("e=")).collect();
             let mut strand = Strand::new(&[], maxl);
             strand.buf[..seq.len()].copy_from_slice(&seq);
             let bond = match p[5] {
@@ -1173,19 +1439,32 @@ impl World {
                 b => return Err(format!("bad bond {b}")),
             };
             while w.mols.len() <= idx {
-                w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0 });
+                w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0 });
                 w.acted.push(0);
             }
             let c = w.cell(x, y);
             w.grid[c] = idx as u32 + 1;
-            w.mols[idx] = Mol { strand, x, y, species, bond, alive: true, born: w.step, made: 0, copied: 0, tag: false, bound_at: 0 };
+            w.mols[idx] = Mol { strand, x, y, species, bond, alive: true, born: w.step, made: 0, copied: 0, tag: false, bound_at: 0, energy };
         }
         while w.mols.len() < slots {
-            w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0 });
+            w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0 });
             w.acted.push(0);
         }
         // free list in its saved order, so a resumed run continues exactly
         w.free_slots = free[1..].iter().map(|&v| v as usize).collect();
+        if w.energy_on {
+            let n = field(next()?, "ENERGY")?[0] as usize;
+            let mut v = Vec::with_capacity(n);
+            while v.len() < n {
+                for t in next()?.split_whitespace() {
+                    v.push(f64::from_bits(u64::from_str_radix(t, 16).map_err(|e| e.to_string())?));
+                }
+            }
+            if v.len() != w.cell_energy.len() {
+                return Err("ENERGY block does not match the grid".into());
+            }
+            w.cell_energy = v;
+        }
         Ok(w)
     }
 }
@@ -1207,4 +1486,96 @@ fn parse_pptr(p: &[&str]) -> Option<Pointers> {
         q.side[k] = n[8 + k];
     }
     Some(q)
+}
+
+#[cfg(test)]
+mod energy_tests {
+    use super::*;
+    use crate::config::Config;
+
+    struct Nop;
+    impl Observer for Nop {
+        fn new_species(&mut self, _: u32, _: u64, _: i64, _: i64, _: &[u8]) {}
+        fn product(&mut self, _: u32, _: u32, _: u32, _: bool) {}
+    }
+
+    const SEED: &str = "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB";
+    /// the seed with `^%` before its code: as the active it cuts away its whole partner
+    const PRED: &str = "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^%$BLUBO^B>C$=?>$$BLUBO%}OYHOB";
+
+    fn world(extra: &str) -> World {
+        let mut t = format!("GRIDX 40\nGRIDY 40\nMUTATE 0.002\nRANDSEED 7\nDECAY 0.0005\nCELL_ENERGY 1\nE_INIT 20\nE_MAX 80\n{extra}\nAGENT {SEED}\n");
+        for y in 14..25 {
+            for x in 14..25 {
+                if (x + y) % 3 != 0 {
+                    t += &format!("GRIDPOS {x} {y}\n");
+                }
+            }
+        }
+        t += &format!("AGENT {PRED}\n");
+        for y in 14..25 {
+            for x in 14..25 {
+                if (x + y) % 3 == 0 {
+                    t += &format!("GRIDPOS {x} {y}\n");
+                }
+            }
+        }
+        World::new(&Config::parse(&t).unwrap(), &mut Nop).unwrap()
+    }
+
+    fn heat(s: &EnergyStats) -> f64 {
+        s.heat_decay + s.heat_lost + s.heat_lysis + s.heat_copy + s.heat_cap
+    }
+
+    /// change in total energy == influx - heat, every step
+    fn check_ledger(mut w: World, steps: usize) -> World {
+        let e0 = w.total_energy();
+        for _ in 0..steps {
+            w.step(&mut Nop);
+            let want = e0 + w.e_stats.influx - heat(&w.e_stats);
+            let got = w.total_energy();
+            assert!((got - want).abs() < 1e-6 * e0.max(1.0), "step {}: total {got} vs ledger {want}", w.step);
+            for h in [w.e_stats.heat_decay, w.e_stats.heat_lost, w.e_stats.heat_lysis, w.e_stats.heat_copy, w.e_stats.heat_cap] {
+                assert!(h >= -1e-9, "negative heat term at step {}", w.step);
+            }
+            assert!(w.cell_energy.iter().all(|&e| e >= -1e-9), "negative cell energy");
+            assert!(w.mols.iter().all(|m| m.energy >= -1e-9), "negative tank");
+        }
+        w
+    }
+
+    #[test]
+    fn b1_energy_conservation() {
+        let w = check_ledger(world("LYSIS 1\nE_INFLUX 0.005"), 3000);
+        assert!(w.e_stats.lysis_events > 0, "the predator never lysed: test does not cover lysis");
+        assert!(w.mols.iter().any(|m| m.alive && m.energy > 0.0), "lysis fuel never reached a tank");
+        assert!(w.e_stats.copies_paid > 0);
+    }
+
+    #[test]
+    fn b1_energy_conservation_twosided() {
+        let w = check_ledger(world("LYSIS 1\nE_INFLUX 0.005\nTWOSIDED 1"), 3000);
+        assert!(w.e_stats.lysis_events > 0);
+        assert!(w.stats.pas_products > 0 || w.stats.instr > 0);
+    }
+
+    #[test]
+    fn b1_no_free_energy_exploit() {
+        // closed box: no influx, so the total can only fall
+        let mut w = world("LYSIS 1\nE_INFLUX 0");
+        let mut last = w.total_energy();
+        for _ in 0..3000 {
+            w.step(&mut Nop);
+            let t = w.total_energy();
+            assert!(t <= last + 1e-6, "energy rose from {last} to {t} at step {}", w.step);
+            last = t;
+        }
+    }
+
+    #[test]
+    fn b1_starved_world_stalls() {
+        // no energy except what decaying molecules return: copies mostly stall
+        let w = check_ledger(world("E_INIT 0\nE_INFLUX 0"), 500);
+        assert!(w.e_stats.stalls > 10 * w.e_stats.copies_paid, "stalls {} paid {}", w.e_stats.stalls, w.e_stats.copies_paid);
+    }
 }

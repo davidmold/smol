@@ -101,6 +101,25 @@ pub struct Config {
     pub translate: bool,
     pub translate_seed: u64,
     pub translate_stop: bool,
+    /// CELL_ENERGY (Part B candidate B1): copying costs conserved energy. Each cell holds energy
+    /// (E_INIT at the start, capped at E_MAX) and gains E_INFLUX per step, diffusing to its four
+    /// neighbours at rate E_DIFFUSE. Each molecule has a private tank (capped at E_MOL_MAX,
+    /// overflow to its cell). A copy instruction (`=`) is paid from the executor's tank, then its
+    /// cell: the charge is max(1, growth in total string length), so insertions pay for both
+    /// symbols; it needs 2 units on hand, else it stalls (no pointer moves). A removed molecule
+    /// returns E_RETURN per symbol plus its tank to its cell; so does a product with no room.
+    pub cell_energy: bool,
+    pub e_init: f64,
+    pub e_max: f64,
+    pub e_influx: f64,
+    pub e_diffuse: f64,
+    pub e_return: f64,
+    pub e_mol_max: f64,
+    /// LYSIS (with CELL_ENERGY): a `%` that cuts the executor's *partner* dissolves the cut piece
+    /// instead of releasing it as a product: the executor's tank gains E_LYSIS per symbol (and,
+    /// if the partner is emptied, E_LYSIS times the partner's tank).
+    pub lysis: bool,
+    pub e_lysis: f64,
     /// (sequence, x, y)
     pub agents: Vec<(Vec<u8>, usize, usize)>,
     /// Every key/value as read, for run.json.
@@ -172,6 +191,26 @@ impl Config {
             }
             *x += agent_z[i] * gridx; // slices sit side by side in storage
         }
+        let cell_energy = num("CELL_ENERGY", 0.0)? != 0.0;
+        let lysis = num("LYSIS", 0.0)? != 0.0;
+        let (e_diffuse, e_return, e_lysis) = (num("E_DIFFUSE", 0.05)?, num("E_RETURN", 0.85)?, num("E_LYSIS", 0.85)?);
+        if !(0.0..=0.25).contains(&e_diffuse) || !(0.0..=1.0).contains(&e_return) || !(0.0..=1.0).contains(&e_lysis) {
+            return Err("need 0 <= E_DIFFUSE <= 0.25, 0 <= E_RETURN <= 1, 0 <= E_LYSIS <= 1".into());
+        }
+        if lysis && !cell_energy {
+            return Err("LYSIS needs CELL_ENERGY 1".into());
+        }
+        if cell_energy {
+            let bad = [("STRANDCOPY", "STRANDCOPY"), ("DISPLACE", "DISPLACE"), ("VERTICAL", "VERTICAL")];
+            for (k, name) in bad {
+                if num(k, 0.0)? != 0.0 {
+                    return Err(format!("CELL_ENERGY is not implemented with {name}"));
+                }
+            }
+            if depth > 1 {
+                return Err("CELL_ENERGY is not implemented with DEPTH > 1".into());
+            }
+        }
         Ok(Config {
             gridx,
             gridy,
@@ -222,6 +261,15 @@ impl Config {
             translate: num("TRANSLATE", 0.0)? != 0.0,
             translate_seed: num("TRANSLATE_SEED", 1.0)? as u64,
             translate_stop: num("TRANSLATE_STOP", 0.0)? != 0.0,
+            cell_energy,
+            e_init: num("E_INIT", 80.0)?,
+            e_max: num("E_MAX", 80.0)?,
+            e_influx: num("E_INFLUX", 0.005)?,
+            e_diffuse,
+            e_return,
+            e_mol_max: num("E_MOL_MAX", 80.0)?,
+            lysis,
+            e_lysis,
             agents,
             raw,
         })

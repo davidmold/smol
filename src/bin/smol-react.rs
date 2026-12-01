@@ -40,6 +40,9 @@ fn main() {
     let steptrace = args.iter().any(|a| a == "--steptrace");
     let strand = args.iter().any(|a| a == "--strand");
     let showfinal = args.iter().any(|a| a == "--final");
+    // --lysis: a `%` that cuts the partner dissolves the piece (Part B, LYSIS) instead of
+    // releasing it; the count of dissolved symbols is printed per reaction (energy not modelled)
+    let lysis = args.iter().any(|a| a == "--lysis");
     // --self: react each molecule only with itself (screening many species)
     let self_only = args.iter().any(|a| a == "--self");
     // --hub: react the first molecule with each of the others (it initiates), and each other
@@ -70,7 +73,7 @@ fn main() {
     let translate_stop = args.iter().any(|a| a == "--stop");
     let qsearch = args.iter().any(|a| a == "--qsearch");
     let params = ChemParams { maxl: 2000, mutate, compat_deletion_skip: compat, codon, translate_stop, qsearch };
-    let mut ctx = Ctx { tab: &tab, al: &mut al, params, label: Vec::new(), other: Vec::new(), nascent: None };
+    let mut ctx = Ctx { tab: &tab, al: &mut al, params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
     let out = std::io::stdout();
     let mut out = out.lock();
 
@@ -108,6 +111,7 @@ fn main() {
                 writeln!(out, "PAIR {} {} p={:.6} act={}", x.0, y.0, p, an).unwrap();
             }
             let mut nprod = 0;
+            let mut lysed = 0usize;
             while steps < maxsteps {
                 if steptrace {
                     let side_str = |sd: usize| if sd == 1 { &own } else { &partner };
@@ -118,13 +122,17 @@ fn main() {
                         own.len(), partner.len()).unwrap();
                 }
                 if strand { ctx.nascent = Some(std::mem::take(&mut nas)); }
+                ctx.cut_partner = 0;
                 let mut o = exec_step(&mut ptr, &mut own, &mut partner, &mut ctx, rng.as_mut(), &mut products);
                 if let Some(n) = ctx.nascent.take() { nas = n; }
+                if lysis && ctx.cut_partner > 0 { products.pop(); lysed += ctx.cut_partner; }
                 if twosided && o == Outcome::Continue {
                     clamp_ptrs(&mut pptr, partner.len(), own.len());
                     if strand { ctx.nascent = Some(std::mem::take(&mut pnas)); }
+                    ctx.cut_partner = 0;
                     let po = exec_step(&mut pptr, &mut partner, &mut own, &mut ctx, rng.as_mut(), &mut pprods);
                     if let Some(n) = ctx.nascent.take() { pnas = n; }
+                    if lysis && ctx.cut_partner > 0 { pprods.pop(); lysed += ctx.cut_partner; }
                     o = match po {
                         Outcome::Ended => { end_by_pas = true; Outcome::Ended }
                         Outcome::ActiveDestroyed => Outcome::PassiveDestroyed,
@@ -190,6 +198,9 @@ fn main() {
             }
             if products.is_empty() && pprods.is_empty() {
                 writeln!(out, "      -> no product").unwrap();
+            }
+            if lysis {
+                writeln!(out, "      lysed {}", lysed).unwrap();
             }
             if showfinal {
                 let a_s = if end == "active destroyed" { "-".to_string() } else { String::from_utf8_lossy(own.seq()).into_owned() };

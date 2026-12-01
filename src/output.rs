@@ -246,6 +246,41 @@ impl Observer for Output {
 }
 
 /// Checkpoint: gzipped text. Species ids are restored from species.tsv on resume.
+/// CELL_ENERGY: append one row to energy.tsv (and the species rows to energy_sp.tsv) and reset
+/// the window's flows. Files are plain text, appended (so a resumed run continues them).
+pub fn energy_log(dir: &Path, w: &mut World, step: u64) -> std::io::Result<()> {
+    use std::fs::OpenOptions;
+    let st = std::mem::take(&mut w.e_stats);
+    let head = !dir.join("energy.tsv").exists();
+    let mut f = BufWriter::new(OpenOptions::new().create(true).append(true).open(dir.join("energy.tsv"))?);
+    if head {
+        writeln!(f, "step\tmols\ttotal_e\tmean_ecell\tmean_emol\tinflux\theat_decay\theat_lost\theat_lysis\theat_copy\theat_cap\tspent_mol\tspent_cell\tcopies_paid\tstalls\tlysis_events\tlysed_syms")?;
+    }
+    let n = w.count();
+    let tank: f64 = w.mols.iter().filter(|m| m.alive).map(|m| m.energy).sum();
+    let cells: f64 = w.cell_energy.iter().sum();
+    writeln!(
+        f,
+        "{step}\t{n}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{}\t{}\t{}\t{}",
+        w.total_energy(), cells / w.cell_energy.len().max(1) as f64, if n > 0 { tank / n as f64 } else { 0.0 },
+        st.influx, st.heat_decay, st.heat_lost, st.heat_lysis, st.heat_copy, st.heat_cap, st.spent_mol, st.spent_cell,
+        st.copies_paid, st.stalls, st.lysis_events, st.lysed_syms
+    )?;
+    let mut rows: Vec<(&u32, &(f64, f64, u64))> = st.sp.iter().filter(|(_, v)| v.0 > 0.0 || v.2 > 0).collect();
+    if !rows.is_empty() {
+        rows.sort_by_key(|r| *r.0);
+        let head = !dir.join("energy_sp.tsv").exists();
+        let mut g = BufWriter::new(OpenOptions::new().create(true).append(true).open(dir.join("energy_sp.tsv"))?);
+        if head {
+            writeln!(g, "step\tspecies\tspent_mol\tspent_cell\tlysed_syms")?;
+        }
+        for (sp, v) in rows {
+            writeln!(g, "{step}\t{sp}\t{:.4}\t{:.4}\t{}", v.0, v.1, v.2)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Result<String> {
     let name = format!("checkpoint_{}.txt.gz", w.step);
     let f = File::create(dir.join(&name))?;
@@ -294,7 +329,19 @@ pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Re
                 String::new()
             },
         };
-        writeln!(z, "{i} {} {} {} {s} {bond}", m.x, m.y, m.species)?;
+        if w.energy_on {
+            // CELL_ENERGY: the tank as the f64's bits, so a resumed run continues exactly
+            writeln!(z, "{i} {} {} {} {s} {bond} e={:x}", m.x, m.y, m.species, m.energy.to_bits())?;
+        } else {
+            writeln!(z, "{i} {} {} {} {s} {bond}", m.x, m.y, m.species)?;
+        }
+    }
+    if w.energy_on {
+        writeln!(z, "ENERGY {}", w.cell_energy.len())?;
+        for row in w.cell_energy.chunks(w.gx) {
+            let r: Vec<String> = row.iter().map(|e| format!("{:x}", e.to_bits())).collect();
+            writeln!(z, "{}", r.join(" "))?;
+        }
     }
     z.finish()?.flush()?;
     Ok(name)

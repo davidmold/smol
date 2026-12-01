@@ -25,7 +25,7 @@ impl Pointers {
         Pointers { pos: [[partner_start, own_start]; 4], side: [1; 4] }
     }
     #[inline]
-    fn get(&self, p: usize) -> usize {
+    pub fn get(&self, p: usize) -> usize {
         self.pos[p][self.side[p]]
     }
     #[inline]
@@ -112,6 +112,10 @@ pub struct Ctx<'a> {
     /// STRANDCOPY: the executing molecule's nascent copy strand. `=` appends to it instead of
     /// writing at W, and `%` releases it as a product. None = the old in-place copying.
     pub nascent: Option<Vec<u8>>,
+    /// Symbols cut from the *partner* by `%` in this instruction (0 if none). Set by `cleave`,
+    /// cleared by the caller; normal replication cuts its own string, so this is the hook for
+    /// counting partner cuts (Part B gate G0) and for LYSIS.
+    pub cut_partner: usize,
 }
 
 /// After the other side of a two-sided reaction changed a string, pull this side's pointers
@@ -238,7 +242,7 @@ pub fn exec_step(
             p.set(I, newip);
         }
         b'=' => return copy(p, own, partner, ctx, rng),
-        b'%' => return cleave(p, own, partner, products, &mut ctx.nascent),
+        b'%' => return cleave(p, own, partner, products, ctx),
         0 | b'}' => return Outcome::Ended,
         _ => p.bump(I, 1),
     }
@@ -292,7 +296,8 @@ fn copy(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &mut Ctx,
     Outcome::Continue
 }
 
-fn cleave(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, products: &mut Vec<Vec<u8>>, nascent: &mut Option<Vec<u8>>) -> Outcome {
+fn cleave(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, products: &mut Vec<Vec<u8>>, ctx: &mut Ctx) -> Outcome {
+    let nascent = &mut ctx.nascent;
     // STRANDCOPY: a cut releases the strand being built; with nothing built it cuts at F as before
     if let Some(n) = nascent.as_mut() {
         if !n.is_empty() {
@@ -306,6 +311,9 @@ fn cleave(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, products: &m
     let site = if fs == 1 { &mut *own } else { &mut *partner };
     let len = site.len();
     if fpos < len {
+        if fs == 0 {
+            ctx.cut_partner = len - fpos;
+        }
         products.push(site.buf[fpos..len].to_vec());
         for b in &mut site.buf[fpos..len] {
             *b = 0;
