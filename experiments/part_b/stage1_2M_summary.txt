@@ -1,0 +1,32 @@
+== base: alive at 2000k 14/30; censused 14
+   medians at 2000k: occupancy 0.87, length 34, cell energy nan, F3 0.00, F0 0.37, NS 0.27, small species 0.23, lysis share 0.00
+   runs with processive (F3) >= 10% at 2000k: 0/14
+== energy: alive at 2000k 6/30; censused 6
+   medians at 2000k: occupancy 0.79, length 36, cell energy 3.6, F3 0.00, F0 0.10, NS 0.36, small species 0.31, lysis share 0.00
+   runs with processive (F3) >= 10% at 2000k: 0/6
+== b1: alive at 2000k 16/30; censused 16
+   medians at 2000k: occupancy 0.36, length 30, cell energy 14.0, F3 0.00, F0 0.30, NS 0.49, small species 0.16, lysis share 0.01
+   runs with processive (F3) >= 10% at 2000k: 0/16
+   criterion 1, F4: 0 runs
+   criterion 1, F4cloud: 1 runs: s18018 (from 1500k, peak 0.18)
+
+b1/s18018 lysis-funded species at 2M:
+predators (molecules, tank share, lysed/100k, seq):
+49 0.73 180939 UBOVYGRZ$^RWS$JBO^C>C%$=?B>$BO%}OYHHOB
+31 0.59 88165 UBOUVYGRZ$^RS$JIBO^C>C%$=?I>$BO%}IOYY^HOB
+25 0.68 11008 UBOVYGRZ$^RWS$BO^CC%$=?B>$BO%}OYHHOB
+24 0.57 62972 UBOUVYG>C^RWS$JIBO^C>C%$=?>$BO%}OYYHHOB
+24 0.59 187801 UBOUVYGRZ$^NRWS$JBOCC>C%N$=?>$BO%}OYYHHOB
+20 0.6 9770 HOUBOUVYGRZ$^RWS$WJ$B^C>C%Y$=?>$BO%}OYYHHBBHOB
+18 0.52 23667 UBOUUYGRZ$^RWS$JBOCC>C%N$$=?>$BO%}OZYHHOB
+17 0.59 84412 UBOUVYGRZ$^RWS$JBOCC>C%N$=?>$BO%}OYVYHHOB
+17 0.63 18094 UBOUVYGRY$^RWS$JBO^C>C%$=?>$BO%}YOYHHOB
+15 0.62 33850 UBOUYGRZ^NRXS$JBO>C%N$=?>$BO%}OYYHHOB
+14 0.55 834 UBOUVYGRRZ$^NRWS$BOC^C>C%WN$=?>$BO%}OYYHHOB
+14 0.61 7835 UBOUVYGRZ^RWS$JBO^C>C%$=?I>$BO%}$OYYHHOB
+commonest species (molecules, tank share, seq):
+2387 0 0 HOB
+1061 0 0 UBOHOB
+84 0 0 OB
+49 0.73 180939 UBOVYGRZ$^RWS$JBO^C>C%$=?B>$BO%}OYHHOB
+39 0 0 UUBOHOB
