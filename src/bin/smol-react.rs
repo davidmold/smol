@@ -35,9 +35,11 @@ fn main() {
     let bind_t: f64 = args.iter().position(|a| a == "--bind-t").map(|i| args[i + 1].parse().unwrap()).unwrap_or(0.0);
     let twosided = args.iter().any(|a| a == "--twosided");
     let trace = args.iter().any(|a| a == "--trace");
+    // --final: after each reaction, print the surviving active and passive strings ("-" if destroyed)
     // --steptrace: per-step state in the format of the C++ spatial probe (spreact), for diffing
     let steptrace = args.iter().any(|a| a == "--steptrace");
     let strand = args.iter().any(|a| a == "--strand");
+    let showfinal = args.iter().any(|a| a == "--final");
     // --self: react each molecule only with itself (screening many species)
     let self_only = args.iter().any(|a| a == "--self");
     // --hub: react the first molecule with each of the others (it initiates), and each other
@@ -188,6 +190,11 @@ fn main() {
             }
             if products.is_empty() && pprods.is_empty() {
                 writeln!(out, "      -> no product").unwrap();
+            }
+            if showfinal {
+                let a_s = if end == "active destroyed" { "-".to_string() } else { String::from_utf8_lossy(own.seq()).into_owned() };
+                let p_s = if end == "passive destroyed" { "-".to_string() } else { String::from_utf8_lossy(partner.seq()).into_owned() };
+                writeln!(out, "      final act={} pas={}", a_s, p_s).unwrap();
             }
         }
     }
