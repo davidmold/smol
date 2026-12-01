@@ -1,0 +1,9 @@
+E_INFLUX  survived  occupancy(med)  mean_Ecell(med)  stalls/1k  lysis/1k  prey_value(med)  Ecell_occupied(med)  trickle/250 steps
+0.002     3/10      0.16            17.56            281865     0.0       28.1             4.68                 0.50
+0.005     5/10      0.26            21.15            402077     0.0       28.1             13.01                1.25
+0.015     8/10      0.45            33.22            18562      0.4       45.9             26.55                3.75
+G1 base PASS 
+G1 twosided PASS EXTINCT at step 8769
+G2 PASS: worst ledger error 4.00e-06 over 99 windows; at 99000: 2 molecules, mean cell energy 80.00
+G3 one-sided PASS 
+G3 two-sided PASS 

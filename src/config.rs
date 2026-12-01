@@ -118,7 +118,10 @@ pub struct Config {
     /// LYSIS (with CELL_ENERGY): a `%` that cuts the executor's *partner* dissolves the cut piece
     /// instead of releasing it as a product: the executor's tank gains E_LYSIS per symbol (and,
     /// if the partner is emptied, E_LYSIS times the partner's tank).
-    pub lysis: bool,
+    /// LYSIS 1: every partner cut is dissolved. LYSIS 2: only original partner material is: a
+    /// cut dissolves only if nothing has been written onto the partner beyond what remains of
+    /// the string it had when the bond formed; otherwise the piece is released as a product.
+    pub lysis_mode: u8,
     pub e_lysis: f64,
     /// (sequence, x, y)
     pub agents: Vec<(Vec<u8>, usize, usize)>,
@@ -192,7 +195,11 @@ impl Config {
             *x += agent_z[i] * gridx; // slices sit side by side in storage
         }
         let cell_energy = num("CELL_ENERGY", 0.0)? != 0.0;
-        let lysis = num("LYSIS", 0.0)? != 0.0;
+        let lysis_mode = num("LYSIS", 0.0)? as u8;
+        let lysis = lysis_mode > 0;
+        if lysis_mode > 2 {
+            return Err("LYSIS is 0, 1 or 2".into());
+        }
         let (e_diffuse, e_return, e_lysis) = (num("E_DIFFUSE", 0.05)?, num("E_RETURN", 0.85)?, num("E_LYSIS", 0.85)?);
         if !(0.0..=0.25).contains(&e_diffuse) || !(0.0..=1.0).contains(&e_return) || !(0.0..=1.0).contains(&e_lysis) {
             return Err("need 0 <= E_DIFFUSE <= 0.25, 0 <= E_RETURN <= 1, 0 <= E_LYSIS <= 1".into());
@@ -268,7 +275,7 @@ impl Config {
             e_diffuse,
             e_return,
             e_mol_max: num("E_MOL_MAX", 80.0)?,
-            lysis,
+            lysis_mode,
             e_lysis,
             agents,
             raw,

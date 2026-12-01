@@ -56,6 +56,8 @@ pub struct EnergyStats {
     pub copies_paid: u64,
     pub stalls: u64,
     pub lysis_events: u64,
+    /// LYSIS 2: partner cuts released as products because something had been written onto the partner
+    pub lysis_released: u64,
     pub lysed_syms: u64,
     /// executing species -> (spent from tank, spent from cell, symbols lysed)
     pub sp: HashMap<u32, (f64, f64, u64)>,
@@ -68,7 +70,9 @@ pub enum Bond {
     /// p0: binding probability when the bond formed; copied: `=` instructions run since.
     /// pptr: the passive's own pointers when reactions are two-sided.
     /// nas, pnas: the active's and passive's nascent strands (STRANDCOPY).
-    Active { partner: usize, ptr: Pointers, sp_act: u32, sp_pas: u32, p0: f32, copied: u32, pptr: Option<Pointers>, nas: Vec<u8>, pnas: Vec<u8> },
+    /// orig: how much of each string (active, passive) is still material it had when the bond
+    /// formed (LYSIS 2; kept, and checkpointed, only when CELL_ENERGY is on).
+    Active { partner: usize, ptr: Pointers, sp_act: u32, sp_pas: u32, p0: f32, copied: u32, pptr: Option<Pointers>, nas: Vec<u8>, pnas: Vec<u8>, orig: [usize; 2] },
     Passive { partner: usize },
 }
 
@@ -201,6 +205,8 @@ pub struct World {
     /// CELL_ENERGY / LYSIS (see config.rs)
     pub energy_on: bool,
     pub lysis: bool,
+    /// 1: every partner cut is dissolved; 2: only cuts of original material (see lyse)
+    pub lysis_mode: u8,
     pub e_max: f64,
     pub e_influx: f64,
     pub e_diffuse: f64,
@@ -291,7 +297,8 @@ impl World {
                 w
             }),
             energy_on: cfg.cell_energy,
-            lysis: cfg.lysis,
+            lysis: cfg.lysis_mode > 0,
+            lysis_mode: cfg.lysis_mode,
             e_max: cfg.e_max,
             e_influx: cfg.e_influx,
             e_diffuse: cfg.e_diffuse,
@@ -956,7 +963,8 @@ impl World {
             self.stats.kin_binds += 1;
         }
         let pptr = if self.twosided { Some(Pointers::at_bind(pas_idx, act_idx)) } else { None };
-        self.mols[act].bond = Bond::Active { partner: pas, ptr: Pointers::at_bind(act_idx, pas_idx), sp_act, sp_pas, p0: p, copied: 0, pptr, nas: Vec::new(), pnas: Vec::new() };
+        let orig = if self.energy_on { [self.mols[act].strand.len(), self.mols[pas].strand.len()] } else { [0, 0] };
+        self.mols[act].bond = Bond::Active { partner: pas, ptr: Pointers::at_bind(act_idx, pas_idx), sp_act, sp_pas, p0: p, copied: 0, pptr, nas: Vec::new(), pnas: Vec::new(), orig };
         self.mols[pas].bond = Bond::Passive { partner: act };
         self.mols[act].bound_at = now;
         self.mols[pas].bound_at = now;
@@ -1056,7 +1064,10 @@ impl World {
             self.energy_post(act, pas, sp_act, before);
         }
         if self.lysis && cut > 0 {
-            self.lyse(act, pas, sp_act, cut);
+            self.lyse(act, pas, act, 1, sp_act, cut);
+        }
+        if self.energy_on {
+            self.clamp_orig(act, pas);
         }
         if let Bond::Active { ptr: p, nas, .. } = &mut self.mols[act].bond {
             *p = ptr;
@@ -1183,8 +1194,22 @@ impl World {
     }
 
     /// LYSIS: the piece `exec` just cut from `other` (the last product) is dissolved into
-    /// `exec`'s tank instead of being placed.
-    fn lyse(&mut self, exec: usize, other: usize, sp_exec: u32, cut: usize) {
+    /// `exec`'s tank instead of being placed. LYSIS 1: always. LYSIS 2: only if `other` still
+    /// ended where its original material ends (nothing written onto it is cut away with it);
+    /// otherwise the piece is released as an ordinary product. `act` is the bond's active and
+    /// `side` the index of `other` in its `orig` (0 = active, 1 = passive).
+    fn lyse(&mut self, exec: usize, other: usize, act: usize, side: usize, sp_exec: u32, cut: usize) {
+        if self.lysis_mode == 2 {
+            let orig = match &self.mols[act].bond {
+                Bond::Active { orig, .. } => orig[side],
+                _ => unreachable!(),
+            };
+            let len_before = self.mols[other].strand.len() + cut;
+            if len_before != orig {
+                self.e_stats.lysis_released += 1;
+                return;
+            }
+        }
         let piece = self.products.pop().expect("a partner cut pushes a product");
         debug_assert_eq!(piece.len(), cut);
         let mut raw = piece.len() as f64;
@@ -1200,6 +1225,16 @@ impl World {
         st.lysis_events += 1;
         st.lysed_syms += piece.len() as u64;
         st.sp.entry(sp_exec).or_insert((0.0, 0.0, 0)).2 += piece.len() as u64;
+    }
+
+    /// LYSIS 2 bookkeeping: a string only gets shorter by being cut, which leaves it ending at
+    /// the cut, so original material = min(original, current length) after every instruction.
+    fn clamp_orig(&mut self, act: usize, pas: usize) {
+        let (la, lp) = (self.mols[act].strand.len(), self.mols[pas].strand.len());
+        if let Bond::Active { orig, .. } = &mut self.mols[act].bond {
+            orig[0] = orig[0].min(la);
+            orig[1] = orig[1].min(lp);
+        }
     }
 
     /// A product that could not be placed returns E_RETURN per symbol to its maker's cell.
@@ -1275,7 +1310,10 @@ impl World {
             self.energy_post(pas, act, sp_pas, before);
         }
         if self.lysis && cut > 0 {
-            self.lyse(pas, act, sp_pas, cut);
+            self.lyse(pas, act, act, 0, sp_pas, cut);
+        }
+        if self.energy_on {
+            self.clamp_orig(act, pas);
         }
         let (alen, plen) = (self.mols[act].strand.len(), self.mols[pas].strand.len());
         if let Bond::Active { ptr, pptr: Some(pp), pnas, .. } = &mut self.mols[act].bond {
@@ -1420,7 +1458,11 @@ impl World {
             let species: u32 = p[3].parse().unwrap();
             let seq: Vec<u8> = p[4].bytes().map(|c| if c == b'.' { 0 } else { c }).collect();
             let energy = p.iter().find_map(|t| t.strip_prefix("e=")).map(|v| f64::from_bits(u64::from_str_radix(v, 16).unwrap())).unwrap_or(0.0);
-            let p: Vec<&str> = p.iter().copied().filter(|t| !t.starts_with("e=")).collect();
+            let orig = p.iter().find_map(|t| t.strip_prefix("o=")).map(|v| {
+                let mut it = v.split(',').map(|x| x.parse::<usize>().unwrap());
+                [it.next().unwrap(), it.next().unwrap()]
+            }).unwrap_or([0, 0]);
+            let p: Vec<&str> = p.iter().copied().filter(|t| !t.starts_with("e=") && !t.starts_with("o=")).collect();
             let mut strand = Strand::new(&[], maxl);
             strand.buf[..seq.len()].copy_from_slice(&seq);
             let bond = match p[5] {
@@ -1434,7 +1476,7 @@ impl World {
                         ptr.side[k] = n[11 + k];
                     }
                     let (p0, copied) = if p.len() > 21 { (p[21].parse().unwrap(), p[22].parse().unwrap()) } else { (0.0, 0) };
-                    Bond::Active { partner: n[0], ptr, sp_act: n[1] as u32, sp_pas: n[2] as u32, p0, copied, pptr: parse_pptr(&p), nas: parse_tag(&p, "n="), pnas: parse_tag(&p, "pn=") }
+                    Bond::Active { partner: n[0], ptr, sp_act: n[1] as u32, sp_pas: n[2] as u32, p0, copied, pptr: parse_pptr(&p), nas: parse_tag(&p, "n="), pnas: parse_tag(&p, "pn="), orig }
                 }
                 b => return Err(format!("bad bond {b}")),
             };
@@ -1560,15 +1602,47 @@ mod energy_tests {
     }
 
     #[test]
+    fn b1_lysis2_conservation() {
+        for extra in ["LYSIS 2\nE_INFLUX 0.005", "LYSIS 2\nE_INFLUX 0.005\nTWOSIDED 1"] {
+            let w = check_ledger(world(extra), 3000);
+            assert!(w.e_stats.lysis_events > 0, "{extra}: the predator never lysed");
+        }
+    }
+
+    #[test]
+    fn b1_lysis2_rule() {
+        // a lone predator/seed pair, predator active: it cuts away the untouched seed -> dissolved
+        let mk = |extra: &str, a: &str, b: &str| {
+            let t = format!("GRIDX 10\nGRIDY 10\nMUTATE 0\nRANDSEED 3\nDECAY 0\nCELL_ENERGY 1\n{extra}\nAGENT {a}\nGRIDPOS 4 4\nAGENT {b}\nGRIDPOS 5 4\n");
+            World::new(&Config::parse(&t).unwrap(), &mut Nop).unwrap()
+        };
+        let mut w = mk("LYSIS 2", PRED, SEED);
+        for _ in 0..400 {
+            w.step(&mut Nop);
+        }
+        // the predator either lysed the seed (it was active) or was copied by it (seed active)
+        assert!(w.e_stats.lysis_events > 0 || w.count() > 2, "neither lysis nor copying happened");
+        // two seeds: ordinary replication cuts its own string, so nothing is ever dissolved
+        let mut w = mk("LYSIS 2", SEED, SEED);
+        for _ in 0..2000 {
+            w.step(&mut Nop);
+        }
+        assert_eq!(w.e_stats.lysis_events, 0);
+        assert!(w.count() > 2, "the seed did not replicate under CELL_ENERGY");
+    }
+
+    #[test]
     fn b1_no_free_energy_exploit() {
         // closed box: no influx, so the total can only fall
-        let mut w = world("LYSIS 1\nE_INFLUX 0");
-        let mut last = w.total_energy();
-        for _ in 0..3000 {
-            w.step(&mut Nop);
-            let t = w.total_energy();
-            assert!(t <= last + 1e-6, "energy rose from {last} to {t} at step {}", w.step);
-            last = t;
+        for extra in ["LYSIS 1\nE_INFLUX 0", "LYSIS 2\nE_INFLUX 0\nTWOSIDED 1"] {
+            let mut w = world(extra);
+            let mut last = w.total_energy();
+            for _ in 0..3000 {
+                w.step(&mut Nop);
+                let t = w.total_energy();
+                assert!(t <= last + 1e-6, "{extra}: energy rose from {last} to {t} at step {}", w.step);
+                last = t;
+            }
         }
     }
 

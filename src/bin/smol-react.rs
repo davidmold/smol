@@ -42,7 +42,10 @@ fn main() {
     let showfinal = args.iter().any(|a| a == "--final");
     // --lysis: a `%` that cuts the partner dissolves the piece (Part B, LYSIS) instead of
     // releasing it; the count of dissolved symbols is printed per reaction (energy not modelled)
-    let lysis = args.iter().any(|a| a == "--lysis");
+    let lysis = args.iter().any(|a| a == "--lysis" || a == "--lysis2");
+    // --lysis2: LYSIS 2 (dissolve a partner cut only if nothing was written onto the partner
+    // beyond what remains of its original string; otherwise release it as a product)
+    let lysis2 = args.iter().any(|a| a == "--lysis2");
     // --self: react each molecule only with itself (screening many species)
     let self_only = args.iter().any(|a| a == "--self");
     // --hub: react the first molecule with each of the others (it initiates), and each other
@@ -112,6 +115,7 @@ fn main() {
             }
             let mut nprod = 0;
             let mut lysed = 0usize;
+            let mut orig = [own.len(), partner.len()];
             while steps < maxsteps {
                 if steptrace {
                     let side_str = |sd: usize| if sd == 1 { &own } else { &partner };
@@ -125,14 +129,16 @@ fn main() {
                 ctx.cut_partner = 0;
                 let mut o = exec_step(&mut ptr, &mut own, &mut partner, &mut ctx, rng.as_mut(), &mut products);
                 if let Some(n) = ctx.nascent.take() { nas = n; }
-                if lysis && ctx.cut_partner > 0 { products.pop(); lysed += ctx.cut_partner; }
+                if lysis && ctx.cut_partner > 0 && (!lysis2 || partner.len() + ctx.cut_partner == orig[1]) { products.pop(); lysed += ctx.cut_partner; }
+                orig = [orig[0].min(own.len()), orig[1].min(partner.len())];
                 if twosided && o == Outcome::Continue {
                     clamp_ptrs(&mut pptr, partner.len(), own.len());
                     if strand { ctx.nascent = Some(std::mem::take(&mut pnas)); }
                     ctx.cut_partner = 0;
                     let po = exec_step(&mut pptr, &mut partner, &mut own, &mut ctx, rng.as_mut(), &mut pprods);
                     if let Some(n) = ctx.nascent.take() { pnas = n; }
-                    if lysis && ctx.cut_partner > 0 { pprods.pop(); lysed += ctx.cut_partner; }
+                    if lysis && ctx.cut_partner > 0 && (!lysis2 || own.len() + ctx.cut_partner == orig[0]) { pprods.pop(); lysed += ctx.cut_partner; }
+                    orig = [orig[0].min(own.len()), orig[1].min(partner.len())];
                     o = match po {
                         Outcome::Ended => { end_by_pas = true; Outcome::Ended }
                         Outcome::ActiveDestroyed => Outcome::PassiveDestroyed,

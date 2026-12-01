@@ -7,7 +7,7 @@ set -u
 NEW=~/smol-src/target/release/smol; OLD=~/smol-base/target/release/smol
 BASE=~/smol-src/designs/base.conf; O=$1; mkdir -p $O; cd $O
 conf() { grep -v -E "^(NSTEPS|RANDSEED|CKPTEVERY)" $BASE; for kv in "$@"; do echo "$kv"; done; }
-E="CELL_ENERGY 1|LYSIS 1|E_INIT 80|E_MAX 80|E_INFLUX 0.005|E_DIFFUSE 0.05|E_RETURN 0.85|E_LYSIS 0.85|E_MOL_MAX 80"
+E="CELL_ENERGY 1|LYSIS ${LYSIS:-2}|E_INIT 80|E_MAX 80|E_INFLUX 0.005|E_DIFFUSE 0.05|E_RETURN 0.85|E_LYSIS 0.85|E_MOL_MAX 80"
 econf() { IFS='|' read -ra a <<< "$E"; conf "${a[@]}" "$@"; }
 # files must match byte for byte; checkpoints must match except for the NSTEPS line of their config
 same() {

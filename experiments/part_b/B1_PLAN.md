@@ -1,0 +1,109 @@
+# B1 plan: energy + lysis (draft for review, 1 Dec)
+
+Pre-registration for Stage 1 of Part B candidate B1 ([docs/part_b.md](../../docs/part_b.md),
+[docs/b1_sketch.md](../../docs/b1_sketch.md)). Fixed before any Stage 1 run. Changes after
+launch are added as dated addenda, never edited in.
+
+## Stage 0 results (all on aida, 1 Dec)
+
+- **G0, partner cuts in evolved Part A states** (`g0_summary.txt`): in 8 of 11 states (every
+  processive world, the non-processive big replicate, and 3 of 6 ordinary small-world states),
+  90-100% of products are released by cutting the *partner*, not the copier's own string. Only
+  the seed and some early states cut their own string. So the sketch's lysis rule (dissolve every
+  partner cut, now `LYSIS 1`) would dissolve the main evolved replication route. **Changed:**
+  `LYSIS 2` dissolves a partner cut only if nothing has been written onto the partner beyond what
+  remains of the string it had when the bond formed (tracked per side, shrinking with every cut);
+  otherwise the piece is released as an ordinary product. Check: the compact processive
+  replicator `?=?R>O>B^$O%>C^>` makes 85 copies per reaction in baseline, 0 under `LYSIS 1`, and
+  85 under `LYSIS 2` (after first dissolving 8 symbols of its partner's tail).
+- **G1** (energy off is byte-identical to the Part A binary, one- and two-sided): pass.
+- **G2** (energy ledger over 100k steps): pass, worst error 4e-6 (unit tests also check it every
+  step, one- and two-sided, `LYSIS 1` and `2`; a closed box never gains energy).
+- **G3** (resume is byte-identical, one- and two-sided): pass.
+- **G4, calibration** (10 seeds x 200k, `LYSIS 2`; `g1to4_summary.txt`):
+
+  | E_INFLUX | survived | occupancy | prey worth (0.85 x median length) | energy in an occupied cell |
+  |---|---|---|---|---|
+  | 0.002 | 3/10 | 0.16 | 28 | 4.7 |
+  | 0.005 | 5/10 | 0.26 | 28 | 13 |
+  | 0.015 | 8/10 | 0.45 | 46 | 27 |
+
+  Only **0.015** meets the gate (survival >= 8/10, occupancy 35-70%, stalls > 0). A prey molecule
+  is worth ~1.7 times the energy in its predator's cell, and ~12 times what the cell receives over
+  a typical reaction, so predation can pay. Extinctions came with almost no lysis, so they are the
+  ordinary early crashes, made commoner by scarce energy.
+- **G5, lysis-funded copying in a world** (20 molecules injected into 3 calibrated worlds at
+  200k, mutation off, 50k steps; `g5_summary.txt`):
+  - The hand-built predator (the seed with `^%` before its code) lysed 1-2k symbols and died out
+    in all three worlds.
+  - The compact processive replicator lysed 0.7-0.8M symbols, funded 2% of its copying from lysis
+    (the rest from cells), and **took over: ~6,700 of ~12,400 molecules in each world, with total
+    occupancy rising from 43-60% to 99%**.
+  - So the mechanics work (G5 passes), but a short replicator is cheap enough to escape the
+    energy limit: at 16 symbols a copy costs a quarter of the seed's. The "energy-limited" regime
+    is energy-limited for seed-length molecules only. This is the sketch's failure mode 3 (energy
+    saving by shortening) shown to be reachable, and is a prediction below.
+
+## Arms
+
+All from `designs/base.conf` (125x100, 121 seeds, DECAY 0.0005, MUTATE 0.0002), classic chemistry,
+one-sided reactions:
+
+| arm | CELL_ENERGY | LYSIS | purpose |
+|---|---|---|---|
+| **base** | 0 | 0 | Part A baseline, same seeds and lengths |
+| **energy** | 1 | 0 | the energy economy alone |
+| **b1** | 1 | 2 | energy + lysis |
+
+Energy parameters (both energy arms): E_INIT 80, E_MAX 80, E_INFLUX 0.015, E_DIFFUSE 0.05,
+E_RETURN 0.85, E_LYSIS 0.85, E_MOL_MAX 80.
+
+## Runs
+
+- **Small:** 30 seeds per arm (RANDSEED 18018, 19019, ... 47047), to 2M steps.
+  `SPECIESFORGET 1`, `OFFSPRINGLOG 1`, `GZIPLOGS 1`, `COPYEVERY 1000`, `CKPTEVERY 100000`,
+  `CKPTKEEPEVERY 500000`.
+- **Long:** the first 10 seeds per arm that are alive at 2M continue to 10M.
+- **Big:** one 300x200 world per arm (seed 18018, seeds placed as in base.conf at the centre),
+  to 10M.
+- Estimated compute: ~1 day on aida (12 cores). Disk: ~120 GB free, enough with gzip logs.
+
+## Census (every 100k steps, from checkpoints and logs)
+
+- **F0-F3** as in part_b.md, every copying class scored on net gain (`smol-react --final`),
+  for each species with >= 20 molecules.
+- **F4 lytic predator:** a species with >= 20 molecules whose copying in the window was >= 50%
+  funded from its tank (tanks are filled only by lysis, so tank share = lysis share; from
+  `energy_sp.tsv`), with lysed symbols > 0, present while its prey are.
+- **F5 scavenger / F6 defended prey:** assessed by probes (smol-react `--lysis2` against
+  contemporaries and ancestors) only once an F4 class has been detected.
+- Also logged per window: median length, occupancy, mean cell energy, lysis events and the
+  share of all copying funded by lysis.
+
+## Criteria (fixed now)
+
+1. **New class:** F4-F6 at >= 5% of molecules for >= 3 consecutive 100k windows in >= 2 small
+   runs of the b1 arm (or >= 10% in its big run), and in no base-arm run.
+2. **Causal coupling:** for a detected F4, removing its prey class (or swapping in ancestral
+   prey) in a 3-replicate intervention produces the predicted drop.
+3. **Continuation:** whether a further class follows (F5/F6 after F4) by 10M.
+4. **Negative:** nothing recorded as negative before the 10M subset and the big runs finish.
+
+## Predictions (how they bear on the two explanations in part_b.md section 1)
+
+- **Energy arm vs base:** selection for shortness strengthens (copying cost grows with length).
+  Expected: shorter median length than base. A new class here would be surprising.
+- **b1 arm:** lysis-funded classes (F4) appear and persist in >= 2 runs. If they do, and not in
+  base, the physics explanation gains weight. If b1 matches the energy arm (no F4, same
+  shortening), lysis as built does not open a niche, and the result is recorded as negative for
+  B1 without bearing on evolvability yet.
+- **The G5 risk:** short processive replicators escape the energy limit and fill the grid,
+  reproducing the Part A attractor under a new cost. If that happens in most energy and b1 runs,
+  it is recorded as the outcome, and the follow-up is a length-independent cost (e.g. a per-bind
+  or per-instruction charge), not a parameter sweep.
+
+## Stop rule
+
+If no F4-F6 class meets criterion 1 by 10M: one 1-day diagnosis (inject the compact processive
+replicator and a hand-built predator into evolved b1 worlds, as in G5, to separate accessibility
+from viability), record the negative in findings.md, and move to B2.
