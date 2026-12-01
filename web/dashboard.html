@@ -52,11 +52,12 @@ svg.spark { width: 180px; height: 26px; display: block; }
   <h1>smol runs</h1>
   <span class="meta" id="meta">loading…</span>
 </header>
-<p class="hint">Click a condition to list its runs; click a run to open its grid viewer (built on first open, which can take a little while for long runs). Refreshes every 30 s.</p>
+<p class="hint">Click a condition to list its runs; click a run to open its grid viewer (built on first open, which can take a little while for long runs; a running run opens its live view). Refreshes every 30 s.</p>
 <main id="main"></main>
+<p class="hint" id="analysis"></p>
 <script>
 const COL = { running: 'var(--run)', done: 'var(--done)', extinct: 'var(--ext)', pending: 'var(--pend)', stopped: 'var(--stop)' };
-const LABEL = { running: 'running', done: 'reached end', extinct: 'extinct', pending: 'waiting', stopped: 'stopped' };
+const LABEL = { running: 'running', done: 'reached end', extinct: 'extinct', pending: 'waiting', stopped: 'stopped early' };
 const open = new Set(JSON.parse(localStorageGet('openConds') || '[]'));
 function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -75,8 +76,10 @@ function render(runs) {
   const main = document.getElementById('main');
   const maxN = Math.max(1000, ...runs.map(r => Math.max(0, ...r.series.map(p => p[1]))));
   let out = '';
-  const rank = c => c === 'pr0' ? '0' : c.startsWith('disp') ? '1' + c : '2' + c;
-  const conds = Object.keys(by).sort((a, b) => rank(a).localeCompare(rank(b), undefined, { numeric: true }));
+  // conditions with a running run first, then the most recently active
+  const busy = c => by[c].some(r => r.status === 'running') ? 0 : 1;
+  const recent = c => Math.min(...by[c].map(r => r.age ?? 1e12));
+  const conds = Object.keys(by).sort((a, b) => busy(a) - busy(b) || recent(a) - recent(b));
   for (const cond of conds) {
     const rs = by[cond];
     const c = { running: 0, done: 0, extinct: 0, pending: 0, stopped: 0 };
@@ -97,7 +100,7 @@ function render(runs) {
       </div>
       <div class="runs"><table>
         <thead><tr><th>run</th><th>status</th><th>progress</th><th class="num">molecules</th><th class="num">bound</th><th>population</th></tr></thead>
-        <tbody>${rs.map(r => `<tr class="r" data-run="${esc(cond + '/' + r.seed)}">
+        <tbody>${rs.map(r => `<tr class="r" data-run="${esc(cond + '/' + r.seed)}"${r.status === 'running' ? ' data-live="1"' : ''}>
           <td>${esc(r.seed)}</td>
           <td><span class="pill" style="color:${COL[r.status]}">${LABEL[r.status]}</span></td>
           <td><span class="prog"><span style="width:${Math.min(100, 100 * r.step / (r.nsteps || 1))}%"></span></span>${fmt(r.step)}</td>
@@ -113,13 +116,18 @@ function render(runs) {
     s.classList.contains('open') ? open.add(k) : open.delete(k);
     localStorageSet('openConds', JSON.stringify([...open]));
   });
-  main.querySelectorAll('tr.r').forEach(t => t.onclick = () => window.open('/viewer?run=' + encodeURIComponent(t.dataset.run), '_blank'));
+  main.querySelectorAll('tr.r').forEach(t => t.onclick = () => window.open((t.dataset.live ? '/live?run=' : '/viewer?run=') + encodeURIComponent(t.dataset.run), '_blank'));
   const live = runs.filter(r => r.status === 'running').length;
   document.getElementById('meta').textContent = `${runs.length} runs · ${live} running · updated ${new Date().toLocaleTimeString()}`;
 }
 
 async function tick() {
-  try { render(await (await fetch('/api/runs')).json()); }
+  try {
+    render(await (await fetch('/api/runs')).json());
+    const an = await (await fetch('/api/analysis')).json();
+    document.getElementById('analysis').textContent = an.length
+      ? `Analysis folders (no runs at the top level, not listed): ${an.join(', ')}` : '';
+  }
   catch (e) { document.getElementById('meta').textContent = 'could not reach the server: ' + e; }
 }
 tick();

@@ -3,6 +3,7 @@
 
   /                 dashboard: every condition and run, refreshed every 30 s
   /api/runs         JSON: status and population series per run (from log.txt)
+  /api/analysis     JSON: condition folders with no runs at the top level (analysis trees)
   /viewer?run=C/S   the grid viewer for one run, built on demand and cached
   /live?run=C/S     live view of a running run (needs LIVEEVERY in its config)
 
@@ -32,6 +33,8 @@ _lock = threading.Lock()
 
 def parse_run(path):
     log = os.path.join(path, "log.txt")
+    if not os.path.exists(log) and os.path.exists(os.path.join(path, "nohup.out")):
+        log = os.path.join(path, "nohup.out")   # the big runs were started with nohup
     if not os.path.exists(log):
         return {"status": "pending", "series": [], "step": 0, "n": 0, "bound": 0}
     st = os.stat(log)
@@ -61,14 +64,17 @@ def parse_run(path):
             p = line.split()
             if len(p) >= 2 and p[0] in SWITCHES:
                 conf[p[0]] = p[1]
+    if "NSTEPS" not in conf:
+        ck = ckpt_nsteps(path)
+        if ck: conf["NSTEPS"] = str(ck)
     nsteps = int(float(conf.get("NSTEPS", 1000000)))
     age = time.time() - st.st_mtime
     if ext is not None:
         status = "extinct"
-    elif last and last[0] >= nsteps:
-        status = "done"
     elif age < 120:
         status = "running"
+    elif last and last[0] >= nsteps or os.path.exists(os.path.join(path, "done")):
+        status = "done"
     else:
         status = "stopped"
     # downsample to <= 250 points
@@ -84,6 +90,42 @@ def parse_run(path):
     return r
 
 
+_nsteps_cache = {}
+def ckpt_nsteps(path):
+    """NSTEPS of a run started by resuming a checkpoint (no run.conf): read from its earliest
+    checkpoint's config block."""
+    import glob, gzip
+    cks = glob.glob(os.path.join(path, "checkpoint_*.txt.gz"))
+    if not cks:
+        return None
+    ck = min(cks, key=lambda f: int(re.sub(r"\D", "", os.path.basename(f)) or 0))
+    if ck in _nsteps_cache:
+        return _nsteps_cache[ck]
+    val = None
+    try:
+        with gzip.open(ck, "rt") as f:
+            for i, line in enumerate(f):
+                if line.startswith("MOLS") or i > 400:
+                    break
+                p = line.split()
+                if len(p) >= 2 and p[0] == "NSTEPS":
+                    val = int(float(p[1])); break
+    except Exception:
+        pass
+    _nsteps_cache[ck] = val
+    return val
+
+
+def is_run(p):
+    """A directory is a run if it has a log, a config or a checkpoint; analysis folders (job
+    lists, results, nested experiment trees) are not."""
+    try:
+        names = os.listdir(p)
+    except OSError:
+        return False
+    return "log.txt" in names or "nohup.out" in names or "run.conf" in names or any(n.startswith("checkpoint_") for n in names)
+
+
 def descriptions():
     p = os.path.join(A.runs, "conditions.json")
     try:
@@ -92,28 +134,59 @@ def descriptions():
         return {}
 
 
+ANALYSIS = []   # condition folders holding no runs at this level (analysis trees), for the footer
+
+
 def all_runs():
     out = []
     desc = descriptions()
+    analysis = []
     for cond in sorted(os.listdir(A.runs)):
         cdir = os.path.join(A.runs, cond)
-        if not os.path.isdir(cdir):
+        if not os.path.isdir(cdir) or cond.startswith(("_", ".")):
             continue
-        for seed in sorted(os.listdir(cdir), key=lambda s: int(re.sub(r"\D", "", s) or 0)):
+        found = 0
+        key = lambda s: int(re.sub(r"\D", "", s) or 0)
+        # descend into cond/sub/run only for a handful of sub-conditions (e.g. disturb/base);
+        # time-shift windows (ts_*) and per-site batches (dozens of folders) are analysis trees
+        nsub = sum(1 for x in os.listdir(cdir) if os.path.isdir(os.path.join(cdir, x)))
+        deep = not cond.startswith("ts_") and nsub <= 12
+        for seed in sorted(os.listdir(cdir), key=key):
             p = os.path.join(cdir, seed)
-            if os.path.isdir(p):
+            if not os.path.isdir(p) or seed.startswith(("_", ".")):
+                continue
+            if is_run(p):
                 r = parse_run(p)
                 r.update(cond=cond, seed=seed, desc=desc.get(cond, ""))
-                out.append(r)
+                out.append(r); found += 1
+            elif not deep:
+                continue
+            else:   # one level deeper: cond/sub/run, listed as condition "cond/sub"
+                try:
+                    subs = sorted(os.listdir(p), key=key)
+                except OSError:
+                    continue
+                for s2 in subs:
+                    q = os.path.join(p, s2)
+                    if os.path.isdir(q) and not s2.startswith(("_", ".")) and is_run(q):
+                        r = parse_run(q)
+                        c2 = f"{cond}/{seed}"
+                        r.update(cond=c2, seed=s2, desc=desc.get(c2, desc.get(cond, "")))
+                        out.append(r); found += 1
+        if not found:
+            analysis.append(cond)
+    ANALYSIS[:] = analysis
     return out
 
 
 def build_viewer(run):
+    if ".." in run.split("/"):
+        return None, "bad run"
     cond, seed = run.split("/", 1)
     rdir = os.path.join(A.runs, cond, seed)
     if not (os.path.isdir(rdir) and os.path.exists(os.path.join(rdir, "grid.snap"))):
         return None, "no such run, or it has no grid.snap yet"
-    out = os.path.join(A.cache, f"{cond}__{seed}.html")
+    out = os.path.join(A.cache, f"{cond}__{seed.replace('/', '__')}.html")
     snap = os.path.join(rdir, "grid.snap")
     fresh = os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(snap) - 600
     if not fresh:
@@ -196,9 +269,13 @@ class H(BaseHTTPRequestHandler):
             self.send(200, open(os.path.join(HERE, "dashboard.html"), "rb").read())
         elif u.path == "/api/runs":
             self.send(200, json.dumps(all_runs()), "application/json")
+        elif u.path == "/api/analysis":
+            if not ANALYSIS:
+                all_runs()
+            self.send(200, json.dumps(ANALYSIS), "application/json")
         elif u.path == "/viewer":
             run = parse_qs(u.query).get("run", [""])[0]
-            if ".." in run or run.count("/") != 1:
+            if ".." in run or run.count("/") not in (1, 2):
                 return self.send(400, "bad run")
             path, err = build_viewer(run)
             if err:
@@ -206,7 +283,7 @@ class H(BaseHTTPRequestHandler):
             self.send(200, open(path, "rb").read())
         elif u.path in ("/live", "/api/live/grid", "/api/live/meta"):
             run = parse_qs(u.query).get("run", [""])[0]
-            if ".." in run or run.count("/") != 1:
+            if ".." in run or run.count("/") not in (1, 2):
                 return self.send(400, "bad run")
             rdir = os.path.join(A.runs, run)
             if u.path == "/live":
