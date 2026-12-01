@@ -1915,8 +1915,8 @@ Scripts `cont_setup.py`, `cont_scan.py`, `cont_pipeline.sh`, `restore_classic.sh
 **Design.** The three worlds where a processive lineage established in findings 15 (base rep3,
 base rep18, clustered rep35), from 10.3M, 4 reseeds each, continued 10M steps to 20.3M with
 chemistry and mutation unchanged: 12 runs, all completed, none extinct. The big world
-(`big/classic_400x300`, restored from S3 with its checksum verified) is continuing from 9.8M to
-15M and will be added here.
+(`big/classic_400x300`, restored from S3 with its checksum verified) was continued from 9.8M to
+15.0M (added below).
 
 **The pre-registered criterion did not work as intended.** A "next transition" was defined as
 novel molecules (normalised edit distance > 0.3 to every sequence of the species making up 90% of
@@ -1995,7 +1995,7 @@ steps; 3 seeds with mutation off, 2 with it on):
 **Part A reading (small worlds).** In 120M small-world steps inside the processive state no new
 kind of replicator appeared: populations either bloated through intra-lineage takeover (sometimes
 collapsing back to a non-processive ecology) or snapped down to a compact processive optimum and
-stayed there; program variations stayed within processive copying. The big world follows.
+stayed there; program variations stayed within processive copying.
 
 **Big world (added Dec 1).** `big/classic_400x300` continued from 9.8M to 15.0M (restored from
 S3, checksum verified; results `cont_big_proc_scan.json`, `cont_settle_big.txt`). The rolling
@@ -2005,7 +2005,11 @@ already proved non-specific; the processive scan and the functional census (`con
 - Processive share 0.83-0.90 at every 200k sample from 10.0M to 15.0M, with no trend; population
   116-117k throughout.
 - Functional census (200 molecules per 1M): processive self-copiers 0.54-0.57, one-copy 0.02-0.06,
-  non-self-copying 0.40-0.42, unchanged; median length 50-74, no bloat.
+  non-self-copying 0.40-0.42, unchanged; median length 50-74, no bloat. (The lower processive
+  share here than in `transition_scan.py` is expected: `transition_scan.py` probes each
+  molecule's canonical free sequence from `species.tsv`, whereas `--checkpoints` probes the raw
+  checkpoint strand buffer, which for active molecules mid-copy includes the partial copy
+  currently appended to their tail.)
 - The population stays highly diverse (the commonest species is 0.3-0.5% of molecules) within one
   processive family whose copy region keeps the same arrangement (`>C%...$==..=?..>`); the dominant
   variants turned over around 12.8-13.8M (opcode-skeleton novelty 0.35-0.58 against the previous

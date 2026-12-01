@@ -40,7 +40,8 @@ within it.
   invasion from churn in these populations, because unexecuted filler drifts fast; executed
   program, functional mode and head-to-head contests are what show the dynamics.
 
-Part B (changing the physics rather than the opcodes) is being designed separately.
+Part B (changing the physics rather than the opcodes) is designed in [part_b.md](part_b.md),
+with the first candidate's implementation blueprint in [b1_sketch.md](b1_sketch.md).
 
 ## Verdict: baseline Stringmol and parasitism (findings 17-37, 15-25 Nov)
 
@@ -155,6 +156,8 @@ prevents the next transition.
 | [switches.md](switches.md) | Every config key of the simulator, its default and what it does |
 | [tools.md](tools.md) | Machines, code locations, binaries, analysis scripts, dashboard, deploying, data handling |
 | [next.md](next.md) | Open questions and candidate next steps (as of 29 Oct; the parasitism thread's open questions are at the end of the verdict above) |
+| [part_b.md](part_b.md) | Part B design: breaking the single-resource ceiling (functional classes, candidates B1-B3, stop rules) |
+| [b1_sketch.md](b1_sketch.md) | Candidate B1 (`CELL_ENERGY` + `LYSIS`): Rust diff sketch and Stage 0 sanity gates |
 
 ## Machines and code at a glance
 
