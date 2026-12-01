@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stringmol Parasitism Summary</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-soft: #f3f1eb;
+    --ink: #1c1e22;
+    --ink-muted: #565b66;
+    --border: #e5e2d9;
+    --teal: #0f6b6e;
+    --teal-soft: #eaf4f4;
+    --teal-border: #b8dcdd;
+    --amber: #b85624;
+    --amber-soft: #fdf2ec;
+    --amber-border: #efc8b4;
+    --slate: #3a4f66;
+    --slate-soft: #eef2f6;
+    --shadow: 0 1px 3px rgba(20, 24, 31, 0.05), 0 8px 24px rgba(20, 24, 31, 0.04);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16.5px;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top navigation bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(250, 249, 246, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand span { color: var(--teal); }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 14px;
+  }
+  .nav-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--teal); }
+
+  /* Main container */
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 44px 24px 88px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 40px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1, h2, h3 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.2vw, 2.85rem);
+    line-height: 1.16;
+    margin: 0 0 16px;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 18.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    margin: 0 0 24px;
+    max-width: 740px;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .meta-strip strong { color: var(--ink); font-weight: 600; }
+
+  /* Question box */
+  .question-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+    margin: 28px 0 40px;
+  }
+  .question-box .q-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  .question-box .q-text {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    line-height: 1.45;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .question-box p:last-child {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+
+  /* Section headers */
+  .part-banner {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 56px 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .part-tag {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .part-tag.a { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .part-tag.b { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .part-banner h2 {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+    line-height: 1.25;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    margin: 28px 0 10px;
+    line-height: 1.3;
+  }
+
+  p { margin: 0 0 15px; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.87em;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #2b2f36;
+  }
+
+  /* Verdict callout */
+  .verdict {
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 20px 0 28px;
+  }
+  .verdict.teal {
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+  }
+  .verdict.amber {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+  }
+  .verdict-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .verdict.teal .verdict-title { color: var(--teal); }
+  .verdict.amber .verdict-title { color: var(--amber); }
+  .verdict p { margin: 0; font-size: 15.8px; color: var(--ink); }
+
+  /* Stat strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    margin: 22px 0 30px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-num {
+    font-family: Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .stat-card.amber .stat-num { color: var(--amber); }
+  .stat-label {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* Diagram figure */
+  .diagram-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 14px;
+    margin: 26px 0 32px;
+    box-shadow: var(--shadow);
+  }
+  .diagram-card figcaption {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .diagram-card svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Finding cards */
+  .finding {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 18px 0;
+    box-shadow: var(--shadow);
+  }
+  .finding-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .finding-num {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .finding.b-card .finding-num {
+    background: var(--amber);
+    width: auto;
+    border-radius: 6px;
+    padding: 2px 9px;
+    height: auto;
+  }
+  .finding-head h3 {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+  .finding p:last-child, .finding ul:last-child { margin-bottom: 0; }
+  .finding ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  .finding li { margin-bottom: 6px; font-size: 15.2px; }
+  .finding li:last-child { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  .badge.live { background: #e2f5e9; color: #1b6e3c; border: 1px solid #b4e2c5; }
+  .badge.next { background: var(--slate-soft); color: var(--slate); border: 1px solid #cfd8e3; }
+
+  /* Two-column comparison */
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+    margin: 20px 0 28px;
+  }
+  .col-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .col-box h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate);
+  }
+  .col-box p { margin: 0; font-size: 15px; color: var(--ink-muted); }
+  .col-box p strong { color: var(--ink); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 14.5px;
+    box-shadow: var(--shadow);
+  }
+  th {
+    text-align: left;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.muted { color: var(--ink-muted); }
+
+  /* Note / sidebar */
+  .sidebar-note {
+    background: var(--slate-soft);
+    border: 1px solid #d5dde7;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 26px 0;
+    font-size: 14.8px;
+    color: #2f3b4a;
+  }
+  .sidebar-note strong { color: var(--ink); }
+
+  .plain-list { margin: 8px 0 18px; padding-left: 20px; }
+  .plain-list li { margin-bottom: 6px; }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 28px 16px 64px; }
+    .finding, .question-box { padding: 18px; }
+    .topbar-inner { padding: 10px 16px; }
+  }
+
+  @media print {
+    .topbar { display: none; }
+    body { background: #fff; font-size: 11pt; }
+    .finding, .stat-card, .diagram-card, .col-box, table { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">Stringmol <span>/ parasitism</span></a>
+    <nav class="nav-links">
+      <a href="#claims">The Claims</a>
+      <a href="#findings">Findings</a>
+      <a href="#arms-race">Arms Race?</a>
+      <a href="#stronger">Stronger Tests</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <section class="hero">
+    <div class="eyebrow">Part A &middot; Parasitism &middot; Summary</div>
+    <h1>Do Parasites Drive an Arms Race in Stringmol?</h1>
+    <p class="subtitle">
+      A plain-language summary of our tests of the parasitism story in Hickinbotham, Stepney
+      &amp; Hogeweg (2021), run on the paper's own archived worlds and on variations built to
+      give an arms race every chance.
+    </p>
+    <div class="meta-strip">
+      <span><strong>Paper:</strong> <em>R. Soc. Open Sci.</em> 8: 210441 (2021)</span>
+      <span><strong>Data:</strong> the paper's 8 published runs, plus new runs in <code>smol</code></span>
+      <span><strong>Full write-up:</strong> <code>docs/parasitism.md</code></span>
+    </div>
+  </section>
+
+  <section class="question-box">
+    <div class="q-label">The Question</div>
+    <p class="q-text">
+      The paper argues that parasites drive the evolution of more complex replicators, through
+      an arms race between replicators and their parasites. Does the evidence support that?
+    </p>
+    <p>
+      <strong>Terms used here.</strong> Molecules are classed by what they do: a
+      <em>replicator</em> makes exact copies of something; a <em>parasite</em> gets copied by
+      others but never makes a copy itself. Because <code>smol</code> reproduces the original C++
+      code reaction for reaction (23,040 reactions traced step by step), we could load the paper's
+      own worlds and intervene in them directly: remove parasites, swap molecules between times,
+      block certain kinds of molecule, and see what changes.
+    </p>
+  </section>
+
+  <div class="verdict teal">
+    <div class="verdict-title">Bottom Line</div>
+    <p>
+      Parasitism is real and limiting, but the evidence supports only part of the paper's story.
+      Parasites hold the population down, and they are what make one defence, self-scan, win. But
+      they don't create that defence, later replicators cope mostly by stalling rather than by
+      learning to tell parasites apart, and parasites stay matched to their own time rather than
+      getting steadily better. What we see is turnover that is fast in the first million steps
+      and nearly over by the second, not an escalating arms race, and no variant we tried changed
+      that.
+    </p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num">8 / 8</div>
+      <div class="stat-label">published runs where removing parasites raised the population</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">10 / 10</div>
+      <div class="stat-label">runs where self-scan still evolved when parasites couldn't multiply</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">2,400</div>
+      <div class="stat-label">time-shift runs swapping parasites between eras</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-num">110</div>
+      <div class="stat-label">runs in a pre-registered test that did not confirm an apparent arms race</div>
+    </div>
+  </div>
+
+  <!-- ==================== CLAIMS ==================== -->
+  <section id="claims">
+    <div class="part-banner">
+      <span class="part-tag a">Scorecard</span>
+      <h2>The Paper's Claims, One by One</h2>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 34%;">Claim in the paper</th>
+          <th style="width: 18%;">Verdict</th>
+          <th style="width: 48%;">Key evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Parasites limit the population</td>
+          <td><strong>Supported</strong></td>
+          <td class="muted">Removing parasites raised the population in 8 of 8 runs (median +3,087 molecules after 10k steps).</td>
+        </tr>
+        <tr>
+          <td>Replicators slow their copying (self-scan) to blunt parasites</td>
+          <td><strong>Supported</strong>, and graded</td>
+          <td class="muted">Self-scanners beat non-scanners when parasites are present in 4 of 6 contests; their hold rises with how far parasites can multiply.</td>
+        </tr>
+        <tr>
+          <td>Evolved resistance explains the larger population later on</td>
+          <td><strong>Partly</strong></td>
+          <td class="muted">Later replicators stall on established parasites, but still copy fresh ones, so parasite share mostly holds steady.</td>
+        </tr>
+        <tr>
+          <td>Replicators evolve increasingly complex self/non-self discrimination</td>
+          <td><strong>Partly</strong></td>
+          <td class="muted">Clearly in 2 of 8 runs; elsewhere their own parasite mutants are copied about two-thirds as readily as kin, flat for 2M steps.</td>
+        </tr>
+        <tr>
+          <td>Parasitism drives complex replicators and ecosystems</td>
+          <td><strong>Partly</strong></td>
+          <td class="muted">Self-scan, shortening and a second check all evolve without parasite lineages; parasites decide whether self-scan dominates.</td>
+        </tr>
+        <tr>
+          <td>"Evolution evolves": higher mutation rates, new mutation operators</td>
+          <td><strong>Real, but early</strong></td>
+          <td class="muted">Mutation exposure doubles with self-scan, and most new strings are rearrangements, but neither keeps rising after 1M steps.</td>
+        </tr>
+        <tr>
+          <td>New parasites come from mutated replicators, not parasite lineages</td>
+          <td><strong>Not supported</strong></td>
+          <td class="muted">About half of parasite species, and 56&ndash;72% of parasitism, descend from other parasites.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ==================== FINDINGS ==================== -->
+  <section id="findings">
+    <div class="part-banner">
+      <span class="part-tag a">Findings</span>
+      <h2>What the Experiments Showed</h2>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">1</span>
+        <h3>Parasites hold the population down</h3>
+      </div>
+      <p>
+        At 1M steps, parasites made up 26&ndash;62% of molecules in the paper's worlds. Removing
+        them raised the population in all 8 runs, by a median of 3,087 molecules after 10k steps,
+        compared with removing the same number of random molecules. Removing other non-copying
+        molecules did nothing. The effect is temporary: parasites return and the gain fades within
+        about 50k steps.
+      </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">2</span>
+        <h3>Replicators improve for good; parasites only fit their own time</h3>
+      </div>
+      <p>
+        Swapping molecules between each run's 1M and 2M worlds separates the two sides. Later
+        replicators put into an earlier world raise its population in all 8 runs, and earlier
+        replicators put into a later world lower it in all 8: replicators get better in a lasting
+        way. Parasites behave differently. Moved to <em>either</em> an earlier or a later world,
+        they lose about a third of their share, then recover as new parasites appear. They don't
+        get better over time; they track the replicators of their own era.
+      </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">3</span>
+        <h3>Later replicators cope by stalling, not by telling parasites apart</h3>
+      </div>
+      <p>
+        There are two ways to cope with parasites: <em>resist</em> them (copy them less, so their
+        share falls) or <em>tolerate</em> them (lose less per encounter). Parasite share mostly
+        holds steady from 1M to 2M, so this is mostly not resistance in the usual sense. What
+        changes is that replicators increasingly bind established parasites, hold them for 50 or
+        more steps and let go without copying them: 8% of parasite-bound time early on, 59% by
+        1.4&ndash;2M, rising in all 8 runs. This stalling explains most of the swap result above.
+      </p>
+      <ul>
+        <li><strong>Discrimination stays weak.</strong> A replicator's own mutants that can't copy
+          themselves (would-be parasites) are copied in 65&ndash;73% of encounters, against
+          93&ndash;96% for working kin, and that gap is flat from 200k to 2M steps. Two runs
+          improve clearly; one of them is where parasites collapsed.</li>
+        <li><strong>So new parasites keep coming.</strong> Fresh mutants are still copied, so
+          parasites keep arising even as old ones are held off.</li>
+      </ul>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">4</span>
+        <h3>Parasites select self-scan, but don't create it</h3>
+      </div>
+      <p>
+        <strong>What self-scan is.</strong> A self-scanning replicator runs its copying loop over
+        the string twice, about two copy operations per symbol of product instead of one, so it
+        copies more slowly. Its benefit shows with parasites: bound to one, it lets go within
+        5&ndash;26 steps and almost never copies it, while an ordinary replicator stays bound for
+        97&ndash;163 steps and copies it in 60&ndash;91% of encounters.
+      </p>
+      <ul>
+        <li><strong>Parasites make it win.</strong> In head-to-head contests, self-scanners take
+          over completely when parasites are present in 4 of 6 runs, and are roughly neutral
+          without them. In the other 2 runs the parasite pools had already adapted to the
+          self-scanner: parasites evolved on a self-scanner beat it in 35 of 35 tests.</li>
+        <li><strong>The more parasites can multiply, the stronger the effect.</strong> Cutting how
+          far parasites can multiply, step by step, lowers self-scan's hold on the top spot from
+          always to about half the time, while replicators get faster and shorter.</li>
+        <li><strong>But parasites don't create it.</strong> When parasites were prevented from
+          multiplying, self-scan still evolved in 10 of 10 runs, built by ordinary mutation
+          through a few molecules that couldn't copy themselves (typically a long mutant with a
+          duplicated copy loop, of which the self-scanner is a truncated copy). Parasites decide
+          whether it spreads once it exists: they filter new traits rather than invent them, so
+          more parasite pressure doesn't mean more innovation.</li>
+      </ul>
+      <p>
+        An earlier test blocked every molecule that couldn't copy itself, and self-scan never
+        appeared. That looked like strong support for the paper, until it turned out the block had
+        also removed the stepping stones self-scan is built from.
+      </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">5</span>
+        <h3>Parasites form lineages of their own</h3>
+      </div>
+      <p>
+        The paper says new parasites keep arising from mutated replicators rather than from
+        evolving parasite lineages. The first half holds: about half of parasite species are one
+        mutation away from a replicator. The second doesn't: weighted by how often they actually
+        get copied, 56&ndash;72% of parasitism comes from parasites descended from other parasites,
+        and parasite lineages last 150k&ndash;440k steps, several times longer than replicator
+        species. Parasites are like defective interfering particles in viruses (cheap deletion
+        mutants that a working replicator keeps producing and copying), except that they then go
+        on to found long-lived lineages. Switch the parasite block off in a clean world and they
+        reappear within 1&ndash;2k steps.
+      </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">6</span>
+        <h3>"Evolution evolves", but early</h3>
+      </div>
+      <p>
+        Self-scan doubles how often a sequence is exposed to copying errors, and most new strings
+        come from rearrangements rather than single-symbol changes. Both are real, but they are
+        settled early: self-scan appears between 80k and 200k steps in most runs, and between 1M
+        and 2M mutation exposure barely moves (2.01 to 2.03 copying passes) while the
+        rearrangement share creeps from 0.80 to 0.86.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== ARMS RACE ==================== -->
+  <section id="arms-race">
+    <div class="part-banner">
+      <span class="part-tag a">The Key Test</span>
+      <h2>Arms Race or Turnover?</h2>
+    </div>
+    <p>
+      If parasites and replicators were in an arms race, parasites would keep getting better, so
+      parasites from later on would do more damage to an earlier world than its own parasites do.
+      We tested that directly. For each published run, the world at every 200k steps had its
+      parasites replaced by parasites from every other time: 2,400 runs in all, each compared
+      with putting back its own-time parasites.
+    </p>
+
+    <figure class="diagram-card">
+      <svg viewBox="0 0 840 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Median population change when a world's parasites are replaced by parasites from other times: +25% from 1.8M earlier, +12% from 1M earlier, +8% from 0.2M earlier, -1% from 0.2M later, +13% from 0.6M later, +36% from 1M later, +59% from 1.4M later">
+        <!-- axis area: y from 40 (top, +60%) to 260 (bottom, -5%) ; zero at y = 243 -->
+        <text x="20" y="22" font-size="12" font-weight="700" fill="#565b66" letter-spacing="0.06em">MEDIAN POPULATION CHANGE WITH FOREIGN PARASITES (vs. own-time parasites)</text>
+        <line x1="90" y1="62" x2="820" y2="62" stroke="#eeece6" stroke-width="1"/>
+        <line x1="90" y1="122" x2="820" y2="122" stroke="#eeece6" stroke-width="1"/>
+        <line x1="90" y1="182" x2="820" y2="182" stroke="#eeece6" stroke-width="1"/>
+        <text x="82" y="66" text-anchor="end" font-size="11" fill="#565b66">+60%</text>
+        <text x="82" y="126" text-anchor="end" font-size="11" fill="#565b66">+40%</text>
+        <text x="82" y="186" text-anchor="end" font-size="11" fill="#565b66">+20%</text>
+        <text x="82" y="246" text-anchor="end" font-size="11" fill="#565b66">0</text>
+        <line x1="90" y1="242" x2="820" y2="242" stroke="#8b8f99" stroke-width="1.2"/>
+        <!-- own time marker -->
+        <line x1="420" y1="48" x2="420" y2="262" stroke="#b85624" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="420" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#b85624">OWN TIME</text>
+        <!-- bars: 3px per percentage point, zero at y = 242 -->
+        <rect x="120" y="167" width="60" height="75" rx="4" fill="#0f6b6e"/>
+        <text x="150" y="160" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">+25%</text>
+        <text x="150" y="264" text-anchor="middle" font-size="11.5" fill="#3a3d45">1.8M earlier</text>
+        <rect x="210" y="206" width="60" height="36" rx="4" fill="#0f6b6e"/>
+        <text x="240" y="199" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">+12%</text>
+        <text x="240" y="264" text-anchor="middle" font-size="11.5" fill="#3a3d45">1M earlier</text>
+        <rect x="300" y="218" width="60" height="24" rx="4" fill="#0f6b6e"/>
+        <text x="330" y="211" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">+8%</text>
+        <text x="330" y="264" text-anchor="middle" font-size="11.5" fill="#3a3d45">0.2M earlier</text>
+        <rect x="480" y="242" width="60" height="3" rx="1.5" fill="#0f6b6e"/>
+        <text x="510" y="235" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">&minus;1%</text>
+        <text x="510" y="264" text-anchor="middle" font-size="11.5" fill="#3a3d45">0.2M later</text>
+        <rect x="570" y="203" width="60" height="39" rx="4" fill="#0f6b6e"/>
+        <text x="600" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">+13%</text>
+        <text x="600" y="264" text-anchor="middle" font-size="11.5" fill="#3a3d45">0.6M later</text>
+        <rect x="660" y="134" width="60" height="108" rx="4" fill="#0f6b6e"/>
+        <text x="690" y="127" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">+36%</text>
+        <text x="690" y="264" text-anchor="middle" font-size="11.5" fill="#3a3d45">1M later</text>
+        <rect x="750" y="65" width="60" height="177" rx="4" fill="#0f6b6e"/>
+        <text x="780" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">+59%</text>
+        <text x="780" y="264" text-anchor="middle" font-size="11.5" fill="#3a3d45">1.4M later</text>
+        <text x="240" y="292" text-anchor="middle" font-size="12" fill="#565b66">&larr; parasites from the past</text>
+        <text x="645" y="292" text-anchor="middle" font-size="12" fill="#565b66">parasites from the future &rarr;</text>
+        <text x="420" y="322" text-anchor="middle" font-size="11.5" fill="#565b66">Above zero = the foreign parasites do less harm than the world's own. An arms race would push the right-hand bars below zero.</text>
+      </svg>
+      <figcaption>
+        <strong>Own-time parasites do the most harm.</strong> Parasites from the past are less
+        harmful in 300 of 360 comparisons, and parasites from the future in 253 of 360; only those
+        from just after a world's own time are about as harmful as its own. Medians across the 8
+        published runs; each bar compares foreign parasites with the world's own-time parasites.
+      </figcaption>
+    </figure>
+
+    <ul class="plain-list">
+      <li><strong>Not an arms race.</strong> Future parasites are never more harmful than a
+        world's own, on median, and the further in the future, the less harmful they are.</li>
+      <li><strong>Not cycling either.</strong> Old parasites don't come back into fashion: past
+        parasites stay less harmful by a roughly constant margin, however old.</li>
+      <li><strong>Two phases.</strong> Before about 1M steps everything turns over fast. From
+        1.2M on, parasites from anywhere in 1.2&ndash;2M are interchangeable in late worlds.</li>
+    </ul>
+    <p>
+      In short: parasites are adapted to their own time and replicators move away from them for
+      good, but parasites don't get generally better. That fits self-scan being fixed early,
+      parasites adapting to whatever replicator is common, and replicators stalling on the
+      parasites they know.
+    </p>
+  </section>
+
+  <!-- ==================== STRONGER TESTS ==================== -->
+  <section id="stronger">
+    <div class="part-banner">
+      <span class="part-tag b">Stronger Tests</span>
+      <h2>Giving an Arms Race Every Chance</h2>
+    </div>
+    <p>
+      A fair objection is that Stringmol makes an arms race hard: its recognition is narrow, and
+      parasites are mostly the replicator's own deletion mutants, so they look like kin by
+      construction. We built three variations to remove those obstacles.
+    </p>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">A</span>
+        <h3>Richer recognition: a "password" check</h3>
+      </div>
+      <p>
+        A new switch let a molecule's label test pass if the label is found <em>anywhere</em> on
+        its partner, so a tag and its check can change together and parasites would have to keep
+        up. Password checks spread somewhat (12&ndash;16% of molecules) but stayed in minor species,
+        and discrimination rose only a little, late. Time-shift tests showed the same turnover as
+        before: future parasites were less harmful, not more. Every check costs copying time, so
+        checks rarely pay.
+      </p>
+    </div>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">B</span>
+        <h3>Separating gene from machine</h3>
+      </div>
+      <p>
+        Here an inert 100-letter gene is copied blind by a separate 42-symbol machine, which also
+        translates the gene into a new machine, so parasites have to mimic the gene. All 10 runs
+        survived, but the system was static: parasites improved once, by about 0.6M steps, and
+        then had nothing to track, because the machine never changed. The machine sits at an
+        optimum. Working variants exist (38% of single-letter changes still give a working machine)
+        and are linked to their own genes, but none spreads: a blind copier has no recognition step
+        to improve, so every variant only pays a cost.
+      </p>
+    </div>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">C</span>
+        <h3>A machine with a built-in recognition step</h3>
+      </div>
+      <p>
+        Finally we gave the machine a second test: the gene must carry a tag from its tail, which
+        70% of gene-parasites had broken. In a first round of 10 runs this looked like an arms
+        race: future parasites were increasingly harmful while parasite share fell. A larger
+        confirmation round, with its tests and thresholds fixed in advance, did not confirm it:
+        110 runs comparing the tail check with the same rules without it and with a dummy check of
+        the same length and speed found no difference between them, and the tail check missed its
+        own test (p = 0.077 against a threshold of 0.01). The first result had counted matrix cells
+        as independent and had a control that happened to come out flat.
+      </p>
+      <p>
+        <strong>What the turnover actually is.</strong> In every gene-and-machine design, host and
+        parasite compatibility keeps changing, mostly through new start labels (the short tags a
+        machine uses to find where to start reading a gene). In 50 rebuilt contests, later
+        machine-gene pairs beat earlier ones without any parasites (ahead in 44 of 50), while the
+        label itself was close to neutral. Most label changes (30 of 50) were silent, like
+        synonymous mutations: they didn't change what was made. Lineage replays showed that a
+        better machine-gene background, not the label, is what helps a rare founder establish. So
+        the labels hitchhike on generally fitter pairs rather than acting as defences; any part
+        played by parasites is at most a few percent and unresolved.
+      </p>
+    </div>
+
+    <div class="verdict amber">
+      <div class="verdict-title">What This Settles, and What It Doesn't</div>
+      <p>
+        For these chemistries and world sizes, parasites do not push Stringmol into an escalating
+        arms race. The ingredient that would need to accumulate, defence and counter-defence,
+        doesn't appear, because the host's main response is a cheap change of compatibility that
+        parasites, born as copies of current hosts, inherit by descent. Still open: what made the
+        winning machine-gene backgrounds better, whether a recognition step could evolve rather
+        than be designed in, and whether a parasite lineage the hosts cannot produce themselves
+        would behave differently.
+      </p>
+    </div>
+
+    <div class="sidebar-note">
+      <strong>How these results were checked.</strong> Two outside reviews shaped the later work.
+      The lessons we kept: count runs, not matrix cells, as the unit of evidence; fix tests and
+      thresholds before the runs; check that every run finished before scoring; make sure the
+      inputs to a contest can't contaminate it (one round had five parasite pools containing a
+      competitor, and was redone); and keep superseded results on record rather than overwrite
+      them. <code>smol</code> matches the C++ code reaction for reaction, and the paper's own runs
+      statistically at world level.
+    </div>
+  </section>
+
+  <footer>
+    <span>Stringmol / <code>smol</code> &middot; Parasitism summary for general readers</span>
+    <span>Details: <code>docs/parasitism.md</code> &middot; <code>docs/findings.md</code> sections 17&ndash;37</span>
+  </footer>
+
+</main>
+</body>
+</html>

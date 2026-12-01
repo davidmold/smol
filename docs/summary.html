@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stringmol / smol — Project Summary (Part A &amp; Part B)</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-soft: #f3f1eb;
+    --ink: #1c1e22;
+    --ink-muted: #565b66;
+    --border: #e5e2d9;
+    --teal: #0f6b6e;
+    --teal-soft: #eaf4f4;
+    --teal-border: #b8dcdd;
+    --amber: #b85624;
+    --amber-soft: #fdf2ec;
+    --amber-border: #efc8b4;
+    --slate: #3a4f66;
+    --slate-soft: #eef2f6;
+    --shadow: 0 1px 3px rgba(20, 24, 31, 0.05), 0 8px 24px rgba(20, 24, 31, 0.04);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16.5px;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top navigation bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(250, 249, 246, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand span { color: var(--teal); }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 14px;
+  }
+  .nav-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--teal); }
+
+  /* Main container */
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 44px 24px 88px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 40px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1, h2, h3 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.2vw, 2.85rem);
+    line-height: 1.16;
+    margin: 0 0 16px;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 18.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    margin: 0 0 24px;
+    max-width: 740px;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .meta-strip strong { color: var(--ink); font-weight: 600; }
+
+  /* Question box */
+  .question-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+    margin: 28px 0 40px;
+  }
+  .question-box .q-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  .question-box .q-text {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    line-height: 1.45;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .question-box p:last-child {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+
+  /* Section headers */
+  .part-banner {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 56px 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .part-tag {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .part-tag.a { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .part-tag.b { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .part-banner h2 {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+    line-height: 1.25;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    margin: 28px 0 10px;
+    line-height: 1.3;
+  }
+
+  p { margin: 0 0 15px; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.87em;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #2b2f36;
+  }
+
+  /* Verdict callout */
+  .verdict {
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 20px 0 28px;
+  }
+  .verdict.teal {
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+  }
+  .verdict.amber {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+  }
+  .verdict-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .verdict.teal .verdict-title { color: var(--teal); }
+  .verdict.amber .verdict-title { color: var(--amber); }
+  .verdict p { margin: 0; font-size: 15.8px; color: var(--ink); }
+
+  /* Stat strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    margin: 22px 0 30px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-num {
+    font-family: Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .stat-card.amber .stat-num { color: var(--amber); }
+  .stat-label {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* Diagram figure */
+  .diagram-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 14px;
+    margin: 26px 0 32px;
+    box-shadow: var(--shadow);
+  }
+  .diagram-card figcaption {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .diagram-card svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Finding cards */
+  .finding {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 18px 0;
+    box-shadow: var(--shadow);
+  }
+  .finding-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .finding-num {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .finding.b-card .finding-num {
+    background: var(--amber);
+    width: auto;
+    border-radius: 6px;
+    padding: 2px 9px;
+    height: auto;
+  }
+  .finding-head h3 {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+  .finding p:last-child, .finding ul:last-child { margin-bottom: 0; }
+  .finding ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  .finding li { margin-bottom: 6px; font-size: 15.2px; }
+  .finding li:last-child { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  .badge.live { background: #e2f5e9; color: #1b6e3c; border: 1px solid #b4e2c5; }
+  .badge.next { background: var(--slate-soft); color: var(--slate); border: 1px solid #cfd8e3; }
+
+  /* Two-column comparison */
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+    margin: 20px 0 28px;
+  }
+  .col-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .col-box h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate);
+  }
+  .col-box p { margin: 0; font-size: 15px; color: var(--ink-muted); }
+  .col-box p strong { color: var(--ink); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 14.5px;
+    box-shadow: var(--shadow);
+  }
+  th {
+    text-align: left;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.muted { color: var(--ink-muted); }
+
+  /* Note / sidebar */
+  .sidebar-note {
+    background: var(--slate-soft);
+    border: 1px solid #d5dde7;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 26px 0;
+    font-size: 14.8px;
+    color: #2f3b4a;
+  }
+  .sidebar-note strong { color: var(--ink); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 28px 16px 64px; }
+    .finding, .question-box { padding: 18px; }
+    .topbar-inner { padding: 10px 16px; }
+  }
+
+  @media print {
+    .topbar { display: none; }
+    body { background: #fff; font-size: 11pt; }
+    .finding, .stat-card, .diagram-card, .col-box, table { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">Stringmol <span>/ smol</span></a>
+    <nav class="nav-links">
+      <a href="#setup">The Setup</a>
+      <a href="#part-a">Part A: Findings</a>
+      <a href="#why-ceiling">Why It Stops</a>
+      <a href="#part-b">Part B: Next</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <section class="hero">
+    <div class="eyebrow">Project Summary &middot; December 2026</div>
+    <h1>Can Simple Self-Copying Strings Keep Evolving?</h1>
+    <p class="subtitle">
+      A high-level summary of what we found by running hundreds of long, replicated digital-chemistry
+      experiments in <strong>Stringmol</strong> (Part&nbsp;A), and what we are testing next to see
+      what it takes to break past the ceiling (Part&nbsp;B).
+    </p>
+    <div class="meta-strip">
+      <span><strong>Simulator:</strong> <code>smol</code> (Rust reimplementation of Stringmol)</span>
+      <span><strong>Part A:</strong> Closed (Findings 1&ndash;39)</span>
+      <span><strong>Part B:</strong> Candidate B1 Stage&nbsp;1 running</span>
+    </div>
+  </section>
+
+  <section class="question-box" id="setup">
+    <div class="q-label">The Core Question</div>
+    <p class="q-text">
+      Can a minimal chemistry of self-copying strings keep inventing genuinely new kinds of
+      replicator, or does it always settle into one ecology and stop?
+    </p>
+    <p>
+      <strong>How Stringmol works in brief:</strong> Developed at the University of York
+      (Hickinbotham, Stepney et&nbsp;al.), Stringmol puts short strings of 33 symbols (26 letters plus
+      7 simple instructions like search, branch, copy, and cut) onto a 2D grid. Neighbouring strings
+      bind when their sequences match, and one runs its instructions to copy its partner into an
+      empty neighbouring cell, with occasional random mutations and random decay. Nothing tells a
+      string what to be — parasites, partnerships, and new copying strategies have to arise on their
+      own. By rebuilding Stringmol in Rust (<code>smol</code>, verified step-for-step against the
+      original C++ across 23,040 reactions, and much faster), we could finally
+      run large arenas, 10&ndash;20&nbsp;million-step trajectories, and controlled causal
+      interventions.
+    </p>
+  </section>
+
+  <!-- ==================== PART A ==================== -->
+  <section id="part-a">
+    <div class="part-banner">
+      <span class="part-tag a">Part A &middot; Closed</span>
+      <h2>What Unmodified Stringmol Actually Does</h2>
+    </div>
+
+    <div class="verdict teal">
+      <div class="verdict-title">Bottom Line of Part A</div>
+      <p>
+        Baseline Stringmol is genuinely inventive at first — it makes <strong>one or two real
+        structural transitions</strong> — and then hits a ceiling. Across 120&nbsp;million small-world
+        steps, a 10&times; larger world run to 15&nbsp;million steps, and dozens of chemistry tweaks,
+        no third kind of replicator appeared: populations settle into churn within a single
+        ecological regime.
+      </p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num">23,040</div>
+        <div class="stat-label">reactions matched step-for-step against the original C++ simulator</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">1&ndash;2</div>
+        <div class="stat-label">structural transitions before baseline Stringmol settles and stops</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">120M+</div>
+        <div class="stat-label">small-world steps, plus 5.2M more in the big world, tracked inside the processive state</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">110 runs</div>
+        <div class="stat-label">pre-registered confirmation testing whether recognition drives an arms race</div>
+      </div>
+    </div>
+
+    <!-- Part A SVG Diagram -->
+    <figure class="diagram-card">
+      <svg viewBox="0 0 840 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Part A evolutionary ladder showing transitions and ceiling">
+        <defs>
+          <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f6b6e"/>
+          </marker>
+          <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b8f99"/>
+          </marker>
+        </defs>
+
+        <!-- Stage 0: Seed -->
+        <rect x="14" y="64" width="138" height="92" rx="10" fill="#f3f1eb" stroke="#d5d1c6" stroke-width="1.5"/>
+        <text x="83" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#565b66" letter-spacing="0.06em">START</text>
+        <text x="83" y="109" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#1c1e22">Seed Replicase</text>
+        <text x="83" y="129" text-anchor="middle" font-size="12" fill="#565b66">64 symbols</text>
+        <text x="83" y="145" text-anchor="middle" font-size="12" fill="#565b66">1 copy / binding</text>
+
+        <!-- Arrow 0 -> 1 -->
+        <line x1="152" y1="110" x2="196" y2="110" stroke="#0f6b6e" stroke-width="2" marker-end="url(#arrowTeal)"/>
+        <text x="174" y="99" text-anchor="middle" font-size="11" font-weight="600" fill="#0f6b6e">routine</text>
+
+        <!-- Stage 1: Short self-scanners -->
+        <rect x="202" y="54" width="174" height="112" rx="10" fill="#eaf4f4" stroke="#0f6b6e" stroke-width="1.5"/>
+        <text x="289" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f6b6e" letter-spacing="0.06em">TRANSITION 1 (EARLY)</text>
+        <text x="289" y="98" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#1c1e22">Short Self-Scanners</text>
+        <text x="289" y="118" text-anchor="middle" font-size="12" fill="#3a4a4c">~28 symbols &middot; 1 copy / bind</text>
+        <text x="289" y="135" text-anchor="middle" font-size="12" fill="#3a4a4c">Parasite turnover &amp; stalling</text>
+        <text x="289" y="152" text-anchor="middle" font-size="11.5" fill="#565b66">(No escalating arms race)</text>
+
+        <!-- Arrow 1 -> 2 -->
+        <line x1="376" y1="110" x2="424" y2="110" stroke="#0f6b6e" stroke-width="2" marker-end="url(#arrowTeal)"/>
+        <text x="400" y="96" text-anchor="middle" font-size="11" font-weight="600" fill="#0f6b6e">rare</text>
+        <text x="400" y="128" text-anchor="middle" font-size="10.5" fill="#565b66">(3&ndash;4.5M)</text>
+
+        <!-- Stage 2: Processive -->
+        <rect x="430" y="54" width="182" height="112" rx="10" fill="#eaf4f4" stroke="#0f6b6e" stroke-width="1.5"/>
+        <text x="521" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f6b6e" letter-spacing="0.06em">TRANSITION 2</text>
+        <text x="521" y="98" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#1c1e22">Processive Amplifiers</text>
+        <text x="521" y="118" text-anchor="middle" font-size="12" fill="#3a4a4c">~40&ndash;75 symbols</text>
+        <text x="521" y="135" text-anchor="middle" font-size="12" fill="#3a4a4c">~26&ndash;46 copies / binding</text>
+        <text x="521" y="152" text-anchor="middle" font-size="11.5" fill="#565b66">Gated by neighbour fit</text>
+
+        <!-- Ceiling wall -->
+        <line x1="648" y1="24" x2="648" y2="205" stroke="#b85624" stroke-width="2.5" stroke-dasharray="6,5"/>
+        <text x="648" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#b85624" letter-spacing="0.07em">THE CEILING</text>
+
+        <!-- Arrow 2 -> outcomes -->
+        <line x1="612" y1="78" x2="668" y2="56" stroke="#8b8f99" stroke-width="1.5" marker-end="url(#arrowMuted)"/>
+        <line x1="612" y1="110" x2="668" y2="110" stroke="#8b8f99" stroke-width="1.5" marker-end="url(#arrowMuted)"/>
+        <line x1="612" y1="142" x2="668" y2="168" stroke="#8b8f99" stroke-width="1.5" marker-end="url(#arrowMuted)"/>
+
+        <!-- Outcomes -->
+        <rect x="674" y="34" width="154" height="44" rx="8" fill="#ffffff" stroke="#d5d1c6" stroke-width="1.2"/>
+        <text x="751" y="53" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">Big world (to 15M)</text>
+        <text x="751" y="69" text-anchor="middle" font-size="11" fill="#565b66">Stable, diverse churn</text>
+
+        <rect x="674" y="88" width="154" height="44" rx="8" fill="#ffffff" stroke="#d5d1c6" stroke-width="1.2"/>
+        <text x="751" y="107" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">Small worlds (bloat)</text>
+        <text x="751" y="123" text-anchor="middle" font-size="11" fill="#565b66">Filler growth &amp; 3/12 loss</text>
+
+        <rect x="674" y="146" width="154" height="44" rx="8" fill="#ffffff" stroke="#d5d1c6" stroke-width="1.2"/>
+        <text x="751" y="165" text-anchor="middle" font-size="12" font-weight="600" fill="#1c1e22">16-symbol optimum</text>
+        <text x="751" y="181" text-anchor="middle" font-size="11" fill="#565b66">83 copies/5k &middot; then quiet</text>
+
+        <!-- Bottom note on STRANDCOPY -->
+        <text x="420" y="222" text-anchor="middle" font-size="12" fill="#565b66">
+          Separate copy-strand variant (STRANDCOPY): evolves obligate 2-way borrowing pairs (~15 symbols total), then also stops.
+        </text>
+      </svg>
+      <figcaption>
+        <strong>The Part A trajectory.</strong> Unmodified Stringmol climbs one routine step (short self-scanners) and
+        one rare second step (processive amplifiers), after which every population we tracked settled within that regime.
+      </figcaption>
+    </figure>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">1</span>
+        <h3>Parasites are real and powerful — but they produce turnover, not an escalating arms race</h3>
+      </div>
+      <p>
+        The influential 2021 Stringmol paper argued that parasites drive an ongoing arms race toward
+        more complex replicators. Because <code>smol</code> let us intervene directly in the authors'
+        own archived worlds, we could test each piece of that story causally:
+      </p>
+      <ul>
+        <li><strong>What holds up:</strong> Parasites genuinely suppress populations (removing them
+          lifted numbers in 8/8 runs by a median of +3,087 molecules) and genuinely select for slower
+          "self-scanning" replicators that resist them (winning 4/6 direct competitions and tracking
+          parasite multiplication in a clean dose-response).</li>
+        <li><strong>What changes the story:</strong> Parasites don't create self-scan. It appears
+          anyway when parasites cannot multiply (10/10 runs), built by ordinary mutation through
+          non-copying intermediates. Parasites only decide whether it spreads once it exists: they
+          filter new traits rather than invent them, so more parasite pressure doesn't mean more
+          innovation. Later
+          replicators cope mostly by <em>stalling</em> on familiar parasites rather than evolving
+          general self/non-self discrimination (they still copy roughly two-thirds of their own fresh
+          mutants). And across 2,400 time-shift swaps, parasites are most harmful to hosts of their
+          own era and <em>less</em> harmful when moved forward or backward in time. In an arms race,
+          later parasites would do more damage to earlier hosts. Instead the effect fades in both
+          directions, and most of the change happens in the first million steps.</li>
+        <li><strong>Even stronger tests didn't unlock an arms race:</strong> Adding flexible
+          "password" checks, separating an inert gene from its copying machine, and engineering a
+          dedicated tail-check recognition step all failed to produce a confirmed arms race (a
+          110-run pre-registered confirmation withdrew an early hint). Where compatibility kept
+          changing, it was mostly through new start labels (the short tags a machine uses to find
+          where to start reading a gene). Most of these label changes were silent, like synonymous
+          mutations: they didn't change what was made. Direct contests and lineage replays showed
+          the labels were <em>hitchhiking</em> on generally fitter gene-machine pairs rather than
+          acting as defences.</li>
+      </ul>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">2</span>
+        <h3>Bigger arenas prevent extinction, and one made a rare second transition</h3>
+      </div>
+      <p>
+        Scaling the world up roughly 10&times; (from 125&times;100 to 400&times;300 cells) did not
+        make evolution invent faster per unit area, but it changed stability dramatically: none of
+        four big worlds went extinct over 10&nbsp;million steps, compared with roughly 40&ndash;45%
+        extinction in small worlds.
+      </p>
+      <p>
+        In one big world, at 3&ndash;4.5&nbsp;million steps, a parasitic crisis gave rise to a
+        <strong>genuinely new kind of replicator</strong>: <em>processive (amplifying)
+        replicators</em>, roughly twice as long (~40&ndash;75 symbols), that stay bound to a partner
+        and continuously pump out roughly 26&ndash;46 exact copies per reaction instead of one. This
+        happened in one run of four: three replicate big worlds did not repeat it by 10&nbsp;million
+        steps. Once present, processive replicators readily invade most evolved small worlds from
+        just 20 molecules — yet across 38 small worlds run from the seed to 10&nbsp;million steps,
+        they appeared only briefly in three and never spread. Replays from one primed evolved state
+        established them about 5% of the time.
+      </p>
+      <p>
+        In the big world they went on to dominate: about 60% of molecules from 6&nbsp;million steps,
+        and 83&ndash;90% from 10 to 15&nbsp;million. The rest of Part&nbsp;A studied this kind of replicator: how often it
+        arises, what stops it establishing, and what it leads to (findings 3 and 4).
+      </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">3</span>
+        <h3>Entering the processive state is gated by local neighbourhood fit</h3>
+      </div>
+      <p>
+        Why do processive mutants arise repeatedly in small worlds and almost always vanish (~5%
+        establishment even from the most primed state)? A pre-registered 240-run experiment across
+        120 well-spaced sites found an ecological barrier: whether a rare processive
+        newcomer takes hold depends strongly on the <strong>match between its genotype and its
+        immediate neighbours</strong> (interaction <em>p</em>&nbsp;=&nbsp;0.005). A newcomer from the
+        local family established almost twice as often among its own family (27% vs 15%), while an
+        unrelated processive newcomer showed the opposite pattern (13% vs 30%). How the neighbours
+        help is unresolved: the proposed mechanism (relatives copying the newcomer faithfully) was
+        not supported, though compatible residents did use the newcomer as a template less often.
+      </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">4</span>
+        <h3>Beyond the processive state: no third kind of replicator appeared</h3>
+      </div>
+      <p>
+        To test whether the processive state leads to anything further, we continued 12 established
+        processive small worlds for 10&nbsp;million more steps each (120M steps total) and restored
+        the big world to run from 9.8M to 15M steps:
+      </p>
+      <ul>
+        <li><strong>The big world stayed stationary:</strong> processive share stayed at 83&ndash;90%
+          and length stayed at 50&ndash;74 symbols across the entire 5.2M-step extension, with a
+          constant functional mix even through a wave of variant turnover.</li>
+        <li><strong>Small worlds bloated, collapsed, or snapped to a compact optimum:</strong> 3 of
+          12 lost the processive state altogether. Six lengthened from 46&ndash;69 to 115&ndash;169
+          symbols — but step-by-step traces and head-to-head contests showed that the extra length
+          was mostly <em>unexecuted filler</em>. Longer variants spread locally by pushing their
+          binding site rightward so they hijacked shorter relatives as active copiers, while actually
+          becoming slower and losing badly once cross-binding was lost.</li>
+        <li><strong>"Fast and compact" still wins:</strong> In one small world, a compact
+          <strong>16-symbol processive replicator</strong> swept to dominance (executing 100% of
+          itself and making 83 exact copies per 5,000 steps). In head-to-head contests it beat every
+          bloated 113&ndash;129-symbol giant by 99&ndash;100%, and once it took over, the world
+          stayed quiet for the remaining 8&nbsp;million steps.</li>
+      </ul>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">5</span>
+        <h3>Changing the copying rules yielded obligate partnerships — and the same ceiling</h3>
+      </div>
+      <p>
+        Across a wide battery of rule variations — strand displacement, binding strength rules,
+        two-sided reactions, UV damage, gene-and-machine constructors, and side-on "tree" worlds with
+        light and shading — one genuinely new ecological interaction emerged spontaneously:
+        <strong>obligate partnerships</strong>, in the chemistry where copies are built on a
+        separate new strand (<code>STRANDCOPY</code>).
+      </p>
+      <p>
+        An obligate partnership is a pair of molecule types that can only reproduce together.
+        Neither can copy itself; each copies the other. In the clearest case one partner is a tiny
+        4-symbol "borrower" (<code>F^O&gt;</code>) with no copying code of its own: once bound, it
+        jumps into its partner's copying code and runs it. Copies flow both ways, but neither
+        molecule copies its own kind. Put either member alone into a world and it dies out (0 of 16 runs);
+        put the pair together and it fills the grid (40 of 40). Removal and lineage tests showed
+        these pairs maintain themselves through their descendants.
+      </p>
+      <p>
+        But they didn't lead anywhere new. Together the two partners are about 15 symbols, no
+        longer than a single replicator: a cheaper way of copying split across two molecules, not
+        added complexity. In the runs we made they never built a third functional role.
+      </p>
+    </div>
+
+    <div class="sidebar-note">
+      <strong>A methodological lesson from Part A:</strong> Standard sequence-distance "novelty"
+      metrics failed in diverse processive worlds, flagging a large share of molecules as "novel"
+      in almost every sample simply because unexecuted filler drifts fast. Telling a real
+      evolutionary transition apart from background churn requires <strong>functional
+      classification</strong>, <strong>causal knockouts</strong>, and <strong>head-to-head
+      contests</strong> — paired with pre-registered criteria and run-level statistics.
+    </div>
+  </section>
+
+  <!-- ==================== WHY IT STOPS ==================== -->
+  <section id="why-ceiling">
+    <h3>Why does baseline Stringmol stop? Two competing explanations</h3>
+    <p>
+      Part&nbsp;A leaves us with a clean scientific fork. There are two plausible reasons unmodified
+      Stringmol hits a ceiling after 1&ndash;2 transitions, and Part&nbsp;B is built specifically to
+      tell them apart:
+    </p>
+    <div class="two-col">
+      <div class="col-box">
+        <h4>Hypothesis 1 &middot; The Environment (Physics)</h4>
+        <p>
+          <strong>Empty space is effectively the only thing molecules compete for.</strong> Copying costs no fuel
+          or materials; eating or cutting a neighbour gives no resource; one replicator never creates
+          a new nutrient for another to live on; and on an open grid nothing pays off except making
+          more copies per binding. Under those rules, evolution always collapses back onto one
+          copying-output frontier.
+        </p>
+      </div>
+      <div class="col-box">
+        <h4>Hypothesis 2 &middot; Evolvability (The Language)</h4>
+        <p>
+          <strong>Stringmol's instruction set may be too brittle to mutate into new roles.</strong>
+          In a mutational scan of a hand-built self-replicator, the copying core tolerated almost no
+          single substitutions without breaking, and a search could not make it much more robust. If that is the real bottleneck, even opening up rich new ecological
+          niches won't produce new kinds of replicator — evolution will stay stuck because the
+          mutational paths aren't traversable.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PART B ==================== -->
+  <section id="part-b">
+    <div class="part-banner">
+      <span class="part-tag b">Part B &middot; In Progress</span>
+      <h2>Testing What Breaks the Ceiling</h2>
+    </div>
+
+    <div class="verdict amber">
+      <div class="verdict-title">The Part B Strategy</div>
+      <p>
+        Keep Stringmol's exact 7 instructions untouched — no hand-built "predator" or "helper"
+        opcodes — and add <strong>one minimal physical or ecological rule at a time</strong>. Every
+        candidate runs alongside unmodified baseline and single-change control arms, is scored on
+        <strong>net-gain functional classes</strong> (not sequence churn), and is never called
+        negative before <strong>10&nbsp;million steps</strong>.
+      </p>
+    </div>
+
+    <!-- Part B SVG Diagram -->
+    <figure class="diagram-card">
+      <svg viewBox="0 0 840 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Part B three orthogonal candidates">
+        <!-- B1 -->
+        <rect x="12" y="16" width="260" height="208" rx="12" fill="#fdf2ec" stroke="#b85624" stroke-width="1.8"/>
+        <text x="30" y="40" font-size="11" font-weight="700" fill="#b85624" letter-spacing="0.07em">B1 &middot; RUNNING NOW</text>
+        <text x="30" y="62" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#1c1e22">Conserved Energy + Lysis</text>
+        <!-- mini flow -->
+        <rect x="30" y="78" width="66" height="32" rx="6" fill="#fff" stroke="#efc8b4"/>
+        <text x="63" y="98" text-anchor="middle" font-size="11.5" fill="#565b66">Trickle</text>
+        <text x="108" y="99" text-anchor="middle" font-size="14" fill="#b85624">&rarr;</text>
+        <rect x="118" y="78" width="64" height="32" rx="6" fill="#fff" stroke="#efc8b4"/>
+        <text x="150" y="98" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1e22">Prey</text>
+        <text x="193" y="99" text-anchor="middle" font-size="14" fill="#b85624">&rarr;</text>
+        <rect x="203" y="78" width="54" height="32" rx="6" fill="#b85624"/>
+        <text x="230" y="98" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">Eater</text>
+        <text x="30" y="132" font-size="12.5" fill="#3a3d45">Copying costs local energy.</text>
+        <text x="30" y="150" font-size="12.5" fill="#3a3d45">Cutting a partner's original body</text>
+        <text x="30" y="168" font-size="12.5" fill="#3a3d45">dissolves it into private fuel.</text>
+        <text x="30" y="196" font-size="11.5" font-weight="600" fill="#b85624">Tests: predators, scavengers, defence</text>
+
+        <!-- B2 -->
+        <rect x="290" y="16" width="260" height="208" rx="12" fill="#ffffff" stroke="#cfd8e3" stroke-width="1.5"/>
+        <text x="308" y="40" font-size="11" font-weight="700" fill="#3a4f66" letter-spacing="0.07em">B2 &middot; NEXT</text>
+        <text x="308" y="62" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#1c1e22">Compartments / Protocells</text>
+        <!-- mini vesicles -->
+        <circle cx="348" cy="96" r="20" fill="#eef2f6" stroke="#3a4f66" stroke-width="1.5"/>
+        <circle cx="342" cy="92" r="3" fill="#0f6b6e"/><circle cx="354" cy="94" r="3" fill="#b85624"/><circle cx="347" cy="103" r="3" fill="#0f6b6e"/>
+        <text x="386" y="100" text-anchor="middle" font-size="14" fill="#3a4f66">&rarr;</text>
+        <circle cx="422" cy="96" r="16" fill="#eef2f6" stroke="#3a4f66" stroke-width="1.5"/>
+        <circle cx="418" cy="94" r="2.5" fill="#0f6b6e"/><circle cx="426" cy="98" r="2.5" fill="#b85624"/>
+        <circle cx="460" cy="96" r="16" fill="#eef2f6" stroke="#3a4f66" stroke-width="1.5"/>
+        <circle cx="456" cy="95" r="2.5" fill="#0f6b6e"/><circle cx="464" cy="98" r="2.5" fill="#b85624"/>
+        <text x="308" y="132" font-size="12.5" fill="#3a3d45">Molecules live in dividing bags</text>
+        <text x="308" y="150" font-size="12.5" fill="#3a3d45">(split 50/50 at capacity; whole</text>
+        <text x="308" y="168" font-size="12.5" fill="#3a3d45">compartments live or die together).</text>
+        <text x="308" y="196" font-size="11.5" font-weight="600" fill="#3a4f66">Tests: helpers, stabilisers, cycles</text>
+
+        <!-- B3 -->
+        <rect x="568" y="16" width="260" height="208" rx="12" fill="#ffffff" stroke="#cfd8e3" stroke-width="1.5"/>
+        <text x="586" y="40" font-size="11" font-weight="700" fill="#3a4f66" letter-spacing="0.07em">B3 &middot; THIRD</text>
+        <text x="586" y="62" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#1c1e22">Cross-Feeding Web</text>
+        <!-- mini chain -->
+        <rect x="586" y="80" width="44" height="28" rx="6" fill="#eef2f6" stroke="#3a4f66"/>
+        <text x="608" y="98" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1e22">C&#x2080;</text>
+        <text x="641" y="98" text-anchor="middle" font-size="13" fill="#3a4f66">&rarr;</text>
+        <rect x="651" y="80" width="44" height="28" rx="6" fill="#eef2f6" stroke="#3a4f66"/>
+        <text x="673" y="98" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1e22">C&#x2081;</text>
+        <text x="706" y="98" text-anchor="middle" font-size="13" fill="#3a4f66">&rarr;</text>
+        <rect x="716" y="80" width="44" height="28" rx="6" fill="#eef2f6" stroke="#3a4f66"/>
+        <text x="738" y="98" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1e22">C&#x2082;</text>
+        <text x="774" y="98" text-anchor="middle" font-size="13" fill="#565b66">&hellip;</text>
+        <text x="586" y="132" font-size="12.5" fill="#3a3d45">Only nutrient C&#x2080; enters from</text>
+        <text x="586" y="150" font-size="12.5" fill="#3a3d45">outside. Each consumer excretes</text>
+        <text x="586" y="168" font-size="12.5" fill="#3a3d45">the next nutrient in the chain.</text>
+        <text x="586" y="196" font-size="11.5" font-weight="600" fill="#3a4f66">Tests: multi-step food webs</text>
+      </svg>
+      <figcaption>
+        <strong>Three orthogonal tests of the Part&nbsp;A ceiling.</strong> Each targets a different missing ingredient:
+        conserved matter &amp; predation (B1), group-level privatisation (B2), and chemical niche construction (B3).
+      </figcaption>
+    </figure>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">B1</span>
+        <h3>Conserved Energy + Lytic Digestion <span class="badge live">Stage 1 Running</span></h3>
+      </div>
+      <p>
+        <strong>The physics:</strong> Every grid cell receives a slow trickle of energy that diffuses
+        to neighbours. Writing a copied symbol costs 1 unit of energy (if energy runs out, the
+        reaction pauses cleanly rather than making garbled fragments), and when a molecule decays,
+        85% of the energy in its symbols, plus anything in its fuel tank, returns to its cell. Living molecules therefore hold concentrated
+        packages of energy. Cutting a partner's original strand with Stringmol's existing cut
+        instruction (<code>%</code>) dissolves those symbols into a private fuel tank on the cutter —
+        turning an existing instruction into thermodynamically consistent predation.
+      </p>
+      <p>
+        <strong>What Stage&nbsp;0 pre-checks already caught and verified:</strong>
+      </p>
+      <ul>
+        <li><strong>A critical pre-check save (G0):</strong> Checking evolved Part&nbsp;A worlds first
+          revealed that in 8 of 11 evolved states, 90&ndash;100% of products are released by
+          cutting the <em>partner</em> (typically a copy written onto the partner's tail), not the
+          copier's own string. A naive "dissolve
+          every partner cut" rule would have broken normal replication. The refined rule
+          (<code>LYSIS 2</code>) dissolves only original pre-binding partner material, leaving
+          normal copy-release completely intact (verified on the 16-symbol processive replicator:
+          85 copies in baseline, 0 under the naive rule, 85 under <code>LYSIS 2</code>).</li>
+        <li><strong>Exact accounting &amp; calibration (G1&ndash;G5):</strong> Energy conservation
+          held to within 4&times;10<sup>&minus;6</sup> over a 100k-step run (unit tests check it
+          every step, one- and two-sided), resumed runs matched byte-for-byte, and an inflow of
+          <code>0.015</code>/cell/step kept worlds energy-limited: in four of five worlds continued
+          to 1M steps, replicators shortened to 14&ndash;32 symbols while occupancy stayed at
+          26&ndash;62% and cell energy at 5&ndash;17 out of 80 (the fifth lengthened, with its
+          cells drained). A prey body is worth ~1.7&times; the energy in its predator's cell.</li>
+        <li><strong>An explicit watch-out:</strong> An injected 16-symbol processive replicator was
+          cheap enough to escape the energy limit and fill the grid to 99%. Rather than retuning
+          around it, that risk is pre-registered as a prediction — with a length-independent
+          per-instruction cost (<code>E_STEP</code>) already built and held in reserve if short
+          processives routinely escape.</li>
+      </ul>
+      <p>
+        <strong>Running now:</strong> Three matched arms — <em>baseline</em>, <em>energy only</em>,
+        and <em>energy + lysis</em> — with 30 small worlds per arm to 2M steps, 10 per arm continued
+        to 10M, and a 400&times;300 big world for each energy arm to 10M (the baseline big worlds
+        are Part&nbsp;A's own). Success requires spontaneous lysis-funded
+        predators (&ge;50% of copying funded from their private tank) persisting at &ge;5% for
+        &ge;300k steps in &ge;2 runs, confirmed by prey-removal knockouts.
+      </p>
+    </div>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">B2</span>
+        <h3>Compartments / Protocells <span class="badge next">Queued Next</span></h3>
+      </div>
+      <p>
+        <strong>The physics:</strong> Run unmodified Stringmol inside a toroidal grid of small
+        compartments (vesicles). Molecules react inside their own compartment; when a compartment
+        reaches capacity (e.g. 40&ndash;60 molecules), it splits 50/50 into a neighbouring slot, and
+        compartments occasionally die as a whole.
+      </p>
+      <p>
+        <strong>What it tests:</strong> First (B2a), whether group-level selection alone breaks the
+        parasite trap and allows multi-species cooperative replicators — or lets our earlier
+        gene-and-machine constructor beat plain copiers. Second (B2b), coupling compartment survival
+        to the chemical stability of the molecules inside it targets why our open-grid "tree"
+        worlds failed: a tough, non-copying structural molecule now protects the exact compartment
+        carrying it, creating a genuine division-of-labour trade-off between division speed and
+        durability.
+      </p>
+    </div>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">B3</span>
+        <h3>Metabolic Cross-Feeding Web <span class="badge next">Third Benchmark</span></h3>
+      </div>
+      <p>
+        <strong>The physics:</strong> Eight diffusing chemical nutrients live on the grid, with
+        <strong>only the first</strong> (C<sub>0</sub>) supplied externally. Copying costs energy,
+        and molecules earn energy by converting C<sub>0</sub>&nbsp;&rarr;&nbsp;C<sub>1</sub>&nbsp;&rarr;&nbsp;C<sub>2</sub>&nbsp;&rarr;&nbsp;&hellip;
+        whenever their sequence aligns to a nutrient's motif — with a trade-off that rewards
+        specialists over bloated generalists.
+      </p>
+      <p>
+        <strong>What it tests:</strong> Because C<sub>1</sub> literally does not exist until a
+        C<sub>0</sub>-consumer evolves and excretes it, B3 is the purest benchmark test of
+        <strong>niche construction</strong>: does Stringmol climb a multi-step food web of coexisting
+        specialists, or collapse into a single generalist, or stall at level&nbsp;0?
+      </p>
+    </div>
+
+    <h3>How Part B settles the bigger question</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%;">Outcome across B1&ndash;B3 (to 10M steps)</th>
+          <th style="width: 34%;">What it tells us</th>
+          <th style="width: 34%;">Next move</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>New, causally coupled functional classes emerge</strong> (e.g. predators, compartment helpers, or cross-feeders) where baseline controls stay flat</td>
+          <td>Supports the <strong>environment / physics hypothesis</strong>: Stringmol's 7-opcode language can keep inventing once the single-resource ceiling is removed.</td>
+          <td class="muted">Verify causal dependence via knockouts, then test whether the ecology climbs to a <em>subsequent</em> class (true open-ended ladder) or settles at 2 classes.</td>
+        </tr>
+        <tr>
+          <td><strong>All three candidates stay stuck</strong> at baseline classes through 10M (even when hand-built variants prove viable in Stage&nbsp;0/diagnosis)</td>
+          <td>Supports the <strong>evolvability hypothesis</strong>: the ceiling sits in the mutational brittleness of Stringmol's program space, not just the physics.</td>
+          <td class="muted">Focus on what makes an opcode chemistry evolvable (redundancy, softer neutrality, or meta-chemistry) rather than adding more environmental complexity.</td>
+        </tr>
+        <tr>
+          <td><strong>B1 shortens around the energy limit</strong> (short replicators escape it and fill most runs)</td>
+          <td>Directly tests the G5 prediction: per-symbol cost alone can be bypassed by shortening.</td>
+          <td class="muted">Switch on the pre-built length-independent cost (<code>E_STEP</code>) rather than tuning inflow, or pivot cleanly to B2.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <span>Stringmol / <code>smol</code> &middot; High-level overview for general readers</span>
+    <span>Full lab log: <code>docs/findings.md</code> &middot; <code>docs/parasitism.md</code> &middot; <code>docs/part_b.md</code></span>
+  </footer>
+
+</main>
+</body>
+</html>
