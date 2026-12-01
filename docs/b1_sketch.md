@@ -9,6 +9,9 @@ modified yet so Part A runs are undisturbed.
 - All new switches off by default (`CELL_ENERGY 0`, `LYSIS 0`) -> byte-identical to baseline `smol`.
 - Named `CELL_ENERGY` (not `ENERGY`) to avoid colliding with C++ Stringmol's legacy `ENERGY` key
   already present in `designs/*.conf`.
+- Three arms, so effects can be attributed: **baseline** (both off), **energy only**
+  (`CELL_ENERGY 1, LYSIS 0`), **full B1** (`CELL_ENERGY 1, LYSIS 1`). Same seeds, sizes and run
+  lengths in each.
 
 ---
 
@@ -126,6 +129,13 @@ if fpos < len {
     // ... existing pointer-rewind and ActiveDestroyed / PassiveDestroyed logic unchanged ...
 }
 ```
+
+**Both execution paths.** `World` has a second path in which the *passive* molecule executes
+(two-sided reactions; around `src/world.rs:1000-1045`), whose products are placed with the
+passive as copier and whose outcome is mirrored (`ActiveDestroyed` <-> `PassiveDestroyed`).
+The copy cost, stall and lysis credit must be wired into that path too, charging and crediting
+the molecule that is actually executing (and its cell). Otherwise two-sided runs leak or mint
+energy; the conservation test should include a `TWOSIDED 1` case.
 
 **Why this has zero exploits:**
 - Cutting `own` (`fs == 1`) is unchanged (spawns product, yields 0 energy).
@@ -317,20 +327,22 @@ Add two fast tests under `cargo test`:
    - Assert `(w.total_energy() - e0 - (influx - dissip + indel_delta)).abs() < 1e-6`.
 2. **`b1_no_free_energy_exploit`:**
    - Same world with `E_INFLUX 0.0` (closed box): assert `w.total_energy() <= e0 + indel_delta + 1e-6` at every step (no reaction sequence can create net energy).
+3. Both tests also run with `TWOSIDED 1`, so the passive-execution path is covered.
 
 ---
 
 ## 4. Stage 0 Sanity & Calibration Script (`experiments/part_b/b1_stage0.py`)
 
-Five automated pass/fail gates run **before** any Stage 1 screen is launched (~1–2 hours total on `aida`):
+Six automated gates run **before** any Stage 1 screen is launched (~1–2 hours total on `aida`):
 
 | Gate | What it tests | Pass criterion |
 |---|---|---|
+| **G0: Partner cuts in Part A** | Count `%` executions that cut the *partner* (`side[F] == 0`, nascent empty) per 100k steps in evolved Part A states (e.g. base runs at 1M and 2M, a processive small world, `big/classic_400x300` at 9.8M), via a counter in `cleave()` | Not pass/fail: report the rate and the species doing it. The design assumes partner cuts are rare in evolved worlds; if they are common, `LYSIS` changes ordinary dynamics from the first step rather than opening a new niche, and that must be stated in `B1_PLAN.md` (and is a finding in itself) |
 | **G1: Byte-identity** | Run `designs/base.conf` (50k steps) with old binary vs. new binary (`CELL_ENERGY 0`) | `sha256sum` identical on `popdy001.dat`, `species.tsv`, `copies.tsv` |
 | **G2: Conservation & no-exploit** | `cargo test b1_` + 100k-step check on `energy.tsv` (`E_total` vs. cumulative balance, plus `E_INFLUX 0` decay check) | Max conservation residual `< 1e-5`; `E_INFLUX 0` world declines monotonically in energy |
 | **G3: Checkpoint resume** | Run 50k uninterrupted (`CELL_ENERGY 1 LYSIS 1`) vs. 25k + `smol resume` to 50k | Byte-identical `popdy001.dat`, `species.tsv`, `copies.tsv`, `energy.tsv` |
-| **G4: Energy-limited calibration** | 10 seeds × 200k steps at `E_INFLUX` $\in \{0.002, 0.005, 0.015\}$ (`E_INIT 80`, `E_MAX 80`, `E_DIFFUSE 0.05`, `E_RETURN 0.85`, `E_LYSIS 0.85`, `E_MOL_MAX 80`) | Identify one `E_INFLUX` where: survival $\ge 8/10$, median occupancy at 200k is **35–70%** (genuinely energy-limited, not 97% space-saturated), and `stalls > 0` |
-| **G5: Predator physics probe** | Hand-built minimal lytic sequence reacted via `smol-react --lysis` against evolved autotrophs, then injected (20 molecules) into 3 calibrated G4 worlds (50k steps, mutation off) | Probe confirms `lysed_syms > 0` + self-copy; in-world log shows `spent_mol > 0` (proving the physics makes lysis-funded replication possible without seeding predators into Stage 1) |
+| **G4: Energy-limited calibration** | 10 seeds × 200k steps at `E_INFLUX` $\in \{0.002, 0.005, 0.015\}$ (`E_INIT 80`, `E_MAX 80`, `E_DIFFUSE 0.05`, `E_RETURN 0.85`, `E_LYSIS 0.85`, `E_MOL_MAX 80`) | Identify one `E_INFLUX` where: survival $\ge 8/10$, median occupancy at 200k is **35–70%** (genuinely energy-limited, not 97% space-saturated), and `stalls > 0`. Also report **what a prey molecule is worth**: `E_LYSIS × median length` against median `E_cell` in occupied cells and the trickle a cell receives over one reaction's length. At `E_LYSIS 0.85` eating a 30-mer funds less than one copy of itself, so if a prey's body is small next to the local supply, predation can never pay and a B1 negative would be about parameters, not physics |
+| **G5: Predator physics probe** | Hand-built minimal lytic sequence reacted via `smol-react --lysis` against evolved autotrophs, then injected (20 molecules) into 3 calibrated G4 worlds (50k steps, mutation off) | Probe confirms `lysed_syms > 0` + a net-gain self-copy (`--final`); in-world log shows `spent_mol > 0` (proving the physics makes lysis-funded replication possible without seeding predators into Stage 1) |
 
 ### Sketch of `experiments/part_b/b1_stage0.py`
 
@@ -431,5 +443,5 @@ def gate4_calibration():
 ## 5. What happens right after Stage 0 passes
 
 Once Gates 1–5 pass and a single calibrated `E_INFLUX` is locked in:
-1. Commit `experiments/part_b/B1_PLAN.md` fixing the Stage 1 parameters, sample size (30 small worlds to 2M steps + 1 big 300×200 world to 5M steps, `SPECIESFORGET 1`, `OFFSPRINGLOG 1`, `GZIPLOGS 1`), functional-class census thresholds (F4/F5/F6 from [part_b.md](part_b.md)), and the 1-day stop/pivot rule.
-2. Launch Stage 1 on `aida` after Part A finishes.
+1. Commit `experiments/part_b/B1_PLAN.md` fixing the Stage 1 parameters, sample size (30 small worlds to 2M steps + 1 big 300×200 world to 5M steps, `SPECIESFORGET 1`, `OFFSPRINGLOG 1`, `GZIPLOGS 1`), **for each of the three arms** (baseline, energy only, full B1); the subset continued to 10M before any negative is recorded (10 small worlds + the big world per arm); functional-class census thresholds (F4/F5/F6 from [part_b.md](part_b.md), scored on net gain with `smol-react --final`); predictions that distinguish the physics hypothesis from the evolvability alternative (part_b.md section 1); and the 1-day stop/pivot rule.
+2. Launch Stage 1 on `aida` (Part A closed 1 Dec).

@@ -1,9 +1,10 @@
 # Part B: Breaking the single-resource ceiling
 
-Working design document for Part B of the Stringmol / `smol` project. Part A tests whether
-unmodified Stringmol (and close sequence-recognition variants) keeps producing new kinds of
-replicator or settles and stops. Part B asks the generative half of the original question in
-[README.md](README.md):
+Working design document for Part B of the Stringmol / `smol` project. Part A (closed 1 Dec,
+Findings 1–39) asked whether unmodified Stringmol (and close sequence-recognition variants)
+keeps producing new kinds of replicator or settles and stops; under every condition tried it
+settled after one or two structural transitions. Part B asks the generative half of the
+original question in [README.md](README.md):
 
 > **What minimal physical or ecological ingredient is missing from a string-copying chemistry
 > so that it can keep producing new kinds of replicator, instead of settling into one ecology
@@ -11,13 +12,16 @@ replicator or settles and stops. Part B asks the generative half of the original
 
 ---
 
-## 1. Diagnosis from Part A (why Part B has to change the physics, not the opcodes)
+## 1. Working hypothesis from Part A (why Part B changes the physics, not the opcodes)
 
-Across Findings 1–37, every variation that tweaked copying mechanics, binding, recognition, or
-scale left the same attractor intact: **short and fast wins whenever nothing stops it**, with
-at most 1–2 structural transitions before the ecology settles.
+Across Findings 1–39, every variation that tweaked copying mechanics, binding, recognition, or
+scale left the same attractor intact: **selection maximises reliable copying output per binding
+and ignores everything else**, with at most 1–2 structural transitions before the ecology
+settles. (Early on that looks like "short and fast wins": the seed shrinks from 64 to ~30
+symbols. But the processive replicators that came later are about twice as long, so the axis is
+copying output, not shortness.)
 
-Three structural constraints in baseline Stringmol explain why:
+Our hypothesis is that three structural constraints in baseline Stringmol explain why:
 
 1. **One limiting resource (empty space), with free matter.** Copying creates symbols from
    nothing; decay is unconditional; cleaving or destroying a partner yields no resource. By
@@ -29,14 +33,30 @@ Three structural constraints in baseline Stringmol explain why:
    showed equilibrates into turnover or stalling rather than escalating into new kinds of
    replicator), the arrival of one replicator never creates a new physical or chemical resource
    that a different kind of replicator can live on.
-3. **No privatization of public goods.** In open 2D space, a molecule gets no reliable return
-   from non-copying or structural products it makes. That is why `gm` lost 40/40 to plain
-   copiers, `cell` lost under `DAMAGE`, and `VERTICAL` + `SHADE` produced a smothering lid of
-   stable junk rather than trees (Findings 8, 9, 11).
+3. **Nothing other than copying has a payoff.** There is no metabolism, no resource a
+   product could unlock, and no catalysis that helps anyone, so a non-copying or structural
+   product earns its maker nothing. That is why `gm` lost 40/40 to plain copiers, `cell` lost
+   under `DAMAGE`, and `VERTICAL` + `SHADE` produced a smothering lid of stable junk rather
+   than trees (Findings 8, 9, 11). (We do *not* claim that space prevents a maker from
+   benefiting: on a grid with local reproduction, neighbours tend to be kin, and Findings 38
+   shows a newcomer's fate depends on which family surrounds it. Compartments (B2) test the
+   stronger, privatised form of that coupling.)
+
+**The competing explanation: evolvability.** The language may be expressive enough but too
+brittle to evolve into anything new: Stringmol programs have little neutral room (the copy core
+of a hand-built self-replicator tolerated no single substitution at most positions, and a
+60-round local search could not make it meaningfully more robust; `experiments/selfrep/`). On
+that view the ceiling is in the language after all, as a matter of how it evolves rather than
+what it can express. Part B is designed to tell the two apart (section 4): if candidates that
+change the physics produce new functional classes where the baseline control, run identically,
+does not, the physics hypothesis gains weight; if every candidate stalls the same way, the
+evolvability explanation does.
 
 **Design rule for Part B:** Do not add "predator opcodes", "tree opcodes", or designed-in
 organisms. Keep Stringmol's 7 opcodes (`$ % ^ ? } > =`) and change only one minimal physical
-or ecological law per candidate, directly targeting one of the three constraints above.
+or ecological law per arm, directly targeting one of the three constraints above. Where a
+candidate needs two changes (B1: an energy economy, then lysis on top), each change gets its
+own arm so an effect can be attributed.
 
 ---
 
@@ -54,7 +74,7 @@ test**.
 | F0 | Simple autonomous copier | Copies kin (1 copy/binding, copy ops/symbol < 1.5), autotrophic |
 | F1 | Self-scanning copier | Autonomous copier with $\ge 1.5$ copy ops per product symbol |
 | F2 | Obligate 2-way partnership | Reciprocal cross-copying pair with ~0 self-copying; removal of either collapses the partner |
-| F3 | Processive amplifier | $\ge 3$ exact copies per single binding in `smol-react --self` |
+| F3 | Processive amplifier | $\ge 3$ exact copies per single binding in `smol-react --self`, counted as net gain |
 | F4 | Lytic predator (B1) | Obtains $\ge 50\%$ of its copying energy from partner-cleavage lysis and persists alongside prey |
 | F5 | Scavenger / detritivore (B1) | Obtains $\ge 50\%$ of its copying energy from lysing non-replicating fragments/debris rather than intact replicators |
 | F6 | Defended / counter-predator prey (B1) | Autotroph that resists contemporary predators (e.g. binds as active or avoids cleavage), verified by swap against ancestral prey |
@@ -65,9 +85,16 @@ test**.
 *(Parasites — non-copiers that are copied and reduce host population on removal — are logged
 separately as ecological load, not counted as a new kind of replicator.)*
 
+**Net gain, always.** Every class that involves copying is scored on net gain: more exact
+copies come out of a reaction (products plus surviving active and passive, `smol-react
+--final`) than went in. A molecule that merely cuts itself loose and is destroyed (2 in,
+2 out) is not a copier; an automated search found exactly that loophole within a few rounds
+(`experiments/selfrep/sr_search_v1_cleaveloophole.log`).
+
 ### Primary criteria ("the ladder test")
 
-A candidate breaks Part A's ceiling if, without the new roles being seeded:
+A candidate breaks Part A's ceiling if, without the new roles being seeded, and with the
+baseline control (section 4) showing no such class under the same seeds, sizes and lengths:
 
 1. **New functional class:** At least one class beyond Part A's repertoire (F4–F9) arises
    spontaneously and holds $\ge 5\%$ of living molecules for $\ge 3$ consecutive 100k-step
@@ -299,7 +326,17 @@ at all.
 ## 4. Execution protocol & anti-drift stop rules
 
 Every candidate follows the same 3-stage pipeline, with a short pre-committed plan file before
-Stage 1 runs:
+Stage 1 runs.
+
+**Controls in every stage.** Every screen includes an arm of unmodified Stringmol with the same
+seeds, world sizes and run lengths, and for a candidate with more than one change, an arm with
+each change alone (B1: `CELL_ENERGY` without `LYSIS`). Part B is also the test of the Part A
+ceiling, and only a direct comparison with the baseline can show it.
+
+**Run length.** The baseline's own processive transition came at 3–4.5M steps (in one big run of
+four), and small worlds rarely made it at all. So a 2M screen can find things but cannot rule
+them out: a candidate is only recorded as negative after at least part of its screen (e.g. 10
+small runs and the big run, plus matching controls) has reached 10M steps.
 
 1. **Stage 0 — Sanity & calibration (~1–2 hours):**
    - Switch-off byte-identity check against baseline `smol`.
@@ -310,20 +347,23 @@ Stage 1 runs:
      B2).
 2. **Stage 1 — Discovery screen (~1–2 days on `aida`):**
    - 20–40 small runs to 2M steps (`SPECIESFORGET 1`, `OFFSPRINGLOG 1`, `GZIPLOGS 1`) + 1–2
-     larger runs to 5M steps (e.g. 300×200 grid for B1/B3; 80×80 vesicles for B2).
-   - Automated functional-class census (F0–F9) every 100k–200k steps.
+     larger runs to 5M steps (e.g. 300×200 grid for B1/B3; 80×80 vesicles for B2), each with
+     its matching control arms.
+   - A subset (e.g. 10 small runs + the big run, and their controls) continued to 10M before
+     any negative is recorded.
+   - Automated functional-class census (F0–F9, net gain) every 100k–200k steps.
 3. **Stage 2 — Decision gate:**
    - **If a new functional class (F4–F9) meets the ladder threshold:** run causal knockout /
      removal verification, then extend winners to test whether a *further* functional class
      emerges (does the ladder keep climbing, or stop at 2?).
-   - **If zero runs produce a new functional class:** run **one** focused 1-day mechanistic
+   - **If zero runs produce a new functional class by 10M:** run **one** focused 1-day mechanistic
      diagnosis (accessibility vs. viability via a single hand-built test mutant, as in
      Findings 34), record the negative cleanly in `findings.md`, and **move to the next
      candidate**. No multi-week parameter sweeps or fine-grained dissection of neutral drift.
 
 ---
 
-## 5. Recommended sequence once Part A closes
+## 5. Recommended sequence (Part A closed 1 Dec)
 
 1. **Implement & run B1 (Energy + Lysis)** first — smallest diff to `src/world.rs` and
    `src/reaction.rs`, zero new opcodes, pure thermodynamic physics, highest chance of genuine
