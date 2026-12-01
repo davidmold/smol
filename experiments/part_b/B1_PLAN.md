@@ -47,10 +47,10 @@ launch are added as dated addenda, never edited in.
 - **Continuation check (G4 worlds at 0.015 continued 200k -> 1M, 5 worlds; `g4cont_summary.txt`).**
   Raised in review: once ordinary replicators shorten, does the energy limit still hold, or do
   the energy arms turn space-limited (baseline Stringmol) for the rest of the run? It holds.
-  Median molecule length fell from 49-61 at 200k to 13-48 by 0.7-1M (13-16 in three worlds), yet
-  mean cell energy stayed low (3-17 at the last samples, cap 80) and occupancy stayed at 26-60% in
-  four worlds; the fifth rose to ~75% with its cells drained (mean 3). No world filled with
-  energy to spare. So the plan launches as written with no per-instruction cost. `E_STEP` (an
+  In four worlds the median molecule length fell from 49-61 at 200k to 14-32 by 1M, yet mean
+  cell energy stayed low (5-17 at 1M, cap 80) and occupancy stayed at 26-62%. In the fifth the
+  median length rose to ~69 and occupancy to ~75%, with its cells drained (mean ~3). No world
+  filled with energy to spare. So the plan launches as written with no per-instruction cost. `E_STEP` (an
   energy charge per executed instruction, dissipated, paid from tank then cell, stalling if
   short; ledger term `heat_step`; tested) is implemented and off (0), held in reserve for the
   G5 risk below.
