@@ -123,6 +123,10 @@ pub struct Config {
     /// the string it had when the bond formed; otherwise the piece is released as a product.
     pub lysis_mode: u8,
     pub e_lysis: f64,
+    /// E_STEP (with CELL_ENERGY): every executed instruction costs this much, dissipated, paid
+    /// from the executor's tank then its cell; an instruction that cannot be paid stalls.
+    /// A length-independent running cost on top of the per-symbol copy cost.
+    pub e_step: f64,
     /// (sequence, x, y)
     pub agents: Vec<(Vec<u8>, usize, usize)>,
     /// Every key/value as read, for run.json.
@@ -277,6 +281,7 @@ impl Config {
             e_mol_max: num("E_MOL_MAX", 80.0)?,
             lysis_mode,
             e_lysis,
+            e_step: num("E_STEP", 0.0)?,
             agents,
             raw,
         })

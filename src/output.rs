@@ -254,16 +254,16 @@ pub fn energy_log(dir: &Path, w: &mut World, step: u64) -> std::io::Result<()> {
     let head = !dir.join("energy.tsv").exists();
     let mut f = BufWriter::new(OpenOptions::new().create(true).append(true).open(dir.join("energy.tsv"))?);
     if head {
-        writeln!(f, "step\tmols\ttotal_e\tmean_ecell\tmean_emol\tinflux\theat_decay\theat_lost\theat_lysis\theat_copy\theat_cap\tspent_mol\tspent_cell\tcopies_paid\tstalls\tlysis_events\tlysed_syms\tlysis_released")?;
+        writeln!(f, "step\tmols\ttotal_e\tmean_ecell\tmean_emol\tinflux\theat_decay\theat_lost\theat_lysis\theat_copy\theat_cap\theat_step\tspent_mol\tspent_cell\tcopies_paid\tstalls\tlysis_events\tlysed_syms\tlysis_released")?;
     }
     let n = w.count();
     let tank: f64 = w.mols.iter().filter(|m| m.alive).map(|m| m.energy).sum();
     let cells: f64 = w.cell_energy.iter().sum();
     writeln!(
         f,
-        "{step}\t{n}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{}\t{}\t{}\t{}\t{}",
+        "{step}\t{n}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{}\t{}\t{}\t{}\t{}",
         w.total_energy(), cells / w.cell_energy.len().max(1) as f64, if n > 0 { tank / n as f64 } else { 0.0 },
-        st.influx, st.heat_decay, st.heat_lost, st.heat_lysis, st.heat_copy, st.heat_cap, st.spent_mol, st.spent_cell,
+        st.influx, st.heat_decay, st.heat_lost, st.heat_lysis, st.heat_copy, st.heat_cap, st.heat_step, st.spent_mol, st.spent_cell,
         st.copies_paid, st.stalls, st.lysis_events, st.lysed_syms, st.lysis_released
     )?;
     let mut rows: Vec<(&u32, &(f64, f64, u64))> = st.sp.iter().filter(|(_, v)| v.0 > 0.0 || v.2 > 0).collect();

@@ -1,4 +1,4 @@
-# B1 plan: energy + lysis (draft for review, 1 Dec)
+# B1 plan: energy + lysis (fixed 1 Dec, before any Stage 1 run)
 
 Pre-registration for Stage 1 of Part B candidate B1 ([docs/part_b.md](../../docs/part_b.md),
 [docs/b1_sketch.md](../../docs/b1_sketch.md)). Fixed before any Stage 1 run. Changes after
@@ -44,6 +44,17 @@ launch are added as dated addenda, never edited in.
     is energy-limited for seed-length molecules only. This is the sketch's failure mode 3 (energy
     saving by shortening) shown to be reachable, and is a prediction below.
 
+- **Continuation check (G4 worlds at 0.015 continued 200k -> 1M, 5 worlds; `g4cont_summary.txt`).**
+  Raised in review: once ordinary replicators shorten, does the energy limit still hold, or do
+  the energy arms turn space-limited (baseline Stringmol) for the rest of the run? It holds.
+  Median molecule length fell from 49-61 at 200k to 13-48 by 0.7-1M (13-16 in three worlds), yet
+  mean cell energy stayed low (3-17 at the last samples, cap 80) and occupancy stayed at 26-60% in
+  four worlds; the fifth rose to ~75% with its cells drained (mean 3). No world filled with
+  energy to spare. So the plan launches as written with no per-instruction cost. `E_STEP` (an
+  energy charge per executed instruction, dissipated, paid from tank then cell, stalling if
+  short; ledger term `heat_step`; tested) is implemented and off (0), held in reserve for the
+  G5 risk below.
+
 ## Arms
 
 All from `designs/base.conf` (125x100, 121 seeds, DECAY 0.0005, MUTATE 0.0002), classic chemistry,
@@ -64,9 +75,13 @@ E_RETURN 0.85, E_LYSIS 0.85, E_MOL_MAX 80.
   `SPECIESFORGET 1`, `OFFSPRINGLOG 1`, `GZIPLOGS 1`, `COPYEVERY 1000`, `CKPTEVERY 100000`,
   `CKPTKEEPEVERY 500000`.
 - **Long:** the first 10 seeds per arm that are alive at 2M continue to 10M.
-- **Big:** one 300x200 world per arm (seed 18018, seeds placed as in base.conf at the centre),
-  to 10M.
-- Estimated compute: ~1 day on aida (12 cores). Disk: ~120 GB free, enough with gzip logs.
+- **Big:** one 400x300 world for each energy arm (RANDSEED 19019, the 121 seeds at the centre as
+  in Part A's big replicates), to 10M. 400x300 rather than 300x200 so the base arm is Part A's own
+  four big worlds (the original and replicates 19019, 20020, 21021, all to >= 10M), which already
+  exist and need not be rerun.
+- Estimated compute on aida (12 cores): small runs to 2M ~1 day, the 10M subset ~1.5 days more;
+  the two big worlds run alongside and take ~3 days (Part A's big baseline ran at ~36 steps/s).
+  Disk: ~120 GB free, enough with gzip logs.
 
 ## Census (every 100k steps, from checkpoints and logs)
 
@@ -74,7 +89,10 @@ E_RETURN 0.85, E_LYSIS 0.85, E_MOL_MAX 80.
   for each species with >= 20 molecules.
 - **F4 lytic predator:** a species with >= 20 molecules whose copying in the window was >= 50%
   funded from its tank (tanks are filled only by lysis, so tank share = lysis share; from
-  `energy_sp.tsv`), with lysed symbols > 0, present while its prey are.
+  `energy_sp.tsv`), with lysed symbols > 0, present while its prey are. Because a diverse cloud
+  of many small variants can hold a class without any one species reaching 20 molecules
+  (Findings 14, 39), the census also sums, per window, all molecules of species with tank share
+  >= 50% regardless of size; criterion 1 applies to that sum as well.
 - **F5 scavenger / F6 defended prey:** assessed by probes (smol-react `--lysis2` against
   contemporaries and ancestors) only once an F4 class has been detected.
 - Also logged per window: median length, occupancy, mean cell energy, lysis events and the

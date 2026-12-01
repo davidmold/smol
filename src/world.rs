@@ -36,6 +36,19 @@ pub struct Stats {
     pub pf_passed: u64,
 }
 
+/// CELL_ENERGY: what an instruction must pay (see World::energy_pre).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum EPre {
+    /// nothing to pay
+    Skip,
+    /// cannot pay: the instruction does not run
+    Stall,
+    /// E_STEP only
+    Step,
+    /// E_STEP and a copy; the pair's total string length before it
+    Copy(usize),
+}
+
 /// CELL_ENERGY: energy flows since the output layer last drained them (energy.tsv).
 /// Ledger: change in total_energy() = influx - (all heat terms).
 #[derive(Clone, Debug, Default)]
@@ -51,6 +64,8 @@ pub struct EnergyStats {
     pub heat_copy: f64,
     /// overflow past E_MAX / E_MOL_MAX
     pub heat_cap: f64,
+    /// E_STEP: charged per executed instruction
+    pub heat_step: f64,
     pub spent_mol: f64,
     pub spent_cell: f64,
     pub copies_paid: u64,
@@ -213,6 +228,7 @@ pub struct World {
     pub e_return: f64,
     pub e_mol_max: f64,
     pub e_lysis: f64,
+    pub e_step: f64,
     /// energy per cell (empty when CELL_ENERGY is off)
     pub cell_energy: Vec<f64>,
     e_buf: Vec<f64>,
@@ -305,6 +321,7 @@ impl World {
             e_return: cfg.e_return,
             e_mol_max: cfg.e_mol_max,
             e_lysis: cfg.e_lysis,
+            e_step: cfg.e_step,
             cell_energy: if cfg.cell_energy { vec![cfg.e_init.min(cfg.e_max); cfg.gridx * cfg.depth * cfg.gridy] } else { Vec::new() },
             e_buf: if cfg.cell_energy { vec![0.0; cfg.gridx * cfg.depth * cfg.gridy] } else { Vec::new() },
             e_stats: EnergyStats::default(),
@@ -1032,8 +1049,8 @@ impl World {
             }
         }
         let nascent = self.take_nascent(act, false);
-        let ebefore = if self.energy_on { self.energy_pre(act, pas, &ptr) } else { None };
-        if ebefore == Some(usize::MAX) {
+        let epre = if self.energy_on { self.energy_pre(act, pas, &ptr) } else { EPre::Skip };
+        if epre == EPre::Stall {
             // CELL_ENERGY: not enough energy for this copy; nothing moves this turn
             self.stats.instr += 1;
             if self.twosided {
@@ -1060,8 +1077,8 @@ impl World {
         if cut > 0 {
             self.log_cut('a', act, pas, sp_act, sp_pas, cut);
         }
-        if let Some(before) = ebefore {
-            self.energy_post(act, pas, sp_act, before);
+        if epre != EPre::Skip {
+            self.energy_post(act, pas, sp_act, epre);
         }
         if self.lysis && cut > 0 {
             self.lyse(act, pas, act, 1, sp_act, cut);
@@ -1151,46 +1168,59 @@ impl World {
         self.mols[idx].energy + self.cell_energy[self.cell(self.mols[idx].x, self.mols[idx].y)]
     }
 
-    /// Before `exec` runs one instruction against `other` with pointers `p`: None if it is not a
-    /// copy that would write, Some(usize::MAX) if it is one but cannot be paid for (stall), else
-    /// Some(total string length of the pair now).
-    fn energy_pre(&mut self, exec: usize, other: usize, p: &Pointers) -> Option<usize> {
+    /// Before `exec` runs one instruction against `other` with pointers `p`: what it must pay.
+    /// Every executed instruction costs E_STEP (dissipated); a copy that would write also costs
+    /// max(1, growth), charged after it runs, and needs 2 units (plus E_STEP) on hand.
+    fn energy_pre(&mut self, exec: usize, other: usize, p: &Pointers) -> EPre {
         use crate::reaction::{I, R, W};
         let (own, par) = (&self.mols[exec].strand, &self.mols[other].strand);
         let at = |side: usize, pos: usize| if side == 1 { own.at(pos) } else { par.at(pos) };
-        if at(p.side[I], p.get(I)) != b'=' {
-            return None;
-        }
         let maxl = self.chem.maxl;
-        if p.get(W) >= maxl || p.get(R) >= maxl || at(p.side[R], p.get(R)) == 0 {
-            return None; // ends the reaction or reads nothing: no write, no charge
+        let copy = at(p.side[I], p.get(I)) == b'='
+            && p.get(W) < maxl && p.get(R) < maxl && at(p.side[R], p.get(R)) != 0;
+        let before = own.len() + par.len();
+        if !copy && self.e_step == 0.0 {
+            return EPre::Skip;
         }
-        if self.energy_avail(exec) < 2.0 {
+        let need = self.e_step + if copy { 2.0 } else { 0.0 };
+        if self.energy_avail(exec) < need {
             self.e_stats.stalls += 1;
-            return Some(usize::MAX);
+            return EPre::Stall;
         }
-        Some(own.len() + par.len())
+        if copy { EPre::Copy(before) } else { EPre::Step }
     }
 
-    /// After a paid copy: charge max(1, growth) from the tank, then the cell.
-    fn energy_post(&mut self, exec: usize, other: usize, sp_exec: u32, before: usize) {
-        let prod: usize = self.products.iter().map(|q| q.len()).sum();
-        let after = self.mols[exec].strand.len() + self.mols[other].strand.len() + prod;
-        let grew = after as f64 - before as f64;
-        let charge = grew.max(1.0);
-        let from_mol = self.mols[exec].energy.min(charge);
-        let from_cell = charge - from_mol;
+    /// Take `amount` from `exec`'s tank, then its cell; returns (from tank, from cell).
+    fn pay(&mut self, exec: usize, sp_exec: u32, amount: f64) -> (f64, f64) {
+        let from_mol = self.mols[exec].energy.min(amount);
+        let from_cell = amount - from_mol;
         self.mols[exec].energy -= from_mol;
         let c = self.cell(self.mols[exec].x, self.mols[exec].y);
         self.cell_energy[c] -= from_cell;
         let st = &mut self.e_stats;
-        st.heat_copy += charge - grew;
         st.spent_mol += from_mol;
         st.spent_cell += from_cell;
-        st.copies_paid += 1;
         let e = st.sp.entry(sp_exec).or_insert((0.0, 0.0, 0));
         e.0 += from_mol;
         e.1 += from_cell;
+        (from_mol, from_cell)
+    }
+
+    /// After the instruction: charge E_STEP, and for a copy max(1, growth).
+    fn energy_post(&mut self, exec: usize, other: usize, sp_exec: u32, pre: EPre) {
+        if self.e_step > 0.0 {
+            self.pay(exec, sp_exec, self.e_step);
+            self.e_stats.heat_step += self.e_step;
+        }
+        if let EPre::Copy(before) = pre {
+            let prod: usize = self.products.iter().map(|q| q.len()).sum();
+            let after = self.mols[exec].strand.len() + self.mols[other].strand.len() + prod;
+            let grew = after as f64 - before as f64;
+            let charge = grew.max(1.0);
+            self.pay(exec, sp_exec, charge);
+            self.e_stats.heat_copy += charge - grew;
+            self.e_stats.copies_paid += 1;
+        }
     }
 
     /// LYSIS: the piece `exec` just cut from `other` (the last product) is dissolved into
@@ -1281,8 +1311,8 @@ impl World {
             _ => unreachable!(),
         };
         let nascent = self.take_nascent(act, true);
-        let ebefore = if self.energy_on { self.energy_pre(pas, act, &pptr) } else { None };
-        if ebefore == Some(usize::MAX) {
+        let epre = if self.energy_on { self.energy_pre(pas, act, &pptr) } else { EPre::Skip };
+        if epre == EPre::Stall {
             // CELL_ENERGY: the passive cannot pay for its copy; its pointers stay put
             self.finish(Outcome::Continue, act, pas, sp_act, sp_pas, obs);
             return;
@@ -1306,8 +1336,8 @@ impl World {
         if cut > 0 {
             self.log_cut('p', pas, act, sp_pas, sp_act, cut);
         }
-        if let Some(before) = ebefore {
-            self.energy_post(pas, act, sp_pas, before);
+        if epre != EPre::Skip {
+            self.energy_post(pas, act, sp_pas, epre);
         }
         if self.lysis && cut > 0 {
             self.lyse(pas, act, act, 0, sp_pas, cut);
@@ -1566,7 +1596,7 @@ mod energy_tests {
     }
 
     fn heat(s: &EnergyStats) -> f64 {
-        s.heat_decay + s.heat_lost + s.heat_lysis + s.heat_copy + s.heat_cap
+        s.heat_decay + s.heat_lost + s.heat_lysis + s.heat_copy + s.heat_cap + s.heat_step
     }
 
     /// change in total energy == influx - heat, every step
@@ -1603,7 +1633,7 @@ mod energy_tests {
 
     #[test]
     fn b1_lysis2_conservation() {
-        for extra in ["LYSIS 2\nE_INFLUX 0.005", "LYSIS 2\nE_INFLUX 0.005\nTWOSIDED 1"] {
+        for extra in ["LYSIS 2\nE_INFLUX 0.005", "LYSIS 2\nE_INFLUX 0.005\nTWOSIDED 1", "LYSIS 2\nE_INFLUX 0.005\nE_STEP 0.05", "LYSIS 2\nE_INFLUX 0.005\nE_STEP 0.05\nTWOSIDED 1"] {
             let w = check_ledger(world(extra), 3000);
             assert!(w.e_stats.lysis_events > 0, "{extra}: the predator never lysed");
         }
@@ -1634,7 +1664,7 @@ mod energy_tests {
     #[test]
     fn b1_no_free_energy_exploit() {
         // closed box: no influx, so the total can only fall
-        for extra in ["LYSIS 1\nE_INFLUX 0", "LYSIS 2\nE_INFLUX 0\nTWOSIDED 1"] {
+        for extra in ["LYSIS 1\nE_INFLUX 0", "LYSIS 2\nE_INFLUX 0\nTWOSIDED 1", "LYSIS 2\nE_INFLUX 0\nE_STEP 0.1"] {
             let mut w = world(extra);
             let mut last = w.total_energy();
             for _ in 0..3000 {

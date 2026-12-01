@@ -23,14 +23,18 @@ for d in sorted(glob.glob(f"{O}/inf*")):
     inf = float(d.split("inf")[-1]); res = []
     for s in sorted(glob.glob(f"{d}/s*")):
         out = open(f"{s}/out.txt").read(); dead = "EXTINCT" in out
-        rows = [l.split("\t") for l in open(f"{s}/energy.tsv")][1:] if os.path.exists(f"{s}/energy.tsv") else []
-        last = [r for r in rows if int(r[0]) > 150000]
+        if os.path.exists(f"{s}/energy.tsv"):
+            L = [l.rstrip("\n").split("\t") for l in open(f"{s}/energy.tsv")]
+            H = {h: i for i, h in enumerate(L[0])}; rows = L[1:]
+        else:
+            rows = []
+        last = [r for r in rows if int(r[0]) > int(rows[-1][0]) - 50000] if rows else []
         r = dict(dead=dead)
         if not dead and last:
             ck = sorted(glob.glob(f"{s}/checkpoint_*.txt.gz"), key=lambda f: int(f.split("_")[-1].split(".")[0]))[-1]
             lens, occ, e = ckpt(ck)
-            r["occ"] = len(lens) / 12500; r["ecell"] = float(last[-1][3])
-            r["stall"] = sum(int(x[14]) for x in last) / len(last); r["lys"] = sum(int(x[15]) for x in last) / len(last)
+            r["occ"] = len(lens) / 12500; r["ecell"] = float(last[-1][H["mean_ecell"]])
+            r["stall"] = sum(int(x[H["stalls"]]) for x in last) / len(last); r["lys"] = sum(int(x[H["lysis_events"]]) for x in last) / len(last)
             r["prey"] = ELYS * stt.median(lens) if lens else 0
             r["eocc"] = stt.median(e[y][x] for x, y in occ) if e and occ else float("nan")
         res.append(r)

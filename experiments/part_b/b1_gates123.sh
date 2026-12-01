@@ -29,13 +29,13 @@ rm -rf g2; mkdir g2; econf "NSTEPS 100000" "RANDSEED 18018" "CKPTEVERY 100000" "
 (cd g2 && $NEW run run.conf > out.txt 2>&1)
 python3 - g2/energy.tsv <<'PY'
 import sys
-rows=[l.rstrip("\n").split("\t") for l in open(sys.argv[1])][1:]
+L=[l.rstrip("\n").split("\t") for l in open(sys.argv[1])]; H={h:i for i,h in enumerate(L[0])}; rows=L[1:]
 e0=125*100*80.0+121*64; cum=0; worst=0
 for r in rows:
-    v=list(map(float,r[2:11])); total=v[0]; influx=v[3]; heat=sum(v[4:9])
+    total=float(r[H["total_e"]]); influx=float(r[H["influx"]]); heat=sum(float(r[H[k]]) for k in H if k.startswith("heat_"))
     cum+=influx-heat; worst=max(worst,abs(total-(e0+cum)))
 last=rows[-1]
-print(f"G2 {'PASS' if worst<1e-2 else 'FAIL'}: worst ledger error {worst:.2e} over {len(rows)} windows; at {last[0]}: {last[1]} molecules, mean cell energy {float(last[3]):.2f}")
+print(f"G2 {'PASS' if worst<1e-2 else 'FAIL'}: worst ledger error {worst:.2e} over {len(rows)} windows; at {last[0]}: {last[1]} molecules, mean cell energy {float(last[H["mean_ecell"]]):.2f}")
 PY
 
 for v in one two; do
