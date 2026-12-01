@@ -442,6 +442,6 @@ def gate4_calibration():
 
 ## 5. What happens right after Stage 0 passes
 
-Once Gates 1–5 pass and a single calibrated `E_INFLUX` is locked in:
+Once G0 is reported and Gates 1–5 pass and a single calibrated `E_INFLUX` is locked in:
 1. Commit `experiments/part_b/B1_PLAN.md` fixing the Stage 1 parameters, sample size (30 small worlds to 2M steps + 1 big 300×200 world to 5M steps, `SPECIESFORGET 1`, `OFFSPRINGLOG 1`, `GZIPLOGS 1`), **for each of the three arms** (baseline, energy only, full B1); the subset continued to 10M before any negative is recorded (10 small worlds + the big world per arm); functional-class census thresholds (F4/F5/F6 from [part_b.md](part_b.md), scored on net gain with `smol-react --final`); predictions that distinguish the physics hypothesis from the evolvability alternative (part_b.md section 1); and the 1-day stop/pivot rule.
 2. Launch Stage 1 on `aida` (Part A closed 1 Dec).

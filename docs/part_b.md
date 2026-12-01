@@ -78,7 +78,7 @@ test**.
 | F4 | Lytic predator (B1) | Obtains $\ge 50\%$ of its copying energy from partner-cleavage lysis and persists alongside prey |
 | F5 | Scavenger / detritivore (B1) | Obtains $\ge 50\%$ of its copying energy from lysing non-replicating fragments/debris rather than intact replicators |
 | F6 | Defended / counter-predator prey (B1) | Autotroph that resists contemporary predators (e.g. binds as active or avoids cleavage), verified by swap against ancestral prey |
-| F7-$k$ | Metabolic specialist, level $k \ge 1$ (B2/B3) | Obtains $\ge 50\%$ of its copying energy from an endogenously produced substrate $C_k$ ($k \ge 1$) not supplied externally |
+| F7-$k$ | Metabolic specialist, level $k \ge 1$ (B3) | Obtains $\ge 50\%$ of its copying energy from an endogenously produced substrate $C_k$ ($k \ge 1$) not supplied externally |
 | F8 | Functional non-copying helper (B2) | Non-self-copying lineage maintained across compartment generations whose removal *reduces* compartment survival or division rate (causal knockout — distinguishes helper from parasite) |
 | F9 | Higher-order ($n \ge 3$) cycle | Closed mutual-dependence graph of $\ge 3$ distinct functional roles, verified by single-role removals |
 
