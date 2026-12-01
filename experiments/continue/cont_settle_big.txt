@@ -1,0 +1,7 @@
+=== classic_400x300: 27 checkpoints (9.8M -> 15.0M) ===
+    9.8M N=116067 medL= 64 proc=0.54 1cp=0.06 non=0.41 opContNov=nan
+   10.8M N=115843 medL= 74 proc=0.56 1cp=0.04 non=0.41 opContNov=0.01
+   11.8M N=116374 medL= 55 proc=0.56 1cp=0.03 non=0.41 opContNov=0.01
+   12.8M N=116661 medL= 53 proc=0.55 1cp=0.04 non=0.42 opContNov=0.35
+   13.8M N=116512 medL= 56 proc=0.56 1cp=0.05 non=0.40 opContNov=0.58
+   14.8M N=116741 medL= 50 proc=0.57 1cp=0.02 non=0.41 opContNov=0.03

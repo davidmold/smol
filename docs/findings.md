@@ -1905,7 +1905,7 @@ mainly by exploiting the newcomer less (fewer resident-run copies of it), not by
 faithfully. Caveats: few copy events per site (median about 5), so the mechanistic readout has
 less power than planned; one world state (seed21021 at 9.9M); two genotypes.
 
-## 39. Does a processive ecology transition again? Continuations (Nov 30; big world still running)
+## 39. Does a processive ecology transition again? Continuations (Nov 30 - Dec 1)
 
 Plan and criteria fixed before the results: `experiments/continue/CONT_PLAN.md` (commit 4bec08a).
 Scripts `cont_setup.py`, `cont_scan.py`, `cont_pipeline.sh`, `restore_classic.sh`; results
@@ -1995,8 +1995,31 @@ steps; 3 seeds with mutation off, 2 with it on):
 **Part A reading (small worlds).** In 120M small-world steps inside the processive state no new
 kind of replicator appeared: populations either bloated through intra-lineage takeover (sometimes
 collapsing back to a non-processive ecology) or snapped down to a compact processive optimum and
-stayed there; program variations stayed within processive copying. The big world is still to be
-added.
+stayed there; program variations stayed within processive copying. The big world follows.
+
+**Big world (added Dec 1).** `big/classic_400x300` continued from 9.8M to 15.0M (restored from
+S3, checksum verified; results `cont_big_proc_scan.json`, `cont_settle_big.txt`). The rolling
+novelty scan was stopped after 2.5 hours on this 116k-molecule world, since the criterion had
+already proved non-specific; the processive scan and the functional census (`cont_settle.py
+--checkpoints`) completed.
+- Processive share 0.83-0.90 at every 200k sample from 10.0M to 15.0M, with no trend; population
+  116-117k throughout.
+- Functional census (200 molecules per 1M): processive self-copiers 0.54-0.57, one-copy 0.02-0.06,
+  non-self-copying 0.40-0.42, unchanged; median length 50-74, no bloat.
+- The population stays highly diverse (the commonest species is 0.3-0.5% of molecules) within one
+  processive family whose copy region keeps the same arrangement (`>C%...$==..=?..>`); the dominant
+  variants turned over around 12.8-13.8M (opcode-skeleton novelty 0.35-0.58 against the previous
+  1M) and the novelty fell back to 0.01-0.03 afterwards, with the same functional mix.
+- So the big world, which made the processive transition at 3-4.5M, shows no further transition
+  in 5.2M more steps: a stable, diverse processive ecology, neither bloating nor collapsing.
+
+**Part A reading (complete).** In 120M small-world steps and 5.2M big-world steps inside the
+processive state, no new kind of replicator appeared. Small worlds either bloated through
+intra-lineage takeover (and in 3 of 12 runs collapsed back to a non-processive ecology), snapped
+down to a compact processive optimum, or persisted; the big world stayed a stable, diverse
+processive ecology. Together with findings 14-16 and 38 (how the processive state is entered),
+this closes Part A: baseline Stringmol makes one or two structural transitions, the last being the
+processive one, and then settles into churn within it.
 
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
