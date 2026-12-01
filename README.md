@@ -27,6 +27,11 @@ of its own, carried by machine-gene pairs that are better overall. Lineage repla
 support this: evolved backgrounds helped rare founders establish whichever label they carried.
 Any part played by parasites is small and unresolved (section 37).
 
+The wider question, whether unmodified Stringmol keeps producing new kinds of replicator, is
+answered for the world sizes and run lengths tried: it makes one or two structural transitions,
+the last being to processive (amplifying) replicators, then settles into churn within that state
+(`docs/README.md`, "Part A closed"; findings 38-39).
+
 ## How it relates to Stringmol
 
 **The same chemistry, not the same program.**

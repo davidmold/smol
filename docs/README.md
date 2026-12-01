@@ -1,6 +1,6 @@
 # Stringmol / smol: start here
 
-Status as of **29 November 2026**. This folder is the one place to pick the project up from.
+Status as of **1 December 2026**. This folder is the one place to pick the project up from.
 It summarises everything; the long design documents on claude.ai are linked at the bottom
 and are not needed to follow what has been done. The section "Where things stood on 20 October"
 is kept as it was written then; everything from findings 17 on is summarised in the verdict below.
@@ -15,6 +15,32 @@ opcodes, so parasites and arms races can arise without being designed in.
 Working assumption (from the roadmap): **the ratchet is expensive, not just undiscovered.**
 The useful experiments measure what makes a population escape a stuck state, rather than
 waiting for complexity to appear.
+
+## Part A closed (1 Dec): baseline Stringmol settles after its processive transition
+
+Part A asked whether unmodified Stringmol keeps producing new kinds of replicator. The answer,
+for the world sizes and run lengths we could afford, is no: it makes one or two structural
+transitions, the last being the processive (amplifying) one, and then settles into churn
+within it.
+
+- **Entering the processive state** (findings 14-16, 38): processive forms arise again and again
+  from the resident family but usually fail on arrival. Whether an arrival establishes depends
+  on its fit to its neighbours: in a pre-registered test, the S21-family newcomer W26
+  established more often among its own family and the unrelated E1 less often (interaction
+  p = 0.005); the specific "relatives copy it faithfully" mechanism was not supported.
+- **Beyond it** (findings 39): 12 small worlds x 10M steps and the big world for 5.2M more steps
+  from established processive states. No new kind of replicator appeared. Small worlds bloated
+  as longer variants took over their shorter relatives (the extra length mostly never executed),
+  sometimes collapsing back to a non-processive ecology (3 of 12), or snapped down to a compact
+  16-symbol processive optimum and stayed there; the big world stayed a stable, diverse
+  processive ecology.
+- **Parasitism** (findings 17-37, below): real and limiting, but turnover, not an escalating arms
+  race, in every variant tried.
+- A methodological note from findings 39: sequence-distance novelty measures cannot tell an
+  invasion from churn in these populations, because unexecuted filler drifts fast; executed
+  program, functional mode and head-to-head contests are what show the dynamics.
+
+Part B (changing the physics rather than the opcodes) is being designed separately.
 
 ## Verdict: baseline Stringmol and parasitism (findings 17-37, 15-25 Nov)
 
@@ -142,7 +168,7 @@ prevents the next transition.
 
 ## Running right now (on aida)
 
-Nothing (29 Nov). The last batch, the lineage replays of findings 37, finished on 25 Nov.
+Nothing (1 Dec). The Part A continuations (findings 39) finished on 1 Dec.
 
 ## The long-form documents (claude.ai)
 
