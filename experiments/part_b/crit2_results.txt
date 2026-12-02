@@ -1,0 +1,17 @@
+/home/davidmold/smol/runs/partb/crit2/s21021_3000000: 100k steps after 3000000
+arm                 molecules          lysis-funded share       copying paid by lysis
+ctrl      11126  10017   9547         0.238  0.427  0.374         0.322  0.293  0.231
+prey      11695  12080  11063         0.135  0.063  0.295         0.170  0.187  0.371
+rand       9445  10894  11407         0.461  0.325  0.233         0.364  0.247  0.282
+nolys     11420  11264  11314         0.000  0.000  0.000         0.017  0.018  0.018
+prey: removed 8781 of 11637 molecules
+rand: removed 8781 of 11637 molecules
+
+/home/davidmold/smol/runs/partb/crit2/s18018_6000000: 100k steps after 6000000
+arm                 molecules          lysis-funded share       copying paid by lysis
+ctrl      11496  11463  11526         0.314  0.307  0.318         0.502  0.505  0.504
+prey      11313  11473  11429         0.336  0.317  0.315         0.518  0.509  0.503
+rand      11278  11377  11401         0.538  0.316  0.484         0.500  0.493  0.495
+nolys     11806  11885  11863         0.000  0.000  0.000         0.082  0.082  0.078
+prey: removed 5805 of 11310 molecules
+rand: removed 5805 of 11310 molecules

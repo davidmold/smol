@@ -32,7 +32,7 @@ echo "$PREY" > $O/prey_species.txt
 mk() { d=$O/$1; rm -rf $d; mkdir -p $d; cp $RUN/species.tsv.gz $d/ 2>/dev/null; cp $RUN/species.tsv $d/ 2>/dev/null; }
 for r in 1 2 3; do
   mk ctrl_r$r; cp $CK $O/ctrl_r$r/
-  mk prey_r$r; python3 $P/ckpt_remove.py $CK $O/prey_r$r/checkpoint_$STEP.txt.gz --species "$PREY" > $O/prey_r$r/removed.txt
+  mk prey_r$r; python3 $P/ckpt_remove.py $CK $O/prey_r$r/checkpoint_$STEP.txt.gz --species-file $O/prey_species.txt > $O/prey_r$r/removed.txt
   N=$(grep -o "removed [0-9]*" $O/prey_r$r/removed.txt | grep -o "[0-9]*")
   mk rand_r$r; python3 $P/ckpt_remove.py $CK $O/rand_r$r/checkpoint_$STEP.txt.gz --random $N --seed $r > $O/rand_r$r/removed.txt
   mk nolys_r$r; zcat $CK | sed "s/^LYSIS 2$/LYSIS 0/" | gzip > $O/nolys_r$r/checkpoint_$STEP.txt.gz
