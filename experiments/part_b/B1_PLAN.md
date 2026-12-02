@@ -125,3 +125,11 @@ E_RETURN 0.85, E_LYSIS 0.85, E_MOL_MAX 80.
 If no F4-F6 class meets criterion 1 by 10M: one 1-day diagnosis (inject the compact processive
 replicator and a hand-built predator into evolved b1 worlds, as in G5, to separate accessibility
 from viability), record the negative in findings.md, and move to B2.
+
+## Addendum (2 Dec): big energy-only world relaunched
+
+The big energy-only world (400x300, RANDSEED 19019) went extinct at step 60,417. Its loss is
+kept on record. To learn how fragile the energy-only physics is at scale, a second big
+energy-only world is launched with the next seed (RANDSEED 20020), otherwise identical
+(`b1_stage1.sh`, directory `big_energy_s20020`). If it also dies early, that is reported as the
+result for the arm, not followed by further reseeds. Nothing else in the plan changes.

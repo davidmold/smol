@@ -1,0 +1,59 @@
+s21021_3000000: 1459972 dissolving cuts, 39305955 symbols dissolved; 1967169 partner cuts released as products
+dissolved symbols by victim class: non-copier (>=10) 0.92, copier 0.07, fragment (<10) 0.00
+eater dissolved its own species: 0.53
+top victims (symbols dissolved, class, sequence):
+    2547802 non-copier (>=10)  ?^$L?^$YLLKCCKS%NQW>C$=?E>K^$LLB$KS%NQX
+    1398824 non-copier (>=10)  ?^$MLK?^$XYLLKCCKS%NQW>C$=?E>K^
+     903852 non-copier (>=10)  ?^$L?^$YLLKCCKS%NQW>C$=?E>K^
+     580396 non-copier (>=10)  ?^$L?^$Y?LKCCKS%NQW>C$=?E>K^$LLB$KS%NQX
+     546821 non-copier (>=10)  ?^$Y?^$LLKCCKS%NQW>C$=?E>K^$LLA$KS%MQX
+     520218 non-copier (>=10)  ?^$MLKCCKS%NQ>C$=?E>K^$LC$KS%NXX^$YLLKC$KS%NQW>C$=?E>KI
+eater-victim relatedness (share of dissolved symbols): same species 0.53, close relative (<0.3) 0.36, distant (>=0.3) 0.11
+top eaters (symbols dissolved, eater class, eater sequence) and what they eat:
+    2315077 non-copier (>=10)  ?^$L?^$YLLKCCKS%NQW>C$=?E>K^$LLB$KS%NQX
+            eats: non-copier (>=10) 0.85, copier 0.15, fragment (<10) 0.00
+    1534989 non-copier (>=10)  ?^$MLK?^$XYLLKCCKS%NQW>C$=?E>K^
+            eats: non-copier (>=10) 0.87, copier 0.13, fragment (<10) 0.00
+     910696 non-copier (>=10)  ?^$L?^$YLLKCCKS%NQW>C$=?E>K^
+            eats: non-copier (>=10) 0.86, copier 0.14, fragment (<10) 0.00
+     673915 non-copier (>=10)  ?^$YLLKCCKS%NQW>C$=?E>K^$LLB$KS%NQX
+            eats: non-copier (>=10) 0.88, copier 0.11, fragment (<10) 0.01
+     501815 non-copier (>=10)  ?^$XYLLKCCKS%NQW>C$=?E>K^
+            eats: non-copier (>=10) 0.96, copier 0.04, fragment (<10) 0.00
+     480575 non-copier (>=10)  ?^$L?^$Y?LKCCKS%NQW>C$=?E>K^$LLB$KS%NQX
+            eats: non-copier (>=10) 0.87, copier 0.13, fragment (<10) 0.00
+     478010 non-copier (>=10)  ?^$MLKCCKS%NQ>C$=?E>K^$LC$KS%NXX^$YLLKC$KS%NQW>C$=?E>KI
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+     464541 non-copier (>=10)  ?^$SLLKCCKS%NQ>C$=?E>K^$LLMC$KS%NQXX^$YLLKC$KS%NQW>C$=?E>KI
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+
+s18018_3600000: 1038009 dissolving cuts, 41607564 symbols dissolved; 531 partner cuts released as products
+dissolved symbols by victim class: non-copier (>=10) 1.00, fragment (<10) 0.00
+eater dissolved its own species: 0.06
+top victims (symbols dissolved, class, sequence):
+     257168 non-copier (>=10)  HOBUBORY^R$BO>C%N$==?>$BO%ZXHOB
+     232060 non-copier (>=10)  HOBUBORY^NR$BO>C%M$==?>$BO%}ZXHOB
+     209562 non-copier (>=10)  HOBUBOY^NR$BO>C%M$==?>$BO%}ZYHOB
+     180378 non-copier (>=10)  HOBUBOR^R$BO>C%N$==?>$BO%ZXHOB
+     176161 non-copier (>=10)  HOBUBOHOBUBORY^R$BO>C%N$==?>$L
+     172646 non-copier (>=10)  HOBUBORY^R$BO>C%N$==?>$BOA%ZXHOB
+eater-victim relatedness (share of dissolved symbols): distant (>=0.3) 0.55, close relative (<0.3) 0.39, same species 0.06
+top eaters (symbols dissolved, eater class, eater sequence) and what they eat:
+     443163 non-copier (>=10)  UBORY^R$BO>C%N$==?>$BO%ZXHOB
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+     406372 non-copier (>=10)  UBORY^NR$BO>C%M$==?>$BO%}ZXHOB
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+     358435 non-copier (>=10)  UBOY^NR$BO>C%M$==?>$BO%}ZYHOB
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+     312983 non-copier (>=10)  UBOR^R$BO>C%N$==?>$BO%ZXHOB
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+     311857 non-copier (>=10)  UBORY^R$BO>C%N$==?>$BOA%ZXHOB
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+     271962 non-copier (>=10)  UBOGR^S$BO>C%N$==?>$BO%ZXHOB
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+     263866 non-copier (>=10)  UBORY^NR$BO>C%N$==?>$BO%}ZXHOB
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+     230486 non-copier (>=10)  UBORY^NR$BO>CR%N$==?>$BO%XHOB
+            eats: non-copier (>=10) 1.00, fragment (<10) 0.00
+
+

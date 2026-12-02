@@ -217,6 +217,7 @@ pub struct World {
     /// SMOL_CUTLOG (environment variable, a file path): log every `%` that cuts the partner
     /// (Part B gate G0). Diagnostic only: not a config key, not checkpointed, no effect on dynamics.
     cutlog: Option<std::io::BufWriter<std::fs::File>>,
+    lysislog: Option<std::io::BufWriter<std::fs::File>>,
     /// CELL_ENERGY / LYSIS (see config.rs)
     pub energy_on: bool,
     pub lysis: bool,
@@ -310,6 +311,12 @@ impl World {
                 use std::io::Write;
                 let mut w = std::io::BufWriter::new(std::fs::File::create(f).expect("SMOL_CUTLOG: cannot create file"));
                 writeln!(w, "step\tside\tsp_exec\tsp_other\tcut_len\tremain\tcut_is_exec_copy").unwrap();
+                w
+            }),
+            lysislog: std::env::var("SMOL_LYSISLOG").ok().map(|f| {
+                use std::io::Write;
+                let mut w = std::io::BufWriter::new(std::fs::File::create(f).expect("SMOL_LYSISLOG: cannot create file"));
+                writeln!(w, "step\tsp_exec\tsp_cut\tcut_len\tlen_before\tdissolved").unwrap();
                 w
             }),
             energy_on: cfg.cell_energy,
@@ -1081,7 +1088,7 @@ impl World {
             self.energy_post(act, pas, sp_act, epre);
         }
         if self.lysis && cut > 0 {
-            self.lyse(act, pas, act, 1, sp_act, cut);
+            self.lyse(act, pas, act, 1, sp_act, sp_pas, cut);
         }
         if self.energy_on {
             self.clamp_orig(act, pas);
@@ -1228,7 +1235,7 @@ impl World {
     /// ended where its original material ends (nothing written onto it is cut away with it);
     /// otherwise the piece is released as an ordinary product. `act` is the bond's active and
     /// `side` the index of `other` in its `orig` (0 = active, 1 = passive).
-    fn lyse(&mut self, exec: usize, other: usize, act: usize, side: usize, sp_exec: u32, cut: usize) {
+    fn lyse(&mut self, exec: usize, other: usize, act: usize, side: usize, sp_exec: u32, sp_other: u32, cut: usize) {
         if self.lysis_mode == 2 {
             let orig = match &self.mols[act].bond {
                 Bond::Active { orig, .. } => orig[side],
@@ -1237,9 +1244,11 @@ impl World {
             let len_before = self.mols[other].strand.len() + cut;
             if len_before != orig {
                 self.e_stats.lysis_released += 1;
+                self.log_lysis(sp_exec, sp_other, cut, len_before, false);
                 return;
             }
         }
+        self.log_lysis(sp_exec, sp_other, cut, self.mols[other].strand.len() + cut, true);
         let piece = self.products.pop().expect("a partner cut pushes a product");
         debug_assert_eq!(piece.len(), cut);
         let mut raw = piece.len() as f64;
@@ -1284,6 +1293,17 @@ impl World {
         let cells: f64 = self.cell_energy.iter().sum();
         let mols: f64 = self.mols.iter().filter(|m| m.alive).map(|m| m.strand.len() as f64 + m.energy).sum();
         cells + mols
+    }
+
+    /// SMOL_LYSISLOG (environment variable, a file path): one line per partner cut under LYSIS:
+    /// executing and cut species (as at the bind), symbols cut, the partner's length before the
+    /// cut, and whether the piece was dissolved (1) or released as a product (0, LYSIS 2).
+    /// Diagnostic only: no effect on dynamics, not checkpointed.
+    fn log_lysis(&mut self, sp_exec: u32, sp_other: u32, cut: usize, len_before: usize, dissolved: bool) {
+        if let Some(w) = self.lysislog.as_mut() {
+            use std::io::Write;
+            writeln!(w, "{}\t{}\t{}\t{}\t{}\t{}", self.step, sp_exec, sp_other, cut, len_before, dissolved as u8).unwrap();
+        }
     }
 
     /// SMOL_CUTLOG: one line per partner cut. `exec` executed the `%`; the cut piece is the last
@@ -1340,7 +1360,7 @@ impl World {
             self.energy_post(pas, act, sp_pas, epre);
         }
         if self.lysis && cut > 0 {
-            self.lyse(pas, act, act, 0, sp_pas, cut);
+            self.lyse(pas, act, act, 0, sp_pas, sp_act, cut);
         }
         if self.energy_on {
             self.clamp_orig(act, pas);
