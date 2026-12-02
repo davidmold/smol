@@ -1,0 +1,27 @@
+== base: continued 10, extinct by 10M 3, alive at 10M 7, still running 0
+   at 10M (medians): occupancy 0.92, length 122, cell energy nan, copiers F0 0.00, processive F3 0.00, non-self-copiers 0.07, small species 0.93
+== energy: continued 6, extinct by 10M 2, alive at 10M 4, still running 0
+   at 10M (medians): occupancy 0.96, length 53, cell energy 3.0, copiers F0 0.00, processive F3 0.00, non-self-copiers 0.03, small species 0.97
+== b1: continued 10, extinct by 10M 3, alive at 10M 7, still running 0
+   at 10M (medians): occupancy 0.88, length 23, cell energy 2.3, copiers F0 0.76, processive F3 0.00, non-self-copiers 0.15, small species 0.09
+   s18018: max F3 0.00, max F4cloud 0.38, max lysis share 0.56; last 10000000
+   s21021: max F3 0.00, max F4cloud 0.29, max lysis share 0.72; last 10000000
+   s23023: max F3 0.00, max F4cloud 0.00, max lysis share 0.79; last 10000000
+   s24024: max F3 0.00, max F4cloud 0.03, max lysis share 0.42; last 10000000
+   s25025: max F3 0.00, max F4cloud 0.01, max lysis share 0.59; last 10000000
+   s26026: max F3 0.00, max F4cloud 0.00, max lysis share 0.27; last 5000000
+   s27027: max F3 0.00, max F4cloud 0.01, max lysis share 0.65; last 10000000
+   s28028: max F3 0.00, max F4cloud 0.00, max lysis share 0.49; last 9300000
+   s29029: max F3 0.00, max F4cloud 0.00, max lysis share 0.53; last 10000000
+   s33033: max F3 0.00, max F4cloud 0.00, max lysis share 0.61; last 3100000
+b1/s18018 every 1M: step occ medlen F0 NS lysis_share F4cloud
+   1000000 0.7174 71.0000 0.0000 0.3226 0.3366 0.0000
+   2000000 0.9342 56 0.0000 0.3286 0.3662 0.1780
+   3000000 0.9126 63.0000 0.0000 0.2802 0.4448 0.2515
+   4000000 0.9218 53 0.0000 0.3269 0.4554 0.3255
+   5000000 0.9054 53 0.0000 0.3102 0.4957 0.3686
+   6000000 0.9048 52.0000 0.0000 0.3129 0.5032 0.3478
+   7000000 0.9154 47 0.0000 0.3779 0.4993 0.3599
+   8000000 0.9190 48 0.0000 0.3868 0.5094 0.3480
+   9000000 0.9248 48.0000 0.0000 0.4056 0.4841 0.3251
+   10000000 0.9275 48.0000 0.0000 0.3694 0.4780 0.3234
