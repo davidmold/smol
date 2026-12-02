@@ -133,3 +133,43 @@ kept on record. To learn how fragile the energy-only physics is at scale, a seco
 energy-only world is launched with the next seed (RANDSEED 20020), otherwise identical
 (`b1_stage1.sh`, directory `big_energy_s20020`). If it also dies early, that is reported as the
 result for the arm, not followed by further reseeds. Nothing else in the plan changes.
+
+## Addendum (2 Dec): criterion 1 met, criterion 2 not; F4 tightened
+
+**Criterion 1 is met as written** by the 10M subset: lysis-funded species (tank share >= 0.5,
+lysis > 0) hold >= 5% of molecules for >= 3 consecutive 100k windows in two b1 runs, s18018
+(species >= 20 molecules from 3.6M, peak 14%; cloud from 1.5M, peak 38%, still 32% at 10M) and
+s21021 (from 3.0M, peak 13%; cloud peak 29%; gone by 4M). `stage1_2M_summary.txt`, census.tsv.
+
+**What the class is** (100k-step replays from kept checkpoints with `SMOL_LYSISLOG`, identical to
+the original runs; `lysis_who_summary.txt`):
+- s21021 at 3.0M: 53% of dissolved symbols come from the eater's own species, 36% from close
+  relatives; the top eaters and the top victims are the same molecules of one family.
+- s18018 at 3.6M and 6.0M: the victims are mostly the eaters' own sequence written onto a `HOB`
+  fragment (e.g. `HOB` + `UBORY^R$BO>C%N$==?>$BO%ZXHOB`), so the family makes its own prey.
+- In both, no species copies itself alone; the family reproduces through partners, so eaters
+  and victims are both "non-copiers" in the self-probe.
+
+**Criterion 2 is not met** (`crit2_results.txt`; 3 reseeds per arm, 100k steps). Removing the
+prey species lowered the lysis-funded share against a matched random removal in 2 of 3 reseeds
+in s21021 and in none in s18018 (where the prey regrow, being the eaters' own copies). Switching
+lysis off left the population as large or slightly larger in both, so the world does not depend
+on the eating.
+
+**Reading:** lysis-enabled cannibalism (or recycling) within one family, not a predator class
+living on separate prey. Recorded as such; not counted as a new functional class.
+
+**Amendment (stricter, for the remaining Stage 1 scoring, the big worlds, and any later
+candidate).** Criterion 1 alone no longer names an F4 class. A run that meets it is called a
+predator class only if all three also hold:
+1. **Different prey.** In a lysis replay from a checkpoint inside the detected window, >= 50% of
+   dissolved symbols come from victims that are not the eater's family: the victim's sequence
+   neither contains nor is contained in the eater's, and their normalised edit distance is >= 0.5.
+2. **Prey viable alone.** The prey species (with every lysis-funded species removed) persist for
+   100k steps in at least 2 of 3 reseeds.
+3. **Eaters depend on prey.** Removing the prey lowers the lysis-funded share against a matched
+   random removal in at least 2 of 3 reseeds, in at least 2 runs (criterion 2).
+Runs meeting criterion 1 but failing (1) are recorded as lysis-enabled cannibalism. This was
+written after seeing the results above; it only makes the test stricter and does not change the
+outcome for s18018 or s21021: both fail (3), and the replays point the same way for (1), though
+(1) has not been computed under its exact rule for them.
