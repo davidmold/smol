@@ -1,7 +1,7 @@
 //! One reaction: pointer state and the opcode interpreter (spec: Execution, Copying and
-//! mutation). Strings are fixed buffers of `maxl + 1` bytes, zero-filled, exactly as in the
-//! old code, so overwrites past the end, gaps and truncation behave identically. Pointers are
-//! indexes into those buffers, never addresses.
+//! mutation). Strings behave as fixed buffers of `maxl + 1` bytes, zero-filled, exactly as in
+//! the old code, so overwrites past the end, gaps and truncation behave identically. Pointers
+//! are indexes into those buffers, never addresses.
 
 use crate::align::{label_prob, search_prob, Aligner};
 use crate::rng::Rng;
@@ -13,43 +13,57 @@ pub const W: usize = 2;
 pub const F: usize = 3;
 
 /// Side 1 is the executing (active) molecule's own string, side 0 its partner's.
+/// Stored small (every bound molecule carries a set); read positions with `get`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Pointers {
-    pub pos: [[usize; 2]; 4],
-    pub side: [usize; 4],
+    pub pos: [[u32; 2]; 4],
+    pub side: [u8; 4],
 }
 
 impl Pointers {
     /// Spec: Binding, step 5.
     pub fn at_bind(own_start: usize, partner_start: usize) -> Self {
-        Pointers { pos: [[partner_start, own_start]; 4], side: [1; 4] }
+        Pointers { pos: [[partner_start as u32, own_start as u32]; 4], side: [1; 4] }
     }
     #[inline]
     pub fn get(&self, p: usize) -> usize {
-        self.pos[p][self.side[p]]
+        self.pos[p][self.side[p] as usize] as usize
     }
     #[inline]
     fn set(&mut self, p: usize, v: usize) {
-        self.pos[p][self.side[p]] = v;
+        self.pos[p][self.side[p] as usize] = v as u32;
     }
     #[inline]
     fn bump(&mut self, p: usize, by: usize) {
-        self.pos[p][self.side[p]] += by;
+        self.pos[p][self.side[p] as usize] += by as u32;
     }
 }
 
-/// A molecule's string buffer.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// A molecule's string buffer: logically `maxl + 1` bytes, zero-filled. Only the part written
+/// so far is stored (everything past it reads as zero), and the C strlen is kept up to date, so
+/// molecules stay small and `len` costs nothing.
+#[derive(Clone, Debug)]
 pub struct Strand {
-    pub buf: Vec<u8>,
+    buf: Vec<u8>,
+    /// C strlen: the index of the first zero
+    len: usize,
+    /// logical buffer size, maxl + 1
+    cap: usize,
+    /// written or cut since the flag was last cleared (World clears it at binding, so a
+    /// molecule untouched by its reaction keeps its species without a lookup)
+    pub dirty: bool,
 }
 
 impl Strand {
     pub fn new(seq: &[u8], maxl: usize) -> Self {
-        let mut buf = vec![0u8; maxl + 1];
         let n = seq.len().min(maxl);
-        buf[..n].copy_from_slice(&seq[..n]);
-        Strand { buf }
+        Self::from_raw(&seq[..n], maxl)
+    }
+    /// From buffer contents that may have zeros inside (a checkpoint's strand).
+    pub fn from_raw(raw: &[u8], maxl: usize) -> Self {
+        assert!(raw.len() <= maxl + 1, "strand longer than its buffer");
+        let len = raw.iter().position(|&c| c == 0).unwrap_or(raw.len());
+        Strand { buf: raw.to_vec(), len, cap: maxl + 1, dirty: true }
     }
     #[inline]
     pub fn at(&self, i: usize) -> u8 {
@@ -57,19 +71,48 @@ impl Strand {
     }
     #[inline]
     pub fn put(&mut self, i: usize, c: u8) {
-        if i < self.buf.len() {
-            self.buf[i] = c;
+        if i >= self.cap {
+            return;
+        }
+        if i >= self.buf.len() {
+            self.buf.resize(i + 1, 0);
+        }
+        self.buf[i] = c;
+        self.dirty = true;
+        if c == 0 {
+            self.len = self.len.min(i);
+        } else if i == self.len {
+            // the string grew; it may also have joined symbols left beyond a gap
+            self.len += 1;
+            while self.len < self.buf.len() && self.buf[self.len] != 0 {
+                self.len += 1;
+            }
         }
     }
     /// C strlen: up to the first zero.
+    #[inline]
     pub fn len(&self) -> usize {
-        self.buf.iter().position(|&c| c == 0).unwrap_or(self.buf.len())
+        self.len
     }
+    #[inline]
     pub fn seq(&self) -> &[u8] {
-        &self.buf[..self.len()]
+        &self.buf[..self.len]
     }
+    #[inline]
     pub fn is_empty(&self) -> bool {
-        self.buf[0] == 0
+        self.len == 0
+    }
+    /// The stored part of the buffer, zeros and all (the rest of the buffer is zero).
+    pub fn raw(&self) -> &[u8] {
+        &self.buf
+    }
+    /// Cut the string at `at` (< len): the tail is zeroed and returned.
+    fn cut(&mut self, at: usize) -> Vec<u8> {
+        let tail = self.buf[at..self.len].to_vec();
+        self.buf[at..self.len].fill(0);
+        self.len = at;
+        self.dirty = true;
+        tail
     }
 }
 
@@ -106,7 +149,7 @@ pub enum Outcome {
 pub struct Ctx<'a> {
     pub tab: &'a Table,
     pub al: &'a mut Aligner,
-    pub params: ChemParams,
+    pub params: &'a ChemParams,
     pub label: Vec<u8>,
     pub other: Vec<u8>,
     /// STRANDCOPY: the executing molecule's nascent copy strand. `=` appends to it instead of
@@ -121,6 +164,7 @@ pub struct Ctx<'a> {
 /// After the other side of a two-sided reaction changed a string, pull this side's pointers
 /// that now point past an end back to it (the old rewind_bad_ptrs rule).
 pub fn clamp_ptrs(p: &mut Pointers, own_len: usize, partner_len: usize) {
+    let (own_len, partner_len) = (own_len as u32, partner_len as u32);
     for k in 0..4 {
         if p.pos[k][1] > own_len {
             p.pos[k][1] = own_len;
@@ -141,12 +185,12 @@ fn label_len(s: &Strand, at: usize) -> usize {
 
 /// Execute one instruction of the molecule whose pointers are `p` and whose own string is
 /// `own`, bound to `partner`. Cleave products are pushed to `products`.
-pub fn exec_step(
+pub fn exec_step<R: Rng + ?Sized>(
     p: &mut Pointers,
     own: &mut Strand,
     partner: &mut Strand,
     ctx: &mut Ctx,
-    rng: &mut dyn Rng,
+    rng: &mut R,
     products: &mut Vec<Vec<u8>>,
 ) -> Outcome {
     macro_rules! s {
@@ -249,7 +293,7 @@ pub fn exec_step(
     Outcome::Continue
 }
 
-fn copy(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &mut Ctx, rng: &mut dyn Rng) -> Outcome {
+fn copy<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &mut Ctx, rng: &mut R) -> Outcome {
     let maxl = ctx.params.maxl;
     if ctx.nascent.is_some() {
         return copy_nascent(p, own, partner, ctx, rng);
@@ -314,14 +358,11 @@ fn cleave(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, products: &m
         if fs == 0 {
             ctx.cut_partner = len - fpos;
         }
-        products.push(site.buf[fpos..len].to_vec());
-        for b in &mut site.buf[fpos..len] {
-            *b = 0;
-        }
+        products.push(site.cut(fpos));
         // old rewind_bad_ptrs: pointers past the end go to the end; an empty string's
         // pointers go to its start and everything toggles to the other string
-        let plen = partner.len();
-        let alen = own.len();
+        let plen = partner.len() as u32;
+        let alen = own.len() as u32;
         if plen > 0 {
             for k in 0..4 {
                 if p.pos[k][0] > plen {
@@ -361,7 +402,7 @@ fn cleave(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, products: &m
 
 /// STRANDCOPY `=`: append the symbol under R (with the same mutation draws as in-place copying)
 /// to the nascent strand. Neither string in the reaction changes.
-fn copy_nascent(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &mut Ctx, rng: &mut dyn Rng) -> Outcome {
+fn copy_nascent<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &mut Ctx, rng: &mut R) -> Outcome {
     let maxl = ctx.params.maxl;
     let n = ctx.nascent.as_mut().unwrap();
     if n.len() >= maxl || p.get(R) >= maxl {
@@ -414,4 +455,48 @@ fn copy_nascent(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &
     }
     p.bump(I, 1);
     Outcome::Continue
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::rng::{Rng, Xoshiro};
+
+    /// The stored strand against the plain model it replaced: a zero-filled buffer of
+    /// maxl + 1 bytes whose length is the position of its first zero.
+    #[test]
+    fn strand_matches_fixed_buffer() {
+        let maxl = 40;
+        let mut r = Xoshiro::new(11);
+        for _ in 0..200 {
+            let seq: Vec<u8> = (0..r.below(50)).map(|_| KEY[r.below(NSYM)]).collect();
+            let mut s = Strand::new(&seq, maxl);
+            let mut model = vec![0u8; maxl + 1];
+            let n = seq.len().min(maxl);
+            model[..n].copy_from_slice(&seq[..n]);
+            for _ in 0..300 {
+                let mlen = model.iter().position(|&c| c == 0).unwrap_or(model.len());
+                if r.below(10) == 0 && mlen > 0 {
+                    let at = r.below(mlen);
+                    assert_eq!(s.cut(at), model[at..mlen].to_vec());
+                    model[at..mlen].fill(0);
+                } else {
+                    // writes land mostly near the end, sometimes past it (leaving a gap) or outside
+                    let at = if r.below(4) == 0 { r.below(maxl + 5) } else { (mlen + r.below(3)).saturating_sub(1) };
+                    let c = KEY[r.below(NSYM)];
+                    s.put(at, c);
+                    if at < model.len() {
+                        model[at] = c;
+                    }
+                }
+                let mlen = model.iter().position(|&c| c == 0).unwrap_or(model.len());
+                assert_eq!(s.len(), mlen);
+                assert_eq!(s.seq(), &model[..mlen]);
+                assert_eq!(s.is_empty(), model[0] == 0);
+                for i in 0..maxl + 5 {
+                    assert_eq!(s.at(i), model.get(i).copied().unwrap_or(0));
+                }
+            }
+        }
+    }
 }

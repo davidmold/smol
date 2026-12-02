@@ -31,6 +31,9 @@ const INS: u8 = 3;
 pub struct Aligner {
     h: Vec<f32>,
     t: Vec<u8>,
+    /// per symbol of string 2: its table index and its gap score
+    idx2: Vec<u8>,
+    gap2: Vec<f32>,
 }
 
 impl Aligner {
@@ -46,39 +49,51 @@ impl Aligner {
         }
         let w = l2 + 1;
         let n = (l1 + 1) * w;
-        self.h.clear();
-        self.h.resize(n, 0.0);
-        self.t.clear();
-        self.t.resize(n, 0);
-        let (h, t) = (&mut self.h, &mut self.t);
+        if self.h.len() < n {
+            self.h.resize(n, 0.0);
+            self.t.resize(n, 0);
+        }
+        self.idx2.clear();
+        self.idx2.extend(s2.iter().map(|&b| tab.idx(b) as u8));
+        self.gap2.clear();
+        self.gap2.extend(s2.iter().map(|&b| tab.gap(b)));
+        let (h, t) = (&mut self.h[..n], &mut self.t[..n]);
+        let (idx2, gap2) = (&self.idx2[..l2], &self.gap2[..l2]);
+        // only the first row and column need clearing: every other cell is written below
+        h[..w].fill(0.0);
+        t[..w].fill(0);
         let mut emax = 0f32;
         let (mut endi, mut endj) = (0usize, 0usize);
         for i in 1..=l1 {
             let a = s1[i - 1];
             let ga = tab.gap(a);
-            let row = tab.idx(a);
+            let score = &tab.score[tab.idx(a)];
+            let (above, cur) = h[(i - 1) * w..(i + 1) * w].split_at_mut(w);
+            let trow = &mut t[i * w..(i + 1) * w];
+            cur[0] = 0.0;
+            trow[0] = 0;
+            let mut left = 0f32;
             for j in 1..=l2 {
-                let b = s2[j - 1];
-                let k = i * w + j;
                 let mut hv = 0f32;
                 let mut tv = 0u8;
-                let m = h[(i - 1) * w + j - 1] + tab.score[row][tab.idx(b)];
+                let m = above[j - 1] + score[idx2[j - 1] as usize];
                 if m > hv {
                     hv = m;
                     tv = MATCH;
                 }
-                let m = h[(i - 1) * w + j] + ga;
+                let m = above[j] + ga;
                 if m > hv {
                     hv = m;
                     tv = DEL;
                 }
-                let m = h[k - 1] + tab.gap(b);
+                let m = left + gap2[j - 1];
                 if m > hv {
                     hv = m;
                     tv = INS;
                 }
-                h[k] = hv;
-                t[k] = tv;
+                cur[j] = hv;
+                trow[j] = tv;
+                left = hv;
                 if hv > emax {
                     emax = hv;
                     endi = i;

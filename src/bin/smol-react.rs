@@ -76,7 +76,7 @@ fn main() {
     let translate_stop = args.iter().any(|a| a == "--stop");
     let qsearch = args.iter().any(|a| a == "--qsearch");
     let params = ChemParams { maxl: 2000, mutate, compat_deletion_skip: compat, codon, translate_stop, qsearch };
-    let mut ctx = Ctx { tab: &tab, al: &mut al, params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
+    let mut ctx = Ctx { tab: &tab, al: &mut al, params: &params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
     let out = std::io::stdout();
     let mut out = out.lock();
 
@@ -118,11 +118,11 @@ fn main() {
             let mut orig = [own.len(), partner.len()];
             while steps < maxsteps {
                 if steptrace {
-                    let side_str = |sd: usize| if sd == 1 { &own } else { &partner };
-                    let op = side_str(ptr.side[0]).at(ptr.pos[0][ptr.side[0]]);
+                    let side_str = |sd: u8| if sd == 1 { &own } else { &partner };
+                    let op = side_str(ptr.side[0]).at(ptr.get(0));
                     writeln!(out, "T {} {} {} {} {} {} {} {} {} {} {} {}", steps, if op == 0 { '0' } else { op as char },
-                        ptr.side[0], ptr.pos[0][ptr.side[0]], ptr.side[1], ptr.pos[1][ptr.side[1]],
-                        ptr.side[2], ptr.pos[2][ptr.side[2]], ptr.side[3], ptr.pos[3][ptr.side[3]],
+                        ptr.side[0], ptr.get(0), ptr.side[1], ptr.get(1),
+                        ptr.side[2], ptr.get(2), ptr.side[3], ptr.get(3),
                         own.len(), partner.len()).unwrap();
                 }
                 if strand { ctx.nascent = Some(std::mem::take(&mut nas)); }
@@ -156,8 +156,8 @@ fn main() {
                 }
                 if trace && (steps <= 400 && steps % 20 == 0 || steps % 1000 == 0) {
                     eprintln!("  t={steps} act len {} I{:?} R{:?} W{:?} | pas len {} I{:?} R{:?} W{:?}", own.len(),
-                        (ptr.side[0], ptr.pos[0][ptr.side[0]]), (ptr.side[1], ptr.pos[1][ptr.side[1]]), (ptr.side[2], ptr.pos[2][ptr.side[2]]),
-                        partner.len(), (pptr.side[0], pptr.pos[0][pptr.side[0]]), (pptr.side[1], pptr.pos[1][pptr.side[1]]), (pptr.side[2], pptr.pos[2][pptr.side[2]]));
+                        (ptr.side[0], ptr.get(0)), (ptr.side[1], ptr.get(1)), (ptr.side[2], ptr.get(2)),
+                        partner.len(), (pptr.side[0], pptr.get(0)), (pptr.side[1], pptr.get(1)), (pptr.side[2], pptr.get(2)));
                 }
                 match o {
                     Outcome::Continue => {}

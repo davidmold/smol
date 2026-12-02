@@ -304,8 +304,9 @@ pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Re
     for &i in &live {
         let m = &w.mols[i];
         // the whole buffer up to its last non-zero byte; zeros inside written as '.'
-        let last = m.strand.buf.iter().rposition(|&c| c != 0).map(|p| p + 1).unwrap_or(0);
-        let s: String = m.strand.buf[..last].iter().map(|&c| if c == 0 { '.' } else { c as char }).collect();
+        let raw = m.strand.raw();
+        let last = raw.iter().rposition(|&c| c != 0).map(|p| p + 1).unwrap_or(0);
+        let s: String = raw[..last].iter().map(|&c| if c == 0 { '.' } else { c as char }).collect();
         let bond = match &m.bond {
             Bond::Free => "F".to_string(),
             Bond::Passive { partner } => format!("P {partner}"),

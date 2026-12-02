@@ -5,6 +5,7 @@ use crate::config::Config;
 use crate::reaction::{clamp_ptrs, exec_step, ChemParams, Ctx, Outcome, Pointers, Strand};
 use crate::rng::{Rng, Xoshiro};
 use crate::symbols::{complement, Table};
+use crate::FastMap;
 use std::collections::HashMap;
 
 /// Event counters, reset by whoever reads them.
@@ -75,7 +76,7 @@ pub struct EnergyStats {
     pub lysis_released: u64,
     pub lysed_syms: u64,
     /// executing species -> (spent from tank, spent from cell, symbols lysed)
-    pub sp: HashMap<u32, (f64, f64, u64)>,
+    pub sp: FastMap<u32, (f64, f64, u64)>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -164,7 +165,7 @@ pub struct World {
     pub mols: Vec<Mol>,
     pub free_slots: Vec<usize>,
     /// sequence -> species id, keyed by a 128-bit hash of the sequence (memory)
-    pub species: HashMap<u128, u32>,
+    pub species: FastMap<u128, u32>,
     /// SPECIESFORGET: next_species at the previous forget sweep
     pub forget_cutoff: u32,
     pub next_species: u32,
@@ -194,7 +195,7 @@ pub struct World {
     /// DISTURB (see config.rs): every, until, size, mode, seed
     pub disturb: (u64, u64, usize, u32, u64),
     /// OFFSPRINGLOG: deaths in the current window, by species; drained by the output layer
-    pub lives: HashMap<u32, LifeAgg>,
+    pub lives: FastMap<u32, LifeAgg>,
     /// TRACESEQ event log, None when off
     pub trace: Option<Trace>,
     /// strands of each active and its passive at bind time (DISPLACE only; not checkpointed)
@@ -208,9 +209,12 @@ pub struct World {
     pf_prob: f64,
     selfcopy: HashMap<Vec<u8>, bool>,
     acted: Vec<u64>,
+    /// per molecule slot: DEAD, FREE or BOUND, mirroring `alive` and `bond`, so the scans over
+    /// every slot and over a molecule's neighbours do not have to touch the molecules
+    slot: Vec<u8>,
     order: Vec<usize>,
     comp: Vec<u8>,
-    bind_cache: HashMap<(u32, u32), (f32, usize, usize)>,
+    bind_cache: FastMap<(u32, u32), (f32, usize, usize)>,
     products: Vec<Vec<u8>>,
     label: Vec<u8>,
     other: Vec<u8>,
@@ -247,6 +251,10 @@ pub fn seq_key(seq: &[u8]) -> u128 {
     ((a.finish() as u128) << 64) | b.finish() as u128
 }
 
+const DEAD: u8 = 0;
+const FREE: u8 = 1;
+const BOUND: u8 = 2;
+
 impl World {
     pub fn new(cfg: &Config, obs: &mut dyn Observer) -> Result<World, String> {
         let mut w = World {
@@ -257,7 +265,7 @@ impl World {
             grid: vec![0; cfg.gridx * cfg.depth * cfg.gridy],
             mols: Vec::new(),
             free_slots: Vec::new(),
-            species: HashMap::new(),
+            species: FastMap::default(),
             forget_cutoff: 1,
             next_species: 1,
             step: 0,
@@ -283,7 +291,7 @@ impl World {
             strandcopy: cfg.strandcopy,
             offspring_log: cfg.offspring_log,
             disturb: (cfg.disturb_every, cfg.disturb_until, cfg.disturb_size, cfg.disturb_mode, cfg.disturb_seed),
-            lives: HashMap::new(),
+            lives: FastMap::default(),
             trace: None,
             snap: HashMap::new(),
             chem: ChemParams {
@@ -301,9 +309,10 @@ impl World {
             pf_prob: cfg.pf_prob,
             selfcopy: HashMap::new(),
             acted: Vec::new(),
+            slot: Vec::new(),
             order: Vec::new(),
             comp: Vec::new(),
-            bind_cache: HashMap::new(),
+            bind_cache: FastMap::default(),
             products: Vec::new(),
             label: Vec::new(),
             other: Vec::new(),
@@ -343,6 +352,10 @@ impl World {
         Ok(w)
     }
 
+    fn slot_state(m: &Mol) -> u8 {
+        if !m.alive { DEAD } else if m.bond == Bond::Free { FREE } else { BOUND }
+    }
+
     #[inline]
     pub fn cell(&self, x: usize, y: usize) -> usize {
         y * self.gx + x
@@ -360,8 +373,10 @@ impl World {
         } else {
             self.mols.push(m);
             self.acted.push(0);
+            self.slot.push(DEAD);
             self.mols.len() - 1
         };
+        self.slot[idx] = FREE;
         let c = self.cell(x, y);
         self.grid[c] = idx as u32 + 1;
         self.acted[idx] = self.step + 1; // products don't act in the step they're made
@@ -398,6 +413,7 @@ impl World {
         }
         self.mols[idx].alive = false;
         self.mols[idx].bond = Bond::Free;
+        self.slot[idx] = DEAD;
         self.free_slots.push(idx);
         if self.vertical {
             // the column above falls by one (reactions in it carry on; bonds are by index)
@@ -483,25 +499,34 @@ impl World {
     }
 
     pub fn neighbours(&self, x: usize, y: usize) -> ([(usize, usize); 26], usize) {
+        let mut out = [(0, 0); 26];
+        let n = self.neighbours_into(x, y, &mut out);
+        (out, n)
+    }
+
+    /// `neighbours`, written into the caller's array; returns how many.
+    #[inline]
+    fn neighbours_into(&self, x: usize, y: usize, out: &mut [(usize, usize); 26]) -> usize {
         if self.gz > 1 {
-            return self.neighbours3(x, y);
+            let (nb, n) = self.neighbours3(x, y);
+            *out = nb;
+            return n;
         }
         let (gx, gy) = (self.gx, self.gy);
-        let mut out = [(0, 0); 26];
         let mut k = 0;
         for dy in [gy - 1, 0, 1] {
             for dx in [gx - 1, 0, 1] {
                 if dx == 0 && dy == 0 {
                     continue;
                 }
-                out[k] = ((x + dx) % gx, (y + dy) % gy);
+                out[k] = (wrap(x + dx, gx), wrap(y + dy, gy));
                 if self.vertical && ((dy == gy - 1 && y == 0) || (dy == 1 && y + 1 == gy)) {
                     out[k] = (x, y); // no wrap in height: the molecule's own cell stands in
                 }
                 k += 1;
             }
         }
-        (out, 8)
+        8
     }
 
     /// DEPTH > 1: the 3x3x3 block around (slice, x, y); x wraps within a slice, slices don't
@@ -552,7 +577,7 @@ impl World {
                 if dx == 0 && dy == 0 {
                     continue;
                 }
-                out[k] = ((x + dx) % gx, (y + dy) % gy);
+                out[k] = (wrap(x + dx, gx), wrap(y + dy, gy));
                 k += 1;
             }
         }
@@ -568,8 +593,18 @@ impl World {
             self.tr(l);
         }
         self.mols[idx].bond = Bond::Free;
-        let seq = self.mols[idx].strand.seq().to_vec();
-        let sp = self.species_of(&seq, sp_act as i64, sp_pas as i64, obs);
+        self.slot[idx] = FREE;
+        if !self.mols[idx].strand.dirty {
+            return; // untouched since it bound, when its species matched its sequence
+        }
+        let known = self.species.get(&seq_key(self.mols[idx].strand.seq())).copied();
+        let sp = match known {
+            Some(id) => id,
+            None => {
+                let seq = self.mols[idx].strand.seq().to_vec();
+                self.species_of(&seq, sp_act as i64, sp_pas as i64, obs)
+            }
+        };
         self.mols[idx].species = sp;
     }
 
@@ -589,6 +624,7 @@ impl World {
             let (act_idx, pas_idx) = if sw.s1 >= sw.s2 { (sw.s1, sw.s2) } else { (sw.s2, sw.s1) };
             let mut params = self.chem;
             params.mutate = 0.0;
+            let params = &params;
             for trial in 0..3u64 {
                 let mut own = Strand::new(seq, params.maxl);
                 let mut partner = Strand::new(seq, params.maxl);
@@ -640,7 +676,8 @@ impl World {
         let (x, y) = (self.mols[near].x, self.mols[near].y);
         let mut empty = [(0usize, 0usize); 26];
         let mut n = 0;
-        let (nb, nn) = self.neighbours(x, y);
+        let mut nb = [(0, 0); 26];
+        let nn = self.neighbours_into(x, y, &mut nb);
         for &(nx, ny) in &nb[..nn] {
             if self.grid[self.cell(nx, ny)] == 0 && self.supported(nx, ny) {
                 empty[n] = (nx, ny);
@@ -767,9 +804,10 @@ impl World {
             let n = self.disturb_now(now, obs);
             self.stats.disturbed += n as u64;
         }
+        debug_assert!(self.mols.iter().zip(&self.slot).all(|(m, &s)| s == Self::slot_state(m)), "slot states out of step");
         self.order.clear();
-        for (i, m) in self.mols.iter().enumerate() {
-            if m.alive {
+        for (i, &s) in self.slot.iter().enumerate() {
+            if s != DEAD {
                 self.order.push(i);
             }
         }
@@ -779,8 +817,26 @@ impl World {
             self.order.swap(i, j);
         }
         let order = std::mem::take(&mut self.order);
-        for &idx in &order {
-            if !self.mols[idx].alive || self.acted[idx] >= now {
+        for (k, &idx) in order.iter().enumerate() {
+            // Molecules are visited in random order, so most visits would wait on memory.
+            // Ask for the ones coming up: first the molecule, then (once it has arrived) its
+            // string and its partner, then the partner's string.
+            if let Some(&i) = order.get(k + 3 * AHEAD) {
+                prefetch_mol(&self.mols[i]);
+            }
+            if let Some(&i) = order.get(k + 2 * AHEAD) {
+                let m = &self.mols[i];
+                prefetch_str(&m.strand);
+                if let Bond::Active { partner, .. } | Bond::Passive { partner } = m.bond {
+                    prefetch_mol(&self.mols[partner]);
+                }
+            }
+            if let Some(&i) = order.get(k + AHEAD) {
+                if let Bond::Active { partner, .. } | Bond::Passive { partner } = self.mols[i].bond {
+                    prefetch_str(&self.mols[partner].strand);
+                }
+            }
+            if self.slot[idx] == DEAD || self.acted[idx] >= now {
                 continue;
             }
             self.acted[idx] = now;
@@ -890,19 +946,18 @@ impl World {
         }
         let mut cand = [0usize; 26];
         let mut n = 0;
-        let (cells, nc) = if self.compat_partner {
-            let s = self.scan_order(x, y);
-            let mut c = [(0, 0); 26];
-            c[..8].copy_from_slice(&s);
-            (c, 8)
+        let mut cells = [(0, 0); 26];
+        let nc = if self.compat_partner {
+            cells[..8].copy_from_slice(&self.scan_order(x, y));
+            8
         } else {
-            self.neighbours(x, y)
+            self.neighbours_into(x, y, &mut cells)
         };
         for &(nx, ny) in &cells[..nc] {
             let g = self.grid[self.cell(nx, ny)];
             if g != 0 {
                 let j = (g - 1) as usize;
-                let free = self.mols[j].bond == Bond::Free;
+                let free = self.slot[j] == FREE;
                 if (free && self.acted[j] < now) || (!free && self.displace) {
                     cand[n] = j;
                     n += 1;
@@ -990,8 +1045,13 @@ impl World {
         let orig = if self.energy_on { [self.mols[act].strand.len(), self.mols[pas].strand.len()] } else { [0, 0] };
         self.mols[act].bond = Bond::Active { partner: pas, ptr: Pointers::at_bind(act_idx, pas_idx), sp_act, sp_pas, p0: p, copied: 0, pptr, nas: Vec::new(), pnas: Vec::new(), orig };
         self.mols[pas].bond = Bond::Passive { partner: act };
+        self.slot[act] = BOUND;
+        self.slot[pas] = BOUND;
         self.mols[act].bound_at = now;
         self.mols[pas].bound_at = now;
+        // both are free, so each one's species matches its sequence (see release)
+        self.mols[act].strand.dirty = false;
+        self.mols[pas].strand.dirty = false;
         if self.trace.is_some() && (self.mols[act].tag || self.mols[pas].tag) {
             for (me, role, other) in [(act, 'A', pas), (pas, 'P', act)] {
                 if self.mols[me].tag {
@@ -1047,7 +1107,7 @@ impl World {
             _ => unreachable!(),
         };
         if self.displace {
-            let at = ptr.pos[crate::reaction::I][ptr.side[crate::reaction::I]];
+            let at = ptr.get(crate::reaction::I);
             let c = if ptr.side[crate::reaction::I] == 1 { self.mols[act].strand.at(at) } else { self.mols[pas].strand.at(at) };
             if c == b'=' {
                 if let Bond::Active { copied, .. } = &mut self.mols[act].bond {
@@ -1069,7 +1129,7 @@ impl World {
         let mut ctx = Ctx {
             tab: &self.tab,
             al: &mut self.al,
-            params: self.chem,
+            params: &self.chem,
             label: std::mem::take(&mut self.label),
             other: std::mem::take(&mut self.other),
             nascent,
@@ -1101,9 +1161,9 @@ impl World {
         }
         self.stats.instr += 1;
         self.stats.products += self.products.len() as u64;
-        let products = std::mem::take(&mut self.products);
-        for seq in products.iter() {
-            self.place_product(seq.clone(), act, pas, sp_act, sp_pas, obs);
+        let mut products = std::mem::take(&mut self.products);
+        for seq in products.drain(..) {
+            self.place_product(seq, act, pas, sp_act, sp_pas, obs);
         }
         self.products = products;
         if out == Outcome::Continue && self.twosided {
@@ -1151,11 +1211,19 @@ impl World {
             let ce = &self.cell_energy;
             for y in 0..gy {
                 let (up, mid, dn) = (((y + gy - 1) % gy) * gx, y * gx, ((y + 1) % gy) * gx);
-                for x in 0..gx {
+                let (up, row, dn) = (&ce[up..up + gx], &ce[mid..mid + gx], &ce[dn..dn + gx]);
+                let out = &mut self.e_buf[mid..mid + gx];
+                // the two edge columns wrap; the rest is a plain stencil
+                for x in [0, gx - 1] {
                     let (l, r) = ((x + gx - 1) % gx, (x + 1) % gx);
-                    let c = ce[mid + x];
-                    let nb = ce[up + x] + ce[dn + x] + ce[mid + l] + ce[mid + r];
-                    self.e_buf[mid + x] = c + d * (nb - 4.0 * c);
+                    let c = row[x];
+                    let nb = up[x] + dn[x] + row[l] + row[r];
+                    out[x] = c + d * (nb - 4.0 * c);
+                }
+                for x in 1..gx.saturating_sub(1) {
+                    let c = row[x];
+                    let nb = up[x] + dn[x] + row[x - 1] + row[x + 1];
+                    out[x] = c + d * (nb - 4.0 * c);
                 }
             }
             std::mem::swap(&mut self.cell_energy, &mut self.e_buf);
@@ -1181,7 +1249,7 @@ impl World {
     fn energy_pre(&mut self, exec: usize, other: usize, p: &Pointers) -> EPre {
         use crate::reaction::{I, R, W};
         let (own, par) = (&self.mols[exec].strand, &self.mols[other].strand);
-        let at = |side: usize, pos: usize| if side == 1 { own.at(pos) } else { par.at(pos) };
+        let at = |side: u8, pos: usize| if side == 1 { own.at(pos) } else { par.at(pos) };
         let maxl = self.chem.maxl;
         let copy = at(p.side[I], p.get(I)) == b'='
             && p.get(W) < maxl && p.get(R) < maxl && at(p.side[R], p.get(R)) != 0;
@@ -1341,7 +1409,7 @@ impl World {
         let mut ctx = Ctx {
             tab: &self.tab,
             al: &mut self.al,
-            params: self.chem,
+            params: &self.chem,
             label: std::mem::take(&mut self.label),
             other: std::mem::take(&mut self.other),
             nascent,
@@ -1376,10 +1444,10 @@ impl World {
         self.stats.instr += 1;
         self.stats.products += self.products.len() as u64;
         self.stats.pas_products += self.products.len() as u64;
-        let products = std::mem::take(&mut self.products);
-        for seq in products.iter() {
+        let mut products = std::mem::take(&mut self.products);
+        for seq in products.drain(..) {
             // the passive is the copier here
-            self.place_product(seq.clone(), pas, act, sp_pas, sp_act, obs);
+            self.place_product(seq, pas, act, sp_pas, sp_act, obs);
         }
         self.products = products;
         // map the passive's view back onto the pair
@@ -1452,6 +1520,43 @@ impl World {
     }
 }
 
+/// How far ahead of the molecule being visited `step` asks for memory (see there).
+const AHEAD: usize = 4;
+
+/// A hint to load the cache line at `p`. It changes nothing but timing.
+#[inline(always)]
+fn prefetch<T>(p: *const T) {
+    #[cfg(target_arch = "x86_64")]
+    unsafe {
+        use core::arch::x86_64::{_mm_prefetch, _MM_HINT_T0};
+        _mm_prefetch(p as *const i8, _MM_HINT_T0);
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    let _ = p;
+}
+
+/// The first two cache lines of a string (most are no longer).
+#[inline(always)]
+fn prefetch_str(s: &Strand) {
+    let p = s.raw().as_ptr();
+    prefetch(p);
+    prefetch(p.wrapping_add(64));
+}
+
+#[inline(always)]
+fn prefetch_mol(m: &Mol) {
+    let p = m as *const Mol as *const u8;
+    for off in (0..std::mem::size_of::<Mol>()).step_by(64) {
+        prefetch(p.wrapping_add(off));
+    }
+}
+
+/// v % n for v < 2n, without the division.
+#[inline]
+fn wrap(v: usize, n: usize) -> usize {
+    if v >= n { v - n } else { v }
+}
+
 fn two_mut(v: &mut [Mol], a: usize, b: usize) -> (&mut Mol, &mut Mol) {
     assert_ne!(a, b);
     if a < b {
@@ -1513,8 +1618,7 @@ impl World {
                 [it.next().unwrap(), it.next().unwrap()]
             }).unwrap_or([0, 0]);
             let p: Vec<&str> = p.iter().copied().filter(|t| !t.starts_with("e=") && !t.starts_with("o=")).collect();
-            let mut strand = Strand::new(&[], maxl);
-            strand.buf[..seq.len()].copy_from_slice(&seq);
+            let strand = Strand::from_raw(&seq, maxl);
             let bond = match p[5] {
                 "F" => Bond::Free,
                 "P" => Bond::Passive { partner: p[6].parse().unwrap() },
@@ -1522,8 +1626,8 @@ impl World {
                     let n: Vec<usize> = p[6..21].iter().map(|v| v.parse().unwrap()).collect();
                     let mut ptr = Pointers::default();
                     for k in 0..4 {
-                        ptr.pos[k] = [n[3 + 2 * k], n[4 + 2 * k]];
-                        ptr.side[k] = n[11 + k];
+                        ptr.pos[k] = [n[3 + 2 * k] as u32, n[4 + 2 * k] as u32];
+                        ptr.side[k] = n[11 + k] as u8;
                     }
                     let (p0, copied) = if p.len() > 21 { (p[21].parse().unwrap(), p[22].parse().unwrap()) } else { (0.0, 0) };
                     Bond::Active { partner: n[0], ptr, sp_act: n[1] as u32, sp_pas: n[2] as u32, p0, copied, pptr: parse_pptr(&p), nas: parse_tag(&p, "n="), pnas: parse_tag(&p, "pn="), orig }
@@ -1542,6 +1646,7 @@ impl World {
             w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0 });
             w.acted.push(0);
         }
+        w.slot = w.mols.iter().map(Self::slot_state).collect();
         // free list in its saved order, so a resumed run continues exactly
         w.free_slots = free[1..].iter().map(|&v| v as usize).collect();
         if w.energy_on {
@@ -1574,8 +1679,8 @@ fn parse_pptr(p: &[&str]) -> Option<Pointers> {
     let n: Vec<usize> = p[23..35].iter().map(|v| v.parse().unwrap()).collect();
     let mut q = Pointers::default();
     for k in 0..4 {
-        q.pos[k] = [n[2 * k], n[2 * k + 1]];
-        q.side[k] = n[8 + k];
+        q.pos[k] = [n[2 * k] as u32, n[2 * k + 1] as u32];
+        q.side[k] = n[8 + k] as u8;
     }
     Some(q)
 }
