@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stringmol Classification Summary</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-soft: #f3f1eb;
+    --ink: #1c1e22;
+    --ink-muted: #565b66;
+    --border: #e5e2d9;
+    --teal: #0f6b6e;
+    --teal-soft: #eaf4f4;
+    --teal-border: #b8dcdd;
+    --amber: #b85624;
+    --amber-soft: #fdf2ec;
+    --amber-border: #efc8b4;
+    --slate: #3a4f66;
+    --slate-soft: #eef2f6;
+    --shadow: 0 1px 3px rgba(20, 24, 31, 0.05), 0 8px 24px rgba(20, 24, 31, 0.04);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16.5px;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top navigation bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(250, 249, 246, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand span { color: var(--teal); }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 14px;
+  }
+  .nav-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--teal); }
+
+  /* Main container */
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 44px 24px 88px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 40px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1, h2, h3 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.2vw, 2.85rem);
+    line-height: 1.16;
+    margin: 0 0 16px;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 18.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    margin: 0 0 24px;
+    max-width: 740px;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .meta-strip strong { color: var(--ink); font-weight: 600; }
+
+  /* Question box */
+  .question-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+    margin: 28px 0 40px;
+  }
+  .question-box .q-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  .question-box .q-text {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    line-height: 1.45;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .question-box p:last-child {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+
+  /* Section headers */
+  .part-banner {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 56px 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .part-tag {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .part-tag.a { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .part-tag.b { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .part-banner h2 {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+    line-height: 1.25;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    margin: 28px 0 10px;
+    line-height: 1.3;
+  }
+
+  p { margin: 0 0 15px; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.87em;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #2b2f36;
+  }
+
+  /* Verdict callout */
+  .verdict {
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 20px 0 28px;
+  }
+  .verdict.teal {
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+  }
+  .verdict.amber {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+  }
+  .verdict-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .verdict.teal .verdict-title { color: var(--teal); }
+  .verdict.amber .verdict-title { color: var(--amber); }
+  .verdict p { margin: 0; font-size: 15.8px; color: var(--ink); }
+
+  /* Stat strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    margin: 22px 0 30px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-num {
+    font-family: Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .stat-card.amber .stat-num { color: var(--amber); }
+  .stat-label {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* Diagram figure */
+  .diagram-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 14px;
+    margin: 26px 0 32px;
+    box-shadow: var(--shadow);
+  }
+  .diagram-card figcaption {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .diagram-card svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Finding cards */
+  .finding {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 18px 0;
+    box-shadow: var(--shadow);
+  }
+  .finding-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .finding-num {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .finding.b-card .finding-num {
+    background: var(--amber);
+    width: auto;
+    border-radius: 6px;
+    padding: 2px 9px;
+    height: auto;
+  }
+  .finding-head h3 {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+  .finding p:last-child, .finding ul:last-child { margin-bottom: 0; }
+  .finding ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  .finding li { margin-bottom: 6px; font-size: 15.2px; }
+  .finding li:last-child { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  .badge.live { background: #e2f5e9; color: #1b6e3c; border: 1px solid #b4e2c5; }
+  .badge.next { background: var(--slate-soft); color: var(--slate); border: 1px solid #cfd8e3; }
+
+  /* Two-column comparison */
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+    margin: 20px 0 28px;
+  }
+  .col-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .col-box h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate);
+  }
+  .col-box p { margin: 0; font-size: 15px; color: var(--ink-muted); }
+  .col-box p strong { color: var(--ink); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 14.5px;
+    box-shadow: var(--shadow);
+  }
+  th {
+    text-align: left;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.muted { color: var(--ink-muted); }
+
+  /* Note / sidebar */
+  .sidebar-note {
+    background: var(--slate-soft);
+    border: 1px solid #d5dde7;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 26px 0;
+    font-size: 14.8px;
+    color: #2f3b4a;
+  }
+  .sidebar-note strong { color: var(--ink); }
+
+  .plain-list { margin: 8px 0 18px; padding-left: 20px; }
+  .plain-list li { margin-bottom: 6px; }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 28px 16px 64px; }
+    .finding, .question-box { padding: 18px; }
+    .topbar-inner { padding: 10px 16px; }
+  }
+
+  @media print {
+    .topbar { display: none; }
+    body { background: #fff; font-size: 11pt; }
+    .finding, .stat-card, .diagram-card, .col-box, table { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">Stringmol <span>/ definitions</span></a>
+    <nav class="nav-links">
+      <a href="#york">York's Scheme</a>
+      <a href="#ours">Our Definitions</a>
+      <a href="#mapping">Mapping</a>
+      <a href="#disagree">Where They Disagree</a>
+      <a href="#open">Open Checks</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <section class="hero">
+    <div class="eyebrow">Methods &middot; Classification &middot; Summary</div>
+    <h1>How We Decide What Is a Replicator and What Is a Parasite</h1>
+    <p class="subtitle">
+      A plain-language guide to the definitions behind our results, how they line up with the
+      formal definitions used by the York group, and where our own definitions don't quite agree
+      with each other.
+    </p>
+    <div class="meta-strip">
+      <span><strong>York's definitions:</strong> Stepney &amp; Hickinbotham, ALife 2021 ("What is a parasite?")</span>
+      <span><strong>Applied in:</strong> Hickinbotham, Stepney &amp; Hogeweg, <em>R. Soc. Open Sci.</em> 2021</span>
+      <span><strong>Ours:</strong> <code>tools/</code>, <code>experiments/parasites/</code>, <code>experiments/part_b/</code></span>
+    </div>
+  </section>
+
+  <section class="question-box">
+    <div class="q-label">The Problem</div>
+    <p class="q-text">
+      "Replicator" and "parasite" sound like kinds of molecule. But in Stringmol they are really
+      descriptions of what happens when two particular molecules meet.
+    </p>
+    <p>
+      A molecule can copy one partner and not another. Execution can jump back and forth between
+      the two strings, so there is often no single "copying string". A parasite is defined by
+      something that <em>doesn't</em> happen (it never copies its host), which can't be seen
+      directly in a running world. The York group set out these difficulties and answered them
+      with formal definitions of reaction properties. Every result we report rests on some
+      version of these definitions, and we use several, each suited to a different question.
+    </p>
+  </section>
+
+  <div class="verdict teal">
+    <div class="verdict-title">Bottom Line</div>
+    <p>
+      York's definitions are properties of <em>pairs of molecules tested in the lab</em>: perfect
+      binding, no mutation, always room for products. Ours keep their central test (a molecule
+      counts as replicated if there are more copies of it afterwards) and add three things their
+      paper leaves as future work: what species actually did in the running world, how often
+      pairs actually meet, and who descends from whom. The cost is that we have five working
+      definitions, not one. They agree on the clear cases, but differ on hypercycle members, on
+      which string gets credit for a copy, and on whether a copy that destroys its original
+      counts. None of these differences changes a headline result, as far as we can tell, but
+      they should be stated.
+    </p>
+  </div>
+
+  <div class="diagram-card">
+    <svg viewBox="0 0 840 250" role="img" aria-label="Three levels of classification: reaction in the lab, behaviour in the world, and descent">
+      <rect x="20" y="30" width="245" height="160" rx="12" fill="#eaf4f4" stroke="#b8dcdd" stroke-width="1.4"/>
+      <text x="142" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#0f6b6e">1. The reaction</text>
+      <text x="142" y="84" text-anchor="middle" font-size="12.5" fill="#1c1e22">Two strings, tested both ways round</text>
+      <text x="142" y="104" text-anchor="middle" font-size="12.5" fill="#1c1e22">mutation off, binding certain</text>
+      <text x="142" y="132" text-anchor="middle" font-size="12.5" fill="#565b66">York: repl, parasitic, hypercycle</text>
+      <text x="142" y="152" text-anchor="middle" font-size="12.5" fill="#565b66">Ours: the reaction probe,</text>
+      <text x="142" y="170" text-anchor="middle" font-size="12.5" fill="#565b66">weighted by who meets whom</text>
+
+      <rect x="298" y="30" width="245" height="160" rx="12" fill="#fdf2ec" stroke="#efc8b4" stroke-width="1.4"/>
+      <text x="420" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#b85624">2. The world</text>
+      <text x="420" y="84" text-anchor="middle" font-size="12.5" fill="#1c1e22">What a species actually did</text>
+      <text x="420" y="104" text-anchor="middle" font-size="12.5" fill="#1c1e22">over a window, mutation on</text>
+      <text x="420" y="132" text-anchor="middle" font-size="12.5" fill="#565b66">York: future work</text>
+      <text x="420" y="152" text-anchor="middle" font-size="12.5" fill="#565b66">Ours: copy-log classes</text>
+      <text x="420" y="170" text-anchor="middle" font-size="12.5" fill="#565b66">(replicator / parasite / other)</text>
+
+      <rect x="576" y="30" width="245" height="160" rx="12" fill="#eef2f6" stroke="#cfd8e3" stroke-width="1.4"/>
+      <text x="698" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#3a4f66">3. Descent</text>
+      <text x="698" y="84" text-anchor="middle" font-size="12.5" fill="#1c1e22">Where a species came from</text>
+      <text x="698" y="104" text-anchor="middle" font-size="12.5" fill="#1c1e22">and how long its line lasts</text>
+      <text x="698" y="132" text-anchor="middle" font-size="12.5" fill="#565b66">York: future work</text>
+      <text x="698" y="152" text-anchor="middle" font-size="12.5" fill="#565b66">Ours: parasite lineages</text>
+      <text x="698" y="170" text-anchor="middle" font-size="12.5" fill="#565b66">traced through parent records</text>
+
+      <path d="M268 110 L292 110" stroke="#8a8f99" stroke-width="1.6" marker-end="url(#arr)"/>
+      <path d="M546 110 L570 110" stroke="#8a8f99" stroke-width="1.6" marker-end="url(#arr)"/>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a8f99"/></marker></defs>
+      <text x="420" y="228" text-anchor="middle" font-size="12.5" fill="#565b66">Each level answers a different question; results are only comparable within a level.</text>
+    </svg>
+    <figcaption>
+      <strong>Three levels of classification.</strong> York's published definitions work at the
+      first level. Their paper names the second and third ("parasite and replicator lineages") as
+      future work. Most of our intervention results use the second level; our lineage result uses
+      the third.
+    </figcaption>
+  </div>
+
+  <!-- ==================== YORK ==================== -->
+  <section id="york">
+    <div class="part-banner">
+      <span class="part-tag a">Reference</span>
+      <h2>York's Scheme in Brief</h2>
+    </div>
+    <p>
+      Stepney &amp; Hickinbotham (2021) define properties of reactions rather than labels for
+      molecules, because "it is not possible just to identify 'the replication code' in a
+      particular string". Every property is checked in the lab: binding is made certain,
+      mutation is switched off, and there is always room for products.
+    </p>
+    <table>
+      <thead>
+        <tr><th style="width: 26%;">Property</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>A replicates B</strong></td><td class="muted">After the reaction there are more copies of B than before. It doesn't matter whose code ran: A may copy B, or B may copy itself using A's code. A is called the replicator either way, as the catalyst of B's copying.</td></tr>
+        <tr><td><strong>Mutual replication</strong></td><td class="muted">A replicates B and B replicates A.</td></tr>
+        <tr><td><strong>Hypercycle</strong></td><td class="muted">Mutual replication, and neither A nor B replicates itself.</td></tr>
+        <tr><td><strong>P is parasitic on R</strong></td><td class="muted">R replicates P, but P does not replicate R. This is true only relative to R: P may be harmless to another replicator, or even replicate it.</td></tr>
+        <tr><td><strong>Null reaction</strong></td><td class="muted">Nothing changes and nothing is made, but time passes. They note that long null reactions evolved as a response to parasites.</td></tr>
+        <tr><td><strong>Jumper</strong></td><td class="muted">A string is destroyed and a copy of it appears next door: emergent movement.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      One useful result: if A replicates B, then either the two replicate each other or B is
+      parasitic on A, never both. Their published percentage of parasitic reactions applies these
+      lab properties to every reaction that actually happened in a run. So the headline figure
+      does reflect how often pairs meet, even though the properties themselves do not.
+    </p>
+  </section>
+
+  <!-- ==================== OURS ==================== -->
+  <section id="ours">
+    <div class="part-banner">
+      <span class="part-tag b">Our Definitions</span>
+      <h2>Five Working Definitions, and What Each Is For</h2>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">1</span>
+        <h3>The community probe: pairs in the lab, weighted by who meets whom</h3>
+      </div>
+      <p>
+        The 12 commonest species are reacted with each other in pairs, each way round, with
+        mutation off. A species counts as copied in a pair if either reaction produced an exact
+        copy of it. Productive cross pairs are then split exactly as York splits them:
+        <em>mutual</em> if both get copied, <em>parasitic</em> if only one does. Each pair is
+        weighted by the abundance of each member times how likely they are to bind.
+      </p>
+      <ul>
+        <li><strong>Used for:</strong> parasitic and mutual shares over time, and the statistical comparison with the paper's runs.</li>
+        <li><strong>Relation to York:</strong> the same pairwise test. The weighting is an estimate of what their reaction count measures directly: the share of encounters that are parasitic. <code>tools/assay.py</code></li>
+      </ul>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">2</span>
+        <h3>Behaviour in the world: what a species did in the next 20,000 steps</h3>
+      </div>
+      <p>
+        A world is run on for 20,000 steps from a snapshot, with mutation on, and every product is
+        logged. Each species present is then classed by what it actually did:
+      </p>
+      <ul>
+        <li><strong>replicator:</strong> made at least one exact copy of anything, itself or a partner;</li>
+        <li><strong>parasite:</strong> was copied exactly, but never made a copy;</li>
+        <li><strong>other:</strong> neither.</li>
+      </ul>
+      <p>
+        This is the class behind our interventions: removing parasites, swapping replicators or
+        parasites between times, and the 2,400-run time-shift test. It is a property of a species in
+        its community, not of a pair. A "parasite" here was copied by someone and copied no one at
+        all, which is stricter than York's "doesn't copy this particular host".
+        <code>experiments/parasites/classify.py</code>
+      </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">3</span>
+        <h3>Whole-run classes and parasite lineages</h3>
+      </div>
+      <p>
+        For the genealogy, the same idea is applied over the whole run: a parasite is a species
+        copied exactly at least 20 times that never made a copy. Each species' parent is whichever
+        of its two parent molecules it is closer to by edit distance. A parasite's ancestry is then
+        followed back through parasites to the first non-parasite.
+      </p>
+      <ul>
+        <li><strong>Used for:</strong> the finding that 56&ndash;72% of parasitism comes from parasites descended from parasites, and that parasite lineages outlast replicator species several times over.</li>
+        <li><strong>Relation to York:</strong> this is the "parasite and replicator lineages" property their paper lists as future work. <code>experiments/parasites/dip.py</code></li>
+      </ul>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">4</span>
+        <h3>Can it copy itself? The self-copier test</h3>
+      </div>
+      <p>
+        A string is bound to a copy of itself and run with mutation off. It passes if an exact
+        copy of itself appears. The simulator accepts an exact copy in any of 3 trials; Part B's census
+        requires net gain.
+        This is the cheapest test, because it needs no partner, so the simulator can apply it to
+        every new molecule as it is made.
+      </p>
+      <ul>
+        <li><strong>Used for:</strong> the parasite-free runs (<code>PARASITEFREE</code>), which place only molecules that pass, or block exact copies of those that don't; the stepping-stone genealogy of self-scan; and Part B's census.</li>
+        <li><strong>Relation to York:</strong> "A replicates A". Failing it does <em>not</em> make a molecule a parasite, as the disagreements below explain.</li>
+      </ul>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">5</span>
+        <h3>Classes built for one question</h3>
+      </div>
+      <ul>
+        <li><strong>Decoys:</strong> molecules that can't copy themselves but bind parasites and hold them without copying them. Measured by time bound rather than by copies. <code>decoy.py</code></li>
+        <li><strong>Machines, working genes and gene-parasites</strong> (gene-and-machine worlds): a gene is "working" only if one of the commonest machines copies it and translates it into a machine that, in turn, copies the gene and makes itself. Anything else machines copy is a gene-parasite. <code>classify_gm.py</code></li>
+        <li><strong>Part B census:</strong> each species with at least 20 molecules is reacted with itself, and scored on <em>net gain</em>. F0 is a copier, F3 a processive copier (3 or more copies in one reaction), and NS a non-self-copier. A lytic predator (F4) is defined by energy, not copies: at least half its copying is paid for by dissolving others. Stricter tests were added after the first candidates turned out to be families eating their own kind. <code>b1_census.py</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==================== MAPPING ==================== -->
+  <section id="mapping">
+    <div class="part-banner">
+      <span class="part-tag a">Mapping</span>
+      <h2>Our Terms in York's Language</h2>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 30%;">Our term</th>
+          <th style="width: 34%;">Nearest York property</th>
+          <th style="width: 36%;">Main difference</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Parasitic share (community probe)</td>
+          <td>parasitic(P, R), over pairs</td>
+          <td class="muted">Weighted by abundance and bind probability among the top 12, not counted over observed reactions.</td>
+        </tr>
+        <tr>
+          <td>Mutual share (community probe)</td>
+          <td>mutual replication</td>
+          <td class="muted">Includes self-copiers that also copy each other, so it is broader than hypercycles.</td>
+        </tr>
+        <tr>
+          <td>Replicator (world, 20k window)</td>
+          <td>"replicates something", in the world</td>
+          <td class="muted">Mutation on; one exact copy in the window is enough.</td>
+        </tr>
+        <tr>
+          <td>Parasite (world, 20k window)</td>
+          <td>parasitic on every partner it met</td>
+          <td class="muted">Stricter: copied no one at all, rather than not copying one host.</td>
+        </tr>
+        <tr>
+          <td>Self-copier / non-self-copier</td>
+          <td>A replicates A / not</td>
+          <td class="muted">Not a parasite test: it says nothing about partners.</td>
+        </tr>
+        <tr>
+          <td>Obligate partnership (F2)</td>
+          <td>hypercycle</td>
+          <td class="muted">Same pair test, plus a removal test in the world: each member dies out alone.</td>
+        </tr>
+        <tr>
+          <td>Stalling, decoys</td>
+          <td>long null reactions</td>
+          <td class="muted">We measure time bound per encounter; York names the behaviour but doesn't measure it.</td>
+        </tr>
+        <tr>
+          <td>Lytic predator (F4, Part B)</td>
+          <td>none (a reaction that destroys the partner)</td>
+          <td class="muted">New: defined by where its energy comes from, which York's chemistry doesn't have.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ==================== DISAGREE ==================== -->
+  <section id="disagree">
+    <div class="part-banner">
+      <span class="part-tag b">Caveats</span>
+      <h2>Where Our Definitions Disagree</h2>
+    </div>
+    <p>
+      Writing these out side by side turned up four places where our definitions disagree with
+      each other or with York's. None overturns a reported result as far as we can tell, but each
+      should be stated whenever the numbers are compared.
+    </p>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">A</span>
+        <h3>Hypercycle members are "non-self-copiers"</h3>
+      </div>
+      <p>
+        Members of a hypercycle copy each other, so York calls them mutual replicators, and our
+        world classes call them replicators. But they fail the self-copier test. So the
+        parasite-free runs block hypercycle members along with parasites, and Part B's census
+        lumps them in with parasites and junk as "non-self-copiers". This matters for Part B: the
+        lysis-eating families in two runs reproduce only through partners, so every member,
+        eaters and victims alike, scores as a non-self-copier. "Parasite-free" in our write-ups
+        means "free of molecules that can't copy themselves", which is a wider net.
+      </p>
+    </div>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">B</span>
+        <h3>Which string gets the credit for a copy</h3>
+      </div>
+      <p>
+        Our copy log records the string where execution starts. When that string copies
+        <em>itself</em> using its partner's code, our world classes credit it as the replicator.
+        York credits the partner, as the catalyst. In a sample run of the classic chemistry, this case is
+        about 0.2&ndash;0.5% of exact copies, so it changes little there. It could matter more in
+        chemistries where execution routinely jumps into the partner's code, as with the
+        "borrowers" in the copy-strand worlds.
+      </p>
+    </div>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">C</span>
+        <h3>A copy that destroys its original</h3>
+      </div>
+      <p>
+        York and our Part B census count copies after the reaction ends, so a reaction that makes
+        one copy of B but destroys the original leaves no more B than before. That is not
+        replication (York calls it a jumper). The community probe and the world classes count
+        exact products, so they would score the same reaction as a copy. We learned how much this
+        can matter in the self-replicator search, where a molecule that cut up its partner looked
+        like a strong copier until it was scored on net gain.
+      </p>
+    </div>
+
+    <div class="finding b-card">
+      <div class="finding-head">
+        <span class="finding-num">D</span>
+        <h3>One copy makes a replicator</h3>
+      </div>
+      <p>
+        In the 20k-step world classes, a single exact copy is enough to make a species a
+        replicator for the whole window. A species that mostly freeloads but occasionally copies
+        a partner counts as a replicator, so the parasite class is conservative: it leaves out
+        occasional copiers that York's pairwise test would call parasitic on most hosts.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== OPEN ==================== -->
+  <section id="open">
+    <div class="part-banner">
+      <span class="part-tag a">Next</span>
+      <h2>Open Checks</h2>
+    </div>
+    <ul class="plain-list">
+      <li><strong>Agreement between levels.</strong> How often is a world-class parasite also parasitic, in York's pairwise sense, on the commonest replicator of its time? This hasn't been measured, and it is the number that would let our intervention results and York's reaction counts be read on one scale.</li>
+      <li><strong>One convention for credit and destruction.</strong> Score copies on net gain everywhere, and credit the catalyst as York does, then confirm the headline numbers don't move.</li>
+      <li><strong>A hypercycle class in ordinary runs.</strong> The 2021 paper reports runs dominated by short hypercycles. Scoring them separately would show how much of "non-self-copier" they make up, and how much the parasite-free runs removed besides parasites.</li>
+      <li><strong>Time as a property.</strong> Stalling is the defence that works, yet every class here is yes or no. A per-pair "time bound per encounter" would put it alongside copying in the same scheme.</li>
+    </ul>
+
+    <div class="sidebar-note">
+      <strong>Why this matters for comparing with York.</strong> Their definitions answer "what
+      can this pair do?" Ours mostly answer "what did this species do, in this world, and where
+      did it come from?" Both are needed: the first says what is chemically possible, the second
+      what selection actually acted on. Their 2021 paper names the second as the next step, and
+      most of what we can offer the collaboration sits there.
+    </div>
+  </section>
+
+  <footer>
+    <span>Stringmol / <code>smol</code> &middot; Classification summary for general readers</span>
+    <span>Details: <code>docs/parasitism.md</code> &middot; <code>docs/part_b.md</code> &middot; <code>experiments/part_b/B1_PLAN.md</code></span>
+  </footer>
+
+</main>
+</body>
+</html>
