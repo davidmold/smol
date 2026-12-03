@@ -2026,6 +2026,76 @@ processive ecology. Together with findings 14-16 and 38 (how the processive stat
 this closes Part A: baseline Stringmol makes one or two structural transitions, the last being the
 processive one, and then settles into churn within it.
 
+## 40. Phased grid update (PHASED, THREADS): gates, speed, validation (Dec 3)
+
+Spec `docs/phased_update.md`; branch `phased`; plan fixed before the runs in
+`experiments/phased/PLAN.md`. Scripts and outputs in `experiments/phased/` (`gates.sh` ->
+`gates_results.txt`, `p5_speed.sh` -> `p5_speed.tsv`, `val_run.sh`, `val_summary.py` ->
+`val_results.txt`, `snaps.py` -> `val_snaps.png`). Runs on aida in `~/smol/runs/phased/`, built
+in `~/smol-phased` (`~/smol-src` untouched).
+
+**What PHASED 1 does.** Cells get 3x3-block colours (125x100: 20 colours, 400x300: 12) so that
+same-coloured cells are >= 3 apart on the torus. Each step, the colours come in a random order;
+in each phase the molecules anchored on that colour act, a free molecule on its own cell and a
+bound pair only on its active member's cell (the default update lets a pair act when either
+member is drawn: a deliberate difference). Every action reads and writes only within radius 1 of
+its anchor (audited in code, and checked on every array access in debug builds), so a phase runs
+on THREADS threads. Each action has its own random stream (one world-RNG draw per step, mixed
+with the anchor cell), and slot allocation, new species ids, observer calls, OFFSPRINGLOG totals,
+energy-ledger sums and diagnostic log lines are applied after each phase in cell order.
+Rejected: TWOSIDED, DISPLACE, VERTICAL, DEPTH > 1, TRACESEQ. STRANDCOPY/TRANSLATE are supported
+(one-sided, only the active builds a nascent strand). `smol resume --set KEY=VALUE` switches it
+on for an existing checkpoint.
+
+**Gates (all pass).** P1: with PHASED off, popdy, species, copies, lives, energy logs and
+checkpoints are byte-identical to main for base (seed 18018), B1 (`CELL_ENERGY 1`, `LYSIS 2`,
+`E_INFLUX 0.015`; seed 21021, chosen because under PHASED it survives 100k with many stalls,
+lysis and LYSIS 2 releases) and `PARASITEFREE 2` (`PFPROB 0.5`), 100k steps. P2: PHASED 1
+byte-identical for THREADS 1, 2, 4, 8, same configs. P3: 50k + resume == 100k in one go (without
+SPECIESFORGET and OFFSPRINGLOG, which make any resume inexact). P4: unit tests for the
+colouring (9 grid sizes), thread invariance under 6 option sets, no molecule acting twice and
+pairs acting as one, seeds skipping step 1 as in the default update, the B1 energy ledger
+closing every step, resume, and the rejections.
+
+**Speed (P5; 2000 steps resumed from the big worlds, aida, two big B1 worlds running alongside):**
+
+| world | PHASED 0 | PHASED 1, THREADS 1 | 2 | 4 | 8 |
+|---|---|---|---|---|---|
+| classic 400x300 at 9.8M (116k molecules) | 67 | 63 | 121 | 232 | 344 |
+| big_b1 at 8.1M (112k molecules) | 57 | 57 | 111 | 199 | 281 |
+
+steps/s; 8 threads give about 5x the current update. (Prefetching the coming anchors, as the
+default sweep does, was needed: without it one thread ran at 45 steps/s, `p5_speed_v1.tsv`.)
+
+**Validation (pre-registered).** The same 30 seeds as the Part B Stage 1 base arm, PHASED 1,
+2M steps, compared with that arm:
+
+| measure | current update | PHASED 1 | p | Holm p |
+|---|---|---|---|---|
+| alive at 2M | 14/30 | 7/30 | 0.10 | 1 |
+| median length 0.5M / 1M / 2M | 32 / 27 / 34 | 34.5 / 29.5 / 25 | 0.84 / 0.54 / 0.77 | 1 |
+| molecules 1M / 2M | 9.0k / 10.9k | 9.9k / 11.5k | 0.32 / 0.056 | 1 / 0.67 |
+| parasitic share 1M / 2M | 0.70 / 0.66 | 0.58 / 0.81 | 0.56 / 0.25 | 1 |
+| mutual share 1M / 2M | 0.31 / 0.34 | 0.42 / 0.19 | 0.56 / 0.25 | 1 |
+| self-scanner by 2M | 14/30 | 8/30 | 0.18 | 1 |
+| QNN 0.1-2M (alive at 2M) | 0.38 | 0.29 | 0.17 | 1 |
+
+No comparison differs after Holm correction, and the survival gap (23 points) is inside the
+25-point limit, so by the rule fixed in advance: **no detectable difference at this sample
+size.** That is not equivalence, and the margin is thin: survival halved (14 -> 7), almost all
+of it from early deaths (in the PHASED arm 22 of 23 deaths came before 500k, against 13 of 16 in
+the base arm), and the gap sits just inside the limit. With 30 seeds a real effect on early
+survival of this size could easily be missed. Snapshots (first three survivors per arm at 0.2M,
+1M, 2M, coloured by role) show the same repertoire in both arms: replicator patches with
+parasites at their edges and empty space early, and in some worlds by 1-2M a dense state in
+which most molecules belong to species with no role in the preceding 100k steps (grey; PHASED
+s23023 is almost entirely so at 2M, base s21021 and s22022 mostly). No qualitative difference
+was seen.
+
+**Reading.** The phased update is fit for use as a faster stand-in for the current update on the
+measures we use, with one flag: whether it lowers early survival needs more seeds (e.g. 100
+per arm) before anything that depends on survival is run with it.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
