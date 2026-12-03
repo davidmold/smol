@@ -6,7 +6,7 @@
 #       and OFFSPRINGLOG: a resume keeps only live species and restarts lifetimes, on any path)
 # for three configs: base (one-sided), B1 (CELL_ENERGY 1, LYSIS 2, E_INFLUX 0.015), PARASITEFREE 2.
 # NEW: the phased build; OLD: a build of main before the change; BASE: designs/base.conf.
-# Each config's runs go in parallel; results to OUTDIR/gates.txt.
+# Each config's runs go in parallel, one config at a time; results to OUTDIR/gates.txt.
 set -u
 NEW=${NEW:-~/smol-phased/target/release/smol}; OLD=${OLD:-~/smol-main/target/release/smol}
 BASE=${BASE:-~/smol-phased/designs/base.conf}; O=$1; N=${2:-100000}; H=$((N / 2))
@@ -48,8 +48,8 @@ for c in base b1 pf2; do
   (cd $c/p0 && $NEW run run.conf > out.txt 2>&1) &
   for t in 1 2 4 8; do (cd $c/t$t && $NEW run run.conf > out.txt 2>&1) & done
   (cd $c/res && $NEW run run.conf > out.txt 2>&1 && $NEW resume checkpoint_$H.txt.gz --nsteps $N >> out.txt 2>&1) &
+  wait  # one config at a time
 done
-wait
 
 {
 for c in base b1 pf2; do
