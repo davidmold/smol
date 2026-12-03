@@ -61,6 +61,7 @@ the replicator: a parasite in the York sense.
 
 Reading: unlike the first self-scanner (findings §27: 1-8 non-self-copying intermediates), the
 partner-switching gate arises in one generation, by fusing a working replicator with one of its
-own short parasites (a 9-22 symbol jump), with no non-viable intermediates on the path. In 6 of 8
-runs the parent is a non-switching self-copier directly; in the other two (s204, q025 s209/s210)
-the first switching self-copiers are 1-4 single-symbol steps further back, reached the same way.
+own short parasites, with no non-viable intermediates on the path. In 5 of 8 runs the switching
+species' parent is a non-switching self-copier directly (edit distance 9-14); in the other 3
+(q000 s204, q025 s209, q025 s210) it descends by 1-4 single-symbol steps from an earlier
+switching self-copier that arose by the same kind of jump (edit distance 10, 12, 21).
