@@ -1,0 +1,66 @@
+=== q000 s201: switching top replicator first seen at 1000000: $=?>$$BUO^A$=?>$$BUO^BC$=?>$U%}YH
+  species 123647 born 927010
+   <-  121776 born   912121  self-copier, no switch edit  11  $=?>$$BUO^BC$=?>$U%}YH
+  steps back to a non-switching self-copier: 1; non-self-copying intermediates: 0
+=== q000 s204: switching top replicator first seen at 700000: $=?>$$AO^A$=?>D$UAO^B$=?>$CUBO%}XHOB
+  species 94537 born 599467
+   <-   93124 born   581756  self-copier, switches  edit   1  $=?>$$AO^A$=?>$$UAO^B$=?>$CUBO%}XHOB
+   <-   60035 born   351501  self-copier, no switch edit  10  $=?>$$UAO^B$=?>$CUBO%}XHOB
+  steps back to a non-switching self-copier: 2; non-self-copying intermediates: 0
+=== q000 s207: switching top replicator first seen at 1700000: $=?>EP^AC$=?>EP^BC$=?>M$FQPCWBO%}YOB
+  species 171561 born 1643885
+   <-  163016 born  1502405  self-copier, no switch edit   9  $=?>EP^BC$=?>M$FQPCWBO%}YOB
+  steps back to a non-switching self-copier: 1; non-self-copying intermediates: 0
+=== q000 s210: switching top replicator first seen at 700000: $=?>$$O^A$=?>$$O^BRBD$=?>$$LAO%H}PY
+  species 69103 born 579426
+   <-   61439 born   500047  self-copier, no switch edit   9  $=?>$$O^BRBD$=?>$$LAO%H}PY
+  steps back to a non-switching self-copier: 1; non-self-copying intermediates: 0
+=== q025 s203: switching top replicator first seen at 500000: $=?>$QB^AQC$=?>$HQB^BQC$=?>$BLBP%}O
+  species 54494 born 439467
+   <-   47921 born   379982  self-copier, no switch edit  11  $=?>$HQB^BQC$=?>$BLBP%}O
+  steps back to a non-switching self-copier: 1; non-self-copying intermediates: 0
+=== q025 s205: switching top replicator first seen at 1500000: $=?>$E$LCI^A$C$=?>$E$LCI^B$C$=?>$B=%O
+  species 111999 born 1385770
+   <-  105615 born  1249083  self-copier, no switch edit  14  $=?>$E$LCI^B$C$=?>$B=%O
+  steps back to a non-switching self-copier: 1; non-self-copying intermediates: 0
+=== q025 s209: switching top replicator first seen at 1400000: $=?>$CZPO^AC=?>$ZP^B$=?>$U%}AH
+  species 348273 born 1317417
+   <-  334258 born  1285649  self-copier, switches  edit   1  $=?>$$ZPO^AC=?>$ZP^B$=?>$U%}AH
+   <-  317191 born  1239114  self-copier, switches  edit   1  $=?>$$ZPO^AC=?>$ZP^B$=?>$U%}ZH
+   <-  316563 born  1237042  self-copier, switches  edit   1  $=?>$$ZPO^AC=?>$ZPP^B$=?>$U%}ZH
+   <-  309531 born  1217248  self-copier, switches  edit   1  $=?>$$ZPO^AC$=?>$ZPP^B$=?>$U%}ZH
+   <-  284518 born  1145336  self-copier, no switch edit  12  $=?>$ZPP^B$=?>$U%}ZH
+  steps back to a non-switching self-copier: 5; non-self-copying intermediates: 0
+=== q025 s210: switching top replicator first seen at 1600000: $=?>$DBUO^ARC$=?>$A$L$=?>$DBUO^BRC$=?>$ACLO%N
+  species 169229 born 1527607
+   <-  159442 born  1399958  self-copier, switches  edit   1  $=?>$DBUO^ARC$=?>$ACL$=?>$DBUO^BRC$=?>$ACLO%N
+   <-  150450 born  1309890  self-copier, no switch edit  21  $=?>$DBUO^BRC$=?>$ACLO%N
+  steps back to a non-switching self-copier: 2; non-self-copying intermediates: 0
+=== q050 s203: switching top replicator first seen at 300000: WWEWLHHRLUE?UWJJJRKXUUDYGS^AJLRWWRE$BLUCO^B>C$=?>$$BLUBO%}OY
+  species not found
+
+run          path  non-self-copiers  reached  total edit
+q000 s201       1                 0     True          11
+q000 s204       2                 0     True          11
+q000 s207       1                 0     True           9
+q000 s210       1                 0     True           9
+q025 s203       1                 0     True          11
+q025 s205       1                 0     True          14
+q025 s209       5                 0     True          16
+q025 s210       2                 0     True          22
+
+Second parent of the first switching species (the other reactant recorded in species.tsv), four
+runs checked: in each it is a short head fragment of the replicator
+  q000 s201  $=?>$$BUO^A         + $=?>$$BUO^BC$=?>$U%}YH
+  q000 s210  $=?>$$O^B           + $=?>$$O^BRBD$=?>$$LAO%H}PY   (child has ^A: one more change)
+  q025 s203  $=?>$QB^BQC         + $=?>$HQB^BQC$=?>$BLBP%}O     (child has ^A)
+  q025 s205  $=?>$E$LCI^B$C      + $=?>$E$LCI^B$C$=?>$B=%O      (child has ^A)
+and the switching species is fragment + replicator joined. In the probe (smol-react --compat,
+mutation off) each fragment is copied by its replicator, cannot copy itself and does not copy
+the replicator: a parasite in the York sense.
+
+Reading: unlike the first self-scanner (findings §27: 1-8 non-self-copying intermediates), the
+partner-switching gate arises in one generation, by fusing a working replicator with one of its
+own short parasites (a 9-22 symbol jump), with no non-viable intermediates on the path. In 6 of 8
+runs the parent is a non-switching self-copier directly; in the other two (s204, q025 s209/s210)
+the first switching self-copiers are 1-4 single-symbol steps further back, reached the same way.
