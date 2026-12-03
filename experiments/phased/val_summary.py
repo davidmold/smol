@@ -57,7 +57,7 @@ def ckpt(run, step):
 
 def assay(run, steps):
     """step -> (mutual, parasitic) from tools/assay.py; nan where undefined."""
-    out = subprocess.run([sys.executable, f"{REPO}/tools/assay.py", run, "--steps", ",".join(map(str, steps)), "--react", REACT],
+    out = subprocess.run([sys.executable, f"{REPO}/tools/assay.py", run, "--steps", ",".join(map(str, steps)), "--max", str(END), "--react", REACT],
                          capture_output=True, text=True).stdout
     res = {}
     for l in out.splitlines():
@@ -79,23 +79,34 @@ def selfscan(s):
 
 
 def first_scanner(run):
-    seq = {}
-    for name in ("species.tsv", "species.tsv.gz"):
-        p = f"{run}/{name}"
-        if os.path.exists(p):
-            for l in (gzip.open(p, "rt", errors="replace") if p.endswith(".gz") else open(p, errors="replace")):
-                q = l.rstrip("\n").split("\t")
-                if q[0].isdigit() and len(q) >= 5:
-                    seq[int(q[0])] = q[-1]
+    """Step of the first popdy sample (every SCAN_EVERY, to END) with a self-scanner, or None."""
     bystep = collections.defaultdict(dict)
     zc = subprocess.Popen(["zcat", f"{run}/popdy001.dat.gz"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    aw = subprocess.Popen(["awk", "-F,", f"$1 % {SCAN_EVERY} == 0 && $1 <= {END} && $3 >= {MINN}"], stdin=zc.stdout, stdout=subprocess.PIPE, text=True)
+    aw = subprocess.Popen(["awk", "-F,", f"$1 > {END} {{exit}} $1 % {SCAN_EVERY} == 0 && $3 >= {MINN}"], stdin=zc.stdout, stdout=subprocess.PIPE, text=True)
+    zc.stdout.close()
     for l in aw.stdout:
         try:
             st, sp, n = (int(v) for v in l.split(","))
         except ValueError:
             continue
         bystep[st][sp] = n
+    aw.wait(); zc.wait()
+    # sequences of just these species (species.tsv is in id order and can be very long)
+    need = {sp for d in bystep.values() for sp in d}
+    seq = {}
+    for name in ("species.tsv", "species.tsv.gz"):
+        p = f"{run}/{name}"
+        if not os.path.exists(p) or len(seq) == len(need):
+            continue
+        try:
+            for l in (gzip.open(p, "rt", errors="replace") if p.endswith(".gz") else open(p, errors="replace")):
+                i = l.find("\t")
+                if i > 0 and l[:i].isdigit() and int(l[:i]) in need:
+                    seq[int(l[:i])] = l.rstrip("\n").split("\t")[-1]
+                    if len(seq) == len(need):
+                        break
+        except EOFError:
+            pass
     for st in sorted(bystep):
         for sp, n in sorted(bystep[st].items(), key=lambda kv: -kv[1]):
             if sp in seq and selfscan(seq[sp]):
