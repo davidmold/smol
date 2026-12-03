@@ -1,8 +1,7 @@
 # Spec: phased grid update (`PHASED`), CPU, multi-threaded
 
 Status: spec for implementation (3 Dec). Branch: `phased` (merge to main only after the
-validation in section 7 passes). Background: `experiments/perf/README.md` (where the time goes),
-the conversation notes in `docs/part_b.md` (GPU discussion), and the B1 gates in
+validation in section 7 passes). Background: `experiments/perf/README.md` (where the time goes) and the B1 gates in
 `experiments/part_b/B1_PLAN.md` (the template for the gates below).
 
 ## 1. Purpose
@@ -65,8 +64,8 @@ multiples of `s` (the standard 125x100 is not), so colour each axis separately:
 - `cx(x) = x mod s` for `x < s * floor(GX / s)`; the remaining `GX mod s` columns each get their
   own extra value `s, s+1, ...`; the same for `cy(y)` with `GY`;
 - `colour = cx * ny + cy`, where `nx`, `ny` are the number of distinct values per axis.
-(125x100, `s = 3`: 5 x 4 = 20 colours; 400x300: 2 x 3... i.e. `nx = 4` (400 = 133*3 + 1),
-`ny = 3` (300 = 100*3): 12 colours.) Add a unit test that, for several grid sizes including
+(With `s = 3`: 125x100 gives `nx = 5` (125 = 41*3 + 2) and `ny = 4` (100 = 33*3 + 1), so 20
+colours; 400x300 gives `nx = 4` and `ny = 3`, so 12 colours.) Add a unit test that, for several grid sizes including
 125x100, 400x300, 3x3 and 7x5, any two distinct cells of the same colour are at toroidal
 Chebyshev distance >= `s`.
 
@@ -119,15 +118,15 @@ checkpoints.
 
 Reject with a clear config error (as `CELL_ENERGY` does today for its unsupported combinations):
 `TWOSIDED` (products near the passive member widen the footprint to `r = 2`; can be added later
-with `s = 5`), `DISPLACE`, `VERTICAL`, `DEPTH > 1`, `TRACESEQ`, `DAMAGE` only if its loop cannot
-stay sequential, and `STRANDCOPY` / `TRANSLATE` unless the audit shows they stay within `r = 1`.
+with `s = 5`), `DISPLACE`, `VERTICAL`, `DEPTH > 1` and `TRACESEQ`; and `STRANDCOPY` / `TRANSLATE` unless the
+audit shows they stay within `r = 1`. `DAMAGE` runs after the phases, sequentially, as now.
 
 `PHASED 0` (default) must take exactly the current code path.
 
 ## 6. Gates (all scripted, results committed under `experiments/phased/`)
 
 - **P1, unchanged default:** `PHASED 0` output byte-identical to the current main binary (popdy,
-  species, copies, energy logs and checkpoints minus nothing) for `designs/base.conf` 100k steps
+  species, copies, energy logs and checkpoints) for `designs/base.conf` 100k steps
   one-sided, a B1 config (`CELL_ENERGY 1`, `LYSIS 2`, `E_INFLUX 0.015`) 100k steps, and a
   `PARASITEFREE 2` config. Template: `experiments/part_b/b1_gates123.sh`.
 - **P2, thread invariance:** `PHASED 1` with `THREADS 1, 2, 4, 8` byte-identical, same three
