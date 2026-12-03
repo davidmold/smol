@@ -1,26 +1,26 @@
 condition         done alive    host     par   total host level
 cop_none_m0      10/10 10/10   12361       0   12361       1.00
-cop_none_m0.0002  4/5   3/5        0       0   10244       0.00
+cop_none_m0.0002 10/10  9/10       0       0   10244       0.00
 cop_point_m0     10/10 10/10    7921       0   12308       0.64
-cop_point_m0.0002  4/4   3/4        0       0    7514       0.00
+cop_point_m0.0002 10/10  8/10       0       0    7828       0.00
 cop_trunc_m0     10/10  9/10    2703    3343    6227       0.22
-cop_trunc_m0.0002  4/4   4/4        0       0    9827       0.00
+cop_trunc_m0.0002 10/10  6/10       0       0    8996       0.00
 g1_none_m0       10/10 10/10   12406       0   12406       1.00
-g1_none_m0.0002   4/5   2/5        0       0   10576       0.00
+g1_none_m0.0002  10/10  8/10     147       0   11438       1.00
 g1_own_m0        10/10 10/10    2727    6905    9630       0.22
-g1_own_m0.0002    4/5   3/5      354       5   12134      95.20
+g1_own_m0.0002   10/10  9/10     354       8   11702       8.72
 s1_none_m0       10/10 10/10   12427       0   12427       1.00
-s1_none_m0.0002   4/5   4/5     2843       0   10686       1.00
+s1_none_m0.0002  10/10 10/10    2897       0   10686       1.00
 s1_own_m0        10/10 10/10    3531    7471   11005       0.28
-s1_own_m0.0002    4/5   4/5     2907    2914   10872       0.98
+s1_own_m0.0002   10/10 10/10    3043    2803   10807       1.05
 s2_none_m0       10/10 10/10   12399       0   12399       1.00
-s2_none_m0.0002   4/5   4/5     1599       0   11368       1.00
+s2_none_m0.0002  10/10 10/10    2698       0   11494       1.00
 s2_own_m0        10/10 10/10    3429    7287   10712       0.28
-s2_own_m0.0002    4/5   4/5     2409    6021   10801       1.69
+s2_own_m0.0002   10/10 10/10    2383    6282   10792       0.88
 s3_none_m0       10/10 10/10   12430       0   12430       1.00
-s3_none_m0.0002   4/5   4/5     1821       0   10988       1.00
+s3_none_m0.0002  10/10 10/10    1821       0   11309       1.00
 s3_own_m0        10/10 10/10    2923    7165   10073       0.24
-s3_own_m0.0002    4/5   4/5     3422    2469   11502       1.86
+s3_own_m0.0002   10/10 10/10    3163    2502   11579       1.74
 
 mutation 0: pair with own parasite vs copier with matched parasite (host level, runs)
   s1 0.28 vs cop_point 0.64   p = 0.000183
@@ -29,12 +29,12 @@ mutation 0: pair with own parasite vs copier with matched parasite (host level, 
   g1 0.22 vs cop_trunc 0.22   p = 0.791
 
 mutation 0.0002: pair with own parasite vs copier with matched parasite (host level, runs)
-  s1 0.98 vs cop_point 0.00   p = 0.0442
-  s2 1.69 vs cop_trunc 0.00   p = 0.0442
-  s3 1.86 vs cop_trunc 0.00   p = 0.0442
-  g1 95.20 vs cop_trunc 0.00   p = 0.109
+  s1 1.05 vs cop_point 0.00   p = 6.39e-05
+  s2 0.88 vs cop_trunc 0.00   p = 6.39e-05
+  s3 1.74 vs cop_trunc 0.00   p = 6.39e-05
+  g1 8.72 vs cop_trunc 0.00   p = 0.000751
 
-[3 Dec, 17:25 UTC: interim, mutation 0 complete (all 110 runs), mutation 0.0002 still running.]
+[3 Dec: final, all 220 runs. Notes below were written at the interim check (mutation 0 complete); the mutation 0 rows are unchanged.]
 
 Verdict (HYPER_PLAN.md, mutation 0): no detectable difference. Pair higher than the matched
 copier in 1 of 4 (s2, p = 0.02), lower in 1 (s1, p = 0.0002), no difference in 2 (s3, g1);
