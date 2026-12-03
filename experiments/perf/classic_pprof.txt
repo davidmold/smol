@@ -1,0 +1,103 @@
+samples 109802
+SELF
+ 72.84% <smol::world::World>::step
+ 72.70% <smol::world::World>::act_pair
+ 72.55% <smol::reaction::Pointers as core::clone::Clone>::clone
+ 16.75% smol::reaction::exec_step::<smol::rng::Xoshiro>
+  3.94% <smol::reaction::Strand>::put
+  2.96% <smol::align::Aligner>::align
+  1.17% <hashbrown::raw::RawTableInner>::find_inner
+  1.13% <core::slice::iter::Iter<u8> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::adapters::map::map_fold<&u8, u8, (), <smol::align::Aligner>::align::{closure#0}, core::iter::traits::iterator::Iterator::for_each::call<u8, <alloc::vec::Vec<u8>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>::{closure#0}>::{closure#0}>::{closure#0}>
+  1.13% <alloc::vec::Vec<u8> as alloc::vec::spec_extend::SpecExtend<u8, core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>>::spec_extend
+  1.13% <alloc::vec::Vec<u8> as core::iter::traits::collect::Extend<u8>>::extend::<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>
+  1.13% <alloc::vec::Vec<u8>>::extend_trusted::<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>
+  1.13% <core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::traits::iterator::Iterator::for_each::call<u8, <alloc::vec::Vec<u8>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>::{closure#0}>::{closure#0}>
+  1.13% <core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}> as core::iter::traits::iterator::Iterator>::for_each::<<alloc::vec::Vec<u8>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>::{closure#0}>
+  0.69% core::ptr::copy_nonoverlapping::<u8>
+  0.61% <hashbrown::raw::RawTable<((u32, u32, u32), (u32, u32))>>::find::<<hashbrown::map::HashMap<(u32, u32, u32), (u32, u32), std::hash::random::RandomState>>::rustc_entry::{closure#0}>
+  0.61% <u32 as core::cmp::PartialEq>::eq
+  0.61% <(u32, u32, u32) as core::cmp::PartialEq>::eq
+  0.61% <smol::output::Output as smol::world::Observer>::product
+  0.61% <hashbrown::map::HashMap<(u32, u32, u32), (u32, u32), std::hash::random::RandomState>>::rustc_entry
+  0.61% <std::collections::hash::map::HashMap<(u32, u32, u32), (u32, u32)>>::entry
+  0.61% <hashbrown::map::HashMap<(u32, u32, u32), (u32, u32), std::hash::random::RandomState>>::rustc_entry::{closure#0}
+  0.61% <hashbrown::raw::RawTable<((u32, u32, u32), (u32, u32))>>::find::<<hashbrown::map::HashMap<(u32, u32, u32), (u32, u32), std::hash::random::RandomState>>::rustc_entry::{closure#0}>::{closure#0}
+  0.55% <std::collections::hash::map::HashMap<u128, u32, core::hash::BuildHasherDefault<smol::FastHasher>>>::get::<u128>
+  0.55% <hashbrown::raw::RawTable<(u128, u32)>>::get::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>
+  0.55% <hashbrown::raw::RawTable<(u128, u32)>>::find::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>
+  0.55% <hashbrown::map::HashMap<u128, u32, core::hash::BuildHasherDefault<smol::FastHasher>>>::get::<u128>
+  0.54% <smol::world::World>::species_of
+  0.54% core::core_arch::x86::sse2::_mm_loadu_si128
+  0.54% <hashbrown::control::group::sse2::Group>::load
+  0.43% <smol::world::World>::neighbours_into
+  0.37% <smol::world::World>::roll_decay
+  0.37% <smol::world::World>::roll_decay_of
+  0.37% <smol::rng::Xoshiro as smol::rng::Rng>::next_f64
+  0.32% <smol::world::World>::place_product
+  0.15% <smol::world::World>::rate_turn
+  0.15% <smol::output::Output>::live
+  0.15% <smol::world::Bond as core::cmp::PartialEq>::eq
+  0.14% <smol::world::World>::act_free
+  0.12% smol::world::two_mut
+  0.12% __libc_malloc
+INCLUSIVE
+100.00% std::panicking::catch_unwind::<isize, std::rt::lang_start_internal::{closure#0}>
+100.00% std::rt::lang_start_internal::{closure#0}
+100.00% __libc_start_main
+100.00% <fn() as core::ops::function::FnOnce<()>>::call_once
+100.00% std::panic::catch_unwind::<std::rt::lang_start_internal::{closure#0}, isize>
+100.00% std::panicking::catch_unwind::do_call::<&dyn core::ops::function::Fn<(), Output = i32> + core::panic::unwind_safe::RefUnwindSafe + core::marker::Sync, i32>
+100.00% std::panicking::catch_unwind::do_call::<std::rt::lang_start_internal::{closure#0}, isize>
+100.00% smol::main
+100.00% std::rt::lang_start_internal
+100.00% _start
+100.00% <&dyn core::ops::function::Fn<(), Output = i32> + core::panic::unwind_safe::RefUnwindSafe + core::marker::Sync as core::ops::function::FnOnce<()>>::call_once
+100.00% std::rt::lang_start::<()>::{closure#0}
+100.00% std::panicking::catch_unwind::<i32, &dyn core::ops::function::Fn<(), Output = i32> + core::panic::unwind_safe::RefUnwindSafe + core::marker::Sync>
+100.00% std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+100.00% std::panic::catch_unwind::<&dyn core::ops::function::Fn<(), Output = i32> + core::panic::unwind_safe::RefUnwindSafe + core::marker::Sync, i32>
+100.00% main
+ 99.69% <smol::world::World>::step
+ 97.65% <smol::world::World>::act_pair
+ 72.55% <smol::reaction::Pointers as core::clone::Clone>::clone
+ 22.66% smol::reaction::exec_step::<smol::rng::Xoshiro>
+  4.00% smol::reaction::copy::<smol::rng::Xoshiro>
+  3.99% <smol::reaction::Strand>::put
+  3.99% smol::reaction::copy::<smol::rng::Xoshiro>::{closure#0}
+  2.96% <smol::align::Aligner>::align
+  2.04% <smol::world::World>::act_free
+  1.78% <smol::world::World>::place_product
+  1.17% <hashbrown::raw::RawTableInner>::find_inner
+  1.13% <core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::traits::iterator::Iterator::for_each::call<u8, <alloc::vec::Vec<u8>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>::{closure#0}>::{closure#0}>
+  1.13% <alloc::vec::Vec<u8> as alloc::vec::spec_extend::SpecExtend<u8, core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>>::spec_extend
+  1.13% <core::slice::iter::Iter<u8> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::adapters::map::map_fold<&u8, u8, (), <smol::align::Aligner>::align::{closure#0}, core::iter::traits::iterator::Iterator::for_each::call<u8, <alloc::vec::Vec<u8>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>::{closure#0}>::{closure#0}>::{closure#0}>
+  1.13% <core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}> as core::iter::traits::iterator::Iterator>::for_each::<<alloc::vec::Vec<u8>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>::{closure#0}>
+  1.13% <alloc::vec::Vec<u8> as core::iter::traits::collect::Extend<u8>>::extend::<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>
+  1.13% <alloc::vec::Vec<u8>>::extend_trusted::<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#0}>>
+  0.69% <smol::world::World>::species_of
+  0.69% core::ptr::copy_nonoverlapping::<u8>
+  0.63% <hashbrown::map::HashMap<(u32, u32, u32), (u32, u32), std::hash::random::RandomState>>::rustc_entry
+  0.63% <smol::output::Output as smol::world::Observer>::product
+  0.63% <std::collections::hash::map::HashMap<(u32, u32, u32), (u32, u32)>>::entry
+  0.61% <u32 as core::cmp::PartialEq>::eq
+  0.61% <hashbrown::raw::RawTable<((u32, u32, u32), (u32, u32))>>::find::<<hashbrown::map::HashMap<(u32, u32, u32), (u32, u32), std::hash::random::RandomState>>::rustc_entry::{closure#0}>
+  0.61% <hashbrown::raw::RawTable<((u32, u32, u32), (u32, u32))>>::find::<<hashbrown::map::HashMap<(u32, u32, u32), (u32, u32), std::hash::random::RandomState>>::rustc_entry::{closure#0}>::{closure#0}
+  0.61% <(u32, u32, u32) as core::cmp::PartialEq>::eq
+  0.61% <hashbrown::map::HashMap<(u32, u32, u32), (u32, u32), std::hash::random::RandomState>>::rustc_entry::{closure#0}
+  0.55% <hashbrown::raw::RawTable<(u128, u32)>>::find::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>
+  0.55% <hashbrown::raw::RawTable<(u128, u32)>>::get::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>
+  0.55% <std::collections::hash::map::HashMap<u128, u32, core::hash::BuildHasherDefault<smol::FastHasher>>>::get::<u128>
+  0.55% <hashbrown::map::HashMap<u128, u32, core::hash::BuildHasherDefault<smol::FastHasher>>>::get::<u128>
+  0.54% core::core_arch::x86::sse2::_mm_loadu_si128
+  0.54% <hashbrown::control::group::sse2::Group>::load
+  0.43% <smol::world::World>::neighbours_into
+  0.37% <smol::world::World>::roll_decay_of
+  0.37% <smol::rng::Xoshiro as smol::rng::Rng>::next_f64
+  0.37% <smol::world::World>::roll_decay
+  0.25% <smol::output::Output>::live
+  0.19% <u8 as <[_]>::to_vec_in::ConvertVec>::to_vec::<alloc::alloc::Global>
+  0.19% <[u8]>::to_vec_in::<alloc::alloc::Global>
+  0.19% <[u8]>::to_vec
+  0.19% smol::reaction::cleave
+  0.17% <smol::reaction::Strand>::cut
+  0.15% <smol::world::World>::rate_turn

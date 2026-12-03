@@ -1,0 +1,103 @@
+samples 107326
+SELF
+ 72.41% <smol::world::World>::step
+ 72.41% <smol::world::World>::act_free
+ 16.48% <smol::world::World>::energy_pre
+ 16.48% <smol::world::World>::energy_avail
+  3.04% <hashbrown::raw::RawTableInner>::find_inner
+  3.02% smol::reaction::exec_step::<smol::rng::Xoshiro>
+  3.00% smol::align::search_prob
+  2.12% <u32 as core::cmp::PartialEq>::eq
+  1.72% <smol::world::World>::pay
+  1.72% <hashbrown::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::rustc_entry
+  1.72% <hashbrown::raw::RawTable<(u32, (f64, f64, u64))>>::find::<<hashbrown::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::rustc_entry::{closure#0}>::{closure#0}
+  1.72% <std::collections::hash::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::entry
+  1.72% <hashbrown::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::rustc_entry::{closure#0}
+  1.72% <hashbrown::raw::RawTable<(u32, (f64, f64, u64))>>::find::<<hashbrown::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::rustc_entry::{closure#0}>
+  0.94% <smol::align::Aligner>::align
+  0.83% <hashbrown::raw::RawTable<(u128, u32)>>::get::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>
+  0.83% <*mut (u128, u32)>::sub
+  0.83% <hashbrown::map::HashMap<u128, u32, core::hash::BuildHasherDefault<smol::FastHasher>>>::get::<u128>
+  0.83% <hashbrown::raw::RawTable<(u128, u32)>>::bucket
+  0.83% <hashbrown::raw::Bucket<(u128, u32)>>::from_base_index
+  0.83% <hashbrown::raw::RawTable<(u128, u32)>>::find::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>
+  0.83% <hashbrown::raw::RawTable<(u128, u32)>>::find::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>::{closure#0}
+  0.83% <std::collections::hash::map::HashMap<u128, u32, core::hash::BuildHasherDefault<smol::FastHasher>>>::get::<u128>
+  0.76% <core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::traits::iterator::Iterator::for_each::call<f32, <alloc::vec::Vec<f32>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}>>::{closure#0}>::{closure#0}>
+  0.76% <alloc::vec::Vec<f32>>::extend_trusted::<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}>>
+  0.76% <alloc::vec::Vec<f32> as core::iter::traits::collect::Extend<f32>>::extend::<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}>>
+  0.76% <core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}> as core::iter::traits::iterator::Iterator>::for_each::<<alloc::vec::Vec<f32>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}>>::{closure#0}>
+  0.76% <alloc::vec::Vec<f32> as alloc::vec::spec_extend::SpecExtend<f32, core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}>>>::spec_extend
+  0.76% core::iter::adapters::map::map_fold::<&u8, f32, (), <smol::align::Aligner>::align::{closure#1}, core::iter::traits::iterator::Iterator::for_each::call<f32, <alloc::vec::Vec<f32>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}>>::{closure#0}>::{closure#0}>::{closure#0}
+  0.76% <alloc::vec::Vec<f32>>::extend_trusted::<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}>>::{closure#0}
+  0.76% <core::slice::iter::Iter<u8> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::adapters::map::map_fold<&u8, f32, (), <smol::align::Aligner>::align::{closure#1}, core::iter::traits::iterator::Iterator::for_each::call<f32, <alloc::vec::Vec<f32>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}>>::{closure#0}>::{closure#0}>::{closure#0}>
+  0.76% core::ptr::write::<f32>
+  0.76% core::iter::traits::iterator::Iterator::for_each::call::<f32, <alloc::vec::Vec<f32>>::extend_trusted<core::iter::adapters::map::Map<core::slice::iter::Iter<u8>, <smol::align::Aligner>::align::{closure#1}>>::{closure#0}>::{closure#0}
+  0.71% miniz_oxide::deflate::core::compress_inner
+  0.69% <smol::world::World>::neighbours_into
+  0.68% miniz_oxide::deflate::core::compress_normal
+  0.67% <core::ops::index_range::IndexRange as core::iter::traits::iterator::Iterator>::next
+  0.67% <core::array::iter::IntoIter<usize, 3> as core::iter::traits::iterator::Iterator>::next
+  0.67% <core::array::iter::iter_inner::PolymorphicIter<[core::mem::maybe_uninit::MaybeUninit<usize>]>>::next
+  0.60% <smol::world::World>::release
+INCLUSIVE
+100.00% _start
+100.00% std::rt::lang_start_internal
+100.00% std::rt::lang_start_internal::{closure#0}
+100.00% std::panic::catch_unwind::<&dyn core::ops::function::Fn<(), Output = i32> + core::panic::unwind_safe::RefUnwindSafe + core::marker::Sync, i32>
+100.00% std::panicking::catch_unwind::<i32, &dyn core::ops::function::Fn<(), Output = i32> + core::panic::unwind_safe::RefUnwindSafe + core::marker::Sync>
+100.00% std::panicking::catch_unwind::do_call::<std::rt::lang_start_internal::{closure#0}, isize>
+100.00% std::panicking::catch_unwind::<isize, std::rt::lang_start_internal::{closure#0}>
+100.00% std::panicking::catch_unwind::do_call::<&dyn core::ops::function::Fn<(), Output = i32> + core::panic::unwind_safe::RefUnwindSafe + core::marker::Sync, i32>
+100.00% <fn() as core::ops::function::FnOnce<()>>::call_once
+100.00% __libc_start_main
+100.00% std::rt::lang_start::<()>::{closure#0}
+100.00% smol::main
+100.00% <&dyn core::ops::function::Fn<(), Output = i32> + core::panic::unwind_safe::RefUnwindSafe + core::marker::Sync as core::ops::function::FnOnce<()>>::call_once
+100.00% main
+100.00% std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+100.00% std::panic::catch_unwind::<std::rt::lang_start_internal::{closure#0}, isize>
+ 99.10% <smol::world::World>::step
+ 73.50% <smol::world::World>::act_free
+ 25.60% <smol::world::World>::act_pair
+ 16.48% <smol::world::World>::energy_pre
+ 16.48% <smol::world::World>::energy_avail
+  4.14% smol::reaction::exec_step::<smol::rng::Xoshiro>
+  3.04% <hashbrown::raw::RawTableInner>::find_inner
+  3.00% smol::align::search_prob
+  2.12% <u32 as core::cmp::PartialEq>::eq
+  1.94% <smol::world::World>::energy_post
+  1.72% <std::collections::hash::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::entry
+  1.72% <smol::world::World>::pay
+  1.72% <hashbrown::raw::RawTable<(u32, (f64, f64, u64))>>::find::<<hashbrown::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::rustc_entry::{closure#0}>
+  1.72% <hashbrown::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::rustc_entry::{closure#0}
+  1.72% <hashbrown::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::rustc_entry
+  1.72% <hashbrown::raw::RawTable<(u32, (f64, f64, u64))>>::find::<<hashbrown::map::HashMap<u32, (f64, f64, u64), core::hash::BuildHasherDefault<smol::FastHasher>>>::rustc_entry::{closure#0}>::{closure#0}
+  1.38% <smol::world::World>::place_product
+  1.12% flate2::mem::write_to_spare_capacity_of_vec::<core::result::Result<flate2::mem::Status, flate2::mem::CompressError>, <flate2::mem::Compress>::compress_vec::{closure#0}>
+  1.12% <flate2::mem::Compress as flate2::zio::Ops>::run_vec
+  1.12% <flate2::mem::Compress>::compress_vec
+  1.12% <flate2::ffi::miniz_oxide::Deflate as flate2::ffi::DeflateBackend>::compress_uninit
+  1.12% <flate2::mem::Compress>::compress_vec::{closure#0}
+  1.12% <flate2::mem::Compress>::compress_uninit
+  1.04% <smol::output::GzSink as core::io::write::Write>::write_fmt
+  1.04% core::fmt::write
+  1.04% <alloc::boxed::Box<dyn smol::output::Sink> as core::io::write::Write>::write_fmt
+  1.04% core::io::write::default_write_fmt::<smol::output::GzSink>
+  1.02% <core::io::write::default_write_fmt::Adapter<smol::output::GzSink> as core::fmt::Write>::write_str
+  1.02% <smol::output::GzSink as core::io::write::Write>::write_all
+  1.02% <smol::output::GzSink as core::io::write::Write>::write
+  1.01% <flate2::gz::write::GzEncoder<alloc::io::buffered::bufwriter::BufWriter<std::fs::File>> as core::io::write::Write>::write
+  0.98% <flate2::zio::Writer<alloc::io::buffered::bufwriter::BufWriter<std::fs::File>, flate2::mem::Compress> as core::io::write::Write>::write
+  0.98% <flate2::zio::Writer<alloc::io::buffered::bufwriter::BufWriter<std::fs::File>, flate2::mem::Compress>>::write_with_status
+  0.94% <smol::align::Aligner>::align
+  0.83% <hashbrown::raw::Bucket<(u128, u32)>>::from_base_index
+  0.83% <*mut (u128, u32)>::sub
+  0.83% <hashbrown::raw::RawTable<(u128, u32)>>::get::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>
+  0.83% <hashbrown::raw::RawTable<(u128, u32)>>::find::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>::{closure#0}
+  0.83% <std::collections::hash::map::HashMap<u128, u32, core::hash::BuildHasherDefault<smol::FastHasher>>>::get::<u128>
+  0.83% <hashbrown::raw::RawTable<(u128, u32)>>::find::<hashbrown::map::equivalent_key<u128, u128, u32>::{closure#0}>
+  0.83% <hashbrown::map::HashMap<u128, u32, core::hash::BuildHasherDefault<smol::FastHasher>>>::get::<u128>
+  0.83% <hashbrown::raw::RawTable<(u128, u32)>>::bucket
+  0.81% <smol::world::World>::finish
+  0.80% <smol::world::World>::release

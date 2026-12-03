@@ -1,0 +1,4 @@
+binds 6463229
+distinct pairs 36069
+repeat share (binds whose pair was seen before) 0.9944
+top10 0.144 top100 0.438 top1000 0.784 top10000 0.982
