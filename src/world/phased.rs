@@ -21,7 +21,7 @@
 //!
 //! Footprint audit (R = 1), one-sided reactions:
 //! - act_free: decay removes the molecule itself (energy back to its own cell); it reads its 8
-//!   neighbours and may bind one (that molecule's bond, slot, acted).
+//!   neighbours and may bind one (that molecule's bond, slot, turn).
 //! - act_pair: the passive is a neighbour of the active (pairs form between neighbours and
 //!   nothing moves); decay, release and destruction touch only the two; CELL_ENERGY pays from
 //!   the executor's (active's) tank and cell; lysis feeds the active's tank, spilling to its cell;
@@ -42,6 +42,8 @@ const S: usize = 2 * R + 1;
 const RESERVED: u32 = u32::MAX;
 /// Phases with fewer cells than this run on one thread.
 const MIN_PAR_CELLS: usize = 256;
+/// A phase is cut into this many chunks per thread (chunking does not change the output).
+const CHUNKS_PER_THREAD: usize = 4;
 
 /// Colour values along one axis of length n: i mod S, except that the n mod S cells past the
 /// last whole block of S each get a value of their own. Returns the values and how many there are.
@@ -79,6 +81,11 @@ pub(super) struct Phased {
     pool: Option<rayon::ThreadPool>,
     /// one per chunk of a phase's cells (scratch and event logs, reused every phase)
     locals: Vec<Local>,
+    /// per cell: the last step in which the molecule there had its turn. Under PHASED this
+    /// stands in for World::acted (per molecule): molecules never move, and a product placed in
+    /// a cell is marked as having had its turn, so the two agree; but threads write the cells of
+    /// their own band of the grid instead of scattered molecule slots, which share cache lines.
+    turn: Vec<u64>,
 }
 
 impl Phased {
@@ -89,7 +96,9 @@ impl Phased {
         } else {
             None
         };
-        Phased { col: Colouring::new(gx, gy), pool, locals: (0..threads).map(|_| Local::new()).collect() }
+        // several chunks per thread, so that threads that draw cheap chunks take more of them
+        let chunks = if threads > 1 { CHUNKS_PER_THREAD * threads } else { 1 };
+        Phased { col: Colouring::new(gx, gy), pool, locals: (0..chunks).map(|_| Local::new()).collect(), turn: vec![0; gx * gy] }
     }
 }
 
@@ -169,7 +178,7 @@ fn mix64(mut z: u64) -> u64 {
 // ---- shared access during a phase ----------------------------------------------------------
 //
 // SAFETY. During a phase several threads act at once on the world's per-cell and per-molecule
-// arrays (grid, cell energy, molecules, slot states, acted). They do so only through `Sh`, whose
+// arrays (grid, cell energy, molecules, slot states, turns). They do so only through `Sh`, whose
 // accessors index raw pointers taken from those arrays before the phase. The invariant that
 // makes this sound: an action touches only cells within radius R of its anchor and molecules on
 // those cells, and the anchors of one phase are at least 2R + 1 apart, so no element is touched
@@ -183,7 +192,7 @@ struct Sh<'a> {
     mols: *mut Mol,
     grid: *mut u32,
     slot: *mut u8,
-    acted: *mut u64,
+    turn: *mut u64,
     ce: *mut f64,
 }
 
@@ -197,10 +206,10 @@ thread_local! {
 
 #[allow(clippy::mut_from_ref)]
 impl<'a> Sh<'a> {
-    fn new(w: &'a mut World) -> Sh<'a> {
-        let (mols, grid, slot, acted, ce) =
-            (w.mols.as_mut_ptr(), w.grid.as_mut_ptr(), w.slot.as_mut_ptr(), w.acted.as_mut_ptr(), w.cell_energy.as_mut_ptr());
-        Sh { w, mols, grid, slot, acted, ce }
+    fn new(w: &'a mut World, turn: &'a mut [u64]) -> Sh<'a> {
+        let (mols, grid, slot, turn, ce) =
+            (w.mols.as_mut_ptr(), w.grid.as_mut_ptr(), w.slot.as_mut_ptr(), turn.as_mut_ptr(), w.cell_energy.as_mut_ptr());
+        Sh { w, mols, grid, slot, turn, ce }
     }
 
     /// Debug builds: panic if (x, y) is outside the running action's footprint.
@@ -225,6 +234,35 @@ impl<'a> Sh<'a> {
     fn check_cell(&self, _c: usize) {
         #[cfg(debug_assertions)]
         self.check(_c % self.w.gx, _c / self.w.gx);
+    }
+
+    /// As the default sweep does, ask for the memory of the actions coming up in this chunk:
+    /// first the molecule, then (once it has arrived) its string and its partner, then the
+    /// partner's string. Changes nothing but timing. The reads are of anchors later in the same
+    /// chunk, which only this thread touches during the phase (their footprints are disjoint
+    /// from every other action's), so they bypass the footprint check.
+    #[inline]
+    fn prefetch(&self, cells: &[u32], k: usize) {
+        let mol_at = |j: usize| -> Option<&Mol> {
+            let g = unsafe { *self.grid.add(*cells.get(j)? as usize) };
+            if g == 0 || g == RESERVED { None } else { Some(unsafe { &*self.mols.add((g - 1) as usize) }) }
+        };
+        let partner = |m: &Mol| match m.bond {
+            Bond::Active { partner, .. } | Bond::Passive { partner } => Some(unsafe { &*self.mols.add(partner) }),
+            Bond::Free => None,
+        };
+        if let Some(m) = mol_at(k + 3 * AHEAD) {
+            prefetch_mol(m);
+        }
+        if let Some(m) = mol_at(k + 2 * AHEAD) {
+            prefetch_str(&m.strand);
+            if let Some(p) = partner(m) {
+                prefetch_mol(p);
+            }
+        }
+        if let Some(p) = mol_at(k + AHEAD).and_then(partner) {
+            prefetch_str(&p.strand);
+        }
     }
 
     #[inline]
@@ -259,14 +297,20 @@ impl<'a> Sh<'a> {
         unsafe { *self.slot.add(i) = v }
     }
     #[inline]
-    fn acted(&self, i: usize) -> u64 {
-        self.check_mol(i);
-        unsafe { *self.acted.add(i) }
+    fn turn(&self, c: usize) -> u64 {
+        self.check_cell(c);
+        unsafe { *self.turn.add(c) }
     }
     #[inline]
-    fn set_acted(&self, i: usize, v: u64) {
-        self.check_mol(i);
-        unsafe { *self.acted.add(i) = v }
+    fn set_turn(&self, c: usize, v: u64) {
+        self.check_cell(c);
+        unsafe { *self.turn.add(c) = v }
+    }
+    /// The cell of molecule i.
+    #[inline]
+    fn cell_of(&self, i: usize) -> usize {
+        let m = self.m(i);
+        self.w.cell(m.x, m.y)
     }
     #[inline]
     fn ce(&self, c: usize) -> &mut f64 {
@@ -317,7 +361,8 @@ impl Local {
     /// Every action anchored on `cells` (one colour's cells, or a contiguous run of them).
     fn run(&mut self, sh: &Sh, cells: &[u32], now: u64, key: u64) {
         let w = sh.w;
-        for &c in cells {
+        for (k, &c) in cells.iter().enumerate() {
+            sh.prefetch(cells, k);
             let c = c as usize;
             #[cfg(debug_assertions)]
             ANCHOR.with(|a| a.set((c % w.gx, c / w.gx)));
@@ -327,7 +372,7 @@ impl Local {
             }
             debug_assert_ne!(g, RESERVED);
             let idx = (g - 1) as usize;
-            if sh.acted(idx) >= now {
+            if sh.turn(c) >= now {
                 continue;
             }
             let partner = match sh.m(idx).bond {
@@ -336,7 +381,7 @@ impl Local {
                 Bond::Passive { .. } => continue, // a pair acts from its active's cell
             };
             self.rng = Xoshiro::new(mix64(key ^ mix64(c as u64)));
-            sh.set_acted(idx, now);
+            sh.set_turn(c, now);
             #[cfg(test)]
             self.acts.push(idx);
             match partner {
@@ -528,7 +573,7 @@ impl Local {
         if !self.rate_turn(w, x) {
             return;
         }
-        let mut cand = [0usize; 26];
+        let mut cand = [(0usize, 0usize); 26];
         let mut n = 0;
         let mut cells = [(0, 0); 26];
         let nc = if w.compat_partner {
@@ -538,12 +583,13 @@ impl Local {
             w.neighbours_into(x, y, &mut cells)
         };
         for &(nx, ny) in &cells[..nc] {
-            let g = sh.grid(w.cell(nx, ny));
+            let cj = w.cell(nx, ny);
+            let g = sh.grid(cj);
             if g != 0 {
                 debug_assert_ne!(g, RESERVED);
                 let j = (g - 1) as usize;
-                if sh.slot(j) == FREE && sh.acted(j) < now {
-                    cand[n] = j;
+                if sh.slot(j) == FREE && sh.turn(cj) < now {
+                    cand[n] = (j, cj);
                     n += 1;
                 }
             }
@@ -551,14 +597,14 @@ impl Local {
         if n == 0 {
             return;
         }
-        let b = if w.compat_partner {
+        let (b, cb) = if w.compat_partner {
             self.rng.next_f64(); // the old code drew a number it then ignored
             cand[0]
         } else {
             cand[self.rng.below(n)]
         };
         if w.encounter_turn {
-            sh.set_acted(b, now);
+            sh.set_turn(cb, now);
         }
         self.stats.encounters += 1;
         // both are free (DISPLACE is rejected), so species match sequences: cached by species pair
@@ -581,7 +627,7 @@ impl Local {
         let (act, pas, act_idx, pas_idx) = if s1 >= s2 { (idx, b, s1, s2) } else { (b, idx, s2, s1) };
         let (sp_act, sp_pas) = (sh.m(act).species, sh.m(pas).species);
         self.stats.binds += 1;
-        sh.set_acted(b, now);
+        sh.set_turn(cb, now);
         if sp_act == sp_pas {
             self.stats.kin_binds += 1;
         }
@@ -600,7 +646,7 @@ impl Local {
 
     fn act_pair(&mut self, sh: &Sh, act: usize, pas: usize, now: u64) {
         let w = sh.w;
-        sh.set_acted(pas, now);
+        sh.set_turn(sh.cell_of(pas), now);
         let (sp_act, sp_pas) = match sh.m(act).bond {
             Bond::Active { sp_act, sp_pas, .. } => (sp_act, sp_pas),
             _ => unreachable!(),
@@ -833,13 +879,13 @@ impl World {
             let j = self.rng.below(i + 1);
             order.swap(i, j);
         }
-        let Phased { col, pool, locals } = &mut *ph;
+        let Phased { col, pool, locals, turn } = &mut *ph;
         for &colour in &order {
             let cells = &col.cells[colour][..];
             let nch = if pool.is_some() && cells.len() >= MIN_PAR_CELLS { locals.len() } else { 1 };
             let per = cells.len().div_ceil(nch);
             {
-                let sh = Sh::new(self);
+                let sh = Sh::new(self, turn);
                 let run = |(t, l): (usize, &mut Local)| {
                     let (lo, hi) = ((t * per).min(cells.len()), ((t + 1) * per).min(cells.len()));
                     l.run(&sh, &cells[lo..hi], now, key);
@@ -850,14 +896,14 @@ impl World {
                 }
             }
             for l in &mut locals[..nch] {
-                self.commit(l, obs);
+                self.commit(l, turn, now, obs);
             }
         }
         self.phase = Some(ph);
     }
 
     /// After a phase: one chunk's events, in order, then its counters and cache entries.
-    fn commit(&mut self, l: &mut Local, obs: &mut dyn Observer) {
+    fn commit(&mut self, l: &mut Local, turn: &mut [u64], now: u64, obs: &mut dyn Observer) {
         for ev in l.log.drain(..) {
             match ev {
                 Ev::Product { key, seq, sp_act, sp_pas, at } => {
@@ -866,6 +912,7 @@ impl World {
                     if let Some((x, y)) = at {
                         let maxl = self.chem.maxl;
                         self.add(Strand::new(&seq, maxl), x, y, sp);
+                        turn[self.cell(x, y)] = now; // products don't act in the step they're made
                     }
                 }
                 Ev::Species { idx, key, sp_act, sp_pas } => {
@@ -1047,9 +1094,10 @@ mod tests {
                     assert!(seen[a] <= 1);
                 }
                 // everything alive has had its turn (products are marked as having had it)
+                let turn = &w.phase.as_ref().unwrap().turn;
                 for (i, m) in w.mols.iter().enumerate() {
                     if m.alive {
-                        assert_eq!(w.acted[i], w.step, "{extra}: molecule {i} missed its turn");
+                        assert_eq!(turn[w.cell(m.x, m.y)], w.step, "{extra}: molecule {i} missed its turn");
                     }
                 }
             }
