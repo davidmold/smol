@@ -1,0 +1,25 @@
+L (replicator length), lag 100k: mean r = +0.002  positive in 3/8  p(>)= 0.489  p(<)= 0.512  per run: -0.14 +0.15 -0.03 +0.21 -0.02 -0.33 -0.03 +0.22
+L (replicator length), lag 40k: mean r = +0.024  positive in 5/8  p(>)= 0.292  p(<)= 0.709  per run: +0.14 +0.03 -0.02 +0.09 +0.04 -0.15 +0.23 -0.17  (sensitivity)
+L (replicator length), lag 200k: mean r = +0.145  positive in 5/8  p(>)= 0.020  p(<)= 0.981  per run: +0.47 +0.21 -0.04 +0.40 +0.10 +nan -0.25 +0.13  (sensitivity)
+T (replicator reaction steps), lag 100k: mean r = +0.019  positive in 5/8  p(>)= 0.380  p(<)= 0.621  per run: -0.10 +0.26 +0.07 +0.19 -0.04 -0.49 +0.05 +0.21
+T (replicator reaction steps), lag 40k: mean r = +0.049  positive in 6/8  p(>)= 0.159  p(<)= 0.842  per run: +0.13 -0.06 +0.04 +0.02 +0.10 +0.07 +0.22 -0.12  (sensitivity)
+T (replicator reaction steps), lag 200k: mean r = +0.185  positive in 5/8  p(>)= 0.002  p(<)= 0.999  per run: +0.53 +0.35 +0.18 +0.33 -0.02 +nan -0.26 +0.18  (sensitivity)
+
+run 1: parasitic share median 0.25 (min 0.12); snapshots with P < 5%: 0/100 ; hypercycle share median 0.323, max 0.532
+run 2: parasitic share median 0.21 (min 0.02); snapshots with P < 5%: 17/100 first 1420000; hypercycle share median 0.000, max 0.009
+run 3: parasitic share median 0.24 (min 0.13); snapshots with P < 5%: 0/100 ; hypercycle share median 0.000, max 0.003
+run 4: parasitic share median 0.21 (min 0.10); snapshots with P < 5%: 0/100 ; hypercycle share median 0.000, max 0.002
+run 5: parasitic share median 0.21 (min 0.13); snapshots with P < 5%: 0/100 ; hypercycle share median 0.000, max 0.015
+run 6: parasitic share median 0.20 (min 0.11); snapshots with P < 5%: 0/100 ; hypercycle share median 0.391, max 0.516
+run 7: parasitic share median 0.24 (min 0.17); snapshots with P < 5%: 0/100 ; hypercycle share median 0.000, max 0.069
+run 8: parasitic share median 0.21 (min 0.13); snapshots with P < 5%: 0/100 ; hypercycle share median 0.000, max 0.000
+
+Run 2, the run the paper illustrates (every 40k from 1.1M; P = parasitic share, L = mean
+self-replicator length, T = mean self-replication steps): P falls to 2-5% from 1.30M to 1.74M
+while L falls 32 -> 23 and T 240 -> 172; parasites return at 1.78M (P 15-20%) with L and T flat
+until 1.98M (L 31, T 218). One episode matching the described sequence, at the end of the run.
+
+Verdict (CYCLE_PLAN.md, lag 100k): not detected (mean r +0.00 for L, +0.02 for T). The 200k-lag
+sensitivity check is positive (p = 0.02 and 0.002, 5 of 8 runs) and is not part of the verdict.
+Parasites fall below 5% of reactions only in run 2 (17 of 100 snapshots); in the other 7 runs the
+minimum is 10-17%.
