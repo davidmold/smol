@@ -57,7 +57,6 @@ for k in M + ["steps", "steps_per_sym"]:
     mw = mannwhitneyu(byq["q000"], byq["q100"], alternative="two-sided").pvalue if byq["q000"] and byq["q100"] else float("nan")
     rows2.append([k, byq, r.correlation, r.pvalue, mw])
 ps = sorted([(r[3], i) for i, r in enumerate(rows2[:5])]); holm = {}
-for rank, (p, i) in enumerate(ps): holm[i] = min(1.0, max(holm.get(j, 0) for j in [i] + [ps[x][1] for x in range(rank)]) if False else p * (5 - rank))
 run = 0
 for rank, (p, i) in enumerate(ps): run = max(run, min(1.0, p * (5 - rank))); holm[i] = run
 for i, (k, byq, rho, p, mw) in enumerate(rows2):

@@ -1,0 +1,22 @@
+runs with snapshots in 1.0-2.0M: q000 4, q025 7, q050 8, q075 10, q100 10
+
+measure            q000    q025    q050    q075    q100   rho     p    p_holm   q0 vs q1 (MW p)
+switches            1.0     0.0     0.0     0.0     0.0  -0.37  0.020   0.061   0.027
+loop_passes        48.0    42.0    38.0    27.0    28.5  -0.72  0.000   0.000   0.006
+distinct_loops      2.0     2.0     2.0     1.5     2.0  -0.34  0.035   0.069   0.176
+coverage           25.0    20.0    23.0    21.5    18.0  -0.32  0.045   0.069   0.156
+checks             50.5    44.0    39.5    29.0    30.5  -0.72  0.000   0.000   0.006
+steps             170.0   158.0   133.0   109.5   107.0  -0.70  0.000    (ref)   0.006
+steps_per_sym       6.7     6.6     6.6     5.2     6.1  -0.50  0.001    (ref)   0.056
+
+Verdict (TRACE_PLAN.md): supported for loop passes and checks executed (rho -0.72, Holm p < 0.001);
+not for switches (Holm 0.061), distinct loops (0.069) or coverage (0.069). Checks executed track
+loop passes (the `?` sits in the copy loop), so these two are one finding: more loop iterations.
+
+Post hoc (not pre-registered), per run over 1.0-2.0M:
+- loop passes per symbol: 1.92 1.91 1.89 1.19 1.64 (q = 0 ... 1), rho -0.64, p < 0.001
+  (about two passes per symbol, i.e. self-scan kept, when parasites multiply);
+- runs whose top replicator ever moves execution to the partner (`^A` toggle) at any traced
+  snapshot: q0 4/8, q0.25 4/9, q0.5 1/10 (at 300k only), q0.75 0/10, q1 0/10;
+  share of 1.0-2.0M snapshots with a switch, rho -0.64, p < 0.001;
+- share of snapshots with >= 2 distinct loops: 1.00 1.00 0.86 0.59 0.82, rho -0.50, p = 0.001.
