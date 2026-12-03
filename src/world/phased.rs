@@ -869,6 +869,19 @@ impl Local {
 // ---- the step ----------------------------------------------------------------------------------
 
 impl World {
+    /// PHASED: copy each live molecule's `acted` to its cell's turn marker, after molecules are
+    /// added other than by a phase (at the start, where seed molecules have had step 1's turn,
+    /// as in the default update; on restore).
+    pub(super) fn sync_turns(&mut self) {
+        if let Some(ph) = self.phase.as_mut() {
+            for (i, m) in self.mols.iter().enumerate() {
+                if m.alive {
+                    ph.turn[m.y * self.gx + m.x] = self.acted[i];
+                }
+            }
+        }
+    }
+
     /// PHASED replacement for `sweep`: the colours in a random order, each colour's actions
     /// split across threads, then their events applied in anchor-cell order.
     pub(super) fn phased_sweep(&mut self, now: u64, obs: &mut dyn Observer) {
@@ -1101,6 +1114,18 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn seed_molecules_skip_step_one() {
+        // as in the default update, molecules placed at the start have had step 1's turn
+        for phased in ["PHASED 0", "PHASED 1\nTHREADS 2"] {
+            let mut w = world(phased, &mut Rec::default());
+            w.step(&mut Nop);
+            assert!(w.act_log.is_empty(), "{phased}: {} molecules acted in step 1", w.act_log.len());
+            w.step(&mut Nop);
+            assert!(!w.act_log.is_empty(), "{phased}: nothing acted in step 2");
         }
     }
 

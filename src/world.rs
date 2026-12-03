@@ -381,6 +381,7 @@ impl World {
             let sp = w.species_of(seq, -1, -1, obs);
             w.add(Strand::new(seq, cfg.maxl), *x, *y, sp);
         }
+        w.sync_turns();
         Ok(w)
     }
 
@@ -1713,6 +1714,7 @@ impl World {
             w.acted.push(0);
         }
         w.slot = w.mols.iter().map(Self::slot_state).collect();
+        w.sync_turns();
         // free list in its saved order, so a resumed run continues exactly
         w.free_slots = free[1..].iter().map(|&v| v as usize).collect();
         if w.energy_on {
