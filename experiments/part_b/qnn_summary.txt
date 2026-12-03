@@ -1,0 +1,14 @@
+== QNN 0.1-2M, runs alive at 2M (sampled every 1000 steps)
+   base    n=14  median 0.378  range 0.185-0.672
+   energy  n=6   median 0.433  range 0.133-0.597
+   b1      n=16  median 0.463  range 0.229-1.213
+   energy vs base: Mann-Whitney p = 0.968
+   b1 vs base: Mann-Whitney p = 0.14
+   b1 vs energy: Mann-Whitney p = 0.407
+== QNN 2-10M, 10M subset alive at 10M (sampled every 1000 steps)
+   base    n=7   median 0.638  range 0.523-1.181
+   energy  n=4   median 0.496  range 0.462-0.726
+   b1      n=7   median 0.775  range 0.505-1.488
+   energy vs base: Mann-Whitney p = 0.109
+   b1 vs base: Mann-Whitney p = 0.456
+   b1 vs energy: Mann-Whitney p = 0.0727
