@@ -34,7 +34,7 @@ same() {  # dir dir [energy]
 mk() {  # dir extra...
   mkdir -p $1; local d=$1; shift; IFS='|' read -ra x <<< "$1"; shift
   conf "${x[@]}" "$@" > $d/run.conf; }
-ext() { grep -h -m1 EXTINCT $1/out.txt; tail -1 $1/out.txt | cut -c1-70; }
+ext() { grep -h -m1 EXTINCT $1/out.txt || tail -1 $1/out.txt | sed "s/, [0-9]* steps.s//" | cut -c1-70; }
 
 for c in base b1 pf2; do
   rm -rf $c; mkdir $c
