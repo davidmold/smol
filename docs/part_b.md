@@ -99,7 +99,9 @@ first attempt to give Stringmol a resource; these are the points any write-up mu
     cannot use it (Clark et al. 2011, ECAL): the cheap compatibility change behind our turnover;
   - evolution concentrated in binding sites while the copying program is preserved (2010): our
     frozen machine and label hitchhiking;
-  - hypercycles, pairs that cannot copy themselves but copy each other (30 of 1,000 trials, 2010):
+  - hypercycles, pairs that cannot copy themselves but copy each other (30 of 1,000 trials, 2010;
+    defined formally in Stepney & Hickinbotham 2021, ALife): the same thing as our obligate
+    partnerships (F2) from Part A's copy-strand chemistry;
     B1's lysis-funded families, in which no species copies itself, are hypercycle-like;
   - double-length chimeras from a misplaced cut (2010's "macro-mutation"): the `HOB` + copy victims
     in B1's s18018.
@@ -123,7 +125,7 @@ test**.
 |---|---|---|
 | F0 | Simple autonomous copier | Copies kin (1 copy/binding, copy ops/symbol < 1.5), autotrophic |
 | F1 | Self-scanning copier | Autonomous copier with $\ge 1.5$ copy ops per product symbol |
-| F2 | Obligate 2-way partnership | Reciprocal cross-copying pair with ~0 self-copying; removal of either collapses the partner |
+| F2 | Obligate 2-way partnership (hypercycle) | Reciprocal cross-copying pair with ~0 self-copying; removal of either collapses the partner. The pair test is Stepney & Hickinbotham's (2021) two-member hypercycle; the removal test adds the in-world check their lab definition leaves out |
 | F3 | Processive amplifier | $\ge 3$ exact copies per single binding in `smol-react --self`, counted as net gain |
 | F4 | Lytic predator (B1) | Obtains $\ge 50\%$ of its copying energy from partner-cleavage lysis and persists alongside prey |
 | F5 | Scavenger / detritivore (B1) | Obtains $\ge 50\%$ of its copying energy from lysing non-replicating fragments/debris rather than intact replicators |

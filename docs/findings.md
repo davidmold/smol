@@ -97,7 +97,8 @@ The only design so far that held its length.
 ## 7. Spontaneous partnerships (Oct 19-20)
 
 Obligate mutualisms evolve on their own in the copy-strand chemistry (cf. Barricelli's
-symbiogenesis).
+symbiogenesis). These obligate partnerships are two-member hypercycles in the York terminology
+(Stepney & Hickinbotham 2021, ALife: mutual replicators, neither of which replicates itself).
 - In small `strand0` runs: **borrowers** with no `=` of their own, which use `^A` to run the
   partner's code. Present in 27 of 27 survivors, established at a median of ~160k steps,
   arising from a truncated fragment plus a `^B`->`^A` mutation. Tool: `tools/partners.py`.

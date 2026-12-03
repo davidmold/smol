@@ -126,7 +126,7 @@ displacement, two-sided reactions, a binding rule, copying onto a separate stran
 translation from gene to machine, environmental damage, cells) has left the same pressure in
 place: **short and fast wins whenever nothing stops it.** A 10x bigger world is sturdier and
 more diverse but invents new families at the same rate per unit area. The one genuinely new
-interaction is in the copy-strand chemistry: **obligate partnerships** where a tiny borrower
+interaction is in the copy-strand chemistry: **obligate partnerships** (two-member hypercycles, in the York group's terms) where a tiny borrower
 (e.g. `F^O>`) runs its partner's copy code. They are still "short and fast" in disguise.
 The current exploratory thread is side-on (VERTICAL) worlds with support, light and
 chemistry-dependent decay, aiming at tree-like structure; so far fragile molecules win and
