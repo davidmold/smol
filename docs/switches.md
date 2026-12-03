@@ -72,6 +72,13 @@ every checkpoint, so a resumed run keeps its switches.
 | `DECAY_CHEM` | 0 | S > 0: each symbol gets weight S^u (u uniform in -1..1, normalised to mean 1); a molecule decays at DECAY x the mean weight of its symbols; table written to `decay_weights.tsv` |
 | `DECAY_CHEM_SEED` | 1 | Seed of that table |
 
+## Update scheme
+
+| Key | Default | Meaning |
+|---|---|---|
+| `PHASED` | 0 | 1 = phased grid update (spec: `docs/phased_update.md`). Cells are coloured so that same-coloured cells are at least 3 apart on the torus (125x100: 20 colours; 400x300: 12). Each step, the colours come in a random order; in each phase the molecules anchored on that colour act (a free molecule on its own cell, a bound pair on its active member's cell only), each with its own random stream (from one draw of the world RNG per step and the anchor cell). Products, new species ids, removals, log lines and energy sums are applied after each phase in cell order. Differs from the default update in the order of actions and the random draws, so runs are not comparable draw for draw. Rejected with `TWOSIDED`, `DISPLACE`, `VERTICAL`, `DEPTH > 1` and `TRACESEQ` |
+| `THREADS` | 1 | With PHASED 1: threads per phase (0 = all cores). The output is byte-identical for any value. Change it on resume with `smol resume CKPT --set THREADS=8` (`--set` works for any key and is recorded in later checkpoints) |
+
 ## Specified but not built
 
 From the specification document: `COMPCOPY` (copy writes the complement), `LENDECAY`

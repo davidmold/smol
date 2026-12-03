@@ -127,6 +127,12 @@ pub struct Config {
     /// from the executor's tank then its cell; an instruction that cannot be paid stalls.
     /// A length-independent running cost on top of the per-symbol copy cost.
     pub e_step: f64,
+    /// PHASED 1: the grid is swept in phases, one cell colour at a time, so that molecules
+    /// acting in the same phase cannot touch the same cells (see phased.rs, docs/phased_update.md).
+    pub phased: bool,
+    /// THREADS n: threads for the phases under PHASED 1 (0 = all cores). Output does not depend
+    /// on it.
+    pub threads: usize,
     /// (sequence, x, y)
     pub agents: Vec<(Vec<u8>, usize, usize)>,
     /// Every key/value as read, for run.json.
@@ -222,6 +228,23 @@ impl Config {
                 return Err("CELL_ENERGY is not implemented with DEPTH > 1".into());
             }
         }
+        let phased = num("PHASED", 0.0)? != 0.0;
+        if phased {
+            // TWOSIDED (products beside the passive) and DISPLACE (breaking into a neighbour's
+            // pair) reach beyond an action's radius-1 footprint; VERTICAL moves molecules and
+            // DEPTH changes the neighbourhood; TRACESEQ is not implemented in the phased path
+            for k in ["TWOSIDED", "DISPLACE", "VERTICAL"] {
+                if num(k, 0.0)? != 0.0 {
+                    return Err(format!("PHASED is not implemented with {k}"));
+                }
+            }
+            if depth > 1 {
+                return Err("PHASED is not implemented with DEPTH > 1".into());
+            }
+            if kv.contains_key("TRACESEQ") {
+                return Err("PHASED is not implemented with TRACESEQ".into());
+            }
+        }
         Ok(Config {
             gridx,
             gridy,
@@ -282,6 +305,8 @@ impl Config {
             lysis_mode,
             e_lysis,
             e_step: num("E_STEP", 0.0)?,
+            phased,
+            threads: num("THREADS", 1.0)? as usize,
             agents,
             raw,
         })

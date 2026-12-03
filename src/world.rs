@@ -8,6 +8,8 @@ use crate::symbols::{complement, Table};
 use crate::FastMap;
 use std::collections::HashMap;
 
+mod phased;
+
 /// Event counters, reset by whoever reads them.
 #[derive(Clone, Debug, Default)]
 pub struct Stats {
@@ -35,6 +37,28 @@ pub struct Stats {
     pub blocked: u64,
     /// PARASITEFREE 2 with PFPROB < 1: exact copies of non-self-copiers let through
     pub pf_passed: u64,
+}
+
+impl Stats {
+    /// Add another set of counters (PHASED: per-thread counters after each phase).
+    pub fn add(&mut self, o: &Stats) {
+        self.disturbed += o.disturbed;
+        self.encounters += o.encounters;
+        self.binds += o.binds;
+        self.kin_binds += o.kin_binds;
+        self.ended += o.ended;
+        self.products += o.products;
+        self.pair_decays += o.pair_decays;
+        self.displacements += o.displacements;
+        self.disp_damaged += o.disp_damaged;
+        self.pas_products += o.pas_products;
+        self.pas_ended += o.pas_ended;
+        self.unfinished += o.unfinished;
+        self.damage_hits += o.damage_hits;
+        self.instr += o.instr;
+        self.blocked += o.blocked;
+        self.pf_passed += o.pf_passed;
+    }
 }
 
 /// CELL_ENERGY: what an instruction must pay (see World::energy_pre).
@@ -238,6 +262,11 @@ pub struct World {
     pub cell_energy: Vec<f64>,
     e_buf: Vec<f64>,
     pub e_stats: EnergyStats,
+    /// PHASED: colouring, thread pool and per-thread state (None when PHASED is off)
+    phase: Option<Box<phased::Phased>>,
+    /// tests: every molecule that acted in the last step (both members of a pair), in order
+    #[cfg(test)]
+    act_log: Vec<usize>,
 }
 
 /// 128-bit key for a sequence: two SipHash values (fixed keys, so deterministic).
@@ -341,6 +370,9 @@ impl World {
             cell_energy: if cfg.cell_energy { vec![cfg.e_init.min(cfg.e_max); cfg.gridx * cfg.depth * cfg.gridy] } else { Vec::new() },
             e_buf: if cfg.cell_energy { vec![0.0; cfg.gridx * cfg.depth * cfg.gridy] } else { Vec::new() },
             e_stats: EnergyStats::default(),
+            phase: if cfg.phased { Some(Box::new(phased::Phased::new(cfg.gridx, cfg.gridy, cfg.threads))) } else { None },
+            #[cfg(test)]
+            act_log: Vec::new(),
         };
         for (seq, x, y) in &cfg.agents {
             if w.grid[w.cell(*x, *y)] != 0 {
@@ -401,16 +433,7 @@ impl World {
             let over = self.add_cell_energy(c, ret);
             self.e_stats.heat_cap += over;
         }
-        if self.offspring_log {
-            let m = &self.mols[idx];
-            let e = self.lives.entry(m.species).or_default();
-            e.died += 1;
-            e.life_sum += self.step.saturating_sub(m.born);
-            e.made_any += (m.made > 0) as u64;
-            e.made_sum += m.made as u64;
-            e.copied_any += (m.copied > 0) as u64;
-            e.copied_sum += m.copied as u64;
-        }
+        self.record_death(idx);
         self.mols[idx].alive = false;
         self.mols[idx].bond = Bond::Free;
         self.slot[idx] = DEAD;
@@ -433,9 +456,27 @@ impl World {
         }
     }
 
+    /// OFFSPRINGLOG: add a molecule that is being removed to its species' lifetime totals.
+    fn record_death(&mut self, idx: usize) {
+        if self.offspring_log {
+            let m = &self.mols[idx];
+            let e = self.lives.entry(m.species).or_default();
+            e.died += 1;
+            e.life_sum += self.step.saturating_sub(m.born);
+            e.made_any += (m.made > 0) as u64;
+            e.made_sum += m.made as u64;
+            e.copied_any += (m.copied > 0) as u64;
+            e.copied_sum += m.copied as u64;
+        }
+    }
+
     /// Species id for a sequence, creating it (and reporting it) if new.
     fn species_of(&mut self, seq: &[u8], pa: i64, pp: i64, obs: &mut dyn Observer) -> u32 {
-        let k = seq_key(seq);
+        self.species_of_keyed(seq_key(seq), seq, pa, pp, obs)
+    }
+
+    /// `species_of` with the sequence's key already computed.
+    fn species_of_keyed(&mut self, k: u128, seq: &[u8], pa: i64, pp: i64, obs: &mut dyn Observer) -> u32 {
         if let Some(&id) = self.species.get(&k) {
             return id;
         }
@@ -616,37 +657,7 @@ impl World {
         if let Some(&b) = self.selfcopy.get(seq) {
             return b;
         }
-        let mut comp = Vec::with_capacity(seq.len());
-        let sw = crate::bind_align(seq, seq, &mut self.al, &self.tab, &mut comp);
-        let p = bind_prob_rule(&sw, self.bindlen, self.bind_t);
-        let mut ok = false;
-        if p > 0.0 && !seq.is_empty() {
-            let (act_idx, pas_idx) = if sw.s1 >= sw.s2 { (sw.s1, sw.s2) } else { (sw.s2, sw.s1) };
-            let mut params = self.chem;
-            params.mutate = 0.0;
-            let params = &params;
-            for trial in 0..3u64 {
-                let mut own = Strand::new(seq, params.maxl);
-                let mut partner = Strand::new(seq, params.maxl);
-                let mut ptr = Pointers::at_bind(act_idx, pas_idx);
-                let mut prods: Vec<Vec<u8>> = Vec::new();
-                let mut rng = Xoshiro::new(0x5eed + trial);
-                let mut ctx = Ctx { tab: &self.tab, al: &mut self.al, params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
-                for _ in 0..5000 {
-                    let o = exec_step(&mut ptr, &mut own, &mut partner, &mut ctx, &mut rng, &mut prods);
-                    if prods.iter().any(|q| &q[..] == seq) {
-                        ok = true;
-                        break;
-                    }
-                    if o != Outcome::Continue {
-                        break;
-                    }
-                }
-                if ok {
-                    break;
-                }
-            }
-        }
+        let ok = self_copy_probe(seq, &mut self.al, &self.tab, self.bindlen, self.bind_t, &self.chem);
         self.selfcopy.insert(seq.to_vec(), ok);
         ok
     }
@@ -805,6 +816,21 @@ impl World {
             self.stats.disturbed += n as u64;
         }
         debug_assert!(self.mols.iter().zip(&self.slot).all(|(m, &s)| s == Self::slot_state(m)), "slot states out of step");
+        #[cfg(test)]
+        self.act_log.clear();
+        if self.phase.is_some() {
+            self.phased_sweep(now, obs);
+        } else {
+            self.sweep(now, obs);
+        }
+        if self.damage > 0.0 {
+            self.apply_damage(obs);
+        }
+        self.step = now;
+    }
+
+    /// The default update: every molecule in a fresh random order, one at a time.
+    fn sweep(&mut self, now: u64, obs: &mut dyn Observer) {
         self.order.clear();
         for (i, &s) in self.slot.iter().enumerate() {
             if s != DEAD {
@@ -840,16 +866,18 @@ impl World {
                 continue;
             }
             self.acted[idx] = now;
+            #[cfg(test)]
+            self.act_log.push(idx);
             match self.pair_of(idx) {
-                Some((a, p)) => self.act_pair(idx, a, p, now, obs),
+                Some((a, p)) => {
+                    #[cfg(test)]
+                    self.act_log.push(if idx == a { p } else { a });
+                    self.act_pair(idx, a, p, now, obs)
+                }
                 None => self.act_free(idx, now, obs),
             }
         }
         self.order = order;
-        if self.damage > 0.0 {
-            self.apply_damage(obs);
-        }
-        self.step = now;
     }
 
     /// DAMAGE: after every molecule has acted, each is hit with probability
@@ -935,6 +963,7 @@ impl World {
         self.rng.next_f64() < self.decay * f
     }
 
+    // PHASED has its own copy of this (world/phased.rs): keep the two in step.
     fn act_free(&mut self, idx: usize, now: u64, obs: &mut dyn Observer) {
         if self.roll_decay_of(idx, None) {
             self.remove(idx);
@@ -1068,6 +1097,7 @@ impl World {
         }
     }
 
+    // PHASED has its own copy of this (world/phased.rs): keep the two in step.
     fn act_pair(&mut self, drawn: usize, act: usize, pas: usize, now: u64, obs: &mut dyn Observer) {
         let other = if drawn == act { pas } else { act };
         self.acted[other] = now;
@@ -1518,6 +1548,42 @@ impl World {
             }
         }
     }
+}
+
+/// The PARASITEFREE probe (see World::can_self_copy), uncached.
+fn self_copy_probe(seq: &[u8], al: &mut Aligner, tab: &Table, bindlen: usize, bind_t: f64, chem: &ChemParams) -> bool {
+    let mut comp = Vec::with_capacity(seq.len());
+    let sw = crate::bind_align(seq, seq, al, tab, &mut comp);
+    let p = bind_prob_rule(&sw, bindlen, bind_t);
+    let mut ok = false;
+    if p > 0.0 && !seq.is_empty() {
+        let (act_idx, pas_idx) = if sw.s1 >= sw.s2 { (sw.s1, sw.s2) } else { (sw.s2, sw.s1) };
+        let mut params = *chem;
+        params.mutate = 0.0;
+        let params = &params;
+        for trial in 0..3u64 {
+            let mut own = Strand::new(seq, params.maxl);
+            let mut partner = Strand::new(seq, params.maxl);
+            let mut ptr = Pointers::at_bind(act_idx, pas_idx);
+            let mut prods: Vec<Vec<u8>> = Vec::new();
+            let mut rng = Xoshiro::new(0x5eed + trial);
+            let mut ctx = Ctx { tab, al: &mut *al, params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
+            for _ in 0..5000 {
+                let o = exec_step(&mut ptr, &mut own, &mut partner, &mut ctx, &mut rng, &mut prods);
+                if prods.iter().any(|q| &q[..] == seq) {
+                    ok = true;
+                    break;
+                }
+                if o != Outcome::Continue {
+                    break;
+                }
+            }
+            if ok {
+                break;
+            }
+        }
+    }
+    ok
 }
 
 /// How far ahead of the molecule being visited `step` asks for memory (see there).
