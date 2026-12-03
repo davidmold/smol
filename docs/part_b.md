@@ -60,6 +60,56 @@ own arm so an effect can be attributed.
 
 ---
 
+## 1a. Prior work on Stringmol at York, and how Part B relates to it
+
+Read 2 Dec from the papers in `~/projects/stringmol/docs` (not in this repo). Part B is not the
+first attempt to give Stringmol a resource; these are the points any write-up must cite.
+
+- **Original Stringmol was energy-limited, per instruction.** In the well-mixed container model
+  (Hickinbotham et al. 2010, ALife XII; Hickinbotham et al. 2016, *Artificial Life* 22: 49-75; RUTSAC
+  worksheet 2011) a fixed amount of energy enters the container each step (25 units), every bind and
+  every executed instruction costs 1 unit, unused energy carries over, molecules store none, and
+  which molecules act is chosen at random. Carrying capacity is set by the inflow, the decay rate
+  and the copy time, so longer molecules sustain smaller populations. The spatial grid model of
+  Hickinbotham, Stepney & Hogeweg (2021), which `smol` reproduces, has no energy at all (`ENERGY 0`
+  survives in its configs). B1 puts energy back in a different form: per cell rather than per
+  container, a cost per symbol copied rather than per instruction, private tanks, and lysis.
+  `E_STEP` (built, off) is the original per-instruction cost; it is the faithful fix if short
+  replicators escape B1's per-symbol cost.
+- **Energy inflow has a diversity sweet spot** (Hoverd & Stepney 2011, ECAL, as cited in the 2015
+  paper; not read here): too little constrains exploration, too much removes the incentive. B1's
+  calibration found survival strongly dependent on inflow, consistent with this.
+- **Conservation of matter has been done** (Hickinbotham & Stepney 2015, ECAL, pp. 98-105).
+  CoM-Stringmol gives each of the 33 symbols a fixed stock: copying draws from it, decay returns to
+  it, and a copy of an exhausted symbol substitutes or deletes, so mutation comes from scarcity.
+  Evolutionary activity (QNN) peaks at the stock level where cohorts can just maintain themselves;
+  a genetic algorithm tuning each symbol's stock raised it further, often by making `=` scarce. B1
+  differs in conserving one energy currency (not per-symbol matter), in space, and in adding lysis;
+  B3's several substrates are closer to CoM's per-symbol stocks and must be positioned against it.
+- **Finer-grained instructions raise evolutionary activity** (2016, section 7.2): splitting `=` into
+  `=+A+B` (copy, then separate increments) raised QNN strongly over 1,000 runs per arm
+  (p ~ 1e-65, effect size 0.72). This is direct evidence for the language side of section 1's two
+  explanations (evolvability), from Simon's own group. A granular instruction set is therefore the
+  natural language-side candidate if B1-B3 stall the same way.
+- **Proposals that anticipate B1:** a "curator" molecule that binds others and breaks them into
+  pieces (2016, section 8.2.3), which lysis implements in the physics, and an instruction that
+  branches on available energy (8.2.2), not yet tried here.
+- **Earlier observations that match Part A and B1 results:**
+  - parasite evasion by a strain that is always the template, never the copier, so the parasite
+    cannot use it (Clark et al. 2011, ECAL): the cheap compatibility change behind our turnover;
+  - evolution concentrated in binding sites while the copying program is preserved (2010): our
+    frozen machine and label hitchhiking;
+  - hypercycles, pairs that cannot copy themselves but copy each other (30 of 1,000 trials, 2010):
+    B1's lysis-funded families, in which no species copies itself, are hypercycle-like;
+  - double-length chimeras from a misplaced cut (2010's "macro-mutation"): the `HOB` + copy victims
+    in B1's s18018.
+- **Their standard measure is QNN** (quantitative non-neutral evolutionary activity; Droop &
+  Hickinbotham 2012): the sum over species and time of squared rises in each species' share. It
+  separates selective sweeps from slow drift better than sequence novelty, so it is reported for
+  Part B alongside the functional census (`experiments/part_b/b1_qnn.py`), mainly for comparability
+  with York's results. It counts replacements, not kinds: turnover among equivalent variants scores
+  high and a single lasting new class scores low after its sweep, so it is not a success criterion.
+
 ## 2. Operational definition of success (before running anything)
 
 Part A showed that sequence-family novelty measures churn and time-shift lag measures
