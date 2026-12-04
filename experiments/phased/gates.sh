@@ -13,7 +13,8 @@ BASE=${BASE:-~/smol-phased/designs/base.conf}; O=$1; N=${2:-100000}; H=$((N / 2)
 # P3 splits the run at STEPS/2, which must fall on a COPYEVERY (1000) boundary, where the logs
 # and energy.tsv are flushed; otherwise the resumed run's windows differ from the full run's
 (( N % 2000 == 0 )) || { echo "STEPS must be a multiple of 2000"; exit 2; }
-mkdir -p $O; cd $O
+# stop before any cleanup or writes if the output directory cannot be made and entered
+mkdir -p -- "$O" && cd -- "$O" || { echo "cannot create or enter OUTDIR $O"; exit 2; }
 LOGS0="GZIPLOGS 1|COPYEVERY 1000|CKPTEVERY $H|KEEPCKPT 10"; LOGS="SPECIESFORGET 1|OFFSPRINGLOG 1|$LOGS0"
 conf() { grep -v -E "^(NSTEPS|RANDSEED|CKPTEVERY)" $BASE; IFS='|' read -ra a <<< "$LOGS"; printf '%s\n' "${a[@]}"; for kv in "$@"; do echo "$kv"; done; }
 declare -A X=(
@@ -92,7 +93,13 @@ for c in base b1 pf2; do
   echo "P2 $c $ok"; echo "   $c PHASED 1: $(ext $c/t1)"
   e=$(grep -h -m1 "^EXTINCT at step" $c/full/out.txt 2>/dev/null | awk '{print $NF}')
   if [ -n "$e" ] && [ "$e" -le $H ]; then
-    echo "P3 $c NOT TESTED (the run died out at step $e, before the split at $H, so resume was not exercised)"
+    # both runs must still have exited cleanly, ended complete and agree; only then is it untested
+    r=$(same $c/full $c/res)
+    if [ "$r" = same ]; then
+      echo "P3 $c NOT TESTED (the run died out at step $e, before the split at $H, so resume was not exercised)"
+    else
+      echo "P3 $c FAIL ($r)"
+    fi
   else
     r=$(same $c/full $c/res); [ "$r" = same ] && echo "P3 $c PASS" || echo "P3 $c FAIL ($r)"
   fi
