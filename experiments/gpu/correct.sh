@@ -17,7 +17,7 @@ BIG=${BIG:-~/smol/runs/big/classic_400x300/checkpoint_9800000.txt.gz}
 VAL=${VAL:-~/smol/runs/phased/val}; LIST=${LIST:-~/smol-gpu/experiments/gpu/batch64.txt}
 O=$1
 mkdir -p -- "$O" && cd -- "$O" || { echo "cannot create or enter OUTDIR $O"; exit 2; }
-O=$(pwd); R=$O/correct.txt; : > $R
+O=$(pwd); R=$O/correct.txt; [ -n "${ONLY:-}" ] || : > $R
 say() { echo "$@" | tee -a $R; }
 # the small validation runs use SPECIESFORGET and OFFSPRINGLOG (not implemented on the GPU; they
 # do not change the dynamics): off on both sides
@@ -32,7 +32,11 @@ same() {
   echo "identical $(md5sum < $1 | cut -c1-12)"; }
 step_of() { zcat $1 | sed -n 2p | cut -d' ' -f2; }
 
+# ONLY="g0 g3 ...": run only those gates (default: all)
+run_gate() { [ -z "${ONLY:-}" ] || [[ " $ONLY " == *" $1 "* ]]; }
+
 # ---- G0 ----
+if run_gate g0; then
 g0=PASS
 for ph in 0 1; do
   for b in main branch; do
@@ -52,8 +56,10 @@ for ph in 0 1; do
   cmp -s $a/grid.snap $b/grid.snap || { say "G0 PHASED $ph: DIFF grid.snap"; g0=FAIL; }
 done
 say "G0 branch smol == main smol (PHASED 0 and 1, 20k steps): $g0"
+fi
 
 # ---- G1 ----
+if run_gate g1; then
 s0=$(step_of $BIG); s1=$((s0 + 1000))
 for side in cpu gpu; do rm -rf $O/g1/$side; mkdir -p $O/g1/$side; cp $BIG $O/g1/$side/; done
 (cd $O/g1/cpu && $CPU resume $(basename $BIG) --nsteps $s1 $BIGSET > out.txt 2>&1; echo $? > status) &
@@ -62,8 +68,10 @@ wait
 r=$(same $O/g1/cpu/checkpoint_$s1.txt.gz $O/g1/gpu/checkpoint_$s1.txt.gz $(cat $O/g1/cpu/status) $(cat $O/g1/gpu/status))
 st=$?; [ $st = 0 ] && g1=PASS || g1=FAIL
 say "G1 big world $s0 + 1000 steps: $r: $g1"
+fi
 
 # ---- G2 ----
+if run_gate g2; then
 mkdir -p $O/g2; cd $O/g2; rm -rf cpu gpu; ins=()
 i=0
 while read f; do
@@ -82,22 +90,29 @@ for d in cpu/w*; do
 done
 say "G2 64 small worlds + 1000 steps, one GPU batch: $n2 of 64 identical: $g2"
 cd $O
+fi
 
 # ---- G3 ----
-for side in cpu gpu; do
-  rm -rf $O/g3/$side; mkdir -p $O/g3/$side
-  { grep -v -E "^(NSTEPS|CKPTEVERY)" $BASE; printf 'NSTEPS 100000\nCKPTEVERY 100000\nPHASED 1\nTHREADS 1\n'; } > $O/g3/$side/run.conf
-done
-(cd $O/g3/cpu && $CPU run run.conf > out.txt 2>&1; echo $? > status) &
-(cd $O/g3/gpu && $GPU run run.conf > out.txt 2>&1; echo $? > status)
-wait
-e=$(grep -h -m1 "^EXTINCT at step" $O/g3/cpu/out.txt | awk '{print $NF}'); e=${e:-100000}
-ge=$(grep -h -m1 "EXTINCT at step" $O/g3/gpu/out.txt | awk '{print $NF}'); ge=${ge:-100000}
-if [ "$e" != "$ge" ]; then r="extinct at $e (CPU) vs $ge (GPU)"; g3=FAIL
-else r=$(same $O/g3/cpu/checkpoint_$e.txt.gz $O/g3/gpu/checkpoint_$e.txt.gz $(cat $O/g3/cpu/status) $(cat $O/g3/gpu/status)) && g3=PASS || g3=FAIL; fi
-say "G3 fresh start (base.conf, PHASED 1) to step $e: $r: $g3"
+g3() {  # seed
+  local d=$O/g3/s$1 side e ge r res
+  for side in cpu gpu; do
+    rm -rf $d/$side; mkdir -p $d/$side
+    { grep -v -E "^(NSTEPS|CKPTEVERY|RANDSEED)" $BASE; printf 'RANDSEED %s\nNSTEPS 100000\nCKPTEVERY 100000\nPHASED 1\nTHREADS 1\n' $1; } > $d/$side/run.conf
+  done
+  (cd $d/cpu && $CPU run run.conf > out.txt 2>&1; echo $? > status) &
+  (cd $d/gpu && $GPU run run.conf > out.txt 2>&1; echo $? > status)
+  wait
+  e=$(grep -h -m1 "^EXTINCT at step" $d/cpu/out.txt | awk '{print $NF}'); e=${e:-100000}
+  ge=$(grep -h -m1 "EXTINCT at step" $d/gpu/out.txt | awk '{print $NF}'); ge=${ge:-100000}
+  if [ "$e" != "$ge" ]; then r="extinct at $e (CPU) vs $ge (GPU)"; res=FAIL
+  else r=$(same $d/cpu/checkpoint_$e.txt.gz $d/gpu/checkpoint_$e.txt.gz $(cat $d/cpu/status) $(cat $d/gpu/status)) && res=PASS || res=FAIL; fi
+  say "G3 fresh start (base.conf, RANDSEED $1, PHASED 1) to step $e: $r: $res"; }
+# base.conf's own seed (8008) dies out before 100k under PHASED 1 (a test of the extinction stop);
+# 18018 is the base seed of the earlier gates
+run_gate g3 && { g3 8008; g3 18018; }
 
 # ---- G4 ----
+if run_gate g4; then
 g4=PASS
 chk() {  # name steps options checkpoints...
   local n=$1 s=$2 opt=$3; shift 3; local d=$O/g4/$n; rm -rf $d; mkdir -p $d; local ins=()
@@ -114,3 +129,4 @@ chk default 5000 "" s20020/checkpoint_2000000.txt.gz s22022/checkpoint_1000000.t
 chk coop0 1000 "--coop 0" s27027/checkpoint_1800000.txt.gz s23023/checkpoint_1100000.txt.gz
 chk nocache 1000 "--bcache 0" s28028/checkpoint_2000000.txt.gz s45045/checkpoint_1000000.txt.gz
 say "G4 per-step checks: $g4"
+fi
