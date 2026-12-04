@@ -7,7 +7,9 @@
 //! smol resume), --check (compare every step with the CPU PHASED world), --stats (counters),
 //! --profile (time the kernels separately; adds a sync per kernel), --device D, --drain D (steps
 //! between species-stream drains), --coop C (alignments of more than C cells use the whole warp),
-//! --bcache N (binding cache entries, a power of two; 0 = none).
+//! --bcache N (binding cache entries, a power of two; 0 = none), --align queue|warp (large
+//! alignments: queued and computed by thread blocks, or by the warp inside the act kernel;
+//! default: warp for one world, queue for a batch).
 //!
 //! Several inputs run as one batch (same grid and chemistry). Each run's final checkpoint is
 //! written to its directory, as `smol resume ... --set PHASED=1` would write it: species ids
@@ -290,7 +292,7 @@ struct DevWorld {
     bcache: u64,
     bcount: u64,
     bmask: u32,
-    pad2: u32,
+    queue: u32,
     gx: u32,
     gy: u32,
     ncells: u32,
@@ -304,6 +306,9 @@ struct DevWorld {
     mutate: f32,
     coop: u32,
     decay: f64,
+    req: u64,
+    res: u64,
+    nreq: u64,
 }
 unsafe impl DeviceRepr for DevWorld {}
 
@@ -417,7 +422,7 @@ fn image(runs: &[Run], ncells: usize, fcap: usize) -> Image {
 }
 
 impl Dev {
-    fn new(ctx: &Arc<CudaContext>, runs: &[Run], cols: &[Vec<u32>], drain: usize, stats: bool, coop: u32, bcache_size: usize) -> Dev {
+    fn new(ctx: &Arc<CudaContext>, runs: &[Run], cols: &[Vec<u32>], drain: usize, stats: bool, coop: u32, bcache_size: usize, queue: bool) -> Dev {
         assert!(bcache_size == 0 || bcache_size.is_power_of_two());
         let stream = ctx.new_stream().unwrap();
         let s = &stream;
@@ -491,6 +496,12 @@ impl Dev {
         // binding cache: 12 u32 words (48 bytes, struct BC) per entry
         let bcache = s.alloc_zeros::<u32>(12 * bcache_size.max(1)).unwrap();
         let bcount = s.alloc_zeros::<u32>(1).unwrap();
+        // queued large alignments (queue mode): at most one per thread per phase; Req is 32 bytes,
+        // Al 24
+        // three queues (by alignment width; see qclass in phased.cu)
+        let req = s.alloc_zeros::<u64>(3 * 4 * nthreads).unwrap();
+        let res = s.alloc_zeros::<u32>(3 * 6 * nthreads).unwrap();
+        let nreq = s.alloc_zeros::<u32>(3 * ncol).unwrap();
         let dw = DevWorld {
             st: ptr(&st, s),
             turn: ptr(&turn, s),
@@ -526,7 +537,7 @@ impl Dev {
             bcache: ptr(&bcache, s),
             bcount: ptr(&bcount, s),
             bmask: if bcache_size > 0 { bcache_size as u32 - 1 } else { 0 },
-            pad2: 0,
+            queue: queue as u32,
             gx: gx as u32,
             gy: gy as u32,
             ncells: ncells as u32,
@@ -540,10 +551,13 @@ impl Dev {
             mutate: c0.mutate,
             coop,
             decay: c0.decay,
+            req: ptr(&req, s),
+            res: ptr(&res, s),
+            nreq: ptr(&nreq, s),
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(ev), Box::new(evlist), Box::new(evsorted), Box::new(evcount), Box::new(evoff), Box::new(ops), Box::new(scr),
-            Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey),
+            Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey), Box::new(req), Box::new(res), Box::new(nreq),
         ];
         Dev { bcache, bcount, bcache_size, stream, st, turn, cell, strand, freel, nfree, nslots, stream_buf, nstream, sbase, keys, order, extinct, err, stats, _keep: keep, dw, nw, ncells, fcap, scap }
     }
@@ -698,6 +712,9 @@ fn main() {
     let mut coop = 64u32;
     // binding cache entries (a power of two; 0: no cache)
     let mut bcache = 1usize << 21;
+    // large alignments: queued and done by a block each (true), or by the warp in the act kernel;
+    // default (measured on aida): the warp for one world, the queue for a batch
+    let mut queue: Option<bool> = None;
     let mut i = 2;
     let val = |i: usize| -> &str { args.get(i + 1).map(String::as_str).unwrap_or_else(|| die(usage)) };
     while i < args.len() {
@@ -709,6 +726,13 @@ fn main() {
             "--drain" => drain = val(i).parse().unwrap_or_else(|_| die("bad --drain")),
             "--coop" => coop = val(i).parse().unwrap_or_else(|_| die("bad --coop")),
             "--bcache" => bcache = val(i).parse().unwrap_or_else(|_| die("bad --bcache")),
+            "--align" => {
+                queue = match val(i) {
+                    "queue" => Some(true),
+                    "warp" => Some(false),
+                    _ => die("--align queue|warp"),
+                }
+            }
             "--check" => {
                 check = true;
                 i += 1;
@@ -776,16 +800,22 @@ fn main() {
     let module = ctx.load_module(ptx).unwrap();
     let act_f = module.load_function("act_kernel").unwrap();
     let merge_f = module.load_function("merge_kernel").unwrap();
-    let mut dev = Dev::new(&ctx, &runs, &cols, drain, stats, coop, bcache);
+    let align_f = module.load_function("align_kernel").unwrap();
+    let replay_f = module.load_function("replay_kernel").unwrap();
+    let queue = queue.unwrap_or(runs.len() > 1);
+    let mut dev = Dev::new(&ctx, &runs, &cols, drain, stats, coop, bcache, queue);
     let mut cpu: Vec<World> = if check { runs.iter().map(cpu_world).collect() } else { Vec::new() };
     dev.stream.synchronize().unwrap();
     let nw = runs.len();
     let mols0: usize = runs.iter().map(|r| r.world.count()).sum();
     eprintln!(
-        "smol-gpu: {} world(s) {gx}x{gy}, {ncol} colours (largest {}), {} molecules, {total} steps, drain every {drain}; loaded in {:.2}s",
-        nw, cols.iter().map(|c| c.len()).max().unwrap(), mols0, t_load.elapsed().as_secs_f64()
+        "smol-gpu: {} world(s) {gx}x{gy}, {ncol} colours (largest {}), {} molecules, {total} steps, drain every {drain}, alignments: {}; loaded in {:.2}s",
+        nw, cols.iter().map(|c| c.len()).max().unwrap(), mols0, if queue { "queue" } else { "warp" }, t_load.elapsed().as_secs_f64()
     );
     let act_cfg = LaunchConfig { grid_dim: (((nw * dev.dw.maxcol as usize) as u32).div_ceil(ACT_BLOCK), 1, 1), block_dim: (ACT_BLOCK, 1, 1), shared_mem_bytes: 0 };
+    // align: blocks of 512 threads looping over work items (see align_kernel)
+    let align_cfg = LaunchConfig { grid_dim: (256, 1, 1), block_dim: (512, 1, 1), shared_mem_bytes: 0 };
+    let replay_cfg = LaunchConfig { grid_dim: (64, 1, 1), block_dim: (128, 1, 1), shared_mem_bytes: 0 };
     let merge_cfg = LaunchConfig { grid_dim: (nw as u32, 1, 1), block_dim: (1024, 1, 1), shared_mem_bytes: 0 };
     let (mut t_act, mut t_merge, mut t_drain) = (0.0f64, 0.0f64, 0.0f64);
     let t0 = Instant::now();
@@ -819,6 +849,13 @@ fn main() {
                 let mut b = dev.stream.launch_builder(&act_f);
                 b.arg(&dev.dw).arg(&sidx).arg(&dn).arg(&p);
                 unsafe { b.launch(act_cfg) }.unwrap();
+                if queue {
+                    for (f, cfg) in [(&align_f, align_cfg), (&replay_f, replay_cfg)] {
+                        let mut b = dev.stream.launch_builder(f);
+                        b.arg(&dev.dw).arg(&sidx).arg(&dn).arg(&p);
+                        unsafe { b.launch(cfg) }.unwrap();
+                    }
+                }
                 if profile {
                     dev.stream.synchronize().unwrap();
                     t_act += ta.elapsed().as_secs_f64();

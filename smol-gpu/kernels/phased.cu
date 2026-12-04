@@ -107,11 +107,14 @@ struct DevWorld {
     struct BC* bcache;  // binding cache (shared by the batch: it depends only on the sequences)
     u32* bcount;    // entries in the binding cache
     u32 bmask;      // binding cache size - 1 (0: no cache)
-    u32 pad2;
+    u32 queue;      // 1: large alignments go to a queue (align_kernel, replay_kernel); 0: the warp does them
     u32 gx, gy, ncells, nworlds, maxcol, ncol, maxl, fcap, scap, nthreads;
     float mutate;
-    u32 coop;       // alignments of more DP cells than this are done by the whole warp
+    u32 coop;       // alignments of more DP cells than this are done cooperatively
     double decay;
+    struct Req* req;  // the phase's queued large alignments
+    struct Al* res;   // their results
+    u32* nreq;        // per phase: queued requests
 };
 
 #define NSTATS 17
@@ -371,6 +374,146 @@ __device__ float search_prob(const Al& a) {
 __device__ float label_prob(const Al& a, u32 len) {
     float x = a.score / (float)len;
     return (float)pow((double)x, (double)len);
+}
+
+// ---- queued large alignments (P.queue) ----
+//
+// The act kernel runs every action in probe mode; one that needs a large alignment queues it and
+// stops (nothing has changed but turn markers, set again on replay). align_kernel computes each
+// queued alignment with a whole block; replay_kernel runs those actions again with the results.
+
+struct Req {
+    u32 t, la, lb, pad;
+    const u8* a;
+    const u8* b;
+};
+
+#define CW 4     // columns per thread
+// queued alignments go to one of three queues by width: up to 128, 512 and 2048 columns,
+// computed by blocks of 32, 128 and 512 threads
+#define NQ 3
+__device__ __forceinline__ u32 qclass(u32 lb) { return lb <= 32 * CW ? 0 : lb <= 128 * CW ? 1 : 2; }
+
+// `align` computed by a block of BT threads: as coop_align (a row wavefront over column
+// chunks), with each thread's CW columns in registers, the boundary cells passed through shared
+// memory and a barrier per wavefront step. Lanes past ceil(lb / CW) idle.
+// Group-wide barrier: a warp, or BT threads on named barrier `bar` (1-15; 0 is __syncthreads).
+template <int BT>
+__device__ __forceinline__ void gsync(u32 bar) {
+    if (BT == 32) __syncwarp();
+    else asm volatile("bar.sync %0, %1;" ::"r"(bar), "r"(BT) : "memory");
+}
+
+// Shared memory of the alignment kernel: per thread of the block, the boundary cells (double
+// buffered) and the reduction slots; a group uses the slots of its own threads.
+struct AlShared {
+    float bh[2][512];
+    u32 bs[2][512], bm[2][512];
+    float re[512];
+    u32 ri[512], rj[512], rs[512], rm[512];
+};
+
+template <int BT>
+__device__ Al block_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, AlShared& H, u32 gbase, u32 bar) {
+    float (*bh)[512] = H.bh;
+    u32 (*bs)[512] = H.bs;
+    u32 (*bm)[512] = H.bm;
+    float* re = H.re + gbase;
+    u32 *ri = H.ri + gbase, *rj = H.rj + gbase, *rs = H.rs + gbase, *rm = H.rm + gbase;
+    Al r = {0.0f, 0, 0, 0, 0, 0};
+    if (la == 0 || lb == 0) return r;
+    u32 tid = threadIdx.x - gbase;
+    u32 nl = (lb + CW - 1) / CW;
+    u32 j0 = tid * CW + 1;
+    u32 nj = j0 <= lb ? (lb - j0 + 1 < CW ? lb - j0 + 1 : CW) : 0;  // this lane's columns
+    bool mine = tid < nl;
+    float rh[CW];
+    u32 rst[CW], rmt[CW];
+    int bi[CW];
+    float gb[CW];
+#pragma unroll
+    for (int x = 0; x < CW; x++) {
+        rh[x] = 0.0f;
+        rst[x] = j0 + x;  // row 0: start (0, j)
+        rmt[x] = 0;
+        bi[x] = (u32)x < nj ? S.ix[b[j0 - 1 + x]] : 0;
+        gb[x] = S.sc[33 * 33 + bi[x]];
+    }
+    float ph = 0.0f;
+    u32 pst = j0 - 1, pm = 0;
+    float emax = 0.0f;
+    u32 endi = 0, endj = 0, best_st = 0, best_m = 0;
+    for (u32 tau = 1; tau + 1 <= la + nl; tau++) {
+        u32 i = tau - tid;  // wraps (large) when tau < tid
+        if (mine && i >= 1 && i <= la) {
+            float lh;
+            u32 lst, lm;
+            if (tid == 0) {  // column 0: start (i, 0)
+                lh = 0.0f;
+                lst = i << 16;
+                lm = 0;
+            } else {
+                u32 q = (tau - 1) & 1;
+                lh = bh[q][gbase + tid - 1];
+                lst = bs[q][gbase + tid - 1];
+                lm = bm[q][gbase + tid - 1];
+            }
+            int ai = S.ix[complement(a[i - 1])];
+            float ga = S.sc[33 * 33 + ai];
+            const float* srow = S.sc + ai * 33;
+            float dh = ph;
+            u32 dst = pst, dm = pm;
+            ph = lh;
+            pst = lst;
+            pm = lm;
+#pragma unroll
+            for (int x = 0; x < CW; x++) {
+                if ((u32)x < nj) {
+                    u32 j = j0 + x;
+                    float uh = rh[x];
+                    u32 ust = rst[x], um = rmt[x];
+                    float hv = 0.0f;
+                    int tv = 0;
+                    float m = dh + srow[bi[x]];
+                    if (m > hv) { hv = m; tv = 1; }
+                    m = uh + ga;
+                    if (m > hv) { hv = m; tv = 2; }
+                    m = lh + gb[x];
+                    if (m > hv) { hv = m; tv = 3; }
+                    u32 nst, nm;
+                    if (tv == 0) { nst = (i << 16) | j; nm = 0; }
+                    else if (tv == 1) { nst = dst; nm = dm + 1; }
+                    else if (tv == 2) { nst = ust; nm = um; }
+                    else { nst = lst; nm = lm; }
+                    rh[x] = hv; rst[x] = nst; rmt[x] = nm;
+                    dh = uh; dst = ust; dm = um;
+                    lh = hv; lst = nst; lm = nm;
+                    if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; best_m = nm; }
+                }
+            }
+            u32 q = tau & 1;
+            bh[q][gbase + tid] = lh;
+            bs[q][gbase + tid] = lst;
+            bm[q][gbase + tid] = lm;
+        }
+        gsync<BT>(bar);
+    }
+    re[tid] = emax; ri[tid] = endi; rj[tid] = endj; rs[tid] = best_st; rm[tid] = best_m;
+    gsync<BT>(bar);
+    if (tid == 0) {
+        for (u32 k = 1; k < nl; k++) {
+            bool take = re[k] > emax || (re[k] == emax && (ri[k] < endi || (ri[k] == endi && rj[k] < endj)));
+            if (take) { emax = re[k]; endi = ri[k]; endj = rj[k]; best_st = rs[k]; best_m = rm[k]; }
+        }
+        r.score = emax;
+        r.s1 = best_st >> 16;
+        r.e1 = endi;
+        r.s2 = best_st & 0xffff;
+        r.e2 = endj;
+        r.matches = best_m;
+    }
+    gsync<BT>(bar);
+    return r;  // meaningful in the group's thread 0
 }
 
 // ---- the binding cache ----
@@ -848,28 +991,58 @@ __device__ void load_shared(const DevWorld& P, Shared& S) {
 
 // One phase: every action anchored on the cells of each world's colour for this phase.
 // sidx: the step's index in the uploaded batch (keys, order); done: steps run so far.
+// The anchor of act-kernel thread t in this phase: false if nothing acts there.
+__device__ bool anchor(const DevWorld& P, u32 t, u32 sidx, u32 done, u32 phase, u32& w, u32& k, u32& c, u32& base, u32& g, u32& now, u8& s) {
+    w = 0; k = 0; c = 0; base = 0; g = 0; now = 0; s = EMPTY;
+    if (t >= P.nworlds * P.maxcol) return false;
+    w = t / P.maxcol;
+    k = t % P.maxcol;
+    u32 colour = P.order[((u64)sidx * P.nworlds + w) * P.ncol + phase];
+    if (k >= P.collen[colour]) return false;
+    c = P.colcells[P.colstart[colour] + k];
+    base = w * P.ncells;
+    g = base + c;
+    now = (u32)(P.step0[w] + done + 1);
+    s = P.st[g];
+    // a pair acts from its active's cell
+    return !(s == EMPTY || s == PASSIVE || P.turn[g] >= now);
+}
+
+__device__ void run_action(Act& A, u32 g, u8 s, u64 key, u32 c, int mode) {
+    A.mode = mode;
+    A.need = false;
+    A.ev.n = 0;
+    A.rng.seed(mix64(key ^ mix64((u64)c)));
+    A.P.turn[g] = A.now;
+    A.stat(0, 1);
+    if (s == FREE) A.act_free(g);
+    else A.act_pair(g);
+}
+
+__device__ void finish_action(const DevWorld& P, Act& A, u64* local, u64* gstats, long long c0, u32 phase, u32 w, u32 k, u32 t) {
+    if (gstats) {
+        local[8] = clock64() - c0;
+        local[10] = local[8];
+        for (int i = 0; i < NSTATS; i++)
+            if (local[i] && i != 10 && i != 11) atomicAdd(gstats + i, local[i]);
+        atomicMax(gstats + 10, local[10]);
+        atomicMax(gstats + 11, local[11]);
+    }
+    if (A.ev.n) {
+        P.ev[(u64)phase * P.nthreads + t] = A.ev;
+        u32 i = atomicAdd(P.evcount + phase * P.nworlds + w, 1);
+        P.evlist[((u64)phase * P.nworlds + w) * P.maxcol + i] = k;
+    }
+}
+
 extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) {
     __shared__ Shared S;
     load_shared(P, S);
-    // every lane stays to the end: the warp computes large alignments together
+    // every lane stays to the end: in warp mode the warp computes large alignments together
     u32 t = blockIdx.x * blockDim.x + threadIdx.x;
-    bool active = false;
-    u32 w = 0, k = 0, c = 0, base = 0, g = 0, now = 0;
-    u8 s = EMPTY;
-    if (t < P.nworlds * P.maxcol) {
-        w = t / P.maxcol;
-        k = t % P.maxcol;
-        u32 colour = P.order[((u64)sidx * P.nworlds + w) * P.ncol + phase];
-        if (k < P.collen[colour]) {
-            c = P.colcells[P.colstart[colour] + k];
-            base = w * P.ncells;
-            g = base + c;
-            now = (u32)(P.step0[w] + done + 1);
-            s = P.st[g];
-            // a pair acts from its active's cell
-            active = !(s == EMPTY || s == PASSIVE || P.turn[g] >= now);
-        }
-    }
+    u32 w, k, c, base, g, now;
+    u8 s;
+    bool active = anchor(P, t, sidx, done, phase, w, k, c, base, g, now, s);
     Act A(P, S);
     A.w = w;
     A.base = base;
@@ -881,50 +1054,94 @@ extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 si
     A.stats = gstats ? local : nullptr;
     u64 key = active ? P.keys[(u64)sidx * P.nworlds + w] : 0;
     long long c0 = clock64();
-    for (int mode = PROBE; mode <= REPLAY; mode++) {
-        if (mode == REPLAY) {
-            // the warp's large alignments, one at a time
-            u32 pend = __ballot_sync(0xffffffffu, A.need);
-            if (pend == 0) break;
+    if (active) run_action(A, g, s, key, c, PROBE);
+    if (P.queue) {
+        if (A.need) {
+            // queued: align_kernel and replay_kernel finish it
+            u32 cls = qclass(A.rlb);
+            u32 r = atomicAdd(P.nreq + phase * NQ + cls, 1);
+            P.req[(u64)cls * P.nthreads + r] = Req{t, A.rla, A.rlb, 0, A.ra, A.rb};
+            return;
+        }
+    } else {
+        // the warp's large alignments, one at a time, then their actions again
+        u32 pend = __ballot_sync(0xffffffffu, A.need);
+        if (pend) {
             while (pend) {
                 int src = __ffs(pend) - 1;
                 pend &= pend - 1;
                 const u8* a = (const u8*)__shfl_sync(0xffffffffu, (u64)A.ra, src);
                 const u8* b = (const u8*)__shfl_sync(0xffffffffu, (u64)A.rb, src);
                 u32 la = __shfl_sync(0xffffffffu, A.rla, src), lb = __shfl_sync(0xffffffffu, A.rlb, src);
-                long long a0 = clock64();
                 Al r = coop_align(a, la, b, lb, S, P.scr + (u64)t * (MAXB + 1));
-                if ((threadIdx.x & 31) == (u32)src) {
-                    A.res = r;
-                    local[9] += clock64() - a0;
-                }
+                if ((threadIdx.x & 31) == (u32)src) A.res = r;
             }
-            if (!A.need) break;
-            for (int i = 0; i < NSTATS; i++) local[i] = 0;
+            if (A.need) {
+                for (int i = 0; i < NSTATS; i++) local[i] = 0;
+                run_action(A, g, s, key, c, REPLAY);
+            }
         }
-        if (!active) continue;
-        A.mode = mode;
-        A.need = false;
-        A.ev.n = 0;
-        A.rng.seed(mix64(key ^ mix64((u64)c)));
-        P.turn[g] = now;
-        A.stat(0, 1);
-        if (s == FREE) A.act_free(g);
-        else A.act_pair(g);
-        if (mode == REPLAY) A.need = false;
     }
-    if (gstats) {
-        local[8] = clock64() - c0;
-        local[10] = local[8];
-        for (int i = 0; i < NSTATS; i++)
-            if (local[i] && i != 10 && i != 11) atomicAdd(gstats + i, local[i]);
-        atomicMax(gstats + 10, local[10]);
-        atomicMax(gstats + 11, local[11]);
+    if (active) finish_action(P, A, local, gstats, c0, phase, w, k, t);
+}
+
+// Queue mode: every queued alignment of the phase. Blocks of 512 threads take work items: one
+// wide alignment (queue 2), four medium ones (queue 1, a group of 128 threads each) or sixteen
+// narrow ones (queue 0, a warp each).
+static_assert(MAXB <= 512 * CW, "block_align covers MAXB columns");
+template <int BT>
+__device__ void align_one(const DevWorld& P, const Shared& S, AlShared& H, u32 cls, u32 r, u32 n, u32 gbase, u32 bar) {
+    if (r >= n) return;  // the whole group leaves together
+    Req q = P.req[(u64)cls * P.nthreads + r];
+    Al a = block_align<BT>(q.a, q.la, q.b, q.lb, S, H, gbase, bar);
+    if (threadIdx.x == gbase) P.res[(u64)cls * P.nthreads + r] = a;
+}
+
+extern "C" __global__ void __launch_bounds__(512, 2) align_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) {
+    __shared__ Shared S;
+    __shared__ AlShared H;
+    load_shared(P, S);
+    u32 n0 = P.nreq[phase * NQ], n1 = P.nreq[phase * NQ + 1], n2 = P.nreq[phase * NQ + 2];
+    u32 m1 = (n1 + 3) / 4, m0 = (n0 + 15) / 16;
+    for (u32 it = blockIdx.x; it < n2 + m1 + m0; it += gridDim.x) {
+        if (it < n2) {
+            align_one<512>(P, S, H, 2, it, n2, 0, 0);
+        } else if (it < n2 + m1) {
+            u32 grp = threadIdx.x / 128;
+            align_one<128>(P, S, H, 1, (it - n2) * 4 + grp, n1, grp * 128, 1 + grp);
+        } else {
+            u32 grp = threadIdx.x / 32;
+            align_one<32>(P, S, H, 0, (it - n2 - m1) * 16 + grp, n0, grp * 32, 0);
+        }
+        __syncthreads();
     }
-    if (active && A.ev.n) {
-        P.ev[(u64)phase * P.nthreads + t] = A.ev;
-        u32 i = atomicAdd(P.evcount + phase * P.nworlds + w, 1);
-        P.evlist[((u64)phase * P.nworlds + w) * P.maxcol + i] = k;
+}
+
+// Queue mode: the queued actions again, with their alignments.
+extern "C" __global__ void replay_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) {
+    __shared__ Shared S;
+    load_shared(P, S);
+    u32 n0 = P.nreq[phase * NQ], n1 = P.nreq[phase * NQ + 1], n = n0 + n1 + P.nreq[phase * NQ + 2];
+    for (u32 rr = blockIdx.x * blockDim.x + threadIdx.x; rr < n; rr += gridDim.x * blockDim.x) {
+        u32 cls = rr < n0 ? 0 : rr < n0 + n1 ? 1 : 2;
+        u64 r = (u64)cls * P.nthreads + (rr - (cls == 0 ? 0 : cls == 1 ? n0 : n0 + n1));
+        Req q = P.req[r];
+        u32 t = q.t, w, k, c, base, g, now;
+        u8 s;
+        anchor(P, t, sidx, done, phase, w, k, c, base, g, now, s);
+        Act A(P, S);
+        A.w = w;
+        A.base = base;
+        A.t = t;
+        A.now = now;
+        u64 local[NSTATS] = {0};
+        u64* gstats = P.stats ? P.stats + (u64)w * NSTATS : nullptr;
+        A.stats = gstats ? local : nullptr;
+        A.ra = q.a; A.rb = q.b; A.rla = q.la; A.rlb = q.lb;
+        A.res = P.res[r];
+        long long c0 = clock64();
+        run_action(A, g, s, P.keys[(u64)sidx * P.nworlds + w], c, REPLAY);
+        finish_action(P, A, local, gstats, c0, phase, w, k, t);
     }
 }
 
@@ -1064,6 +1281,8 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
         P.nfree[w] = lo + top;
         P.nstream[w] = ns + L;
         for (u32 p = 0; p < P.ncol; p++) P.evcount[p * P.nworlds + w] = 0;
+        if (w == 0)
+            for (u32 p = 0; p < P.ncol * NQ; p++) P.nreq[p] = 0;
         u32 now = (u32)(P.step0[w] + done + 1);
         if (nslots == lo + top && P.extinct[w] == 0) P.extinct[w] = now;
     }

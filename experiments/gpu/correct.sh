@@ -7,7 +7,8 @@
 #       vs one CPU run each: every checkpoint byte-identical
 #   G3: a small world from a fresh start (designs/base.conf, PHASED 1) to 100k steps: GPU == CPU
 #   G4: the GPU's per-step comparison with the CPU world (--check): 4 worlds x 5000 steps; 2 x 1000
-#       steps with every alignment on the warp path (--coop 0); 2 x 1000 without the binding cache
+#       steps with every alignment cooperative (--coop 0); 2 x 1000 without the binding cache;
+#       2 x 1000 with every alignment on the warp path; 1 x 1000 with every alignment queued
 # A comparison passes only if both runs exited 0 and both checkpoints exist and are complete gzip.
 # CPU: main's smol (~/smol-src), THREADS 8 for the big world (output does not depend on THREADS).
 set -u
@@ -128,5 +129,8 @@ chk() {  # name steps options checkpoints...
 chk default 5000 "" s20020/checkpoint_2000000.txt.gz s22022/checkpoint_1000000.txt.gz s26026/checkpoint_1500000.txt.gz +s19019/checkpoint_100000.txt.gz
 chk coop0 1000 "--coop 0" s27027/checkpoint_1800000.txt.gz s23023/checkpoint_1100000.txt.gz
 chk nocache 1000 "--bcache 0" s28028/checkpoint_2000000.txt.gz s45045/checkpoint_1000000.txt.gz
+# the alignment path a batch does not use by default (warp), and one world in queue mode
+chk warp 1000 "--align warp --coop 0" s27027/checkpoint_1800000.txt.gz s23023/checkpoint_1100000.txt.gz
+chk queue1 1000 "--align queue --coop 0" s28028/checkpoint_2000000.txt.gz
 say "G4 per-step checks: $g4"
 fi
