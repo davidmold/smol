@@ -1,0 +1,21 @@
+PHASED early-survival check (PLAN_survival.md)
+
+PRIMARY, 100 seeds per arm: alive at 500k  current 67/100 (67%)  phased 59/100 (59%)
+   difference (current - phased) +8 points, 95% CI [-5, +21]; Fisher two-sided p = 0.305
+   VERDICT: no detectable difference in survival to 500k at this sample size
+
+Replication (added after the plan, before any result was seen): 500k was chosen after
+seeing the first 30 seeds, so the 70 new seeds are the independent check. Paired, as each
+seed was run in both arms:
+70 new seeds: discordant seeds: alive only under current 11, only under phased 12; paired difference -1 points; exact McNemar p = 1
+
+Descriptive (not part of the decision):
+70 new seeds only, unpaired: alive at 500k  current 50/70 (71%)  phased 51/70 (73%)
+   difference (current - phased) -1 points, 95% CI [-16, +13]; Fisher two-sided p = 1
+all 100 seeds: discordant seeds: alive only under current 23, only under phased 15; paired difference +8 points; exact McNemar p = 0.256
+first 30 seeds (where the gap was seen): alive at 500k  current 17/30 (57%)  phased 8/30 (27%)
+   difference (current - phased) +30 points, 95% CI [+5, +50]; Fisher two-sided p = 0.0352
+   alive at 100k:  current 83/100  phased 74/100
+   alive at 200k:  current 75/100  phased 66/100
+   alive at 300k:  current 73/100  phased 63/100
+   alive at 500k:  current 67/100  phased 59/100

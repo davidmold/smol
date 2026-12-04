@@ -2096,6 +2096,22 @@ was seen.
 measures we use, with one flag: whether it lowers early survival needs more seeds (e.g. 100
 per arm) before anything that depends on survival is run with it.
 
+**Early-survival check (Dec 4; `PLAN_survival.md`, fixed before the runs; `surv_results.txt`).**
+Both arms brought to 100 seeds (70 new seeds each, run to 500k), one pre-registered measure:
+alive at 500k. Every run was checked for an extinction record or a complete 500k checkpoint.
+
+| | current update | PHASED 1 | |
+|---|---|---|---|
+| **primary: all 100 seeds** | 67/100 | 59/100 | +8 points, 95% CI [-5, +21]; Fisher p = 0.31 |
+| 70 new seeds, paired (replication) | 11 alive only here | 12 alive only here | exact McNemar p = 1 |
+| 70 new seeds, unpaired | 50/70 | 51/70 | Fisher p = 1 |
+| first 30 seeds (where the gap was seen) | 17/30 | 8/30 | Fisher p = 0.035 |
+
+**No detectable difference in survival to 500k.** The independent 70 seeds show no gap at all
+(50 vs 51 alive), so the gap in the first 30 seeds, which prompted the check, was chance.
+(Survival at 100k/200k/300k over all 100 seeds: 83/75/73 vs 74/66/63; these totals include the
+first 30 seeds.) The survival flag above is lifted.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
