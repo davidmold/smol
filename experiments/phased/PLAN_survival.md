@@ -37,6 +37,15 @@ difference at this sample size. The difference in proportions is reported with a
 independent of the question. The same comparison on the 70 new seeds alone is reported as a
 replication. Also: survival at 100k, 200k and 300k per arm.
 
+## Added after the plan, before any result was seen (code review, 4 Dec)
+
+- **Paired replication.** Each seed runs in both arms, so the 70 new seeds are also compared
+  paired: an exact McNemar test on the seeds alive at 500k in one arm only. This is reported
+  next to the primary result as the independent check of the 500k finding (500k was chosen after
+  seeing the first 30 seeds). The primary test and verdict above are unchanged.
+- **Run validity.** A run counts only with an `EXTINCT` record or a readable checkpoint at 500k;
+  otherwise the summary stops and lists it (a crashed run must not count as a survivor).
+
 ## Scripts
 
 `surv_run.sh` (runs), `surv_summary.py` (-> `surv_results.txt`).

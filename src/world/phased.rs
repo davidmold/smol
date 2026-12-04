@@ -189,6 +189,12 @@ fn mix64(mut z: u64) -> u64 {
 
 struct Sh<'a> {
     w: &'a World,
+    /// array lengths: every index is checked against them, in release builds too, so that a
+    /// broken invariant panics instead of reaching past an array
+    nmols: usize,
+    ncells: usize,
+    /// cell energy entries (0 when CELL_ENERGY is off)
+    nce: usize,
     mols: *mut Mol,
     grid: *mut u32,
     slot: *mut u8,
@@ -207,9 +213,11 @@ thread_local! {
 #[allow(clippy::mut_from_ref)]
 impl<'a> Sh<'a> {
     fn new(w: &'a mut World, turn: &'a mut [u64]) -> Sh<'a> {
+        let (nmols, ncells, nce) = (w.mols.len(), w.grid.len(), w.cell_energy.len());
+        assert!(w.slot.len() == nmols && turn.len() == ncells && (nce == 0 || nce == ncells));
         let (mols, grid, slot, turn, ce) =
             (w.mols.as_mut_ptr(), w.grid.as_mut_ptr(), w.slot.as_mut_ptr(), turn.as_mut_ptr(), w.cell_energy.as_mut_ptr());
-        Sh { w, mols, grid, slot, turn, ce }
+        Sh { w, nmols, ncells, nce, mols, grid, slot, turn, ce }
     }
 
     /// Debug builds: panic if (x, y) is outside the running action's footprint.
@@ -224,6 +232,7 @@ impl<'a> Sh<'a> {
     }
     #[inline]
     fn check_mol(&self, _i: usize) {
+        assert!(_i < self.nmols, "PHASED: molecule index {_i} out of range");
         #[cfg(debug_assertions)]
         {
             let m = unsafe { &*self.mols.add(_i) };
@@ -232,6 +241,7 @@ impl<'a> Sh<'a> {
     }
     #[inline]
     fn check_cell(&self, _c: usize) {
+        assert!(_c < self.ncells, "PHASED: cell {_c} out of range");
         #[cfg(debug_assertions)]
         self.check(_c % self.w.gx, _c / self.w.gx);
     }
@@ -244,11 +254,14 @@ impl<'a> Sh<'a> {
     #[inline]
     fn prefetch(&self, cells: &[u32], k: usize) {
         let mol_at = |j: usize| -> Option<&Mol> {
-            let g = unsafe { *self.grid.add(*cells.get(j)? as usize) };
-            if g == 0 || g == RESERVED { None } else { Some(unsafe { &*self.mols.add((g - 1) as usize) }) }
+            let c = *cells.get(j)? as usize;
+            assert!(c < self.ncells);
+            let g = unsafe { *self.grid.add(c) };
+            if g == 0 || g == RESERVED || g as usize > self.nmols { None } else { Some(unsafe { &*self.mols.add((g - 1) as usize) }) }
         };
         let partner = |m: &Mol| match m.bond {
-            Bond::Active { partner, .. } | Bond::Passive { partner } => Some(unsafe { &*self.mols.add(partner) }),
+            Bond::Active { partner, .. } | Bond::Passive { partner } if partner < self.nmols => Some(unsafe { &*self.mols.add(partner) }),
+            Bond::Active { .. } | Bond::Passive { .. } => None,
             Bond::Free => None,
         };
         if let Some(m) = mol_at(k + 3 * AHEAD) {
@@ -314,6 +327,7 @@ impl<'a> Sh<'a> {
     }
     #[inline]
     fn ce(&self, c: usize) -> &mut f64 {
+        assert!(c < self.nce, "PHASED: cell energy {c} out of range");
         self.check_cell(c);
         unsafe { &mut *self.ce.add(c) }
     }
@@ -1176,6 +1190,64 @@ mod tests {
         assert_eq!(a.rng.s, b.rng.s);
         assert!(strip(&a) == strip(&b), "resumed world diverged");
         assert_eq!(a.cell_energy.iter().map(|e| e.to_bits()).collect::<Vec<_>>(), b.cell_energy.iter().map(|e| e.to_bits()).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn restore_rejects_inconsistent_checkpoints() {
+        use crate::output::write_checkpoint;
+        let dir = std::env::temp_dir().join(format!("smol_phased_bad_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let text = conf("THREADS 2");
+        let cfg = Config::parse(&text).unwrap();
+        let mut w = World::new(&cfg, &mut Nop).unwrap();
+        for _ in 0..150 {
+            w.step(&mut Nop);
+        }
+        let name = write_checkpoint(&dir, &w, &text).unwrap();
+        let mut gz = String::new();
+        use std::io::Read;
+        flate2::read::GzDecoder::new(std::fs::File::open(dir.join(&name)).unwrap()).read_to_string(&mut gz).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(World::restore(&cfg, &gz).is_ok(), "a good checkpoint was rejected");
+        // the first active molecule's line: "idx x y species seq A partner ..."
+        let lines: Vec<&str> = gz.lines().collect();
+        let k = lines.iter().position(|l| l.split_whitespace().nth(5) == Some("A")).expect("no bound pair");
+        let edit = |f: &dyn Fn(&mut Vec<String>)| {
+            let mut v: Vec<String> = lines[k].split_whitespace().map(String::from).collect();
+            f(&mut v);
+            let mut t: Vec<String> = lines.iter().map(|l| l.to_string()).collect();
+            t[k] = v.join(" ");
+            t.join("\n")
+        };
+        let me: usize = lines[k].split_whitespace().next().unwrap().parse().unwrap();
+        let partner: usize = lines[k].split_whitespace().nth(6).unwrap().parse().unwrap();
+        let other = (0..w.mols.len()).find(|&i| w.mols[i].alive && i != me && i != partner && w.mols[i].bond == Bond::Free).unwrap();
+        let bad = [
+            ("partner out of range", edit(&|v| v[6] = "99999999".into())),
+            ("partner not reciprocal", edit(&|v| v[6] = other.to_string())),
+            ("cell outside the grid", edit(&|v| v[1] = "500".into())),
+            ("two molecules in one cell", edit(&|v| {
+                let (x, y) = (w.mols[other].x, w.mols[other].y);
+                v[1] = x.to_string();
+                v[2] = y.to_string();
+            })),
+        ];
+        for (what, t) in &bad {
+            assert!(World::restore(&cfg, t).is_err(), "accepted a checkpoint with {what}");
+        }
+        // a non-neighbour pair is rejected under PHASED (the parallel sweep relies on it)
+        let mut w2 = World::restore(&cfg, &gz).unwrap();
+        let (mx, my) = (w2.mols[me].x, w2.mols[me].y);
+        let far = (0..w2.gx * w2.gy).map(|c| (c % w2.gx, c / w2.gx)).find(|&(x, y)| {
+            w2.grid[w2.cell(x, y)] == 0 && x.abs_diff(mx).min(w2.gx - x.abs_diff(mx)).max(y.abs_diff(my).min(w2.gy - y.abs_diff(my))) > 1
+        }).unwrap();
+        let c0 = w2.cell(mx, my);
+        let c1 = w2.cell(far.0, far.1);
+        w2.grid[c0] = 0;
+        w2.grid[c1] = me as u32 + 1;
+        w2.mols[me].x = far.0;
+        w2.mols[me].y = far.1;
+        assert!(w2.validate().is_err(), "a pair that is not neighbours passed validation");
     }
 
     #[test]

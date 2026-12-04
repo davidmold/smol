@@ -8,5 +8,6 @@ export NEW; mkdir -p $O
 for k in $(seq 0 29); do s=$((18018 + 1001 * k)); d=$O/s$s; mkdir -p $d
   { grep -v -E "^(NSTEPS|RANDSEED|CKPTEVERY)" $BASE; printf "NSTEPS 2000000\nRANDSEED $s\n${common}PHASED 1\nTHREADS 1\n"; } > $d/run.conf
   echo $d; done > $O/jobs.txt
-cat $O/jobs.txt | xargs -P $P -I{} bash -c 'cd {} && [ -f DONE ] || { $NEW run run.conf > out.txt 2>&1; touch DONE; }'
+cat $O/jobs.txt | xargs -P $P -I{} bash -c 'cd {} && [ -f DONE ] || { $NEW run run.conf > out.txt 2>&1 && touch DONE; }'
+# DONE only after a clean exit; all.done once every job has been tried (check the DONE files)
 touch $O/all.done

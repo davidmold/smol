@@ -10,5 +10,6 @@ for k in $(seq 30 99); do s=$((18018 + 1001 * k))
     x=""; [ $arm = phased ] && x="PHASED 1\nTHREADS 1\n"
     { grep -v -E "^(NSTEPS|RANDSEED|CKPTEVERY|SNAPEVERY)" $BASE; printf "NSTEPS 500000\nRANDSEED $s\n${common}${x}"; } > $d/run.conf
     echo $d; done; done > $O/jobs.txt
-cat $O/jobs.txt | xargs -P $P -I{} bash -c 'cd {} && [ -f DONE ] || { $NEW run run.conf > out.txt 2>&1; touch DONE; }'
+cat $O/jobs.txt | xargs -P $P -I{} bash -c 'cd {} && [ -f DONE ] || { $NEW run run.conf > out.txt 2>&1 && touch DONE; }'
+# DONE only after a clean exit; all.done once every job has been tried (check the DONE files)
 touch $O/all.done

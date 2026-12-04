@@ -124,6 +124,15 @@ def qnn(run):
 
 
 def measure(run):
+    # a run counts only with evidence: an EXTINCT record, or a readable checkpoint at END
+    if extinct_at(run) is None:
+        try:
+            with gzip.open(f"{run}/checkpoint_{END}.txt.gz", "rt") as f:
+                ok = f.readline().strip() == "SMOLCKPT 1" and f.readline().split()[1] == str(END)
+        except (OSError, EOFError, IndexError):
+            ok = False
+        if not ok:
+            raise SystemExit(f"{run}: no extinction record and no readable checkpoint at {END} (failed or unfinished)")
     r = {"alive": alive(run, END), "len": {}, "pop": {}, "mut": {}, "par": {}}
     for st in sorted(set(LEN_STEPS + POP_STEPS)):
         if alive(run, st) and os.path.exists(f"{run}/checkpoint_{st}.txt.gz"):

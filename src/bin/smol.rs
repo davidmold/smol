@@ -175,7 +175,7 @@ fn main() {
         }
         if t % 1000 == 0 {
             let n = world.count();
-            let bound = world.mols.iter().filter(|m| m.alive && m.bond != Bond::Free).count();
+            let bound = world.mols().iter().filter(|m| m.alive && m.bond != Bond::Free).count();
             let st = std::mem::take(&mut world.stats);
             println!(
                 "Step {t} done, number of molecules is {n}, nbound = {bound}, {:.0} steps/s | enc {} bind {} kin {} ended {} prod {} pairdecay {} displace {} instr {} damaged {} pprod {} pend {} dmg {} blocked {} pfpassed {}",

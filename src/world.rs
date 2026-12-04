@@ -178,16 +178,19 @@ pub trait Observer {
 }
 
 pub struct World {
+    // The grid, the molecules, the free list, cell energy and the dimensions are crate-private:
+    // PHASED's parallel sweep relies on their consistency (see world/phased.rs). Read them
+    // through the accessors below.
     /// storage width: slice width * depth
-    pub gx: usize,
-    pub gy: usize,
+    pub(crate) gx: usize,
+    pub(crate) gy: usize,
     /// slice width and number of slices (DEPTH)
-    pub sx: usize,
-    pub gz: usize,
+    pub(crate) sx: usize,
+    pub(crate) gz: usize,
     /// cell -> molecule index + 1, 0 for empty
-    pub grid: Vec<u32>,
-    pub mols: Vec<Mol>,
-    pub free_slots: Vec<usize>,
+    pub(crate) grid: Vec<u32>,
+    pub(crate) mols: Vec<Mol>,
+    pub(crate) free_slots: Vec<usize>,
     /// sequence -> species id, keyed by a 128-bit hash of the sequence (memory)
     pub species: FastMap<u128, u32>,
     /// SPECIESFORGET: next_species at the previous forget sweep
@@ -259,7 +262,7 @@ pub struct World {
     pub e_lysis: f64,
     pub e_step: f64,
     /// energy per cell (empty when CELL_ENERGY is off)
-    pub cell_energy: Vec<f64>,
+    pub(crate) cell_energy: Vec<f64>,
     e_buf: Vec<f64>,
     pub e_stats: EnergyStats,
     /// PHASED: colouring, thread pool and per-thread state (None when PHASED is off)
@@ -383,6 +386,79 @@ impl World {
         }
         w.sync_turns();
         Ok(w)
+    }
+
+    /// Molecule slots (dead ones included; check `alive`).
+    pub fn mols(&self) -> &[Mol] {
+        &self.mols
+    }
+
+    /// Cell -> molecule index + 1, 0 for empty; row-major, `gx()` wide.
+    pub fn grid(&self) -> &[u32] {
+        &self.grid
+    }
+
+    pub fn gx(&self) -> usize {
+        self.gx
+    }
+
+    pub fn gy(&self) -> usize {
+        self.gy
+    }
+
+    /// Check a restored world: every live molecule on its own in-bounds cell and the grid
+    /// pointing back at it, bonds between live molecules and reciprocal (and, under PHASED,
+    /// between neighbours, as the parallel sweep requires), the free list exactly the dead slots.
+    fn validate(&self) -> Result<(), String> {
+        let n = self.mols.len();
+        for (i, m) in self.mols.iter().enumerate().filter(|(_, m)| m.alive) {
+            if m.x >= self.gx || m.y >= self.gy {
+                return Err(format!("molecule {i} at ({}, {}) is outside the grid", m.x, m.y));
+            }
+            if self.grid[self.cell(m.x, m.y)] != i as u32 + 1 {
+                return Err(format!("molecule {i} shares its cell ({}, {})", m.x, m.y));
+            }
+            let (partner, back) = match m.bond {
+                Bond::Free => continue,
+                Bond::Active { partner, .. } => (partner, Bond::Passive { partner: i }),
+                Bond::Passive { partner } => (partner, Bond::Active { partner: i, ptr: Pointers::default(), sp_act: 0, sp_pas: 0, p0: 0.0, copied: 0, pptr: None, nas: Vec::new(), pnas: Vec::new(), orig: [0, 0] }),
+            };
+            if partner >= n || partner == i || !self.mols[partner].alive {
+                return Err(format!("molecule {i} is bound to {partner}, which is not a live molecule"));
+            }
+            let reciprocal = match (&self.mols[partner].bond, &back) {
+                (Bond::Passive { partner: p }, Bond::Passive { .. }) | (Bond::Active { partner: p, .. }, Bond::Active { .. }) => *p == i,
+                _ => false,
+            };
+            if !reciprocal {
+                return Err(format!("molecules {i} and {partner}: bond is not reciprocal"));
+            }
+            if self.phase.is_some() {
+                let q = &self.mols[partner];
+                let d = |a: usize, b: usize, len: usize| a.abs_diff(b).min(len - a.abs_diff(b));
+                if d(m.x, q.x, self.gx).max(d(m.y, q.y, self.gy)) > 1 {
+                    return Err(format!("PHASED: bound molecules {i} and {partner} are not neighbours"));
+                }
+            }
+        }
+        for (c, &g) in self.grid.iter().enumerate() {
+            if g != 0 {
+                let i = (g - 1) as usize;
+                if i >= n || !self.mols[i].alive || self.cell(self.mols[i].x, self.mols[i].y) != c {
+                    return Err(format!("grid cell {c} points at molecule {i}, which is not there"));
+                }
+            }
+        }
+        let mut seen = vec![false; n];
+        for &f in &self.free_slots {
+            if f >= n || self.mols[f].alive || std::mem::replace(&mut seen[f], true) {
+                return Err(format!("free list entry {f} is not a distinct dead slot"));
+            }
+        }
+        if self.free_slots.len() != self.mols.iter().filter(|m| !m.alive).count() {
+            return Err(format!("free list ({}) does not hold every dead slot ({} of {})", self.free_slots.len(), self.mols.iter().filter(|m| !m.alive).count(), n));
+        }
+        Ok(())
     }
 
     fn slot_state(m: &Mol) -> u8 {
@@ -1705,6 +1781,9 @@ impl World {
                 w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0 });
                 w.acted.push(0);
             }
+            if x >= w.gx || y >= w.gy {
+                return Err(format!("bad checkpoint: molecule {idx} at ({x}, {y}) is outside the grid"));
+            }
             let c = w.cell(x, y);
             w.grid[c] = idx as u32 + 1;
             w.mols[idx] = Mol { strand, x, y, species, bond, alive: true, born: w.step, made: 0, copied: 0, tag: false, bound_at: 0, energy };
@@ -1714,7 +1793,6 @@ impl World {
             w.acted.push(0);
         }
         w.slot = w.mols.iter().map(Self::slot_state).collect();
-        w.sync_turns();
         // free list in its saved order, so a resumed run continues exactly
         w.free_slots = free[1..].iter().map(|&v| v as usize).collect();
         if w.energy_on {
@@ -1730,6 +1808,8 @@ impl World {
             }
             w.cell_energy = v;
         }
+        w.validate().map_err(|e| format!("bad checkpoint: {e}"))?;
+        w.sync_turns();
         Ok(w)
     }
 }

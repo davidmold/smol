@@ -21,13 +21,25 @@ declare -A X=(
 # (B1 seed 21021: under PHASED 1 it survives 100k with many stalls, lysis and LYSIS 2 releases;
 #  with 18018 energy never limits before extinction, so the energy paths would go untested)
 # logs (decompressed, gzip member boundaries differ with run length) and checkpoints must match,
-# except for the config lines that differ by design (NSTEPS, THREADS, PHASED)
+# except for the config lines that differ by design (NSTEPS, THREADS, PHASED). A comparison
+# passes only if both runs exited cleanly and every expected file exists and is readable on both
+# sides: a failed run must not compare equal to another failed run.
 FILES="popdy001.dat.gz species.tsv.gz copies.tsv.gz lives.tsv.gz"
-same() {  # dir dir [energy]
+NEED="popdy001.dat.gz species.tsv.gz copies.tsv.gz"
+same() {  # dir dir
   local a=$1 b=$2 f
-  for f in $FILES; do cmp -s <(zcat $a/$f 2>/dev/null) <(zcat $b/$f 2>/dev/null) || { echo "DIFF $f"; return 1; }; done
-  [ -f $a/energy.tsv ] && { cmp -s $a/energy.tsv $b/energy.tsv || { echo "DIFF energy.tsv"; return 1; }; }
-  for f in $(cd $a && ls checkpoint_*.txt.gz); do
+  for d in $a $b; do [ "$(cat $d/status 2>/dev/null)" = 0 ] || { echo "RUN FAILED in $d (see $d/out.txt)"; return 1; }; done
+  for f in $FILES; do
+    [ -f $a/$f ] || [ -f $b/$f ] || case " $NEED " in *" $f "*) echo "MISSING $f"; return 1;; *) continue;; esac
+    for d in $a $b; do gzip -t $d/$f 2>/dev/null || { echo "MISSING or unreadable $d/$f"; return 1; }; done
+    cmp -s <(zcat $a/$f) <(zcat $b/$f) || { echo "DIFF $f"; return 1; }
+  done
+  if [ -f $a/energy.tsv ] || [ -f $b/energy.tsv ]; then cmp -s $a/energy.tsv $b/energy.tsv || { echo "DIFF energy.tsv"; return 1; }; fi
+  local ca=$(cd $a && ls checkpoint_*.txt.gz 2>/dev/null) cb=$(cd $b && ls checkpoint_*.txt.gz 2>/dev/null)
+  [ -n "$ca" ] || { echo "NO checkpoints in $a"; return 1; }
+  [ "$ca" = "$cb" ] || { echo "DIFF checkpoint sets"; return 1; }
+  for f in $ca; do
+    for d in $a $b; do gzip -t $d/$f 2>/dev/null || { echo "unreadable $d/$f"; return 1; }; done
     cmp -s <(zcat $a/$f | grep -v -E "^(NSTEPS|THREADS|PHASED)") <(zcat $b/$f | grep -v -E "^(NSTEPS|THREADS|PHASED)") || { echo "DIFF $f"; return 1; }
   done
   echo same; }
@@ -43,11 +55,12 @@ for c in base b1 pf2; do
   for t in 1 2 4 8; do mk $c/t$t "${X[$c]}" "NSTEPS $N" "PHASED 1" "THREADS $t"; done
   LOGS=$LOGS0 mk $c/full "${X[$c]}" "NSTEPS $N" "PHASED 1" "THREADS 4"
   LOGS=$LOGS0 mk $c/res "${X[$c]}" "NSTEPS $H" "PHASED 1" "THREADS 4"
-  (cd $c/full && $NEW run run.conf > out.txt 2>&1) &
-  (cd $c/old && $OLD run run.conf > out.txt 2>&1) &
-  (cd $c/p0 && $NEW run run.conf > out.txt 2>&1) &
-  for t in 1 2 4 8; do (cd $c/t$t && $NEW run run.conf > out.txt 2>&1) & done
-  (cd $c/res && $NEW run run.conf > out.txt 2>&1 && $NEW resume checkpoint_$H.txt.gz --nsteps $N >> out.txt 2>&1) &
+  # each run records its exit status in its directory
+  (cd $c/full && { $NEW run run.conf > out.txt 2>&1; echo $? > status; }) &
+  (cd $c/old && { $OLD run run.conf > out.txt 2>&1; echo $? > status; }) &
+  (cd $c/p0 && { $NEW run run.conf > out.txt 2>&1; echo $? > status; }) &
+  for t in 1 2 4 8; do (cd $c/t$t && { $NEW run run.conf > out.txt 2>&1; echo $? > status; }) & done
+  (cd $c/res && { $NEW run run.conf > out.txt 2>&1 && $NEW resume checkpoint_$H.txt.gz --nsteps $N >> out.txt 2>&1; echo $? > status; }) &
   wait  # one config at a time
 done
 
@@ -60,3 +73,4 @@ for c in base b1 pf2; do
   r=$(same $c/full $c/res); [ "$r" = same ] && echo "P3 $c PASS" || echo "P3 $c FAIL ($r)"
 done
 } | tee gates.txt
+! grep -q FAIL gates.txt
