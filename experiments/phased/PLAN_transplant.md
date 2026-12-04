@@ -47,3 +47,11 @@ in both arms.
 
 `tp_run.py` (runs, timing), `tp_latency.sh` (single-run latency), scans and `tp_agg.py` per arm;
 results in `tp_results.txt`.
+
+## Stopped (4 Dec, before any arm ran)
+
+Stopped by decision after ~10 minutes, during the first latency run, in favour of the GPU spike
+(`docs/gpu_phased_spike.md`): the corrected estimate (the evolved communities are full worlds of
+~11k molecules, ~20 minutes per 300k-step run on one thread, so ~3 hours per arm) already said
+what the CPU gain on this kind of experiment would be. The one measurement taken: the current
+update ran M1 into seed29029 at ~260 steps/s (163k steps in 10.5 minutes, alone on aida).
