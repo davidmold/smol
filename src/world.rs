@@ -404,6 +404,11 @@ impl World {
         &self.grid
     }
 
+    /// The free list (dead slots, reused last-in first-out).
+    pub fn free_slots(&self) -> &[usize] {
+        &self.free_slots
+    }
+
     pub fn energy_on(&self) -> bool {
         self.energy_on
     }

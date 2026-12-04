@@ -1,0 +1,1073 @@
+// PHASED on CUDA (spec: docs/gpu_phased_spike.md). A port of src/world/phased.rs for the
+// classic chemistry; it must give the CPU's PHASED results bit for bit, so every line below
+// mirrors a line there (or in reaction.rs / align.rs / rng.rs). Keep them in step.
+//
+// Layout: everything is indexed by cell (molecules never move under PHASED). A cell holds at most
+// one molecule: its state (st), turn marker, a Cell record (slot label, species handle, length,
+// bond) and a strand buffer of MAXB bytes (the CPU's zero-filled maxl + 1 byte buffer, padded).
+// Slot indices are labels for the checkpoint only: the merge kernel keeps them, and the free
+// list, exactly as World::commit does. Species ids are assigned on the host (see main.rs); the
+// device stores a handle: an id, or (bit 31 set) the index of the lookup in the species stream.
+//
+// Worlds of a batch share dimensions and parameters; world w's cells are w * ncells + c.
+// Compile with --fmad=false: the alignment and probabilities must round exactly as on the CPU.
+
+typedef unsigned long long u64;
+typedef unsigned int u32;
+typedef unsigned short u16;
+typedef unsigned char u8;
+
+#define MAXB 2048
+#define NSYM 33
+
+#define EMPTY 0
+#define FREE 1
+#define ACTIVE 2
+#define PASSIVE 3
+
+#define EV_PRODUCT 1
+#define EV_SPECIES 2
+#define EV_REMOVED 3
+#define NO_CELL 0xffffffffu
+#define HANDLE 0x80000000u
+
+#define PI 0
+#define PR 1
+#define PW 2
+#define PF 3
+
+#define CONTINUE 0
+#define ENDED 1
+#define ACTIVE_DESTROYED 2
+#define PASSIVE_DESTROYED 3
+#define ABORT 4  // probe mode: the action needs a large alignment (it is replayed after it)
+
+#define PROBE 0
+#define REPLAY 1
+
+// error flags (P.err[w])
+#define ERR_STREAM 1
+#define ERR_REPLAY 2
+
+struct Cell {
+    u32 slot;     // molecule slot label (checkpoint index)
+    u32 sp;       // species handle
+    u16 len;      // C strlen
+    u16 hi;       // bytes at or past hi are zero
+    u8 dirty;
+    u8 side;      // pointer sides, bit k = side of pointer k (active only)
+    u16 pad;
+    u32 partner;  // global cell of the partner (bound only)
+    u32 pos[8];   // pos[2k + s]: pointer k on side s (active only)
+    u32 sp_act, sp_pas;
+    u32 p0;       // f32 bits
+    u32 copied;
+};
+
+struct Ev {
+    u32 n;
+    u32 kind[3];
+    u32 a[3];   // PRODUCT: cell placed on (or NO_CELL); SPECIES: cell; REMOVED: slot
+    u64 klo[3], khi[3];
+};
+
+// Mirrors DevWorld in main.rs (repr(C)).
+struct DevWorld {
+    u8* st;
+    u32* turn;
+    Cell* cell;
+    u8* strand;
+    Ev* ev;         // per phase of the step, per thread: the action's events
+    u32* evlist;    // per phase, per world: maxcol anchors with events (unordered)
+    u32* evsorted;  // per world: ncells, the step's anchors with events in merge order
+    u32* evcount;   // per phase, per world
+    u64* evoff;     // per world: ncells, (event offset << 32 | lookup offset) of each anchor
+    u32* ops;       // per world: 3 * ncells free-list operations
+    u32* freel;     // per world: fcap entries
+    u32* nfree;
+    u32* nslots;
+    u64* stream;    // per world: scap entries of 2 u64 (key lo, hi)
+    u32* nstream;
+    u32* sbase;
+    struct DP* scr; // alignment rows: MAXB + 1 per thread
+    u64* unused1;
+    u64* unused2;
+    u64* keys;      // per step of the batch, per world
+    u32* order;     // per step of the batch, per world: ncol colours
+    u32* colcells;
+    u32* colstart;
+    u32* collen;
+    u64* step0;     // per world: step at the start of the run
+    u32* extinct;   // per world: first step that ended with no molecules
+    float* score;   // 34 x 33 (row 33: gap scores)
+    signed char* index;  // byte -> symbol index or -1
+    u32* err;
+    u64* stats;     // per world: NSTATS counters, or null
+    u64* skey;      // per cell: key of the strand (2 u64), valid while the molecule is free
+    struct BC* bcache;  // binding cache (shared by the batch: it depends only on the sequences)
+    u32* bcount;    // entries in the binding cache
+    u32 bmask;      // binding cache size - 1 (0: no cache)
+    u32 pad2;
+    u32 gx, gy, ncells, nworlds, maxcol, ncol, maxl, fcap, scap, nthreads;
+    float mutate;
+    u32 coop;       // alignments of more DP cells than this are done by the whole warp
+    double decay;
+};
+
+#define NSTATS 17
+// stats: 0 actions, 1 encounters (alignments for binding), 2 binds, 3 instructions,
+// 4 products, 5 ended, 6 pair decays, 7 align cells (DP cells computed),
+// 8 cycles in actions, 9 cycles in alignments, 10 max cycles of one action, 11 max cells of one alignment,
+// 12 `$` alignments, 13 `$` cells, 14 `?` alignments, 15 `?` cells, 16 binding cache hits
+
+__constant__ u8 KEY[NSYM + 1] = "ABC$DEF%GH^IJK?LMN}OPQ>RST=UVWXYZ";
+
+// ---- random numbers (rng.rs, phased.rs mix64) ----
+
+__device__ __forceinline__ u64 rotl(u64 x, int k) { return (x << k) | (x >> (64 - k)); }
+
+__device__ __forceinline__ u64 mix64(u64 z) {
+    z += 0x9e3779b97f4a7c15ull;
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ull;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebull;
+    return z ^ (z >> 31);
+}
+
+struct Rng {
+    u64 s0, s1, s2, s3;
+    __device__ void seed(u64 seed) {
+        // Xoshiro::new: splitmix64 outputs for seed + k * golden
+        s0 = mix64(seed);
+        s1 = mix64(seed + 0x9e3779b97f4a7c15ull);
+        s2 = mix64(seed + 2 * 0x9e3779b97f4a7c15ull);
+        s3 = mix64(seed + 3 * 0x9e3779b97f4a7c15ull);
+    }
+    __device__ u64 next_u64() {
+        u64 r = rotl(s0 + s3, 23) + s0;
+        u64 t = s1 << 17;
+        s2 ^= s0;
+        s3 ^= s1;
+        s1 ^= s2;
+        s0 ^= s3;
+        s2 ^= t;
+        s3 = rotl(s3, 45);
+        return r;
+    }
+    __device__ double f64() { return (double)(next_u64() >> 11) * (1.0 / 9007199254740992.0); }
+    __device__ u32 below(u32 n) {
+        u64 k = (u64)(f64() * (double)n);
+        return k < (u64)(n - 1) ? (u32)k : n - 1;
+    }
+};
+
+// ---- symbols ----
+
+__device__ __forceinline__ bool is_letter(u8 c) { return c >= 'A' && c <= 'Z'; }
+__device__ __forceinline__ u8 complement(u8 c) { return is_letter(c) ? (u8)((c - 'A' + 13) % 26 + 'A') : c; }
+
+// ---- sequence keys (the host has the same function: main.rs gpu_key) ----
+
+__device__ void seq_key(const u8* p, u32 n, u64& lo, u64& hi) {
+    u64 h1 = 0x243f6a8885a308d3ull ^ (u64)n;
+    u64 h2 = 0x13198a2e03707344ull + (u64)n;
+    for (u32 i = 0; i < n; i += 8) {
+        u64 w = 0;
+        for (u32 b = 0; b < 8 && i + b < n; b++) w |= (u64)p[i + b] << (8 * b);
+        h1 = mix64(h1 ^ w);
+        h2 = mix64(rotl(h2, 29) ^ (w * 0xd6e8feb86659fd93ull));
+    }
+    lo = mix64(h1 ^ (h2 >> 7));
+    hi = mix64(h2 ^ (h1 << 3));
+}
+
+// ---- alignment (align.rs) ----
+
+struct Al {
+    float score;
+    u32 s1, e1, s2, e2, matches;
+};
+
+struct Shared {
+    float sc[34 * 33];
+    signed char ix[256];
+};
+
+// Smith-Waterman of complement(a[0..la]) against b[0..lb], as Aligner::align. Instead of the
+// traceback matrix each cell carries its path's start and match count along the predecessor it
+// chose (the same s1, s2, matches as the traceback). One row of state per thread, in its own
+// contiguous scratch.
+struct DP {
+    float h;
+    u32 st;  // path start: i << 16 | j
+    u32 m;   // matches along the path
+};
+
+__device__ Al align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, DP* row, u64* cells) {
+    Al r = {0.0f, 0, 0, 0, 0, 0};
+    if (la == 0 || lb == 0) return r;
+#ifdef NOALIGN
+    // timing experiments only (wrong dynamics): what the step costs without alignments
+    r.score = 3.0f; r.e1 = la < 4 ? la : 4; r.e2 = lb < 4 ? lb : 4;
+    return r;
+#endif
+    for (u32 j = 0; j <= lb; j++) row[j] = DP{0.0f, j, 0};  // start (0, j)
+    float emax = 0.0f;
+    u32 endi = 0, endj = 0, best_st = 0, best_m = 0;
+    const float* gap = S.sc + 33 * 33;
+    for (u32 i = 1; i <= la; i++) {
+        int ai = S.ix[complement(a[i - 1])];
+        float ga = gap[ai];
+        const float* srow = S.sc + ai * 33;
+        float dh = 0.0f;
+        u32 dst = (i - 1) << 16;  // cell (i-1, 0): start (i-1, 0)
+        u32 dm = 0;
+        float lh = 0.0f;
+        u32 lst = i << 16;  // cell (i, 0)
+        u32 lm = 0;
+        for (u32 j = 1; j <= lb; j++) {
+            DP up = row[j];
+            float uh = up.h;
+            u32 ust = up.st, um = up.m;
+            int bi = S.ix[b[j - 1]];
+            float hv = 0.0f;
+            int tv = 0;
+            float m = dh + srow[bi];
+            if (m > hv) { hv = m; tv = 1; }
+            m = uh + ga;
+            if (m > hv) { hv = m; tv = 2; }
+            m = lh + gap[bi];
+            if (m > hv) { hv = m; tv = 3; }
+            u32 nst, nm;
+            if (tv == 0) { nst = (i << 16) | j; nm = 0; }
+            else if (tv == 1) { nst = dst; nm = dm + 1; }
+            else if (tv == 2) { nst = ust; nm = um; }
+            else { nst = lst; nm = lm; }
+            row[j] = DP{hv, nst, nm};
+            dh = uh; dst = ust; dm = um;
+            lh = hv; lst = nst; lm = nm;
+            if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; best_m = nm; }
+        }
+    }
+    if (cells) *cells += (u64)la * lb;
+    r.score = emax;
+    r.s1 = best_st >> 16;
+    r.e1 = endi;
+    r.s2 = best_st & 0xffff;
+    r.e2 = endj;
+    r.matches = best_m;
+    return r;
+}
+
+// The same alignment computed by a whole warp (every lane calls it with the same arguments).
+// Lane L owns a contiguous chunk of columns; rows run as a wavefront (lane L does row i at step
+// i + L), each lane passing its last column's cell to the next lane. Every cell is computed
+// exactly as in `align`; the best cell is the first maximum in row-major order, as there: each
+// lane keeps its own first maximum (it visits its cells in row-major order), and the warp takes
+// the largest score, ties to the smallest (i, j).
+__device__ Al coop_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, DP* row) {
+    Al r = {0.0f, 0, 0, 0, 0, 0};
+    if (la == 0 || lb == 0) return r;
+#ifdef NOALIGN
+    r.score = 3.0f; r.e1 = la < 4 ? la : 4; r.e2 = lb < 4 ? lb : 4;
+    return r;
+#endif
+    const u32 FULL = 0xffffffffu;
+    u32 lane = threadIdx.x & 31;
+    u32 cw = (lb + 31) / 32;
+    u32 j0 = lane * cw + 1, j1 = (lane + 1) * cw < lb ? (lane + 1) * cw : lb;  // inclusive; empty if j0 > j1
+    for (u32 j = j0; j <= j1; j++) row[j - j0] = DP{0.0f, j, 0};  // row 0: start (0, j)
+    const float* gap = S.sc + 33 * 33;
+    // the cell left of this lane's first column in the previous row (the diagonal of its first cell)
+    float ph = 0.0f;
+    u32 pst = j0 - 1, pm = 0;
+    // this lane's last column in the row it just did (passed on to the next lane)
+    float oh = 0.0f;
+    u32 ost = 0, om = 0;
+    float emax = 0.0f;
+    u32 endi = 0, endj = 0, best_st = 0, best_m = 0;
+    for (u32 tau = 1; tau <= la + 31; tau++) {
+        float lh = __shfl_up_sync(FULL, oh, 1);
+        u32 lst = __shfl_up_sync(FULL, ost, 1);
+        u32 lm = __shfl_up_sync(FULL, om, 1);
+        u32 i = tau - lane;  // wraps (large) when tau < lane
+        if (i >= 1 && i <= la && j0 <= j1) {
+            if (lane == 0) {  // column 0: start (i, 0)
+                lh = 0.0f;
+                lst = i << 16;
+                lm = 0;
+            }
+            int ai = S.ix[complement(a[i - 1])];
+            float ga = gap[ai];
+            const float* srow = S.sc + ai * 33;
+            float dh = ph;
+            u32 dst = pst, dm = pm;
+            ph = lh;  // the diagonal of the next row's first cell
+            pst = lst;
+            pm = lm;
+            for (u32 j = j0; j <= j1; j++) {
+                DP up = row[j - j0];
+                float uh = up.h;
+                u32 ust = up.st, um = up.m;
+                int bi = S.ix[b[j - 1]];
+                float hv = 0.0f;
+                int tv = 0;
+                float m = dh + srow[bi];
+                if (m > hv) { hv = m; tv = 1; }
+                m = uh + ga;
+                if (m > hv) { hv = m; tv = 2; }
+                m = lh + gap[bi];
+                if (m > hv) { hv = m; tv = 3; }
+                u32 nst, nm;
+                if (tv == 0) { nst = (i << 16) | j; nm = 0; }
+                else if (tv == 1) { nst = dst; nm = dm + 1; }
+                else if (tv == 2) { nst = ust; nm = um; }
+                else { nst = lst; nm = lm; }
+                row[j - j0] = DP{hv, nst, nm};
+                dh = uh; dst = ust; dm = um;
+                lh = hv; lst = nst; lm = nm;
+                if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; best_m = nm; }
+            }
+            oh = lh;
+            ost = lst;
+            om = lm;
+        }
+    }
+    for (int off = 16; off > 0; off >>= 1) {
+        float e2 = __shfl_xor_sync(FULL, emax, off);
+        u32 i2 = __shfl_xor_sync(FULL, endi, off), j2 = __shfl_xor_sync(FULL, endj, off);
+        u32 s2 = __shfl_xor_sync(FULL, best_st, off), m2 = __shfl_xor_sync(FULL, best_m, off);
+        bool take = e2 > emax || (e2 == emax && (i2 < endi || (i2 == endi && j2 < endj)));
+        if (take) { emax = e2; endi = i2; endj = j2; best_st = s2; best_m = m2; }
+    }
+    r.score = emax;
+    r.s1 = best_st >> 16;
+    r.e1 = endi;
+    r.s2 = best_st & 0xffff;
+    r.e2 = endj;
+    r.matches = best_m;
+    return r;
+}
+
+__device__ __forceinline__ u32 al_len(const Al& a) {
+    u32 x = a.e1 - a.s1, y = a.e2 - a.s2;
+    return x < y ? x : y;
+}
+
+// bind_prob_rule with BINDLEN 0, BIND_T 0
+__device__ float bind_prob(const Al& a) {
+    u32 l = al_len(a);
+    if (l <= 2) return 0.0f;
+    double lb = (double)l - 1.124;
+    float s = ((double)a.score < lb) ? a.score : (float)lb;
+    return (float)((double)s / lb);
+}
+
+__device__ float search_prob(const Al& a) {
+    double lb = (double)al_len(a) - 1.124;
+    float s = ((double)a.score < lb) ? a.score : (float)lb;
+    return (float)((double)s / lb);
+}
+
+__device__ float label_prob(const Al& a, u32 len) {
+    float x = a.score / (float)len;
+    return (float)pow((double)x, (double)len);
+}
+
+// ---- the binding cache ----
+//
+// (initiator's sequence key, partner's sequence key) -> (p, s1, s2), as World::bind_cache (which is
+// keyed by species ids; a free molecule's species matches its sequence). Results do not depend
+// on it: an entry holds what the alignment gives. Entries are claimed with a CAS on `state`
+// (0 empty, 1 being written, 2 ready) and published after their contents, so a reader sees a
+// complete entry or none. The host empties the table when it is half full.
+
+struct BC {
+    u64 a0, a1, b0, b1;
+    u32 p, s12, state, pad;
+};
+
+#define BC_PROBES 8
+
+__device__ __forceinline__ u32 bc_slot(u64 a0, u64 b0, u64 b1) { return (u32)mix64(a0 ^ rotl(b0, 17) ^ (b1 * 0x9e3779b97f4a7c15ull)); }
+
+__device__ bool bc_get(const DevWorld& P, u64 a0, u64 a1, u64 b0, u64 b1, float& p, u32& s1, u32& s2) {
+    if (P.bmask == 0) return false;
+    u32 h = bc_slot(a0, b0, b1);
+    for (int q = 0; q < BC_PROBES; q++) {
+        BC* e = P.bcache + ((h + q) & P.bmask);
+        u32 st = *(volatile u32*)&e->state;
+        if (st == 0) return false;
+        if (st != 2) continue;
+        __threadfence();
+        volatile BC* v = e;
+        if (v->a0 == a0 && v->a1 == a1 && v->b0 == b0 && v->b1 == b1) {
+            p = __uint_as_float(v->p);
+            s1 = v->s12 >> 16;
+            s2 = v->s12 & 0xffff;
+            return true;
+        }
+    }
+    return false;
+}
+
+__device__ void bc_put(const DevWorld& P, u64 a0, u64 a1, u64 b0, u64 b1, float p, u32 s1, u32 s2) {
+    if (P.bmask == 0) return;
+    u32 h = bc_slot(a0, b0, b1);
+    for (int q = 0; q < BC_PROBES; q++) {
+        BC* e = P.bcache + ((h + q) & P.bmask);
+        if (atomicCAS(&e->state, 0u, 1u) == 0u) {
+            e->a0 = a0; e->a1 = a1; e->b0 = b0; e->b1 = b1;
+            e->p = __float_as_uint(p);
+            e->s12 = s1 << 16 | s2;
+            __threadfence();
+            atomicExch(&e->state, 2u);
+            atomicAdd(P.bcount, 1u);
+            return;
+        }
+    }
+}
+
+// ---- one action ----
+
+struct Ptr {
+    u32 pos[8];
+    u32 side;
+    __device__ u32 sd(int k) const { return (side >> k) & 1; }
+    __device__ u32 get(int k) const { return pos[2 * k + sd(k)]; }
+    __device__ void set(int k, u32 v) { pos[2 * k + sd(k)] = v; }
+    __device__ void bump(int k, u32 by) { pos[2 * k + sd(k)] += by; }
+    __device__ void set_side(int k, u32 s) { side = (side & ~(1u << k)) | (s << k); }
+};
+
+struct Act {
+    const DevWorld& P;
+    const Shared& S;
+    u32 w, base, t;  // world, its first cell, thread
+    u32 now;
+    Rng rng;
+    Ev ev;
+    u64* stats;
+    // a product cut by `%` this instruction (its bytes are zeroed when it is placed)
+    bool prod;
+    u32 prod_site, prod_at, prod_len;
+    // a large alignment: PROBE records it (need) and the action stops; the warp computes it;
+    // REPLAY runs the action again from its start and gets the result
+    int mode;
+    bool need;
+    const u8* ra;
+    const u8* rb;
+    u32 rla, rlb;
+    Al res;
+
+    __device__ Act(const DevWorld& P_, const Shared& S_) : P(P_), S(S_) {}
+
+    __device__ __forceinline__ u8* buf(u32 g) { return P.strand + (u64)g * MAXB; }
+    __device__ __forceinline__ Cell& C(u32 g) { return P.cell[g]; }
+    __device__ __forceinline__ void stat(int k, u64 v) { if (stats) stats[k] += v; }
+    __device__ __forceinline__ u64 stats_max() { return stats ? stats[11] : 0; }
+    __device__ __forceinline__ void set_stats_max(u64 v) { if (stats) stats[11] = v; }
+
+    __device__ void push_ev(u32 kind, u32 a, u64 lo, u64 hi) {
+        u32 i = ev.n++;
+        ev.kind[i] = kind;
+        ev.a[i] = a;
+        ev.klo[i] = lo;
+        ev.khi[i] = hi;
+    }
+
+    // the 8 neighbours in World::neighbours_into order (dy outer, dx inner, each -1, 0, 1)
+    __device__ void neighbours(u32 c, u32* out) {
+        u32 gx = P.gx, gy = P.gy, x = c % gx, y = c / gx;
+        u32 k = 0;
+        u32 dys[3] = {gy - 1, 0, 1}, dxs[3] = {gx - 1, 0, 1};
+        for (int a = 0; a < 3; a++) {
+            u32 ny = y + dys[a];
+            if (ny >= gy) ny -= gy;
+            for (int b = 0; b < 3; b++) {
+                if (a == 1 && b == 1) continue;
+                u32 nx = x + dxs[b];
+                if (nx >= gx) nx -= gx;
+                out[k++] = base + ny * gx + nx;
+            }
+        }
+    }
+
+    __device__ Al al(const u8* a, u32 la, const u8* b, u32 lb) {
+        if ((u64)la * lb > P.coop) {
+            if (mode == PROBE) {
+                need = true;
+                ra = a; rb = b; rla = la; rlb = lb;
+                return Al{0.0f, 0, 0, 0, 0, 0};
+            }
+            if (a != ra || b != rb || la != rla || lb != rlb) P.err[w] |= ERR_REPLAY;
+            stat(7, (u64)la * lb);
+            if ((u64)la * lb > stats_max()) set_stats_max((u64)la * lb);
+            return res;
+        }
+        u64 cells = 0;
+        long long c0 = clock64();
+        Al r = align(a, la, b, lb, S, P.scr + (u64)t * (MAXB + 1), stats ? &cells : nullptr);
+        if (stats) {
+            stats[9] += clock64() - c0;
+            stat(7, cells);
+            if (cells > stats[11]) stats[11] = cells;
+        }
+        return r;
+    }
+
+    __device__ void remove(u32 g) {
+        P.st[g] = EMPTY;
+        push_ev(EV_REMOVED, C(g).slot, 0, 0);
+    }
+
+    __device__ void release(u32 g) {
+        P.st[g] = FREE;
+        Cell& c = C(g);
+        if (!c.dirty) return;
+        u64 lo, hi;
+        seq_key(buf(g), c.len, lo, hi);
+        P.skey[2 * g] = lo;
+        P.skey[2 * g + 1] = hi;
+        push_ev(EV_SPECIES, g, lo, hi);
+    }
+
+    // place_product: the piece cut from prod_site at prod_at, prod_len bytes
+    __device__ void place_product(u32 near) {
+        u32 nb[8], empty[8], n = 0;
+        neighbours(near - base, nb);
+        for (int k = 0; k < 8; k++)
+            if (P.st[nb[k]] == EMPTY) empty[n++] = nb[k];
+        u8* src = buf(prod_site) + prod_at;
+        u64 lo, hi;
+        seq_key(src, prod_len, lo, hi);
+        if (n == 0) {
+            push_ev(EV_PRODUCT, NO_CELL, lo, hi);
+        } else {
+            u32 at = empty[rng.below(n)];
+            // Strand::new truncates to maxl (the key is of the whole piece)
+            u32 L = prod_len < P.maxl ? prod_len : P.maxl;
+            u8* dst = buf(at);
+            Cell& d = C(at);
+            for (u32 i = 0; i < L; i++) dst[i] = src[i];
+            for (u32 i = L; i < d.hi; i++) dst[i] = 0;
+            d.len = (u16)L;
+            d.hi = (u16)L;
+            d.dirty = 1;
+            if (L == prod_len) {
+                P.skey[2 * at] = lo;
+                P.skey[2 * at + 1] = hi;
+            } else {
+                seq_key(dst, L, P.skey[2 * at], P.skey[2 * at + 1]);
+            }
+            P.st[at] = FREE;
+            P.turn[at] = now;  // products don't act in the step they're made
+            push_ev(EV_PRODUCT, at, lo, hi);
+        }
+        for (u32 i = 0; i < prod_len; i++) src[i] = 0;  // the cut, deferred (see cleave)
+    }
+
+    __device__ u8 at(const u8* b, u32 i) { return i < MAXB ? b[i] : 0; }
+
+    __device__ u32 label_len(const u8* b, u32 at_) {
+        u32 n = 0;
+        while (is_letter(at(b, at_ + 1 + n))) n++;
+        return n;
+    }
+
+    // Strand::put
+    __device__ void put(u32 g, u32 i, u8 ch) {
+        if (i >= P.maxl + 1) return;
+        u8* b = buf(g);
+        Cell& c = C(g);
+        b[i] = ch;
+        if (i + 1 > c.hi) c.hi = (u16)(i + 1);
+        c.dirty = 1;
+        if (ch == 0) {
+            if (i < c.len) c.len = (u16)i;
+        } else if (i == c.len) {
+            u32 L = c.len + 1;
+            while (L < MAXB && b[L] != 0) L++;
+            c.len = (u16)L;
+        }
+    }
+
+    // exec_step for the active `own` bound to `par`
+    __device__ int exec_step(Ptr& p, u32 own, u32 par) {
+        u32 G[2] = {par, own};  // side 1 = own
+        u32 sI = p.sd(PI), ip = p.get(PI);
+        u8 c = at(buf(G[sI]), ip);
+        switch (c) {
+        case '$': {
+            u32 len = label_len(buf(G[sI]), ip);
+            if (len == 0) {
+                p.set_side(PF, sI);
+                p.set(PF, ip);
+            } else {
+                u32 sF = p.sd(PF);
+                Al a = al(buf(G[sI]) + ip + 1, len, buf(G[sF]), C(G[sF]).len);
+                if (need) return ABORT;
+                stat(12, 1);
+                stat(13, (u64)len * C(G[sF]).len);
+                float prob = search_prob(a);
+                float rno = (float)rng.f64();
+                if (rno < prob) {
+                    p.set(PF, a.e2);
+                } else {
+                    p.set_side(PF, sI);
+                    p.set(PF, ip + len);
+                }
+            }
+            p.bump(PI, 1);
+            break;
+        }
+        case '>': {
+            u8 m = at(buf(G[sI]), ip + 1);
+            int tg = m == 'B' ? PR : m == 'C' ? PW : PI;
+            u32 fs = p.sd(PF), fp = p.get(PF);
+            p.set_side(tg, fs);
+            p.set(tg, fp);
+            p.bump(PI, 1);
+            break;
+        }
+        case '^': {
+            u8 m = at(buf(G[sI]), ip + 1);
+            int tg = m == 'A' ? PI : m == 'B' ? PR : m == 'C' ? PW : PF;
+            p.side ^= 1u << tg;
+            p.bump(PI, 1);
+            break;
+        }
+        case '?': {
+            u32 len = label_len(buf(G[sI]), ip);
+            u32 sR = p.sd(PR), rp = p.get(PR);
+            bool at_end = at(buf(G[sR]), rp) == 0;
+            u32 next = ip + 1, newip;
+            if (len <= 1) {
+                newip = at_end ? next + len + 1 : next + len;
+            } else {
+                u32 m = 0;
+                while (m < len && at(buf(G[sR]), rp + m) != 0) m++;
+                Al a = al(buf(G[sI]) + next, len, buf(G[sR]) + (m ? rp : 0), m);
+                if (need) return ABORT;
+                stat(14, 1);
+                stat(15, (u64)len * m);
+                float prob = label_prob(a, len);
+                float rno = (float)rng.f64();
+                newip = rno < prob ? next + len + 1 : next + len;
+            }
+            p.set(PI, newip);
+            break;
+        }
+        case '=':
+            return copy(p, G);
+        case '%':
+            return cleave(p, G);
+        case 0:
+        case '}':
+            return ENDED;
+        default:
+            p.bump(PI, 1);
+        }
+        return CONTINUE;
+    }
+
+    __device__ void write(Ptr& p, u32* G, u8 ch) { put(G[p.sd(PW)], p.get(PW), ch); }
+
+    __device__ int copy(Ptr& p, u32* G) {
+        u32 maxl = P.maxl;
+        if (p.get(PW) >= maxl || p.get(PR) >= maxl) {
+            p.bump(PI, 1);
+            return ENDED;
+        }
+        u8 ch = at(buf(G[p.sd(PR)]), p.get(PR));
+        if (ch != 0) {
+            float m = P.mutate;
+            float rno = (float)rng.f64();
+            if (rno < m) {
+                float r2 = (float)rng.f64();
+                if (r2 < 0.5f) {
+                    write(p, G, ch);
+                    p.bump(PW, 1);
+                    u32 k = (u32)((float)rng.f64() * (float)NSYM);
+                    write(p, G, KEY[k < NSYM - 1 ? k : NSYM - 1]);
+                    p.bump(PW, 1);
+                }
+                p.bump(PR, 1);
+            } else {
+                u8 out = ch;
+                if (rno < m + m) {
+                    int i = S.ix[ch];
+                    u8 a = KEY[(i + NSYM - 1) % NSYM], b = KEY[(i + 1) % NSYM];
+                    u8 n0 = S.ix[a] < S.ix[b] ? a : b, n1 = S.ix[a] < S.ix[b] ? b : a;
+                    float r3 = (float)rng.f64();
+                    out = ceilf(2.0f * r3) <= 1.0f ? n0 : n1;
+                }
+                write(p, G, out);
+                p.bump(PW, 1);
+                p.bump(PR, 1);
+            }
+        }
+        p.bump(PI, 1);
+        return CONTINUE;
+    }
+
+    __device__ int cleave(Ptr& p, u32* G) {
+        u32 fs = p.sd(PF), fpos = p.get(PF);
+        Cell& site = C(G[fs]);
+        u32 len = site.len;
+        if (fpos < len) {
+            // the cut piece's bytes are copied and zeroed by place_product (nothing reads them
+            // in between: the CPU zeroes them here)
+            prod = true;
+            prod_site = G[fs];
+            prod_at = fpos;
+            prod_len = len - fpos;
+            site.len = (u16)fpos;
+            site.dirty = 1;
+            u32 plen = C(G[0]).len, alen = C(G[1]).len;
+            if (plen > 0) {
+                for (int k = 0; k < 4; k++)
+                    if (p.pos[2 * k] > plen) p.pos[2 * k] = plen;
+            } else {
+                for (int k = 0; k < 4; k++) p.pos[2 * k] = 0;
+                p.side = 0xf;
+            }
+            if (alen > 0) {
+                for (int k = 0; k < 4; k++)
+                    if (p.pos[2 * k + 1] > alen) p.pos[2 * k + 1] = alen;
+            } else {
+                for (int k = 0; k < 4; k++) p.pos[2 * k + 1] = 0;
+                if (plen > 0) p.side = 0;
+            }
+            if (alen == 0) return ACTIVE_DESTROYED;
+            if (plen == 0) return PASSIVE_DESTROYED;
+        }
+        p.bump(PI, 1);
+        return CONTINUE;
+    }
+
+    __device__ void act_free(u32 g) {
+        if (rng.f64() < P.decay) {
+            remove(g);
+            return;
+        }
+        // RATE 1: always a turn, no draw
+        u32 nb[8], cand[8], n = 0;
+        neighbours(g - base, nb);
+        for (int k = 0; k < 8; k++) {
+            u32 j = nb[k];
+            if (P.st[j] == FREE && P.turn[j] < now) cand[n++] = j;
+        }
+        if (n == 0) return;
+        u32 b = cand[rng.below(n)];
+        stat(1, 1);
+        u64 a0 = P.skey[2 * g], a1 = P.skey[2 * g + 1], b0 = P.skey[2 * b], b1 = P.skey[2 * b + 1];
+        float p;
+        u32 s1, s2;
+        if (bc_get(P, a0, a1, b0, b1, p, s1, s2)) {
+            stat(16, 1);
+        } else {
+            Al a = al(buf(g), C(g).len, buf(b), C(b).len);
+            if (need) return;
+            p = bind_prob(a);
+            s1 = a.s1;
+            s2 = a.s2;
+            bc_put(P, a0, a1, b0, b1, p, s1, s2);
+        }
+        float rno = (float)rng.f64();
+        if (rno >= p) return;
+        u32 act, pas, ai, pi;
+        if (s1 >= s2) { act = g; pas = b; ai = s1; pi = s2; }
+        else { act = b; pas = g; ai = s2; pi = s1; }
+        stat(2, 1);
+        P.turn[b] = now;
+        Cell& ca = C(act);
+        Cell& cp = C(pas);
+        ca.partner = pas;
+        for (int k = 0; k < 4; k++) {
+            ca.pos[2 * k] = pi;
+            ca.pos[2 * k + 1] = ai;
+        }
+        ca.side = 0xf;
+        ca.sp_act = ca.sp;
+        ca.sp_pas = cp.sp;
+        ca.p0 = __float_as_uint(p);
+        ca.copied = 0;
+        ca.dirty = 0;
+        cp.partner = act;
+        cp.dirty = 0;
+        P.st[act] = ACTIVE;
+        P.st[pas] = PASSIVE;
+    }
+
+    __device__ void act_pair(u32 act) {
+        Cell& ca = C(act);
+        u32 pas = ca.partner;
+        P.turn[pas] = now;
+        if (rng.f64() < P.decay) {
+            stat(6, 1);
+            remove(act);
+            remove(pas);
+            return;
+        }
+        Ptr p;
+        for (int k = 0; k < 8; k++) p.pos[k] = ca.pos[k];
+        p.side = ca.side;
+        prod = false;
+        int out = exec_step(p, act, pas);
+        if (out == ABORT) return;  // nothing has changed but turn markers (set again on replay)
+        for (int k = 0; k < 8; k++) ca.pos[k] = p.pos[k];
+        ca.side = (u8)p.side;
+        stat(3, 1);
+        if (prod) {
+            stat(4, 1);
+            place_product(act);
+        }
+        switch (out) {
+        case ENDED:
+            stat(5, 1);
+            release(act);
+            release(pas);
+            break;
+        case ACTIVE_DESTROYED:
+            remove(act);
+            release(pas);
+            break;
+        case PASSIVE_DESTROYED:
+            remove(pas);
+            release(act);
+            break;
+        }
+    }
+};
+
+__device__ void load_shared(const DevWorld& P, Shared& S) {
+    for (u32 i = threadIdx.x; i < 34 * 33; i += blockDim.x) S.sc[i] = P.score[i];
+    for (u32 i = threadIdx.x; i < 256; i += blockDim.x) S.ix[i] = P.index[i];
+    __syncthreads();
+}
+
+// One phase: every action anchored on the cells of each world's colour for this phase.
+// sidx: the step's index in the uploaded batch (keys, order); done: steps run so far.
+extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) {
+    __shared__ Shared S;
+    load_shared(P, S);
+    // every lane stays to the end: the warp computes large alignments together
+    u32 t = blockIdx.x * blockDim.x + threadIdx.x;
+    bool active = false;
+    u32 w = 0, k = 0, c = 0, base = 0, g = 0, now = 0;
+    u8 s = EMPTY;
+    if (t < P.nworlds * P.maxcol) {
+        w = t / P.maxcol;
+        k = t % P.maxcol;
+        u32 colour = P.order[((u64)sidx * P.nworlds + w) * P.ncol + phase];
+        if (k < P.collen[colour]) {
+            c = P.colcells[P.colstart[colour] + k];
+            base = w * P.ncells;
+            g = base + c;
+            now = (u32)(P.step0[w] + done + 1);
+            s = P.st[g];
+            // a pair acts from its active's cell
+            active = !(s == EMPTY || s == PASSIVE || P.turn[g] >= now);
+        }
+    }
+    Act A(P, S);
+    A.w = w;
+    A.base = base;
+    A.t = t;
+    A.now = now;
+    A.need = false;
+    u64 local[NSTATS] = {0};
+    u64* gstats = P.stats && active ? P.stats + (u64)w * NSTATS : nullptr;
+    A.stats = gstats ? local : nullptr;
+    u64 key = active ? P.keys[(u64)sidx * P.nworlds + w] : 0;
+    long long c0 = clock64();
+    for (int mode = PROBE; mode <= REPLAY; mode++) {
+        if (mode == REPLAY) {
+            // the warp's large alignments, one at a time
+            u32 pend = __ballot_sync(0xffffffffu, A.need);
+            if (pend == 0) break;
+            while (pend) {
+                int src = __ffs(pend) - 1;
+                pend &= pend - 1;
+                const u8* a = (const u8*)__shfl_sync(0xffffffffu, (u64)A.ra, src);
+                const u8* b = (const u8*)__shfl_sync(0xffffffffu, (u64)A.rb, src);
+                u32 la = __shfl_sync(0xffffffffu, A.rla, src), lb = __shfl_sync(0xffffffffu, A.rlb, src);
+                long long a0 = clock64();
+                Al r = coop_align(a, la, b, lb, S, P.scr + (u64)t * (MAXB + 1));
+                if ((threadIdx.x & 31) == (u32)src) {
+                    A.res = r;
+                    local[9] += clock64() - a0;
+                }
+            }
+            if (!A.need) break;
+            for (int i = 0; i < NSTATS; i++) local[i] = 0;
+        }
+        if (!active) continue;
+        A.mode = mode;
+        A.need = false;
+        A.ev.n = 0;
+        A.rng.seed(mix64(key ^ mix64((u64)c)));
+        P.turn[g] = now;
+        A.stat(0, 1);
+        if (s == FREE) A.act_free(g);
+        else A.act_pair(g);
+        if (mode == REPLAY) A.need = false;
+    }
+    if (gstats) {
+        local[8] = clock64() - c0;
+        local[10] = local[8];
+        for (int i = 0; i < NSTATS; i++)
+            if (local[i] && i != 10 && i != 11) atomicAdd(gstats + i, local[i]);
+        atomicMax(gstats + 10, local[10]);
+        atomicMax(gstats + 11, local[11]);
+    }
+    if (active && A.ev.n) {
+        P.ev[(u64)phase * P.nthreads + t] = A.ev;
+        u32 i = atomicAdd(P.evcount + phase * P.nworlds + w, 1);
+        P.evlist[((u64)phase * P.nworlds + w) * P.maxcol + i] = k;
+    }
+}
+
+// After a step: each world's events in phase order, then anchor-cell order (World::commit after
+// each phase). Nothing a merge writes (slot labels, species handles, the free list) is read again
+// in the same step (released molecules and products have had their turn), so one merge per step
+// gives what a merge after every phase would. One block (1024 threads) per world:
+// 1. sort each phase's anchors; 2. scan their event and lookup counts; 3. in parallel, write the
+// species lookups to the stream and the handles to the cells, and list the free-list operations;
+// 4. one thread runs the free list (a stack: Removed pushes, a placed product pops) in shared memory.
+
+#define MB 1024
+#define STK 8192
+#define OP_PUSH 0u
+#define OP_POP 1u
+#define OP_NONE 2u
+
+__device__ __forceinline__ const Ev& ev_at(const DevWorld& P, u32 w, u32 code) {
+    u32 p = code / P.maxcol, k = code % P.maxcol;
+    return P.ev[(u64)p * P.nthreads + (u64)w * P.maxcol + k];
+}
+
+extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase_unused) {
+    __shared__ u32 pbase[64];
+    __shared__ u64 sc[MB];
+    __shared__ u32 stk[STK];
+    __shared__ u32 n_anchor, n_pop;
+    __shared__ u64 carry;
+    u32 w = blockIdx.x, tid = threadIdx.x;
+    u32 nc = P.ncells;
+    if (tid == 0) {
+        u32 acc = 0;
+        for (u32 p = 0; p < P.ncol; p++) {
+            pbase[p] = acc;
+            acc += P.evcount[p * P.nworlds + w];
+        }
+        n_anchor = acc;
+        n_pop = 0;
+        carry = 0;
+    }
+    __syncthreads();
+    u32 A = n_anchor;
+    u32* sorted = P.evsorted + (u64)w * nc;
+    // 1. rank sort within each phase (anchor indices are distinct)
+    for (u32 p = 0; p < P.ncol; p++) {
+        u32 n = P.evcount[p * P.nworlds + w];
+        const u32* list = P.evlist + ((u64)p * P.nworlds + w) * P.maxcol;
+        for (u32 i = tid; i < n; i += MB) {
+            u32 v = list[i], r = 0;
+            for (u32 j = 0; j < n; j++) r += list[j] < v;
+            sorted[pbase[p] + r] = p * P.maxcol + v;
+        }
+    }
+    __syncthreads();
+    // 2. exclusive scan of (events, lookups) per anchor
+    u64* off = P.evoff + (u64)w * nc;
+    for (u32 c0 = 0; c0 < A; c0 += MB) {
+        u32 q = c0 + tid;
+        u64 v = 0;
+        if (q < A) {
+            const Ev& e = ev_at(P, w, sorted[q]);
+            u32 lk = 0;
+            for (u32 j = 0; j < e.n; j++) lk += e.kind[j] != EV_REMOVED;
+            v = ((u64)e.n << 32) | lk;
+        }
+        sc[tid] = v;
+        __syncthreads();
+        for (u32 d = 1; d < MB; d <<= 1) {
+            u64 x = tid >= d ? sc[tid - d] : 0;
+            __syncthreads();
+            sc[tid] += x;
+            __syncthreads();
+        }
+        if (q < A) off[q] = carry + sc[tid] - v;
+        __syncthreads();
+        if (tid == 0) carry += sc[MB - 1];
+        __syncthreads();
+    }
+    u32 E = (u32)(carry >> 32), L = (u32)carry;
+    // 3. lookups and free-list operations
+    u32 ns = P.nstream[w], sbase = P.sbase[w];
+    u64* stream = P.stream + (u64)w * P.scap * 2;
+    u32* ops = P.ops + (u64)w * 3 * nc;
+    for (u32 q = tid; q < A; q += MB) {
+        const Ev& e = ev_at(P, w, sorted[q]);
+        u32 eo = (u32)(off[q] >> 32), lo = (u32)off[q];
+        for (u32 j = 0; j < e.n; j++) {
+            u32 a = e.a[j], op = OP_NONE << 30;
+            if (e.kind[j] == EV_REMOVED) {
+                op = OP_PUSH << 30 | a;
+            } else {
+                // a species lookup: logged in order, resolved on the host
+                u32 idx = ns + lo++;
+                if (idx < P.scap) {
+                    stream[2 * idx] = e.klo[j];
+                    stream[2 * idx + 1] = e.khi[j];
+                } else {
+                    atomicOr(P.err + w, ERR_STREAM);
+                }
+                u32 h = HANDLE | (sbase + idx);
+                if (e.kind[j] == EV_SPECIES) {
+                    P.cell[a].sp = h;
+                } else if (a != NO_CELL) {
+                    P.cell[a].sp = h;
+                    op = OP_POP << 30 | (a - w * nc);
+                    atomicAdd(&n_pop, 1u);
+                }
+            }
+            ops[eo + j] = op;
+        }
+    }
+    __syncthreads();
+    // 4. the free list: its top (as much as the pops can reach) in shared memory
+    u32 nfree = P.nfree[w], nslots = P.nslots[w];
+    u32* fl = P.freel + (u64)w * P.fcap;
+    u32 K = nfree < n_pop ? nfree : n_pop;
+    bool fits = K + E <= STK;
+    u32 lo = nfree - K;  // fl[lo..] is the window
+    if (fits)
+        for (u32 i = tid; i < K; i += MB) stk[i] = fl[lo + i];
+    __syncthreads();
+    if (tid == 0) {
+        u32* T = fits ? stk : fl + lo;
+        u32 top = K;
+        // a pop below the window can only happen when the window is the whole list (K == nfree)
+        for (u32 i = 0; i < E; i++) {
+            u32 op = ops[i], kind = op >> 30, x = op & 0x3fffffffu;
+            if (kind == OP_PUSH) {
+                T[top++] = x;
+            } else if (kind == OP_POP) {
+                u32 slot = top > 0 ? T[--top] : nslots++;
+                P.cell[(u64)w * nc + x].slot = slot;
+            }
+        }
+        n_anchor = top;  // reused: the window's new size
+        P.nslots[w] = nslots;
+        P.nfree[w] = lo + top;
+        P.nstream[w] = ns + L;
+        for (u32 p = 0; p < P.ncol; p++) P.evcount[p * P.nworlds + w] = 0;
+        u32 now = (u32)(P.step0[w] + done + 1);
+        if (nslots == lo + top && P.extinct[w] == 0) P.extinct[w] = now;
+    }
+    __syncthreads();
+    if (fits)
+        for (u32 i = tid; i < n_anchor; i += MB) fl[lo + i] = stk[i];
+}

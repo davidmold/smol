@@ -285,6 +285,19 @@ pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Re
     let name = format!("checkpoint_{}.txt.gz", w.step);
     let f = File::create(dir.join(&name))?;
     let mut z = GzEncoder::new(BufWriter::new(f), Compression::default());
+    z.write_all(checkpoint_text(w, config_text).as_bytes())?;
+    z.finish()?.flush()?;
+    Ok(name)
+}
+
+/// The text of a checkpoint (what `write_checkpoint` compresses).
+pub fn checkpoint_text(w: &World, config_text: &str) -> String {
+    let mut z = Vec::new();
+    write_checkpoint_text(&mut z, w, config_text).expect("writing to memory");
+    String::from_utf8(z).expect("checkpoint text is ASCII")
+}
+
+fn write_checkpoint_text(z: &mut impl Write, w: &World, config_text: &str) -> std::io::Result<()> {
     writeln!(z, "SMOLCKPT 1")?;
     writeln!(z, "STEP {}", w.step)?;
     writeln!(z, "RNG {} {} {} {}", w.rng.s[0], w.rng.s[1], w.rng.s[2], w.rng.s[3])?;
@@ -348,6 +361,5 @@ pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Re
             writeln!(z, "{}", r.join(" "))?;
         }
     }
-    z.finish()?.flush()?;
-    Ok(name)
+    Ok(())
 }

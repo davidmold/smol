@@ -1,0 +1,11 @@
+[package]
+name = "smol-gpu"
+version = "0.1.0"
+edition = "2021"
+description = "PHASED on CUDA: a feasibility spike (docs/gpu_phased_spike.md)"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+smol = { path = ".." }
+flate2 = "1"
+cudarc = { version = "0.19", features = ["driver", "nvrtc", "cuda-version-from-build-system", "dynamic-loading"] }
