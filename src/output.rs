@@ -205,11 +205,16 @@ impl Output {
     /// step, species, died, mean lifetime, died having made >= 1 placed product, placed products
     /// made, died having been copied exactly >= 1 time (placed), placed exact copies.
     pub fn flush_lives(&mut self, w: &mut World) -> std::io::Result<()> {
+        self.flush_lives_of(w.step, &mut w.lives)
+    }
+
+    /// `flush_lives` for totals kept outside a World (smol-gpu).
+    pub fn flush_lives_of(&mut self, step: u64, lives: &mut crate::FastMap<u32, crate::world::LifeAgg>) -> std::io::Result<()> {
         if let Some(f) = &mut self.offspring {
-            let mut v: Vec<_> = w.lives.drain().collect();
+            let mut v: Vec<_> = lives.drain().collect();
             v.sort_unstable_by_key(|(k, _)| *k);
             for (sp, e) in v {
-                writeln!(f, "{}\t{}\t{}\t{:.1}\t{}\t{}\t{}\t{}", w.step, sp, e.died, e.life_sum as f64 / e.died.max(1) as f64, e.made_any, e.made_sum, e.copied_any, e.copied_sum)?;
+                writeln!(f, "{}\t{}\t{}\t{:.1}\t{}\t{}\t{}\t{}", step, sp, e.died, e.life_sum as f64 / e.died.max(1) as f64, e.made_any, e.made_sum, e.copied_any, e.copied_sum)?;
             }
             f.flush()?;
         }
@@ -339,20 +344,27 @@ pub fn read_species(dir: &Path, next_species: u32, live: Option<&std::collection
 /// CELL_ENERGY: append one row to energy.tsv (and the species rows to energy_sp.tsv) and reset
 /// the window's flows. Files are plain text, appended (so a resumed run continues them).
 pub fn energy_log(dir: &Path, w: &mut World, step: u64) -> std::io::Result<()> {
-    use std::fs::OpenOptions;
     let st = std::mem::take(&mut w.e_stats);
+    let n = w.count();
+    let tank: f64 = w.mols.iter().filter(|m| m.alive).map(|m| m.energy).sum();
+    let cells: f64 = w.cell_energy.iter().sum();
+    energy_row(dir, step, n, w.total_energy(), cells, w.cell_energy.len(), tank, &st)
+}
+
+/// `energy_log` from its parts (smol-gpu): live molecules, total energy, the sums of cell
+/// energies (cell order) and of tanks (slot order), the number of cells, the window's flows.
+#[allow(clippy::too_many_arguments)]
+pub fn energy_row(dir: &Path, step: u64, n: usize, total: f64, cells: f64, ncells: usize, tank: f64, st: &crate::world::EnergyStats) -> std::io::Result<()> {
+    use std::fs::OpenOptions;
     let head = !dir.join("energy.tsv").exists();
     let mut f = BufWriter::new(OpenOptions::new().create(true).append(true).open(dir.join("energy.tsv"))?);
     if head {
         writeln!(f, "step\tmols\ttotal_e\tmean_ecell\tmean_emol\tinflux\theat_decay\theat_lost\theat_lysis\theat_copy\theat_cap\theat_step\tspent_mol\tspent_cell\tcopies_paid\tstalls\tlysis_events\tlysed_syms\tlysis_released")?;
     }
-    let n = w.count();
-    let tank: f64 = w.mols.iter().filter(|m| m.alive).map(|m| m.energy).sum();
-    let cells: f64 = w.cell_energy.iter().sum();
     writeln!(
         f,
         "{step}\t{n}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{}\t{}\t{}\t{}\t{}",
-        w.total_energy(), cells / w.cell_energy.len().max(1) as f64, if n > 0 { tank / n as f64 } else { 0.0 },
+        total, cells / ncells.max(1) as f64, if n > 0 { tank / n as f64 } else { 0.0 },
         st.influx, st.heat_decay, st.heat_lost, st.heat_lysis, st.heat_copy, st.heat_cap, st.heat_step, st.spent_mol, st.spent_cell,
         st.copies_paid, st.stalls, st.lysis_events, st.lysed_syms, st.lysis_released
     )?;

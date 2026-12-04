@@ -2,7 +2,11 @@
 
 Status: stage 1 built and gated (4 Dec; findings section 42: every parity gate passes; the big
 world with logging runs at 88% of 1381 steps/s, 92% of the spike measured in the same session).
-Stage 2 next. Branch: `gpu`, from `gpu-spike`. Builds on the spike (`docs/gpu_phased_spike.md`,
+Stage 2 built and gated (4 Dec; findings section 46: B0-B4 pass). Deviation from section 4,
+chosen with the user: the order-sensitive f64 sums (influx, cap excess, every EDelta) are done
+on the host, in the CPU's order, from logs the kernels write in that order, not on one GPU
+thread per world (the host adds a dependent chain of f64s far faster). Branch: `gpu`, from
+`gpu-spike`. Builds on the spike (`docs/gpu_phased_spike.md`,
 `docs/findings.md` section 41) and its code (`smol-gpu/`). `CLAIM` (`docs/claim_update.md`) is
 shelved: the spike showed it would not give an order of magnitude, and it would cost exactness.
 

@@ -18,3 +18,9 @@ G4 warp: 2 worlds x 1000 steps identical every step
 G4 queue1: 1 worlds x 1000 steps identical every step
 G4 per-step checks: PASS
 G4 forget: 2 worlds x 3000 steps with SPECIESFORGET, a checkpoint every 1000: identical every step
+B4a B1 small world fresh, seed 21021, to 100k: identical: 9 files (bytes) and stdout (102 lines): PASS
+B4b big_b1 10000000 + 20000 steps: identical: 12 files (bytes) and stdout (22 lines): PASS
+B4c --check gate: 3000 steps, state, energy flows, lives and ledger identical every step
+B4c --check dense: 4000 steps, state, energy flows, lives and ledger identical every step
+B4c --check big: 300 steps, state, energy flows, lives and ledger identical every step
+B4c per-step check with the B1 chemistry: PASS

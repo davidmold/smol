@@ -9,6 +9,8 @@
 #   (d) the 64 small worlds of batch64.txt, STEPS/2 steps, one batch, with their own logging
 #       (SPECIESFORGET, GZIPLOGS, COPYEVERY 1000, POPDYEVERY 100, SNAPEVERY 500; OFFSPRINGLOG
 #       off), species.tsv.gz included
+#   (e) stage 2: big_b1 from its latest checkpoint (BIGB1), STEPS steps with its run.conf logging
+#       (CELL_ENERGY, LYSIS 2, OFFSPRINGLOG, SPECIESFORGET, COPYEVERY 1000: energy.tsv every 1000)
 # Time = the step loop's time as the binary reports it (load and the final checkpoint excluded;
 # subtracting a 0-step run's wall time, as speed.sh, proved noisy by up to a second).
 # Each test runs twice; both are reported. Nothing else may be running.
@@ -48,4 +50,12 @@ for rep in 1 2; do
   rm -rf $O/d$rep; cp -r $O/d $O/d$rep
   (cd $O/d$rep && $GPU resume $ins --steps $M --set PHASED=1 --set OFFSPRINGLOG=0 > out.txt 2> err.txt) || fail "(d)"
   row d_batch64_logging $rep $M $O/d$rep
+done
+# (e)
+BIGB1=${BIGB1:-$(ls -t ~/smol/runs/partb/b1/big_b1/checkpoint_*.txt.gz | head -1)}
+e0=$(zcat $BIGB1 | sed -n 2p | cut -d' ' -f2)
+for rep in 1 2; do
+  d=$O/e$rep; rm -rf $d; mkdir -p $d; cp $BIGB1 $d/
+  (cd $d && $GPU resume $(basename $BIGB1) --nsteps $((e0 + N)) --device 0 --set PHASED=1 > out.txt 2> err.txt) || fail "(e)"
+  row e_big_b1_logging $rep $N $d
 done

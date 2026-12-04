@@ -1,5 +1,6 @@
 #!/bin/bash
-# GPU build-out, stage 1 gates (docs/gpu_buildout.md, section 5). Usage: buildout.sh OUTDIR
+# GPU build-out gates, stages 1 and 2 (docs/gpu_buildout.md, section 5). Usage: buildout.sh OUTDIR
+#   (B4, stage 2, is described where it runs, at the end)
 #   B0: the branch's smol gives byte-identical output to main's smol: PHASED 0 and 1, base.conf
 #       fresh to 20k with every log on (GZIPLOGS, SPECIESFORGET, LIVEEVERY, KEEPCKPT 1 with
 #       CKPTKEEPEVERY: 10k and 20k are kept, 5k and 15k deleted), then
@@ -34,15 +35,17 @@ O=$(pwd); R=$O/buildout.txt; [ -n "${ONLY:-}" ] || : > $R
 say() { echo "$@" | tee -a $R; }
 run_gate() { [ -z "${ONLY:-}" ] || [[ " $ONLY " == *" $1 "* ]]; }
 # checkpoint structure (as experiments/phased/gates.sh): header, STEP, RNG, a MOLS block with as
-# many molecule lines as it declares
+# many molecule lines as it declares; with CELL_ENERGY, then an ENERGY block with as many values
 ckpt_ok() {  # file
   gzip -t $1 2>/dev/null || return 1
   [ "$(zcat $1 | awk '
     NR == 1 { ok = ($0 == "SMOLCKPT 1") } NR == 2 { ok = ok && ($1 == "STEP") } NR == 3 { ok = ok && ($1 == "RNG") }
     !m && /^MOLS [0-9]+$/ { m = 1; n = $2; i = NR; next }
     m && NR <= i + n { if (NF >= 5 && $1 ~ /^[0-9]+$/) k++; next }
+    m && !e && /^ENERGY [0-9]+$/ { e = 1; ne = $2; next }
+    e { v += NF; next }
     m && NF { bad = 1 }
-    END { print (ok && m && k == n && !bad) ? 1 : 0 }')" = 1 ]; }
+    END { print (ok && m && k == n && !bad && (!e || v == ne)) ? 1 : 0 }')" = 1 ]; }
 # stdout with the steps/s figure masked
 mask() { sed -E 's/, [0-9]+ steps\/s \|/, X steps\/s |/' $1; }
 # the run's output files (not the harness's)
@@ -175,4 +178,59 @@ done
 if [ "$(cat $d/status)" = 0 ] && grep -q "check: 3000 steps identical" $d/out.txt && grep -q SPECIESFORGET $d/s19019/log.txt; then
   say "G4 forget: 2 worlds x 3000 steps with SPECIESFORGET, a checkpoint every 1000: identical every step"
 else say "G4 forget: FAILED ($(grep -m1 -A2 'CHECK FAILED' $d/out.txt | tr '\n' ' '))"; fi
+fi
+
+# ---- B4 (stage 2: the B1 chemistry, OFFSPRINGLOG) ----
+#   (a) a fresh B1 small world (base.conf + the B1 settings), seed 21021, to 100k, small-world
+#       logging (GZIPLOGS, SPECIESFORGET, OFFSPRINGLOG, COPYEVERY 1000, CKPTEVERY 50k)
+#   (b) big_b1 from its latest checkpoint for 20k steps with its run.conf logging (CKPTEVERY
+#       10000 for the test; species ids start at NEXTSPECIES on both sides, as B1b)
+#   (c) --check (state, energy flows, lives totals and the energy ledger every step): the B1 gate
+#       world (experiments/phased) from 50k for 3000 steps (LYSIS 2, stalls); a dense 64x51
+#       world with LYSIS 1, E_STEP 0.05 and little influx (stalls, tanks, lysis), 4000 steps;
+#       big_b1 for 300 steps (LYSIS 2 releases)
+B1SET=("CELL_ENERGY 1" "LYSIS 2" "E_INIT 80" "E_MAX 80" "E_INFLUX 0.015" "E_DIFFUSE 0.05" "E_RETURN 0.85" "E_LYSIS 0.85" "E_MOL_MAX 80")
+BIGB1=${BIGB1:-$(ls -t ~/smol/runs/partb/b1/big_b1/checkpoint_*.txt.gz | head -1)}
+B1CK=${B1CK:-~/smol/runs/phased/gates/b1/t1/checkpoint_50000.txt.gz}
+if run_gate b4a; then
+d=$O/b4a
+for side in cpu gpu; do
+  rm -rf $d/$side; mkdir -p $d/$side
+  conf 21021 100000 "CKPTEVERY 50000" "GZIPLOGS 1" "SPECIESFORGET 1" "OFFSPRINGLOG 1" "COPYEVERY 1000" "PHASED 1" "THREADS 1" "${B1SET[@]}" > $d/$side/run.conf
+done
+(cd $d/cpu && $CPU run run.conf > out.txt 2>&1; echo $? > status) &
+(cd $d/gpu && $GPU run run.conf > out.txt 2> err.txt; echo $? > status)
+wait
+r=$(same $d/cpu $d/gpu $d/cpu/out.txt $d/gpu/out.txt) && res=PASS || res=FAIL
+say "B4a B1 small world fresh, seed 21021, to 100k: $r: $res"
+fi
+if run_gate b4b; then
+d=$O/b4b; s0=$(zcat $BIGB1 | sed -n 2p | cut -d' ' -f2); s1=$((s0 + 20000))
+SET="--set PHASED=1 --set THREADS=8 --set CKPTEVERY=10000"
+for side in cpu gpu; do rm -rf $d/$side; mkdir -p $d/$side; cp $BIGB1 $d/$side/; done
+(cd $d/cpu && $CPU resume $(basename $BIGB1) --nsteps $s1 $SET > out.txt 2>&1; echo $? > status) &
+(cd $d/gpu && $GPU resume $(basename $BIGB1) --nsteps $s1 $SET > out.txt 2> err.txt; echo $? > status)
+wait
+r=$(same $d/cpu $d/gpu $d/cpu/out.txt $d/gpu/out.txt) && res=PASS || res=FAIL
+say "B4b big_b1 $s0 + 20000 steps: $r: $res"
+fi
+if run_gate b4c; then
+d=$O/b4c; rm -rf $d; mkdir -p $d/gate $d/dense $d/big
+cp $B1CK $(dirname $B1CK)/species.tsv.gz $d/gate/
+{ printf 'GRIDX 64\nGRIDY 51\nMUTATE 0.002\nRANDSEED 11\nDECAY 0.001\nPHASED 1\nNSTEPS 4000\nCELL_ENERGY 1\nLYSIS 1\nE_INFLUX 0.005\nE_STEP 0.05\nE_INIT 10\nOFFSPRINGLOG 1\nCOPYEVERY 500\nCKPTEVERY 1000\n'
+  echo 'AGENT WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB'
+  for y in $(seq 10 34); do for x in $(seq 15 44); do [ $(( (x * 7 + y * 3) % 4 )) -ne 0 ] && echo "GRIDPOS $x $y"; done; done; } > $d/dense/run.conf
+cp $BIGB1 $d/big/
+(cd $d/gate && $GPU resume --check --steps 3000 --set OFFSPRINGLOG=1 $(basename $B1CK) > out.txt 2> err.txt; echo $? > status) &
+(cd $d/dense && $GPU run --check run.conf > out.txt 2> err.txt; echo $? > status) &
+(cd $d/big && $GPU resume --check --steps 300 --set PHASED=1 --set THREADS=1 $(basename $BIGB1) > out.txt 2> err.txt; echo $? > status)
+wait
+b4c=PASS
+for x in gate:3000 dense:4000 big:300; do
+  w=${x%:*}; n=${x#*:}
+  if [ "$(cat $d/$w/status)" = 0 ] && grep -q "check: $n steps identical" $d/$w/err.txt; then
+    say "B4c --check $w: $n steps, state, energy flows, lives and ledger identical every step"
+  else say "B4c --check $w: FAILED ($(grep -m1 -A2 'CHECK FAILED' $d/$w/err.txt | tr '\n' ' '))"; b4c=FAIL; fi
+done
+say "B4c per-step check with the B1 chemistry: $b4c"
 fi

@@ -7,7 +7,10 @@
 //! byte: popdy001.dat, species.tsv, copies.tsv, grid.snap, live.grid/live.json, checkpoints (with
 //! KEEPCKPT, CKPTKEEPEVERY, GZIPLOGS, SPECIESFORGET) and the progress lines smol prints (all but
 //! the steps/s figure identical). Species ids come from species.tsv(.gz) in the run's directory,
-//! as in smol. Only the classic chemistry is supported (see `supported`).
+//! as in smol. Supported: the classic chemistry and the B1 chemistry (CELL_ENERGY, LYSIS 1/2,
+//! E_STEP, the E_* parameters, OFFSPRINGLOG: energy.tsv, energy_sp.tsv, lives.tsv and the placed
+//! column of copies.tsv); see `supported`. The f64 sums behind energy.tsv are done on the host in
+//! the CPU's order (`ledger`), from logs the kernels keep in that order.
 //!
 //! Options: --nsteps N (run to step N, as smol), --steps S (run S steps), --set KEY=VALUE and
 //! --reseed S (as smol resume), --log NAME (each run's progress lines go to NAME in its
@@ -29,7 +32,7 @@ use cudarc::nvrtc::Ptx;
 use smol::config::Config;
 use smol::output::{checkpoint_text, progress_line, prune_checkpoints, read_species, write_checkpoint, Output};
 use smol::rng::{Rng, Xoshiro};
-use smol::world::{Bond, Observer, Stats, World};
+use smol::world::{Bond, EnergyStats, LifeAgg, Observer, Stats, World};
 use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -39,17 +42,22 @@ use std::time::Instant;
 const MAXB: usize = 2048;
 /// u32 words per Cell (see phased.cu): 0 slot, 1 species, 2 len | hi << 16, 3 dirty | side << 8,
 /// 4 partner, 5..9 pointer positions (word 5 + k: pointer k, side 0 | side 1 << 16), 9 sp_act,
-/// 10 sp_pas, 11 p0, 12 copied, 13..16 padding
+/// 10 sp_pas, 11 p0, 12 copied, 13 orig (active's | passive's << 16), 14 made, 15 copied
+/// (OFFSPRINGLOG's, the molecule's)
 const CW: usize = 16;
 /// u64 words per Ev
 const EW: usize = 14;
+/// u64 words per ED (an action's energy flows)
+const EDW: usize = 10;
+/// cells per block of field_kernel (phased.cu FB)
+const FB: usize = 256;
 /// u64 words per stream record (Rec)
 const RW: usize = 5;
 const NSTATS: usize = 17;
 /// queues of large alignments (phased.cu NQ)
 const NQ: usize = 4;
 /// per-world counters (phased.cu C_*)
-const NCTR: usize = 7;
+const NCTR: usize = 12;
 /// threads per block of the act kernel
 const ACT_BLOCK: u32 = 128;
 const HANDLE: u32 = 0x8000_0000;
@@ -132,6 +140,12 @@ struct Run {
     ckpts: Vec<String>,
     /// the progress line's counters since the last line
     stats: Stats,
+    /// CELL_ENERGY: the energy.tsv window's flows (World::e_stats); OFFSPRINGLOG: the lives.tsv
+    /// window's totals (World::lives)
+    e_stats: EnergyStats,
+    lives: smol::FastMap<u32, LifeAgg>,
+    /// --check: the ledger's total at the start of the current energy.tsv window
+    ledger0: f64,
     start: Instant,
 }
 
@@ -218,7 +232,14 @@ fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Op
     for (id, seq) in &known {
         map.insert(gpu_key(seq), *id);
     }
+    let mut out = out;
+    if cfg.offspring_log {
+        out.enable_offspring(&dir).unwrap_or_else(|e| bail(path, e));
+    }
     Run {
+        e_stats: EnergyStats::default(),
+        lives: smol::FastMap::default(),
+        ledger0: world.total_energy(),
         log: open_log(&dir, log),
         dir,
         cfg,
@@ -258,13 +279,13 @@ fn cpu_world(r: &Run) -> World {
     }
 }
 
-/// The options implemented: the classic chemistry under PHASED 1.
+/// The options implemented: the classic chemistry and the B1 chemistry (CELL_ENERGY, LYSIS,
+/// E_STEP, OFFSPRINGLOG) under PHASED 1.
 fn supported(c: &Config) -> Result<(), String> {
+    let env = |k: &str| std::env::var_os(k).is_some();
     let off = [
         (!c.phased, "PHASED 0 (the GPU runs PHASED 1 only; add --set PHASED=1)"),
-        (c.cell_energy, "CELL_ENERGY"),
-        (c.lysis_mode > 0, "LYSIS"),
-        (c.e_step != 0.0 && c.cell_energy, "E_STEP"),
+        (env("SMOL_CUTLOG") || env("SMOL_LYSISLOG"), "SMOL_CUTLOG / SMOL_LYSISLOG"),
         (c.parasite_free != 0, "PARASITEFREE"),
         (c.strandcopy, "STRANDCOPY"),
         (c.translate, "TRANSLATE"),
@@ -277,7 +298,6 @@ fn supported(c: &Config) -> Result<(), String> {
         (c.qsearch, "QSEARCH"),
         (c.bindlen != 0, "BINDLEN"),
         (c.bind_t != 0.0, "BIND_T"),
-        (c.offspring_log, "OFFSPRINGLOG"),
         (c.disturb_every > 0, "DISTURB"),
         (c.damage > 0.0, "DAMAGE"),
         (c.twosided || c.displace || c.vertical || c.depth > 1, "TWOSIDED/DISPLACE/VERTICAL/DEPTH"),
@@ -386,17 +406,62 @@ struct DevWorld {
     req: u64,
     res: u64,
     nreq: u64,
+    ce: u64,
+    ce2: u64,
+    tank: u64,
+    born: u64,
+    ed: u64,
+    erec: u64,
+    nerec: u64,
+    erec_end: u64,
+    fhdr: u64,
+    fval: u64,
+    nfv: u64,
+    deaths: u64,
+    ndeath: u64,
+    e_max: f64,
+    e_influx: f64,
+    e_diffuse: f64,
+    e_return: f64,
+    e_mol_max: f64,
+    e_lysis: f64,
+    e_step: f64,
+    energy: u32,
+    lysis: u32,
+    offlog: u32,
+    nblk: u32,
+    drain: u32,
+    ecap: u32,
+    fvcap: u32,
+    dcap: u32,
 }
 unsafe impl DeviceRepr for DevWorld {}
 
 /// The drain's small per-world values, in one device buffer (one download): offsets in u32
-/// words of each block of nw values (the binding cache count is one value, at H_BCOUNT * nw)
+/// words of each block of nw values (the binding cache count is one value, at H_BCOUNT * nw).
+/// H_NSTREAM ..= H_NDEATH are emptied at every drain.
 const H_ERR: usize = 0;
 const H_NSTREAM: usize = 1;
 const H_ALEN: usize = 2;
 const H_NKIN: usize = 3;
-const H_EXTINCT: usize = 4;
-const H_BCOUNT: usize = 5;
+const H_NEREC: usize = 4;
+const H_NFV: usize = 5;
+const H_NDEATH: usize = 6;
+const H_EXTINCT: usize = 7;
+const H_BCOUNT: usize = 8;
+
+/// One world's energy and OFFSPRINGLOG data from one drain, for the host to add up in the CPU's
+/// order (`ledger`): per step, the field log (field_kernel) and the end of its energy records;
+/// the records; the deaths; the drain's species ids (handles in records and deaths).
+struct EData {
+    steps: usize,
+    ids: Vec<u32>,
+    fhdr: Vec<u64>,
+    fval: Vec<u64>,
+    rec: Vec<u64>,
+    rend: Vec<u32>,
+    deaths: Vec<u64>,
+}
 
 struct Dev {
     bcache: CudaSlice<u32>,
@@ -440,6 +505,23 @@ struct Dev {
     /// --profile: seconds in the drain's downloads and in its host work
     t_dl: f64,
     t_host: f64,
+    /// stage 2: cell energies (and field_kernel's output), tanks, energy records and their step
+    /// ends, field logs, deaths (see DevWorld); capacities per world
+    ce: CudaSlice<f64>,
+    ce2: CudaSlice<f64>,
+    tank: CudaSlice<f64>,
+    erec: CudaSlice<u64>,
+    erec_end: CudaSlice<u32>,
+    fhdr: CudaSlice<u64>,
+    fval: CudaSlice<u64>,
+    deaths: CudaSlice<u64>,
+    energy: bool,
+    offlog: bool,
+    drain: usize,
+    nblk: usize,
+    ecap: usize,
+    fvcap: usize,
+    dcap: usize,
 }
 
 fn ptr<T>(s: &CudaSlice<T>, st: &CudaStream) -> u64 {
@@ -456,6 +538,10 @@ struct Image {
     freel: Vec<u32>,
     nfree: Vec<u32>,
     nslots: Vec<u32>,
+    /// CELL_ENERGY: per cell, its energy and its molecule's tank; OFFSPRINGLOG: birth steps
+    ce: Vec<f64>,
+    tank: Vec<f64>,
+    born: Vec<u32>,
 }
 
 fn image(runs: &[Run], ncells: usize, fcap: usize) -> Image {
@@ -468,11 +554,17 @@ fn image(runs: &[Run], ncells: usize, fcap: usize) -> Image {
         freel: vec![0; nw * fcap],
         nfree: vec![0; nw],
         nslots: vec![0; nw],
+        ce: vec![0.0; nw * ncells],
+        tank: vec![0.0; nw * ncells],
+        born: vec![0; nw * ncells],
     };
     for (w, r) in runs.iter().enumerate() {
         let wd = &r.world;
         let gx = wd.gx();
         let base = w * ncells;
+        if wd.energy_on() {
+            im.ce[base..base + ncells].copy_from_slice(wd.cell_energy());
+        }
         let cell_of = |i: usize| -> usize { base + wd.mols()[i].y * gx + wd.mols()[i].x };
         // seed molecules have had step 1's turn (World::new); a restored world's turns are 0
         let turn0 = if r.text.is_none() { r.step as u32 + 1 } else { 0 };
@@ -486,13 +578,19 @@ fn image(runs: &[Run], ncells: usize, fcap: usize) -> Image {
             c[2] = m.strand.len() as u32 | (raw.len() as u32) << 16;
             im.strand[g * MAXB..g * MAXB + raw.len()].copy_from_slice(raw);
             im.turn[g] = turn0;
+            im.tank[g] = m.energy;
+            im.born[g] = u32::try_from(m.born).expect("birth step past u32");
+            c[14] = m.made;
+            c[15] = m.copied;
             match &m.bond {
                 Bond::Free => im.st[g] = FREE,
                 Bond::Passive { partner } => {
                     im.st[g] = PASSIVE;
                     c[4] = cell_of(*partner) as u32;
                 }
-                Bond::Active { partner, ptr, sp_act, sp_pas, p0, copied, .. } => {
+                Bond::Active { partner, ptr, sp_act, sp_pas, p0, copied, orig, .. } => {
+                    assert!(orig[0] <= 0xffff && orig[1] <= 0xffff, "orig too large");
+                    c[13] = orig[0] | orig[1] << 16;
                     im.st[g] = ACTIVE;
                     let side = (0..4).fold(0u32, |a, k| a | (ptr.side[k] as u32) << k);
                     c[3] = 1 | side << 8;
@@ -621,6 +719,30 @@ impl Dev {
         let req = s.alloc_zeros::<u64>(NQ * 4 * nthreads).unwrap();
         let res = s.alloc_zeros::<u32>(NQ * 5 * nthreads).unwrap();
         let nreq = s.alloc_zeros::<u32>(NQ * ncol).unwrap();
+        // stage 2 (one-element buffers when off). Room per world between drains: energy records
+        // for 0.25 words per cell per step (big_b1: about 0.13), field values for 1/16, deaths
+        // for 1/100 (big_b1: about 1/1000); an overflow stops the run with an error
+        let (energy, offlog) = (c0.cell_energy, c0.offspring_log);
+        let nblk = ncells.div_ceil(FB);
+        let on = |b: bool, n: usize| if b { n } else { 1 };
+        let ecap = on(energy, (ncells * drain / 4).max(1 << 20));
+        let fvcap = on(energy, (ncells * drain / 16).max(1 << 16));
+        let dcap = on(offlog, (ncells * drain / 100).max(1 << 16));
+        assert!(ecap < u32::MAX as usize && fvcap < u32::MAX as usize, "--drain too large for the energy logs");
+        let ce = s.clone_htod(if energy { &im.ce[..] } else { &[0.0][..] }).unwrap();
+        let ce2 = s.alloc_zeros::<f64>(on(energy, nw * ncells)).unwrap();
+        let tank = s.clone_htod(if energy { &im.tank[..] } else { &[0.0][..] }).unwrap();
+        let born = s.clone_htod(if offlog { &im.born[..] } else { &[0][..] }).unwrap();
+        let ed = s.alloc_zeros::<u64>(on(energy, ncol * nthreads * EDW)).unwrap();
+        let erec = s.alloc_zeros::<u64>(on(energy, nw * ecap)).unwrap();
+        let erec_end = s.alloc_zeros::<u32>(on(energy, nw * drain)).unwrap();
+        let fhdr = s.alloc_zeros::<u64>(on(energy, nw * drain * nblk)).unwrap();
+        let fval = s.alloc_zeros::<u64>(on(energy, nw * fvcap)).unwrap();
+        let deaths = s.alloc_zeros::<u64>(on(offlog, nw * dcap * 2)).unwrap();
+        if energy {
+            // the scans in merge_kernel pack per-world counts in 21 and 22 bits
+            assert!(3 * ncells < 1 << 21 && 9 * ncells < 1 << 22, "grid too large for the merge kernel's energy records");
+        }
         let dw = DevWorld {
             st: ptr(&st, s),
             turn: ptr(&turn, s),
@@ -681,15 +803,45 @@ impl Dev {
             req: ptr(&req, s),
             res: ptr(&res, s),
             nreq: ptr(&nreq, s),
+            ce: ptr(&ce, s),
+            ce2: ptr(&ce2, s),
+            tank: ptr(&tank, s),
+            born: ptr(&born, s),
+            ed: ptr(&ed, s),
+            erec: ptr(&erec, s),
+            nerec: h(H_NEREC),
+            erec_end: ptr(&erec_end, s),
+            fhdr: ptr(&fhdr, s),
+            fval: ptr(&fval, s),
+            nfv: h(H_NFV),
+            deaths: ptr(&deaths, s),
+            ndeath: h(H_NDEATH),
+            e_max: c0.e_max,
+            e_influx: c0.e_influx,
+            e_diffuse: c0.e_diffuse,
+            e_return: c0.e_return,
+            e_mol_max: c0.e_mol_max,
+            e_lysis: c0.e_lysis,
+            e_step: c0.e_step,
+            energy: energy as u32,
+            lysis: c0.lysis_mode as u32,
+            offlog: offlog as u32,
+            nblk: nblk as u32,
+            drain: drain as u32,
+            ecap: ecap as u32,
+            fvcap: fvcap as u32,
+            dcap: dcap as u32,
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
             Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey), Box::new(req), Box::new(res), Box::new(nreq),
+            Box::new(born), Box::new(ed),
         ];
         Dev {
             bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,
             keys, order, stats, _keep: keep, dw, nw, ncells, fcap, scap, acap, kcap, t_dl: 0.0, t_host: 0.0,
             spc, spsize, spused: vec![vec![false; spsize]; nw], spcount: vec![0; nw],
+            ce, ce2, tank, erec, erec_end, fhdr, fval, deaths, energy, offlog, drain, nblk, ecap, fvcap, dcap,
         }
     }
 
@@ -697,18 +849,21 @@ impl Dev {
     /// calls): new species and products go to each run's Output; kin binds of different handles
     /// are counted; with `counters`, the counters are added to each run's (they accumulate on the
     /// device until read). Then every handle on the device becomes its id (resolve_kernel). Runs
-    /// that have stopped have nothing in the stream. Returns each world's extinction step (0: none).
-    fn drain(&mut self, runs: &mut [Run], resolve_f: &cudarc::driver::CudaFunction, put_f: &cudarc::driver::CudaFunction, counters: bool) -> Vec<u32> {
+    /// that have stopped have nothing in the stream. `steps`: the batch's steps. Returns each
+    /// world's extinction step (0: none) and (CELL_ENERGY, OFFSPRINGLOG) its energy and death
+    /// logs, for `ledger` (`steps` still to be cut at an extinction).
+    fn drain(&mut self, runs: &mut [Run], resolve_f: &cudarc::driver::CudaFunction, put_f: &cudarc::driver::CudaFunction, counters: bool, steps: usize) -> (Vec<u32>, Vec<Option<EData>>) {
         let s = self.stream.clone();
         let s = &s;
         let nw = self.nw;
         let hdr = s.clone_dtoh(&self.hdr).unwrap();
         let part = |k: usize| &hdr[k * nw..(k + 1) * nw];
         let (err, ns, al, nk) = (part(H_ERR), part(H_NSTREAM), part(H_ALEN), part(H_NKIN));
+        let (ne, nf, nd) = (part(H_NEREC), part(H_NFV), part(H_NDEATH));
         for (w, &e) in err.iter().enumerate() {
             if e != 0 {
                 die(&format!(
-                    "{}: device error flags {e:#x} (1: species stream full, 4: sequence arena full, 8: kin log full: lower --drain; 2: replay mismatch; 16: pointer position past 65535)",
+                    "{}: device error flags {e:#x} (1: species stream full, 4: sequence arena full, 8: kin log full, 32: energy records full, 64: field log full, 128: death log full: lower --drain; 2: replay mismatch; 16: pointer position past 65535)",
                     runs[w].dir.display()
                 ));
             }
@@ -723,6 +878,26 @@ impl Dev {
                 let arena = if al[w] > 0 { s.clone_dtoh(&self.arena.slice(w * self.acap..w * self.acap + al[w] as usize)).unwrap() } else { Vec::new() };
                 let kin = if nk[w] > 0 { s.clone_dtoh(&self.kin.slice(w * self.kcap..w * self.kcap + nk[w] as usize)).unwrap() } else { Vec::new() };
                 (recs, arena, kin)
+            })
+            .collect();
+        // the energy and death logs (whole, for every world: the host cuts them at extinctions)
+        let dl64 = |b: &CudaSlice<u64>, lo: usize, n: usize| if n > 0 { s.clone_dtoh(&b.slice(lo..lo + n)).unwrap() } else { Vec::new() };
+        let mut edata: Vec<Option<EData>> = (0..nw)
+            .map(|w| {
+                if !self.energy && !self.offlog {
+                    return None;
+                }
+                let (dr, nb) = (self.drain, self.nblk);
+                let e = self.energy;
+                Some(EData {
+                    steps,
+                    ids: Vec::new(),
+                    fhdr: if e { dl64(&self.fhdr, w * dr * nb, steps * nb) } else { Vec::new() },
+                    fval: if e { dl64(&self.fval, w * self.fvcap, nf[w] as usize) } else { Vec::new() },
+                    rec: if e { dl64(&self.erec, w * self.ecap, ne[w] as usize) } else { Vec::new() },
+                    rend: if e { s.clone_dtoh(&self.erec_end.slice(w * dr..w * dr + steps)).unwrap() } else { Vec::new() },
+                    deaths: if self.offlog { dl64(&self.deaths, w * self.dcap * 2, nd[w] as usize * 2) } else { Vec::new() },
+                })
             })
             .collect();
         let t1 = Instant::now();
@@ -785,6 +960,12 @@ impl Dev {
                 r.stats.products += c[4];
                 r.stats.pair_decays += c[5];
                 r.stats.instr += c[6];
+                let e = &mut r.e_stats;
+                e.copies_paid += c[7];
+                e.stalls += c[8];
+                e.lysis_events += c[9];
+                e.lysis_released += c[10];
+                e.lysed_syms += c[11];
             }
             (ids, born)
         });
@@ -792,9 +973,12 @@ impl Dev {
         let mut flat: Vec<u32> = Vec::new();
         let mut offs: Vec<u32> = Vec::with_capacity(nw);
         let mut born = Vec::new();
-        for (ids, b) in per {
+        for (w, (ids, b)) in per.into_iter().enumerate() {
             offs.push(flat.len() as u32);
-            flat.extend(ids);
+            flat.extend_from_slice(&ids);
+            if let Some(e) = &mut edata[w] {
+                e.ids = ids;
+            }
             born.extend(b);
         }
         assert!(flat.iter().all(|&id| id < HANDLE), "species id too large");
@@ -802,8 +986,8 @@ impl Dev {
             s.memcpy_htod(&flat, &mut self.ids.slice_mut(0..flat.len())).unwrap();
         }
         s.memcpy_htod(&offs, &mut self.idsoff).unwrap();
-        // nstream, alen and nkin are contiguous
-        s.memset_zeros(&mut self.hdr.slice_mut(H_NSTREAM * nw..(H_NKIN + 1) * nw)).unwrap();
+        // nstream, alen, nkin, nerec, nfv and ndeath are contiguous
+        s.memset_zeros(&mut self.hdr.slice_mut(H_NSTREAM * nw..(H_NDEATH + 1) * nw)).unwrap();
         if counters {
             s.memset_zeros(&mut self.ctr).unwrap();
         }
@@ -820,7 +1004,7 @@ impl Dev {
         }
         // the new species, for the device's known-species tables
         self.spc_add(&born, true, put_f);
-        part(H_EXTINCT).to_vec()
+        (part(H_EXTINCT).to_vec(), edata)
     }
 
     /// Empty world w's known-species table (SPECIESFORGET).
@@ -904,6 +1088,7 @@ impl Dev {
         let freel = s.clone_dtoh(&self.freel).unwrap();
         let nfree = s.clone_dtoh(&self.nfree).unwrap();
         let nslots = s.clone_dtoh(&self.nslots).unwrap();
+        let (ce, tank) = if self.energy { self.energies() } else { (Vec::new(), Vec::new()) };
         let n = self.ncells;
         let mut out = Vec::new();
         for (w, r) in runs.iter().enumerate() {
@@ -964,11 +1149,111 @@ impl Dev {
                     }
                     x => panic!("bad cell state {x}"),
                 };
-                writeln!(t, "{i} {} {} {} {seq} {bond}", c % gx, c / gx, sp(cw[1])).unwrap();
+                if self.energy {
+                    // CELL_ENERGY: the tank's bits, and an active's orig
+                    let o = if st[g] == ACTIVE { format!(" o={},{}", cw[13] & 0xffff, cw[13] >> 16) } else { String::new() };
+                    writeln!(t, "{i} {} {} {} {seq} {bond} e={:x}{o}", c % gx, c / gx, sp(cw[1]), tank[g].to_bits()).unwrap();
+                } else {
+                    writeln!(t, "{i} {} {} {} {seq} {bond}", c % gx, c / gx, sp(cw[1])).unwrap();
+                }
+            }
+            if self.energy {
+                writeln!(t, "ENERGY {n}").unwrap();
+                for row in ce[w * n..(w + 1) * n].chunks(gx) {
+                    let r: Vec<String> = row.iter().map(|e| format!("{:x}", e.to_bits())).collect();
+                    writeln!(t, "{}", r.join(" ")).unwrap();
+                }
             }
             out.push(t);
         }
         out
+    }
+
+    /// Every cell's energy and tank (all worlds).
+    fn energies(&self) -> (Vec<f64>, Vec<f64>) {
+        (self.stream.clone_dtoh(&self.ce).unwrap(), self.stream.clone_dtoh(&self.tank).unwrap())
+    }
+}
+
+/// Add one drain's energy and death logs to the run's windows, in the CPU's order: per step,
+/// World::energy_influx's sums (influx, then the cap excess when diffusing), then the step's
+/// actions' flows in commit order (EDelta::apply); the deaths (record_death; integer totals, so
+/// in any order). Species handles are this drain's lookups.
+fn ledger(r: &mut Run, e: &EData, nblk: usize) {
+    let id_of = |h: u32| if h & HANDLE == 0 { h } else { e.ids[(h & !HANDLE) as usize] };
+    let c = &r.cfg;
+    if c.cell_energy {
+        let (inf, diffuse) = (c.e_influx, c.e_diffuse > 0.0);
+        let st = &mut r.e_stats;
+        let mut ri = 0usize;
+        for s in 0..e.steps {
+            let hs = &e.fhdr[s * nblk..(s + 1) * nblk];
+            let mut added = 0.0;
+            for &h in hs {
+                let (ni, nx, base) = ((h & 0x1ff) as usize, ((h >> 9) & 0x1ff) as usize, (h >> 32) as usize);
+                let mut k = 0;
+                for x in 0..nx {
+                    let before = e.fval[base + 2 * x] as usize;
+                    while k < before {
+                        added += inf;
+                        k += 1;
+                    }
+                    added += f64::from_bits(e.fval[base + 2 * x + 1]);
+                }
+                while k < ni {
+                    added += inf;
+                    k += 1;
+                }
+            }
+            st.influx += added;
+            if diffuse {
+                let mut over = 0.0;
+                for &h in hs {
+                    let (nx, no, base) = (((h >> 9) & 0x1ff) as usize, ((h >> 18) & 0x1ff) as usize, (h >> 32) as usize);
+                    for &v in &e.fval[base + 2 * nx..base + 2 * nx + no] {
+                        over += f64::from_bits(v);
+                    }
+                }
+                st.heat_cap += over;
+            }
+            let end = e.rend[s] as usize;
+            while ri < end {
+                let h = e.rec[ri];
+                let m = (h & 0xff) as u32;
+                let mut f = [0.0f64; 8];
+                let mut j = ri + 1;
+                for (k, v) in f.iter_mut().enumerate() {
+                    if m >> k & 1 == 1 {
+                        *v = f64::from_bits(e.rec[j]);
+                        j += 1;
+                    }
+                }
+                ri = j;
+                // a zero adds nothing (the sums are never -0)
+                let fields = [&mut st.heat_decay, &mut st.heat_lost, &mut st.heat_lysis, &mut st.heat_copy, &mut st.heat_cap, &mut st.heat_step, &mut st.spent_mol, &mut st.spent_cell];
+                for (k, acc) in fields.into_iter().enumerate() {
+                    if m >> k & 1 == 1 {
+                        *acc += f[k];
+                    }
+                }
+                if h >> 8 & 1 == 1 {
+                    let sp = st.sp.entry(id_of((h >> 32) as u32)).or_insert((0.0, 0.0, 0));
+                    sp.0 += f[6];
+                    sp.1 += f[7];
+                    sp.2 += (h >> 16) & 0xffff;
+                }
+            }
+        }
+    }
+    for d in e.deaths.chunks(2) {
+        let (sp, life, made, copied) = (id_of(d[0] as u32), d[0] >> 32, d[1] & 0xffff_ffff, d[1] >> 32);
+        let a = r.lives.entry(sp).or_default();
+        a.died += 1;
+        a.life_sum += life;
+        a.made_any += (made > 0) as u64;
+        a.made_sum += made;
+        a.copied_any += (copied > 0) as u64;
+        a.copied_sum += copied;
     }
 }
 
@@ -986,6 +1271,10 @@ fn checkpoint(r: &Run, text: &str) -> String {
 /// due, its step, checkpoint text and the live view's pick and strands.
 struct Pending {
     view: Option<View>,
+    /// every cell's energy and tank, when an energy.tsv row is due
+    energy: Option<(Vec<f64>, Vec<f64>)>,
+    /// per world: the batch's energy and death logs (added to the run's windows first)
+    edata: Vec<Option<EData>>,
     due: Vec<Due>,
 }
 
@@ -1008,18 +1297,25 @@ fn live_mols(v: &View, w: usize, nc: usize) -> (Vec<usize>, Vec<(u32, bool, usiz
 /// Which outputs smol's step loop makes after step `t` of a run (bin/smol.rs).
 fn view_due(r: &Run, t: u64) -> bool {
     let c = &r.cfg;
-    t % c.popdy_every == 0 || t % c.snap_every == 0 || (c.live_every > 0 && t % c.live_every == 0) || t % c.ckpt_every == 0 || t % 1000 == 0 || r.extinct == Some(t)
+    t % c.popdy_every == 0 || t % c.snap_every == 0 || (c.live_every > 0 && t % c.live_every == 0) || t % c.ckpt_every == 0 || t % 1000 == 0 || r.extinct == Some(t) || energy_due(r, t)
+}
+
+/// An energy.tsv row after step t (bin/smol.rs).
+fn energy_due(r: &Run, t: u64) -> bool {
+    r.cfg.cell_energy && t % r.cfg.copy_every == 0
 }
 
 /// After a drain: read what the batch's outputs need from the device (`due`: the worlds that
 /// reached their batch end or died out in it). SPECIESFORGET is done here, before the next batch
 /// runs (its lookups must see the forgetting; the device's table is emptied with it).
-fn prepare(runs: &mut [Run], due: &[bool], dev: &mut Dev) -> Pending {
+fn prepare(runs: &mut [Run], due: &[bool], dev: &mut Dev, edata: Vec<Option<EData>>) -> Pending {
     let need_view = runs.iter().zip(due).any(|(r, &d)| d && view_due(r, r.step));
     let need_text = runs.iter().zip(due).any(|(r, &d)| d && r.step % r.cfg.ckpt_every == 0);
+    let need_energy = runs.iter().zip(due).any(|(r, &d)| d && energy_due(r, r.step));
     let view = if need_view { Some(dev.view()) } else { None };
     let mut texts = if need_text { dev.texts(runs).into_iter().map(Some).collect() } else { vec![None; runs.len()] };
-    let mut out = Pending { view: None, due: Vec::new() };
+    let energy = if need_energy { Some(dev.energies()) } else { None };
+    let mut out = Pending { view: None, energy, edata, due: Vec::new() };
     for (w, r) in runs.iter_mut().enumerate() {
         if !due[w] {
             continue;
@@ -1057,8 +1353,8 @@ fn prepare(runs: &mut [Run], due: &[bool], dev: &mut Dev) -> Pending {
 
 /// What smol's step loop does after step `d.t` (bin/smol.rs), for world `d.w` of the batch:
 /// popdy, snapshot, live view, copies, checkpoint (KEEPCKPT, SPECIESFORGET), progress line,
-/// extinction. Host only.
-fn outputs(r: &mut Run, d: &Due, view: Option<&View>, nc: usize) {
+/// extinction. Host only. `energy`: every cell's energy and tank (energy.tsv).
+fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>, Vec<f64>)>, nc: usize) {
     let (t, w) = (d.t, d.w);
     let c = r.cfg.clone();
     let dir = r.dir.clone();
@@ -1087,13 +1383,27 @@ fn outputs(r: &mut Run, d: &Due, view: Option<&View>, nc: usize) {
     if let Some((pick, seqs)) = &d.live {
         r.out.live_frame(&dir, t, c.gridx, c.gridy, &vals(), pick, &mut |k| seqs[&k].clone()).unwrap_or_else(fail);
     }
+    if energy_due(r, t) {
+        // output::energy_log: cells in cell order, molecules in slot order
+        let (ce, tank) = energy.expect("cell energies");
+        let v = view.expect("cell view");
+        let mut mols: Vec<(u32, u32, f64)> = cells().map(|g| (v.gat[3 * g + 1], v.gat[3 * g + 2], tank[g])).collect();
+        mols.sort_unstable_by_key(|m| m.0);
+        let cells_e: f64 = ce[w * nc..(w + 1) * nc].iter().sum();
+        let mols_e: f64 = mols.iter().map(|m| m.1 as f64 + m.2).sum();
+        let tank_e: f64 = mols.iter().map(|m| m.2).sum();
+        let st = std::mem::take(&mut r.e_stats);
+        smol::output::energy_row(&dir, t, mols.len(), cells_e + mols_e, cells_e, nc, tank_e, &st).unwrap_or_else(fail);
+    }
     if t % c.copy_every == 0 {
         r.out.flush_copies(t).unwrap_or_else(fail);
+        r.out.flush_lives_of(t, &mut r.lives).unwrap_or_else(fail);
     }
     if t % c.ckpt_every == 0 {
         r.out.flush_copies(t).unwrap_or_else(fail);
         let name = checkpoint(r, d.text.as_ref().expect("checkpoint text"));
         r.ckpts.push(name);
+        r.out.flush_lives_of(t, &mut r.lives).unwrap_or_else(fail);
         r.out.rotate_logs().unwrap_or_else(fail);
         if let Some((forgot, kept)) = d.forget {
             // done in `prepare`
@@ -1115,16 +1425,34 @@ fn outputs(r: &mut Run, d: &Due, view: Option<&View>, nc: usize) {
     }
 }
 
-fn write_outputs(runs: &mut [Run], p: Pending, nc: usize) {
+fn write_outputs(runs: &mut [Run], p: Pending, nc: usize, nblk: usize) {
     let mut by_world: Vec<Option<&Due>> = vec![None; runs.len()];
     for d in &p.due {
         by_world[d.w] = Some(d);
     }
     par_runs(runs, |w, r| {
+        if let Some(e) = &p.edata[w] {
+            ledger(r, e, nblk);
+        }
         if let Some(d) = by_world[w] {
-            outputs(r, d, p.view.as_ref(), nc);
+            outputs(r, d, p.view.as_ref(), p.energy.as_ref(), nc);
         }
     });
+}
+
+/// --check: an energy window's flows, every f64 as its bits.
+fn estats_text(s: &EnergyStats) -> String {
+    let f = [s.influx, s.heat_decay, s.heat_lost, s.heat_lysis, s.heat_copy, s.heat_cap, s.heat_step, s.spent_mol, s.spent_cell].map(f64::to_bits);
+    let mut sp: Vec<_> = s.sp.iter().map(|(k, v)| (*k, v.0.to_bits(), v.1.to_bits(), v.2)).collect();
+    sp.sort_unstable();
+    format!("{f:x?} {:?} {sp:x?}", [s.copies_paid, s.stalls, s.lysis_events, s.lysis_released, s.lysed_syms])
+}
+
+/// --check: OFFSPRINGLOG's totals.
+fn lives_text(l: &smol::FastMap<u32, LifeAgg>) -> String {
+    let mut v: Vec<_> = l.iter().map(|(k, a)| (*k, a.died, a.life_sum, a.made_any, a.made_sum, a.copied_any, a.copied_sum)).collect();
+    v.sort_unstable();
+    format!("{v:?}")
 }
 
 fn first_diff(a: &str, b: &str) -> Option<(usize, String, String)> {
@@ -1310,6 +1638,13 @@ fn main() {
             if (c.gridx, c.gridy, c.maxl, c.mutate.to_bits(), c.decay.to_bits()) != (c0.gridx, c0.gridy, c0.maxl, c0.mutate.to_bits(), c0.decay.to_bits()) {
                 die(&format!("{}: a batch needs the same GRIDX, GRIDY, MAXLEN, MUTATE and DECAY", p.display()));
             }
+            let chem = |c: &Config| {
+                let e = [c.e_max, c.e_influx, c.e_diffuse, c.e_return, c.e_mol_max, c.e_lysis, c.e_step].map(f64::to_bits);
+                (c.cell_energy, c.lysis_mode, c.offspring_log, e)
+            };
+            if chem(c) != chem(c0) {
+                die(&format!("{}: a batch needs the same CELL_ENERGY, LYSIS, E_* and OFFSPRINGLOG", p.display()));
+            }
         }
         runs.push(r);
     }
@@ -1342,12 +1677,16 @@ fn main() {
         Err(_) => Ptx::from_src(include_str!(concat!(env!("OUT_DIR"), "/phased.ptx"))),
     };
     let module = ctx.load_module(ptx).unwrap();
-    let act_f = module.load_function("act_kernel").unwrap();
+    // the stage 2 code (CELL_ENERGY, LYSIS, OFFSPRINGLOG) is in its own kernels (_e), so that the
+    // classic chemistry runs without it
+    let e = if runs[0].cfg.cell_energy || runs[0].cfg.offspring_log { "_e" } else { "" };
+    let act_f = module.load_function(&format!("act_kernel{e}")).unwrap();
     let merge_f = module.load_function("merge_kernel").unwrap();
     let align_f = module.load_function("align_kernel").unwrap();
-    let replay_f = module.load_function("replay_kernel").unwrap();
+    let replay_f = module.load_function(&format!("replay_kernel{e}")).unwrap();
     let resolve_f = module.load_function("resolve_kernel").unwrap();
     let put_f = module.load_function("spc_put_kernel").unwrap();
+    let field_f = module.load_function("field_kernel").unwrap();
     let queue = queue.unwrap_or(runs.len() > 1);
     // known-species table entries per world (a power of two): 8 per cell, at least 64k
     let spsize = spsize.unwrap_or_else(|| (8 * gx * gy).next_power_of_two().max(1 << 16));
@@ -1368,7 +1707,8 @@ fn main() {
     let align_cfg = LaunchConfig { grid_dim: (256, 1, 1), block_dim: (512, 1, 1), shared_mem_bytes: 0 };
     let replay_cfg = LaunchConfig { grid_dim: (64, 1, 1), block_dim: (128, 1, 1), shared_mem_bytes: 0 };
     let merge_cfg = LaunchConfig { grid_dim: (nw as u32, 1, 1), block_dim: (1024, 1, 1), shared_mem_bytes: 0 };
-    let (mut t_act, mut t_merge, mut t_drain, mut t_prep, mut t_out) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
+    let field_cfg = LaunchConfig { grid_dim: (dev.nblk as u32, nw as u32, 1), block_dim: (FB as u32, 1, 1), shared_mem_bytes: 0 };
+    let (mut t_act, mut t_merge, mut t_drain, mut t_prep, mut t_out, mut t_field) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
     let mut pending: Option<Pending> = None;
     let t0 = Instant::now();
     for r in runs.iter_mut() {
@@ -1409,6 +1749,18 @@ fn main() {
         dev.stream.memcpy_htod(&order, &mut dev.order).unwrap();
         for s in 0..d {
             let (sidx, dn) = (s as u32, (done + s as u64) as u32);
+            if dev.energy {
+                // World::energy_influx, before the phases
+                let ta = Instant::now();
+                let mut b = dev.stream.launch_builder(&field_f);
+                b.arg(&dev.dw).arg(&sidx);
+                unsafe { b.launch(field_cfg) }.unwrap();
+                dev.stream.memcpy_dtod(&dev.ce2, &mut dev.ce).unwrap();
+                if profile {
+                    dev.stream.synchronize().unwrap();
+                    t_field += ta.elapsed().as_secs_f64();
+                }
+            }
             for p in 0..ncol as u32 {
                 let ta = Instant::now();
                 // one world: only as many blocks as the phase's colour has cells
@@ -1446,24 +1798,30 @@ fn main() {
         // the previous batch's outputs, written while the GPU runs this one
         if let Some(p) = pending.take() {
             let to = Instant::now();
-            write_outputs(&mut runs, p, dev.ncells);
+            write_outputs(&mut runs, p, dev.ncells, dev.nblk);
             t_out += to.elapsed().as_secs_f64();
         }
         let td = Instant::now();
-        // the counters are needed only for progress lines (they stop with a world)
-        let counters = runs.iter().any(|r| r.extinct.is_none() && (r.step + d as u64) % 1000 == 0);
-        let ext = dev.drain(&mut runs, &resolve_f, &put_f, counters);
+        // the counters are needed for progress lines (they stop with a world) and energy.tsv
+        // (a world can die out at any step, so every drain)
+        let counters = dev.energy || runs.iter().any(|r| r.extinct.is_none() && (r.step + d as u64) % 1000 == 0);
+        let (ext, mut edata) = dev.drain(&mut runs, &resolve_f, &put_f, counters, d);
         t_drain += td.elapsed().as_secs_f64();
         // which worlds reached a step with outputs (or died out) in this batch
         let mut due = vec![false; nw];
         for (w, r) in runs.iter_mut().enumerate() {
             if r.extinct.is_some() {
+                // stopped before this batch: nothing of it is its
+                edata[w] = None;
                 continue;
             }
             if ext[w] != 0 {
                 let e = ext[w] as u64;
                 let k = (e - r.step - 1) as usize;
                 r.rng.s = snaps[w][k];
+                if let Some(ed) = &mut edata[w] {
+                    ed.steps = k + 1;
+                }
                 r.step = e;
                 r.extinct = Some(e);
                 eprintln!("smol-gpu: {}: EXTINCT at step {e}", r.dir.display());
@@ -1473,29 +1831,80 @@ fn main() {
             due[w] = true;
         }
         let tp = Instant::now();
-        pending = Some(prepare(&mut runs, &due, &mut dev));
+        let mut p = prepare(&mut runs, &due, &mut dev, edata);
         t_prep += tp.elapsed().as_secs_f64();
-        if check {
-            // in step with the CPU world: write them now
-            write_outputs(&mut runs, pending.take().unwrap(), dev.ncells);
-        }
         done += d as u64;
-        if check {
+        if !check {
+            pending = Some(p);
+        } else {
+            // in step with the CPU world: the ledger, the comparison, then the outputs
+            for (w, r) in runs.iter_mut().enumerate() {
+                if let Some(e) = p.edata[w].take() {
+                    ledger(r, &e, dev.nblk);
+                }
+            }
             let texts = dev.texts(&runs);
+            let mut stepped = vec![false; nw];
             for (w, c) in cpu.iter_mut().enumerate() {
                 if runs[w].extinct.is_some_and(|e| c.step >= e) {
                     continue;
                 }
                 c.step(&mut Nop);
-                let want = checkpoint_text(c, &runs[w].cfg_text);
-                if let Some((line, cpu_l, gpu_l)) = first_diff(&want, &texts[w]) {
-                    eprintln!("smol-gpu: CHECK FAILED: world {w} ({}), step {}, checkpoint line {line}", runs[w].dir.display(), c.step);
+                stepped[w] = true;
+                let r = &runs[w];
+                let fail = |what: &str, cpu_l: &str, gpu_l: &str| {
+                    eprintln!("smol-gpu: CHECK FAILED: world {w} ({}), step {}, {what}", r.dir.display(), c.step);
                     eprintln!("  cpu: {}", &cpu_l[..cpu_l.len().min(400)]);
                     eprintln!("  gpu: {}", &gpu_l[..gpu_l.len().min(400)]);
                     std::process::exit(2);
+                };
+                let want = checkpoint_text(c, &r.cfg_text);
+                if let Some((line, cpu_l, gpu_l)) = first_diff(&want, &texts[w]) {
+                    fail(&format!("checkpoint line {line}"), &cpu_l, &gpu_l);
                 }
-                if runs[w].cfg.species_forget && c.step % runs[w].cfg.ckpt_every == 0 {
+                // the energy window's flows and the lives totals, bit for bit
+                if r.cfg.cell_energy {
+                    let (a, b) = (estats_text(&c.e_stats), estats_text(&r.e_stats));
+                    if a != b {
+                        fail("energy flows", &a, &b);
+                    }
+                    // and the ledger closes: total = start + influx - heat
+                    let s = &r.e_stats;
+                    let want = r.ledger0 + s.influx - (s.heat_decay + s.heat_lost + s.heat_lysis + s.heat_copy + s.heat_cap + s.heat_step);
+                    let got = c.total_energy();
+                    if (got - want).abs() > 1e-6 * r.ledger0.abs().max(1.0) {
+                        fail("energy ledger", &format!("{want}"), &format!("{got}"));
+                    }
+                }
+                if r.cfg.offspring_log {
+                    let (a, b) = (lives_text(&c.lives), lives_text(&r.lives));
+                    if a != b {
+                        fail("lives totals", &a, &b);
+                    }
+                }
+            }
+            // the ledger's start for the next energy.tsv window (outputs close this one)
+            for (w, r) in runs.iter_mut().enumerate() {
+                if stepped[w] && energy_due(r, r.step) {
+                    let s = &r.e_stats;
+                    r.ledger0 += s.influx - (s.heat_decay + s.heat_lost + s.heat_lysis + s.heat_copy + s.heat_cap + s.heat_step);
+                }
+            }
+            write_outputs(&mut runs, p, dev.ncells, dev.nblk);
+            for (w, c) in cpu.iter_mut().enumerate() {
+                if !stepped[w] {
+                    continue;
+                }
+                // as the GPU run's outputs: SPECIESFORGET, the energy.tsv and lives.tsv windows
+                let (cf, t) = (&runs[w].cfg, c.step);
+                if cf.species_forget && t % cf.ckpt_every == 0 {
                     c.forget_species();
+                }
+                if cf.cell_energy && t % cf.copy_every == 0 {
+                    c.e_stats = EnergyStats::default();
+                }
+                if t % cf.copy_every == 0 || t % cf.ckpt_every == 0 {
+                    c.lives.clear();
                 }
             }
             if done % 100 == 0 || done == total {
@@ -1507,15 +1916,16 @@ fn main() {
         }
     }
     if let Some(p) = pending.take() {
-        write_outputs(&mut runs, p, dev.ncells);
+        write_outputs(&mut runs, p, dev.ncells, dev.nblk);
     }
     dev.stream.synchronize().unwrap();
     let secs = t0.elapsed().as_secs_f64();
-    // as smol after its loop: the copies so far, then the final checkpoint
+    // as smol after its loop: the copies and lives so far, then the final checkpoint
     let texts = dev.texts(&runs);
     let mut mols1 = 0;
     for (r, t) in runs.iter_mut().zip(&texts) {
         r.out.flush_copies(r.step).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())));
+        r.out.flush_lives_of(r.step, &mut r.lives).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())));
         let name = checkpoint(r, t);
         mols1 += t.lines().find(|l| l.starts_with("MOLS ")).and_then(|l| l[5..].parse::<usize>().ok()).unwrap_or(0);
         eprintln!("smol-gpu: wrote {}", r.dir.join(name).display());
@@ -1526,7 +1936,7 @@ fn main() {
         done as f64 / secs, msteps / secs
     );
     if profile {
-        eprintln!("smol-gpu: profile\tact_s\t{t_act:.3}\tmerge_s\t{t_merge:.3}\tdrain_s\t{t_drain:.3}\t(downloads\t{:.3}\tresolving\t{:.3})\tprepare_s\t{t_prep:.3}\toutputs_s\t{t_out:.3}", dev.t_dl, dev.t_host);
+        eprintln!("smol-gpu: profile\tfield_s\t{t_field:.3}\tact_s\t{t_act:.3}\tmerge_s\t{t_merge:.3}\tdrain_s\t{t_drain:.3}\t(downloads\t{:.3}\tresolving\t{:.3})\tprepare_s\t{t_prep:.3}\toutputs_s\t{t_out:.3}", dev.t_dl, dev.t_host);
     }
     if let Some(st) = &dev.stats {
         let v = dev.stream.clone_dtoh(st).unwrap();

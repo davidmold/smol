@@ -2427,6 +2427,54 @@ Lesson for later GPU work: look at what the compiler made of the inner loop (SAS
 pieces before restructuring; both the barrier hypothesis (the review's) and the memory-latency one
 (mine) were wrong here.
 
+## 46. smol-gpu stage 2: the B1 chemistry on the GPU, byte-identical (Dec 4)
+
+Stage 2 of `docs/gpu_buildout.md`: `CELL_ENERGY`, `LYSIS 1/2`, `E_STEP`, the `E_*` parameters
+and `OFFSPRINGLOG` now run in `smol-gpu`, with energy.tsv, energy_sp.tsv, lives.tsv and the
+placed column of copies.tsv byte-identical to `smol --set PHASED=1`.
+
+**The one hard part: f64 sums in the CPU's order.** The per-cell energies are parallel-exact
+(influx, the diffusion stencil and the cap are per cell; `--fmad=false`). But energy.tsv prints
+running f64 sums the CPU adds sequentially: each step's influx and cap excess over all cells in
+cell order, then every action's `EDelta` in commit order, and per species. Chosen with the user:
+keep the CPU unchanged and reproduce that order exactly. The deviation from the spec's section 4:
+the sums are done on the **host**, not on one GPU thread per world, because a single GPU thread
+adds a dependent chain of f64s very slowly (1/64-rate FP64; big_b1 has ~120k influx terms per
+step), while the host does it in the deferred-output thread, overlapped with the next batch.
+The kernels log what the host needs, in order. `field_kernel` writes, per block of 256 cells,
+the count of cells that took exactly `E_INFLUX`, the other nonzero influx values with their
+position among those, and the cap excesses. The merge writes each action's nonzero f64 flows to
+a record stream in commit order (`ED`: its own buffer, so `Ev` stays at 3 events). Zeros are left
+out: adding ±0 to a sum that is never -0 changes nothing. Integer flows (stalls, copies paid,
+lysis counts) are device counters, and deaths for OFFSPRINGLOG are logged unordered (integer
+totals).
+
+**Classic speed kept.** With the energy code inside the act kernel, the classic chemistry lost
+7% (big world 2,237 steps/s against 2,404). The act and replay kernels are now templated on the
+stage 2 code (`act_kernel` / `act_kernel_e`), and the classic path is back to stage 1's speed.
+
+**Gates (final build): all pass** (`buildout_results.txt`). B0-B3 unchanged. **B4**: (a) a fresh
+B1 small world, seed 21021, to 100k with SPECIESFORGET, OFFSPRINGLOG, GZIPLOGS: 9 files and stdout
+identical; (b) big_b1 from 10.0M for 20k steps with its own logging: 12 files and stdout
+identical; (c) `--check`, which now also compares the energy window's flows bit for bit, the
+lives totals and the ledger's closure every step: the phased gate's B1 world from 50k (3000
+steps; LYSIS 2, stalls), a dense 64x51 world with LYSIS 1, E_STEP 0.05 and little influx (4000
+steps; stalls, tanks, LYSIS 1 dissolution) and big_b1 (300 steps; LYSIS 2 releases), all
+identical every step. CPU smol: output identical to the stage 1 branch head (and so to main) on
+`experiments/perf/cpu_equiv.sh`, B1 configs included (the energy.tsv / lives.tsv writers were
+split so that smol-gpu can call them).
+
+**B5** (`speed_b5.tsv`, 5000 steps, two repeats):
+
+| test | stage 1 (§45) | stage 2 |
+|---|---|---|
+| big classic world, its logging | 2,404 steps/s | 2,394 |
+| both cards at once | 2,394 / 2,412 | 2,377 / 2,398 |
+| 64 small classic worlds | 317 steps/s (171M mol-steps/s) | 317 |
+| **big_b1 at 10.0M, its logging** | - | **1,664** (CPU PHASED THREADS 8: 281, §40; 5.9x) |
+
+Same session: the spike made 1,325 steps/s (§45: 1,324), so the sessions are comparable.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product

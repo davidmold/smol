@@ -15,8 +15,17 @@
 // bond's species handles (the parents of a new species) and the sequence itself, copied to a
 // per-world byte arena when the action runs (a product's bytes are zeroed by the cut).
 //
+// CELL_ENERGY (stage 2): per cell, the cell's energy (ce) and its molecule's tank; field_kernel
+// does World::energy_influx before each step's phases. The f64 sums that only feed energy.tsv are
+// left to the host, which adds them in the CPU's order: field_kernel logs each step's influx and
+// cap excess per block of cells (in cell order), and the merge writes each action's energy
+// flows (struct ED, World's EDelta) to a record stream in commit order. Integer flows are
+// counters. OFFSPRINGLOG: each removal logs its molecule's species, lifetime and offspring
+// counts (integer totals, so in any order).
+//
 // Worlds of a batch share dimensions and parameters; world w's cells are w * ncells + c.
-// Compile with --fmad=false: the alignment and probabilities must round exactly as on the CPU.
+// Compile with --fmad=false: the alignment, probabilities and energy must round exactly as on
+// the CPU.
 
 typedef unsigned long long u64;
 typedef unsigned int u32;
@@ -52,12 +61,21 @@ typedef unsigned char u8;
 #define PROBE 0
 #define REPLAY 1
 
+// energy_pre's verdict (phased.rs EPre)
+#define EP_SKIP 0
+#define EP_STALL 1
+#define EP_STEP 2
+#define EP_COPY 3
+
 // error flags (P.err[w])
 #define ERR_STREAM 1
 #define ERR_REPLAY 2
 #define ERR_ARENA 4
 #define ERR_KIN 8
 #define ERR_POS 16
+#define ERR_EREC 32
+#define ERR_FIELD 64
+#define ERR_DEATH 128
 
 // stream record kinds (| SK_ID: the species id is known, in `off`, and there is no sequence)
 #define SK_PLACED 1
@@ -74,7 +92,13 @@ typedef unsigned char u8;
 #define C_PROD 4
 #define C_DECAY 5
 #define C_INSTR 6
-#define NCTR 7
+// CELL_ENERGY's integer flows (EnergyStats)
+#define C_CPAID 7
+#define C_STALL 8
+#define C_LYSIS 9
+#define C_LREL 10
+#define C_LSYMS 11
+#define NCTR 12
 
 // 64 bytes, one cache line (main.rs: CW words; image and texts follow this layout)
 struct __align__(64) Cell {
@@ -90,7 +114,8 @@ struct __align__(64) Cell {
     u32 sp_act, sp_pas;
     u32 p0;       // f32 bits
     u32 copied;
-    u32 pad2[3];
+    u32 orig;     // CELL_ENERGY, active only: the bond's orig (active's | passive's << 16)
+    u32 made, mcop;  // OFFSPRINGLOG: the molecule's placed products and placed exact copies
 };
 
 struct Ev {
@@ -100,7 +125,23 @@ struct Ev {
     u32 off[3];  // lookups: the sequence's offset in the arena
     u32 len[3];  // and its length
     u32 spa, spp;  // the bond's species handles (pair actions)
+    u32 hased;   // the action has energy flows (P.ed, same index)
     u64 klo[3], khi[3];
+};
+
+// One action's f64 energy flows (EDelta), each summed in the action's own order, and its species
+// entry (the executing species: spent from tank and cell are spent_mol and spent_cell)
+#define F_DECAY 0
+#define F_LOST 1
+#define F_LYSIS 2
+#define F_COPY 3
+#define F_CAP 4
+#define F_STEP 5
+#define F_SMOL 6
+#define F_SCELL 7
+struct ED {
+    double f[8];
+    u32 sp, lysed, has_sp, pad;
 };
 
 // One species lookup in the stream (5 u64; main.rs reads them).
@@ -161,6 +202,22 @@ struct DevWorld {
     struct Req* req;  // the phase's queued large alignments
     struct Al* res;   // their results
     u32* nreq;        // per phase: queued requests
+    // stage 2 (CELL_ENERGY, LYSIS, E_STEP, OFFSPRINGLOG)
+    double* ce;       // per cell: the cell's energy
+    double* ce2;      // per cell: field_kernel's output (copied back to ce)
+    double* tank;     // per cell: its molecule's tank
+    u32* born;        // per cell: its molecule's birth step (OFFSPRINGLOG)
+    ED* ed;           // per phase, per thread (as ev): the action's energy flows
+    u64* erec;        // per world: ecap words, the energy records of this drain
+    u32* nerec;       // per world: words used
+    u32* erec_end;    // per world, per step of the batch: end of the step's records
+    u64* fhdr;        // per world, per step of the batch, per block of FB cells: field header
+    u64* fval;        // per world: fvcap words, the field's logged values
+    u32* nfv;
+    u64* deaths;      // per world: dcap records of 2 words (OFFSPRINGLOG)
+    u32* ndeath;
+    double e_max, e_influx, e_diffuse, e_return, e_mol_max, e_lysis, e_step;
+    u32 energy, lysis, offlog, nblk, drain, ecap, fvcap, dcap;
 };
 
 #define NSTATS 17
@@ -738,9 +795,15 @@ struct Ptr {
     __device__ void set_side(int k, u32 s) { side = (side & ~(1u << k)) | (s << k); }
 };
 
+// E: the stage 2 code (CELL_ENERGY, LYSIS, OFFSPRINGLOG) is compiled in; without it the classic
+// chemistry runs stage 1's code (act_kernel / act_kernel_e: the host picks one)
+template <bool E>
 struct Act {
     const DevWorld& P;
     const Shared& S;
+    __device__ __forceinline__ bool en() const { return E && P.energy; }
+    __device__ __forceinline__ bool ol() const { return E && P.offlog; }
+    __device__ __forceinline__ u32 ly() const { return E ? P.lysis : 0; }
     u32 w, base, t;  // world, its first cell, thread
     u32 now;
     Rng rng;
@@ -750,6 +813,10 @@ struct Act {
     // a product cut by `%` this instruction (its bytes are zeroed when it is placed)
     bool prod;
     u32 prod_site, prod_at, prod_len;
+    // symbols cut from the partner this instruction (Ctx::cut_partner)
+    u32 cutp;
+    // CELL_ENERGY: the action's f64 flows; set: any of them (World pushes Ev::Energy)
+    ED ed;
     // a large alignment: PROBE records it (need) and the action stops; the warp computes it;
     // REPLAY runs the action again from its start and gets the result
     int mode;
@@ -830,9 +897,131 @@ struct Act {
         return r;
     }
 
+    // ---- CELL_ENERGY / LYSIS: as phased.rs (a molecule's cell is g itself) ----
+
+    __device__ double add_cell_energy(u32 g, double amount) {
+        double e = P.ce[g];
+        double kept = fmin(amount, fmax(P.e_max - e, 0.0));
+        P.ce[g] = e + kept;
+        return amount - kept;
+    }
+
+    __device__ double add_mol_energy(u32 g, double amount) {
+        double m = P.tank[g];
+        double to_mol = fmin(amount, fmax(P.e_mol_max - m, 0.0));
+        P.tank[g] = m + to_mol;
+        double spill = amount - to_mol;
+        return spill > 0.0 ? add_cell_energy(g, spill) : 0.0;
+    }
+
+    __device__ void set_sp(u32 sp) {
+        ed.has_sp = 1;
+        ed.sp = sp;
+    }
+
+    // energy_pre: EP_SKIP, EP_STALL, EP_STEP or EP_COPY (then `before`: both lengths)
+    __device__ int energy_pre(u32 act, u32 pas, const Ptr& p, u32& before) {
+        u32 G[2] = {pas, act};
+        u32 maxl = P.maxl;
+        bool copy = at(buf(G[p.sd(PI)]), p.get(PI)) == '=' && p.get(PW) < maxl && p.get(PR) < maxl && at(buf(G[p.sd(PR)]), p.get(PR)) != 0;
+        before = C(act).len + C(pas).len;
+        if (!copy && P.e_step == 0.0) return EP_SKIP;
+        double need = P.e_step + (copy ? 2.0 : 0.0);
+        if (P.tank[act] + P.ce[act] < need) {
+            count(C_STALL);
+            return EP_STALL;
+        }
+        return copy ? EP_COPY : EP_STEP;
+    }
+
+    __device__ void pay(u32 g, u32 sp, double amount) {
+        double m = P.tank[g];
+        double from_mol = fmin(m, amount);
+        double from_cell = amount - from_mol;
+        P.tank[g] = m - from_mol;
+        P.ce[g] = P.ce[g] - from_cell;
+        ed.f[F_SMOL] += from_mol;
+        ed.f[F_SCELL] += from_cell;
+        set_sp(sp);
+    }
+
+    __device__ void energy_post(u32 act, u32 pas, u32 sp, int pre, u32 before) {
+        if (P.e_step > 0.0) {
+            pay(act, sp, P.e_step);
+            ed.f[F_STEP] += P.e_step;
+        }
+        if (pre == EP_COPY) {
+            u32 after = C(act).len + C(pas).len + (prod ? prod_len : 0);
+            double grew = (double)after - (double)before;
+            double charge = fmax(grew, 1.0);
+            pay(act, sp, charge);
+            ed.f[F_COPY] += charge - grew;
+            count(C_CPAID);
+        }
+    }
+
+    // the active (side 1) cut `cut` symbols from its partner: dissolve them (LYSIS 1, or LYSIS 2
+    // when the partner was all original material), feeding the active's tank
+    __device__ void lyse(u32 act, u32 pas, u32 sp, u32 cut) {
+        if (ly() == 2) {
+            u32 orig = C(act).orig >> 16;
+            if (C(pas).len + cut != orig) {
+                count(C_LREL);
+                return;
+            }
+        }
+        // the piece is the product cut this instruction: dissolved, not placed
+        double raw = (double)cut;
+        if (C(pas).len == 0) {
+            raw += P.tank[pas];
+            P.tank[pas] = 0.0;
+        }
+        double gain = raw * P.e_lysis;
+        double over = add_mol_energy(act, gain);
+        ed.f[F_LYSIS] += raw - gain;
+        ed.f[F_CAP] += over;
+        count(C_LYSIS);
+        cnt[C_LSYMS] += cut;
+        ed.lysed += cut;
+        set_sp(sp);
+        prod = false;
+        u8* src = buf(prod_site) + prod_at;
+        for (u32 i = 0; i < prod_len; i++) src[i] = 0;  // the cut, deferred (see cleave)
+    }
+
+    // a product with no room: its material goes back to the cell of `near`
+    __device__ void dissolve_lost(u32 near, u32 len) {
+        if (!en()) return;
+        double ret = (double)len * P.e_return;
+        ed.f[F_LOST] += (double)len - ret;
+        double over = add_cell_energy(near, ret);
+        ed.f[F_CAP] += over;
+    }
+
     __device__ void remove(u32 g) {
         P.st[g] = EMPTY;
-        push_ev(EV_REMOVED, C(g).slot, 0, 0);
+        Cell& c = C(g);
+        if (en()) {
+            double len = (double)c.len;
+            double ret = len * P.e_return + P.tank[g];
+            P.tank[g] = 0.0;
+            ed.f[F_DECAY] += len * (1.0 - P.e_return);
+            double over = add_cell_energy(g, ret);
+            ed.f[F_CAP] += over;
+        }
+        if (ol()) {
+            // World::record_death (World::step is now - 1 while the step runs)
+            u32 i = atomicAdd(P.ndeath + w, 1u);
+            if (i < P.dcap) {
+                u64* d = P.deaths + ((u64)w * P.dcap + i) * 2;
+                u32 b = P.born[g];
+                d[0] = (u64)c.sp | (u64)(now - 1 > b ? now - 1 - b : 0) << 32;
+                d[1] = (u64)c.made | (u64)c.mcop << 32;
+            } else {
+                atomicOr(P.err + w, ERR_DEATH);
+            }
+        }
+        push_ev(EV_REMOVED, c.slot, 0, 0);
     }
 
     __device__ void release(u32 g) {
@@ -848,8 +1037,18 @@ struct Act {
         else push_ev(EV_SPECIES, g, lo, hi, save_seq(buf(g), c.len), c.len);
     }
 
-    // place_product: the piece cut from prod_site at prod_at, prod_len bytes
-    __device__ void place_product(u32 near) {
+    // strand of cell g == the n bytes at p
+    __device__ bool same_seq(u32 g, const u8* p, u32 n) {
+        if (C(g).len != n) return false;
+        const u8* b = buf(g);
+        for (u32 i = 0; i < n; i++)
+            if (b[i] != p[i]) return false;
+        return true;
+    }
+
+    // place_product: the piece cut from prod_site at prod_at, prod_len bytes, beside `near` (the
+    // active); `other`: its partner
+    __device__ void place_product(u32 near, u32 other) {
         u32 nb[8], empty[8], n = 0;
         neighbours(near - base, nb);
         for (int k = 0; k < 8; k++)
@@ -864,7 +1063,14 @@ struct Act {
         u32 off = known ? id : save_seq(src, prod_len), plen = known ? 0 : prod_len;
         if (n == 0) {
             push_ev(kind, NO_CELL, lo, hi, off, plen);
+            dissolve_lost(near, prod_len);
         } else {
+            if (ol()) {
+                // the partner (alive until the action finishes) is checked first
+                C(near).made++;
+                if (other != near && same_seq(other, src, prod_len)) C(other).mcop++;
+                else if (same_seq(near, src, prod_len)) C(near).mcop++;
+            }
             u32 at = empty[rng.below(n)];
             // Strand::new truncates to maxl (the key is of the whole piece)
             u32 L = prod_len < P.maxl ? prod_len : P.maxl;
@@ -883,6 +1089,12 @@ struct Act {
             }
             P.st[at] = FREE;
             P.turn[at] = now;  // products don't act in the step they're made
+            if (en()) P.tank[at] = 0.0;
+            if (ol()) {
+                d.made = 0;
+                d.mcop = 0;
+                P.born[at] = now - 1;
+            }
             push_ev(kind, at, lo, hi, off, plen);
         }
         for (u32 i = 0; i < prod_len; i++) src[i] = 0;  // the cut, deferred (see cleave)
@@ -1043,6 +1255,7 @@ struct Act {
             prod_site = G[fs];
             prod_at = fpos;
             prod_len = len - fpos;
+            if (fs == 0) cutp = prod_len;
             site.len = (u16)fpos;
             site.dirty = 1;
             u32 plen = C(G[0]).len, alen = C(G[1]).len;
@@ -1124,6 +1337,7 @@ struct Act {
         ca.sp_pas = cp.sp;
         ca.p0 = __float_as_uint(p);
         ca.copied = 0;
+        ca.orig = en() ? (u32)ca.len | (u32)cp.len << 16 : 0;
         ca.dirty = 0;
         cp.partner = act;
         cp.dirty = 0;
@@ -1148,6 +1362,17 @@ struct Act {
         ev.spa = ca.sp_act;
         ev.spp = ca.sp_pas;
         prod = false;
+        cutp = 0;
+        int pre = EP_SKIP;
+        u32 before = 0;
+        if (en()) {
+            pre = energy_pre(act, pas, p, before);
+            if (pre == EP_STALL) {
+                stat(3, 1);
+                count(C_INSTR);
+                return;
+            }
+        }
         int out = exec_step(p, act, pas);
         if (out == ABORT) return;  // nothing has changed but turn markers (set again on replay)
         for (int k = 0; k < 8; k++) {
@@ -1157,10 +1382,16 @@ struct Act {
         ca.side = (u8)p.side;
         stat(3, 1);
         count(C_INSTR);
+        if (pre != EP_SKIP) energy_post(act, pas, ca.sp_act, pre, before);
+        if (ly() && cutp > 0) lyse(act, pas, ca.sp_act, cutp);
+        if (en()) {
+            u32 o0 = ca.orig & 0xffff, o1 = ca.orig >> 16, la = ca.len, lp = C(pas).len;
+            ca.orig = (o0 < la ? o0 : la) | (o1 < lp ? o1 : lp) << 16;
+        }
         if (prod) {
             stat(4, 1);
             count(C_PROD);
-            place_product(act);
+            place_product(act, pas);
         }
         switch (out) {
         case ENDED:
@@ -1210,12 +1441,20 @@ __device__ bool anchor(const DevWorld& P, u32 t, u32 sidx, u32 done, u32 phase, 
     return !(s == EMPTY || s == PASSIVE || P.turn[g] >= now);
 }
 
-__device__ void run_action(Act& A, u32 g, u8 s, u64 key, u32 c, int mode) {
+// the counters an Act<E> uses (the energy ones only with E)
+#define NC(E) ((E) ? NCTR : C_INSTR + 1)
+
+template <bool E>
+__device__ void run_action(Act<E>& A, u32 g, u8 s, u64 key, u32 c, int mode) {
     A.mode = mode;
     A.need = false;
     A.ev.n = 0;
     A.ev.spa = A.ev.spp = 0;
-    for (int i = 0; i < NCTR; i++) A.cnt[i] = 0;
+    for (int i = 0; i < NC(E); i++) A.cnt[i] = 0;
+    if (E) {
+        for (int i = 0; i < 8; i++) A.ed.f[i] = 0.0;
+        A.ed.sp = A.ed.lysed = A.ed.has_sp = A.ed.pad = 0;
+    }
     A.rng.seed(mix64(key ^ mix64((u64)c)));
     A.P.turn[g] = A.now;
     A.stat(0, 1);
@@ -1231,8 +1470,9 @@ struct BlockCtr {
     u32 c[CB][NCTR];
 };
 
-__device__ void finish_action(const DevWorld& P, Act& A, u64* local, u64* gstats, long long c0, u32 phase, u32 w, u32 k, u32 t, BlockCtr* bc = nullptr) {
-    for (int i = 0; i < NCTR; i++) {
+template <bool E>
+__device__ void finish_action(const DevWorld& P, Act<E>& A, u64* local, u64* gstats, long long c0, u32 phase, u32 w, u32 k, u32 t, BlockCtr* bc = nullptr) {
+    for (int i = 0; i < NC(E); i++) {
         if (!A.cnt[i]) continue;
         if (bc && w - bc->w0 < CB) atomicAdd(&bc->c[w - bc->w0][i], A.cnt[i]);
         else atomicAdd(P.ctr + (u64)w * NCTR + i, (u64)A.cnt[i]);
@@ -1245,14 +1485,23 @@ __device__ void finish_action(const DevWorld& P, Act& A, u64* local, u64* gstats
         atomicMax(gstats + 10, local[10]);
         atomicMax(gstats + 11, local[11]);
     }
-    if (A.ev.n) {
+    // energy flows: as `ed != EDelta::default()` without the integer fields (counters)
+    bool hased = false;
+    if (E) {
+        hased = A.ed.has_sp != 0;
+        for (int i = 0; i < 8; i++) hased |= A.ed.f[i] != 0.0;
+    }
+    A.ev.hased = hased;
+    if (hased) P.ed[(u64)phase * P.nthreads + t] = A.ed;
+    if (A.ev.n || hased) {
         P.ev[(u64)phase * P.nthreads + t] = A.ev;
         u32 mw = (P.maxcol + 31) / 32;
         atomicOr(P.evmask + ((u64)phase * P.nworlds + w) * mw + (k >> 5), 1u << (k & 31));
     }
 }
 
-extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) {
+template <bool E>
+__device__ void act_body(const DevWorld& P, u32 sidx, u32 done, u32 phase) {
     __shared__ Shared S;
     __shared__ BlockCtr bc;
     if (threadIdx.x < CB * NCTR) bc.c[threadIdx.x / NCTR][threadIdx.x % NCTR] = 0;
@@ -1264,7 +1513,7 @@ extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 si
     bool active = anchor(P, t, sidx, done, phase, w, k, c, base, g, now, s);
     if (!__syncthreads_or(active)) return;  // nothing acts in this block (a small colour)
     load_shared(P, S);
-    Act A(P, S);
+    Act<E> A(P, S);
     A.w = w;
     A.base = base;
     A.t = t;
@@ -1354,7 +1603,8 @@ extern "C" __global__ void __launch_bounds__(512, 2) align_kernel(const __grid_c
 }
 
 // Queue mode: the queued actions again, with their alignments.
-extern "C" __global__ void replay_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) {
+template <bool E>
+__device__ void replay_body(const DevWorld& P, u32 sidx, u32 done, u32 phase) {
     __shared__ Shared S;
     const u32* nq = P.nreq + phase * NQ;
     u32 n = nq[0] + nq[1] + nq[2] + nq[3];
@@ -1368,7 +1618,7 @@ extern "C" __global__ void replay_kernel(const __grid_constant__ DevWorld P, u32
         u32 t = q.t, w, k, c, base, g, now;
         u8 s;
         anchor(P, t, sidx, done, phase, w, k, c, base, g, now, s);
-        Act A(P, S);
+        Act<E> A(P, S);
         A.w = w;
         A.base = base;
         A.t = t;
@@ -1386,6 +1636,12 @@ extern "C" __global__ void replay_kernel(const __grid_constant__ DevWorld P, u32
     }
 }
 
+// the kernels the host launches: _e with the stage 2 code
+extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) { act_body<false>(P, sidx, done, phase); }
+extern "C" __global__ void act_kernel_e(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) { act_body<true>(P, sidx, done, phase); }
+extern "C" __global__ void replay_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) { replay_body<false>(P, sidx, done, phase); }
+extern "C" __global__ void replay_kernel_e(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) { replay_body<true>(P, sidx, done, phase); }
+
 // After a step: each world's events in phase order, then anchor-cell order (World::commit after
 // each phase). Nothing a merge writes (slot labels, species handles, the free list) is read again
 // in the same step (released molecules and products have had their turn), so one merge per step
@@ -1400,10 +1656,26 @@ extern "C" __global__ void replay_kernel(const __grid_constant__ DevWorld P, u32
 #define OP_POP 1u
 #define OP_NONE 2u
 
-__device__ __forceinline__ const Ev& ev_at(const DevWorld& P, u32 w, u32 code) {
+__device__ __forceinline__ u64 ev_index(const DevWorld& P, u32 w, u32 code) {
     u32 p = code / P.maxcol, k = code % P.maxcol;
-    return P.ev[(u64)p * P.nthreads + (u64)w * P.maxcol + k];
+    return (u64)p * P.nthreads + (u64)w * P.maxcol + k;
 }
+__device__ __forceinline__ const Ev& ev_at(const DevWorld& P, u32 w, u32 code) { return P.ev[ev_index(P, w, code)]; }
+
+// an action's energy record: a header word (bits 0-7: which f64 fields follow, nonzero ones only;
+// bit 8: a species entry; 16-31: symbols lysed; 32-63: the species handle), then the fields
+__device__ __forceinline__ u32 ed_mask(const ED& d) {
+    u32 m = 0;
+    for (int k = 0; k < 8; k++)
+        if (d.f[k] != 0.0) m |= 1u << k;
+    return m;
+}
+
+// the per-anchor counts the merge scans, packed in a u64: lookups (bits 0-20), events (21-41),
+// energy record words (42-63)
+#define SC_EV 21
+#define SC_EW 42
+#define SC_M21 0x1fffffull
 
 extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase_unused) {
     __shared__ u64 sc[MB];
@@ -1451,16 +1723,18 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
         __syncthreads();
     }
     u32 A = n_anchor;
-    // 2. exclusive scan of (events, lookups) per anchor
+    // 2. exclusive scan of (lookups, events, energy record words) per anchor
     u64* off = P.evoff + (u64)w * nc;
     for (u32 c0 = 0; c0 < A; c0 += MB) {
         u32 q = c0 + tid;
         u64 v = 0;
         if (q < A) {
-            const Ev& e = ev_at(P, w, sorted[q]);
+            u64 ix = ev_index(P, w, sorted[q]);
+            const Ev& e = P.ev[ix];
             u32 lk = 0;
             for (u32 j = 0; j < e.n; j++) lk += e.kind[j] != EV_REMOVED;
-            v = ((u64)e.n << 32) | lk;
+            u32 ew = e.hased ? 1 + __popc(ed_mask(P.ed[ix])) : 0;
+            v = (u64)ew << SC_EW | (u64)e.n << SC_EV | lk;
         }
         sc[tid] = v;
         __syncthreads();
@@ -1475,15 +1749,32 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
         if (tid == 0) carry += sc[MB - 1];
         __syncthreads();
     }
-    u32 E = (u32)(carry >> 32), L = (u32)carry;
-    // 3. lookups and free-list operations
+    u32 E = (u32)((carry >> SC_EV) & SC_M21), L = (u32)(carry & SC_M21), EWN = (u32)(carry >> SC_EW);
+    // 3. lookups, energy records and free-list operations
     u32 ns = P.nstream[w];
     Rec* stream = P.stream + (u64)w * P.scap;
     u32 now = (u32)(P.step0[w] + done + 1);
     u32* ops = P.ops + (u64)w * 3 * nc;
+    u32 ne = P.energy ? P.nerec[w] : 0;
     for (u32 q = tid; q < A; q += MB) {
-        const Ev& e = ev_at(P, w, sorted[q]);
-        u32 eo = (u32)(off[q] >> 32), lo = (u32)off[q];
+        u64 ix = ev_index(P, w, sorted[q]);
+        const Ev& e = P.ev[ix];
+        u32 eo = (u32)((off[q] >> SC_EV) & SC_M21), lo = (u32)(off[q] & SC_M21);
+        if (e.hased) {
+            // the action's energy record, in commit order (EDelta::apply's sums are the host's)
+            const ED& d = P.ed[ix];
+            u32 m = ed_mask(d);
+            u64 o = (u64)ne + (off[q] >> SC_EW);
+            if (o + 1 + __popc(m) <= P.ecap) {
+                u64* r = P.erec + (u64)w * P.ecap + o;
+                r[0] = (u64)m | (u64)(d.has_sp ? 1 : 0) << 8 | (u64)(d.lysed & 0xffff) << 16 | (u64)d.sp << 32;
+                u32 j = 1;
+                for (int k = 0; k < 8; k++)
+                    if (m >> k & 1) r[j++] = (u64)__double_as_longlong(d.f[k]);
+            } else {
+                atomicOr(P.err + w, ERR_EREC);
+            }
+        }
         for (u32 j = 0; j < e.n; j++) {
             u32 a = e.a[j], op = OP_NONE << 30;
             if (e.kind[j] == EV_REMOVED) {
@@ -1545,6 +1836,11 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
         P.nslots[w] = nslots;
         P.nfree[w] = lo + top;
         P.nstream[w] = ns + L;
+        if (P.energy) {
+            u32 end = ne + EWN < P.ecap ? ne + EWN : P.ecap;
+            P.nerec[w] = end;
+            P.erec_end[(u64)w * P.drain + sidx] = end;
+        }
         if (w == 0)
             for (u32 p = 0; p < P.ncol * NQ; p++) P.nreq[p] = 0;
         if (nslots == lo + top && P.extinct[w] == 0) P.extinct[w] = now;
@@ -1552,6 +1848,95 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
     __syncthreads();
     if (fits)
         for (u32 i = tid; i < n_anchor; i += MB) fl[lo + i] = stk[i];
+}
+
+// CELL_ENERGY, before a step's phases: World::energy_influx. Each cell takes its influx
+// a = min(max(E_MAX - e, 0), E_INFLUX); diffusion reads the neighbours after their influx (each
+// thread works theirs out again), with the CPU's arithmetic: c + d * (((up + dn) + l + r) - 4c);
+// then the cap. Result to ce2 (the host copies it to ce). The sums of a (influx) and of the cap
+// excess (heat_cap) are the host's: each block of FB cells writes a header word (bits 0-8: cells
+// whose a is exactly E_INFLUX, 9-17: other nonzero a, 18-26: cells over the cap, 32-63: offset of
+// its values in fval), and its values in cell order: per other nonzero a, the number of
+// E_INFLUX cells before it in the block and the value; then each cap excess. A zero adds nothing
+// to a sum (which is never -0), so zeros are left out. A stopped world is left as it is.
+#define FB 256
+extern "C" __global__ void __launch_bounds__(FB) field_kernel(const __grid_constant__ DevWorld P, u32 sidx) {
+    __shared__ u32 cnt[3][FB / 32];
+    __shared__ u32 sbase;
+    __shared__ bool sok;
+    u32 w = blockIdx.y, b = blockIdx.x, tid = threadIdx.x, lane = tid & 31, wp = tid >> 5;
+    u32 c = b * FB + tid;
+    u64 base = (u64)w * P.ncells;
+    u64* hdr = P.fhdr + ((u64)w * P.drain + sidx) * P.nblk + b;
+    if (P.extinct[w]) {
+        if (c < P.ncells) P.ce2[base + c] = P.ce[base + c];
+        if (tid == 0) *hdr = 0;
+        return;
+    }
+    const double cap = P.e_max, inf = P.e_influx, d = P.e_diffuse;
+    double a = 0.0, over = 0.0;
+    bool isinf = false, isx = false, isover = false;
+    if (c < P.ncells) {
+        u32 gx = P.gx, gy = P.gy, x = c % gx, y = c / gx;
+        const double* ce = P.ce + base;
+        double e = ce[c];
+        a = fmin(fmax(cap - e, 0.0), inf);
+        double out = e + a;
+        if (d > 0.0) {
+            u32 up = (y + gy - 1) % gy, dn = (y + 1) % gy, l = (x + gx - 1) % gx, r = (x + 1) % gx;
+            double vu = ce[up * gx + x], vd = ce[dn * gx + x], vl = ce[y * gx + l], vr = ce[y * gx + r];
+            vu = vu + fmin(fmax(cap - vu, 0.0), inf);
+            vd = vd + fmin(fmax(cap - vd, 0.0), inf);
+            vl = vl + fmin(fmax(cap - vl, 0.0), inf);
+            vr = vr + fmin(fmax(cap - vr, 0.0), inf);
+            double nb = vu + vd + vl + vr;
+            out = out + d * (nb - 4.0 * out);
+            if (out > cap) {
+                over = out - cap;
+                out = cap;
+                isover = true;
+            }
+        }
+        P.ce2[base + c] = out;
+        isinf = a != 0.0 && a == inf;
+        isx = a != 0.0 && a != inf;
+    }
+    const u32 FULL = 0xffffffffu;
+    u32 mi = __ballot_sync(FULL, isinf), mx = __ballot_sync(FULL, isx), mo = __ballot_sync(FULL, isover);
+    if (lane == 0) {
+        cnt[0][wp] = __popc(mi);
+        cnt[1][wp] = __popc(mx);
+        cnt[2][wp] = __popc(mo);
+    }
+    __syncthreads();
+    // this lane's place among the block's cells of its kind (and E_INFLUX cells before it)
+    u32 lt = (1u << lane) - 1, pi = __popc(mi & lt), px = __popc(mx & lt), po = __popc(mo & lt);
+    u32 ni = 0, nx = 0, no = 0;
+    for (u32 k = 0; k < FB / 32; k++) {
+        if (k < wp) {
+            pi += cnt[0][k];
+            px += cnt[1][k];
+            po += cnt[2][k];
+        }
+        ni += cnt[0][k];
+        nx += cnt[1][k];
+        no += cnt[2][k];
+    }
+    if (tid == 0) {
+        u32 words = 2 * nx + no, at = words ? atomicAdd(P.nfv + w, words) : 0;
+        sok = (u64)at + words <= P.fvcap;
+        if (!sok) atomicOr(P.err + w, ERR_FIELD);
+        sbase = at;
+        *hdr = (u64)ni | (u64)nx << 9 | (u64)no << 18 | (u64)at << 32;
+    }
+    __syncthreads();
+    if (!sok) return;
+    u64* v = P.fval + (u64)w * P.fvcap + sbase;
+    if (isx) {
+        v[2 * px] = pi;
+        v[2 * px + 1] = (u64)__double_as_longlong(a);
+    }
+    if (isover) v[2 * nx + po] = (u64)__double_as_longlong(over);
 }
 
 // After a drain: every handle in the cells (species, and a bond's species) becomes its id

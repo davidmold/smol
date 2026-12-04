@@ -40,14 +40,16 @@ config and the latest special config, and `cmp` `popdy001.dat`, `species.tsv`, `
 
 ### smol-gpu (aida, `~/smol-gpu`)
 
-A drop-in replacement for `smol` under `PHASED 1` with the classic chemistry
-(`docs/gpu_buildout.md`). Every file it writes (popdy001.dat, species.tsv, copies.tsv, grid.snap,
-live.grid/live.json, checkpoints with KEEPCKPT/CKPTKEEPEVERY, GZIPLOGS members, SPECIESFORGET)
-is byte-identical to what `smol ... --set PHASED=1` writes, and so are its progress lines apart
-from the steps/s figure. So CPU and GPU runs can be resumed across each other and all the analysis
-tools work unchanged (gates: `experiments/gpu/buildout.sh`, findings section 42). Options it does
-not implement (CELL_ENERGY, LYSIS, OFFSPRINGLOG, PARASITEFREE, ...; see `supported` in
-`smol-gpu/src/main.rs`) are rejected at load.
+A drop-in replacement for `smol` under `PHASED 1` with the classic chemistry and the Part B B1
+chemistry (`CELL_ENERGY`, `LYSIS 1/2`, `E_STEP`, the `E_*` parameters, `OFFSPRINGLOG`;
+`docs/gpu_buildout.md`). Every file it writes (popdy001.dat, species.tsv, copies.tsv, grid.snap,
+live.grid/live.json, checkpoints with KEEPCKPT/CKPTKEEPEVERY, GZIPLOGS members, SPECIESFORGET,
+energy.tsv, energy_sp.tsv, lives.tsv) is byte-identical to what `smol ... --set PHASED=1` writes,
+and so are its progress lines apart from the steps/s figure. So CPU and GPU runs can be resumed
+across each other and all the analysis tools work unchanged (gates: `experiments/gpu/buildout.sh`,
+findings sections 42 and 46). Options it does not implement (PARASITEFREE, STRANDCOPY, ...; see
+`supported` in `smol-gpu/src/main.rs`) are rejected at load, as are the SMOL_CUTLOG /
+SMOL_LYSISLOG diagnostics. A batch also needs the same CELL_ENERGY, LYSIS, E_* and OFFSPRINGLOG.
 
 - Each input runs in its own directory (the config's or checkpoint's). Several inputs make one
   batch (same grid, MAXLEN, MUTATE, DECAY and number of steps), which is how small worlds use the

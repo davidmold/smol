@@ -438,6 +438,11 @@ impl World {
         self.energy_on
     }
 
+    /// CELL_ENERGY: energy per cell (empty when off).
+    pub fn cell_energy(&self) -> &[f64] {
+        &self.cell_energy
+    }
+
     /// DECAY_CHEM weights, None when off.
     pub fn dweights(&self) -> Option<&[f64; 256]> {
         self.dweights.as_ref()

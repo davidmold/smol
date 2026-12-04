@@ -1,4 +1,8 @@
-# Handoff: GPU build-out, stage 2 (start here)
+# Handoff: GPU build-out, stage 2 (done)
+
+**Done 4 Dec 2026** (findings section 46): all gates B0-B4 pass, B5 in `speed_b5.tsv`. Decision 1
+went to the user: sequential sums in the CPU's order, done on the host from ordered GPU logs.
+Decision 2: EDelta has its own buffer (`ED`). The note below is kept as written.
 
 Written 4 Dec 2026 at the end of the stage 1 session. The task for the next session is **stage 2 of
 `docs/gpu_buildout.md`** (section 4: the Part B B1 chemistry and OFFSPRINGLOG, gate B4). Read
