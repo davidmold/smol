@@ -34,6 +34,7 @@ typedef unsigned char u8;
 #define EV_PRODUCT 1
 #define EV_SPECIES 2
 #define EV_REMOVED 3
+#define EV_PRODUCT_ID 4  // a product of a species the device knows (off: its id; no sequence)
 #define NO_CELL 0xffffffffu
 #define HANDLE 0x80000000u
 
@@ -56,11 +57,13 @@ typedef unsigned char u8;
 #define ERR_REPLAY 2
 #define ERR_ARENA 4
 #define ERR_KIN 8
+#define ERR_POS 16
 
-// stream record kinds
+// stream record kinds (| SK_ID: the species id is known, in `off`, and there is no sequence)
 #define SK_PLACED 1
 #define SK_LOST 2
 #define SK_RELEASE 3
+#define SK_ID 4
 
 // per-world counters (P.ctr): the progress line's (World::stats); kin binds of different handles
 // are logged to P.kin and counted on the host
@@ -73,7 +76,8 @@ typedef unsigned char u8;
 #define C_INSTR 6
 #define NCTR 7
 
-struct Cell {
+// 64 bytes, one cache line (main.rs: CW words; image and texts follow this layout)
+struct __align__(64) Cell {
     u32 slot;     // molecule slot label (checkpoint index)
     u32 sp;       // species handle
     u16 len;      // C strlen
@@ -82,10 +86,11 @@ struct Cell {
     u8 side;      // pointer sides, bit k = side of pointer k (active only)
     u16 pad;
     u32 partner;  // global cell of the partner (bound only)
-    u32 pos[8];   // pos[2k + s]: pointer k on side s (active only)
+    u16 pos[8];   // pos[2k + s]: pointer k on side s (active only; below MAXB + a few)
     u32 sp_act, sp_pas;
     u32 p0;       // f32 bits
     u32 copied;
+    u32 pad2[3];
 };
 
 struct Ev {
@@ -115,9 +120,8 @@ struct DevWorld {
     Cell* cell;
     u8* strand;
     Ev* ev;         // per phase of the step, per thread: the action's events
-    u32* evlist;    // per phase, per world: maxcol anchors with events (unordered)
+    u32* evmask;    // per phase, per world: ceil(maxcol / 32) words, bit k: anchor k has events
     u32* evsorted;  // per world: ncells, the step's anchors with events in merge order
-    u32* evcount;   // per phase, per world
     u64* evoff;     // per world: ncells, (event offset << 32 | lookup offset) of each anchor
     u32* ops;       // per world: 3 * ncells free-list operations
     u32* freel;     // per world: fcap entries
@@ -127,7 +131,7 @@ struct DevWorld {
     u32* nstream;
     u8* arena;      // per world: acap bytes, the sequences of the stream's records
     u32* alen;      // per world: arena bytes used
-    struct DP* scr; // alignment rows: MAXB + 1 per thread
+    struct DP* scr; // alignment rows: srow per thread
     u64* ctr;       // per world: NCTR counters
     u64* kin;       // per world: kcap (handle, handle) pairs of binds
     u32* nkin;
@@ -148,6 +152,9 @@ struct DevWorld {
     u32 bmask;      // binding cache size - 1 (0: no cache)
     u32 queue;      // 1: large alignments go to a queue (align_kernel, replay_kernel); 0: the warp does them
     u32 gx, gy, ncells, nworlds, maxcol, ncol, maxl, fcap, scap, nthreads, acap, kcap;
+    u32 srow, pad0;   // srow: DP entries of scratch per thread (serial and coop_align rows)
+    struct SpC* spc;  // per world: spmask + 1 entries, species the host knows (key -> id)
+    u32 spmask, pad1; // table size - 1 (0: no table)
     float mutate;
     u32 coop;       // alignments of more DP cells than this are done cooperatively
     double decay;
@@ -226,168 +233,241 @@ __device__ void seq_key(const u8* p, u32 n, u64& lo, u64& hi) {
 
 struct Al {
     float score;
-    u32 s1, e1, s2, e2, matches;
+    u32 s1, e1, s2, e2;
 };
 
 struct Shared {
-    float sc[34 * 33];
-    signed char ix[256];
+    float sc[34 * 33];    // substitution scores; row 33: gap scores (all equal: `gap`)
+    signed char ix[256];  // byte -> symbol index or -1
+    signed char cix[256]; // byte -> index of its complement (the rows of an alignment)
+    float gap;            // the gap score (main.rs checks that the gap row is constant)
 };
 
 // Smith-Waterman of complement(a[0..la]) against b[0..lb], as Aligner::align. Instead of the
-// traceback matrix each cell carries its path's start and match count along the predecessor it
-// chose (the same s1, s2, matches as the traceback). One row of state per thread, in its own
-// contiguous scratch.
-struct DP {
+// traceback matrix each cell carries its path's start along the predecessor it chose (the same
+// s1, s2 as the traceback). Every version below computes every cell with the same arithmetic in
+// the same order, and picks the first maximum in row-major order.
+struct __align__(8) DP {
     float h;
     u32 st;  // path start: i << 16 | j
-    u32 m;   // matches along the path
 };
 
-__device__ Al align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, DP* row, u64* cells) {
-    Al r = {0.0f, 0, 0, 0, 0, 0};
-    if (la == 0 || lb == 0) return r;
 #ifdef NOALIGN
-    // timing experiments only (wrong dynamics): what the step costs without alignments
-    r.score = 3.0f; r.e1 = la < 4 ? la : 4; r.e2 = lb < 4 ? lb : 4;
-    return r;
+// timing experiments only (wrong dynamics): what the step costs without alignments
+#define NOALIGN_RETURN { r.score = 3.0f; r.e1 = la < 4 ? la : 4; r.e2 = lb < 4 ? lb : 4; return r; }
+#else
+#define NOALIGN_RETURN
 #endif
-    for (u32 j = 0; j <= lb; j++) row[j] = DP{0.0f, j, 0};  // start (0, j)
-    float emax = 0.0f;
-    u32 endi = 0, endj = 0, best_st = 0, best_m = 0;
-    const float* gap = S.sc + 33 * 33;
-    for (u32 i = 1; i <= la; i++) {
-        int ai = S.ix[complement(a[i - 1])];
-        float ga = gap[ai];
-        const float* srow = S.sc + ai * 33;
-        float dh = 0.0f;
-        u32 dst = (i - 1) << 16;  // cell (i-1, 0): start (i-1, 0)
-        u32 dm = 0;
-        float lh = 0.0f;
-        u32 lst = i << 16;  // cell (i, 0)
-        u32 lm = 0;
-        for (u32 j = 1; j <= lb; j++) {
-            DP up = row[j];
-            float uh = up.h;
-            u32 ust = up.st, um = up.m;
-            int bi = S.ix[b[j - 1]];
-            float hv = 0.0f;
-            int tv = 0;
-            float m = dh + srow[bi];
-            if (m > hv) { hv = m; tv = 1; }
-            m = uh + ga;
-            if (m > hv) { hv = m; tv = 2; }
-            m = lh + gap[bi];
-            if (m > hv) { hv = m; tv = 3; }
-            u32 nst, nm;
-            if (tv == 0) { nst = (i << 16) | j; nm = 0; }
-            else if (tv == 1) { nst = dst; nm = dm + 1; }
-            else if (tv == 2) { nst = ust; nm = um; }
-            else { nst = lst; nm = lm; }
-            row[j] = DP{hv, nst, nm};
-            dh = uh; dst = ust; dm = um;
-            lh = hv; lst = nst; lm = nm;
-            if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; best_m = nm; }
-        }
+
+// One cell: the best of diagonal, up and left (each + its score) and 0, with the path start.
+#define SW_CELL(dh, dst, uh, ust, lh, lst, s, i, j, hv, nst) {        \
+    hv = 0.0f; int tv = 0;                                             \
+    float m = dh + s;                                                  \
+    if (m > hv) { hv = m; tv = 1; }                                    \
+    m = uh + g;                                                        \
+    if (m > hv) { hv = m; tv = 2; }                                    \
+    m = lh + g;                                                        \
+    if (m > hv) { hv = m; tv = 3; }                                    \
+    nst = tv == 0 ? ((i) << 16 | (j)) : tv == 1 ? dst : tv == 2 ? ust : lst; }
+
+// the larger score; ties to the smaller (i, j) (the first maximum in row-major order)
+__device__ __forceinline__ bool al_better(float e2, u32 i2, u32 j2, float e, u32 i, u32 j) {
+    return e2 > e || (e2 == e && (i2 < i || (i2 == i && j2 < j)));
+}
+
+// reduce (emax, endi, endj, best_st) over a warp (every lane ends with the result)
+__device__ __forceinline__ void warp_best(float& emax, u32& endi, u32& endj, u32& best_st) {
+    for (int off = 16; off > 0; off >>= 1) {
+        float e2 = __shfl_xor_sync(0xffffffffu, emax, off);
+        u32 i2 = __shfl_xor_sync(0xffffffffu, endi, off), j2 = __shfl_xor_sync(0xffffffffu, endj, off);
+        u32 s2 = __shfl_xor_sync(0xffffffffu, best_st, off);
+        if (al_better(e2, i2, j2, emax, endi, endj)) { emax = e2; endi = i2; endj = j2; best_st = s2; }
     }
-    if (cells) *cells += (u64)la * lb;
+}
+
+__device__ __forceinline__ Al al_result(float emax, u32 endi, u32 endj, u32 best_st) {
+    Al r;
     r.score = emax;
     r.s1 = best_st >> 16;
     r.e1 = endi;
     r.s2 = best_st & 0xffff;
     r.e2 = endj;
-    r.matches = best_m;
     return r;
 }
 
-// The same alignment computed by a whole warp (every lane calls it with the same arguments).
-// Lane L owns a contiguous chunk of columns; rows run as a wavefront (lane L does row i at step
-// i + L), each lane passing its last column's cell to the next lane. Every cell is computed
-// exactly as in `align`; the best cell is the first maximum in row-major order, as there: each
-// lane keeps its own first maximum (it visits its cells in row-major order), and the warp takes
-// the largest score, ties to the smallest (i, j).
-__device__ Al coop_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, DP* row) {
-    Al r = {0.0f, 0, 0, 0, 0, 0};
+// Serial, one row of state in the thread's own scratch (row: lb + 1 entries).
+__device__ Al align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, DP* row, u64* cells) {
+    Al r = {0.0f, 0, 0, 0, 0};
     if (la == 0 || lb == 0) return r;
-#ifdef NOALIGN
-    r.score = 3.0f; r.e1 = la < 4 ? la : 4; r.e2 = lb < 4 ? lb : 4;
-    return r;
-#endif
+    NOALIGN_RETURN
+    for (u32 j = 0; j <= lb; j++) row[j] = DP{0.0f, j};  // start (0, j)
+    float emax = 0.0f;
+    u32 endi = 0, endj = 0, best_st = 0;
+    const float g = S.gap;
+    for (u32 i = 1; i <= la; i++) {
+        const float* srow = S.sc + S.cix[a[i - 1]] * 33;
+        float dh = 0.0f, lh = 0.0f;
+        u32 dst = (i - 1) << 16, lst = i << 16;  // cells (i-1, 0) and (i, 0)
+        for (u32 j = 1; j <= lb; j++) {
+            DP up = row[j];
+            float hv;
+            u32 nst;
+            SW_CELL(dh, dst, up.h, up.st, lh, lst, srow[S.ix[b[j - 1]]], i, j, hv, nst);
+            row[j] = DP{hv, nst};
+            dh = up.h; dst = up.st;
+            lh = hv; lst = nst;
+            if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; }
+        }
+    }
+    if (cells) *cells += (u64)la * lb;
+    return al_result(emax, endi, endj, best_st);
+}
+
+// A whole warp (every lane calls it with the same arguments), lb <= 32 * CWW: lane L owns columns
+// L*cw+1 .. (L+1)*cw (cw = ceil(lb / 32)), kept in registers; rows run as a wavefront (lane L does
+// row i at step i + L), each lane passing its last column's cell to the next by shuffle.
+template <int CWW>
+__device__ Al warp_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S) {
+    Al r = {0.0f, 0, 0, 0, 0};
+    if (la == 0 || lb == 0) return r;
+    NOALIGN_RETURN
     const u32 FULL = 0xffffffffu;
+    const float g = S.gap;
     u32 lane = threadIdx.x & 31;
     u32 cw = (lb + 31) / 32;
-    u32 j0 = lane * cw + 1, j1 = (lane + 1) * cw < lb ? (lane + 1) * cw : lb;  // inclusive; empty if j0 > j1
-    for (u32 j = j0; j <= j1; j++) row[j - j0] = DP{0.0f, j, 0};  // row 0: start (0, j)
-    const float* gap = S.sc + 33 * 33;
-    // the cell left of this lane's first column in the previous row (the diagonal of its first cell)
-    float ph = 0.0f;
-    u32 pst = j0 - 1, pm = 0;
-    // this lane's last column in the row it just did (passed on to the next lane)
-    float oh = 0.0f;
-    u32 ost = 0, om = 0;
+    u32 j0 = lane * cw + 1;
+    u32 nj = j0 <= lb ? (lb - j0 + 1 < cw ? lb - j0 + 1 : cw) : 0;
+    float rh[CWW];
+    u32 rst[CWW];
+    int bi[CWW];
+#pragma unroll
+    for (int x = 0; x < CWW; x++) {
+        rh[x] = 0.0f;
+        rst[x] = j0 + x;  // row 0: start (0, j)
+        bi[x] = (u32)x < nj ? S.ix[b[j0 - 1 + x]] : 0;
+    }
+    float ph = 0.0f, oh = 0.0f;
+    u32 pst = j0 - 1, ost = 0;
     float emax = 0.0f;
-    u32 endi = 0, endj = 0, best_st = 0, best_m = 0;
+    u32 endi = 0, endj = 0, best_st = 0;
     for (u32 tau = 1; tau <= la + 31; tau++) {
         float lh = __shfl_up_sync(FULL, oh, 1);
         u32 lst = __shfl_up_sync(FULL, ost, 1);
-        u32 lm = __shfl_up_sync(FULL, om, 1);
         u32 i = tau - lane;  // wraps (large) when tau < lane
-        if (i >= 1 && i <= la && j0 <= j1) {
+        if (i >= 1 && i <= la && nj > 0) {
             if (lane == 0) {  // column 0: start (i, 0)
                 lh = 0.0f;
                 lst = i << 16;
-                lm = 0;
             }
-            int ai = S.ix[complement(a[i - 1])];
-            float ga = gap[ai];
-            const float* srow = S.sc + ai * 33;
+            const float* srow = S.sc + S.cix[a[i - 1]] * 33;
             float dh = ph;
-            u32 dst = pst, dm = pm;
-            ph = lh;  // the diagonal of the next row's first cell
+            u32 dst = pst;
+            ph = lh;
             pst = lst;
-            pm = lm;
-            for (u32 j = j0; j <= j1; j++) {
-                DP up = row[j - j0];
-                float uh = up.h;
-                u32 ust = up.st, um = up.m;
-                int bi = S.ix[b[j - 1]];
-                float hv = 0.0f;
-                int tv = 0;
-                float m = dh + srow[bi];
-                if (m > hv) { hv = m; tv = 1; }
-                m = uh + ga;
-                if (m > hv) { hv = m; tv = 2; }
-                m = lh + gap[bi];
-                if (m > hv) { hv = m; tv = 3; }
-                u32 nst, nm;
-                if (tv == 0) { nst = (i << 16) | j; nm = 0; }
-                else if (tv == 1) { nst = dst; nm = dm + 1; }
-                else if (tv == 2) { nst = ust; nm = um; }
-                else { nst = lst; nm = lm; }
-                row[j - j0] = DP{hv, nst, nm};
-                dh = uh; dst = ust; dm = um;
-                lh = hv; lst = nst; lm = nm;
-                if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; best_m = nm; }
+#pragma unroll
+            for (int x = 0; x < CWW; x++) {
+                if ((u32)x < nj) {
+                    u32 j = j0 + x;
+                    float uh = rh[x], hv;
+                    u32 ust = rst[x], nst;
+                    SW_CELL(dh, dst, uh, ust, lh, lst, srow[bi[x]], i, j, hv, nst);
+                    rh[x] = hv; rst[x] = nst;
+                    dh = uh; dst = ust;
+                    lh = hv; lst = nst;
+                    if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; }
+                }
             }
             oh = lh;
             ost = lst;
-            om = lm;
         }
     }
-    for (int off = 16; off > 0; off >>= 1) {
-        float e2 = __shfl_xor_sync(FULL, emax, off);
-        u32 i2 = __shfl_xor_sync(FULL, endi, off), j2 = __shfl_xor_sync(FULL, endj, off);
-        u32 s2 = __shfl_xor_sync(FULL, best_st, off), m2 = __shfl_xor_sync(FULL, best_m, off);
-        bool take = e2 > emax || (e2 == emax && (i2 < endi || (i2 == endi && j2 < endj)));
-        if (take) { emax = e2; endi = i2; endj = j2; best_st = s2; best_m = m2; }
+    warp_best(emax, endi, endj, best_st);
+    return al_result(emax, endi, endj, best_st);
+}
+
+// As warp_align for any lb: each lane's columns in its own scratch row (row: cw entries).
+__device__ Al coop_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, DP* row) {
+    Al r = {0.0f, 0, 0, 0, 0};
+    if (la == 0 || lb == 0) return r;
+    NOALIGN_RETURN
+    const u32 FULL = 0xffffffffu;
+    const float g = S.gap;
+    u32 lane = threadIdx.x & 31;
+    u32 cw = (lb + 31) / 32;
+    u32 j0 = lane * cw + 1, j1 = (lane + 1) * cw < lb ? (lane + 1) * cw : lb;  // inclusive; empty if j0 > j1
+    for (u32 j = j0; j <= j1; j++) row[j - j0] = DP{0.0f, j};  // row 0: start (0, j)
+    float ph = 0.0f, oh = 0.0f;
+    u32 pst = j0 - 1, ost = 0;
+    float emax = 0.0f;
+    u32 endi = 0, endj = 0, best_st = 0;
+    for (u32 tau = 1; tau <= la + 31; tau++) {
+        float lh = __shfl_up_sync(FULL, oh, 1);
+        u32 lst = __shfl_up_sync(FULL, ost, 1);
+        u32 i = tau - lane;
+        if (i >= 1 && i <= la && j0 <= j1) {
+            if (lane == 0) {
+                lh = 0.0f;
+                lst = i << 16;
+            }
+            const float* srow = S.sc + S.cix[a[i - 1]] * 33;
+            float dh = ph;
+            u32 dst = pst;
+            ph = lh;
+            pst = lst;
+            for (u32 j = j0; j <= j1; j++) {
+                DP up = row[j - j0];
+                float hv;
+                u32 nst;
+                SW_CELL(dh, dst, up.h, up.st, lh, lst, srow[S.ix[b[j - 1]]], i, j, hv, nst);
+                row[j - j0] = DP{hv, nst};
+                dh = up.h; dst = up.st;
+                lh = hv; lst = nst;
+                if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; }
+            }
+            oh = lh;
+            ost = lst;
+        }
     }
-    r.score = emax;
-    r.s1 = best_st >> 16;
-    r.e1 = endi;
-    r.s2 = best_st & 0xffff;
-    r.e2 = endj;
-    r.matches = best_m;
-    return r;
+    warp_best(emax, endi, endj, best_st);
+    return al_result(emax, endi, endj, best_st);
+}
+
+// A whole warp for la <= 32 (short labels against long strands, `$` searches): lane r owns row
+// r + 1 and sweeps the columns, one per step (lane r does column j at step j + r); the cell above
+// comes from lane r - 1 by shuffle, the diagonal is the cell above of the previous column.
+__device__ Al row_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S) {
+    Al r = {0.0f, 0, 0, 0, 0};
+    if (la == 0 || lb == 0) return r;
+    NOALIGN_RETURN
+    const u32 FULL = 0xffffffffu;
+    const float g = S.gap;
+    u32 lane = threadIdx.x & 31, i = lane + 1;
+    bool mine = i <= la;
+    const float* srow = S.sc + (mine ? S.cix[a[i - 1]] : 0) * 33;
+    float lh = 0.0f, dh = 0.0f, oh = 0.0f;
+    u32 lst = i << 16, dst = (i - 1) << 16, ost = 0;  // cells (i, 0) and (i-1, 0)
+    float emax = 0.0f;
+    u32 endi = 0, endj = 0, best_st = 0;
+    for (u32 tau = 1; tau + 1 <= lb + la; tau++) {
+        float uh = __shfl_up_sync(FULL, oh, 1);
+        u32 ust = __shfl_up_sync(FULL, ost, 1);
+        u32 j = tau - lane;  // wraps (large) when tau < lane
+        if (lane == 0) {  // row 0: start (0, j)
+            uh = 0.0f;
+            ust = j;
+        }
+        if (mine && j >= 1 && j <= lb) {
+            float hv;
+            u32 nst;
+            SW_CELL(dh, dst, uh, ust, lh, lst, srow[S.ix[b[j - 1]]], i, j, hv, nst);
+            dh = uh; dst = ust;
+            lh = hv; lst = nst;
+            oh = hv; ost = nst;
+            if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; }
+        }
+    }
+    warp_best(emax, endi, endj, best_st);
+    return al_result(emax, endi, endj, best_st);
 }
 
 __device__ __forceinline__ u32 al_len(const Al& a) {
@@ -428,14 +508,14 @@ struct Req {
 };
 
 #define CW 4     // columns per thread
-// queued alignments go to one of three queues by width: up to 128, 512 and 2048 columns,
-// computed by blocks of 32, 128 and 512 threads
-#define NQ 3
-__device__ __forceinline__ u32 qclass(u32 lb) { return lb <= 32 * CW ? 0 : lb <= 128 * CW ? 1 : 2; }
+// queued alignments go to one of four queues: la <= 32 (row_align, a warp each), then by width:
+// up to 128, 512 and 2048 columns (block_align with 32, 128 and 512 threads)
+#define NQ 4
+__device__ __forceinline__ u32 qclass(u32 la, u32 lb) { return la <= 32 ? 0 : lb <= 32 * CW ? 1 : lb <= 128 * CW ? 2 : 3; }
 
-// `align` computed by a block of BT threads: as coop_align (a row wavefront over column
-// chunks), with each thread's CW columns in registers, the boundary cells passed through shared
-// memory and a barrier per wavefront step. Lanes past ceil(lb / CW) idle.
+// `align` computed by a block of BT threads: as warp_align (a row wavefront over column chunks,
+// CW columns per thread in registers), the boundary cells passed through shared memory with a
+// barrier per wavefront step. Lanes past ceil(lb / CW) idle.
 // Group-wide barrier: a warp, or BT threads on named barrier `bar` (1-15; 0 is __syncthreads).
 template <int BT>
 __device__ __forceinline__ void gsync(u32 bar) {
@@ -444,115 +524,90 @@ __device__ __forceinline__ void gsync(u32 bar) {
 }
 
 // Shared memory of the alignment kernel: per thread of the block, the boundary cells (double
-// buffered) and the reduction slots; a group uses the slots of its own threads.
+// buffered); per warp, its best cell (the reduction); a group uses the slots of its own threads.
 struct AlShared {
     float bh[2][512];
-    u32 bs[2][512], bm[2][512];
-    float re[512];
-    u32 ri[512], rj[512], rs[512], rm[512];
+    u32 bs[2][512];
+    float re[16];
+    u32 ri[16], rj[16], rs[16];
 };
 
 template <int BT>
 __device__ Al block_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, AlShared& H, u32 gbase, u32 bar) {
     float (*bh)[512] = H.bh;
     u32 (*bs)[512] = H.bs;
-    u32 (*bm)[512] = H.bm;
-    float* re = H.re + gbase;
-    u32 *ri = H.ri + gbase, *rj = H.rj + gbase, *rs = H.rs + gbase, *rm = H.rm + gbase;
-    Al r = {0.0f, 0, 0, 0, 0, 0};
+    Al r = {0.0f, 0, 0, 0, 0};
     if (la == 0 || lb == 0) return r;
+    NOALIGN_RETURN
+    const float g = S.gap;
     u32 tid = threadIdx.x - gbase;
     u32 nl = (lb + CW - 1) / CW;
     u32 j0 = tid * CW + 1;
     u32 nj = j0 <= lb ? (lb - j0 + 1 < CW ? lb - j0 + 1 : CW) : 0;  // this lane's columns
     bool mine = tid < nl;
     float rh[CW];
-    u32 rst[CW], rmt[CW];
+    u32 rst[CW];
     int bi[CW];
-    float gb[CW];
 #pragma unroll
     for (int x = 0; x < CW; x++) {
         rh[x] = 0.0f;
         rst[x] = j0 + x;  // row 0: start (0, j)
-        rmt[x] = 0;
         bi[x] = (u32)x < nj ? S.ix[b[j0 - 1 + x]] : 0;
-        gb[x] = S.sc[33 * 33 + bi[x]];
     }
     float ph = 0.0f;
-    u32 pst = j0 - 1, pm = 0;
+    u32 pst = j0 - 1;
     float emax = 0.0f;
-    u32 endi = 0, endj = 0, best_st = 0, best_m = 0;
+    u32 endi = 0, endj = 0, best_st = 0;
     for (u32 tau = 1; tau + 1 <= la + nl; tau++) {
         u32 i = tau - tid;  // wraps (large) when tau < tid
         if (mine && i >= 1 && i <= la) {
             float lh;
-            u32 lst, lm;
+            u32 lst;
             if (tid == 0) {  // column 0: start (i, 0)
                 lh = 0.0f;
                 lst = i << 16;
-                lm = 0;
             } else {
                 u32 q = (tau - 1) & 1;
                 lh = bh[q][gbase + tid - 1];
                 lst = bs[q][gbase + tid - 1];
-                lm = bm[q][gbase + tid - 1];
             }
-            int ai = S.ix[complement(a[i - 1])];
-            float ga = S.sc[33 * 33 + ai];
-            const float* srow = S.sc + ai * 33;
+            const float* srow = S.sc + S.cix[a[i - 1]] * 33;
             float dh = ph;
-            u32 dst = pst, dm = pm;
+            u32 dst = pst;
             ph = lh;
             pst = lst;
-            pm = lm;
 #pragma unroll
             for (int x = 0; x < CW; x++) {
                 if ((u32)x < nj) {
                     u32 j = j0 + x;
-                    float uh = rh[x];
-                    u32 ust = rst[x], um = rmt[x];
-                    float hv = 0.0f;
-                    int tv = 0;
-                    float m = dh + srow[bi[x]];
-                    if (m > hv) { hv = m; tv = 1; }
-                    m = uh + ga;
-                    if (m > hv) { hv = m; tv = 2; }
-                    m = lh + gb[x];
-                    if (m > hv) { hv = m; tv = 3; }
-                    u32 nst, nm;
-                    if (tv == 0) { nst = (i << 16) | j; nm = 0; }
-                    else if (tv == 1) { nst = dst; nm = dm + 1; }
-                    else if (tv == 2) { nst = ust; nm = um; }
-                    else { nst = lst; nm = lm; }
-                    rh[x] = hv; rst[x] = nst; rmt[x] = nm;
-                    dh = uh; dst = ust; dm = um;
-                    lh = hv; lst = nst; lm = nm;
-                    if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; best_m = nm; }
+                    float uh = rh[x], hv;
+                    u32 ust = rst[x], nst;
+                    SW_CELL(dh, dst, uh, ust, lh, lst, srow[bi[x]], i, j, hv, nst);
+                    rh[x] = hv; rst[x] = nst;
+                    dh = uh; dst = ust;
+                    lh = hv; lst = nst;
+                    if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; }
                 }
             }
             u32 q = tau & 1;
             bh[q][gbase + tid] = lh;
             bs[q][gbase + tid] = lst;
-            bm[q][gbase + tid] = lm;
         }
         gsync<BT>(bar);
     }
-    re[tid] = emax; ri[tid] = endi; rj[tid] = endj; rs[tid] = best_st; rm[tid] = best_m;
-    gsync<BT>(bar);
-    if (tid == 0) {
-        for (u32 k = 1; k < nl; k++) {
-            bool take = re[k] > emax || (re[k] == emax && (ri[k] < endi || (ri[k] == endi && rj[k] < endj)));
-            if (take) { emax = re[k]; endi = ri[k]; endj = rj[k]; best_st = rs[k]; best_m = rm[k]; }
-        }
-        r.score = emax;
-        r.s1 = best_st >> 16;
-        r.e1 = endi;
-        r.s2 = best_st & 0xffff;
-        r.e2 = endj;
-        r.matches = best_m;
+    // the group's best: a shuffle reduction per warp, then (BT > 32) over the warps; lanes without
+    // columns hold (0, 0, 0, 0), which wins only when every score is 0, as in `align`
+    warp_best(emax, endi, endj, best_st);
+    if (BT > 32) {
+        u32 wg = tid / 32, wb = gbase / 32;
+        if ((tid & 31) == 0) { H.re[wb + wg] = emax; H.ri[wb + wg] = endi; H.rj[wb + wg] = endj; H.rs[wb + wg] = best_st; }
+        gsync<BT>(bar);
+        if (tid == 0)
+            for (u32 k = 1; k < BT / 32; k++)
+                if (al_better(H.re[wb + k], H.ri[wb + k], H.rj[wb + k], emax, endi, endj)) { emax = H.re[wb + k]; endi = H.ri[wb + k]; endj = H.rj[wb + k]; best_st = H.rs[wb + k]; }
+        gsync<BT>(bar);
     }
-    gsync<BT>(bar);
-    return r;  // meaningful in the group's thread 0
+    return al_result(emax, endi, endj, best_st);  // meaningful in the group's thread 0
 }
 
 // ---- the binding cache ----
@@ -563,6 +618,35 @@ __device__ Al block_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared
 // (0 empty, 1 being written, 2 ready) and published after their contents, so a reader sees a
 // complete entry or none. The host empties the table when it is half full.
 
+// ---- the known-species table ----
+//
+// Per world, a subset of the host's species map (World::species): key -> id, filled by the host
+// after each drain (new species) and cleared at every SPECIESFORGET, so an entry always agrees
+// with the host's map. The device only reads it: a release of a known sequence takes its id at
+// once (as World::release does), a known product needs no sequence in the stream. A miss takes
+// the stream path, so the table changes nothing but speed.
+
+struct SpC {
+    u64 klo, khi;
+    u32 id, used;
+};
+
+#define SPC_PROBES 8
+
+__device__ bool spc_get(const DevWorld& P, u32 w, u64 lo, u64 hi, u32& id) {
+    if (P.spmask == 0) return false;
+    const SpC* t = P.spc + (u64)w * (P.spmask + 1);
+    for (u32 q = 0; q < SPC_PROBES; q++) {
+        const SpC& e = t[((u32)lo + q) & P.spmask];
+        if (!e.used) return false;
+        if (e.klo == lo && e.khi == hi) {
+            id = e.id;
+            return true;
+        }
+    }
+    return false;
+}
+
 struct BC {
     u64 a0, a1, b0, b1;
     u32 p, s12, state, pad;
@@ -572,40 +656,51 @@ struct BC {
 
 __device__ __forceinline__ u32 bc_slot(u64 a0, u64 b0, u64 b1) { return (u32)mix64(a0 ^ rotl(b0, 17) ^ (b1 * 0x9e3779b97f4a7c15ull)); }
 
+// acquire / release on an entry's state: a reader that sees 2 sees the entry's contents
+__device__ __forceinline__ u32 ld_acquire(const u32* p) {
+    u32 v;
+    asm volatile("ld.acquire.gpu.u32 %0, [%1];" : "=r"(v) : "l"(p) : "memory");
+    return v;
+}
+__device__ __forceinline__ void st_release(u32* p, u32 v) { asm volatile("st.release.gpu.u32 [%0], %1;" ::"l"(p), "r"(v) : "memory"); }
+
 __device__ bool bc_get(const DevWorld& P, u64 a0, u64 a1, u64 b0, u64 b1, float& p, u32& s1, u32& s2) {
     if (P.bmask == 0) return false;
     u32 h = bc_slot(a0, b0, b1);
     for (int q = 0; q < BC_PROBES; q++) {
         BC* e = P.bcache + ((h + q) & P.bmask);
-        u32 st = *(volatile u32*)&e->state;
+        u32 st = ld_acquire(&e->state);
         if (st == 0) return false;
         if (st != 2) continue;
-        __threadfence();
-        volatile BC* v = e;
-        if (v->a0 == a0 && v->a1 == a1 && v->b0 == b0 && v->b1 == b1) {
-            p = __uint_as_float(v->p);
-            s1 = v->s12 >> 16;
-            s2 = v->s12 & 0xffff;
+        if (e->a0 == a0 && e->a1 == a1 && e->b0 == b0 && e->b1 == b1) {
+            p = __uint_as_float(e->p);
+            s1 = e->s12 >> 16;
+            s2 = e->s12 & 0xffff;
             return true;
         }
     }
     return false;
 }
 
+// Insert unless the pair is already there; an entry being written (perhaps this pair, by
+// another thread) stops the insert rather than risk a duplicate.
 __device__ void bc_put(const DevWorld& P, u64 a0, u64 a1, u64 b0, u64 b1, float p, u32 s1, u32 s2) {
     if (P.bmask == 0) return;
     u32 h = bc_slot(a0, b0, b1);
     for (int q = 0; q < BC_PROBES; q++) {
         BC* e = P.bcache + ((h + q) & P.bmask);
-        if (atomicCAS(&e->state, 0u, 1u) == 0u) {
-            e->a0 = a0; e->a1 = a1; e->b0 = b0; e->b1 = b1;
-            e->p = __float_as_uint(p);
-            e->s12 = s1 << 16 | s2;
-            __threadfence();
-            atomicExch(&e->state, 2u);
-            atomicAdd(P.bcount, 1u);
-            return;
+        u32 st = ld_acquire(&e->state);
+        if (st == 2) {
+            if (e->a0 == a0 && e->a1 == a1 && e->b0 == b0 && e->b1 == b1) return;
+            continue;
         }
+        if (st == 1 || atomicCAS(&e->state, 0u, 1u) != 0u) return;
+        e->a0 = a0; e->a1 = a1; e->b0 = b0; e->b1 = b1;
+        e->p = __float_as_uint(p);
+        e->s12 = s1 << 16 | s2;
+        st_release(&e->state, 2u);
+        atomicAdd(P.bcount, 1u);
+        return;
     }
 }
 
@@ -695,7 +790,7 @@ struct Act {
             if (mode == PROBE) {
                 need = true;
                 ra = a; rb = b; rla = la; rlb = lb;
-                return Al{0.0f, 0, 0, 0, 0, 0};
+                return Al{0.0f, 0, 0, 0, 0};
             }
             if (a != ra || b != rb || la != rla || lb != rlb) P.err[w] |= ERR_REPLAY;
             stat(7, (u64)la * lb);
@@ -704,7 +799,7 @@ struct Act {
         }
         u64 cells = 0;
         long long c0 = clock64();
-        Al r = align(a, la, b, lb, S, P.scr + (u64)t * (MAXB + 1), stats ? &cells : nullptr);
+        Al r = align(a, la, b, lb, S, P.scr + (u64)t * P.srow, stats ? &cells : nullptr);
         if (stats) {
             stats[9] += clock64() - c0;
             stat(7, cells);
@@ -726,7 +821,9 @@ struct Act {
         seq_key(buf(g), c.len, lo, hi);
         P.skey[2 * g] = lo;
         P.skey[2 * g + 1] = hi;
-        push_ev(EV_SPECIES, g, lo, hi, save_seq(buf(g), c.len), c.len);
+        u32 id;
+        if (spc_get(P, w, lo, hi, id)) c.sp = id;
+        else push_ev(EV_SPECIES, g, lo, hi, save_seq(buf(g), c.len), c.len);
     }
 
     // place_product: the piece cut from prod_site at prod_at, prod_len bytes
@@ -738,10 +835,13 @@ struct Act {
         u8* src = buf(prod_site) + prod_at;
         u64 lo, hi;
         seq_key(src, prod_len, lo, hi);
-        // the whole piece (species.tsv has it even when the strand is truncated)
-        u32 off = save_seq(src, prod_len);
+        // a known species, or the whole piece (species.tsv has it even when the strand is truncated)
+        u32 id;
+        bool known = spc_get(P, w, lo, hi, id);
+        u32 kind = known ? EV_PRODUCT_ID : EV_PRODUCT;
+        u32 off = known ? id : save_seq(src, prod_len), plen = known ? 0 : prod_len;
         if (n == 0) {
-            push_ev(EV_PRODUCT, NO_CELL, lo, hi, off, prod_len);
+            push_ev(kind, NO_CELL, lo, hi, off, plen);
         } else {
             u32 at = empty[rng.below(n)];
             // Strand::new truncates to maxl (the key is of the whole piece)
@@ -761,7 +861,7 @@ struct Act {
             }
             P.st[at] = FREE;
             P.turn[at] = now;  // products don't act in the step they're made
-            push_ev(EV_PRODUCT, at, lo, hi, off, prod_len);
+            push_ev(kind, at, lo, hi, off, plen);
         }
         for (u32 i = 0; i < prod_len; i++) src[i] = 0;  // the cut, deferred (see cleave)
     }
@@ -994,8 +1094,8 @@ struct Act {
         }
         ca.partner = pas;
         for (int k = 0; k < 4; k++) {
-            ca.pos[2 * k] = pi;
-            ca.pos[2 * k + 1] = ai;
+            ca.pos[2 * k] = (u16)pi;
+            ca.pos[2 * k + 1] = (u16)ai;
         }
         ca.side = 0xf;
         ca.sp_act = ca.sp;
@@ -1028,7 +1128,10 @@ struct Act {
         prod = false;
         int out = exec_step(p, act, pas);
         if (out == ABORT) return;  // nothing has changed but turn markers (set again on replay)
-        for (int k = 0; k < 8; k++) ca.pos[k] = p.pos[k];
+        for (int k = 0; k < 8; k++) {
+            if (p.pos[k] > 0xffffu) atomicOr(P.err + w, ERR_POS);
+            ca.pos[k] = (u16)p.pos[k];
+        }
         ca.side = (u8)p.side;
         stat(3, 1);
         count(C_INSTR);
@@ -1058,7 +1161,11 @@ struct Act {
 
 __device__ void load_shared(const DevWorld& P, Shared& S) {
     for (u32 i = threadIdx.x; i < 34 * 33; i += blockDim.x) S.sc[i] = P.score[i];
-    for (u32 i = threadIdx.x; i < 256; i += blockDim.x) S.ix[i] = P.index[i];
+    for (u32 i = threadIdx.x; i < 256; i += blockDim.x) {
+        S.ix[i] = P.index[i];
+        S.cix[i] = P.index[complement((u8)i)];
+    }
+    if (threadIdx.x == 0) S.gap = P.score[33 * 33];
     __syncthreads();
 }
 
@@ -1118,8 +1225,8 @@ __device__ void finish_action(const DevWorld& P, Act& A, u64* local, u64* gstats
     }
     if (A.ev.n) {
         P.ev[(u64)phase * P.nthreads + t] = A.ev;
-        u32 i = atomicAdd(P.evcount + phase * P.nworlds + w, 1);
-        P.evlist[((u64)phase * P.nworlds + w) * P.maxcol + i] = k;
+        u32 mw = (P.maxcol + 31) / 32;
+        atomicOr(P.evmask + ((u64)phase * P.nworlds + w) * mw + (k >> 5), 1u << (k & 31));
     }
 }
 
@@ -1128,20 +1235,24 @@ extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 si
     __shared__ BlockCtr bc;
     if (threadIdx.x < CB * NCTR) bc.c[threadIdx.x / NCTR][threadIdx.x % NCTR] = 0;
     if (threadIdx.x == 0) bc.w0 = blockIdx.x * blockDim.x / P.maxcol;
-    load_shared(P, S);  // (syncs the block)
     // every lane stays to the end: in warp mode the warp computes large alignments together
     u32 t = blockIdx.x * blockDim.x + threadIdx.x;
     u32 w, k, c, base, g, now;
     u8 s;
     bool active = anchor(P, t, sidx, done, phase, w, k, c, base, g, now, s);
+    if (!__syncthreads_or(active)) return;  // nothing acts in this block (a small colour)
+    load_shared(P, S);
     Act A(P, S);
     A.w = w;
     A.base = base;
     A.t = t;
     A.now = now;
     A.need = false;
-    u64 local[NSTATS] = {0};
+    // --stats only: the action's counters
+    u64 local[NSTATS];
     u64* gstats = P.stats && active ? P.stats + (u64)w * NSTATS : nullptr;
+    if (gstats)
+        for (int i = 0; i < NSTATS; i++) local[i] = 0;
     A.stats = gstats ? local : nullptr;
     u64 key = active ? P.keys[(u64)sidx * P.nworlds + w] : 0;
     long long c0 = clock64();
@@ -1149,7 +1260,7 @@ extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 si
     if (P.queue) {
         if (A.need) {
             // queued: align_kernel and replay_kernel finish it
-            u32 cls = qclass(A.rlb);
+            u32 cls = qclass(A.rla, A.rlb);
             u32 r = atomicAdd(P.nreq + phase * NQ + cls, 1);
             P.req[(u64)cls * P.nthreads + r] = Req{t, A.rla, A.rlb, 0, A.ra, A.rb};
             active = false;  // replay_kernel finishes it
@@ -1164,11 +1275,16 @@ extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 si
                 const u8* a = (const u8*)__shfl_sync(0xffffffffu, (u64)A.ra, src);
                 const u8* b = (const u8*)__shfl_sync(0xffffffffu, (u64)A.rb, src);
                 u32 la = __shfl_sync(0xffffffffu, A.rla, src), lb = __shfl_sync(0xffffffffu, A.rlb, src);
-                Al r = coop_align(a, la, b, lb, S, P.scr + (u64)t * (MAXB + 1));
+                Al r = la <= 32 ? row_align(a, la, b, lb, S)
+                     : lb <= 64 ? warp_align<2>(a, la, b, lb, S)
+                     : lb <= 128 ? warp_align<4>(a, la, b, lb, S)
+                     : lb <= 256 ? warp_align<8>(a, la, b, lb, S)
+                     : coop_align(a, la, b, lb, S, P.scr + (u64)t * P.srow);
                 if ((threadIdx.x & 31) == (u32)src) A.res = r;
             }
             if (A.need) {
-                for (int i = 0; i < NSTATS; i++) local[i] = 0;
+                if (gstats)
+                    for (int i = 0; i < NSTATS; i++) local[i] = 0;
                 run_action(A, g, s, key, c, REPLAY);
             }
         }
@@ -1182,32 +1298,37 @@ extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 si
 }
 
 // Queue mode: every queued alignment of the phase. Blocks of 512 threads take work items: one
-// wide alignment (queue 2), four medium ones (queue 1, a group of 128 threads each) or sixteen
-// narrow ones (queue 0, a warp each).
+// wide alignment (queue 3), four medium ones (queue 2, a group of 128 threads each), or sixteen
+// narrow (queue 1) or short-label (queue 0) ones, a warp each.
 static_assert(MAXB <= 512 * CW, "block_align covers MAXB columns");
 template <int BT>
 __device__ void align_one(const DevWorld& P, const Shared& S, AlShared& H, u32 cls, u32 r, u32 n, u32 gbase, u32 bar) {
     if (r >= n) return;  // the whole group leaves together
     Req q = P.req[(u64)cls * P.nthreads + r];
-    Al a = block_align<BT>(q.a, q.la, q.b, q.lb, S, H, gbase, bar);
+    Al a = BT == 32 && cls == 0 ? row_align(q.a, q.la, q.b, q.lb, S) : block_align<BT>(q.a, q.la, q.b, q.lb, S, H, gbase, bar);
     if (threadIdx.x == gbase) P.res[(u64)cls * P.nthreads + r] = a;
 }
 
 extern "C" __global__ void __launch_bounds__(512, 2) align_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) {
     __shared__ Shared S;
     __shared__ AlShared H;
+    const u32* nq = P.nreq + phase * NQ;
+    u32 n0 = nq[0], n1 = nq[1], n2 = nq[2], n3 = nq[3];
+    if (n0 + n1 + n2 + n3 == 0) return;
     load_shared(P, S);
-    u32 n0 = P.nreq[phase * NQ], n1 = P.nreq[phase * NQ + 1], n2 = P.nreq[phase * NQ + 2];
-    u32 m1 = (n1 + 3) / 4, m0 = (n0 + 15) / 16;
-    for (u32 it = blockIdx.x; it < n2 + m1 + m0; it += gridDim.x) {
-        if (it < n2) {
-            align_one<512>(P, S, H, 2, it, n2, 0, 0);
-        } else if (it < n2 + m1) {
+    u32 m2 = (n2 + 3) / 4, m1 = (n1 + 15) / 16, m0 = (n0 + 15) / 16;
+    for (u32 it = blockIdx.x; it < n3 + m2 + m1 + m0; it += gridDim.x) {
+        if (it < n3) {
+            align_one<512>(P, S, H, 3, it, n3, 0, 0);
+        } else if (it < n3 + m2) {
             u32 grp = threadIdx.x / 128;
-            align_one<128>(P, S, H, 1, (it - n2) * 4 + grp, n1, grp * 128, 1 + grp);
+            align_one<128>(P, S, H, 2, (it - n3) * 4 + grp, n2, grp * 128, 1 + grp);
+        } else if (it < n3 + m2 + m1) {
+            u32 grp = threadIdx.x / 32;
+            align_one<32>(P, S, H, 1, (it - n3 - m2) * 16 + grp, n1, grp * 32, 0);
         } else {
             u32 grp = threadIdx.x / 32;
-            align_one<32>(P, S, H, 0, (it - n2 - m1) * 16 + grp, n0, grp * 32, 0);
+            align_one<32>(P, S, H, 0, (it - n3 - m2 - m1) * 16 + grp, n0, grp * 32, 0);
         }
         __syncthreads();
     }
@@ -1216,11 +1337,14 @@ extern "C" __global__ void __launch_bounds__(512, 2) align_kernel(const __grid_c
 // Queue mode: the queued actions again, with their alignments.
 extern "C" __global__ void replay_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) {
     __shared__ Shared S;
+    const u32* nq = P.nreq + phase * NQ;
+    u32 n = nq[0] + nq[1] + nq[2] + nq[3];
+    if (n == 0) return;
     load_shared(P, S);
-    u32 n0 = P.nreq[phase * NQ], n1 = P.nreq[phase * NQ + 1], n = n0 + n1 + P.nreq[phase * NQ + 2];
     for (u32 rr = blockIdx.x * blockDim.x + threadIdx.x; rr < n; rr += gridDim.x * blockDim.x) {
-        u32 cls = rr < n0 ? 0 : rr < n0 + n1 ? 1 : 2;
-        u64 r = (u64)cls * P.nthreads + (rr - (cls == 0 ? 0 : cls == 1 ? n0 : n0 + n1));
+        u32 cls = 0, off = rr;
+        while (off >= nq[cls]) off -= nq[cls++];
+        u64 r = (u64)cls * P.nthreads + off;
         Req q = P.req[r];
         u32 t = q.t, w, k, c, base, g, now;
         u8 s;
@@ -1230,8 +1354,10 @@ extern "C" __global__ void replay_kernel(const __grid_constant__ DevWorld P, u32
         A.base = base;
         A.t = t;
         A.now = now;
-        u64 local[NSTATS] = {0};
+        u64 local[NSTATS];
         u64* gstats = P.stats ? P.stats + (u64)w * NSTATS : nullptr;
+        if (gstats)
+            for (int i = 0; i < NSTATS; i++) local[i] = 0;
         A.stats = gstats ? local : nullptr;
         A.ra = q.a; A.rb = q.b; A.rla = q.la; A.rlb = q.lb;
         A.res = P.res[r];
@@ -1261,7 +1387,6 @@ __device__ __forceinline__ const Ev& ev_at(const DevWorld& P, u32 w, u32 code) {
 }
 
 extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase_unused) {
-    __shared__ u32 pbase[64];
     __shared__ u64 sc[MB];
     __shared__ u32 stk[STK];
     __shared__ u32 n_anchor, n_pop;
@@ -1269,29 +1394,44 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
     u32 w = blockIdx.x, tid = threadIdx.x;
     u32 nc = P.ncells;
     if (tid == 0) {
-        u32 acc = 0;
-        for (u32 p = 0; p < P.ncol; p++) {
-            pbase[p] = acc;
-            acc += P.evcount[p * P.nworlds + w];
-        }
-        n_anchor = acc;
+        n_anchor = 0;
         n_pop = 0;
         carry = 0;
     }
     __syncthreads();
-    u32 A = n_anchor;
     u32* sorted = P.evsorted + (u64)w * nc;
-    // 1. rank sort within each phase (anchor indices are distinct)
-    for (u32 p = 0; p < P.ncol; p++) {
-        u32 n = P.evcount[p * P.nworlds + w];
-        const u32* list = P.evlist + ((u64)p * P.nworlds + w) * P.maxcol;
-        for (u32 i = tid; i < n; i += MB) {
-            u32 v = list[i], r = 0;
-            for (u32 j = 0; j < n; j++) r += list[j] < v;
-            sorted[pbase[p] + r] = p * P.maxcol + v;
+    // 1. the anchors with events in merge order (phase, then anchor index): the set bits of the
+    // world's mask words, phase-major, placed by a scan of their counts; each word is cleared
+    u32 mw = (P.maxcol + 31) / 32, nwd = P.ncol * mw;
+    for (u32 c0 = 0; c0 < nwd; c0 += MB) {
+        u32 q = c0 + tid, m = 0, p = 0, wd = 0;
+        if (q < nwd) {
+            p = q / mw;
+            wd = q % mw;
+            u32* mp = P.evmask + ((u64)p * P.nworlds + w) * mw + wd;
+            m = *mp;
+            if (m) *mp = 0;
         }
+        u64 v = __popc(m);
+        sc[tid] = v;
+        __syncthreads();
+        for (u32 d = 1; d < MB; d <<= 1) {
+            u64 x = tid >= d ? sc[tid - d] : 0;
+            __syncthreads();
+            sc[tid] += x;
+            __syncthreads();
+        }
+        u32 pos = n_anchor + (u32)(sc[tid] - v);
+        while (m) {
+            u32 b = __ffs(m) - 1;
+            m &= m - 1;
+            sorted[pos++] = p * P.maxcol + wd * 32 + b;
+        }
+        __syncthreads();
+        if (tid == 0) n_anchor += (u32)sc[MB - 1];
+        __syncthreads();
     }
-    __syncthreads();
+    u32 A = n_anchor;
     // 2. exclusive scan of (events, lookups) per anchor
     u64* off = P.evoff + (u64)w * nc;
     for (u32 c0 = 0; c0 < A; c0 += MB) {
@@ -1340,7 +1480,7 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
                     r.spp = e.spp;
                     r.now = now;
                     r.len = (u16)e.len[j];
-                    r.kind = e.kind[j] == EV_SPECIES ? SK_RELEASE : a == NO_CELL ? SK_LOST : SK_PLACED;
+                    r.kind = (e.kind[j] == EV_SPECIES ? SK_RELEASE : a == NO_CELL ? SK_LOST : SK_PLACED) | (e.kind[j] == EV_PRODUCT_ID ? SK_ID : 0);
                     r.pad = 0;
                     r.off = e.off[j];
                     stream[idx] = r;
@@ -1351,7 +1491,7 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
                 if (e.kind[j] == EV_SPECIES) {
                     P.cell[a].sp = h;
                 } else if (a != NO_CELL) {
-                    P.cell[a].sp = h;
+                    P.cell[a].sp = e.kind[j] == EV_PRODUCT_ID ? e.off[j] : h;
                     op = OP_POP << 30 | (a - w * nc);
                     atomicAdd(&n_pop, 1u);
                 }
@@ -1386,7 +1526,6 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
         P.nslots[w] = nslots;
         P.nfree[w] = lo + top;
         P.nstream[w] = ns + L;
-        for (u32 p = 0; p < P.ncol; p++) P.evcount[p * P.nworlds + w] = 0;
         if (w == 0)
             for (u32 p = 0; p < P.ncol * NQ; p++) P.nreq[p] = 0;
         if (nslots == lo + top && P.extinct[w] == 0) P.extinct[w] = now;
@@ -1415,5 +1554,18 @@ extern "C" __global__ void resolve_kernel(const __grid_constant__ DevWorld P, co
         gat[3 * g] = s != EMPTY ? c.sp : 0;
         gat[3 * g + 1] = c.slot;
         gat[3 * g + 2] = c.len;
+    }
+}
+
+// The host's new known-species entries: n entries of 4 u64 (slot | world << 32, key lo, key hi, id).
+extern "C" __global__ void spc_put_kernel(const __grid_constant__ DevWorld P, const u64* ent, u32 n) {
+    for (u32 i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += gridDim.x * blockDim.x) {
+        const u64* x = ent + 4 * (u64)i;
+        u32 slot = (u32)x[0], w = (u32)(x[0] >> 32);
+        SpC& e = P.spc[(u64)w * (P.spmask + 1) + slot];
+        e.klo = x[1];
+        e.khi = x[2];
+        e.id = (u32)x[3];
+        e.used = 1;
     }
 }

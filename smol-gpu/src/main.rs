@@ -16,7 +16,8 @@
 //! adds a sync per kernel), --device D, --drain D (at most D steps between species-stream drains;
 //! default and maximum: the smallest output interval; drains happen at every output step, and
 //! each batch's outputs are written while the GPU runs the next), --coop C (alignments of more than C cells use the
-//! whole warp), --bcache N (binding cache entries, a power of two; 0 = none), --align queue|warp
+//! whole warp), --bcache N (binding cache entries, a power of two; 0 = none), --species-table N
+//! (known-species table entries per world, a power of two; 0 = none), --align queue|warp
 //! (large alignments: queued and computed by thread blocks, or by the warp inside the act kernel;
 //! default: warp for one world, queue for a batch).
 //!
@@ -36,13 +37,17 @@ use std::sync::Arc;
 use std::time::Instant;
 
 const MAXB: usize = 2048;
-/// u32 words per Cell (see phased.cu)
-const CW: usize = 17;
+/// u32 words per Cell (see phased.cu): 0 slot, 1 species, 2 len | hi << 16, 3 dirty | side << 8,
+/// 4 partner, 5..9 pointer positions (word 5 + k: pointer k, side 0 | side 1 << 16), 9 sp_act,
+/// 10 sp_pas, 11 p0, 12 copied, 13..16 padding
+const CW: usize = 16;
 /// u64 words per Ev
 const EW: usize = 14;
 /// u64 words per stream record (Rec)
 const RW: usize = 5;
 const NSTATS: usize = 17;
+/// queues of large alignments (phased.cu NQ)
+const NQ: usize = 4;
 /// per-world counters (phased.cu C_*)
 const NCTR: usize = 7;
 /// threads per block of the act kernel
@@ -55,6 +60,8 @@ const PASSIVE: u8 = 3;
 // stream record kinds (phased.cu SK_*)
 const SK_PLACED: u8 = 1;
 const SK_LOST: u8 = 2;
+/// flag: the species id is known (in `off`); no sequence
+const SK_ID: u8 = 4;
 
 fn die(msg: &str) -> ! {
     eprintln!("smol-gpu: {msg}");
@@ -325,9 +332,8 @@ struct DevWorld {
     cell: u64,
     strand: u64,
     ev: u64,
-    evlist: u64,
+    evmask: u64,
     evsorted: u64,
-    evcount: u64,
     evoff: u64,
     ops: u64,
     freel: u64,
@@ -369,6 +375,11 @@ struct DevWorld {
     nthreads: u32,
     acap: u32,
     kcap: u32,
+    srow: u32,
+    pad0: u32,
+    spc: u64,
+    spmask: u32,
+    pad1: u32,
     mutate: f32,
     coop: u32,
     decay: f64,
@@ -420,6 +431,12 @@ struct Dev {
     scap: usize,
     acap: usize,
     kcap: usize,
+    /// the known-species tables (phased.cu SpC, 24 bytes = 3 u64 each), per world spsize entries,
+    /// and the host's record of which slots are used (and how many)
+    spc: CudaSlice<u64>,
+    spsize: usize,
+    spused: Vec<Vec<bool>>,
+    spcount: Vec<usize>,
     /// --profile: seconds in the drain's downloads and in its host work
     t_dl: f64,
     t_host: f64,
@@ -481,14 +498,14 @@ fn image(runs: &[Run], ncells: usize, fcap: usize) -> Image {
                     c[3] = 1 | side << 8;
                     c[4] = cell_of(*partner) as u32;
                     for k in 0..4 {
-                        c[5 + 2 * k] = ptr.pos[k][0];
-                        c[6 + 2 * k] = ptr.pos[k][1];
+                        assert!(ptr.pos[k][0] <= 0xffff && ptr.pos[k][1] <= 0xffff, "pointer position too large");
+                        c[5 + k] = ptr.pos[k][0] | ptr.pos[k][1] << 16;
                     }
                     assert!(*sp_act < HANDLE && *sp_pas < HANDLE);
-                    c[13] = *sp_act;
-                    c[14] = *sp_pas;
-                    c[15] = p0.to_bits();
-                    c[16] = *copied;
+                    c[9] = *sp_act;
+                    c[10] = *sp_pas;
+                    c[11] = p0.to_bits();
+                    c[12] = *copied;
                 }
             }
             if !matches!(m.bond, Bond::Active { .. }) {
@@ -514,7 +531,8 @@ struct View {
 
 impl Dev {
     #[allow(clippy::too_many_arguments)]
-    fn new(ctx: &Arc<CudaContext>, runs: &[Run], cols: &[Vec<u32>], drain: usize, stats: bool, coop: u32, bcache_size: usize, queue: bool) -> Dev {
+    fn new(ctx: &Arc<CudaContext>, runs: &[Run], cols: &[Vec<u32>], drain: usize, stats: bool, coop: u32, bcache_size: usize, queue: bool, spsize: usize) -> Dev {
+        assert!(spsize == 0 || spsize.is_power_of_two());
         assert!(bcache_size == 0 || bcache_size.is_power_of_two());
         let stream = ctx.new_stream().unwrap();
         let s = &stream;
@@ -551,15 +569,16 @@ impl Dev {
         let idsoff = s.alloc_zeros::<u32>(nw).unwrap();
         let gat = s.alloc_zeros::<u32>(3 * nw * ncells).unwrap();
         let ev = s.alloc_zeros::<u64>(ncol * nthreads * EW).unwrap();
-        let evlist = s.alloc_zeros::<u32>(ncol * nthreads).unwrap();
+        let evmask = s.alloc_zeros::<u32>(ncol * nw * maxcol.div_ceil(32)).unwrap();
         let evsorted = s.alloc_zeros::<u32>(nw * ncells).unwrap();
-        let evcount = s.alloc_zeros::<u32>(ncol * nw).unwrap();
         let evoff = s.alloc_zeros::<u64>(nw * ncells).unwrap();
         let ops = s.alloc_zeros::<u32>(3 * nw * ncells).unwrap();
         assert!(ncol <= 64 && nw * ncells < 1 << 30, "grid too large for the merge kernel");
-        // alignment rows: MAXB + 1 entries of 12 bytes per thread, for every thread launched
-        // (lanes past the last anchor help with the warp's alignments too)
-        let scr = s.alloc_zeros::<u32>(3 * (MAXB + 1) * nthreads.next_multiple_of(ACT_BLOCK as usize)).unwrap();
+        // alignment rows (DP: 8 bytes) per thread, for every thread launched (lanes past the last
+        // anchor help with the warp's alignments too): `align` runs only when la * lb <= coop
+        // (so lb <= coop), coop_align on at most ceil(MAXB / 32) columns per lane
+        let srow = (coop as usize).max(MAXB.div_ceil(32)).min(MAXB) + 1;
+        let scr = s.alloc_zeros::<u32>(2 * srow * nthreads.next_multiple_of(ACT_BLOCK as usize)).unwrap();
         let keys = s.alloc_zeros::<u64>(drain * nw).unwrap();
         let order = s.alloc_zeros::<u32>(drain * nw * ncol).unwrap();
         let flat: Vec<u32> = cols.iter().flatten().copied().collect();
@@ -577,6 +596,8 @@ impl Dev {
         let step0 = s.clone_htod(&step0).unwrap();
         let tab = smol::symbols::Table::new();
         let score: Vec<f32> = tab.score.iter().flatten().copied().collect();
+        // the kernels use one gap score (Shared::gap)
+        assert!(tab.score[33].iter().all(|&g| g.to_bits() == tab.score[33][0].to_bits()), "the gap scores differ by symbol");
         let score = s.clone_htod(&score).unwrap();
         let index: Vec<u8> = tab.index.iter().map(|&i| i as u8).collect();
         let index = up(&index);
@@ -592,23 +613,22 @@ impl Dev {
             }
         }
         let skey = s.clone_htod(&sk).unwrap();
+        let spc = s.alloc_zeros::<u64>(3 * nw * spsize.max(1)).unwrap();
         // binding cache: 12 u32 words (48 bytes, struct BC) per entry
         let bcache = s.alloc_zeros::<u32>(12 * bcache_size.max(1)).unwrap();
         // queued large alignments (queue mode): at most one per thread per phase; Req is 32 bytes,
-        // Al 24
-        // three queues (by alignment width; see qclass in phased.cu)
-        let req = s.alloc_zeros::<u64>(3 * 4 * nthreads).unwrap();
-        let res = s.alloc_zeros::<u32>(3 * 6 * nthreads).unwrap();
-        let nreq = s.alloc_zeros::<u32>(3 * ncol).unwrap();
+        // Al 20; four queues (see qclass in phased.cu)
+        let req = s.alloc_zeros::<u64>(NQ * 4 * nthreads).unwrap();
+        let res = s.alloc_zeros::<u32>(NQ * 5 * nthreads).unwrap();
+        let nreq = s.alloc_zeros::<u32>(NQ * ncol).unwrap();
         let dw = DevWorld {
             st: ptr(&st, s),
             turn: ptr(&turn, s),
             cell: ptr(&cell, s),
             strand: ptr(&strand, s),
             ev: ptr(&ev, s),
-            evlist: ptr(&evlist, s),
+            evmask: ptr(&evmask, s),
             evsorted: ptr(&evsorted, s),
-            evcount: ptr(&evcount, s),
             evoff: ptr(&evoff, s),
             ops: ptr(&ops, s),
             freel: ptr(&freel, s),
@@ -650,6 +670,11 @@ impl Dev {
             nthreads: nthreads as u32,
             acap: acap as u32,
             kcap: kcap as u32,
+            srow: srow as u32,
+            pad0: 0,
+            spc: ptr(&spc, s),
+            spmask: if spsize > 0 { spsize as u32 - 1 } else { 0 },
+            pad1: 0,
             mutate: c0.mutate,
             coop,
             decay: c0.decay,
@@ -658,12 +683,13 @@ impl Dev {
             nreq: ptr(&nreq, s),
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
-            Box::new(turn), Box::new(ev), Box::new(evlist), Box::new(evsorted), Box::new(evcount), Box::new(evoff), Box::new(ops), Box::new(scr),
+            Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
             Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey), Box::new(req), Box::new(res), Box::new(nreq),
         ];
         Dev {
             bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,
             keys, order, stats, _keep: keep, dw, nw, ncells, fcap, scap, acap, kcap, t_dl: 0.0, t_host: 0.0,
+            spc, spsize, spused: vec![vec![false; spsize]; nw], spcount: vec![0; nw],
         }
     }
 
@@ -672,7 +698,7 @@ impl Dev {
     /// are counted; with `counters`, the counters are added to each run's (they accumulate on the
     /// device until read). Then every handle on the device becomes its id (resolve_kernel). Runs
     /// that have stopped have nothing in the stream. Returns each world's extinction step (0: none).
-    fn drain(&mut self, runs: &mut [Run], resolve_f: &cudarc::driver::CudaFunction, counters: bool) -> Vec<u32> {
+    fn drain(&mut self, runs: &mut [Run], resolve_f: &cudarc::driver::CudaFunction, put_f: &cudarc::driver::CudaFunction, counters: bool) -> Vec<u32> {
         let s = self.stream.clone();
         let s = &s;
         let nw = self.nw;
@@ -682,7 +708,7 @@ impl Dev {
         for (w, &e) in err.iter().enumerate() {
             if e != 0 {
                 die(&format!(
-                    "{}: device error flags {e:#x} (1: species stream full, 4: sequence arena full, 8: kin log full: lower --drain; 2: replay mismatch)",
+                    "{}: device error flags {e:#x} (1: species stream full, 4: sequence arena full, 8: kin log full: lower --drain; 2: replay mismatch; 16: pointer position past 65535)",
                     runs[w].dir.display()
                 ));
             }
@@ -703,9 +729,10 @@ impl Dev {
         self.t_dl += (t1 - t0).as_secs_f64();
         // each world's lookups in order -> its ids (a handle is the index of an earlier lookup
         // of this drain in the same world)
-        let per: Vec<Vec<u32>> = par_runs(runs, |w, r| {
+        let per: Vec<(Vec<u32>, Vec<(usize, u128, u32)>)> = par_runs(runs, |w, r| {
             let (recs, arena, kin) = &data[w];
             let mut ids: Vec<u32> = Vec::with_capacity(recs.len() / RW);
+            let mut born: Vec<(usize, u128, u32)> = Vec::new();
             let id_of = |h: u32, ids: &[u32]| -> u32 {
                 if h & HANDLE == 0 {
                     return h;
@@ -721,16 +748,24 @@ impl Dev {
                 let len = ((e[3] >> 32) & 0xffff) as usize;
                 let kind = (e[3] >> 48) as u8;
                 let off = e[4] as usize;
-                let id = match r.map.get(&key) {
-                    Some(&id) => id,
-                    None => {
-                        let id = r.next_species;
-                        r.next_species += 1;
-                        r.map.insert(key, id);
-                        r.out.new_species(id, now, pa as i64, pp as i64, &arena[off..off + len]);
-                        id
+                let id = if kind & SK_ID != 0 {
+                    // the device's known-species table: always the host map's id
+                    debug_assert_eq!(r.map.get(&key), Some(&(off as u32)));
+                    off as u32
+                } else {
+                    match r.map.get(&key) {
+                        Some(&id) => id,
+                        None => {
+                            let id = r.next_species;
+                            r.next_species += 1;
+                            r.map.insert(key, id);
+                            r.out.new_species(id, now, pa as i64, pp as i64, &arena[off..off + len]);
+                            born.push((w, key, id));
+                            id
+                        }
                     }
                 };
+                let kind = kind & !SK_ID;
                 if kind == SK_PLACED || kind == SK_LOST {
                     r.out.product(pa, pp, id, kind == SK_PLACED);
                 }
@@ -751,14 +786,16 @@ impl Dev {
                 r.stats.pair_decays += c[5];
                 r.stats.instr += c[6];
             }
-            ids
+            (ids, born)
         });
         self.t_host += t1.elapsed().as_secs_f64();
         let mut flat: Vec<u32> = Vec::new();
         let mut offs: Vec<u32> = Vec::with_capacity(nw);
-        for ids in per {
+        let mut born = Vec::new();
+        for (ids, b) in per {
             offs.push(flat.len() as u32);
             flat.extend(ids);
+            born.extend(b);
         }
         assert!(flat.iter().all(|&id| id < HANDLE), "species id too large");
         if !flat.is_empty() {
@@ -781,7 +818,68 @@ impl Dev {
             s.memset_zeros(&mut self.bcache).unwrap();
             s.memset_zeros(&mut self.hdr.slice_mut(H_BCOUNT * nw..H_BCOUNT * nw + 1)).unwrap();
         }
+        // the new species, for the device's known-species tables
+        self.spc_add(&born, true, put_f);
         part(H_EXTINCT).to_vec()
+    }
+
+    /// Empty world w's known-species table (SPECIESFORGET).
+    fn spc_clear(&mut self, w: usize) {
+        if self.spsize == 0 {
+            return;
+        }
+        let n = 3 * self.spsize;
+        self.stream.memset_zeros(&mut self.spc.slice_mut(w * n..(w + 1) * n)).unwrap();
+        self.spused[w].fill(false);
+        self.spcount[w] = 0;
+    }
+
+    /// Add (world, key, id) entries of the host's species map to the known-species tables. A
+    /// table half full is emptied first (`refresh`; otherwise the entry is skipped); an entry
+    /// that finds no free slot in SPC_PROBES is skipped (a miss only costs speed).
+    fn spc_add(&mut self, entries: &[(usize, u128, u32)], refresh: bool, put_f: &cudarc::driver::CudaFunction) {
+        if self.spsize == 0 || entries.is_empty() {
+            return;
+        }
+        let mut up: Vec<u64> = Vec::new();
+        for &(w, key, id) in entries {
+            if 2 * self.spcount[w] >= self.spsize {
+                if !refresh {
+                    continue;
+                }
+                self.spc_clear(w);
+                // entries already queued for this world went with it
+                let mut kept = Vec::with_capacity(up.len());
+                for e in up.chunks(4) {
+                    if (e[0] >> 32) as usize != w {
+                        kept.extend_from_slice(e);
+                    }
+                }
+                up = kept;
+            }
+            let h = key as u64 as u32;
+            for q in 0..8u32 {
+                let slot = (h.wrapping_add(q) as usize) & (self.spsize - 1);
+                if !self.spused[w][slot] {
+                    self.spused[w][slot] = true;
+                    self.spcount[w] += 1;
+                    up.extend_from_slice(&[slot as u64 | (w as u64) << 32, key as u64, (key >> 64) as u64, id as u64]);
+                    break;
+                }
+            }
+        }
+        let n = up.len() / 4;
+        if n == 0 {
+            return;
+        }
+        let s = self.stream.clone();
+        let buf = s.clone_htod(&up).unwrap();
+        let cfg = LaunchConfig { grid_dim: ((n as u32).div_ceil(256).min(1024), 1, 1), block_dim: (256, 1, 1), shared_mem_bytes: 0 };
+        let n32 = n as u32;
+        let mut b = s.launch_builder(put_f);
+        b.arg(&self.dw).arg(&buf).arg(&n32);
+        unsafe { b.launch(cfg) }.unwrap();
+        s.synchronize().unwrap(); // `buf` is freed on return
     }
 
     /// The cells' state for the outputs (after a drain).
@@ -855,12 +953,13 @@ impl Dev {
                     PASSIVE => format!("P {}", slot_of(cw[4])),
                     ACTIVE => {
                         let side = (cw[3] >> 8) & 0xf;
-                        let p0 = f32::from_bits(cw[15]);
+                        let p0 = f32::from_bits(cw[11]);
+                        let (lo, hi) = (|k: usize| cw[5 + k] & 0xffff, |k: usize| cw[5 + k] >> 16);
                         format!(
                             "A {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {p0:e} {}",
-                            slot_of(cw[4]), sp(cw[13]), sp(cw[14]),
-                            cw[5], cw[6], cw[7], cw[8], cw[9], cw[10], cw[11], cw[12],
-                            side & 1, (side >> 1) & 1, (side >> 2) & 1, (side >> 3) & 1, cw[16]
+                            slot_of(cw[4]), sp(cw[9]), sp(cw[10]),
+                            lo(0), hi(0), lo(1), hi(1), lo(2), hi(2), lo(3), hi(3),
+                            side & 1, (side >> 1) & 1, (side >> 2) & 1, (side >> 3) & 1, cw[12]
                         )
                     }
                     x => panic!("bad cell state {x}"),
@@ -894,6 +993,8 @@ struct Due {
     w: usize,
     t: u64,
     text: Option<String>,
+    /// SPECIESFORGET at this checkpoint: (forgotten, kept)
+    forget: Option<(usize, usize)>,
     live: Option<(smol::output::LivePick, HashMap<usize, Vec<u8>>)>,
 }
 
@@ -911,18 +1012,33 @@ fn view_due(r: &Run, t: u64) -> bool {
 }
 
 /// After a drain: read what the batch's outputs need from the device (`due`: the worlds that
-/// reached their batch end or died out in it).
-fn prepare(runs: &[Run], due: &[bool], dev: &Dev) -> Pending {
+/// reached their batch end or died out in it). SPECIESFORGET is done here, before the next batch
+/// runs (its lookups must see the forgetting; the device's table is emptied with it).
+fn prepare(runs: &mut [Run], due: &[bool], dev: &mut Dev) -> Pending {
     let need_view = runs.iter().zip(due).any(|(r, &d)| d && view_due(r, r.step));
     let need_text = runs.iter().zip(due).any(|(r, &d)| d && r.step % r.cfg.ckpt_every == 0);
     let view = if need_view { Some(dev.view()) } else { None };
     let mut texts = if need_text { dev.texts(runs).into_iter().map(Some).collect() } else { vec![None; runs.len()] };
     let mut out = Pending { view: None, due: Vec::new() };
-    for (w, r) in runs.iter().enumerate() {
+    for (w, r) in runs.iter_mut().enumerate() {
         if !due[w] {
             continue;
         }
         let t = r.step;
+        let forget = if t % r.cfg.ckpt_every == 0 && r.cfg.species_forget {
+            // World::forget_species
+            let v = view.as_ref().unwrap();
+            let nc = dev.ncells;
+            let live: HashSet<u32> = (w * nc..(w + 1) * nc).filter(|&g| v.st[g] != EMPTY).map(|g| v.gat[3 * g]).collect();
+            let cutoff = r.forget_cutoff;
+            let before = r.map.len();
+            r.map.retain(|_, id| *id >= cutoff || live.contains(id));
+            r.forget_cutoff = r.next_species;
+            dev.spc_clear(w);
+            Some((before - r.map.len(), r.map.len()))
+        } else {
+            None
+        };
         let live = if r.cfg.live_every > 0 && t % r.cfg.live_every == 0 {
             let v = view.as_ref().unwrap();
             let (cells, mols) = live_mols(v, w, dev.ncells);
@@ -933,7 +1049,7 @@ fn prepare(runs: &[Run], due: &[bool], dev: &Dev) -> Pending {
             None
         };
         let text = if t % r.cfg.ckpt_every == 0 { texts[w].take() } else { None };
-        out.due.push(Due { w, t, text, live });
+        out.due.push(Due { w, t, text, forget, live });
     }
     out.view = view;
     out
@@ -979,14 +1095,9 @@ fn outputs(r: &mut Run, d: &Due, view: Option<&View>, nc: usize) {
         let name = checkpoint(r, d.text.as_ref().expect("checkpoint text"));
         r.ckpts.push(name);
         r.out.rotate_logs().unwrap_or_else(fail);
-        if c.species_forget {
-            // World::forget_species
-            let live: HashSet<u32> = cells().map(sp_of).collect();
-            let cutoff = r.forget_cutoff;
-            let before = r.map.len();
-            r.map.retain(|_, id| *id >= cutoff || live.contains(id));
-            r.forget_cutoff = r.next_species;
-            writeln!(r.log, "SPECIESFORGET step {t}: forgot {}, kept {}", before - r.map.len(), r.map.len()).unwrap_or_else(fail);
+        if let Some((forgot, kept)) = d.forget {
+            // done in `prepare`
+            writeln!(r.log, "SPECIESFORGET step {t}: forgot {forgot}, kept {kept}").unwrap_or_else(fail);
         }
         prune_checkpoints(&dir, &mut r.ckpts, c.keep_ckpt, c.ckpt_keep_every);
     }
@@ -1044,6 +1155,8 @@ fn main() {
     let mut coop = 64u32;
     // binding cache entries (a power of two; 0: no cache)
     let mut bcache = 1usize << 21;
+    // known-species table entries per world (a power of two; 0: none; default: see below)
+    let mut spsize: Option<usize> = None;
     // large alignments: queued and done by a block each (true), or by the warp in the act kernel;
     // default (measured on aida): the warp for one world, the queue for a batch
     let mut queue: Option<bool> = None;
@@ -1060,6 +1173,7 @@ fn main() {
             "--drain" => drain = val(i).parse().unwrap_or_else(|_| die("bad --drain")),
             "--coop" => coop = val(i).parse().unwrap_or_else(|_| die("bad --coop")),
             "--bcache" => bcache = val(i).parse().unwrap_or_else(|_| die("bad --bcache")),
+            "--species-table" => spsize = Some(val(i).parse().unwrap_or_else(|_| die("bad --species-table"))),
             "--align" => {
                 queue = match val(i) {
                     "queue" => Some(true),
@@ -1148,8 +1262,14 @@ fn main() {
     let align_f = module.load_function("align_kernel").unwrap();
     let replay_f = module.load_function("replay_kernel").unwrap();
     let resolve_f = module.load_function("resolve_kernel").unwrap();
+    let put_f = module.load_function("spc_put_kernel").unwrap();
     let queue = queue.unwrap_or(runs.len() > 1);
-    let mut dev = Dev::new(&ctx, &runs, &cols, drain, stats, coop, bcache, queue);
+    // known-species table entries per world (a power of two): 8 per cell, at least 64k
+    let spsize = spsize.unwrap_or_else(|| (8 * gx * gy).next_power_of_two().max(1 << 16));
+    let mut dev = Dev::new(&ctx, &runs, &cols, drain, stats, coop, bcache, queue, spsize);
+    // the species known at the start, as far as the tables hold them
+    let start: Vec<(usize, u128, u32)> = runs.iter().enumerate().flat_map(|(w, r)| r.map.iter().map(move |(&k, &id)| (w, k, id))).collect();
+    dev.spc_add(&start, false, &put_f);
     let mut cpu: Vec<World> = if check { runs.iter().map(cpu_world).collect() } else { Vec::new() };
     dev.stream.synchronize().unwrap();
     let nw = runs.len();
@@ -1206,9 +1326,16 @@ fn main() {
             let (sidx, dn) = (s as u32, (done + s as u64) as u32);
             for p in 0..ncol as u32 {
                 let ta = Instant::now();
+                // one world: only as many blocks as the phase's colour has cells
+                let cfg = if nw == 1 {
+                    let n = cols[order[s * ncol + p as usize] as usize].len() as u32;
+                    LaunchConfig { grid_dim: (n.div_ceil(ACT_BLOCK), 1, 1), ..act_cfg }
+                } else {
+                    act_cfg
+                };
                 let mut b = dev.stream.launch_builder(&act_f);
                 b.arg(&dev.dw).arg(&sidx).arg(&dn).arg(&p);
-                unsafe { b.launch(act_cfg) }.unwrap();
+                unsafe { b.launch(cfg) }.unwrap();
                 if queue {
                     for (f, cfg) in [(&align_f, align_cfg), (&replay_f, replay_cfg)] {
                         let mut b = dev.stream.launch_builder(f);
@@ -1240,7 +1367,7 @@ fn main() {
         let td = Instant::now();
         // the counters are needed only for progress lines (they stop with a world)
         let counters = runs.iter().any(|r| r.extinct.is_none() && (r.step + d as u64) % 1000 == 0);
-        let ext = dev.drain(&mut runs, &resolve_f, counters);
+        let ext = dev.drain(&mut runs, &resolve_f, &put_f, counters);
         t_drain += td.elapsed().as_secs_f64();
         // which worlds reached a step with outputs (or died out) in this batch
         let mut due = vec![false; nw];
@@ -1261,7 +1388,7 @@ fn main() {
             due[w] = true;
         }
         let tp = Instant::now();
-        pending = Some(prepare(&runs, &due, &dev));
+        pending = Some(prepare(&mut runs, &due, &mut dev));
         t_prep += tp.elapsed().as_secs_f64();
         if check {
             // in step with the CPU world: write them now
