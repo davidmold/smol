@@ -1,0 +1,15 @@
+P1 base PASS
+   base PHASED 0: Step 100000 done, number of molecules is 5049, nbound = 4160 | enc 410
+P2 base PASS
+   base PHASED 1: EXTINCT at step 54115
+P3 base PASS
+P1 b1 PASS
+   b1 PHASED 0: Step 100000 done, number of molecules is 1116, nbound = 694 | enc 2914
+P2 b1 PASS
+   b1 PHASED 1: Step 100000 done, number of molecules is 6704, nbound = 5486 | enc 600
+P3 b1 PASS
+P1 pf2 PASS
+   pf2 PHASED 0: Step 100000 done, number of molecules is 7219, nbound = 6212 | enc 441
+P2 pf2 PASS
+   pf2 PHASED 1: Step 100000 done, number of molecules is 9126, nbound = 7564 | enc 750
+P3 pf2 PASS

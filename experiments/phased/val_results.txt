@@ -1,0 +1,20 @@
+PHASED validation: base arm /home/davidmold/smol/runs/partb/b1/base vs PHASED 1 /home/davidmold/smol/runs/phased/val, 30 vs 30 seeds
+
+measure                            base vs phased                                  p   Holm p
+survival to 2M                     14/30 vs 7/30                               0.103        1
+median length at 500k              median 32 (n=17) vs 34.5 (n=8)              0.838        1
+median length at 1000k             median 27 (n=17) vs 29.5 (n=8)               0.54        1
+median length at 2000k             median 34 (n=14) vs 25 (n=7)                0.765        1
+molecules at 1000k                 median 9.02e+03 (n=17) vs 9.88e+03 (n=8)    0.315        1
+molecules at 2000k                 median 1.09e+04 (n=14) vs 1.15e+04 (n=7)   0.0556    0.667
+parasitic share at 1000k           median 0.695 (n=16) vs 0.58 (n=8)            0.56        1
+mutual share at 1000k              median 0.305 (n=16) vs 0.42 (n=8)            0.56        1
+parasitic share at 2000k           median 0.66 (n=12) vs 0.81 (n=7)            0.251        1
+mutual share at 2000k              median 0.34 (n=12) vs 0.19 (n=7)            0.251        1
+self-scanner by 2M                 14/30 vs 8/30                                0.18        1
+QNN 0.1-2M (alive at 2M)           median 0.378 (n=14) vs 0.289 (n=7)          0.172        1
+
+survival difference 23 percentage points (limit 25)
+VERDICT: no detectable difference at this sample size
+first three alive at 2M, base: s20020 s21021 s22022
+first three alive at 2M, phased: s20020 s22022 s23023

@@ -61,6 +61,8 @@ for l in species_lines(os.path.join(a.run, "species.tsv")):
     i = l.find("\t")
     if i > 0 and l[:i].isdigit() and int(l[:i]) in need:
         seq[int(l[:i])] = l.rstrip("\n").split("\t")[-1]
+        if len(seq) == len(need):
+            break
 pat = re.compile(r"(\S+)\s+initiates with (\S+)\s+P\(bind\)=([\d.]+)\s+copier=\S+\s+copied=\S+\s+steps=(\d+)")
 print(f"== {a.run}")
 print(f"{'step':>8} {'N':>6} {'cover':>5} {'selfrep':>7} {'mutual':>6} {'parasitic':>9} {'rtime':>6} {'toplen':>6} {'toprt':>6}")

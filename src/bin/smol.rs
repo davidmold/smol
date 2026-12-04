@@ -1,7 +1,9 @@
 //! smol run CONF            start a run in the current directory
-//! smol resume CKPT [--reseed S] [--nsteps N]
+//! smol resume CKPT [--reseed S] [--nsteps N] [--set KEY=VALUE ...]
 //!                          continue from a checkpoint in the current directory; --reseed
-//!                          replaces the random state with a fresh seed (replay experiments)
+//!                          replaces the random state with a fresh seed (replay experiments);
+//!                          --set changes a config key (e.g. PHASED=1, THREADS=8), and later
+//!                          checkpoints record the change
 
 use smol::config::Config;
 use smol::output::{write_checkpoint, Output};
@@ -34,7 +36,7 @@ fn main() {
             }
             let mut out = Output::new(dir, cfg.gziplogs).unwrap_or_else(|e| die(&e.to_string()));
             let w = World::new(&cfg, &mut out).unwrap_or_else(|e| die(&e));
-            if let Some(dw) = &w.dweights {
+            if let Some(dw) = &w.dweights() {
                 let mut t = String::from("symbol\tweight\n");
                 for &c in smol::symbols::KEY.iter() {
                     t += &format!("{}\t{:.4}\n", c as char, dw[c as usize]);
@@ -53,7 +55,15 @@ fn main() {
             let lines: Vec<&str> = text.lines().collect();
             let ci = lines.iter().position(|l| l.starts_with("CONFIG ")).unwrap_or_else(|| die("no CONFIG in checkpoint"));
             let n: usize = lines[ci][7..].trim().parse().unwrap();
-            let cfg_text = lines[ci + 1..ci + 1 + n].join("\n");
+            let mut cfg_text = lines[ci + 1..ci + 1 + n].join("\n");
+            for (i, a) in args.iter().enumerate() {
+                if a == "--set" {
+                    let kv = args.get(i + 1).unwrap_or_else(|| die("--set needs KEY=VALUE"));
+                    let (k, v) = kv.split_once('=').unwrap_or_else(|| die("--set needs KEY=VALUE"));
+                    // a later line wins when the config is parsed
+                    cfg_text = format!("{cfg_text}\n{k} {v}");
+                }
+            }
             let mut cfg = Config::parse(&cfg_text).unwrap_or_else(|e| die(&e));
             if let Some(ns) = flag(&args, "--nsteps") {
                 cfg.nsteps = ns;
@@ -93,7 +103,7 @@ fn main() {
             let out = Output::new(dir, cfg.gziplogs).unwrap_or_else(|e| die(&e.to_string()));
             (cfg, cfg_text, w, out)
         }
-        _ => die("usage: smol run CONF | smol resume CKPT [--reseed S] [--nsteps N]"),
+        _ => die("usage: smol run CONF | smol resume CKPT [--reseed S] [--nsteps N] [--set KEY=VALUE ...]"),
     };
     if cfg.offspring_log {
         out.enable_offspring(dir).unwrap_or_else(|e| die(&e.to_string()));
@@ -137,7 +147,7 @@ fn main() {
         if cfg.live_every > 0 && t % cfg.live_every == 0 {
             out.live(dir, &world).unwrap();
         }
-        if world.energy_on && t % cfg.copy_every == 0 {
+        if world.energy_on() && t % cfg.copy_every == 0 {
             smol::output::energy_log(dir, &mut world, t).unwrap();
         }
         if t % cfg.copy_every == 0 {
@@ -165,7 +175,7 @@ fn main() {
         }
         if t % 1000 == 0 {
             let n = world.count();
-            let bound = world.mols.iter().filter(|m| m.alive && m.bond != Bond::Free).count();
+            let bound = world.mols().iter().filter(|m| m.alive && m.bond != Bond::Free).count();
             let st = std::mem::take(&mut world.stats);
             println!(
                 "Step {t} done, number of molecules is {n}, nbound = {bound}, {:.0} steps/s | enc {} bind {} kin {} ended {} prod {} pairdecay {} displace {} instr {} damaged {} pprod {} pend {} dmg {} blocked {} pfpassed {}",
