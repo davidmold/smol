@@ -1,0 +1,129 @@
+# Spec: GPU build-out (`smol-gpu` for real runs)
+
+Status: spec (4 Dec). Branch: `gpu`, from `gpu-spike`. Builds on the spike (`docs/gpu_phased_spike.md`,
+`docs/findings.md` section 41) and its code (`smol-gpu/`). `CLAIM` (`docs/claim_update.md`) is
+shelved: the spike showed it would not give an order of magnitude, and it would cost exactness.
+
+## 1. Goal
+
+Make `smol-gpu` a drop-in replacement for `smol` under `PHASED 1` for the runs we actually make:
+**every file it writes is byte-identical to what `smol` writes for the same run**, so all
+existing tools (dashboard, viewer, `summarise.py`, `families.py`, `replicators.py`, ...) work
+unchanged, CPU and GPU runs can be mixed and resumed across each other, and the `PHASED`
+validation (findings 40) keeps covering every GPU run without new science runs.
+
+Exactness is the rule throughout: a GPU feature that cannot be made exact is left out (rejected at
+load) and recorded, not approximated.
+
+## 2. Stages
+
+Each stage is usable on its own; build and gate them in order.
+
+**Stage 1: classic chemistry, full output.** Everything `smol run/resume` writes for the classic
+options the spike supports, plus run control:
+- `popdy001.dat` (POPDYEVERY), `species.tsv` (id, born, parent ids, sequence, in creation order),
+  `copies.tsv` (COPYEVERY windows), `grid.snap` (SNAPEVERY), `live.grid` and `live.json`
+  (LIVEEVERY), checkpoints every CKPTEVERY with KEEPCKPT and CKPTKEEPEVERY, the final checkpoint;
+- `GZIPLOGS` (one gzip member per checkpoint interval, as `output.rs`), `SPECIESFORGET` (at each
+  checkpoint, as `World::forget_species`);
+- stdout: the progress line every 1000 steps with all its counters (`enc bind kin ended prod
+  pairdecay ... instr ...`), `EXTINCT at step`, `SPECIESFORGET` lines; identical to `smol`'s except
+  the steps/s figure;
+- `run` and `resume` with `--nsteps`, `--reseed`, `--set`, as `smol`; resume reads species.tsv(.gz)
+  as `smol` does.
+
+**Stage 2: the Part B B1 chemistry** (big_b1 and the B1 arms): `CELL_ENERGY`, `LYSIS 1/2`,
+`E_STEP`, `E_INIT/E_MAX/E_INFLUX/E_DIFFUSE/E_RETURN/E_LYSIS/E_MOL_MAX`, and `OFFSPRINGLOG`
+(`lives.tsv`, the placed column of `copies.tsv`), with `energy.tsv` and `energy_sp.tsv`.
+
+**Stage 3 (on demand, not part of this spec's gates):** the other options PHASED supports
+(`PARASITEFREE`, `STRANDCOPY`/`TRANSLATE`, `DECAY_CHEM`, `DECAY_INDEPENDENT`, `RATE_MIN/MAX`,
+`COMPAT_*`, `ENCOUNTER_TURN`, `QSEARCH`, `BINDLEN`, `BIND_T`, `DISTURB`, `DAMAGE`), each only
+when an experiment needs it, each with its own `--check` gate.
+
+## 3. Design (stage 1)
+
+The spike's device step is unchanged. What changes is what the device records and when the host
+looks.
+
+**Species stream entries** grow from a key to a record: key; kind (product placed, product lost,
+release); the step; the parents' species handles (`sp_act`, `sp_pas` of the bond, as the CPU passes
+them to `species_of_keyed`); and an offset into a per-drain **byte arena** holding the sequence.
+The host resolves entries in order exactly as `species_of_keyed` does and, for a new id, writes
+the species.tsv line (born = step + 1, parents resolved through earlier entries). Copying every
+looked-up sequence is simple and cheap (big world about 350 lookups per step); a device-side
+"seen" filter is an optional optimisation, not required.
+
+**copies.tsv** comes from the same stream: every product record (placed or lost) is one
+`obs.product(sp_act, sp_pas, sp_prod, placed)` call, aggregated by the host per COPYEVERY window.
+
+**Counters**: the device keeps per-world integer counters for every field of the progress line.
+`kin` needs species ids (a restored molecule and a new product can share a sequence but not an
+id), so binds are logged as handle pairs (count only) and resolved on the host.
+
+**Drains** happen at every step that is a multiple of POPDYEVERY, SNAPEVERY, LIVEEVERY, COPYEVERY,
+CKPTEVERY or 1000 (and when the stream is near full), so every handle is resolvable when an
+output needs it. Popdy, snapshots and the live view download only the per-cell state, species
+handles and (live view) the strands of the 40 representative molecules; checkpoints download
+everything, as the spike does at the end.
+
+**Extinction**: as the spike (the merge records the step; the host stops there with the RNG state
+of that step and writes what `smol` writes on extinction).
+
+**Two cards**: one process per card (`--device`), each running one big world or one batch. No
+cross-card work. `batch.sh` gets a GPU mode: a jobs file whose lines are grouped into batches of
+same-grid, same-chemistry runs.
+
+## 4. Design (stage 2)
+
+- **Cell energy** lives per cell on the device; influx and diffusion are one kernel before the
+  phases, with the CPU's arithmetic in the CPU's order (the stencil is per cell, the caps and the
+  `heat_cap` excess are sums: do the sums in the CPU's order on one thread per world, or in a
+  fixed-order reduction proven identical).
+- **Per-action energy flows** (`EDelta` in `phased.rs`) are recorded as events and summed in
+  merge order, as `commit` does; f64 sums must be done in exactly that order (sequential per
+  world in the merge kernel, or on the host).
+- **LYSIS** and `orig` bookkeeping and **E_STEP** stalls follow `phased.rs`; the bond record gains
+  `orig[2]` and the molecule its tank (checkpointed as now).
+- **OFFSPRINGLOG**: per molecule `born`, `made`, `copied` on the device; removals carry them to
+  the merge, which builds the per-species lifetime totals in order (`record_death`); the exact-copy
+  credit compares the product with both parents' strands at placement time, as `place_product`.
+
+## 5. Gates (scripted in `experiments/gpu/`, results committed)
+
+A gate passes only if both runs exit 0 and every expected file exists and is complete on both
+sides (gzip members tested, checkpoint structure checked as `experiments/phased/gates.sh`).
+
+- **B0, CPU unchanged:** `smol` from the branch byte-identical to main (PHASED 0 and 1).
+- **B1, stage 1 parity:** `smol-gpu` vs `smol --set PHASED=1`, every output file compared
+  (decompressed), stdout compared with the steps/s figure masked:
+  (a) `designs/base.conf` from a fresh start to 100k with a seed that survives, with the
+  logging settings of the small-world experiments (GZIPLOGS, SPECIESFORGET, COPYEVERY 1000,
+  CKPTEVERY 50k);
+  (b) the big classic world from 9.8M for 20k steps with its own run.conf settings (POPDYEVERY
+  1000, SNAPEVERY 10000, LIVEEVERY 200, CKPTEVERY 10000 for the test);
+  (c) a batch of 16 small worlds, 10k steps, each compared with its own CPU run.
+- **B2, crossover resume:** GPU to 50k then CPU to 100k, and CPU to 50k then GPU to 100k, each
+  identical to the straight CPU run (logs as `PHASED` P3, without SPECIESFORGET/OFFSPRINGLOG, whose
+  resume caveat is in findings 40).
+- **B3, per-step check:** the spike's `--check` on 4 worlds x 5000 steps, still passing.
+- **B4, stage 2 parity:** as B1(a) and B1(b) with the B1 settings (`big_b1` from its latest
+  checkpoint for 20k steps; a fresh B1 small world, seed 21021, to 100k), including `energy.tsv`,
+  `energy_sp.tsv` and `lives.tsv`; plus the energy ledger closing every step in `--check`.
+- **B5, speed (reported):** steps/s with the real runs' logging settings, against the spike
+  (target: at least 90% of the spike's 1381 steps/s on the big classic world), and both cards
+  running at once.
+
+## 6. Out of scope
+
+`CLAIM`; options outside stage 1-2 unless an experiment asks; `TRACESEQ`, `TWOSIDED`, `DISPLACE`,
+`VERTICAL`, `DEPTH` (rejected by `PHASED` itself); the binding-cache CPU quirk (findings 41) stays
+as it is on the CPU.
+
+## 7. Deliverables
+
+Branch `gpu`: stage 1 and stage 2 in `smol-gpu/`; gate scripts and results in `experiments/gpu/`;
+`docs/switches.md` and `docs/tools.md` entries for `smol-gpu`; a findings section with the gate
+results and speed. On aida: build in `~/smol-gpu`, runs under `~/smol/runs/`, nothing running is
+touched; the dashboard should show GPU runs like any other (add their conditions to
+`conditions.json`).

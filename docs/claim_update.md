@@ -1,6 +1,8 @@
 # Spec: claim-based synchronous update (`CLAIM`), CPU, multi-threaded
 
-Status: spec for implementation (3 Dec). Branch: `claim`, from main after the `PHASED` merge.
+Status: **shelved (4 Dec)** after the GPU spike (findings 41): exact GPU `PHASED` already runs a big
+world to 30M in hours, and CLAIM was not expected to give an order of magnitude more; see
+`docs/gpu_buildout.md`. Original status: spec for implementation (3 Dec). Branch: `claim`, from main after the `PHASED` merge.
 Builds on `docs/phased_update.md` and its code (`src/world/phased.rs`): reuse its per-action
 random streams, per-thread buffers, deferred materialisation and cell-order merging rather than
 writing them again. Validation reuses the `PHASED` method and the existing current-update runs
