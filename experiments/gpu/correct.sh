@@ -107,9 +107,9 @@ g3() {  # seed
   if [ "$e" != "$ge" ]; then r="extinct at $e (CPU) vs $ge (GPU)"; res=FAIL
   else r=$(same $d/cpu/checkpoint_$e.txt.gz $d/gpu/checkpoint_$e.txt.gz $(cat $d/cpu/status) $(cat $d/gpu/status)) && res=PASS || res=FAIL; fi
   say "G3 fresh start (base.conf, RANDSEED $1, PHASED 1) to step $e: $r: $res"; }
-# base.conf's own seed (8008) dies out before 100k under PHASED 1 (a test of the extinction stop);
-# 18018 is the base seed of the earlier gates
-run_gate g3 && { g3 8008; g3 18018; }
+# base.conf's own seed (8008) and 18018 die out before 100k under PHASED 1 (tests of the
+# extinction stop); 20020 survives (validation run s20020 reached 2M)
+run_gate g3 && for sd in ${G3SEEDS:-8008 18018 20020}; do g3 $sd; done
 
 # ---- G4 ----
 if run_gate g4; then
