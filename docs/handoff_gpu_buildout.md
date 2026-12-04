@@ -1,4 +1,4 @@
-# Handoff: GPU build-out, stage 1 (start here)
+# Handoff: GPU build-out, stage 1 (done 4 Dec; for stage 2 see docs/handoff_gpu_stage2.md)
 
 Written 4 Dec 2026 at the end of the GPU spike session. The task for the next session is **stage 1
 of `docs/gpu_buildout.md`** (classic chemistry, full output parity with `smol`). Read that spec
