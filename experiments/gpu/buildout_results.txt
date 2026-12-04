@@ -1,0 +1,20 @@
+B0 PHASED 0, fresh to 20k: identical: 8 files (bytes) and stdout (24 lines)
+B0 PHASED 0, resumed 10k to 20k: identical: 8 files (bytes) and stdout (12 lines)
+B0 PHASED 1, fresh to 20k: identical: 8 files (bytes) and stdout (24 lines)
+B0 PHASED 1, resumed 10k to 20k: identical: 8 files (bytes) and stdout (12 lines)
+B0 branch smol == main smol: PASS
+B1a base.conf fresh, seed 20020, to 100000: identical: 6 files (bytes) and stdout (102 lines): PASS
+B1a base.conf fresh, seed 8008, to extinction at 61356: identical: 6 files (bytes) and stdout (63 lines): PASS
+B1a base.conf fresh, seed 18018, to extinction at 54115: identical: 6 files (bytes) and stdout (56 lines): PASS
+B1b big world 9800000 + 20000 steps: identical: 9 files (bytes) and stdout (20 lines): PASS
+B1c batch of 16 validation worlds, 10k steps: 16 of 16 identical: PASS
+B2 GPU to 50k, CPU to 100k vs straight CPU: identical: 6 files (decompressed) and stdout (100 lines)
+B2 CPU to 50k, GPU to 100k vs straight CPU: identical: 6 files (decompressed) and stdout (100 lines)
+B2 crossover resume: PASS
+G4 default: 4 worlds x 5000 steps identical every step
+G4 coop0: 2 worlds x 1000 steps identical every step
+G4 nocache: 2 worlds x 1000 steps identical every step
+G4 warp: 2 worlds x 1000 steps identical every step
+G4 queue1: 1 worlds x 1000 steps identical every step
+G4 per-step checks: PASS
+G4 forget: 2 worlds x 3000 steps with SPECIESFORGET, a checkpoint every 1000: identical every step

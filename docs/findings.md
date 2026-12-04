@@ -2221,6 +2221,79 @@ long-string state would be slower, nearer the batch's ratio). CPU PHASED THREADS
 hours; the default update: 2.5-5 days (67 steps/s in P5 with other runs alongside; idle it is
 probably near PHASED THREADS 1's 115, not measured).
 
+## 42. GPU build-out, stage 1: smol-gpu with smol's full output (Dec 4)
+
+Spec `docs/gpu_buildout.md` (stage 1); branch `gpu`. Gates `experiments/gpu/buildout.sh`
+(results `buildout_results.txt`), speed `experiments/gpu/speed_b5.sh` (`speed_b5.tsv`); runs on
+aida in `~/gpuruns/buildout3/` and `~/gpuruns/b5final/`, built in `~/smol-gpu`.
+
+**What was built.** `smol-gpu run/resume` now writes everything `smol ... --set PHASED=1` writes
+for the classic chemistry: popdy001.dat, species.tsv (id, birth step, parents, sequence),
+copies.tsv, grid.snap, live.grid/live.json, checkpoints with KEEPCKPT and CKPTKEEPEVERY, GZIPLOGS
+members, SPECIESFORGET, the progress lines (identical apart from the steps/s figure), EXTINCT,
+plus `--nsteps`, `--steps`, `--set`, `--reseed`. The bytes are written by the same code as the
+CPU's: `src/output.rs` gained data-level entry points (`popdy_counts`, `snapshot_frame`,
+`live_pick`/`live_frame`, `progress_line`, `prune_checkpoints`, `read_species`) that `smol`
+itself now calls (B0 shows its output unchanged). On the device, each species lookup in the
+stream is a record (key, kind, step, the bond's species handles, the sequence in a per-world
+byte arena, copied when the action runs because a cut zeroes a product's bytes). Per-world
+counters (summed per block) and a log of kin binds whose handles differ (resolved on the host)
+give the progress line. After each drain, a resolve kernel replaces every handle in the cells by
+its id, so the host keeps only one drain's ids (the spike's id table grew without bound).
+
+**Correctness: all gates pass** (final build):
+
+| gate | result |
+|---|---|
+| B0 branch `smol` vs main, PHASED 0 and 1, base.conf to 20k with every log on, and resumed 10k to 20k | every file and stdout byte-identical |
+| B1a base.conf fresh, SPECIESFORGET, GZIPLOGS, COPYEVERY 1000, CKPTEVERY 50k | identical (bytes, stdout): seed 20020 to 100k; 8008 and 18018 die out at 61,356 and 54,115, at the same step on the GPU |
+| B1b big world 9.8M + 20k steps, its run.conf logging, CKPTEVERY 10k | 9 files and stdout byte-identical |
+| B1c 16 validation worlds as one batch, 10k steps, SPECIESFORGET, CKPTEVERY 5000 | 16 of 16 identical |
+| B2 GPU to 50k then CPU to 100k, and CPU then GPU | both identical to the straight CPU run (logs decompressed) |
+| B3 `--check` every step (correct.sh's G4, plus 2 worlds x 3000 with SPECIESFORGET) | identical every step |
+
+**Speed** (`speed_b5.tsv`; 5000 steps, two repeats, loop time as reported by the binary; aida
+otherwise idle):
+
+| test | steps/s or molecule-steps/s |
+|---|---|
+| (a) big world 9.8M, its logging (POPDY 1000, SNAP 10000, LIVE 200) | 1224, 1220 steps/s |
+| (b) the same, logging off | 1236, 1231 |
+| (b) the spike's build, logging off, same session | 1325, 1322 |
+| (c) (a) on both cards at once | 1217 / 1229, 1217 / 1227 (no detectable slowdown) |
+| (d) 64 small worlds, one batch, their own logging (SPECIESFORGET, GZIPLOGS, POPDY 100) | 104.0M, 104.1M molecule-steps/s (spike, logging off: 120.1M) |
+
+**Against the target (90% of the spike's 1381 steps/s on the big world): not met as stated.**
+With logging the big world runs at 88% of 1381, and at 92% of the spike measured in the same
+session (the spike itself gave 1322-1325 here, not 1381). Logging costs about 1% (a vs b); the rest
+is the larger event records and arena copies in the act kernel and the drain's host work (the
+kernel counters cost about 0.3%, measured by compiling them out). What brought it from 1173 to 1220:
+one download of the drain's small values instead of six, counters read only for progress lines,
+fast hash maps for the host's species map and copies.tsv's counts (the big world makes ~336
+products per step), the drain interval raised from 100 to the smallest output interval, each
+batch's outputs written while the GPU runs the next, and the live view not sorting 116k
+molecules. For the batch, the first version ran at 71M: per-world host work (mostly
+gzip-compressing long new-species lines) ran serially for 64 worlds; it now runs on all cores.
+
+**Deviations from the spec.**
+- Drains happen at every output step and at most every smallest-output-interval steps (100 for
+  small worlds, 200 for the big one); there is no "near full" drain. The buffers hold 0.1
+  lookups per cell per step (seen: about 0.003) and 32 bytes of sequence per lookup on average.
+  An overflow stops the run with an error naming `--drain`.
+- B1b runs without the big world's species.tsv.gz (7.5 GB): species ids start at NEXTSPECIES with
+  an empty map on both sides, as the spike's G1 did.
+- B1c forces CKPTEVERY 5000 (to exercise checkpoints and SPECIESFORGET in a batch) and
+  OFFSPRINGLOG 0 (stage 2) on both sides.
+- B2 compares gzip logs decompressed (members split where a run stops) and checkpoints without
+  their NSTEPS line (the first leg's config has NSTEPS 50000), as PHASED's P3 did.
+- B5 times the step loop as reported by the binaries: subtracting a 0-step run's wall time, as
+  speed.sh did, varied by up to a second here.
+- smol-gpu's own messages, including its summary line, go to stderr; a batch's progress lines go
+  to `log.txt` in each run directory (`--log`).
+- A bug found by B1a and fixed before the final run: a fresh run's SPECIESFORGET cutoff starts at
+  1 (World::new), not at NEXTSPECIES (only `smol resume` sets that); the GPU forgot an absent seed
+  species one checkpoint early (visible only in the "forgot N" line).
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product

@@ -1,29 +1,36 @@
-//! smol-gpu: PHASED on CUDA, a feasibility spike (docs/gpu_phased_spike.md).
+//! smol-gpu: PHASED on CUDA (docs/gpu_phased_spike.md, docs/gpu_buildout.md).
 //!
 //! smol-gpu resume [OPTIONS] CKPT...   continue checkpoints (each in its own run directory)
 //! smol-gpu run [OPTIONS] CONF...      start runs (each in the directory of its config)
 //!
-//! Options: --nsteps N (run to step N, as smol), --steps S (run S steps), --set KEY=VALUE (as
-//! smol resume), --check (compare every step with the CPU PHASED world), --stats (counters),
-//! --profile (time the kernels separately; adds a sync per kernel), --device D, --drain D (steps
-//! between species-stream drains), --coop C (alignments of more than C cells use the whole warp),
-//! --bcache N (binding cache entries, a power of two; 0 = none), --align queue|warp (large
-//! alignments: queued and computed by thread blocks, or by the warp inside the act kernel;
+//! Each run writes what `smol run/resume ... --set PHASED=1` writes in its directory, byte for
+//! byte: popdy001.dat, species.tsv, copies.tsv, grid.snap, live.grid/live.json, checkpoints (with
+//! KEEPCKPT, CKPTKEEPEVERY, GZIPLOGS, SPECIESFORGET) and the progress lines smol prints (all but
+//! the steps/s figure identical). Species ids come from species.tsv(.gz) in the run's directory,
+//! as in smol. Only the classic chemistry is supported (see `supported`).
+//!
+//! Options: --nsteps N (run to step N, as smol), --steps S (run S steps), --set KEY=VALUE and
+//! --reseed S (as smol resume), --log NAME (each run's progress lines go to NAME in its
+//! directory, appended; default: stdout for one run, log.txt for a batch), --check (compare every
+//! step with the CPU PHASED world), --stats (counters), --profile (time the kernels separately;
+//! adds a sync per kernel), --device D, --drain D (at most D steps between species-stream drains;
+//! default and maximum: the smallest output interval; drains happen at every output step, and
+//! each batch's outputs are written while the GPU runs the next), --coop C (alignments of more than C cells use the
+//! whole warp), --bcache N (binding cache entries, a power of two; 0 = none), --align queue|warp
+//! (large alignments: queued and computed by thread blocks, or by the warp inside the act kernel;
 //! default: warp for one world, queue for a batch).
 //!
-//! Several inputs run as one batch (same grid and chemistry). Each run's final checkpoint is
-//! written to its directory, as `smol resume ... --set PHASED=1` would write it: species ids
-//! come from species.tsv(.gz) in that directory, if present, as in smol. Only the classic
-//! chemistry is supported (see `supported`); logging is off apart from the final checkpoint.
+//! Several inputs run as one batch (same grid and chemistry, same number of steps). smol-gpu's
+//! own messages go to stderr.
 
 use cudarc::driver::{CudaContext, CudaSlice, CudaStream, DevicePtr, DeviceRepr, LaunchConfig, PushKernelArg};
 use cudarc::nvrtc::Ptx;
 use smol::config::Config;
-use smol::output::{checkpoint_text, write_checkpoint};
+use smol::output::{checkpoint_text, progress_line, prune_checkpoints, read_species, write_checkpoint, Output};
 use smol::rng::{Rng, Xoshiro};
-use smol::world::{Bond, Observer, World};
-use std::collections::HashMap;
-use std::io::Read;
+use smol::world::{Bond, Observer, Stats, World};
+use std::collections::{HashMap, HashSet};
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
@@ -32,8 +39,12 @@ const MAXB: usize = 2048;
 /// u32 words per Cell (see phased.cu)
 const CW: usize = 17;
 /// u64 words per Ev
-const EW: usize = 10;
+const EW: usize = 14;
+/// u64 words per stream record (Rec)
+const RW: usize = 5;
 const NSTATS: usize = 17;
+/// per-world counters (phased.cu C_*)
+const NCTR: usize = 7;
 /// threads per block of the act kernel
 const ACT_BLOCK: u32 = 128;
 const HANDLE: u32 = 0x8000_0000;
@@ -41,10 +52,18 @@ const EMPTY: u8 = 0;
 const FREE: u8 = 1;
 const ACTIVE: u8 = 2;
 const PASSIVE: u8 = 3;
+// stream record kinds (phased.cu SK_*)
+const SK_PLACED: u8 = 1;
+const SK_LOST: u8 = 2;
 
 fn die(msg: &str) -> ! {
     eprintln!("smol-gpu: {msg}");
     std::process::exit(1)
+}
+
+/// `die` with a path and an error (as `unwrap_or_else(|e| bail(path, e))`).
+fn bail<T>(what: &Path, e: impl std::fmt::Display) -> T {
+    die(&format!("{}: {e}", what.display()))
 }
 
 // ---- sequence keys (phased.cu seq_key) ----
@@ -81,16 +100,7 @@ impl Observer for Nop {
     fn product(&mut self, _: u32, _: u32, _: u32, _: bool) {}
 }
 
-#[derive(Default)]
-struct Rec(Vec<(u32, Vec<u8>)>);
-impl Observer for Rec {
-    fn new_species(&mut self, id: u32, _: u64, _: i64, _: i64, seq: &[u8]) {
-        self.0.push((id, seq.to_vec()));
-    }
-    fn product(&mut self, _: u32, _: u32, _: u32, _: bool) {}
-}
-
-/// One run: its directory, config, the world as loaded, and the host's species state.
+/// One run: its directory, config, the world as loaded, its outputs and the host's species state.
 struct Run {
     dir: PathBuf,
     cfg: Config,
@@ -98,16 +108,24 @@ struct Run {
     /// checkpoint text (resume) or None (run)
     text: Option<String>,
     world: World,
-    /// species known at the start: (id, sequence), as smol registers them
+    /// species known at the start: (id, sequence), as smol registers them (for --check)
     known: Vec<(u32, Vec<u8>)>,
-    // host species state: GPU key -> id, next id, ids of the stream's lookups so far
-    map: HashMap<u128, u32>,
+    // host species state: GPU key -> id (World::species), next id, SPECIESFORGET's cutoff
+    map: smol::FastMap<u128, u32>,
     next_species: u32,
-    ids: Vec<u32>,
+    forget_cutoff: u32,
     rng: Xoshiro,
     step: u64,
     /// step at which the world died out (the run stops there, as smol's does)
     extinct: Option<u64>,
+    out: Output,
+    /// where smol's stdout lines go
+    log: Box<dyn Write + Send>,
+    /// checkpoints written, oldest first (KEEPCKPT)
+    ckpts: Vec<String>,
+    /// the progress line's counters since the last line
+    stats: Stats,
+    start: Instant,
 }
 
 fn read_gz(path: &Path) -> String {
@@ -117,36 +135,39 @@ fn read_gz(path: &Path) -> String {
     t
 }
 
-/// species.tsv(.gz) in `dir`: ids below next_species, as smol resume reads them.
-fn read_species(dir: &Path, next_species: u32) -> Vec<(u32, Vec<u8>)> {
-    use std::io::BufRead;
-    let mut out = Vec::new();
-    let mut readers: Vec<Box<dyn BufRead>> = Vec::new();
-    if let Ok(f) = std::fs::File::open(dir.join("species.tsv")) {
-        readers.push(Box::new(std::io::BufReader::new(f)));
-    }
-    if let Ok(f) = std::fs::File::open(dir.join("species.tsv.gz")) {
-        readers.push(Box::new(std::io::BufReader::new(flate2::read::MultiGzDecoder::new(f))));
-    }
-    for r in readers {
-        for l in r.lines() {
-            let Ok(l) = l else { break };
-            let p: Vec<&str> = l.split('\t').collect();
-            if p.len() >= 5 {
-                if let Ok(id) = p[0].parse::<u32>() {
-                    if id < next_species {
-                        out.push((id, p[4].as_bytes().to_vec()));
-                    }
-                }
-            }
+fn open_log(dir: &Path, name: Option<&str>) -> Box<dyn Write + Send> {
+    match name {
+        None => Box::new(std::io::stdout()),
+        Some(n) => {
+            let f = std::fs::OpenOptions::new().create(true).append(true).open(dir.join(n)).unwrap_or_else(|e| die(&format!("{}: {e}", dir.join(n).display())));
+            Box::new(std::io::LineWriter::new(f))
         }
     }
-    out
 }
 
-fn load(path: &Path, resume: bool, sets: &[String]) -> Run {
+/// `f` for every run, on up to as many threads as cores (each run's state is its own: species
+/// map, outputs, log), in batches of consecutive runs; returns the results in run order.
+fn par_runs<T: Send>(runs: &mut [Run], f: impl Fn(usize, &mut Run) -> T + Sync) -> Vec<T> {
+    let nt = std::thread::available_parallelism().map_or(1, |n| n.get()).min(runs.len());
+    if nt <= 1 {
+        return runs.iter_mut().enumerate().map(|(w, r)| f(w, r)).collect();
+    }
+    let per = runs.len().div_ceil(nt);
+    let f = &f;
+    std::thread::scope(|sc| {
+        let hs: Vec<_> = runs
+            .chunks_mut(per)
+            .enumerate()
+            .map(|(i, ch)| sc.spawn(move || ch.iter_mut().enumerate().map(|(j, r)| f(i * per + j, r)).collect::<Vec<T>>()))
+            .collect();
+        hs.into_iter().flat_map(|h| h.join().unwrap()).collect()
+    })
+}
+
+/// As smol run / smol resume up to the start of the step loop.
+fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Option<&str>) -> Run {
     let dir = path.parent().map(|d| if d.as_os_str().is_empty() { Path::new(".") } else { d }).unwrap_or(Path::new(".")).to_path_buf();
-    if resume {
+    let (cfg, cfg_text, text, world, known, out) = if resume {
         let text = read_gz(path);
         let lines: Vec<&str> = text.lines().collect();
         let ci = lines.iter().position(|l| l.starts_with("CONFIG ")).unwrap_or_else(|| die("no CONFIG in checkpoint"));
@@ -156,37 +177,70 @@ fn load(path: &Path, resume: bool, sets: &[String]) -> Run {
             let (k, v) = kv.split_once('=').unwrap_or_else(|| die("--set needs KEY=VALUE"));
             cfg_text = format!("{cfg_text}\n{k} {v}");
         }
-        let cfg = Config::parse(&cfg_text).unwrap_or_else(|e| die(&e));
-        let world = World::restore(&cfg, &text).unwrap_or_else(|e| die(&format!("{}: {e}", path.display())));
-        let known = read_species(&dir, world.next_species);
-        let mut r = Run { dir, cfg, cfg_text, text: Some(text), rng: world.rng.clone(), step: world.step, next_species: world.next_species, world, known, map: HashMap::new(), ids: Vec::new(), extinct: None };
-        for (id, seq) in &r.known {
-            r.map.insert(gpu_key(seq), *id);
+        let cfg = Config::parse(&cfg_text).unwrap_or_else(|e| bail(path, e));
+        supported(&cfg).unwrap_or_else(|e| bail(path, e));
+        let mut world = World::restore(&cfg, &text).unwrap_or_else(|e| bail(path, e));
+        if let Some(s) = reseed {
+            world.rng = Xoshiro::new(s);
         }
-        r
+        // with SPECIESFORGET only the species now present, as smol resume
+        let live = if cfg.species_forget { Some(world.live_species()) } else { None };
+        let known = read_species(&dir, world.next_species, live.as_ref());
+        let out = Output::new(&dir, cfg.gziplogs).unwrap_or_else(|e| bail(path, e));
+        (cfg, cfg_text, Some(text), world, known, out)
     } else {
-        if !sets.is_empty() {
-            die("--set is for resume");
+        if !sets.is_empty() || reseed.is_some() {
+            die("--set and --reseed are for resume");
         }
-        let cfg_text = std::fs::read_to_string(path).unwrap_or_else(|e| die(&format!("{}: {e}", path.display())));
-        let cfg = Config::parse(&cfg_text).unwrap_or_else(|e| die(&e));
-        let mut rec = Rec::default();
-        let world = World::new(&cfg, &mut rec).unwrap_or_else(|e| die(&e));
-        let mut r = Run { dir, cfg, cfg_text, text: None, rng: world.rng.clone(), step: world.step, next_species: world.next_species, world, known: rec.0, map: HashMap::new(), ids: Vec::new(), extinct: None };
-        for (id, seq) in &r.known {
-            r.map.insert(gpu_key(seq), *id);
+        let cfg_text = std::fs::read_to_string(path).unwrap_or_else(|e| bail(path, e));
+        let cfg = Config::parse(&cfg_text).unwrap_or_else(|e| bail(path, e));
+        supported(&cfg).unwrap_or_else(|e| bail(path, e));
+        for f in ["popdy001.dat", "species.tsv", "copies.tsv", "grid.snap"] {
+            if dir.join(f).exists() {
+                die(&format!("{}: {f} already exists there; run in an empty directory", dir.display()));
+            }
         }
-        r
+        let mut out = Output::new(&dir, cfg.gziplogs).unwrap_or_else(|e| bail(path, e));
+        let world = World::new(&cfg, &mut out).unwrap_or_else(|e| bail(path, e));
+        out.snapshot(&world).unwrap_or_else(|e| bail(path, e));
+        // the seed molecules' species (World::new registered exactly these)
+        let known = world.mols().iter().filter(|m| m.alive).map(|m| (m.species, m.strand.seq().to_vec())).collect();
+        (cfg, cfg_text, None, world, known, out)
+    };
+    let mut map = smol::FastMap::default();
+    for (id, seq) in &known {
+        map.insert(gpu_key(seq), *id);
+    }
+    Run {
+        log: open_log(&dir, log),
+        dir,
+        cfg,
+        cfg_text,
+        text,
+        rng: world.rng.clone(),
+        step: world.step,
+        next_species: world.next_species,
+        // SPECIESFORGET: smol resume starts the cutoff at NEXTSPECIES; a fresh world at 1
+        forget_cutoff: if resume { world.next_species } else { world.forget_cutoff },
+        world,
+        known,
+        map,
+        extinct: None,
+        out,
+        ckpts: Vec::new(),
+        stats: Stats::default(),
+        start: Instant::now(),
     }
 }
 
-/// A fresh CPU world in the same state as the run's start (for --check), with THREADS 1.
+/// A CPU world in the same state as the run's start (for --check), with THREADS 1.
 fn cpu_world(r: &Run) -> World {
     let mut cfg = r.cfg.clone();
     cfg.threads = 1;
     match &r.text {
         Some(t) => {
             let mut w = World::restore(&cfg, t).unwrap();
+            w.rng = r.world.rng.clone();
             for (id, seq) in &r.known {
                 w.known_species(*id, seq);
             }
@@ -197,7 +251,7 @@ fn cpu_world(r: &Run) -> World {
     }
 }
 
-/// The options the spike implements: the classic chemistry under PHASED 1.
+/// The options implemented: the classic chemistry under PHASED 1.
 fn supported(c: &Config) -> Result<(), String> {
     let off = [
         (!c.phased, "PHASED 0 (the GPU runs PHASED 1 only; add --set PHASED=1)"),
@@ -219,7 +273,6 @@ fn supported(c: &Config) -> Result<(), String> {
         (c.offspring_log, "OFFSPRINGLOG"),
         (c.disturb_every > 0, "DISTURB"),
         (c.damage > 0.0, "DAMAGE"),
-        (c.species_forget, "SPECIESFORGET"),
         (c.twosided || c.displace || c.vertical || c.depth > 1, "TWOSIDED/DISPLACE/VERTICAL/DEPTH"),
         (c.maxl + 1 > MAXB, "MAXLEN > 2047"),
         (c.gridx < 3 || c.gridy < 3, "a grid smaller than 3x3"),
@@ -229,6 +282,15 @@ fn supported(c: &Config) -> Result<(), String> {
         Some((_, what)) => Err(format!("not implemented on the GPU: {what}")),
         None => Ok(()),
     }
+}
+
+/// Steps from `step` to the next step at which smol writes something (or prints a line).
+fn to_next_output(c: &Config, step: u64) -> u64 {
+    let mut ks = vec![c.popdy_every, c.snap_every, c.copy_every, c.ckpt_every, 1000];
+    if c.live_every > 0 {
+        ks.push(c.live_every);
+    }
+    ks.iter().map(|&k| k - step % k).min().unwrap()
 }
 
 /// PHASED's colouring (world/phased.rs Colouring): cells of each colour in increasing order.
@@ -273,10 +335,12 @@ struct DevWorld {
     nslots: u64,
     stream: u64,
     nstream: u64,
-    sbase: u64,
+    arena: u64,
+    alen: u64,
     scr: u64,
-    unused1: u64,
-    unused2: u64,
+    ctr: u64,
+    kin: u64,
+    nkin: u64,
     keys: u64,
     order: u64,
     colcells: u64,
@@ -303,6 +367,8 @@ struct DevWorld {
     fcap: u32,
     scap: u32,
     nthreads: u32,
+    acap: u32,
+    kcap: u32,
     mutate: f32,
     coop: u32,
     decay: f64,
@@ -312,25 +378,38 @@ struct DevWorld {
 }
 unsafe impl DeviceRepr for DevWorld {}
 
+/// The drain's small per-world values, in one device buffer (one download): offsets in u32
+/// words of each block of nw values (the binding cache count is one value, at H_BCOUNT * nw)
+const H_ERR: usize = 0;
+const H_NSTREAM: usize = 1;
+const H_ALEN: usize = 2;
+const H_NKIN: usize = 3;
+const H_EXTINCT: usize = 4;
+const H_BCOUNT: usize = 5;
+
 struct Dev {
     bcache: CudaSlice<u32>,
-    bcount: CudaSlice<u32>,
     bcache_size: usize,
+    /// err, nstream, alen, nkin, extinct (nw each), then the binding cache count
+    hdr: CudaSlice<u32>,
     stream: Arc<CudaStream>,
     st: CudaSlice<u8>,
-    turn: CudaSlice<u32>,
     cell: CudaSlice<u32>,
     strand: CudaSlice<u8>,
     freel: CudaSlice<u32>,
     nfree: CudaSlice<u32>,
     nslots: CudaSlice<u32>,
     stream_buf: CudaSlice<u64>,
-    nstream: CudaSlice<u32>,
-    sbase: CudaSlice<u32>,
+    arena: CudaSlice<u8>,
+    ctr: CudaSlice<u64>,
+    kin: CudaSlice<u64>,
+    /// this drain's ids (all worlds) and each world's first, for resolve_kernel
+    ids: CudaSlice<u32>,
+    idsoff: CudaSlice<u32>,
+    /// per cell: species (0 if empty), slot label, length (resolve_kernel)
+    gat: CudaSlice<u32>,
     keys: CudaSlice<u64>,
     order: CudaSlice<u32>,
-    extinct: CudaSlice<u32>,
-    err: CudaSlice<u32>,
     stats: Option<CudaSlice<u64>>,
     /// everything else the kernels use, kept alive here
     _keep: Vec<Box<dyn std::any::Any>>,
@@ -339,6 +418,11 @@ struct Dev {
     ncells: usize,
     fcap: usize,
     scap: usize,
+    acap: usize,
+    kcap: usize,
+    /// --profile: seconds in the drain's downloads and in its host work
+    t_dl: f64,
+    t_host: f64,
 }
 
 fn ptr<T>(s: &CudaSlice<T>, st: &CudaStream) -> u64 {
@@ -421,7 +505,15 @@ fn image(runs: &[Run], ncells: usize, fcap: usize) -> Image {
     im
 }
 
+/// The per-cell state the outputs read (after a drain): each cell's state and (gat) species,
+/// slot label and length.
+struct View {
+    st: Vec<u8>,
+    gat: Vec<u32>,
+}
+
 impl Dev {
+    #[allow(clippy::too_many_arguments)]
     fn new(ctx: &Arc<CudaContext>, runs: &[Run], cols: &[Vec<u32>], drain: usize, stats: bool, coop: u32, bcache_size: usize, queue: bool) -> Dev {
         assert!(bcache_size == 0 || bcache_size.is_power_of_two());
         let stream = ctx.new_stream().unwrap();
@@ -433,9 +525,12 @@ impl Dev {
         let ncol = cols.len();
         let maxcol = cols.iter().map(|c| c.len()).max().unwrap();
         let fcap = runs.iter().map(|r| r.world.mols().len()).max().unwrap().max(ncells);
-        // room for 0.1 lookups per cell per step between drains (seen: about 0.003; an
-        // overflow stops the run with an error)
+        // room for 0.1 lookups per cell per step between drains (seen: about 0.003), with 32
+        // bytes of sequence each on average, and as many kin pairs; an overflow stops the run
+        // with an error
         let scap = (ncells * drain / 10).max(65536);
+        let acap = (scap * 32).min(u32::MAX as usize);
+        let kcap = scap;
         let nthreads = nw * maxcol;
         let im = image(runs, ncells, fcap);
         let up = |v: &[u8]| s.clone_htod(v).unwrap();
@@ -446,9 +541,15 @@ impl Dev {
         let freel = s.clone_htod(&im.freel).unwrap();
         let nfree = s.clone_htod(&im.nfree).unwrap();
         let nslots = s.clone_htod(&im.nslots).unwrap();
-        let stream_buf = s.alloc_zeros::<u64>(nw * scap * 2).unwrap();
-        let nstream = s.alloc_zeros::<u32>(nw).unwrap();
-        let sbase = s.alloc_zeros::<u32>(nw).unwrap();
+        let stream_buf = s.alloc_zeros::<u64>(nw * scap * RW).unwrap();
+        let arena = s.alloc_zeros::<u8>(nw * acap).unwrap();
+        let ctr = s.alloc_zeros::<u64>(nw * NCTR).unwrap();
+        let kin = s.alloc_zeros::<u64>(nw * kcap).unwrap();
+        let hdr = s.alloc_zeros::<u32>(H_BCOUNT * nw + 1).unwrap();
+        let h = |k: usize| ptr(&hdr, s) + (4 * k * nw) as u64;
+        let ids = s.alloc_zeros::<u32>(nw * scap).unwrap();
+        let idsoff = s.alloc_zeros::<u32>(nw).unwrap();
+        let gat = s.alloc_zeros::<u32>(3 * nw * ncells).unwrap();
         let ev = s.alloc_zeros::<u64>(ncol * nthreads * EW).unwrap();
         let evlist = s.alloc_zeros::<u32>(ncol * nthreads).unwrap();
         let evsorted = s.alloc_zeros::<u32>(nw * ncells).unwrap();
@@ -474,13 +575,11 @@ impl Dev {
         let collen = s.clone_htod(&len).unwrap();
         let step0: Vec<u64> = runs.iter().map(|r| r.step).collect();
         let step0 = s.clone_htod(&step0).unwrap();
-        let extinct = s.alloc_zeros::<u32>(nw).unwrap();
         let tab = smol::symbols::Table::new();
         let score: Vec<f32> = tab.score.iter().flatten().copied().collect();
         let score = s.clone_htod(&score).unwrap();
         let index: Vec<u8> = tab.index.iter().map(|&i| i as u8).collect();
         let index = up(&index);
-        let err = s.alloc_zeros::<u32>(nw).unwrap();
         let stats = if stats { Some(s.alloc_zeros::<u64>(nw * NSTATS).unwrap()) } else { None };
         // per cell: the strand's key (for the binding cache; correct for every free molecule)
         let mut sk = vec![0u64; 2 * nw * ncells];
@@ -495,7 +594,6 @@ impl Dev {
         let skey = s.clone_htod(&sk).unwrap();
         // binding cache: 12 u32 words (48 bytes, struct BC) per entry
         let bcache = s.alloc_zeros::<u32>(12 * bcache_size.max(1)).unwrap();
-        let bcount = s.alloc_zeros::<u32>(1).unwrap();
         // queued large alignments (queue mode): at most one per thread per phase; Req is 32 bytes,
         // Al 24
         // three queues (by alignment width; see qclass in phased.cu)
@@ -517,25 +615,27 @@ impl Dev {
             nfree: ptr(&nfree, s),
             nslots: ptr(&nslots, s),
             stream: ptr(&stream_buf, s),
-            nstream: ptr(&nstream, s),
-            sbase: ptr(&sbase, s),
+            nstream: h(H_NSTREAM),
+            arena: ptr(&arena, s),
+            alen: h(H_ALEN),
             scr: ptr(&scr, s),
-            unused1: 0,
-            unused2: 0,
+            ctr: ptr(&ctr, s),
+            kin: ptr(&kin, s),
+            nkin: h(H_NKIN),
             keys: ptr(&keys, s),
             order: ptr(&order, s),
             colcells: ptr(&colcells, s),
             colstart: ptr(&colstart, s),
             collen: ptr(&collen, s),
             step0: ptr(&step0, s),
-            extinct: ptr(&extinct, s),
+            extinct: h(H_EXTINCT),
             score: ptr(&score, s),
             index: ptr(&index, s),
-            err: ptr(&err, s),
+            err: h(H_ERR),
             stats: stats.as_ref().map_or(0, |v| ptr(v, s)),
             skey: ptr(&skey, s),
             bcache: ptr(&bcache, s),
-            bcount: ptr(&bcount, s),
+            bcount: h(H_BCOUNT),
             bmask: if bcache_size > 0 { bcache_size as u32 - 1 } else { 0 },
             queue: queue as u32,
             gx: gx as u32,
@@ -548,6 +648,8 @@ impl Dev {
             fcap: fcap as u32,
             scap: scap as u32,
             nthreads: nthreads as u32,
+            acap: acap as u32,
+            kcap: kcap as u32,
             mutate: c0.mutate,
             coop,
             decay: c0.decay,
@@ -556,61 +658,143 @@ impl Dev {
             nreq: ptr(&nreq, s),
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
-            Box::new(ev), Box::new(evlist), Box::new(evsorted), Box::new(evcount), Box::new(evoff), Box::new(ops), Box::new(scr),
+            Box::new(turn), Box::new(ev), Box::new(evlist), Box::new(evsorted), Box::new(evcount), Box::new(evoff), Box::new(ops), Box::new(scr),
             Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey), Box::new(req), Box::new(res), Box::new(nreq),
         ];
-        Dev { bcache, bcount, bcache_size, stream, st, turn, cell, strand, freel, nfree, nslots, stream_buf, nstream, sbase, keys, order, extinct, err, stats, _keep: keep, dw, nw, ncells, fcap, scap }
+        Dev {
+            bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,
+            keys, order, stats, _keep: keep, dw, nw, ncells, fcap, scap, acap, kcap, t_dl: 0.0, t_host: 0.0,
+        }
     }
 
-    /// Copy the species stream back, assign ids in order (World::species_of_keyed), reset it.
-    fn drain(&mut self, runs: &mut [Run]) {
+    /// Read the species stream back and resolve it in order (World::commit's species_of_keyed
+    /// calls): new species and products go to each run's Output; kin binds of different handles
+    /// are counted; with `counters`, the counters are added to each run's (they accumulate on the
+    /// device until read). Then every handle on the device becomes its id (resolve_kernel). Runs
+    /// that have stopped have nothing in the stream. Returns each world's extinction step (0: none).
+    fn drain(&mut self, runs: &mut [Run], resolve_f: &cudarc::driver::CudaFunction, counters: bool) -> Vec<u32> {
         let s = self.stream.clone();
         let s = &s;
-        let err = s.clone_dtoh(&self.err).unwrap();
-        let ns = s.clone_dtoh(&self.nstream).unwrap();
+        let nw = self.nw;
+        let hdr = s.clone_dtoh(&self.hdr).unwrap();
+        let part = |k: usize| &hdr[k * nw..(k + 1) * nw];
+        let (err, ns, al, nk) = (part(H_ERR), part(H_NSTREAM), part(H_ALEN), part(H_NKIN));
         for (w, &e) in err.iter().enumerate() {
             if e != 0 {
-                die(&format!("world {w}: device error flags {e:#x} (1: species stream overflow, lower --drain; 2: replay mismatch)"));
+                die(&format!(
+                    "{}: device error flags {e:#x} (1: species stream full, 4: sequence arena full, 8: kin log full: lower --drain; 2: replay mismatch)",
+                    runs[w].dir.display()
+                ));
             }
         }
-        let n = ns.iter().copied().max().unwrap_or(0) as usize;
-        if n == 0 {
-            self.trim_bcache();
-            return;
-        }
-        for (w, r) in runs.iter_mut().enumerate() {
-            let k = ns[w] as usize;
-            if k == 0 {
-                continue;
-            }
-            let v = s.clone_dtoh(&self.stream_buf.slice(w * self.scap * 2..w * self.scap * 2 + 2 * k)).unwrap();
-            for e in v.chunks(2) {
+        let ctr = if counters { s.clone_dtoh(&self.ctr).unwrap() } else { Vec::new() };
+        // this drain's records, sequences and kin pairs, per world
+        let t0 = Instant::now();
+        let data: Vec<(Vec<u64>, Vec<u8>, Vec<u64>)> = (0..nw)
+            .map(|w| {
+                let n = ns[w] as usize;
+                let recs = if n > 0 { s.clone_dtoh(&self.stream_buf.slice(w * self.scap * RW..(w * self.scap + n) * RW)).unwrap() } else { Vec::new() };
+                let arena = if al[w] > 0 { s.clone_dtoh(&self.arena.slice(w * self.acap..w * self.acap + al[w] as usize)).unwrap() } else { Vec::new() };
+                let kin = if nk[w] > 0 { s.clone_dtoh(&self.kin.slice(w * self.kcap..w * self.kcap + nk[w] as usize)).unwrap() } else { Vec::new() };
+                (recs, arena, kin)
+            })
+            .collect();
+        let t1 = Instant::now();
+        self.t_dl += (t1 - t0).as_secs_f64();
+        // each world's lookups in order -> its ids (a handle is the index of an earlier lookup
+        // of this drain in the same world)
+        let per: Vec<Vec<u32>> = par_runs(runs, |w, r| {
+            let (recs, arena, kin) = &data[w];
+            let mut ids: Vec<u32> = Vec::with_capacity(recs.len() / RW);
+            let id_of = |h: u32, ids: &[u32]| -> u32 {
+                if h & HANDLE == 0 {
+                    return h;
+                }
+                let i = (h & !HANDLE) as usize;
+                assert!(i < ids.len(), "world {w}: species handle {h:#x} not yet resolved");
+                ids[i]
+            };
+            for e in recs.chunks(RW) {
                 let key = ((e[1] as u128) << 64) | e[0] as u128;
-                let next = &mut r.next_species;
-                let id = *r.map.entry(key).or_insert_with(|| {
-                    let id = *next;
-                    *next += 1;
-                    id
-                });
-                r.ids.push(id);
+                let (pa, pp) = (id_of(e[2] as u32, &ids), id_of((e[2] >> 32) as u32, &ids));
+                let now = (e[3] as u32) as u64;
+                let len = ((e[3] >> 32) & 0xffff) as usize;
+                let kind = (e[3] >> 48) as u8;
+                let off = e[4] as usize;
+                let id = match r.map.get(&key) {
+                    Some(&id) => id,
+                    None => {
+                        let id = r.next_species;
+                        r.next_species += 1;
+                        r.map.insert(key, id);
+                        r.out.new_species(id, now, pa as i64, pp as i64, &arena[off..off + len]);
+                        id
+                    }
+                };
+                if kind == SK_PLACED || kind == SK_LOST {
+                    r.out.product(pa, pp, id, kind == SK_PLACED);
+                }
+                ids.push(id);
             }
-            assert!(r.ids.len() < HANDLE as usize, "species stream index overflow");
+            for &p in kin {
+                if id_of(p as u32, &ids) == id_of((p >> 32) as u32, &ids) {
+                    r.stats.kin_binds += 1;
+                }
+            }
+            if counters {
+                let c = &ctr[w * NCTR..(w + 1) * NCTR];
+                r.stats.encounters += c[0];
+                r.stats.binds += c[1];
+                r.stats.kin_binds += c[2];
+                r.stats.ended += c[3];
+                r.stats.products += c[4];
+                r.stats.pair_decays += c[5];
+                r.stats.instr += c[6];
+            }
+            ids
+        });
+        self.t_host += t1.elapsed().as_secs_f64();
+        let mut flat: Vec<u32> = Vec::new();
+        let mut offs: Vec<u32> = Vec::with_capacity(nw);
+        for ids in per {
+            offs.push(flat.len() as u32);
+            flat.extend(ids);
         }
-        let zero = vec![0u32; self.nw];
-        s.memcpy_htod(&zero, &mut self.nstream).unwrap();
-        self.trim_bcache();
-        let base: Vec<u32> = runs.iter().map(|r| r.ids.len() as u32).collect();
-        s.memcpy_htod(&base, &mut self.sbase).unwrap();
+        assert!(flat.iter().all(|&id| id < HANDLE), "species id too large");
+        if !flat.is_empty() {
+            s.memcpy_htod(&flat, &mut self.ids.slice_mut(0..flat.len())).unwrap();
+        }
+        s.memcpy_htod(&offs, &mut self.idsoff).unwrap();
+        // nstream, alen and nkin are contiguous
+        s.memset_zeros(&mut self.hdr.slice_mut(H_NSTREAM * nw..(H_NKIN + 1) * nw)).unwrap();
+        if counters {
+            s.memset_zeros(&mut self.ctr).unwrap();
+        }
+        let n = (self.nw * self.ncells) as u32;
+        let cfg = LaunchConfig { grid_dim: (n.div_ceil(256).min(4096), 1, 1), block_dim: (256, 1, 1), shared_mem_bytes: 0 };
+        let mut b = s.launch_builder(resolve_f);
+        b.arg(&self.dw).arg(&self.ids).arg(&self.idsoff).arg(&mut self.gat);
+        unsafe { b.launch(cfg) }.unwrap();
+        // empty the binding cache when it is half full (as World empties its cache at 2M entries)
+        let nb = hdr[H_BCOUNT * nw] as usize;
+        if self.bcache_size > 0 && 2 * nb > self.bcache_size {
+            s.memset_zeros(&mut self.bcache).unwrap();
+            s.memset_zeros(&mut self.hdr.slice_mut(H_BCOUNT * nw..H_BCOUNT * nw + 1)).unwrap();
+        }
+        part(H_EXTINCT).to_vec()
     }
 
-    /// Empty the binding cache when it is half full (as World empties its cache at 2M entries).
-    fn trim_bcache(&mut self) {
-        let s = &self.stream;
-        let n = s.clone_dtoh(&self.bcount).unwrap()[0] as usize;
-        if self.bcache_size > 0 && 2 * n > self.bcache_size {
-            s.memset_zeros(&mut self.bcache).unwrap();
-            s.memset_zeros(&mut self.bcount).unwrap();
+    /// The cells' state for the outputs (after a drain).
+    fn view(&self) -> View {
+        View { st: self.stream.clone_dtoh(&self.st).unwrap(), gat: self.stream.clone_dtoh(&self.gat).unwrap() }
+    }
+
+    /// The strand of global cell `g`, `len` bytes.
+    fn seq(&self, g: usize, len: usize) -> Vec<u8> {
+        if len == 0 {
+            return Vec::new();
         }
+        self.stream.clone_dtoh(&self.strand.slice(g * MAXB..g * MAXB + len)).unwrap()
     }
 
     /// Checkpoint texts of every world (after a drain), in smol's format.
@@ -626,7 +810,11 @@ impl Dev {
         let mut out = Vec::new();
         for (w, r) in runs.iter().enumerate() {
             let gx = r.cfg.gridx;
-            let sp = |h: u32| if h & HANDLE != 0 { r.ids[(h & !HANDLE) as usize] } else { h };
+            // every handle has been resolved by the drain
+            let sp = |h: u32| {
+                assert!(h & HANDLE == 0, "unresolved species handle");
+                h
+            };
             let mut by_slot: Vec<Option<usize>> = vec![None; nslots[w] as usize];
             for c in 0..n {
                 let g = w * n + c;
@@ -685,6 +873,149 @@ impl Dev {
     }
 }
 
+/// A checkpoint text from the device -> World::restore (validates it) -> the checkpoint file.
+fn checkpoint(r: &Run, text: &str) -> String {
+    let w = World::restore(&r.cfg, text).unwrap_or_else(|e| die(&format!("{}: GPU state does not restore: {e}", r.dir.display())));
+    if checkpoint_text(&w, &r.cfg_text) != text {
+        die(&format!("{}: GPU checkpoint text does not round-trip", r.dir.display()));
+    }
+    write_checkpoint(&r.dir, &w, &r.cfg_text).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())))
+}
+
+/// What one batch's outputs need from the device, read right after its drain (so the host can
+/// write them while the GPU runs the next batch): the cells' state, and per world with outputs
+/// due, its step, checkpoint text and the live view's pick and strands.
+struct Pending {
+    view: Option<View>,
+    due: Vec<Due>,
+}
+
+struct Due {
+    w: usize,
+    t: u64,
+    text: Option<String>,
+    live: Option<(smol::output::LivePick, HashMap<usize, Vec<u8>>)>,
+}
+
+/// The live molecules of world `w` (global cells), and as (species, bound, slot).
+fn live_mols(v: &View, w: usize, nc: usize) -> (Vec<usize>, Vec<(u32, bool, usize)>) {
+    let cells: Vec<usize> = (w * nc..(w + 1) * nc).filter(|&g| v.st[g] != EMPTY).collect();
+    let mols = cells.iter().map(|&g| (v.gat[3 * g], v.st[g] != FREE, v.gat[3 * g + 1] as usize)).collect();
+    (cells, mols)
+}
+
+/// Which outputs smol's step loop makes after step `t` of a run (bin/smol.rs).
+fn view_due(r: &Run, t: u64) -> bool {
+    let c = &r.cfg;
+    t % c.popdy_every == 0 || t % c.snap_every == 0 || (c.live_every > 0 && t % c.live_every == 0) || t % c.ckpt_every == 0 || t % 1000 == 0 || r.extinct == Some(t)
+}
+
+/// After a drain: read what the batch's outputs need from the device (`due`: the worlds that
+/// reached their batch end or died out in it).
+fn prepare(runs: &[Run], due: &[bool], dev: &Dev) -> Pending {
+    let need_view = runs.iter().zip(due).any(|(r, &d)| d && view_due(r, r.step));
+    let need_text = runs.iter().zip(due).any(|(r, &d)| d && r.step % r.cfg.ckpt_every == 0);
+    let view = if need_view { Some(dev.view()) } else { None };
+    let mut texts = if need_text { dev.texts(runs).into_iter().map(Some).collect() } else { vec![None; runs.len()] };
+    let mut out = Pending { view: None, due: Vec::new() };
+    for (w, r) in runs.iter().enumerate() {
+        if !due[w] {
+            continue;
+        }
+        let t = r.step;
+        let live = if r.cfg.live_every > 0 && t % r.cfg.live_every == 0 {
+            let v = view.as_ref().unwrap();
+            let (cells, mols) = live_mols(v, w, dev.ncells);
+            let pick = smol::output::live_pick(&mols);
+            let seqs = pick.top.iter().map(|&(_, _, k)| (k, dev.seq(cells[k], v.gat[3 * cells[k] + 2] as usize))).collect();
+            Some((pick, seqs))
+        } else {
+            None
+        };
+        let text = if t % r.cfg.ckpt_every == 0 { texts[w].take() } else { None };
+        out.due.push(Due { w, t, text, live });
+    }
+    out.view = view;
+    out
+}
+
+/// What smol's step loop does after step `d.t` (bin/smol.rs), for world `d.w` of the batch:
+/// popdy, snapshot, live view, copies, checkpoint (KEEPCKPT, SPECIESFORGET), progress line,
+/// extinction. Host only.
+fn outputs(r: &mut Run, d: &Due, view: Option<&View>, nc: usize) {
+    let (t, w) = (d.t, d.w);
+    let c = r.cfg.clone();
+    let dir = r.dir.clone();
+    let fail = |e: std::io::Error| bail::<()>(&dir, e);
+    let cells = || {
+        let v = view.expect("cell view");
+        (w * nc..(w + 1) * nc).filter(move |&g| v.st[g] != EMPTY)
+    };
+    let sp_of = |g: usize| view.unwrap().gat[3 * g];
+    let vals = || -> Vec<u32> {
+        let v = view.unwrap();
+        (w * nc..(w + 1) * nc)
+            .map(|g| match v.st[g] {
+                EMPTY => 0,
+                FREE => v.gat[3 * g],
+                _ => v.gat[3 * g] | 0x8000_0000,
+            })
+            .collect()
+    };
+    if t % c.popdy_every == 0 {
+        r.out.popdy_counts(t, cells().map(sp_of)).unwrap_or_else(fail);
+    }
+    if t % c.snap_every == 0 {
+        r.out.snapshot_frame(t, c.gridx, c.gridy, &vals()).unwrap_or_else(fail);
+    }
+    if let Some((pick, seqs)) = &d.live {
+        r.out.live_frame(&dir, t, c.gridx, c.gridy, &vals(), pick, &mut |k| seqs[&k].clone()).unwrap_or_else(fail);
+    }
+    if t % c.copy_every == 0 {
+        r.out.flush_copies(t).unwrap_or_else(fail);
+    }
+    if t % c.ckpt_every == 0 {
+        r.out.flush_copies(t).unwrap_or_else(fail);
+        let name = checkpoint(r, d.text.as_ref().expect("checkpoint text"));
+        r.ckpts.push(name);
+        r.out.rotate_logs().unwrap_or_else(fail);
+        if c.species_forget {
+            // World::forget_species
+            let live: HashSet<u32> = cells().map(sp_of).collect();
+            let cutoff = r.forget_cutoff;
+            let before = r.map.len();
+            r.map.retain(|_, id| *id >= cutoff || live.contains(id));
+            r.forget_cutoff = r.next_species;
+            writeln!(r.log, "SPECIESFORGET step {t}: forgot {}, kept {}", before - r.map.len(), r.map.len()).unwrap_or_else(fail);
+        }
+        prune_checkpoints(&dir, &mut r.ckpts, c.keep_ckpt, c.ckpt_keep_every);
+    }
+    if t % 1000 == 0 {
+        let v = view.unwrap();
+        let n = cells().count();
+        let bound = cells().filter(|&g| v.st[g] != FREE).count();
+        let st = std::mem::take(&mut r.stats);
+        let line = progress_line(t, n, bound, t as f64 / r.start.elapsed().as_secs_f64().max(1e-9), &st);
+        writeln!(r.log, "{line}").unwrap_or_else(fail);
+    }
+    if r.extinct == Some(t) {
+        r.out.popdy_counts(t, std::iter::empty()).unwrap_or_else(fail);
+        writeln!(r.log, "EXTINCT at step {t}").unwrap_or_else(fail);
+    }
+}
+
+fn write_outputs(runs: &mut [Run], p: Pending, nc: usize) {
+    let mut by_world: Vec<Option<&Due>> = vec![None; runs.len()];
+    for d in &p.due {
+        by_world[d.w] = Some(d);
+    }
+    par_runs(runs, |w, r| {
+        if let Some(d) = by_world[w] {
+            outputs(r, d, p.view.as_ref(), nc);
+        }
+    });
+}
+
 fn first_diff(a: &str, b: &str) -> Option<(usize, String, String)> {
     let (mut la, mut lb) = (a.lines(), b.lines());
     let mut i = 0;
@@ -700,7 +1031,7 @@ fn first_diff(a: &str, b: &str) -> Option<(usize, String, String)> {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let usage = "usage: smol-gpu resume|run [--nsteps N | --steps S] [--set K=V]... [--check] [--stats] [--profile] [--device D] [--drain D] INPUT...";
+    let usage = "usage: smol-gpu resume|run [--nsteps N | --steps S] [--set K=V]... [--reseed S] [--log NAME] [--check] [--stats] [--profile] [--device D] [--drain D] INPUT...";
     let resume = match args.get(1).map(String::as_str) {
         Some("resume") => true,
         Some("run") => false,
@@ -708,6 +1039,7 @@ fn main() {
     };
     let (mut nsteps, mut steps, mut sets, mut inputs) = (None::<u64>, None::<u64>, Vec::new(), Vec::new());
     let (mut check, mut stats, mut profile, mut device, mut drain) = (false, false, false, 0usize, 0usize);
+    let (mut reseed, mut log) = (None::<u64>, None::<String>);
     // alignments of more DP cells than this are computed by a whole warp
     let mut coop = 64u32;
     // binding cache entries (a power of two; 0: no cache)
@@ -722,6 +1054,8 @@ fn main() {
             "--nsteps" => nsteps = Some(val(i).parse().unwrap_or_else(|_| die("bad --nsteps"))),
             "--steps" => steps = Some(val(i).parse().unwrap_or_else(|_| die("bad --steps"))),
             "--set" => sets.push(val(i).to_string()),
+            "--reseed" => reseed = Some(val(i).parse().unwrap_or_else(|_| die("bad --reseed"))),
+            "--log" => log = Some(val(i).to_string()),
             "--device" => device = val(i).parse().unwrap_or_else(|_| die("bad --device")),
             "--drain" => drain = val(i).parse().unwrap_or_else(|_| die("bad --drain")),
             "--coop" => coop = val(i).parse().unwrap_or_else(|_| die("bad --coop")),
@@ -760,15 +1094,25 @@ fn main() {
     if inputs.is_empty() {
         die(usage);
     }
+    // each run's progress lines: stdout for one run, a file in each directory for a batch
+    if log.is_none() && inputs.len() > 1 {
+        log = Some("log.txt".into());
+    }
+    let dirs: HashSet<PathBuf> = inputs.iter().map(|p| p.parent().map(Path::to_path_buf).unwrap_or_default()).collect();
+    if dirs.len() != inputs.len() {
+        die("each input needs its own directory");
+    }
     let t_load = Instant::now();
-    let mut runs: Vec<Run> = inputs.iter().map(|p| load(p, resume, &sets)).collect();
-    for (r, p) in runs.iter().zip(&inputs) {
-        supported(&r.cfg).unwrap_or_else(|e| die(&format!("{}: {e}", p.display())));
-        let c0 = &runs[0].cfg;
-        let c = &r.cfg;
-        if (c.gridx, c.gridy, c.maxl, c.mutate.to_bits(), c.decay.to_bits()) != (c0.gridx, c0.gridy, c0.maxl, c0.mutate.to_bits(), c0.decay.to_bits()) {
-            die(&format!("{}: a batch needs the same GRIDX, GRIDY, MAXLEN, MUTATE and DECAY", p.display()));
+    let mut runs: Vec<Run> = Vec::new();
+    for p in &inputs {
+        let r = load(p, resume, &sets, reseed, log.as_deref());
+        if let Some(r0) = runs.first() {
+            let (c0, c) = (&r0.cfg, &r.cfg);
+            if (c.gridx, c.gridy, c.maxl, c.mutate.to_bits(), c.decay.to_bits()) != (c0.gridx, c0.gridy, c0.maxl, c0.mutate.to_bits(), c0.decay.to_bits()) {
+                die(&format!("{}: a batch needs the same GRIDX, GRIDY, MAXLEN, MUTATE and DECAY", p.display()));
+            }
         }
+        runs.push(r);
     }
     // how many steps: --steps S, or to --nsteps N (absolute, as smol; then all must start together),
     // or to each config's NSTEPS
@@ -785,9 +1129,10 @@ fn main() {
     let (gx, gy) = (runs[0].cfg.gridx, runs[0].cfg.gridy);
     let cols = colouring(gx, gy);
     let ncol = cols.len();
-    if drain == 0 {
-        drain = 100;
-    }
+    // drains happen at every output step; between them at most every `drain` steps (the buffers
+    // are sized for it)
+    let gap = runs.iter().map(|r| to_next_output(&r.cfg, 0)).min().unwrap() as usize;
+    drain = if drain == 0 { gap } else { drain.min(gap) };
     if check {
         drain = 1;
     }
@@ -802,6 +1147,7 @@ fn main() {
     let merge_f = module.load_function("merge_kernel").unwrap();
     let align_f = module.load_function("align_kernel").unwrap();
     let replay_f = module.load_function("replay_kernel").unwrap();
+    let resolve_f = module.load_function("resolve_kernel").unwrap();
     let queue = queue.unwrap_or(runs.len() > 1);
     let mut dev = Dev::new(&ctx, &runs, &cols, drain, stats, coop, bcache, queue);
     let mut cpu: Vec<World> = if check { runs.iter().map(cpu_world).collect() } else { Vec::new() };
@@ -809,7 +1155,7 @@ fn main() {
     let nw = runs.len();
     let mols0: usize = runs.iter().map(|r| r.world.count()).sum();
     eprintln!(
-        "smol-gpu: {} world(s) {gx}x{gy}, {ncol} colours (largest {}), {} molecules, {total} steps, drain every {drain}, alignments: {}; loaded in {:.2}s",
+        "smol-gpu: {} world(s) {gx}x{gy}, {ncol} colours (largest {}), {} molecules, {total} steps, drain at most every {drain}, alignments: {}; loaded in {:.2}s",
         nw, cols.iter().map(|c| c.len()).max().unwrap(), mols0, if queue { "queue" } else { "warp" }, t_load.elapsed().as_secs_f64()
     );
     let act_cfg = LaunchConfig { grid_dim: (((nw * dev.dw.maxcol as usize) as u32).div_ceil(ACT_BLOCK), 1, 1), block_dim: (ACT_BLOCK, 1, 1), shared_mem_bytes: 0 };
@@ -817,26 +1163,40 @@ fn main() {
     let align_cfg = LaunchConfig { grid_dim: (256, 1, 1), block_dim: (512, 1, 1), shared_mem_bytes: 0 };
     let replay_cfg = LaunchConfig { grid_dim: (64, 1, 1), block_dim: (128, 1, 1), shared_mem_bytes: 0 };
     let merge_cfg = LaunchConfig { grid_dim: (nw as u32, 1, 1), block_dim: (1024, 1, 1), shared_mem_bytes: 0 };
-    let (mut t_act, mut t_merge, mut t_drain) = (0.0f64, 0.0f64, 0.0f64);
+    let (mut t_act, mut t_merge, mut t_drain, mut t_prep, mut t_out) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
+    let mut pending: Option<Pending> = None;
     let t0 = Instant::now();
+    for r in runs.iter_mut() {
+        r.start = Instant::now();
+    }
     let mut done = 0u64;
     // rng state after each step of the batch, per world (to stop an extinct run where smol stops)
     let mut snaps: Vec<Vec<[u64; 4]>> = vec![Vec::new(); nw];
     while done < total {
-        let d = (drain as u64).min(total - done) as usize;
+        // up to the next step at which any running world writes something
+        let next = runs.iter().filter(|r| r.extinct.is_none()).map(|r| to_next_output(&r.cfg, r.step)).min().unwrap();
+        let d = (drain as u64).min(total - done).min(next) as usize;
         let mut keys = vec![0u64; d * nw];
         let mut order = vec![0u32; d * nw * ncol];
         for (w, r) in runs.iter_mut().enumerate() {
             snaps[w].clear();
             for s in 0..d {
+                let o = &mut order[(s * nw + w) * ncol..(s * nw + w + 1) * ncol];
+                if r.extinct.is_some() {
+                    // a stopped world is empty: nothing acts (its rng stays where smol stopped)
+                    for (k, x) in o.iter_mut().enumerate() {
+                        *x = k as u32;
+                    }
+                    continue;
+                }
                 // World::phased_sweep: the step key, then the colour order
                 keys[s * nw + w] = r.rng.next_u64();
-                let mut o: Vec<u32> = (0..ncol as u32).collect();
+                let mut v: Vec<u32> = (0..ncol as u32).collect();
                 for i in (1..ncol).rev() {
                     let j = r.rng.below(i + 1);
-                    o.swap(i, j);
+                    v.swap(i, j);
                 }
-                order[(s * nw + w) * ncol..(s * nw + w + 1) * ncol].copy_from_slice(&o);
+                o.copy_from_slice(&v);
                 snaps[w].push(r.rng.s);
             }
         }
@@ -871,10 +1231,19 @@ fn main() {
                 t_merge += tm.elapsed().as_secs_f64();
             }
         }
+        // the previous batch's outputs, written while the GPU runs this one
+        if let Some(p) = pending.take() {
+            let to = Instant::now();
+            write_outputs(&mut runs, p, dev.ncells);
+            t_out += to.elapsed().as_secs_f64();
+        }
         let td = Instant::now();
-        dev.drain(&mut runs);
-        let ext = dev.stream.clone_dtoh(&dev.extinct).unwrap();
+        // the counters are needed only for progress lines (they stop with a world)
+        let counters = runs.iter().any(|r| r.extinct.is_none() && (r.step + d as u64) % 1000 == 0);
+        let ext = dev.drain(&mut runs, &resolve_f, counters);
         t_drain += td.elapsed().as_secs_f64();
+        // which worlds reached a step with outputs (or died out) in this batch
+        let mut due = vec![false; nw];
         for (w, r) in runs.iter_mut().enumerate() {
             if r.extinct.is_some() {
                 continue;
@@ -889,6 +1258,14 @@ fn main() {
             } else {
                 r.step += d as u64;
             }
+            due[w] = true;
+        }
+        let tp = Instant::now();
+        pending = Some(prepare(&runs, &due, &dev));
+        t_prep += tp.elapsed().as_secs_f64();
+        if check {
+            // in step with the CPU world: write them now
+            write_outputs(&mut runs, pending.take().unwrap(), dev.ncells);
         }
         done += d as u64;
         if check {
@@ -905,6 +1282,9 @@ fn main() {
                     eprintln!("  gpu: {}", &gpu_l[..gpu_l.len().min(400)]);
                     std::process::exit(2);
                 }
+                if runs[w].cfg.species_forget && c.step % runs[w].cfg.ckpt_every == 0 {
+                    c.forget_species();
+                }
             }
             if done % 100 == 0 || done == total {
                 eprintln!("smol-gpu: check: {done} steps identical");
@@ -914,27 +1294,27 @@ fn main() {
             break;
         }
     }
+    if let Some(p) = pending.take() {
+        write_outputs(&mut runs, p, dev.ncells);
+    }
     dev.stream.synchronize().unwrap();
     let secs = t0.elapsed().as_secs_f64();
-    // write the checkpoints: GPU state -> text -> World::restore (validates) -> write_checkpoint
+    // as smol after its loop: the copies so far, then the final checkpoint
     let texts = dev.texts(&runs);
     let mut mols1 = 0;
-    for (r, t) in runs.iter().zip(&texts) {
-        let w = World::restore(&r.cfg, t).unwrap_or_else(|e| die(&format!("{}: GPU state does not restore: {e}", r.dir.display())));
-        if checkpoint_text(&w, &r.cfg_text) != *t {
-            die(&format!("{}: GPU checkpoint text does not round-trip", r.dir.display()));
-        }
-        mols1 += w.count();
-        let name = write_checkpoint(&r.dir, &w, &r.cfg_text).unwrap_or_else(|e| die(&e.to_string()));
+    for (r, t) in runs.iter_mut().zip(&texts) {
+        r.out.flush_copies(r.step).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())));
+        let name = checkpoint(r, t);
+        mols1 += t.lines().find(|l| l.starts_with("MOLS ")).and_then(|l| l[5..].parse::<usize>().ok()).unwrap_or(0);
         eprintln!("smol-gpu: wrote {}", r.dir.join(name).display());
     }
     let msteps = (mols0 + mols1) as f64 / 2.0 * done as f64;
-    println!(
-        "worlds\t{nw}\tsteps\t{done}\tseconds\t{secs:.3}\tsteps_per_s\t{:.1}\tmol_steps_per_s\t{:.4e}\tmols_start\t{mols0}\tmols_end\t{mols1}",
+    eprintln!(
+        "smol-gpu: worlds\t{nw}\tsteps\t{done}\tseconds\t{secs:.3}\tsteps_per_s\t{:.1}\tmol_steps_per_s\t{:.4e}\tmols_start\t{mols0}\tmols_end\t{mols1}",
         done as f64 / secs, msteps / secs
     );
     if profile {
-        println!("profile\tact_s\t{t_act:.3}\tmerge_s\t{t_merge:.3}\tdrain_s\t{t_drain:.3}");
+        eprintln!("smol-gpu: profile\tact_s\t{t_act:.3}\tmerge_s\t{t_merge:.3}\tdrain_s\t{t_drain:.3}\t(downloads\t{:.3}\tresolving\t{:.3})\tprepare_s\t{t_prep:.3}\toutputs_s\t{t_out:.3}", dev.t_dl, dev.t_host);
     }
     if let Some(st) = &dev.stats {
         let v = dev.stream.clone_dtoh(st).unwrap();
@@ -946,7 +1326,9 @@ fn main() {
         }
         let names = ["actions", "encounters", "binds", "instr", "products", "ended", "pair_decays", "align_cells", "action_cycles", "align_cycles", "max_action_cycles", "max_align_cells", "search_aligns", "search_cells", "test_aligns", "test_cells", "bind_cache_hits"];
         let line: Vec<String> = names.iter().zip(tot).map(|(n, v)| format!("{n}\t{v}")).collect();
-        println!("stats\t{}", line.join("\t"));
-        println!("stats\tactions_per_phase_per_world\t{:.1}", tot[0] as f64 / (done as f64 * ncol as f64 * nw as f64));
+        eprintln!("smol-gpu: stats\t{}", line.join("\t"));
+        eprintln!("smol-gpu: stats\tactions_per_phase_per_world\t{:.1}", tot[0] as f64 / (done as f64 * ncol as f64 * nw as f64));
     }
+    // the runs' Outputs close their gzip members when dropped (as smol's at exit)
+    drop(runs);
 }

@@ -2,7 +2,7 @@
 name = "smol-gpu"
 version = "0.1.0"
 edition = "2021"
-description = "PHASED on CUDA: a feasibility spike (docs/gpu_phased_spike.md)"
+description = "PHASED on CUDA, output-identical to smol (docs/gpu_buildout.md)"
 license = "GPL-3.0-or-later"
 
 [dependencies]

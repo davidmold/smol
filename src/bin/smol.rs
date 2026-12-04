@@ -77,26 +77,8 @@ fn main() {
             // from its species' sequence mid-reaction, so the sequences come from the file)
             {
                 let live = if cfg.species_forget { Some(w.live_species()) } else { None };
-                use std::io::BufRead;
-                let mut readers: Vec<Box<dyn BufRead>> = Vec::new();
-                if let Ok(f) = std::fs::File::open(dir.join("species.tsv")) {
-                    readers.push(Box::new(std::io::BufReader::new(f)));
-                }
-                if let Ok(f) = std::fs::File::open(dir.join("species.tsv.gz")) {
-                    readers.push(Box::new(std::io::BufReader::new(flate2::read::MultiGzDecoder::new(f))));
-                }
-                for r in readers {
-                    for l in r.lines() {
-                        let Ok(l) = l else { break }; // a truncated final gzip member ends the read
-                        let p: Vec<&str> = l.split('\t').collect();
-                        if p.len() >= 5 {
-                            if let Ok(id) = p[0].parse::<u32>() {
-                                if id < w.next_species && live.as_ref().map_or(true, |s| s.contains(&id)) {
-                                    w.known_species(id, p[4].as_bytes());
-                                }
-                            }
-                        }
-                    }
+                for (id, seq) in smol::output::read_species(dir, w.next_species, live.as_ref()) {
+                    w.known_species(id, &seq);
                 }
                 w.forget_cutoff = w.next_species;
             }
@@ -164,24 +146,13 @@ fn main() {
                 let n = world.forget_species();
                 println!("SPECIESFORGET step {t}: forgot {n}, kept {}", world.species.len());
             }
-            while ckpts.len() > cfg.keep_ckpt {
-                let old = ckpts.remove(0);
-                let step_of = |n: &str| n.trim_start_matches("checkpoint_").trim_end_matches(".txt.gz").parse::<u64>().unwrap_or(1);
-                if cfg.ckpt_keep_every > 0 && step_of(&old) % cfg.ckpt_keep_every == 0 {
-                    continue; // CKPTKEEPEVERY: a permanent checkpoint
-                }
-                let _ = std::fs::remove_file(dir.join(old));
-            }
+            smol::output::prune_checkpoints(dir, &mut ckpts, cfg.keep_ckpt, cfg.ckpt_keep_every);
         }
         if t % 1000 == 0 {
             let n = world.count();
             let bound = world.mols().iter().filter(|m| m.alive && m.bond != Bond::Free).count();
             let st = std::mem::take(&mut world.stats);
-            println!(
-                "Step {t} done, number of molecules is {n}, nbound = {bound}, {:.0} steps/s | enc {} bind {} kin {} ended {} prod {} pairdecay {} displace {} instr {} damaged {} pprod {} pend {} dmg {} blocked {} pfpassed {}",
-                t as f64 / start.elapsed().as_secs_f64().max(1e-9),
-                st.encounters, st.binds, st.kin_binds, st.ended, st.products, st.pair_decays, st.displacements, st.instr, st.disp_damaged, st.pas_products, st.pas_ended, st.damage_hits, st.blocked, st.pf_passed
-            );
+            println!("{}", smol::output::progress_line(t, n, bound, t as f64 / start.elapsed().as_secs_f64().max(1e-9), &st));
             if cfg.disturb_every > 0 && st.disturbed > 0 {
                 println!("DISTURB to step {t}: removed {}", st.disturbed);
             }
