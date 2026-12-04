@@ -123,16 +123,42 @@ def qnn(run):
     return sum(float(r[1]) for r in rows if 100_000 < int(r[0]) <= END)
 
 
+def ckpt_ok(path, step):
+    """True if `path` is a complete checkpoint of `step`: the whole gzip stream decompresses (an
+    interrupted write fails here), the header and STEP are right, and the molecule block has the
+    number of lines it declares, as does the ENERGY block when present."""
+    try:
+        with gzip.open(path, "rt") as f:
+            L = f.read().split("\n")
+    except (OSError, EOFError, UnicodeDecodeError):
+        return False
+    try:
+        if L[0] != "SMOLCKPT 1" or L[1] != f"STEP {step}":
+            return False
+        i = next(k for k, l in enumerate(L) if l.startswith("MOLS "))
+        n = int(L[i].split()[1])
+        mols = L[i + 1:i + 1 + n]
+        if len(mols) != n or any(len(m.split()) < 5 for m in mols):
+            return False
+        rest = [l for l in L[i + 1 + n:] if l]
+        if rest:
+            if not rest[0].startswith("ENERGY "):
+                return False
+            if sum(len(l.split()) for l in rest[1:]) != int(rest[0].split()[1]):
+                return False
+        return True
+    except (StopIteration, ValueError, IndexError):
+        return False
+
+
+def require_endpoint(run):
+    """A run counts only with evidence: an EXTINCT record, or a complete checkpoint at END.
+    Checked on every summary, cached measures or not."""
+    if extinct_at(run) is None and not ckpt_ok(f"{run}/checkpoint_{END}.txt.gz", END):
+        raise SystemExit(f"{run}: no extinction record and no complete checkpoint at {END} (failed or unfinished)")
+
+
 def measure(run):
-    # a run counts only with evidence: an EXTINCT record, or a readable checkpoint at END
-    if extinct_at(run) is None:
-        try:
-            with gzip.open(f"{run}/checkpoint_{END}.txt.gz", "rt") as f:
-                ok = f.readline().strip() == "SMOLCKPT 1" and f.readline().split()[1] == str(END)
-        except (OSError, EOFError, IndexError):
-            ok = False
-        if not ok:
-            raise SystemExit(f"{run}: no extinction record and no readable checkpoint at {END} (failed or unfinished)")
     r = {"alive": alive(run, END), "len": {}, "pop": {}, "mut": {}, "par": {}}
     for st in sorted(set(LEN_STEPS + POP_STEPS)):
         if alive(run, st) and os.path.exists(f"{run}/checkpoint_{st}.txt.gz"):
@@ -167,6 +193,7 @@ def main():
         arms[name] = {}
         for s in seeds:
             k = f"{name}/{s}"
+            require_endpoint(f"{arm}/{s}")
             if k not in cache:
                 print("measuring", k, file=sys.stderr, flush=True)
                 cache[k] = measure(f"{arm}/{s}")

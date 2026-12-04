@@ -19,15 +19,32 @@ def extinct_at(run):
     return None
 
 
-def ckpt_step(path):
-    """STEP of a checkpoint, or None if it is missing or unreadable."""
+def ckpt_ok(path, step):
+    """True if `path` is a complete checkpoint of `step`: the whole gzip stream decompresses (an
+    interrupted write fails here), the header and STEP are right, and the molecule block has the
+    number of lines it declares, as does the ENERGY block when present."""
     try:
         with gzip.open(path, "rt") as f:
-            if f.readline().strip() != "SMOLCKPT 1":
-                return None
-            return int(f.readline().split()[1])
-    except (OSError, EOFError, ValueError, IndexError):
-        return None
+            L = f.read().split("\n")
+    except (OSError, EOFError, UnicodeDecodeError):
+        return False
+    try:
+        if L[0] != "SMOLCKPT 1" or L[1] != f"STEP {step}":
+            return False
+        i = next(k for k, l in enumerate(L) if l.startswith("MOLS "))
+        n = int(L[i].split()[1])
+        mols = L[i + 1:i + 1 + n]
+        if len(mols) != n or any(len(m.split()) < 5 for m in mols):
+            return False
+        rest = [l for l in L[i + 1 + n:] if l]
+        if rest:
+            if not rest[0].startswith("ENERGY "):
+                return False
+            if sum(len(l.split()) for l in rest[1:]) != int(rest[0].split()[1]):
+                return False
+        return True
+    except (StopIteration, ValueError, IndexError):
+        return False
 
 
 BAD = []
@@ -41,7 +58,7 @@ def ext(arm, seed):
     e = extinct_at(run) if os.path.exists(f"{run}/out.txt") else None
     if e is not None:
         return e
-    if ckpt_step(f"{run}/checkpoint_{END}.txt.gz") != END:
+    if not ckpt_ok(f"{run}/checkpoint_{END}.txt.gz", END):
         BAD.append(run)
     return None
 
@@ -83,7 +100,7 @@ def main():
     seeds = SEEDS_OLD + SEEDS_NEW
     E = {a: {s: ext(a, s) for s in seeds} for a in OLD}
     if BAD:
-        raise SystemExit("no extinction record and no readable checkpoint at 500k (failed or unfinished runs):\n  " + "\n  ".join(BAD))
+        raise SystemExit("no extinction record and no complete checkpoint at 500k (failed or unfinished runs):\n  " + "\n  ".join(BAD))
     print("PHASED early-survival check (PLAN_survival.md)\n")
     p, d = compare("PRIMARY, 100 seeds per arm", seeds, E)
     if p < 0.05:

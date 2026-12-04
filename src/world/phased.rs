@@ -1251,6 +1251,15 @@ mod tests {
     }
 
     #[test]
+    fn world_rejects_unsupported_options_from_a_hand_built_config() {
+        for set in [|c: &mut Config| c.vertical = true, |c: &mut Config| c.displace = true, |c: &mut Config| c.twosided = true, |c: &mut Config| c.depth = 2] {
+            let mut cfg = Config::parse("MUTATE 0\nPHASED 1\n").unwrap();
+            set(&mut cfg);
+            assert!(World::new(&cfg, &mut Nop).is_err(), "a phased world was built with an unsupported option");
+        }
+    }
+
+    #[test]
     fn rejected_options() {
         for k in ["TWOSIDED 1", "DISPLACE 1", "VERTICAL 1", "DEPTH 2", "TRACESEQ ABC"] {
             assert!(Config::parse(&format!("MUTATE 0\nPHASED 1\n{k}\n")).is_err(), "{k} accepted with PHASED");

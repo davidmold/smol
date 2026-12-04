@@ -10,6 +10,9 @@
 set -u
 NEW=${NEW:-~/smol-phased/target/release/smol}; OLD=${OLD:-~/smol-main/target/release/smol}
 BASE=${BASE:-~/smol-phased/designs/base.conf}; O=$1; N=${2:-100000}; H=$((N / 2))
+# P3 splits the run at STEPS/2, which must fall on a COPYEVERY (1000) boundary, where the logs
+# and energy.tsv are flushed; otherwise the resumed run's windows differ from the full run's
+(( N % 2000 == 0 )) || { echo "STEPS must be a multiple of 2000"; exit 2; }
 mkdir -p $O; cd $O
 LOGS0="GZIPLOGS 1|COPYEVERY 1000|CKPTEVERY $H|KEEPCKPT 10"; LOGS="SPECIESFORGET 1|OFFSPRINGLOG 1|$LOGS0"
 conf() { grep -v -E "^(NSTEPS|RANDSEED|CKPTEVERY)" $BASE; IFS='|' read -ra a <<< "$LOGS"; printf '%s\n' "${a[@]}"; for kv in "$@"; do echo "$kv"; done; }
@@ -26,9 +29,16 @@ declare -A X=(
 # sides: a failed run must not compare equal to another failed run.
 FILES="popdy001.dat.gz species.tsv.gz copies.tsv.gz lives.tsv.gz"
 NEED="popdy001.dat.gz species.tsv.gz copies.tsv.gz"
+# a run reached its end: a complete checkpoint at STEPS, or (if it died out) at its extinction step
+endpoint() {  # dir
+  local e=$(grep -h -m1 "^EXTINCT at step" $1/out.txt 2>/dev/null | awk '{print $NF}'); local s=${e:-$N}
+  local f=$1/checkpoint_$s.txt.gz
+  gzip -t $f 2>/dev/null && [ "$(zcat $f | sed -n 2p)" = "STEP $s" ] && \
+    [ "$(zcat $f | awk '/^MOLS /{n=$2; i=NR; next} i && NR>i && NR<=i+n {k++} END{print (n == k + 0)}')" = 1 ]; }
 same() {  # dir dir
   local a=$1 b=$2 f
   for d in $a $b; do [ "$(cat $d/status 2>/dev/null)" = 0 ] || { echo "RUN FAILED in $d (see $d/out.txt)"; return 1; }; done
+  for d in $a $b; do endpoint $d || { echo "NO complete end checkpoint in $d"; return 1; }; done
   for f in $FILES; do
     [ -f $a/$f ] || [ -f $b/$f ] || case " $NEED " in *" $f "*) echo "MISSING $f"; return 1;; *) continue;; esac
     for d in $a $b; do gzip -t $d/$f 2>/dev/null || { echo "MISSING or unreadable $d/$f"; return 1; }; done

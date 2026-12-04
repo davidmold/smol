@@ -36,7 +36,7 @@ fn main() {
             }
             let mut out = Output::new(dir, cfg.gziplogs).unwrap_or_else(|e| die(&e.to_string()));
             let w = World::new(&cfg, &mut out).unwrap_or_else(|e| die(&e));
-            if let Some(dw) = &w.dweights {
+            if let Some(dw) = &w.dweights() {
                 let mut t = String::from("symbol\tweight\n");
                 for &c in smol::symbols::KEY.iter() {
                     t += &format!("{}\t{:.4}\n", c as char, dw[c as usize]);
@@ -147,7 +147,7 @@ fn main() {
         if cfg.live_every > 0 && t % cfg.live_every == 0 {
             out.live(dir, &world).unwrap();
         }
-        if world.energy_on && t % cfg.copy_every == 0 {
+        if world.energy_on() && t % cfg.copy_every == 0 {
             smol::output::energy_log(dir, &mut world, t).unwrap();
         }
         if t % cfg.copy_every == 0 {

@@ -43,7 +43,8 @@ replication. Also: survival at 100k, 200k and 300k per arm.
   paired: an exact McNemar test on the seeds alive at 500k in one arm only. This is reported
   next to the primary result as the independent check of the 500k finding (500k was chosen after
   seeing the first 30 seeds). The primary test and verdict above are unchanged.
-- **Run validity.** A run counts only with an `EXTINCT` record or a readable checkpoint at 500k;
+- **Run validity.** A run counts only with an `EXTINCT` record or a complete checkpoint at 500k
+  (whole gzip stream readable, header, STEP and molecule count consistent);
   otherwise the summary stops and lists it (a crashed run must not count as a survivor).
 
 ## Scripts

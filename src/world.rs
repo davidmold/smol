@@ -198,36 +198,36 @@ pub struct World {
     pub next_species: u32,
     pub step: u64,
     pub rng: Xoshiro,
-    pub decay: f64,
-    pub damage: f64,
-    pub damage_shield_bound: bool,
-    pub rate_min: f64,
-    pub rate_max: f64,
-    pub vertical: bool,
-    pub shade: f64,
+    pub(crate) decay: f64,
+    pub(crate) damage: f64,
+    pub(crate) damage_shield_bound: bool,
+    pub(crate) rate_min: f64,
+    pub(crate) rate_max: f64,
+    pub(crate) vertical: bool,
+    pub(crate) shade: f64,
     /// DECAY_CHEM weights, None when off
-    pub dweights: Option<[f64; 256]>,
-    pub bindlen: usize,
-    pub bind_t: f64,
-    pub compat_partner: bool,
-    pub decay_independent: bool,
-    pub encounter_turn: bool,
-    pub displace: bool,
-    pub displace_k: f64,
-    pub displace_rate: f64,
-    pub displace_restore: bool,
-    pub twosided: bool,
-    pub strandcopy: bool,
-    pub offspring_log: bool,
+    pub(crate) dweights: Option<[f64; 256]>,
+    pub(crate) bindlen: usize,
+    pub(crate) bind_t: f64,
+    pub(crate) compat_partner: bool,
+    pub(crate) decay_independent: bool,
+    pub(crate) encounter_turn: bool,
+    pub(crate) displace: bool,
+    pub(crate) displace_k: f64,
+    pub(crate) displace_rate: f64,
+    pub(crate) displace_restore: bool,
+    pub(crate) twosided: bool,
+    pub(crate) strandcopy: bool,
+    pub(crate) offspring_log: bool,
     /// DISTURB (see config.rs): every, until, size, mode, seed
-    pub disturb: (u64, u64, usize, u32, u64),
+    pub(crate) disturb: (u64, u64, usize, u32, u64),
     /// OFFSPRINGLOG: deaths in the current window, by species; drained by the output layer
     pub lives: FastMap<u32, LifeAgg>,
     /// TRACESEQ event log, None when off
     pub trace: Option<Trace>,
     /// strands of each active and its passive at bind time (DISPLACE only; not checkpointed)
     snap: HashMap<usize, (Vec<u8>, Vec<u8>)>,
-    pub chem: ChemParams,
+    pub(crate) chem: ChemParams,
     pub stats: Stats,
     tab: Table,
     al: Aligner,
@@ -250,17 +250,17 @@ pub struct World {
     cutlog: Option<std::io::BufWriter<std::fs::File>>,
     lysislog: Option<std::io::BufWriter<std::fs::File>>,
     /// CELL_ENERGY / LYSIS (see config.rs)
-    pub energy_on: bool,
-    pub lysis: bool,
+    pub(crate) energy_on: bool,
+    pub(crate) lysis: bool,
     /// 1: every partner cut is dissolved; 2: only cuts of original material (see lyse)
-    pub lysis_mode: u8,
-    pub e_max: f64,
-    pub e_influx: f64,
-    pub e_diffuse: f64,
-    pub e_return: f64,
-    pub e_mol_max: f64,
-    pub e_lysis: f64,
-    pub e_step: f64,
+    pub(crate) lysis_mode: u8,
+    pub(crate) e_max: f64,
+    pub(crate) e_influx: f64,
+    pub(crate) e_diffuse: f64,
+    pub(crate) e_return: f64,
+    pub(crate) e_mol_max: f64,
+    pub(crate) e_lysis: f64,
+    pub(crate) e_step: f64,
     /// energy per cell (empty when CELL_ENERGY is off)
     pub(crate) cell_energy: Vec<f64>,
     e_buf: Vec<f64>,
@@ -289,6 +289,12 @@ const BOUND: u8 = 2;
 
 impl World {
     pub fn new(cfg: &Config, obs: &mut dyn Observer) -> Result<World, String> {
+        // PHASED's parallel sweep needs every action to stay within radius 1 of its anchor and
+        // nothing to move; Config::parse rejects the options that break that, and so does this
+        // (a Config can be built by hand). They cannot be changed afterwards (crate-private).
+        if cfg.phased && (cfg.twosided || cfg.displace || cfg.vertical || cfg.depth > 1) {
+            return Err("PHASED is not implemented with TWOSIDED, DISPLACE, VERTICAL or DEPTH > 1".into());
+        }
         let mut w = World {
             gx: cfg.gridx * cfg.depth,
             gy: cfg.gridy,
@@ -396,6 +402,15 @@ impl World {
     /// Cell -> molecule index + 1, 0 for empty; row-major, `gx()` wide.
     pub fn grid(&self) -> &[u32] {
         &self.grid
+    }
+
+    pub fn energy_on(&self) -> bool {
+        self.energy_on
+    }
+
+    /// DECAY_CHEM weights, None when off.
+    pub fn dweights(&self) -> Option<&[f64; 256]> {
+        self.dweights.as_ref()
     }
 
     pub fn gx(&self) -> usize {
@@ -598,6 +613,7 @@ impl World {
     /// With `at`, only molecules in those cells are tagged (so residents that already carry `seq`
     /// are not mistaken for the newcomers).
     pub fn tag_seq(&mut self, seq: &[u8], max: usize, at: Option<&[(usize, usize)]>) {
+        assert!(self.phase.is_none(), "TRACESEQ is not implemented with PHASED");
         self.trace = Some(Trace { seq: seq.to_vec(), max, ..Default::default() });
         let hits: Vec<usize> = (0..self.mols.len())
             .filter(|&i| self.mols[i].alive && self.mols[i].strand.seq() == seq)
@@ -896,6 +912,7 @@ impl World {
         #[cfg(test)]
         self.act_log.clear();
         if self.phase.is_some() {
+            assert!(!self.twosided && !self.displace && !self.vertical && self.gz == 1 && self.trace.is_none(), "PHASED with an unsupported option");
             self.phased_sweep(now, obs);
         } else {
             self.sweep(now, obs);
