@@ -2112,6 +2112,20 @@ alive at 500k. Every run was checked for an extinction record or a complete 500k
 (Survival at 100k/200k/300k over all 100 seeds: 83/75/73 vs 74/66/63; these totals include the
 first 30 seeds.) The survival flag above is lifted.
 
+**Side checks (Dec 4).** *Resume with SPECIESFORGET and OFFSPRINGLOG* (default update, base seed
+18018 and B1 seed 21021, 100k in one go vs 50k + resume): the dynamics resume exactly (RNG
+state, every molecule's position, string and bond, `energy.tsv`, molecules per popdy sample),
+but the logs do not. Species ids diverge from the first new species after the resume: at a
+checkpoint an uninterrupted run forgets only species that are absent *and* older than the
+previous sweep, while a resumed run reloads only the species alive at that moment, so a
+sequence that vanishes and returns gets a new id after a resume. `species.tsv`, `popdy`,
+`copies` and `energy_sp.tsv` differ by that relabelling; `lives.tsv` also differs because birth
+steps are not checkpointed (lifetimes of molecules alive at a resume count from the resume).
+So resumed Stage 1 runs are sound for anything computed from the world state or species-blind
+counts; measures keyed by species id across a resume (identity continuity, QNN at the resume
+window) carry a small relabelling effect. *`tools/assay.py` early stop:* output byte-identical
+before and after the change (base s21021 and PHASED s20020, 0.5M/1M/2M).
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
