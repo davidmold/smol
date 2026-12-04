@@ -33,8 +33,17 @@ NEED="popdy001.dat.gz species.tsv.gz copies.tsv.gz"
 endpoint() {  # dir
   local e=$(grep -h -m1 "^EXTINCT at step" $1/out.txt 2>/dev/null | awk '{print $NF}'); local s=${e:-$N}
   local f=$1/checkpoint_$s.txt.gz
-  gzip -t $f 2>/dev/null && [ "$(zcat $f | sed -n 2p)" = "STEP $s" ] && \
-    [ "$(zcat $f | awk '/^MOLS /{n=$2; i=NR; next} i && NR>i && NR<=i+n {k++} END{print (n == k + 0)}')" = 1 ]; }
+  gzip -t $f 2>/dev/null && [ "$(zcat $f | ckpt_check $s)" = 1 ]; }
+# checkpoint structure (output::write_checkpoint): header, STEP, RNG, a MOLS block that must be
+# present with as many molecule lines (index x y species seq bond...) as it declares, then
+# nothing or an ENERGY block with the declared number of values
+ckpt_check() {  # step < checkpoint text
+  awk -v s=$1 '
+    NR == 1 { ok = ($0 == "SMOLCKPT 1") } NR == 2 { ok = ok && ($0 == "STEP " s) } NR == 3 { ok = ok && ($1 == "RNG") }
+    !m && /^MOLS [0-9]+$/ { m = 1; n = $2; i = NR; next }
+    m && NR <= i + n { if (NF >= 5 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/) k++; next }
+    m && NF { if (!e) { if ($1 == "ENERGY" && $2 ~ /^[0-9]+$/) { e = 1; en = $2 } else bad = 1 } else ev += NF }
+    END { print (ok && m && k == n && !bad && (!e || ev == en)) ? 1 : 0 }'; }
 same() {  # dir dir
   local a=$1 b=$2 f
   for d in $a $b; do [ "$(cat $d/status 2>/dev/null)" = 0 ] || { echo "RUN FAILED in $d (see $d/out.txt)"; return 1; }; done
@@ -70,7 +79,8 @@ for c in base b1 pf2; do
   (cd $c/old && { $OLD run run.conf > out.txt 2>&1; echo $? > status; }) &
   (cd $c/p0 && { $NEW run run.conf > out.txt 2>&1; echo $? > status; }) &
   for t in 1 2 4 8; do (cd $c/t$t && { $NEW run run.conf > out.txt 2>&1; echo $? > status; }) & done
-  (cd $c/res && { $NEW run run.conf > out.txt 2>&1 && $NEW resume checkpoint_$H.txt.gz --nsteps $N >> out.txt 2>&1; echo $? > status; }) &
+  # (no resume if the run died out before the split: P3 then reports NOT TESTED)
+  (cd $c/res && { $NEW run run.conf > out.txt 2>&1 && { grep -q "^EXTINCT" out.txt || $NEW resume checkpoint_$H.txt.gz --nsteps $N >> out.txt 2>&1; }; echo $? > status; }) &
   wait  # one config at a time
 done
 
@@ -80,7 +90,13 @@ for c in base b1 pf2; do
   echo "   $c PHASED 0: $(ext $c/p0)"
   ok=PASS; for t in 2 4 8; do r=$(same $c/t1 $c/t$t); [ "$r" = same ] || { ok="FAIL (THREADS $t: $r)"; break; }; done
   echo "P2 $c $ok"; echo "   $c PHASED 1: $(ext $c/t1)"
-  r=$(same $c/full $c/res); [ "$r" = same ] && echo "P3 $c PASS" || echo "P3 $c FAIL ($r)"
+  e=$(grep -h -m1 "^EXTINCT at step" $c/full/out.txt 2>/dev/null | awk '{print $NF}')
+  if [ -n "$e" ] && [ "$e" -le $H ]; then
+    echo "P3 $c NOT TESTED (the run died out at step $e, before the split at $H, so resume was not exercised)"
+  else
+    r=$(same $c/full $c/res); [ "$r" = same ] && echo "P3 $c PASS" || echo "P3 $c FAIL ($r)"
+  fi
 done
 } | tee gates.txt
-! grep -q FAIL gates.txt
+# exit 1 on any FAIL, 3 if nothing failed but a gate could not be tested, 0 if all passed
+grep -q FAIL gates.txt && exit 1; grep -q "NOT TESTED" gates.txt && exit 3; exit 0
