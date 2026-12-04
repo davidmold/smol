@@ -41,8 +41,11 @@ for mode in cpu1 cpu8 gpu; do
   s=$(echo "$t - $t0" | bc); ms=$(echo "($m0 + $m1) / 2 * $N" | bc -l)
   printf "a_big\t%s\t1\t%d\t%.3f\t%.1f\t%.4e\t%.4e\n" $mode $N $s $(echo "$N / $s" | bc -l) $ms $(echo "$ms / $s" | bc -l) | tee -a $R
 done
-cmp -s $O/a/cpu8/checkpoint_$s1.txt.gz $O/a/gpu/checkpoint_$s1.txt.gz && cmp -s $O/a/cpu1/checkpoint_$s1.txt.gz $O/a/gpu/checkpoint_$s1.txt.gz \
-  && echo "(a) checkpoints at $s1 identical (cpu1, cpu8, gpu)" | tee -a $O/speed_log.txt || fail "(a) checkpoints differ"
+# cpu8 and gpu ran with the same config lines (bytes); cpu1's config block says THREADS 1 (text
+# without that line)
+cmp -s $O/a/cpu8/checkpoint_$s1.txt.gz $O/a/gpu/checkpoint_$s1.txt.gz \
+  && cmp -s <(zcat $O/a/cpu1/checkpoint_$s1.txt.gz | grep -v '^THREADS ') <(zcat $O/a/gpu/checkpoint_$s1.txt.gz | grep -v '^THREADS ') \
+  && echo "(a) checkpoints at $s1 identical (cpu8 = gpu in bytes; cpu1 = gpu apart from its THREADS line)" | tee -a $O/speed_log.txt || fail "(a) checkpoints differ"
 
 # ---- (b) ----
 cd $O; rm -rf b; mkdir -p b
