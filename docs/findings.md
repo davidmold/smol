@@ -2126,6 +2126,101 @@ counts; measures keyed by species id across a resume (identity continuity, QNN a
 window) carry a small relabelling effect. *`tools/assay.py` early stop:* output byte-identical
 before and after the change (base s21021 and PHASED s20020, 0.5M/1M/2M).
 
+## 41. GPU spike: PHASED on CUDA (Dec 4)
+
+Spec `docs/gpu_phased_spike.md`; branch `gpu-spike`; crate `smol-gpu/` (host in Rust with
+`cudarc`, kernels in `smol-gpu/kernels/phased.cu`). Scripts and outputs in `experiments/gpu/`
+(`correct.sh`, `speed.sh`, `batch64.txt`); runs on aida in `~/gpuruns/formal2/` (built in
+`~/smol-gpu`; `~/smol-src` untouched). One RTX 5060 Ti used throughout.
+
+**What was built.** The classic chemistry under `PHASED 1` on the GPU, meant to be bit-exact with
+CPU `PHASED`. Molecules are stored by cell (nothing moves under PHASED), so a product is written
+straight into its cell; slot indices are labels kept for the checkpoint. Per phase an act kernel
+runs one thread per anchor (the same code paths as `Local::act_free`/`act_pair`, seeded as on
+the CPU). Once per step a merge kernel applies the events in phase, then anchor-cell order: the
+free list as the CPU's stack (Removed pushes, a placed product pops) and every species lookup
+the CPU makes, logged as a 128-bit sequence key; the host assigns ids from that stream in order
+(`species_of_keyed`). One merge per step gives the same result as one per phase because nothing
+a merge writes is read again in the same step (products and released molecules have had their
+turn). `smol-gpu resume/run` takes several inputs as one batch; `--check` compares the whole state
+with the CPU world after every step.
+
+**Correctness: all gates pass** (`correct.txt`, final build):
+
+| gate | result |
+|---|---|
+| G0 branch `smol` (checkpoint writer refactored) vs main, PHASED 0 and 1, 20k steps | all logs and checkpoints identical |
+| G1 big classic world 9.8M + 1000 steps | checkpoint byte-identical |
+| G2 64 small classic worlds + 1000 steps, one GPU batch | 64 of 64 byte-identical |
+| G3 fresh start, `designs/base.conf` + PHASED 1 | identical: seed 20020 at 100k; 8008 and 18018 die out (61,356 / 54,115) and the GPU stops at the same step |
+| G4 `--check`, every step | identical: 4 worlds x 5000 steps (one with species.tsv); 2 x 1000 with every alignment cooperative, without the binding cache, and on the warp path; 1 x 1000 queued |
+
+The speed runs' outputs were compared too: big world identical, 64 of 64 batch worlds identical.
+So the PHASED validation (section 40) carries over to the GPU build.
+
+**Speed** (`speed.tsv`; 2000 steps, aida otherwise idle; run minus 0-step resume):
+
+| test | CPU | GPU | GPU / CPU |
+|---|---|---|---|
+| (a) classic 400x300 at 9.8M, steps/s | 115 (THREADS 1), 435 (THREADS 8) | 1381 | **3.18x** THREADS 8 (12x THREADS 1) |
+| (b) 64 small worlds (`batch64.txt`), molecule-steps/s | 65.2M (one THREADS 1 process per world, 10 at a time) | 120.1M (one process) | **1.84x** |
+
+The CPU baseline is higher than in section 40's P5 (435 vs 344 steps/s at THREADS 8): P5 had two
+big B1 worlds running alongside. **Against the gate: go on (a) (>= 3x); (b) is in the "report
+and decide" band.** (b) used one of the two cards, and leaves the CPU nearly idle.
+
+**Where the time goes.** The step is latency-bound, not throughput-bound: a phase lasts as long
+as its slowest action. Big world (nsys, warp mode): act kernel 68 us per phase (12 phases), merge
+25 us per step, about 5200 actions per phase. In the small worlds the strings are long (median
+raw length 281 vs 65), and alignment dominates: 2.6M DP cells per world-step vs 0.3M per step for
+the whole big world, mostly binding-cache misses between long strings (about 11k cells each).
+What made the difference, in order:
+
+| change | big world steps/s | batch mol-steps/s |
+|---|---|---|
+| first exact version (every alignment serial on its thread) | 19 | - |
+| each thread's DP row contiguous | 31 | - |
+| large alignments computed by the whole warp (probe, then replay) | 270 | 29M |
+| binding cache on the device (keyed by sequence; 97.5% / 98.9% hits) | 871 | 64M |
+| one merge per step instead of one per phase | 1190 | 66M |
+| large alignments queued and computed by blocks across the GPU, columns in registers | (warp kept: 1184 vs 1111) | 118M |
+
+A timing-only build without alignments (wrong dynamics) ran the batch at 205M molecule-steps/s:
+the ceiling for the rest of the step. What remains in (b) is the dependency chain of single
+long alignments (about la + lb/4 steps), which is near the critical path of one Smith-Waterman
+DP. More speed for long-string worlds would have to come from avoiding those alignments (e.g.
+reusing DP rows between sequences that share a prefix), not computing them faster.
+
+**Deviations from the spec.**
+- A binding cache was added (the spec had the spike align every attempt and report the cost:
+  without it the big world ran at 270 steps/s). Results do not depend on it (G4 nocache).
+- One merge per step rather than per phase (exact, argued above); no CUDA graphs (launches
+  take a median 2.8 us each, 13 per step for the big world).
+- Two ways of computing large alignments; default warp for one world, queue for a batch (measured).
+- The validation runs' configs have `SPECIESFORGET 1` and `OFFSPRINGLOG 1` (rejected on the GPU);
+  both sides ran with them off (`--set`); neither changes the dynamics.
+- G3 as specified used `designs/base.conf`'s seed 8008, which dies out under PHASED 1 before
+  100k; 18018 does too; 20020 reaches 100k. All three are reported.
+
+**A CPU quirk found on the way.** A product longer than MAXLEN gets the species of its whole
+sequence (`place_product` keys it before `Strand::new` truncates), so a free molecule's species
+does not always match its strand, and the CPU binding cache (keyed by species) is not strictly
+speed-only in that case. It needs a 2001-symbol strand cut at position 0; never seen to matter.
+The GPU keys its cache by the stored sequence.
+
+**Building out would take:** periodic checkpoints and the logs (popdy, species.tsv with
+parents and birth steps, copies.tsv, grid.snap, live view; mostly host work from data already on
+the device or in the species stream); the options rejected now (CELL_ENERGY/LYSIS/E_STEP,
+PARASITEFREE, STRANDCOPY/TRANSLATE, DECAY_CHEM, DECAY_INDEPENDENT, RATE, COMPAT_*,
+ENCOUNTER_TURN, QSEARCH, BINDLEN, BIND_T, OFFSPRINGLOG, DISTURB, DAMAGE, SPECIESFORGET), each
+with a `--check` run against the CPU; and both cards (one batch or one big world each).
+
+**What it means for run lengths.** At 1381 steps/s a big classic world goes from 9.8M to 30M in
+about 4 hours, a fresh one to 30M in about 6 (if the rate holds; it is measured at 9.8M, and a
+long-string state would be slower, nearer the batch's ratio). CPU PHASED THREADS 8: about 19
+hours; the default update: 2.5-5 days (67 steps/s in P5 with other runs alongside; idle it is
+probably near PHASED THREADS 1's 115, not measured).
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
