@@ -55,6 +55,9 @@ not implement (CELL_ENERGY, LYSIS, OFFSPRINGLOG, PARASITEFREE, ...; see `support
   `log.txt` in each directory (`--log NAME` to choose). smol-gpu's own messages go to stderr.
 - `--device 0|1`: aida has two cards; run one process per card.
 - `--check` steps a CPU world alongside and compares the whole state every step (slow; for testing).
+- Tuning options (results do not depend on them): `--bcache N` (binding cache entries),
+  `--species-table N` (known-species table entries per world; 0 turns it off), `--align
+  queue|warp`, `--coop C`, `--drain D`.
 - Build: `git archive gpu | ssh aida 'cd ~/smol-gpu && tar -x'`, touch `src/*.rs src/bin/*.rs
   src/world/*.rs smol-gpu/src/*.rs smol-gpu/kernels/*.cu`, then
   `PATH=/usr/local/cuda/bin:$PATH ~/.cargo/bin/cargo build --release --workspace`. It cannot be

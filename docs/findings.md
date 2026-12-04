@@ -2345,6 +2345,46 @@ and its baseline alike); the second stopped at the first smol row on a directory
 smol rows were run on their own (`ONLY=`), appending to the same results. No numbers were
 discarded.
 
+## 44. Code review follow-up: GPU and CPU speed-ups, all output-exact (Dec 4)
+
+A review of PHASED and smol-gpu proposed fixes and speed-ups in three phases (GPU quick wins, GPU
+structure before stage 2, CPU). Each change was checked against the CPU every step (`--check`,
+correct.sh's G4) and timed (`experiments/gpu/quick_bench.sh`, `experiments/perf/cpu_bench.sh`);
+the GPU changes then passed the full stage 1 gates (B0-B3, `buildout_results.txt`) and B5
+(`speed_b5.tsv`); the CPU change passed B0 and `experiments/perf/cpu_equiv.sh` (default update,
+PHASED, TWOSIDED, STRANDCOPY, TRANSLATE, B1 energy/lysis with and without PHASED, fresh and
+resumed: every file identical). Commits b6663fe (GPU), 6672a61 (CPU).
+
+| change | effect (measured) |
+|---|---|
+| GPU phase 1: binding-cache inserts without duplicates; alignment without the unused match count, one gap score, complement index table; warp alignments in registers (lb <= 256) and row-per-lane (la <= 32); empty blocks leave early, one world launches only its colour's blocks; Cell 64 bytes; scratch rows sized to use | big world 1207 -> 1447 steps/s; batch unchanged (105M) |
+| GPU phase 2: merge orders anchors from a bitmask (no O(n^2) sort, needed before stage 2's energy events); per-world known-species table (known releases and products skip the stream's sequences); stats arrays only with --stats | big world -> 1496; batch -> 111M |
+| B5 after both (5000 steps, with the big world's logging) | **1521 steps/s** (was 1220; spike 1322 same session, 1381 formally); batch 109M molecule-steps/s (was 104M); both cards at once, no slowdown |
+| CPU: the bond's TWOSIDED/STRANDCOPY state boxed, `orig` u32 (Mol 272 -> 184 bytes) | aida: big world default update 102 -> 123 steps/s, PHASED THREADS 1 113 -> 139, THREADS 8 433 -> 576; small worlds +3-6% |
+| CPU: Strand len/cap u32 (Mol 184 -> 176) | no detectable change (kept: harmless) |
+
+**Tried and dropped (measured, no gain):** a two-row CPU aligner carrying each path's start
+instead of a traceback matrix. It equals the traceback version on 20,000 random pairs, but was
+1-4% slower on a long-string world and no faster elsewhere (packing the start into a u32 made no
+detectable difference). Reverted.
+
+**Not done, with reasons.**
+- *The binding cache's memory ordering* (volatile + fences): the fence-based pattern is sound in
+  the PTX memory model; replaced by explicit acquire/release anyway, for clarity.
+- *CUDA's `pow` vs glibc's (up to 2 ULP)*: it can change a `?` test only if the f32 result sits at
+  a rounding boundary (about 1e-8 per call) and the draw equals that f32 value (about 6e-8),
+  about 1e-16 per call. Left as is; documented.
+- *A persistent CPU thread team instead of a fork-join per phase*: the per-phase overhead is real
+  for small worlds (THREADS 8: parallel section 191 us/step against 540/8 = 68 ideal) but small
+  worlds run 10 at a time with THREADS 1, and big worlds now go to the GPU. The commit is at most
+  10% of a step (big world, THREADS 8), so one commit per step would not help. Deferred.
+- *Splitting the molecules' cold fields out*: after the first shrink, a further 8 bytes made no
+  detectable difference; not pursued.
+
+**Where the batch's time goes now:** its longest alignments (up to 2000 x 2000 cells) on one
+block take about 2,500 barrier rounds, about one phase's length: the row-band `block_align` the
+review proposed (fewer inter-warp barriers) is the next GPU target for long-string worlds.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
