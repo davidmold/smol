@@ -22,8 +22,8 @@ the practical knowledge that the spec does not.
   before its arms ran, by decision, in favour of this spike. Its trimmed community copies are in
   `~/smol/runs/phased/tp/src/` (each community's 2.5M checkpoint plus a species list cut to the
   checkpoint's species: useful small-world test inputs).
-- **Unpushed local commits on main:** `de1d48e` (transplant plan note) and `1f123bd` (the spike
-  spec). Ask before pushing; the user has authorised specific pushes so far, not standing ones.
+- **Git:** main is pushed to origin (including the spike spec and this handoff). Push only when
+  the user asks; authorisations so far have been for specific pushes, not standing ones.
 - **`docs/claim_update.md`** (the user's spec for a two-pass `CLAIM` update) is deliberately
   deferred until this spike answers its question.
 
