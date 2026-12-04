@@ -1,6 +1,8 @@
 #!/bin/bash
 # Speed baseline, smol vs the original C++ Stringmol (PLAN.md). Usage: run.sh OUTDIR
 # Results: OUTDIR/results.tsv, OUTDIR/log.txt. Nothing else may be running.
+# ONLY="check cxx_dev ...": run only these parts (names as in the results' engine column, and
+# "check"), appending to an existing OUTDIR's results
 set -u
 N=${N:-5000}; NDEV=${NDEV:-50}; REPS=${REPS:-2}
 RUN2=${RUN2:-~/published/bio/biopaperdata/raw/run2}; S0=2000000
@@ -9,14 +11,15 @@ SMOL=${SMOL:-~/smol-mainref/target/release/smol}; GPU=${GPU:-~/smol-gpu/target/r
 CONV=${CONV:-~/smol-gpu/tools/pub_to_ckpt.py}
 O=$1
 mkdir -p -- "$O" && cd -- "$O" || { echo "cannot create or enter OUTDIR $O"; exit 2; }
-O=$(pwd); R=$O/results.tsv; L=$O/log.txt; : > $L
+O=$(pwd); R=$O/results.tsv; L=$O/log.txt; [ -n "${ONLY:-}" ] || : > $L
+part() { [ -z "${ONLY:-}" ] || [[ " $ONLY " == *" $1 "* ]]; }
 say() { echo "$@" | tee -a $L; }
 fail() { say "FAILED: $*"; exit 1; }
 busy=$(pgrep -f -a '(smol|smol-gpu) (run|resume)|stringmol 30' | grep -v -e pgrep -e run.sh)
 [ -z "$busy" ] || fail "other runs are going: $busy"
 for f in $CXXDEV $CXXPRS $SMOL $GPU; do [ -x $f ] || fail "missing $f"; done
 wall() { local t0=$(date +%s.%N); "$@"; local st=$?; local t1=$(date +%s.%N); echo "$t1 - $t0" | bc; return $st; }
-printf "engine\trules\trep\tsteps\tseconds\tsteps_per_s\tms_per_step\tmols_start\tmols_end\tmol_steps_per_s\n" > $R
+[ -n "${ONLY:-}" ] || printf "engine\trules\trep\tsteps\tseconds\tsteps_per_s\tms_per_step\tmols_start\tmols_end\tmol_steps_per_s\n" > $R
 row() {  # engine rules rep steps seconds m0 m1
   local sps=$(echo "$4 / $5" | bc -l)
   printf "%s\t%s\t%s\t%d\t%.3f\t%.2f\t%.3f\t%d\t%d\t%.4e\n" $1 $2 $3 $4 $5 $sps $(echo "1000 * $5 / $4" | bc -l) $6 $7 $(echo "($6 + $7) / 2 * $sps" | bc -l) | tee -a $R; }
@@ -24,7 +27,7 @@ row() {  # engine rules rep steps seconds m0 m1
 # ---- inputs ----
 say "state: run 2 of the published runs at $S0"
 rm -rf $O/ckpt; mkdir -p $O/ckpt
-python3 $CONV $RUN2/out1_2000000.conf $O/ckpt/old >> $L || fail "conversion (paper rules)"
+python3 $CONV $RUN2/out1_2000000.conf $O/ckpt/paper >> $L || fail "conversion (paper rules)"
 python3 $CONV $RUN2/out1_2000000.conf $O/ckpt/new --new-rules >> $L || fail "conversion (smol rules)"
 m0=$(zcat $O/ckpt/new/checkpoint_$S0.txt.gz | grep -m1 ^MOLS | cut -d' ' -f2)
 
@@ -66,6 +69,7 @@ smol() {  # name rules exe options...
   done; }
 
 # ---- checks ----
+if part check; then
 say "check: smol-gpu vs CPU PHASED every step for 200 steps from this state"
 d=$O/check; rm -rf $d; mkdir -p $d; cp $O/ckpt/new/checkpoint_$S0.txt.gz $O/ckpt/new/species.tsv $d/
 (cd $d && $GPU resume checkpoint_$S0.txt.gz --reseed 1 --steps 200 --check --set PHASED=1 "${SMOLSET[@]}" > out.txt 2>&1) && grep -q "check: 200 steps identical" $d/out.txt \
@@ -74,13 +78,14 @@ say "check: C++ dev vs dev+PRs, popdy after 50 steps"
 for v in dev prs; do e=$CXXDEV; [ $v = prs ] && e=$CXXPRS; cxx_dir $O/check/cxx_$v $e 50 50; cxx_run $O/check/cxx_$v || fail "C++ $v check run"; done
 [ "$(cxx_mols $O/check/cxx_dev $((S0 + 50)))" -gt 0 ] || fail "C++ check: no popdy at $((S0 + 50))"
 cmp -s $O/check/cxx_dev/popdy001.dat $O/check/cxx_prs/popdy001.dat && say "check: C++ popdy identical (dev, dev+PRs)" || say "check: C++ popdy DIFFERS between dev and dev+PRs (speed numbers stand; noted)"
+fi
 
 # ---- timings ----
-cxx cxx_dev $CXXDEV $NDEV
-cxx cxx_prs $CXXPRS $N
-smol smol_default paper $SMOL
-smol smol_default new $SMOL
-smol smol_phased_t1 new $SMOL --set PHASED=1 --set THREADS=1
-smol smol_phased_t8 new $SMOL --set PHASED=1 --set THREADS=8
-smol smol_gpu new $GPU --set PHASED=1
+part cxx_dev && cxx cxx_dev $CXXDEV $NDEV
+part cxx_prs && cxx cxx_prs $CXXPRS $N
+part smol_default && smol smol_default paper $SMOL
+part smol_default && smol smol_default new $SMOL
+part smol_phased_t1 && smol smol_phased_t1 new $SMOL --set PHASED=1 --set THREADS=1
+part smol_phased_t8 && smol smol_phased_t8 new $SMOL --set PHASED=1 --set THREADS=8
+part smol_gpu && smol smol_gpu new $GPU --set PHASED=1
 say "done"
