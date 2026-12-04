@@ -413,12 +413,12 @@ fn write_checkpoint_text(z: &mut impl Write, w: &World, config_text: &str) -> st
         let bond = match &m.bond {
             Bond::Free => "F".to_string(),
             Bond::Passive { partner } => format!("P {partner}"),
-            Bond::Active { partner, ptr, sp_act, sp_pas, p0, copied, pptr, nas, pnas, .. } => format!(
+            Bond::Active { partner, ptr, sp_act, sp_pas, p0, copied, ext, .. } => format!(
                 "A {partner} {sp_act} {sp_pas} {} {} {} {} {} {} {} {} {} {} {} {} {p0:e} {copied}",
                 ptr.pos[0][0], ptr.pos[0][1], ptr.pos[1][0], ptr.pos[1][1],
                 ptr.pos[2][0], ptr.pos[2][1], ptr.pos[3][0], ptr.pos[3][1],
                 ptr.side[0], ptr.side[1], ptr.side[2], ptr.side[3]
-            ) + &match pptr {
+            ) + &match ext.as_ref().and_then(|e| e.pptr.as_ref()) {
                 None => String::new(),
                 Some(q) => format!(
                     " {} {} {} {} {} {} {} {} {} {} {} {}",
@@ -427,8 +427,9 @@ fn write_checkpoint_text(z: &mut impl Write, w: &World, config_text: &str) -> st
                     q.side[0], q.side[1], q.side[2], q.side[3]
                 ),
             } + &if w.strandcopy {
-                let t = |v: &Vec<u8>| if v.is_empty() { "-".to_string() } else { String::from_utf8_lossy(v).into_owned() };
-                format!(" n={} pn={}", t(nas), t(pnas))
+                let t = |v: &[u8]| if v.is_empty() { "-".to_string() } else { String::from_utf8_lossy(v).into_owned() };
+                let e = ext.as_deref().cloned().unwrap_or_default();
+                format!(" n={} pn={}", t(&e.nas), t(&e.pnas))
             } else {
                 String::new()
             },

@@ -540,7 +540,7 @@ impl Local {
             return;
         }
         let (n, pn) = match &mut sh.mm(act).bond {
-            Bond::Active { nas, pnas, .. } => (std::mem::take(nas), std::mem::take(pnas)),
+            Bond::Active { ext: Some(e), .. } => (std::mem::take(&mut e.nas), std::mem::take(&mut e.pnas)),
             _ => return,
         };
         // only the passive's own program (TWOSIDED) builds pn, and it would be placed beside
@@ -645,9 +645,11 @@ impl Local {
         if sp_act == sp_pas {
             self.stats.kin_binds += 1;
         }
-        let orig = if w.energy_on { [sh.m(act).strand.len(), sh.m(pas).strand.len()] } else { [0, 0] };
+        let orig = if w.energy_on { [sh.m(act).strand.len() as u32, sh.m(pas).strand.len() as u32] } else { [0, 0] };
+        // STRANDCOPY state (TWOSIDED is rejected under PHASED)
+        let ext = if w.strandcopy { Some(Box::new(crate::world::BondExt::default())) } else { None };
         let ma = sh.mm(act);
-        ma.bond = Bond::Active { partner: pas, ptr: Pointers::at_bind(act_idx, pas_idx), sp_act, sp_pas, p0: p, copied: 0, pptr: None, nas: Vec::new(), pnas: Vec::new(), orig };
+        ma.bond = Bond::Active { partner: pas, ptr: Pointers::at_bind(act_idx, pas_idx), sp_act, sp_pas, p0: p, copied: 0, orig, ext };
         ma.bound_at = now;
         ma.strand.dirty = false;
         let mp = sh.mm(pas);
@@ -690,7 +692,7 @@ impl Local {
             return;
         }
         let (mut ptr, nascent) = match &mut sh.mm(act).bond {
-            Bond::Active { ptr, nas, .. } => (ptr.clone(), if w.strandcopy { Some(std::mem::take(nas)) } else { None }),
+            Bond::Active { ptr, ext, .. } => (ptr.clone(), if w.strandcopy { Some(std::mem::take(&mut ext.as_mut().expect("STRANDCOPY state").nas)) } else { None }),
             _ => unreachable!(),
         };
         let epre = if w.energy_on { self.energy_pre(sh, act, pas, &ptr) } else { EPre::Skip };
@@ -725,16 +727,16 @@ impl Local {
             self.lyse(sh, act, pas, act, 1, sp_act, sp_pas, cut);
         }
         if w.energy_on {
-            let (la, lp) = (sh.m(act).strand.len(), sh.m(pas).strand.len());
+            let (la, lp) = (sh.m(act).strand.len() as u32, sh.m(pas).strand.len() as u32);
             if let Bond::Active { orig, .. } = &mut sh.mm(act).bond {
                 orig[0] = orig[0].min(la);
                 orig[1] = orig[1].min(lp);
             }
         }
-        if let Bond::Active { ptr: p, nas, .. } = &mut sh.mm(act).bond {
+        if let Bond::Active { ptr: p, ext, .. } = &mut sh.mm(act).bond {
             *p = ptr;
             if let Some(n) = nascent {
-                *nas = n;
+                ext.as_mut().expect("STRANDCOPY state").nas = n;
             }
         }
         self.stats.instr += 1;
@@ -824,7 +826,7 @@ impl Local {
         let w = sh.w;
         if w.lysis_mode == 2 {
             let orig = match &sh.m(act).bond {
-                Bond::Active { orig, .. } => orig[side],
+                Bond::Active { orig, .. } => orig[side] as usize,
                 _ => unreachable!(),
             };
             let len_before = sh.m(other).strand.len() + cut;

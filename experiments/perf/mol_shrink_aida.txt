@@ -1,0 +1,24 @@
+B0_DONE
+NEW
+big_p0            122.6 steps/s  7cb9028566
+big_p1t1          139.4 steps/s  9d5b663d7e
+big_p1t8          575.6 steps/s  692f585573
+small_p0         1965.6 steps/s  1147c52cef
+small_p1t8       4855.9 steps/s  c4607ab4e9
+long_p1t1        1442.3 steps/s  6ee67fa652
+OLD
+big_p0            101.7 steps/s  7cb9028566
+big_p1t1          112.7 steps/s  9d5b663d7e
+big_p1t8          433.2 steps/s  692f585573
+small_p0         1916.5 steps/s  1147c52cef
+small_p1t8       4587.5 steps/s  c4607ab4e9
+long_p1t1        1382.8 steps/s  6ee67fa652
+ALL_DONE
+
+# cpu_bench.sh on aida, 4 Dec: NEW = Bond extras boxed (Mol 272 -> 184 bytes) + Strand len/cap
+# u32 (176 bytes); OLD = main (~/smol-mainref). Checksums are of the final checkpoint text.
+# Equivalence (cpu_equiv.sh, WSL, 20000 and 8000 steps, fresh and resumed): default update,
+# PHASED, TWOSIDED, STRANDCOPY, STRANDCOPY+TRANSLATE, CELL_ENERGY+LYSIS 2 (with and without
+# PHASED): every file and stdout identical. B0 (buildout.sh) on aida: PASS.
+# PHASED timing split (temporary build, aida), us per step, parallel section / commit:
+#   small T1 540 / 3, small T8 191 / 17, big T1 6868 / 95, big T8 1549 / 164

@@ -108,12 +108,37 @@ pub enum Bond {
     Free,
     /// The executing molecule: its partner, pointers, and both species at binding time.
     /// p0: binding probability when the bond formed; copied: `=` instructions run since.
-    /// pptr: the passive's own pointers when reactions are two-sided.
-    /// nas, pnas: the active's and passive's nascent strands (STRANDCOPY).
     /// orig: how much of each string (active, passive) is still material it had when the bond
     /// formed (LYSIS 2; kept, and checkpointed, only when CELL_ENERGY is on).
-    Active { partner: usize, ptr: Pointers, sp_act: u32, sp_pas: u32, p0: f32, copied: u32, pptr: Option<Pointers>, nas: Vec<u8>, pnas: Vec<u8>, orig: [usize; 2] },
+    /// ext: TWOSIDED / STRANDCOPY state, present exactly when either is on (kept out of line so
+    /// that a molecule stays small).
+    Active { partner: usize, ptr: Pointers, sp_act: u32, sp_pas: u32, p0: f32, copied: u32, orig: [u32; 2], ext: Option<Box<BondExt>> },
     Passive { partner: usize },
+}
+
+/// A bond's TWOSIDED / STRANDCOPY state. pptr: the passive's own pointers when reactions are
+/// two-sided. nas, pnas: the active's and passive's nascent strands (STRANDCOPY).
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct BondExt {
+    pub pptr: Option<Pointers>,
+    pub nas: Vec<u8>,
+    pub pnas: Vec<u8>,
+}
+
+impl Bond {
+    /// The active's TWOSIDED / STRANDCOPY state (present when either is on).
+    pub fn ext(&self) -> Option<&BondExt> {
+        match self {
+            Bond::Active { ext, .. } => ext.as_deref(),
+            _ => None,
+        }
+    }
+    fn ext_mut(&mut self) -> &mut BondExt {
+        match self {
+            Bond::Active { ext: Some(e), .. } => e,
+            _ => unreachable!("no TWOSIDED / STRANDCOPY state on this bond"),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -441,7 +466,7 @@ impl World {
             let (partner, back) = match m.bond {
                 Bond::Free => continue,
                 Bond::Active { partner, .. } => (partner, Bond::Passive { partner: i }),
-                Bond::Passive { partner } => (partner, Bond::Active { partner: i, ptr: Pointers::default(), sp_act: 0, sp_pas: 0, p0: 0.0, copied: 0, pptr: None, nas: Vec::new(), pnas: Vec::new(), orig: [0, 0] }),
+                Bond::Passive { partner } => (partner, Bond::Active { partner: i, ptr: Pointers::default(), sp_act: 0, sp_pas: 0, p0: 0.0, copied: 0, orig: [0, 0], ext: None }),
             };
             if partner >= n || partner == i || !self.mols[partner].alive {
                 return Err(format!("molecule {i} is bound to {partner}, which is not a live molecule"));
@@ -1170,8 +1195,9 @@ impl World {
             self.stats.kin_binds += 1;
         }
         let pptr = if self.twosided { Some(Pointers::at_bind(pas_idx, act_idx)) } else { None };
-        let orig = if self.energy_on { [self.mols[act].strand.len(), self.mols[pas].strand.len()] } else { [0, 0] };
-        self.mols[act].bond = Bond::Active { partner: pas, ptr: Pointers::at_bind(act_idx, pas_idx), sp_act, sp_pas, p0: p, copied: 0, pptr, nas: Vec::new(), pnas: Vec::new(), orig };
+        let orig = if self.energy_on { [self.mols[act].strand.len() as u32, self.mols[pas].strand.len() as u32] } else { [0, 0] };
+        let ext = if self.twosided || self.strandcopy { Some(Box::new(BondExt { pptr, ..Default::default() })) } else { None };
+        self.mols[act].bond = Bond::Active { partner: pas, ptr: Pointers::at_bind(act_idx, pas_idx), sp_act, sp_pas, p0: p, copied: 0, orig, ext };
         self.mols[pas].bond = Bond::Passive { partner: act };
         self.slot[act] = BOUND;
         self.slot[pas] = BOUND;
@@ -1282,11 +1308,11 @@ impl World {
         if self.energy_on {
             self.clamp_orig(act, pas);
         }
-        if let Bond::Active { ptr: p, nas, .. } = &mut self.mols[act].bond {
+        if let Bond::Active { ptr: p, .. } = &mut self.mols[act].bond {
             *p = ptr;
-            if let Some(n) = nascent {
-                *nas = n;
-            }
+        }
+        if let Some(n) = nascent {
+            self.mols[act].bond.ext_mut().nas = n;
         }
         self.stats.instr += 1;
         self.stats.products += self.products.len() as u64;
@@ -1435,7 +1461,7 @@ impl World {
     fn lyse(&mut self, exec: usize, other: usize, act: usize, side: usize, sp_exec: u32, sp_other: u32, cut: usize) {
         if self.lysis_mode == 2 {
             let orig = match &self.mols[act].bond {
-                Bond::Active { orig, .. } => orig[side],
+                Bond::Active { orig, .. } => orig[side] as usize,
                 _ => unreachable!(),
             };
             let len_before = self.mols[other].strand.len() + cut;
@@ -1466,7 +1492,7 @@ impl World {
     /// LYSIS 2 bookkeeping: a string only gets shorter by being cut, which leaves it ending at
     /// the cut, so original material = min(original, current length) after every instruction.
     fn clamp_orig(&mut self, act: usize, pas: usize) {
-        let (la, lp) = (self.mols[act].strand.len(), self.mols[pas].strand.len());
+        let (la, lp) = (self.mols[act].strand.len() as u32, self.mols[pas].strand.len() as u32);
         if let Bond::Active { orig, .. } = &mut self.mols[act].bond {
             orig[0] = orig[0].min(la);
             orig[1] = orig[1].min(lp);
@@ -1519,9 +1545,9 @@ impl World {
     fn passive_turn(&mut self, act: usize, pas: usize, sp_act: u32, sp_pas: u32, obs: &mut dyn Observer) {
         let (alen, plen) = (self.mols[act].strand.len(), self.mols[pas].strand.len());
         let mut pptr = match &mut self.mols[act].bond {
-            Bond::Active { ptr, pptr: Some(pp), .. } => {
+            Bond::Active { ptr, ext: Some(e), .. } => {
                 clamp_ptrs(ptr, alen, plen);
-                let mut q = pp.clone();
+                let mut q = e.pptr.clone().expect("TWOSIDED: the passive's pointers");
                 clamp_ptrs(&mut q, plen, alen);
                 q
             }
@@ -1563,11 +1589,11 @@ impl World {
             self.clamp_orig(act, pas);
         }
         let (alen, plen) = (self.mols[act].strand.len(), self.mols[pas].strand.len());
-        if let Bond::Active { ptr, pptr: Some(pp), pnas, .. } = &mut self.mols[act].bond {
-            *pp = pptr;
+        if let Bond::Active { ptr, ext: Some(e), .. } = &mut self.mols[act].bond {
+            e.pptr = Some(pptr);
             clamp_ptrs(ptr, alen, plen);
             if let Some(n) = nascent {
-                *pnas = n;
+                e.pnas = n;
             }
         }
         self.stats.instr += 1;
@@ -1597,10 +1623,8 @@ impl World {
         if !self.strandcopy {
             return None;
         }
-        match &mut self.mols[act].bond {
-            Bond::Active { nas, pnas, .. } => Some(std::mem::take(if passive { pnas } else { nas })),
-            _ => unreachable!(),
-        }
+        let e = self.mols[act].bond.ext_mut();
+        Some(std::mem::take(if passive { &mut e.pnas } else { &mut e.nas }))
     }
 
     /// STRANDCOPY: when a reaction ends, whatever each side had built so far is released as a
@@ -1610,7 +1634,7 @@ impl World {
             return;
         }
         let (n, pn) = match &mut self.mols[act].bond {
-            Bond::Active { nas, pnas, .. } => (std::mem::take(nas), std::mem::take(pnas)),
+            Bond::Active { ext: Some(e), .. } => (std::mem::take(&mut e.nas), std::mem::take(&mut e.pnas)),
             _ => return,
         };
         if !n.is_empty() {
@@ -1779,7 +1803,7 @@ impl World {
             let seq: Vec<u8> = p[4].bytes().map(|c| if c == b'.' { 0 } else { c }).collect();
             let energy = p.iter().find_map(|t| t.strip_prefix("e=")).map(|v| f64::from_bits(u64::from_str_radix(v, 16).unwrap())).unwrap_or(0.0);
             let orig = p.iter().find_map(|t| t.strip_prefix("o=")).map(|v| {
-                let mut it = v.split(',').map(|x| x.parse::<usize>().unwrap());
+                let mut it = v.split(',').map(|x| x.parse::<u32>().unwrap());
                 [it.next().unwrap(), it.next().unwrap()]
             }).unwrap_or([0, 0]);
             let p: Vec<&str> = p.iter().copied().filter(|t| !t.starts_with("e=") && !t.starts_with("o=")).collect();
@@ -1795,7 +1819,12 @@ impl World {
                         ptr.side[k] = n[11 + k] as u8;
                     }
                     let (p0, copied) = if p.len() > 21 { (p[21].parse().unwrap(), p[22].parse().unwrap()) } else { (0.0, 0) };
-                    Bond::Active { partner: n[0], ptr, sp_act: n[1] as u32, sp_pas: n[2] as u32, p0, copied, pptr: parse_pptr(&p), nas: parse_tag(&p, "n="), pnas: parse_tag(&p, "pn="), orig }
+                    let ext = if w.twosided || w.strandcopy {
+                        Some(Box::new(BondExt { pptr: parse_pptr(&p), nas: parse_tag(&p, "n="), pnas: parse_tag(&p, "pn=") }))
+                    } else {
+                        None
+                    };
+                    Bond::Active { partner: n[0], ptr, sp_act: n[1] as u32, sp_pas: n[2] as u32, p0, copied, orig, ext }
                 }
                 b => return Err(format!("bad bond {b}")),
             };
