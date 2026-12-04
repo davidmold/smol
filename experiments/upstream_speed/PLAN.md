@@ -36,8 +36,8 @@ end. smol: POPDYEVERY 1000, COPYEVERY 1000, SNAPEVERY/CKPTEVERY off, LIVEEVERY 0
 always. smol is reseeded (`--reseed 1`): its generator is not the C++ one.
 
 **Timing.** Each run twice. CPU engines: wall time of the N-step run minus a short run's (C++:
-1 step; smol: 0 steps), which removes loading and the final write; per step = difference / (N - 1)
-for the C++, / N for smol. smol-gpu: its own loop time (subtracting a 0-step run's wall time was
+NSTEPS one past the start; smol: 0 steps), which removes loading and the final write; per step =
+difference / N. smol-gpu: its own loop time (subtracting a 0-step run's wall time was
 noisy by up to a second for the GPU, findings 42). Reported: steps/s, ms/step and molecule-steps/s
 (mean of the molecule counts at start and end, times steps).
 

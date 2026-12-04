@@ -22,28 +22,29 @@ row() {  # engine rules rep steps seconds m0 m1
   printf "%s\t%s\t%s\t%d\t%.3f\t%.2f\t%.3f\t%d\t%d\t%.4e\n" $1 $2 $3 $4 $5 $sps $(echo "1000 * $5 / $4" | bc -l) $6 $7 $(echo "($6 + $7) / 2 * $sps" | bc -l) | tee -a $R; }
 
 # ---- inputs ----
-M0=$(grep -c "^GRIDPOS" $RUN2/out1_2000000.conf)
-say "state: run 2 at $S0, $M0 GRIDPOS lines"
+say "state: run 2 of the published runs at $S0"
 rm -rf $O/ckpt; mkdir -p $O/ckpt
 python3 $CONV $RUN2/out1_2000000.conf $O/ckpt/old >> $L || fail "conversion (paper rules)"
 python3 $CONV $RUN2/out1_2000000.conf $O/ckpt/new --new-rules >> $L || fail "conversion (smol rules)"
 m0=$(zcat $O/ckpt/new/checkpoint_$S0.txt.gz | grep -m1 ^MOLS | cut -d' ' -f2)
 
 # ---- C++ ----
-# cxx_dir DIR EXE STEPS REPORTEVERY: a restart directory running to S0 + STEPS
+# cxx_dir DIR EXE STEPS REPORTEVERY: a restart directory that reports (popdy) at S0 + STEPS:
+# the C++ reports at step S only if NSTEPS > S, so NSTEPS is S0 + STEPS + 1 (whatever the C++
+# does at its last step, a run and its baseline both do it: their difference is STEPS steps)
 cxx_dir() {
   rm -rf $1; mkdir -p $1; cp $RUN2/out1_2000000.conf $RUN2/RNGstate_2000000.txt $1/; cp $2 $1/stringmol
-  sed -i -E "s/^NSTEPS.*/NSTEPS $((S0 + $3))/; s/^IMAGEEVERY.*/IMAGEEVERY 100000000/; s/^REPORTEVERY.*/REPORTEVERY $4/" $1/out1_2000000.conf; }
+  sed -i -E "s/^NSTEPS.*/NSTEPS $((S0 + $3 + 1))/; s/^IMAGEEVERY.*/IMAGEEVERY 100000000/; s/^REPORTEVERY.*/REPORTEVERY $4/" $1/out1_2000000.conf; }
 cxx_run() { (cd $1 && ./stringmol 30 out1_2000000.conf > out.txt 2>&1 && grep -q "^Finished" out.txt); }
 cxx_mols() { awk -F, -v s=$2 '$1 == s { n += $3 } END { print n + 0 }' $1/popdy001.dat; }
 cxx() {  # name exe steps
   local name=$1 exe=$2 n=$3 rep t t1 d
   for rep in $(seq $REPS); do
     d=$O/$name/r$rep
-    cxx_dir $d/one $exe 1 100000000; t1=$(wall cxx_run $d/one) || fail "$name rep $rep (1 step)"
+    cxx_dir $d/one $exe 0 100000000; t1=$(wall cxx_run $d/one) || fail "$name rep $rep (baseline)"
     cxx_dir $d/run $exe $n $n; t=$(wall cxx_run $d/run) || fail "$name rep $rep"
     local m1=$(cxx_mols $d/run $((S0 + n))); [ "$m1" -gt 0 ] || fail "$name: no popdy at $((S0 + n))"
-    row $name paper $rep $((n - 1)) $(echo "$t - $t1" | bc) $m0 $m1
+    row $name paper $rep $n $(echo "$t - $t1" | bc) $m0 $m1
   done; }
 
 # ---- smol ----
@@ -71,6 +72,7 @@ d=$O/check; rm -rf $d; mkdir -p $d; cp $O/ckpt/new/checkpoint_$S0.txt.gz $O/ckpt
   && say "check: identical every step" || fail "smol-gpu --check (see $d/out.txt)"
 say "check: C++ dev vs dev+PRs, popdy after 50 steps"
 for v in dev prs; do e=$CXXDEV; [ $v = prs ] && e=$CXXPRS; cxx_dir $O/check/cxx_$v $e 50 50; cxx_run $O/check/cxx_$v || fail "C++ $v check run"; done
+[ "$(cxx_mols $O/check/cxx_dev $((S0 + 50)))" -gt 0 ] || fail "C++ check: no popdy at $((S0 + 50))"
 cmp -s $O/check/cxx_dev/popdy001.dat $O/check/cxx_prs/popdy001.dat && say "check: C++ popdy identical (dev, dev+PRs)" || say "check: C++ popdy DIFFERS between dev and dev+PRs (speed numbers stand; noted)"
 
 # ---- timings ----
