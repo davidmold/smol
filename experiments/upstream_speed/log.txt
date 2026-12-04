@@ -1,0 +1,12 @@
+state: run 2 of the published runs at 2000000
+/home/davidmold/upspeed/r2/ckpt/old/checkpoint_2000000.txt.gz: step 2000000, 1702 free + 3688 bound pairs = 9078 molecules, 822 species, 125x100
+/home/davidmold/upspeed/r2/ckpt/new/checkpoint_2000000.txt.gz: step 2000000, 1702 free + 3688 bound pairs = 9078 molecules, 822 species, 125x100
+check: smol-gpu vs CPU PHASED every step for 200 steps from this state
+check: identical every step
+check: C++ dev vs dev+PRs, popdy after 50 steps
+check: C++ popdy identical (dev, dev+PRs)
+FAILED: smol_default rep 1 (0 steps)
+state: run 2 of the published runs at 2000000
+/home/davidmold/upspeed/r2/ckpt/paper/checkpoint_2000000.txt.gz: step 2000000, 1702 free + 3688 bound pairs = 9078 molecules, 822 species, 125x100
+/home/davidmold/upspeed/r2/ckpt/new/checkpoint_2000000.txt.gz: step 2000000, 1702 free + 3688 bound pairs = 9078 molecules, 822 species, 125x100
+done

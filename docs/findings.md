@@ -2294,6 +2294,57 @@ gzip-compressing long new-species lines) ran serially for 64 worlds; it now runs
   1 (World::new), not at NEXTSPECIES (only `smol resume` sets that); the GPU forgot an absent seed
   species one checkpoint early (visible only in the "forgot N" line).
 
+## 43. Speed baseline: smol vs the original C++ Stringmol (Dec 4)
+
+Plan `experiments/upstream_speed/PLAN.md` (committed before the runs), script `run.sh`, results
+`results.tsv` and `log.txt`; runs on aida in `~/upspeed/r2`. Every engine starts from the same
+world: run 2 of the published runs (RSOS 8:210441) at step 2,000,000, 125x100, 9,078 molecules
+(1,702 free, 3,688 bound pairs mid-reaction). The C++ restarts from its own snapshot and
+generator state; smol from the same snapshot converted by `tools/pub_to_ckpt.py`. Light logging
+on both sides; aida otherwise idle; each run twice (the repeats agree within 4%).
+
+| engine | rules | ms/step | steps/s | molecule-steps/s | vs C++ dev+PRs |
+|---|---|---|---|---|---|
+| C++ upstream `dev` (109be57) | paper | 1,537 | 0.65 | 5.9k | 0.004x |
+| C++ `dev` + open PRs #55, #53, #54 | paper | 5.77 | 173 | 1.57M | 1x |
+| smol, default update | paper | 0.49 | 2,030 | 18.7M | **11.7x** |
+| smol, default update | smol's | 0.52 | 1,919 | 17.7M | 11.1x |
+| smol PHASED, THREADS 1 | smol's | 0.57 | 1,754 | 16.0M | 10.1x |
+| smol PHASED, THREADS 8 | smol's | 0.22 | 4,606 | 42.1M | 26.6x |
+| smol-gpu (one RTX 5060 Ti) | smol's | 0.31 | 3,280 | 30.0M | 18.9x |
+
+(Means of the two repeats. 50 steps for upstream `dev`, 5,000 for the rest; C++ "paper" rules are
+its own; smol's paper-rules row runs COMPAT_PARTNER, ENCOUNTER_TURN and COMPAT_DELETION.)
+
+**Checks:** C++ `dev` and `dev+PRs` give identical popdy after 50 steps; smol-gpu from this state is
+identical to CPU PHASED every step for 200 steps (`--check`), and both end the timed window with
+the same molecule count (9,183), as they must.
+
+**What it says.**
+- **Like for like (one core, the paper's rules), smol is about 12x faster than the C++ with the
+  open PRs** at this population, and about 3,100x faster than upstream `dev` as it stands. Almost all
+  of the latter is `dev` walking its agent list (PR #55); `dev+PRs` is 265x faster than `dev`.
+- The rules cost little: smol's rules are 6% slower than the paper's here (not investigated).
+  PHASED on one thread is
+  9% slower than the default update; with 8 threads it is 2.6x faster.
+- **On this world, the GPU is slower than PHASED THREADS 8** (3,280 vs 4,606 steps/s). One 125x100
+  world has too little parallel work to fill a GPU: 5,390 actions per step (1,702 free molecules,
+  3,688 pairs) over 20 colours, about 270 per phase, and the step is bound by latency. The GPU's gains are for big worlds (1,220 steps/s at 400x300
+  with 116k molecules, findings 42, 2.8x CPU PHASED THREADS 8) and batches of small worlds (104M
+  molecule-steps/s for 64 worlds). For one small world the CPU is the better tool.
+
+**Caveats.** One state and one population size (9k molecules; strands median 23 symbols, 10th-90th
+percentile 21-64, mean 39);
+the ratios will differ for other populations, and especially for long strings, where alignment
+dominates. The engines start from the same state but follow different trajectories (different
+generators; PHASED and the GPU also update in a different order), so this compares speed over a
+short window, not dynamics; the populations stayed within 4% of the start. The C++ is
+single-threaded. Deviations from the plan: the first launch failed before any timing because the
+C++ reports at step S only if NSTEPS > S (the script now sets NSTEPS one past the end, for the run
+and its baseline alike); the second stopped at the first smol row on a directory name and the
+smol rows were run on their own (`ONLY=`), appending to the same results. No numbers were
+discarded.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product

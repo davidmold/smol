@@ -1,6 +1,6 @@
 # Speed baseline: smol vs the original C++ Stringmol
 
-Status: plan (4 Dec), fixed before the runs. Script `run.sh`; results `results.tsv`, `log.txt`.
+Status: done (4 Dec; findings section 43). Plan fixed before the runs; deviations in section 43. Script `run.sh`; results `results.tsv`, `log.txt`.
 
 ## Question
 
