@@ -1140,8 +1140,93 @@ fn first_diff(a: &str, b: &str) -> Option<(usize, String, String)> {
     }
 }
 
+/// `smol-gpu bench-align LA LB [REPS] [SEED] [DEVICE]`: time each alignment version on random
+/// strings of lengths LA and LB (one block, REPS alignments in a row) and check each result
+/// against the CPU's Aligner (on many random pairs of up to these lengths as well).
+fn bench_align(args: &[String]) {
+    let num = |i: usize, d: u64| args.get(i).map_or(d, |v| v.parse().unwrap_or_else(|_| die("bench-align LA LB [REPS] [SEED] [DEVICE]")));
+    let (la, lb, reps, seed, device) = (num(2, 0) as usize, num(3, 0) as usize, num(4, 20) as u32, num(5, 1), num(6, 0) as usize);
+    if la == 0 || lb == 0 || la > MAXB || lb > MAXB {
+        die("bench-align LA LB [REPS] [SEED] [DEVICE] (1 <= LA, LB <= 2048)");
+    }
+    let ctx = CudaContext::new(device).unwrap_or_else(|e| die(&format!("device {device}: {e:?}")));
+    let s = ctx.default_stream();
+    let module = ctx.load_module(Ptx::from_src(include_str!(concat!(env!("OUT_DIR"), "/phased.ptx")))).unwrap();
+    let f = module.load_function("bench_align_kernel").unwrap();
+    let tab = smol::symbols::Table::new();
+    let score: Vec<f32> = tab.score.iter().flatten().copied().collect();
+    let index: Vec<u8> = tab.index.iter().map(|&i| i as u8).collect();
+    let (score_d, index_d) = (s.clone_htod(&score).unwrap(), s.clone_htod(&index).unwrap());
+    let out_d = s.alloc_zeros::<u32>(5).unwrap();
+    let scr_d = s.alloc_zeros::<u32>(2 * 32 * (MAXB + 1)).unwrap();
+    let mut rng = Xoshiro::new(seed);
+    let mut al = smol::align::Aligner::new();
+    let run = |a: &[u8], b: &[u8], reps: u32, mode: u32| -> (f64, [u32; 5]) {
+        let (a_d, b_d) = (s.clone_htod(a).unwrap(), s.clone_htod(b).unwrap());
+        let (la, lb) = (a.len() as u32, b.len() as u32);
+        let cfg = LaunchConfig { grid_dim: (1, 1, 1), block_dim: (512, 1, 1), shared_mem_bytes: 0 };
+        s.synchronize().unwrap();
+        let t = Instant::now();
+        let mut lb_ = s.launch_builder(&f);
+        lb_.arg(&score_d).arg(&index_d).arg(&a_d).arg(&la).arg(&b_d).arg(&lb).arg(&reps).arg(&mode).arg(&out_d).arg(&scr_d);
+        unsafe { lb_.launch(cfg) }.unwrap();
+        s.synchronize().unwrap();
+        let secs = t.elapsed().as_secs_f64();
+        let o = s.clone_dtoh(&out_d).unwrap();
+        (secs, [o[0], o[1], o[2], o[3], o[4]])
+    };
+    let cpu = |al: &mut smol::align::Aligner, a: &[u8], b: &[u8]| -> [u32; 5] {
+        let comp: Vec<u8> = a.iter().map(|&c| smol::symbols::complement(c)).collect();
+        let r = al.align(&comp, b, &tab);
+        [r.score.to_bits(), r.s1 as u32, r.e1 as u32, r.s2 as u32, r.e2 as u32]
+    };
+    let rand_seq = |rng: &mut Xoshiro, n: usize, k: usize| -> Vec<u8> { (0..n).map(|_| smol::symbols::KEY[rng.below(k)]).collect() };
+    let modes: [(u32, &str, bool); 5] = [(0, "block_align<512>", lb <= 2048), (1, "block_align<128>", lb <= 512), (2, "block_align<32>", lb <= 128), (3, "warp/coop_align", true), (4, "row_align", la <= 32)];
+    // exactness: random pairs up to (la, lb), varied alphabets (ties)
+    let mut bad = 0;
+    for n in 0..300 {
+        let k = if n % 3 == 0 { 3 } else { smol::symbols::KEY.len() };
+        let (na, nb) = (1 + rng.below(la), 1 + rng.below(lb));
+        let a = rand_seq(&mut rng, na, k);
+        let b = rand_seq(&mut rng, nb, k);
+        let want = cpu(&mut al, &a, &b);
+        for &(m, name, ok) in &modes {
+            if !ok || (m == 4 && a.len() > 32) || (m == 1 && b.len() > 512) || (m == 2 && b.len() > 128) {
+                continue;
+            }
+            let got = run(&a, &b, 1, m).1;
+            if got != want {
+                bad += 1;
+                if bad <= 5 {
+                    eprintln!("MISMATCH {name} la {} lb {}: gpu {got:?} cpu {want:?}", a.len(), b.len());
+                }
+            }
+        }
+    }
+    println!("exactness: 300 random pairs up to {la} x {lb}, every version: {}", if bad == 0 { "identical to the CPU".to_string() } else { format!("{bad} MISMATCHES") });
+    // timing on one random pair of exactly (la, lb)
+    let a = rand_seq(&mut rng, la, smol::symbols::KEY.len());
+    let b = rand_seq(&mut rng, lb, smol::symbols::KEY.len());
+    for &(m, name, ok) in modes.iter().chain([(9u32, "barriers only (512)", true)].iter()) {
+        if !ok {
+            continue;
+        }
+        run(&a, &b, 1, m); // warm-up
+        let (t, _) = run(&a, &b, reps, m);
+        let us = t * 1e6 / reps as f64;
+        println!("{name:22} {la} x {lb}: {us:9.1} us per alignment, {:6.1} ns per wavefront step", us * 1e3 / (la + lb.div_ceil(4)) as f64);
+    }
+    if bad > 0 {
+        std::process::exit(2);
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("bench-align") {
+        bench_align(&args);
+        return;
+    }
     let usage = "usage: smol-gpu resume|run [--nsteps N | --steps S] [--set K=V]... [--reseed S] [--log NAME] [--check] [--stats] [--profile] [--device D] [--drain D] INPUT...";
     let resume = match args.get(1).map(String::as_str) {
         Some("resume") => true,

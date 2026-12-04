@@ -259,16 +259,17 @@ struct __align__(8) DP {
 #define NOALIGN_RETURN
 #endif
 
-// One cell: the best of diagonal, up and left (each + its score) and 0, with the path start.
+// One cell: the best of diagonal, up and left (each + its score) and 0, with the path start: as
+// the CPU's traceback, the last candidate strictly greater than the best so far wins, in the
+// order 0, diagonal, up, left. Selects, not branches (lanes differ in which one wins).
 #define SW_CELL(dh, dst, uh, ust, lh, lst, s, i, j, hv, nst) {        \
-    hv = 0.0f; int tv = 0;                                             \
-    float m = dh + s;                                                  \
-    if (m > hv) { hv = m; tv = 1; }                                    \
-    m = uh + g;                                                        \
-    if (m > hv) { hv = m; tv = 2; }                                    \
-    m = lh + g;                                                        \
-    if (m > hv) { hv = m; tv = 3; }                                    \
-    nst = tv == 0 ? ((i) << 16 | (j)) : tv == 1 ? dst : tv == 2 ? ust : lst; }
+    hv = 0.0f; nst = (i) << 16 | (j);                                  \
+    float m_ = dh + s; bool p_ = m_ > hv;                              \
+    hv = p_ ? m_ : hv; nst = p_ ? dst : nst;                           \
+    m_ = uh + g; p_ = m_ > hv;                                         \
+    hv = p_ ? m_ : hv; nst = p_ ? ust : nst;                           \
+    m_ = lh + g; p_ = m_ > hv;                                         \
+    hv = p_ ? m_ : hv; nst = p_ ? lst : nst; }
 
 // the larger score; ties to the smaller (i, j) (the first maximum in row-major order)
 __device__ __forceinline__ bool al_better(float e2, u32 i2, u32 j2, float e, u32 i, u32 j) {
@@ -324,7 +325,7 @@ __device__ Al align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, D
 }
 
 // A whole warp (every lane calls it with the same arguments), lb <= 32 * CWW: lane L owns columns
-// L*cw+1 .. (L+1)*cw (cw = ceil(lb / 32)), kept in registers; rows run as a wavefront (lane L does
+// L*CWW+1 .. (L+1)*CWW, kept in registers; rows run as a wavefront (lane L does
 // row i at step i + L), each lane passing its last column's cell to the next by shuffle.
 template <int CWW>
 __device__ Al warp_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S) {
@@ -333,10 +334,12 @@ __device__ Al warp_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared&
     NOALIGN_RETURN
     const u32 FULL = 0xffffffffu;
     const float g = S.gap;
+    // CWW columns per lane (the last lane with columns may have fewer; the lanes after it none):
+    // every lane computes CWW cells, the ones past lb only for show (they never win, and their
+    // boundary goes to a lane without columns)
     u32 lane = threadIdx.x & 31;
-    u32 cw = (lb + 31) / 32;
-    u32 j0 = lane * cw + 1;
-    u32 nj = j0 <= lb ? (lb - j0 + 1 < cw ? lb - j0 + 1 : cw) : 0;
+    u32 j0 = lane * CWW + 1;
+    u32 nj = j0 <= lb ? (lb - j0 + 1 < CWW ? lb - j0 + 1 : CWW) : 0;
     float rh[CWW];
     u32 rst[CWW];
     int bi[CWW];
@@ -366,16 +369,14 @@ __device__ Al warp_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared&
             pst = lst;
 #pragma unroll
             for (int x = 0; x < CWW; x++) {
-                if ((u32)x < nj) {
-                    u32 j = j0 + x;
-                    float uh = rh[x], hv;
-                    u32 ust = rst[x], nst;
-                    SW_CELL(dh, dst, uh, ust, lh, lst, srow[bi[x]], i, j, hv, nst);
-                    rh[x] = hv; rst[x] = nst;
-                    dh = uh; dst = ust;
-                    lh = hv; lst = nst;
-                    if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; }
-                }
+                u32 j = j0 + x;
+                float uh = rh[x], hv;
+                u32 ust = rst[x], nst;
+                SW_CELL(dh, dst, uh, ust, lh, lst, srow[bi[x]], i, j, hv, nst);
+                rh[x] = hv; rst[x] = nst;
+                dh = uh; dst = ust;
+                lh = hv; lst = nst;
+                if (hv > emax && (u32)x < nj) { emax = hv; endi = i; endj = j; best_st = nst; }
             }
             oh = lh;
             ost = lst;
@@ -448,10 +449,14 @@ __device__ Al row_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& 
     u32 lst = i << 16, dst = (i - 1) << 16, ost = 0;  // cells (i, 0) and (i-1, 0)
     float emax = 0.0f;
     u32 endi = 0, endj = 0, best_st = 0;
+    // the symbol of the column this lane does next, loaded a step ahead
+    u8 nxt = lane == 0 ? b[0] : 0;
     for (u32 tau = 1; tau + 1 <= lb + la; tau++) {
         float uh = __shfl_up_sync(FULL, oh, 1);
         u32 ust = __shfl_up_sync(FULL, ost, 1);
         u32 j = tau - lane;  // wraps (large) when tau < lane
+        u8 bc = nxt;
+        nxt = j + 1 >= 1 && j + 1 <= lb ? b[j] : 0;
         if (lane == 0) {  // row 0: start (0, j)
             uh = 0.0f;
             ust = j;
@@ -459,7 +464,7 @@ __device__ Al row_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& 
         if (mine && j >= 1 && j <= lb) {
             float hv;
             u32 nst;
-            SW_CELL(dh, dst, uh, ust, lh, lst, srow[S.ix[b[j - 1]]], i, j, hv, nst);
+            SW_CELL(dh, dst, uh, ust, lh, lst, srow[S.ix[bc]], i, j, hv, nst);
             dh = uh; dst = ust;
             lh = hv; lst = nst;
             oh = hv; ost = nst;
@@ -507,8 +512,18 @@ struct Req {
     const u8* b;
 };
 
+// A whole warp, any size: in registers up to 256 columns; past that, a short label (la <= 32)
+// by rows (row_align), otherwise in the lanes' scratch rows (bench-align: the faster choices).
+__device__ Al warp_route(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, DP* row) {
+    return lb <= 64 ? warp_align<2>(a, la, b, lb, S)
+         : lb <= 128 ? warp_align<4>(a, la, b, lb, S)
+         : lb <= 256 ? warp_align<8>(a, la, b, lb, S)
+         : la <= 32 ? row_align(a, la, b, lb, S)
+         : coop_align(a, la, b, lb, S, row);
+}
+
 #define CW 4     // columns per thread
-// queued alignments go to one of four queues: la <= 32 (row_align, a warp each), then by width:
+// queued alignments go to one of four queues: la <= 32 (warp_route, a warp each), then by width:
 // up to 128, 512 and 2048 columns (block_align with 32, 128 and 512 threads)
 #define NQ 4
 __device__ __forceinline__ u32 qclass(u32 la, u32 lb) { return la <= 32 ? 0 : lb <= 32 * CW ? 1 : lb <= 128 * CW ? 2 : 3; }
@@ -530,6 +545,7 @@ struct AlShared {
     u32 bs[2][512];
     float re[16];
     u32 ri[16], rj[16], rs[16];
+    signed char rows[4][MAXB];  // groups of 128 or 512 threads: the rows' symbol indices
 };
 
 template <int BT>
@@ -541,6 +557,13 @@ __device__ Al block_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared
     NOALIGN_RETURN
     const float g = S.gap;
     u32 tid = threadIdx.x - gbase;
+    // groups of 128 or 512: the rows' symbol indices staged in shared memory (off the critical
+    // path of each wavefront step); groups of 32 read them from the strand
+    signed char* rows = BT > 32 ? H.rows[gbase / 128] : nullptr;
+    if (BT > 32) {
+        for (u32 k = tid; k < la; k += BT) rows[k] = S.cix[a[k]];
+        gsync<BT>(bar);
+    }
     u32 nl = (lb + CW - 1) / CW;
     u32 j0 = tid * CW + 1;
     u32 nj = j0 <= lb ? (lb - j0 + 1 < CW ? lb - j0 + 1 : CW) : 0;  // this lane's columns
@@ -571,23 +594,22 @@ __device__ Al block_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared
                 lh = bh[q][gbase + tid - 1];
                 lst = bs[q][gbase + tid - 1];
             }
-            const float* srow = S.sc + S.cix[a[i - 1]] * 33;
+            const float* srow = S.sc + (BT > 32 ? rows[i - 1] : S.cix[a[i - 1]]) * 33;
             float dh = ph;
             u32 dst = pst;
             ph = lh;
             pst = lst;
 #pragma unroll
             for (int x = 0; x < CW; x++) {
-                if ((u32)x < nj) {
-                    u32 j = j0 + x;
-                    float uh = rh[x], hv;
-                    u32 ust = rst[x], nst;
-                    SW_CELL(dh, dst, uh, ust, lh, lst, srow[bi[x]], i, j, hv, nst);
-                    rh[x] = hv; rst[x] = nst;
-                    dh = uh; dst = ust;
-                    lh = hv; lst = nst;
-                    if (hv > emax) { emax = hv; endi = i; endj = j; best_st = nst; }
-                }
+                // past lb (the last lane with columns): computed, never the best, never read
+                u32 j = j0 + x;
+                float uh = rh[x], hv;
+                u32 ust = rst[x], nst;
+                SW_CELL(dh, dst, uh, ust, lh, lst, srow[bi[x]], i, j, hv, nst);
+                rh[x] = hv; rst[x] = nst;
+                dh = uh; dst = ust;
+                lh = hv; lst = nst;
+                if (hv > emax && (u32)x < nj) { emax = hv; endi = i; endj = j; best_st = nst; }
             }
             u32 q = tau & 1;
             bh[q][gbase + tid] = lh;
@@ -1275,11 +1297,7 @@ extern "C" __global__ void act_kernel(const __grid_constant__ DevWorld P, u32 si
                 const u8* a = (const u8*)__shfl_sync(0xffffffffu, (u64)A.ra, src);
                 const u8* b = (const u8*)__shfl_sync(0xffffffffu, (u64)A.rb, src);
                 u32 la = __shfl_sync(0xffffffffu, A.rla, src), lb = __shfl_sync(0xffffffffu, A.rlb, src);
-                Al r = la <= 32 ? row_align(a, la, b, lb, S)
-                     : lb <= 64 ? warp_align<2>(a, la, b, lb, S)
-                     : lb <= 128 ? warp_align<4>(a, la, b, lb, S)
-                     : lb <= 256 ? warp_align<8>(a, la, b, lb, S)
-                     : coop_align(a, la, b, lb, S, P.scr + (u64)t * P.srow);
+                Al r = warp_route(a, la, b, lb, S, P.scr + (u64)t * P.srow);
                 if ((threadIdx.x & 31) == (u32)src) A.res = r;
             }
             if (A.need) {
@@ -1305,7 +1323,8 @@ template <int BT>
 __device__ void align_one(const DevWorld& P, const Shared& S, AlShared& H, u32 cls, u32 r, u32 n, u32 gbase, u32 bar) {
     if (r >= n) return;  // the whole group leaves together
     Req q = P.req[(u64)cls * P.nthreads + r];
-    Al a = BT == 32 && cls == 0 ? row_align(q.a, q.la, q.b, q.lb, S) : block_align<BT>(q.a, q.la, q.b, q.lb, S, H, gbase, bar);
+    // queue 0 (la <= 32): a warp, by width; never coop_align (lb > 256 goes to row_align)
+    Al a = BT == 32 && cls == 0 ? warp_route(q.a, q.la, q.b, q.lb, S, nullptr) : block_align<BT>(q.a, q.la, q.b, q.lb, S, H, gbase, bar);
     if (threadIdx.x == gbase) P.res[(u64)cls * P.nthreads + r] = a;
 }
 
@@ -1568,4 +1587,37 @@ extern "C" __global__ void spc_put_kernel(const __grid_constant__ DevWorld P, co
         e.id = (u32)x[3];
         e.used = 1;
     }
+}
+
+// ---- alignment microbenchmark and exactness harness (smol-gpu bench-align) ----
+// One block: `reps` alignments of complement(a) against b by the chosen version; out: the last
+// result. mode 0/1/2: block_align with 512/128/32 threads (one group), 3: warp_align or
+// coop_align (one warp), 4: row_align (one warp), 9: only the barriers block_align<512> would
+// wait at (timing; out is meaningless).
+extern "C" __global__ void __launch_bounds__(512, 1) bench_align_kernel(const float* score, const signed char* index, const u8* a, u32 la, const u8* b, u32 lb, u32 reps, u32 mode, Al* out, DP* scr) {
+    __shared__ Shared S;
+    __shared__ AlShared H;
+    for (u32 i = threadIdx.x; i < 34 * 33; i += blockDim.x) S.sc[i] = score[i];
+    for (u32 i = threadIdx.x; i < 256; i += blockDim.x) {
+        S.ix[i] = index[i];
+        S.cix[i] = index[complement((u8)i)];
+    }
+    if (threadIdx.x == 0) S.gap = score[33 * 33];
+    __syncthreads();
+    Al r = {0.0f, 0, 0, 0, 0};
+    for (u32 k = 0; k < reps; k++) {
+        if (mode == 0) r = block_align<512>(a, la, b, lb, S, H, 0, 0);
+        else if (mode == 1) { if (threadIdx.x < 128) r = block_align<128>(a, la, b, lb, S, H, 0, 1); }
+        else if (mode == 2) { if (threadIdx.x < 32) r = block_align<32>(a, la, b, lb, S, H, 0, 0); }
+        else if (mode == 3) {
+            if (threadIdx.x < 32)
+                r = la <= 32 && lb > 256 ? coop_align(a, la, b, lb, S, scr + threadIdx.x * (MAXB + 1)) : warp_route(a, la, b, lb, S, scr + threadIdx.x * (MAXB + 1));
+        }
+        else if (mode == 4) { if (threadIdx.x < 32) r = row_align(a, la, b, lb, S); }
+        else if (mode == 9) {
+            u32 nl = (lb + CW - 1) / CW;
+            for (u32 tau = 1; tau + 1 <= la + nl; tau++) gsync<512>(0);
+        }
+    }
+    if (threadIdx.x == 0) *out = r;
 }

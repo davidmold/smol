@@ -2385,6 +2385,48 @@ detectable difference). Reverted.
 block take about 2,500 barrier rounds, about one phase's length: the row-band `block_align` the
 review proposed (fewer inter-warp barriers) is the next GPU target for long-string worlds.
 
+## 45. GPU alignment: what the row-band proposal led to (Dec 4)
+
+Section 44 ended on the review's row-band `block_align` (fewer inter-warp barriers) as the next
+target for the batch. Measured first: in the 64-world batch (nsys, 300 steps) `align_kernel`, the
+queued large alignments, took **68% of GPU time** (149 us per phase on average; act 23%, replay
+9%, merge 0.3%), and the batch computes only ~280k DP cells per phase: each phase waits for its
+longest alignment. A microbenchmark (`smol-gpu bench-align LA LB`: one block, one alignment
+version at a time on random strings, each result checked against the CPU's Aligner on 300
+random pairs per size) then showed **the barrier is not the cost**: a 2000 x 2000
+`block_align<512>` took 1,118 us, 447 ns per wavefront step, of which the barriers alone are
+16.5 ns. So row-banding would save at most ~4%; it was not built.
+
+The cost was instructions: about 40 per DP cell, most of them branches. The path-start
+selection (`tv == 0 ? .. : tv == 1 ? ..`) compiled to divergent branches in every cell, and the
+per-cell column guard (`x < nj`) to another. Both now branch-free, with the same results:
+
+| change | 2000 x 2000 block | 300 x 300 block | 60 x 60 warp |
+|---|---|---|---|
+| before | 1,118 us | 142 us | 19.0 us |
+| path start by selects ("the last strictly greater candidate wins", as the traceback) | 767 | 101 | 11.7 |
+| no column guard (padding columns computed, excluded from the best cell; their boundary goes to a lane without columns) | 569 | 54 | 9.5 |
+| row symbols staged in shared memory (groups of 128 and 512) | **512** | **46** | - |
+
+Staging the rows alone, before the other two, saved only 2-4% (the load was not the critical
+path then). Warp-sized alignments are now routed by width, by the microbenchmark: in registers
+up to 256 columns (a 3 x 65 `$` search: 3.5 us, against 6.9 us by rows), by rows past that for
+short labels, and the scratch-row version only for the rest (strings over 256 symbols with
+labels over 32; rare). `row_align` also loads its next column's symbol a step ahead (small gain).
+
+**Gates (final build): all pass** (B0-B3, `buildout_results.txt`; plus a 100-step big-world
+`--check`). **B5** (`speed_b5.tsv`, 5000 steps, two repeats):
+
+| test | findings 44 | now |
+|---|---|---|
+| big world 9.8M, its logging | 1,521 steps/s | **2,404** (1.8x the spike's 1,322 same session; 4.2x CPU PHASED THREADS 8 after the Mol shrink, 576) |
+| both cards at once | 1,517 / 1,520 | 2,394 / 2,412 (no slowdown) |
+| 64 small worlds, their logging | 109M molecule-steps/s | **171M** (1.57x) |
+
+Lesson for later GPU work: look at what the compiler made of the inner loop (SASS) and time the
+pieces before restructuring; both the barrier hypothesis (the review's) and the memory-latency one
+(mine) were wrong here.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
