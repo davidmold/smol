@@ -1,0 +1,70 @@
+# B1 stop-rule diagnosis: results (5 Dec)
+
+Plan: B1_DIAG_PLAN.md (fixed before the runs). 42 runs, all reached 10.1M (no world died).
+
+## Verdict (by the plan's rules)
+
+- **Predator: not viable.** PRED had 0 copies left by 10k in all 21 runs (0/21 with >= 20 at 100k).
+  It lysed a few hundred symbols each time (tank share up to 0.67) and died out within 10k steps.
+  So the B1 negative is about viability: as built, B1 gives a predator no foothold even when one is
+  supplied, in evolved worlds as in young ones (G5).
+- **Processive replicator: escapes** in 12 of 21 runs (>= 10% of molecules at 100k): in 4 of the
+  7 worlds (s23023, s24024, s27027, s29029: all three replicates each), reaching 14-54% of
+  molecules within 100k steps, paying for its copying from cells (tank share 0.02), not lysis.
+  It died out at once in s18018 and s21021 (the two worlds whose lysis-funded families met
+  criterion 1) and grew slowly in s25025 (2-4% at 100k).
+
+## Reading (not part of the plan's rules)
+
+No b1 world evolved a processive replicator in 10M steps (F3 = 0 throughout), yet one supplied
+takes over 4 of 7 of them: for processive copying the limit is accessibility, not viability; for a
+predator it is viability. Caveats: one hand-built predator design (the seed with `^%`, 47 symbols,
+a slow copier next to the short residents), mutation off, 100k steps.
+
+## Output
+run                     @10k  @50k  @100k    lysed tank share share@100k
+C16_s18018_r1              0     0      0      891       0.02      0.000
+C16_s18018_r2              4     0      0     2352       0.01      0.000
+C16_s18018_r3              0     0      0      784       0.02      0.000
+C16_s21021_r1              0     0      0       32       0.04      0.000
+C16_s21021_r2              0     0      0       24       0.05      0.000
+C16_s21021_r3              1     0      0       32       0.05      0.000
+C16_s23023_r1            242  4386   6694  1335518       0.02      0.537
+C16_s23023_r2            169  4028   6674  1286176       0.02      0.535
+C16_s23023_r3            226  4118   6684  1306808       0.02      0.535
+C16_s24024_r1             96  1189   4758   557608       0.02      0.397
+C16_s24024_r2             94  1342   4736   583688       0.02      0.397
+C16_s24024_r3             87  1200   4700   566152       0.02      0.397
+C16_s25025_r1              0     0      0       40       0.10      0.000
+C16_s25025_r2              8    23    177    13064       0.03      0.016
+C16_s25025_r3             10    34    442    33008       0.03      0.039
+C16_s27027_r1             39   535   1991   235960       0.02      0.162
+C16_s27027_r2             86   834   2635   349192       0.02      0.214
+C16_s27027_r3              9   308   1659   171632       0.02      0.135
+C16_s29029_r1            218  2330   6283   904152       0.02      0.507
+C16_s29029_r2            159  2250   5884   861552       0.02      0.480
+C16_s29029_r3            154  2659   6674  1056040       0.02      0.535
+PRED_s18018_r1             0     0      0      424       0.22      0.000
+PRED_s18018_r2             0     0      0      424       0.37      0.000
+PRED_s18018_r3             0     0      0      424       0.25      0.000
+PRED_s21021_r1             0     0      0      264       0.18      0.000
+PRED_s21021_r2             0     0      0      268       0.12      0.000
+PRED_s21021_r3             0     0      0      412       0.15      0.000
+PRED_s23023_r1             0     0      0      462       0.46      0.000
+PRED_s23023_r2             0     0      0      594       0.52      0.000
+PRED_s23023_r3             0     0      0      528       0.36      0.000
+PRED_s24024_r1             0     0      0      330       0.01      0.000
+PRED_s24024_r2             0     0      0      396       0.02      0.000
+PRED_s24024_r3             0     0      0      396       0.02      0.000
+PRED_s25025_r1             0     0      0      330       0.43      0.000
+PRED_s25025_r2             0     0      0      396       0.26      0.000
+PRED_s25025_r3             0     0      0      330       0.47      0.000
+PRED_s27027_r1             0     0      0      594       0.00      0.000
+PRED_s27027_r2             0     0      0      528       0.00      0.000
+PRED_s27027_r3             0     0      0      528       0.00      0.000
+PRED_s29029_r1             0     0      0      594       0.50      0.000
+PRED_s29029_r2             0     0      0      528       0.67      0.000
+PRED_s29029_r3             0     0      0      660       0.56      0.000
+
+PRED with >= 20 copies at 100k: 0/21 -> predator NOT viable (viability)
+C16 at >= 10% of molecules at 100k: 12/21 -> processive replicator ESCAPES
