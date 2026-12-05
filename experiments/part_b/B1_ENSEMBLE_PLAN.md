@@ -33,3 +33,12 @@ b1 arm at four times the size.
 
 Also reported: survival to 2M and 10M, median length, and the share of copiers (F0) at 10M,
 beside Stage 1's b1 arm (noting the update differs).
+
+## Addendum (5 Dec, 21:20 UTC): relaunched with --drain 10
+
+The first launch (18:17 UTC) stopped in both batches at about step 25,000-30,000 with smol-gpu's
+"device error flags 0x40" (field log full), a buffer limit not reached by the build-out gates (B4
+ran one B1 small world, not a 64-world B1 batch). Nothing was scored from it; its directories are
+kept as `~/smol/runs/partb/b1ens_failed1`. Relaunched at 21:17 UTC from scratch with the same
+seeds and configs and `--drain 10` (drain the device logs at least every 10 steps; results do not
+depend on it, docs/tools.md). Past the failure point at 70k without error.
