@@ -505,10 +505,9 @@ struct Dev {
     /// --profile: seconds in the drain's downloads and in its host work
     t_dl: f64,
     t_host: f64,
-    /// stage 2: cell energies (and field_kernel's output), tanks, energy records and their step
-    /// ends, field logs, deaths (see DevWorld); capacities per world
+    /// stage 2: cell energies, tanks, energy records and their step ends, field logs, deaths (see
+    /// DevWorld); capacities per world
     ce: CudaSlice<f64>,
-    ce2: CudaSlice<f64>,
     tank: CudaSlice<f64>,
     erec: CudaSlice<u64>,
     erec_end: CudaSlice<u32>,
@@ -835,13 +834,13 @@ impl Dev {
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
             Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey), Box::new(req), Box::new(res), Box::new(nreq),
-            Box::new(born), Box::new(ed),
+            Box::new(born), Box::new(ed), Box::new(ce2),
         ];
         Dev {
             bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,
             keys, order, stats, _keep: keep, dw, nw, ncells, fcap, scap, acap, kcap, t_dl: 0.0, t_host: 0.0,
             spc, spsize, spused: vec![vec![false; spsize]; nw], spcount: vec![0; nw],
-            ce, ce2, tank, erec, erec_end, fhdr, fval, deaths, energy, offlog, drain, nblk, ecap, fvcap, dcap,
+            ce, tank, erec, erec_end, fhdr, fval, deaths, energy, offlog, drain, nblk, ecap, fvcap, dcap,
         }
     }
 
@@ -1687,6 +1686,7 @@ fn main() {
     let resolve_f = module.load_function("resolve_kernel").unwrap();
     let put_f = module.load_function("spc_put_kernel").unwrap();
     let field_f = module.load_function("field_kernel").unwrap();
+    let influx_f = module.load_function("influx_kernel").unwrap();
     let queue = queue.unwrap_or(runs.len() > 1);
     // known-species table entries per world (a power of two): 8 per cell, at least 64k
     let spsize = spsize.unwrap_or_else(|| (8 * gx * gy).next_power_of_two().max(1 << 16));
@@ -1752,10 +1752,14 @@ fn main() {
             if dev.energy {
                 // World::energy_influx, before the phases
                 let ta = Instant::now();
+                if dev.dw.e_diffuse > 0.0 {
+                    let mut b = dev.stream.launch_builder(&influx_f);
+                    b.arg(&dev.dw);
+                    unsafe { b.launch(field_cfg) }.unwrap();
+                }
                 let mut b = dev.stream.launch_builder(&field_f);
                 b.arg(&dev.dw).arg(&sidx);
                 unsafe { b.launch(field_cfg) }.unwrap();
-                dev.stream.memcpy_dtod(&dev.ce2, &mut dev.ce).unwrap();
                 if profile {
                     dev.stream.synchronize().unwrap();
                     t_field += ta.elapsed().as_secs_f64();

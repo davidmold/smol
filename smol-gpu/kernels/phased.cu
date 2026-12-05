@@ -15,11 +15,11 @@
 // bond's species handles (the parents of a new species) and the sequence itself, copied to a
 // per-world byte arena when the action runs (a product's bytes are zeroed by the cut).
 //
-// CELL_ENERGY (stage 2): per cell, the cell's energy (ce) and its molecule's tank; field_kernel
-// does World::energy_influx before each step's phases. The f64 sums that only feed energy.tsv are
-// left to the host, which adds them in the CPU's order: field_kernel logs each step's influx and
-// cap excess per block of cells (in cell order), and the merge writes each action's energy
-// flows (struct ED, World's EDelta) to a record stream in commit order. Integer flows are
+// CELL_ENERGY (stage 2): per cell, the cell's energy (ce) and its molecule's tank; influx_kernel
+// and field_kernel do World::energy_influx before each step's phases. The f64 sums that only
+// feed energy.tsv are left to the host, which adds them in the CPU's order: field_kernel logs
+// each step's influx and cap excess per block of cells (in cell order), and the merge writes each
+// action's energy flows (struct ED, World's EDelta) to a record stream in commit order. Integer flows are
 // counters. OFFSPRINGLOG: each removal logs its molecule's species, lifetime and offspring
 // counts (integer totals, so in any order).
 //
@@ -204,7 +204,7 @@ struct DevWorld {
     u32* nreq;        // per phase: queued requests
     // stage 2 (CELL_ENERGY, LYSIS, E_STEP, OFFSPRINGLOG)
     double* ce;       // per cell: the cell's energy
-    double* ce2;      // per cell: field_kernel's output (copied back to ce)
+    double* ce2;      // per cell: its energy after the influx (influx_kernel, for field_kernel)
     double* tank;     // per cell: its molecule's tank
     u32* born;        // per cell: its molecule's birth step (OFFSPRINGLOG)
     ED* ed;           // per phase, per thread (as ev): the action's energy flows
@@ -580,10 +580,12 @@ __device__ Al warp_route(const u8* a, u32 la, const u8* b, u32 lb, const Shared&
 }
 
 #define CW 4     // columns per thread
-// queued alignments go to one of four queues: la <= 32 (warp_route, a warp each), then by width:
-// up to 128, 512 and 2048 columns (block_align with 32, 128 and 512 threads)
+// queued alignments go to one of four queues: la <= 32 and lb <= 256 (warp_align, a warp each),
+// then by width: up to 128, 512 and 2048 columns (block_align with 32, 128 and 512 threads). A
+// short label against a longer strand goes by width too: row_align takes ~2.7 times as long as
+// block_align there (bench-align 30 x 600), and the longest alignment sets the kernel's time.
 #define NQ 4
-__device__ __forceinline__ u32 qclass(u32 la, u32 lb) { return la <= 32 ? 0 : lb <= 32 * CW ? 1 : lb <= 128 * CW ? 2 : 3; }
+__device__ __forceinline__ u32 qclass(u32 la, u32 lb) { return la <= 32 && lb <= 256 ? 0 : lb <= 32 * CW ? 1 : lb <= 128 * CW ? 2 : 3; }
 
 // `align` computed by a block of BT threads: as warp_align (a row wavefront over column chunks,
 // CW columns per thread in registers), the boundary cells passed through shared memory with a
@@ -1572,7 +1574,7 @@ template <int BT>
 __device__ void align_one(const DevWorld& P, const Shared& S, AlShared& H, u32 cls, u32 r, u32 n, u32 gbase, u32 bar) {
     if (r >= n) return;  // the whole group leaves together
     Req q = P.req[(u64)cls * P.nthreads + r];
-    // queue 0 (la <= 32): a warp, by width; never coop_align (lb > 256 goes to row_align)
+    // queue 0 (la <= 32, lb <= 256): a warp, warp_align by width
     Al a = BT == 32 && cls == 0 ? warp_route(q.a, q.la, q.b, q.lb, S, nullptr) : block_align<BT>(q.a, q.la, q.b, q.lb, S, H, gbase, bar);
     if (threadIdx.x == gbase) P.res[(u64)cls * P.nthreads + r] = a;
 }
@@ -1677,23 +1679,49 @@ __device__ __forceinline__ u32 ed_mask(const ED& d) {
 #define SC_EW 42
 #define SC_M21 0x1fffffull
 
-extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase_unused) {
-    __shared__ u64 sc[MB];
-    __shared__ u32 stk[STK];
-    __shared__ u32 n_anchor, n_pop;
-    __shared__ u64 carry;
-    u32 w = blockIdx.x, tid = threadIdx.x;
-    u32 nc = P.ncells;
-    if (tid == 0) {
-        n_anchor = 0;
-        n_pop = 0;
-        carry = 0;
+// Inclusive scan of v over the MB threads of the block: per warp by shuffles, then the warps'
+// totals (one warp over ws, MB / 32 entries); `total` is the block's sum. Two barriers; callers
+// alternate between two ws buffers, so a scan never overwrites totals still being read.
+__device__ __forceinline__ u64 block_scan(u64 v, u64* ws, u64& total) {
+    const u32 FULL = 0xffffffffu;
+    u32 lane = threadIdx.x & 31, wp = threadIdx.x >> 5;
+    for (u32 d = 1; d < 32; d <<= 1) {
+        u64 y = __shfl_up_sync(FULL, v, d);
+        if (lane >= d) v += y;
+    }
+    if (lane == 31) ws[wp] = v;
+    __syncthreads();
+    if (wp == 0) {
+        u64 s = ws[lane];
+        for (u32 d = 1; d < 32; d <<= 1) {
+            u64 y = __shfl_up_sync(FULL, s, d);
+            if (lane >= d) s += y;
+        }
+        ws[lane] = s;
     }
     __syncthreads();
+    total = ws[MB / 32 - 1];
+    return wp > 0 ? v + ws[wp - 1] : v;
+}
+
+// step 4's free-list operations stay in shared memory when there are at most this many
+#define OPS_SH 2048
+
+extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase_unused) {
+    static_assert(MB == 32 * 32, "block_scan: one warp scans the warps' totals");
+    __shared__ u64 ws[2][MB / 32];
+    __shared__ u32 sops[OPS_SH];
+    __shared__ u32 stk[STK];
+    __shared__ u32 n_anchor, n_pop;
+    u32 w = blockIdx.x, tid = threadIdx.x;
+    u32 nc = P.ncells;
+    if (tid == 0) n_pop = 0;
+    u32 nscan = 0;  // scans so far (which ws buffer)
     u32* sorted = P.evsorted + (u64)w * nc;
     // 1. the anchors with events in merge order (phase, then anchor index): the set bits of the
     // world's mask words, phase-major, placed by a scan of their counts; each word is cleared
     u32 mw = (P.maxcol + 31) / 32, nwd = P.ncol * mw;
+    u32 A = 0;
     for (u32 c0 = 0; c0 < nwd; c0 += MB) {
         u32 q = c0 + tid, m = 0, p = 0, wd = 0;
         if (q < nwd) {
@@ -1703,28 +1731,19 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
             m = *mp;
             if (m) *mp = 0;
         }
-        u64 v = __popc(m);
-        sc[tid] = v;
-        __syncthreads();
-        for (u32 d = 1; d < MB; d <<= 1) {
-            u64 x = tid >= d ? sc[tid - d] : 0;
-            __syncthreads();
-            sc[tid] += x;
-            __syncthreads();
-        }
-        u32 pos = n_anchor + (u32)(sc[tid] - v);
+        u64 v = __popc(m), tot;
+        u32 pos = A + (u32)(block_scan(v, ws[nscan++ & 1], tot) - v);
         while (m) {
             u32 b = __ffs(m) - 1;
             m &= m - 1;
             sorted[pos++] = p * P.maxcol + wd * 32 + b;
         }
-        __syncthreads();
-        if (tid == 0) n_anchor += (u32)sc[MB - 1];
-        __syncthreads();
+        A += (u32)tot;
     }
-    u32 A = n_anchor;
+    __syncthreads();  // `sorted` complete
     // 2. exclusive scan of (lookups, events, energy record words) per anchor
     u64* off = P.evoff + (u64)w * nc;
+    u64 carry = 0;
     for (u32 c0 = 0; c0 < A; c0 += MB) {
         u32 q = c0 + tid;
         u64 v = 0;
@@ -1736,25 +1755,16 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
             u32 ew = e.hased ? 1 + __popc(ed_mask(P.ed[ix])) : 0;
             v = (u64)ew << SC_EW | (u64)e.n << SC_EV | lk;
         }
-        sc[tid] = v;
-        __syncthreads();
-        for (u32 d = 1; d < MB; d <<= 1) {
-            u64 x = tid >= d ? sc[tid - d] : 0;
-            __syncthreads();
-            sc[tid] += x;
-            __syncthreads();
-        }
-        if (q < A) off[q] = carry + sc[tid] - v;
-        __syncthreads();
-        if (tid == 0) carry += sc[MB - 1];
-        __syncthreads();
+        u64 tot, x = block_scan(v, ws[nscan++ & 1], tot);
+        if (q < A) off[q] = carry + x - v;
+        carry += tot;
     }
     u32 E = (u32)((carry >> SC_EV) & SC_M21), L = (u32)(carry & SC_M21), EWN = (u32)(carry >> SC_EW);
     // 3. lookups, energy records and free-list operations
     u32 ns = P.nstream[w];
     Rec* stream = P.stream + (u64)w * P.scap;
     u32 now = (u32)(P.step0[w] + done + 1);
-    u32* ops = P.ops + (u64)w * 3 * nc;
+    u32* ops = E <= OPS_SH ? sops : P.ops + (u64)w * 3 * nc;
     u32 ne = P.energy ? P.nerec[w] : 0;
     for (u32 q = tid; q < A; q += MB) {
         u64 ix = ev_index(P, w, sorted[q]);
@@ -1851,15 +1861,26 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
 }
 
 // CELL_ENERGY, before a step's phases: World::energy_influx. Each cell takes its influx
-// a = min(max(E_MAX - e, 0), E_INFLUX); diffusion reads the neighbours after their influx (each
-// thread works theirs out again), with the CPU's arithmetic: c + d * (((up + dn) + l + r) - 4c);
-// then the cap. Result to ce2 (the host copies it to ce). The sums of a (influx) and of the cap
+// a = min(max(E_MAX - e, 0), E_INFLUX); diffusion reads the neighbours after their influx (from
+// ce2, influx_kernel's), with the CPU's arithmetic: c + d * (((up + dn) + l + r) - 4c); then the
+// cap. Result to ce, in place (a thread reads no other cell's ce). The sums of a (influx) and of the cap
 // excess (heat_cap) are the host's: each block of FB cells writes a header word (bits 0-8: cells
 // whose a is exactly E_INFLUX, 9-17: other nonzero a, 18-26: cells over the cap, 32-63: offset of
 // its values in fval), and its values in cell order: per other nonzero a, the number of
 // E_INFLUX cells before it in the block and the value; then each cap excess. A zero adds nothing
 // to a sum (which is never -0), so zeros are left out. A stopped world is left as it is.
 #define FB 256
+// With diffusion, first each cell's energy after its influx, e + a, to ce2 (the same arithmetic as
+// field_kernel's, so the same bits): computed once, not by each of the four neighbours (FP64 is
+// slow on these cards: field_kernel took twice as long).
+extern "C" __global__ void __launch_bounds__(FB) influx_kernel(const __grid_constant__ DevWorld P) {
+    u32 w = blockIdx.y, c = blockIdx.x * FB + threadIdx.x;
+    if (c >= P.ncells || P.extinct[w]) return;
+    u64 g = (u64)w * P.ncells + c;
+    double e = P.ce[g];
+    P.ce2[g] = e + fmin(fmax(P.e_max - e, 0.0), P.e_influx);
+}
+
 extern "C" __global__ void __launch_bounds__(FB) field_kernel(const __grid_constant__ DevWorld P, u32 sidx) {
     __shared__ u32 cnt[3][FB / 32];
     __shared__ u32 sbase;
@@ -1869,7 +1890,6 @@ extern "C" __global__ void __launch_bounds__(FB) field_kernel(const __grid_const
     u64 base = (u64)w * P.ncells;
     u64* hdr = P.fhdr + ((u64)w * P.drain + sidx) * P.nblk + b;
     if (P.extinct[w]) {
-        if (c < P.ncells) P.ce2[base + c] = P.ce[base + c];
         if (tid == 0) *hdr = 0;
         return;
     }
@@ -1878,17 +1898,13 @@ extern "C" __global__ void __launch_bounds__(FB) field_kernel(const __grid_const
     bool isinf = false, isx = false, isover = false;
     if (c < P.ncells) {
         u32 gx = P.gx, gy = P.gy, x = c % gx, y = c / gx;
-        const double* ce = P.ce + base;
-        double e = ce[c];
+        const double* ce2 = P.ce2 + base;
+        double e = P.ce[base + c];
         a = fmin(fmax(cap - e, 0.0), inf);
         double out = e + a;
         if (d > 0.0) {
-            u32 up = (y + gy - 1) % gy, dn = (y + 1) % gy, l = (x + gx - 1) % gx, r = (x + 1) % gx;
-            double vu = ce[up * gx + x], vd = ce[dn * gx + x], vl = ce[y * gx + l], vr = ce[y * gx + r];
-            vu = vu + fmin(fmax(cap - vu, 0.0), inf);
-            vd = vd + fmin(fmax(cap - vd, 0.0), inf);
-            vl = vl + fmin(fmax(cap - vl, 0.0), inf);
-            vr = vr + fmin(fmax(cap - vr, 0.0), inf);
+            u32 up = y == 0 ? gy - 1 : y - 1, dn = y + 1 == gy ? 0 : y + 1, l = x == 0 ? gx - 1 : x - 1, r = x + 1 == gx ? 0 : x + 1;
+            double vu = ce2[up * gx + x], vd = ce2[dn * gx + x], vl = ce2[y * gx + l], vr = ce2[y * gx + r];
             double nb = vu + vd + vl + vr;
             out = out + d * (nb - 4.0 * out);
             if (out > cap) {
@@ -1897,7 +1913,7 @@ extern "C" __global__ void __launch_bounds__(FB) field_kernel(const __grid_const
                 isover = true;
             }
         }
-        P.ce2[base + c] = out;
+        P.ce[base + c] = out;
         isinf = a != 0.0 && a == inf;
         isx = a != 0.0 && a != inf;
     }

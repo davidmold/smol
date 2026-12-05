@@ -2475,6 +2475,38 @@ split so that smol-gpu can call them).
 
 Same session: the spike made 1,325 steps/s (§45: 1,324), so the sessions are comparable.
 
+## 47. smol-gpu: stage 2 review follow-up, measured before changing (Dec 5)
+
+A reviewer proposed six small changes. Profiled first (nsys on aida): big_b1 spends per step
+~311 us in act, 93 us in the merge (22%), 25 us in field_kernel and 1.9 us copying ce2 to ce
+(it runs without the alignment queue); the 64-world batch spends 44% in align_kernel, 38% act,
+17% replay, under 1% merge. Only ~11 blocks per align launch are busy, so the longest alignment
+sets its time. Kept (all byte-identical):
+
+- **merge_kernel**: a warp-shuffle block scan (2 barriers per 1024 anchors instead of 22) and
+  the free-list operations in shared memory when they fit: 93 -> 85 us. Its remaining time is
+  one SM gathering the anchors' scattered `Ev`/`ED`; fusing steps 2 and 3 to load them once was
+  slower (90 us: the scan's barriers stop warps overlapping chunks), so it was dropped.
+- **influx_kernel**: field_kernel was FP64-bound (each cell recomputed its four neighbours'
+  influx; without that it took 13.2 us instead of 24.6). Each cell's e + a is now computed once
+  into ce2 (same arithmetic, same bits) and field_kernel writes ce in place: 26.5 -> 16.9 us
+  with the copy gone.
+- **queue 0 only for lb <= 256**: a short label against a longer strand went to row_align, ~2.7
+  times as slow as block_align (bench-align 30 x 600: 58 against 22.6 us); it now goes by width
+  to block_align. align_kernel 50.2 -> 47.8 us per launch.
+
+Measured and not kept: block_align with 2 columns per thread (a wavefront step costs ~115-135 ns
+with 2 or 4 columns, so it was no faster, sometimes slower; the same per-step cost is why
+shuffle-based warp_align is no faster per step); queue 1 through warp_route (0-9% faster up to
+64 columns, 3% slower near 128; not the longest alignments); the known-species upload's
+allocation and sync (~10 us per drain). Open: big_b1's kernels take ~410 us per step but a step
+~580 us, and the gap does not shrink with a longer drain, so it is per step (host-side launches
+or output writing), the next lever.
+
+**Gates: all pass** (B0-B4 as §46). **B5** (`speed_b5.tsv`): big_b1 1,719 steps/s (§46: 1,664,
++3.3%), 64 small worlds 323.5 (316.6, +2.2%), big classic 2,410 (2,395); the spike 1,326, so
+the sessions are comparable.
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product
