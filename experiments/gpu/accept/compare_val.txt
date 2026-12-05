@@ -1,0 +1,38 @@
+s18018   7 files IDENTICAL
+s19019   9 files IDENTICAL
+s20020   27 files DIFFER
+    qnn.tsv: missing
+s21021   7 files IDENTICAL
+s22022   27 files DIFFER
+    qnn.tsv: missing
+s23023   27 files DIFFER
+    qnn.tsv: missing
+s24024   9 files IDENTICAL
+s25025   7 files IDENTICAL
+s26026   27 files DIFFER
+    qnn.tsv: missing
+s27027   27 files DIFFER
+    qnn.tsv: missing
+s28028   27 files DIFFER
+    qnn.tsv: missing
+s29029   7 files IDENTICAL
+s30030   7 files IDENTICAL
+s31031   7 files IDENTICAL
+s32032   7 files IDENTICAL
+s33033   8 files IDENTICAL
+s34034   10 files IDENTICAL
+s35035   7 files IDENTICAL
+s36036   7 files IDENTICAL
+s37037   11 files IDENTICAL
+s38038   7 files IDENTICAL
+s39039   10 files IDENTICAL
+s40040   7 files IDENTICAL
+s41041   8 files IDENTICAL
+s42042   23 files IDENTICAL
+s43043   7 files IDENTICAL
+s44044   7 files IDENTICAL
+s45045   27 files DIFFER
+    qnn.tsv: missing
+s46046   7 files IDENTICAL
+s47047   8 files IDENTICAL
+TOTAL: 30 runs, 383 files, 7 problems, 7 runs with differences
