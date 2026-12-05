@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trim a GZIPLOGS run's logs back to a checkpoint step, before resuming from it.
+"""Trim a run's logs back to a checkpoint step, before resuming from it (e.g. after a crash).
 
     trim_logs.py RUN_DIR STEP [--dry]
 
@@ -10,9 +10,18 @@ before STEP and drops the rest (including a final member cut off by a crash), so
 resumed from checkpoint_STEP does not log the same steps twice. The file is truncated in
 place; the dropped tail is saved as *.trimmed_tail. A member that straddles STEP is reported and kept whole.
 
-Step column: species.tsv col 2 (born), others col 1 (popdy is comma-separated). Rows within a\nlog are in step order, so only each member's first and last rows are read.
+Step column: species.tsv col 2 (born), others col 1 (popdy is comma-separated). Rows within a
+log are in step order, so only each member's first and last rows are read.
+
+Plain (uncompressed) logs are trimmed by row: popdy001.dat, species.tsv, copies.tsv and lives.tsv
+when GZIPLOGS is off, and always energy.tsv and energy_sp.tsv (CELL_ENERGY runs): the header and
+every complete row at or before STEP are kept. grid.snap is trimmed by frame (16-byte header:
+step, gx, gy, length, then the zlib data): frames at or before STEP are kept, and a frame cut off
+by a crash is dropped. Rows and frames dropped are saved as *.trimmed_tail, as for the gzip logs.
+Old checkpoints after STEP are left alone (a resumed run overwrites them in time), and stdout is
+not touched: send the resumed run's stdout to a new file.
 """
-import os, re, sys, zlib
+import os, re, struct, sys, zlib
 
 def members(path):
     """Stream the file: [(start, end, first_line, last_line, complete)] per gzip member."""
@@ -87,4 +96,52 @@ def main():
                 o.write(i_.read())
             os.truncate(path, keep)
 
+def trim_plain(run, step, dry):
+    """Row-based trim of uncompressed logs (header and rows at or before STEP kept)."""
+    for f, col in [("popdy001.dat", 0), ("species.tsv", 1), ("copies.tsv", 0), ("lives.tsv", 0),
+                   ("energy.tsv", 0), ("energy_sp.tsv", 0)]:
+        path = os.path.join(run, f)
+        if not os.path.exists(path):
+            continue
+        keep = 0; pos = 0
+        with open(path, "rb") as fh:
+            for line in fh:
+                end = pos + len(line)
+                if not line.endswith(b"\n"):
+                    break                          # a row cut off by a crash
+                st = step_of(line, col)
+                if st is not None and st > step:
+                    break
+                keep = end; pos = end
+        size = os.path.getsize(path)
+        print(f"{f}: {size} bytes -> keep {keep} bytes")
+        if not dry and keep < size:
+            with open(path, "rb") as i_, open(path + ".trimmed_tail", "wb") as o:
+                i_.seek(keep); o.write(i_.read())
+            os.truncate(path, keep)
+
+def trim_snap(run, step, dry):
+    """Frame-based trim of grid.snap."""
+    path = os.path.join(run, "grid.snap")
+    if not os.path.exists(path):
+        return
+    size = os.path.getsize(path); keep = 0; n = 0
+    with open(path, "rb") as fh:
+        while True:
+            h = fh.read(16)
+            if len(h) < 16:
+                break
+            st, gx, gy, ln = struct.unpack("<4I", h)
+            if st > step or keep + 16 + ln > size:
+                break
+            fh.seek(ln, 1); keep += 16 + ln; n += 1
+    print(f"grid.snap: {size} bytes -> keep {keep} bytes ({n} frames)")
+    if not dry and keep < size:
+        with open(path, "rb") as i_, open(path + ".trimmed_tail", "wb") as o:
+            i_.seek(keep); o.write(i_.read())
+        os.truncate(path, keep)
+
 main()
+_run, _step = sys.argv[1], int(sys.argv[2])
+trim_plain(_run, _step, "--dry" in sys.argv)
+trim_snap(_run, _step, "--dry" in sys.argv)
