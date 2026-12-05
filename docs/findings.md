@@ -1251,6 +1251,13 @@ copying speed; without the pressure it is roughly neutral (comes and goes). Toge
 **Caveats:** at q = 0 only 4 runs live long enough to score (survivors may be biased towards
 self-scan); one trend test on 41 runs; snapshots scored every 200k.
 
+**Added 5 Dec: what the self-copy probe costs.** Measured on these worlds (q = 0.5 and 1, three
+seeds each at 100k and 2M, PHASED 1, one thread; `docs/gpu_buildout.md`, stage 3): the probe's
+cache misses 0.09-2.0 times per step (0.013-0.17 per 1,000 molecule-steps), each 26-120 us,
+**1-7% of the CPU time**, so PARASITEFREE barely slows a run. The lengths are skewed: the median
+probe runs 120-640 interpreter steps, but 1-28% run to the 15,000-step cap (non-self-copiers
+running all three trials), and single probes take up to 20-28 ms.
+
 ## 31. Time-shift matrix: parasites against host worlds from every other time (Nov 20)
 
 Details: `experiments/parasites/timeshift.sh`, `timeshift_agg.py`, `timeshift_results.txt`. Runs on aida

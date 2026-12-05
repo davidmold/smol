@@ -47,6 +47,31 @@ options the spike supports, plus run control:
 `COMPAT_*`, `ENCOUNTER_TURN`, `QSEARCH`, `BINDLEN`, `BIND_T`, `DISTURB`, `DAMAGE`), each only
 when an experiment needs it, each with its own `--check` gate.
 
+*Parked (Dec 5): `PARASITEFREE` (1, 2, `PFPROB`) together with the old-rules switches
+(`COMPAT_PARTNER`, `ENCOUNTER_TURN`, `COMPAT_DELETION`), one piece when an experiment needs it
+(likely the parasite dose series, `experiments/parasites/dose.sh`: 50 small worlds, a batch).*
+The plan: (1) first measure on the CPU how often `can_self_copy` misses its cache, since a miss
+is up to 3 x 5000 interpreter steps on one GPU thread (~1 ms, stalling its phase), and that rate
+decides whether the GPU still pays; (2) `self_copy_probe` on the device: the interpreter
+(`exec_step`, `copy`, `cleave`) made to run on two scratch strands as well as on cells, mutation
+off, the product compared instead of placed, alignments inline, seeds `0x5eed + trial`; (3) a
+device cache, sequence key -> result (speed only); (4) misses in queue mode go to a probe queue
+and kernel, then replay (as large alignments), inline in warp mode; (5) `place_product`'s
+blocking, the `PFPROB` draw (only when < 1), `dissolve_lost`, the blocked / pfpassed counters
+in the Step lines; (6) gates: a probe harness (GPU against CPU `self_copy_probe` on random
+sequences and real pfree species), then `--check` and byte-identity on PARASITEFREE 1, 2 with
+PFPROB < 1, and the old-rules switches.
+
+*Step (1) measured (Dec 5, CPU PHASED 1, THREADS 1, `runs/pfree` q = 0.5 and 1, 3 seeds each at
+100k and 2M, 5000 steps from the checkpoint; the cache starts empty there).* Steady state: 0.09
+to 2.0 misses per step (0.013 to 0.17 per 1,000 molecule-steps), 26 to 120 us of CPU per miss,
+1-7% of CPU time. The lengths are skewed: median 120-640 interpreter steps, but 1-28% of probes
+run to the 15,000-step cap, and single probes take up to 20-28 ms on the CPU. In a 64-world
+batch each of the ~20 phases waits for its longest probe: simulated from the measured probe
+streams, a GPU thread even 3x slower than a CPU core gives ~130 steps/s (1.2x the whole CPU,
+12 x ~600 steps/s from the dose logs); 10x slower gives 0.5x. Without probes (old rules only)
+the estimate is ~2.9x. So PARASITEFREE on the GPU does not pay as designed; not built.
+
 ## 3. Design (stage 1)
 
 The spike's device step is unchanged. What changes is what the device records and when the host
