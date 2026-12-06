@@ -306,7 +306,7 @@ evidence for the primary or secondary questions. Note: a very short sequence (e.
 can be a substring of a copier by chance; the report gives each candidate's length and where
 it occurs in the copier (prefix, suffix, inside).
 
-## Knockout control corrected; positive-control calibration (decided 7 Dec 2026, after the 2M knockouts)
+## Knockout control corrected; positive-control calibration (decided 6 Dec 2026, after the 2M knockouts)
 
 David's decision after seeing the 2M knockouts (`s1/knockout_2M.txt`: no helper, 1 parasite, 19
 neutral).
