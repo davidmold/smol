@@ -494,6 +494,10 @@ struct DevWorld {
     vmigrate: u32,
     v_mfrac: f64,
     vmig: u64,
+    vdivlog: u32,
+    divcap: u32,
+    divlog: u64,
+    ndiv: u64,
 }
 unsafe impl DeviceRepr for DevWorld {}
 
@@ -593,6 +597,10 @@ struct Dev {
     phist: CudaSlice<u64>,
     st1: CudaSlice<u8>,
     cell1: CudaSlice<u32>,
+    /// V_DIVLOG: the vesicle death and division records (4 u32 each, divcap per world) and counts
+    divlog: CudaSlice<u32>,
+    ndiv: CudaSlice<u32>,
+    divcap: usize,
 }
 
 fn ptr<T>(s: &CudaSlice<T>, st: &CudaStream) -> u64 {
@@ -829,6 +837,12 @@ impl Dev {
         let (shuf, dbgon) = (ves && (c0.v_shuffle > 0 || c0.v_migrate > 0), ves && c0.v_debug);
         let mig = ves && c0.v_migrate > 0;
         let vmig = s.alloc_zeros::<u32>(on(mig, nw * (8 * ncells + 4 * nves))).unwrap();
+        // V_DIVLOG: room for 64 deaths or divisions per vesicle per drain (an early drain when
+        // a step might not fit)
+        let divon = ves && c0.v_divlog;
+        let divcap = 64 * nves + 1024;
+        let divlog = s.alloc_zeros::<u32>(on(divon, nw * divcap * 4)).unwrap();
+        let ndiv = s.alloc_zeros::<u32>(nw).unwrap();
         let vmark = s.alloc_zeros::<u32>(on(ves, nw * nves)).unwrap();
         let vcnt = s.alloc_zeros::<u32>(on(ves, 2 * nw * nves)).unwrap();
         let vev = s.alloc_zeros::<u64>(on(ves, nw * nves * 3 * c0.v_cap * 5)).unwrap();
@@ -966,6 +980,10 @@ impl Dev {
             vmigrate: if ves { c0.v_migrate as u32 } else { 0 },
             v_mfrac: c0.v_migrate_frac,
             vmig: ptr(&vmig, s),
+            vdivlog: divon as u32,
+            divcap: divcap as u32,
+            divlog: ptr(&divlog, s),
+            ndiv: ptr(&ndiv, s),
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
@@ -979,7 +997,7 @@ impl Dev {
             keys, order, stats, _keep: keep, dw, nw, ncells, fcap, scap, acap, kcap, t_dl: 0.0, t_host: 0.0,
             spc, spsize, spused: vec![vec![false; spsize]; nw], spcount: vec![0; nw],
             ce, tank, erec, erec_end, fhdr, fval, deaths, energy, offlog, drain, nblk, ecap, fvcap, dcap,
-            ves, skeys, dbg, ndbg, dbgcap, phist, st1, cell1,
+            ves, skeys, dbg, ndbg, dbgcap, phist, st1, cell1, divlog, ndiv, divcap,
         }
     }
 
@@ -1004,12 +1022,24 @@ impl Dev {
         for (w, &e) in err.iter().enumerate() {
             if e != 0 {
                 die(&format!(
-                    "{}: device error flags {e:#x} (1: species stream full, 4: sequence arena full, 8: kin log full, 32: energy records full, 64: field log full, 128: death log full: lower --drain; 256: V_DEBUG records full; 2: replay mismatch; 16: pointer position past 65535)",
+                    "{}: device error flags {e:#x} (1: species stream full, 4: sequence arena full, 8: kin log full, 32: energy records full, 64: field log full, 128: death log full: lower --drain; 256: V_DEBUG records full; 512: V_DIVLOG records full; 2: replay mismatch; 16: pointer position past 65535)",
                     runs[w].dir.display()
                 ));
             }
         }
         let ctr = if counters { s.clone_dtoh(&self.ctr).unwrap() } else { Vec::new() };
+        // V_DIVLOG: this drain's vesicle deaths and divisions, to each run's divlog.tsv.gz
+        if self.dw.vdivlog != 0 {
+            let nd = s.clone_dtoh(&self.ndiv).unwrap();
+            for (w, r) in runs.iter().enumerate() {
+                let k = nd[w] as usize;
+                if k > 0 {
+                    let recs = s.clone_dtoh(&self.divlog.slice(w * self.divcap * 4..(w * self.divcap + k) * 4)).unwrap();
+                    ves::divlog(&r.dir, &recs).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())));
+                }
+            }
+            s.memset_zeros(&mut self.ndiv).unwrap();
+        }
         // this drain's records, sequences and kin pairs, per world
         let t0 = Instant::now();
         let data: Vec<(Vec<u64>, Vec<u8>, Vec<u64>)> = (0..nw)
@@ -1792,8 +1822,54 @@ fn bench_align(args: &[String]) {
     }
 }
 
+/// smol-gpu knockout CKPT OUTDIR CELLS: B2a Stage 1's knockout (experiments/b2/B2_PLAN.md), on
+/// the host only. Removes the molecules on the cells listed in the file CELLS (lines "x y", the
+/// checkpoint's molecule coordinates) with World::knock_out (a removed molecule's partner is
+/// freed), and writes the result as OUTDIR's checkpoint at the same step (same config, RNG and
+/// species counter), to be resumed with --reseed.
+fn knockout_cmd(a: &[String]) {
+    if a.len() != 3 {
+        die("usage: smol-gpu knockout CKPT OUTDIR CELLS");
+    }
+    let path = Path::new(&a[0]);
+    let text = read_gz(path);
+    let lines: Vec<&str> = text.lines().collect();
+    let ci = lines.iter().position(|l| l.starts_with("CONFIG ")).unwrap_or_else(|| die("no CONFIG in checkpoint"));
+    let n: usize = lines[ci][7..].trim().parse().unwrap();
+    let cfg_text = lines[ci + 1..ci + 1 + n].join("\n");
+    let cfg = vworld(Config::parse(&cfg_text).unwrap_or_else(|e| bail(path, e)));
+    let mut world = World::restore(&cfg, &text).unwrap_or_else(|e| bail(path, e));
+    let cells: Vec<usize> = std::fs::read_to_string(&a[2])
+        .unwrap_or_else(|e| die(&format!("{}: {e}", a[2])))
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| {
+            let v: Vec<usize> = l.split_whitespace().map(|x| x.parse().unwrap_or_else(|_| die(&format!("bad cell line: {l}")))).collect();
+            if v.len() != 2 || v[0] >= world.gx() || v[1] >= world.gy() {
+                die(&format!("bad cell line: {l}"));
+            }
+            world.cell(v[0], v[1])
+        })
+        .collect();
+    struct Nop;
+    impl Observer for Nop {
+        fn new_species(&mut self, _: u32, _: u64, _: i64, _: i64, _: &[u8]) {}
+        fn product(&mut self, _: u32, _: u32, _: u32, _: bool) {}
+    }
+    let empty = cells.iter().filter(|&&c| world.grid()[c] == 0).count();
+    let removed = world.knock_out(&cells, &mut Nop);
+    let out = Path::new(&a[1]);
+    std::fs::create_dir_all(out).unwrap_or_else(|e| bail(out, e));
+    let name = write_checkpoint(out, &world, &cfg_text).unwrap_or_else(|e| bail(out, e));
+    eprintln!("smol-gpu knockout: {} cells listed, {removed} molecules removed ({empty} cells empty), {} left; wrote {name}", cells.len(), world.count());
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("knockout") {
+        knockout_cmd(&args[2..]);
+        return;
+    }
     if args.get(1).map(String::as_str) == Some("bench-align") {
         bench_align(&args);
         return;
@@ -1891,9 +1967,9 @@ fn main() {
             if chem(c) != chem(c0) {
                 die(&format!("{}: a batch needs the same CELL_ENERGY, LYSIS, E_* and OFFSPRINGLOG", p.display()));
             }
-            let vp = |c: &Config| (c.vesicles, c.vgridx, c.vgridy, c.v_cap, c.v_decay.to_bits(), c.v_shuffle, c.v_debug, (c.v_break, c.v_migrate, c.v_migrate_frac.to_bits()));
+            let vp = |c: &Config| (c.vesicles, c.vgridx, c.vgridy, c.v_cap, c.v_decay.to_bits(), c.v_shuffle, c.v_debug, (c.v_break, c.v_migrate, c.v_migrate_frac.to_bits(), c.v_divlog));
             if vp(c) != vp(c0) {
-                die(&format!("{}: a batch needs the same VESICLES, VGRIDX, VGRIDY, V_CAP, V_DECAY, V_SHUFFLE, V_BREAK, V_MIGRATE, V_MIGRATE_FRAC and V_DEBUG", p.display()));
+                die(&format!("{}: a batch needs the same VESICLES, VGRIDX, VGRIDY, V_CAP, V_DECAY, V_SHUFFLE, V_BREAK, V_MIGRATE, V_MIGRATE_FRAC, V_DIVLOG and V_DEBUG", p.display()));
             }
         }
         runs.push(r);

@@ -77,6 +77,7 @@ typedef unsigned char u8;
 #define ERR_FIELD 64
 #define ERR_DEATH 128
 #define ERR_DBG 256
+#define ERR_DIVLOG 512
 
 // stream record kinds (| SK_ID: the species id is known, in `off`, and there is no sequence)
 #define SK_PLACED 1
@@ -259,6 +260,9 @@ struct DevWorld {
     u32 vbreak, vmigrate;  // V_BREAK, V_MIGRATE (0: off)
     double v_mfrac;        // V_MIGRATE_FRAC
     u32* vmig;          // V_MIGRATE scratch, per world: 8 * ncells + 2 * nves words (vesicles.cu vmigrate)
+    u32 vdivlog, divcap;  // V_DIVLOG; records per world per drain
+    u32* divlog;        // V_DIVLOG: per world, divcap records of 4 u32 (vesicles.cu vdlog)
+    u32* ndiv;          // V_DIVLOG: per world, records this drain
 };
 
 // the batch stopped before this step (an early drain): every kernel of the step does nothing

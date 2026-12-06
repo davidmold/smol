@@ -790,6 +790,12 @@ impl World {
         ok
     }
 
+    /// The PARASITEFREE probe (can_self_copy) for tools: B2a's census uses it as Part B's
+    /// "cannot copy itself" test (experiments/b2/B2_PLAN.md).
+    pub fn self_copies(&mut self, seq: &[u8]) -> bool {
+        self.can_self_copy(seq)
+    }
+
     /// near: the molecule that made the product; other: its partner in the reaction.
     fn place_product(&mut self, seq: Vec<u8>, near: usize, other: usize, sp_act: u32, sp_pas: u32, obs: &mut dyn Observer) {
         // PARASITEFREE 1: block every product that cannot copy itself.
@@ -928,6 +934,45 @@ impl World {
                     };
                     self.release(other, sa, sp, obs);
                 }
+            }
+        }
+        n
+    }
+
+    /// Knockout (B2a Stage 1, experiments/b2/B2_PLAN.md): remove the molecules in these cells. A
+    /// removed molecule's partner, if it is not removed too, is freed with its bond's species,
+    /// as when one member of a pair decays under DECAY_INDEPENDENT (its species re-read from its
+    /// possibly changed sequence). Empty cells are skipped. Returns the number removed.
+    pub fn knock_out(&mut self, cells: &[usize], obs: &mut dyn Observer) -> usize {
+        let idxs: Vec<usize> = cells.iter().filter(|&&c| self.grid[c] != 0).map(|&c| (self.grid[c] - 1) as usize).collect();
+        let gone: std::collections::HashSet<usize> = idxs.iter().copied().collect();
+        let mut n = 0;
+        for &idx in &idxs {
+            if !self.mols[idx].alive {
+                continue;
+            }
+            let freed = match self.pair_of(idx) {
+                Some((a, p)) => {
+                    let other = if a == idx { p } else { a };
+                    let (sa, sp) = match &self.mols[a].bond {
+                        Bond::Active { sp_act, sp_pas, .. } => (*sp_act, *sp_pas),
+                        _ => unreachable!("pair_of: the first is active"),
+                    };
+                    (!gone.contains(&other)).then_some((other, sa, sp))
+                }
+                None => None,
+            };
+            // both members of a removed pair: clear the bond first, so neither is freed
+            if let Some((a, p)) = self.pair_of(idx) {
+                if gone.contains(&a) && gone.contains(&p) {
+                    self.mols[a].bond = Bond::Free;
+                    self.mols[p].bond = Bond::Free;
+                }
+            }
+            self.remove(idx);
+            n += 1;
+            if let Some((other, sa, sp)) = freed {
+                self.release(other, sa, sp, obs);
             }
         }
         n

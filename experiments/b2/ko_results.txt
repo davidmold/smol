@@ -1,0 +1,13 @@
+KO 2026-12-06 19:55:08 new /home/davidmold/smol-b2ko/target/release/smol-gpu, gated /home/davidmold/smol-b2mix/target/release/smol-gpu
+k1 default unchanged: 5 of 5 D2-like worlds identical, new build vs gated build (100k, batch)
+k1 CPU smol base.conf 50k, new vs main: identical: 5 files (bytes) and progress lines (50 lines)
+k2 V_DIVLOG 1 changes nothing else: 5 of 5 worlds identical but for divlog.tsv.gz (w0: 40127 records)
+k3 divlog /home/davidmold/gpuruns/b2ko/gates/k3/w0: IDENTICAL to the V_DEBUG records (35 deaths, 41 divisions, in order)
+k3 divlog /home/davidmold/gpuruns/b2ko/gates/k3/w1: IDENTICAL to the V_DEBUG records (22 deaths, 26 divisions, in order)
+k3 divlog /home/davidmold/gpuruns/b2ko/gates/k3/w2: IDENTICAL to the V_DEBUG records (43 deaths, 64 divisions, in order)
+k4 (i) empty knockout: checkpoint text unchanged
+k4 (i) both resumed 2k steps with --reseed 7: identical: 7 files (bytes) and progress lines (2 lines)
+k4 (ii) species 384896: smol-gpu knockout: 2975 cells listed, 2975 molecules removed (0 cells empty), 6755 left; wrote checkpoint_500000.txt.gz
+k4 (ii) knock /home/davidmold/gpuruns/b2ko/gates/k4/sp/checkpoint_500000.txt.gz: PASS: 2975 removed of 2975 cells listed, 589 partners freed, 6755 left
+k5 lineage replay, 5 hand-made cases: PASS
+KO tool gates: PASS

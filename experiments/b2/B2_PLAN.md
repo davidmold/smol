@@ -150,3 +150,53 @@ and the number of those lineages still alive at 5,000 steps.
 1. Census and knockout tools, tested on D2 worlds (the m = 0 and m = 0.001 arms at 500k).
 2. All three arms to 2M (both cards). Report survival, census and candidates; run the knockouts.
 3. Continuations to 10M, census and knockouts again. Stop and report at each step.
+
+## Stage 1 tools (Order step 1, 6 Dec 2026)
+
+Built in a separate checkout (`~/smol-b2ko`); Stage 1's runs use the gated build (`~/smol-b2mix`),
+unchanged. Gates (`ko_gates.sh`, `ko_results.txt`): all pass. With the new switch off the new build
+is byte-identical to the gated one (5 D2-like worlds, 100k) and the CPU `smol` to main;
+`V_DIVLOG 1` changes no other output; its log equals the V_DEBUG death and division records,
+in order (3 worlds); an empty knockout leaves a checkpoint unchanged and resumes identically;
+a species knockout removes exactly that species' molecules, frees their partners and changes
+nothing else; the lineage replay passes hand-made cases.
+
+- **`V_DIVLOG 1`** (smol-gpu): `divlog.tsv.gz`, every vesicle death and division (step, colour
+  phase, vesicle, daughter B's vesicle, whether B replaced an occupied one), in the order they
+  happen.
+- **`smol-gpu knockout CKPT OUTDIR CELLS`**: removes the listed molecules with
+  `World::knock_out` (a removed molecule's partner is freed, its reaction ended, as one member
+  of a pair decaying under DECAY_INDEPENDENT; the partner is not removed, so knocking out a
+  species does not also remove the copiers bound to it), and writes the checkpoint.
+- **`smol-selfcopy`**: criterion (1), `World::can_self_copy` (the PARASITEFREE probe) on sequences.
+- **`census.py`**: the census as specified above, per 100k window.
+- **`knockout.py`**: (a) and (b) as specified (the control's random choice seeded from world,
+  species and step), 3 reseeds (1, 2, 3; the same seed for (a) and (b)), 5,000 steps, `V_DIVLOG 1`.
+  **Lineage tracking:** every vesicle slot carries a flag "in a tracked lineage", set at the
+  knockout for the vesicles that held the candidate (the same set for (a) and (b)); the division
+  log is replayed in order: a death clears the slot's flag, a division of a flagged vesicle counts,
+  and daughter B's slot takes the dividing vesicle's flag (so a tracked lineage spreads to its
+  daughters, and a daughter of an untracked vesicle replacing a tracked one ends that lineage;
+  daughter A stays in its slot). Readout: divisions by flagged vesicles over the 5,000 steps, and
+  flagged slots occupied at the end.
+
+**Tested on D2 worlds (500k):** census on all 30 worlds of m = 0 and m = 0.001: no candidates in
+either. Knockout controls on D2 checkpoints, verdicts as expected: the commonest copier of
+m0/w0 (2975 molecules, 179 vesicles): divisions (a)/(b) 0.44, "fewer" in 3 of 3 (removing a
+copier lowers division; criterion (1) keeps copiers out of the knockouts); a parasite of m0/w0
+(50 molecules, 7 vesicles): ratio 6.8, parasite; a species meeting (1)-(4) in m0.001/w11 (`$OY`,
+2982 molecules in 26% of vesicles, copied 298,675 times in the window): ratio 2.6, parasite.
+
+**Two issues for David (found while testing; nothing changed):**
+1. **Criterion (4) excludes nearly everything without mixing.** In D2's m = 0 worlds, of the
+   2,283 window-species that meet (2) and (3) (non-copiers copied >= 20 times, >= 20 molecules),
+   none meets (4): the most widespread reaches 6% of occupied vesicles (median of the per-window
+   best 2%). Without mixing a non-copier spreads only with its vesicle lineages. Copiers do
+   spread (the commonest occupies about 42% of vesicles at 500k), and with mixing (m = 0.001)
+   non-copiers reach up to 42% (19 window-species meet (4)). So as written, (4) all but rules
+   out F8 in M0, the arm of the primary question. The census is computed after the runs, so a
+   change here needs no rerun.
+2. **The control (b) cannot always match (a) in the same vesicles.** For an abundant species the
+   vesicles that hold it have too few other molecules: the copier control above removed 1011
+   against 2975 (shortfall 1964), `$OY` 560 against 2982. `knockout.py` reports the shortfall.
+   It will matter for any candidate that makes up most of its vesicles.

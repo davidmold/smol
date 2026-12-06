@@ -135,6 +135,29 @@ pub fn members(dir: &Path, t: u64, vgx: usize, vcap: usize, sp: &[Option<u32>]) 
     z.finish()?.flush()
 }
 
+/// V_DIVLOG: divlog.tsv.gz, one gzip member per drain: the drain's vesicle deaths and divisions
+/// (device records of 4 u32: step, kind, v, u), in step order, deaths before divisions, divisions
+/// in colour-phase order (a phase's vesicles in index order). Lines:
+///   step  D  v                     vesicle v died (V_DECAY)
+///   step  B  phase  v  u  over     v divided in colour phase `phase` (0-based); daughter B went to
+///                                  u (-1: B was empty), over 1 if u was occupied (replaced)
+pub fn divlog(dir: &Path, recs: &[u32]) -> std::io::Result<()> {
+    let mut v: Vec<[u32; 4]> = recs.chunks(4).map(|r| [r[0], r[1], r[2], r[3]]).collect();
+    v.sort_unstable();
+    let f = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("divlog.tsv.gz"))?;
+    let mut z = GzEncoder::new(std::io::BufWriter::new(f), Compression::default());
+    for [t, k, ve, u] in v {
+        if k == 0 {
+            writeln!(z, "{t}\tD\t{ve}")?;
+        } else if u == u32::MAX {
+            writeln!(z, "{t}\tB\t{}\t{ve}\t-1\t0", k - 1)?;
+        } else {
+            writeln!(z, "{t}\tB\t{}\t{ve}\t{}\t{}", k - 1, u & 0x7fff_ffff, u >> 31)?;
+        }
+    }
+    z.finish()?.flush()
+}
+
 /// V_DEBUG: vdebug.tsv.gz, every step (spec V3; read by experiments/b2/check_invariants.py).
 /// Lines, tab-separated, cells counted within the world (vesicle = cell / V_CAP):
 ///   S1 step v k:slot:state:partner:h ...   after the reactions (state F, A or P; partner: the

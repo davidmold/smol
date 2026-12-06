@@ -142,7 +142,8 @@ pub struct Config {
     /// Section 7's controls (one at a time): V_BREAK N releases every bond every N steps;
     /// V_MIGRATE N swaps each unit (a free molecule or a bound pair) with probability
     /// V_MIGRATE_FRAC with a same-size unit of another vesicle every N steps. V_MEMBERS_EVERY N:
-    /// vesmembers.tsv.gz also every N steps (0: checkpoint steps only).
+    /// vesmembers.tsv.gz also every N steps (0: checkpoint steps only). V_DIVLOG 1: divlog.tsv.gz,
+    /// every vesicle death and division (B2_PLAN.md's knockout lineages).
     pub vesicles: bool,
     pub vgridx: usize,
     pub vgridy: usize,
@@ -153,6 +154,7 @@ pub struct Config {
     pub v_migrate: u64,
     pub v_migrate_frac: f64,
     pub v_members_every: u64,
+    pub v_divlog: bool,
     pub v_seed: usize,
     pub v_seed_n: usize,
     pub v_debug: bool,
@@ -278,8 +280,9 @@ impl Config {
         let v_decay = num("V_DECAY", 0.0002)?;
         let (v_shuffle, v_break, v_migrate) = (num("V_SHUFFLE", 0.0)? as u64, num("V_BREAK", 0.0)? as u64, num("V_MIGRATE", 0.0)? as u64);
         let (v_migrate_frac, v_members_every) = (num("V_MIGRATE_FRAC", 1.0)?, num("V_MEMBERS_EVERY", 0.0)? as u64);
-        if !vesicles && v_shuffle + v_break + v_migrate + v_members_every > 0 {
-            return Err("V_SHUFFLE, V_BREAK, V_MIGRATE and V_MEMBERS_EVERY need VESICLES 1".into());
+        let v_divlog = num("V_DIVLOG", 0.0)? != 0.0;
+        if !vesicles && (v_shuffle + v_break + v_migrate + v_members_every > 0 || v_divlog) {
+            return Err("V_SHUFFLE, V_BREAK, V_MIGRATE, V_MEMBERS_EVERY and V_DIVLOG need VESICLES 1".into());
         }
         if vesicles {
             // docs/b2_vesicles.md section 7: one mixing control at a time
@@ -343,6 +346,7 @@ impl Config {
             v_migrate,
             v_migrate_frac,
             v_members_every,
+            v_divlog,
             v_seed,
             v_seed_n,
             v_debug: num("V_DEBUG", 0.0)? != 0.0,

@@ -64,6 +64,21 @@ struct VEv {
                       // order): x0 size, x1 x2 its cells (x2 NO_CELL: free), x3 the target vesicle
                       // and x4 x5 the target unit's cells (NO_CELL: skipped), x6 tries, x7 its rank in unit order
 
+// V_DIVLOG: one record per vesicle death (kind 0) or division (kind 1 + its colour phase):
+// step, kind, v, then daughter B's vesicle (NO_CELL: B empty) | bit 31 if it replaced an occupied one
+__device__ void vdlog(const DevWorld& P, u32 w, u32 now, u32 kind, u32 v, u32 u) {
+    u32 i = atomicAdd(P.ndiv + w, 1u);
+    if (i >= P.divcap) {
+        atomicOr(P.err + w, ERR_DIVLOG);
+        return;
+    }
+    u32* r = P.divlog + ((u64)w * P.divcap + i) * 4;
+    r[0] = now;
+    r[1] = kind;
+    r[2] = v;
+    r[3] = u;
+}
+
 __device__ __forceinline__ u32 vocc(const DevWorld& P, u64 vb) {
     u32 n = 0;
     for (u32 k = 0; k < P.vcap; k++) n += P.st[vb + k] != EMPTY;
@@ -343,6 +358,7 @@ __device__ u32 vdivide(const DevWorld& P, u32 w, u32 v, u32 p, u32 now, u64 key,
     for (u32 i = e0; i < e1; i++) evs[i].a = dst[evs[i].a - vb];
     *cnt |= VC_DIV;
     atomicAdd(P.ctr + (u64)w * NCTR + C_VDIV, 1ull);
+    if (P.vdivlog) vdlog(P, w, now, 1 + p, v, u == NO_CELL ? NO_CELL : u | (over << 31));
     if (P.vdebug) {
         u32 x[13] = {p, u, over, nB, m};
         for (u32 j = 0; j < 8; j++) x[5 + j] = j < m ? emp[j] : NO_CELL;
@@ -380,6 +396,7 @@ extern "C" __global__ void __launch_bounds__(MB) vops_kernel(const __grid_consta
         r.seed(vsub(key, v, VS_DEATH));
         if (r.f64() >= P.v_decay) continue;
         atomicAdd(&s_died, 1u);
+        if (P.vdivlog) vdlog(P, w, now, 0, v, NO_CELL);
         for (u32 k = 0; k < vc; k++) {
             u64 g = vb + k;
             if (P.st[g] == EMPTY) continue;
@@ -745,7 +762,7 @@ extern "C" __global__ void __launch_bounds__(MB) vmerge_kernel(const __grid_cons
         u64 c = P.ncells;
         auto near = [](u32 used, u32 cap, u64 worst) { return (u64)used + worst > cap; };
         bool full = near(ns, P.scap, 4 * c) || near(P.alen[w], P.acap, P.acap / 4) || near(P.nkin[w], P.kcap, c)
-                 || (P.offlog && near(P.ndeath[w], P.dcap, 3 * c));
+                 || (P.offlog && near(P.ndeath[w], P.dcap, 3 * c)) || (P.vdivlog && near(P.ndiv[w], P.divcap, 2 * nv));
         if (full || (P.halt_test && (sidx + 1) % P.halt_test == 0)) *P.halt = sidx + 1;
     }
 }
