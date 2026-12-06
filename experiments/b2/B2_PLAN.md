@@ -47,3 +47,19 @@ time, including vesicles overwritten before dividing), is 473 (median over the 1
 nearest non-zero multiple; the other measure, 473 / 4 = 118, also gives 100). D2 therefore runs
 `V_MIGRATE 100` with `V_DECAY 0.0005`: a migration event about every 0.4 division cycles,
 13 times as often as D1's interval of 1300.
+
+## D2: m range shifted to {0, 0.0001, 0.0003, 0.001, 0.003, 0.01} (decided 6 Dec 2026, before D2 ran)
+
+**Change, made before any D2 run:** the spec's range {0, 0.001, 0.003, 0.01, 0.03, 0.1} (section
+7, shifted down once already on 6 Dec) becomes **{0, 0.0001, 0.0003, 0.001, 0.003, 0.01}**
+(David's decision). Everything else in D2 is as specified: `V_MIGRATE 100` (V5), `V_DECAY
+0.0005` (V4), 30 worlds per m (Part B seeds k = 0..29), to 500k, survival against m with exact
+binomial 95% intervals, the parasite measures at 100k, 250k and 500k, and `m_ctl` by the spec's
+rule.
+
+**Why:** the range was set with D1's interval of 1300 in mind. At N = 100 the same m mixes about
+13 times as often per step. D1's lethal arm (m = 0.1 every 1300 steps, about 7.7e-5 of the units
+moved per step; 0/30 alive at 100k in the MIX gate) is matched at N = 100 by m of about 0.0077, so
+0.01, 0.03 and 0.1 would sit at or above a rate already known to be lethal, and D2 runs 5 times
+longer (500k against 100k). The new range spans per-step rates from about 1e-6 to 1e-4, around
+that lethal point.
