@@ -24,6 +24,11 @@
 //! (large alignments: queued and computed by thread blocks, or by the warp inside the act kernel;
 //! default: warp for one world, queue for a batch).
 //!
+//! A drain also comes early, before D steps, when one of the per-drain logs (species stream,
+//! sequence arena, kin pairs, energy records, field log, deaths) might not take another step:
+//! the run goes on as before, with the same results. --test-early-drain N forces one after every
+//! N steps of a batch as well (a test of that path).
+//!
 //! Several inputs run as one batch (same grid and chemistry, same number of steps). smol-gpu's
 //! own messages go to stderr.
 
@@ -434,6 +439,9 @@ struct DevWorld {
     ecap: u32,
     fvcap: u32,
     dcap: u32,
+    halt: u64,
+    halt_test: u32,
+    pad2: u32,
 }
 unsafe impl DeviceRepr for DevWorld {}
 
@@ -449,6 +457,8 @@ const H_NFV: usize = 5;
 const H_NDEATH: usize = 6;
 const H_EXTINCT: usize = 7;
 const H_BCOUNT: usize = 8;
+/// after the binding cache count: the batch's early-drain step count (DevWorld::halt; 0: none)
+const H_HALT: usize = 1;
 
 /// One world's energy and OFFSPRINGLOG data from one drain, for the host to add up in the CPU's
 /// order (`ledger`): per step, the field log (field_kernel) and the end of its energy records;
@@ -628,7 +638,8 @@ struct View {
 
 impl Dev {
     #[allow(clippy::too_many_arguments)]
-    fn new(ctx: &Arc<CudaContext>, runs: &[Run], cols: &[Vec<u32>], drain: usize, stats: bool, coop: u32, bcache_size: usize, queue: bool, spsize: usize) -> Dev {
+    #[allow(clippy::too_many_arguments)]
+    fn new(ctx: &Arc<CudaContext>, runs: &[Run], cols: &[Vec<u32>], drain: usize, stats: bool, coop: u32, bcache_size: usize, queue: bool, spsize: usize, halt_test: u32) -> Dev {
         assert!(spsize == 0 || spsize.is_power_of_two());
         assert!(bcache_size == 0 || bcache_size.is_power_of_two());
         let stream = ctx.new_stream().unwrap();
@@ -641,9 +652,10 @@ impl Dev {
         let maxcol = cols.iter().map(|c| c.len()).max().unwrap();
         let fcap = runs.iter().map(|r| r.world.mols().len()).max().unwrap().max(ncells);
         // room for 0.1 lookups per cell per step between drains (seen: about 0.003), with 32
-        // bytes of sequence each on average, and as many kin pairs; an overflow stops the run
-        // with an error
-        let scap = (ncells * drain / 10).max(65536);
+        // bytes of sequence each on average, and as many kin pairs; and for at least two steps
+        // at the most a step can log (3 lookups per cell): merge_kernel drains early before a
+        // log could overflow (an overflow would stop the run with an error)
+        let scap = (ncells * drain / 10).max(65536).max(2 * 3 * ncells);
         let acap = (scap * 32).min(u32::MAX as usize);
         let kcap = scap;
         let nthreads = nw * maxcol;
@@ -660,7 +672,7 @@ impl Dev {
         let arena = s.alloc_zeros::<u8>(nw * acap).unwrap();
         let ctr = s.alloc_zeros::<u64>(nw * NCTR).unwrap();
         let kin = s.alloc_zeros::<u64>(nw * kcap).unwrap();
-        let hdr = s.alloc_zeros::<u32>(H_BCOUNT * nw + 1).unwrap();
+        let hdr = s.alloc_zeros::<u32>(H_BCOUNT * nw + 1 + H_HALT).unwrap();
         let h = |k: usize| ptr(&hdr, s) + (4 * k * nw) as u64;
         let ids = s.alloc_zeros::<u32>(nw * scap).unwrap();
         let idsoff = s.alloc_zeros::<u32>(nw).unwrap();
@@ -720,13 +732,14 @@ impl Dev {
         let nreq = s.alloc_zeros::<u32>(NQ * ncol).unwrap();
         // stage 2 (one-element buffers when off). Room per world between drains: energy records
         // for 0.25 words per cell per step (big_b1: about 0.13), field values for 1/16, deaths
-        // for 1/100 (big_b1: about 1/1000); an overflow stops the run with an error
+        // for 1/100 (big_b1: about 1/1000); and each for two steps at the most a step can log
+        // (9, 3 and 2 per cell; see scap)
         let (energy, offlog) = (c0.cell_energy, c0.offspring_log);
         let nblk = ncells.div_ceil(FB);
         let on = |b: bool, n: usize| if b { n } else { 1 };
-        let ecap = on(energy, (ncells * drain / 4).max(1 << 20));
-        let fvcap = on(energy, (ncells * drain / 16).max(1 << 16));
-        let dcap = on(offlog, (ncells * drain / 100).max(1 << 16));
+        let ecap = on(energy, (ncells * drain / 4).max(1 << 20).max(2 * 9 * ncells));
+        let fvcap = on(energy, (ncells * drain / 16).max(1 << 16).max(2 * 3 * ncells));
+        let dcap = on(offlog, (ncells * drain / 100).max(1 << 16).max(2 * 2 * ncells));
         assert!(ecap < u32::MAX as usize && fvcap < u32::MAX as usize, "--drain too large for the energy logs");
         let ce = s.clone_htod(if energy { &im.ce[..] } else { &[0.0][..] }).unwrap();
         let ce2 = s.alloc_zeros::<f64>(on(energy, nw * ncells)).unwrap();
@@ -830,6 +843,9 @@ impl Dev {
             ecap: ecap as u32,
             fvcap: fvcap as u32,
             dcap: dcap as u32,
+            halt: ptr(&hdr, s) + (4 * (H_BCOUNT * nw + 1)) as u64,
+            halt_test,
+            pad2: 0,
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
@@ -850,12 +866,15 @@ impl Dev {
     /// device until read). Then every handle on the device becomes its id (resolve_kernel). Runs
     /// that have stopped have nothing in the stream. `steps`: the batch's steps. Returns each
     /// world's extinction step (0: none) and (CELL_ENERGY, OFFSPRINGLOG) its energy and death
-    /// logs, for `ledger` (`steps` still to be cut at an extinction).
-    fn drain(&mut self, runs: &mut [Run], resolve_f: &cudarc::driver::CudaFunction, put_f: &cudarc::driver::CudaFunction, counters: bool, steps: usize) -> (Vec<u32>, Vec<Option<EData>>) {
+    /// logs, for `ledger` (`steps` still to be cut at an extinction); and the steps the batch ran
+    /// (fewer than `steps` after an early drain: the kernels of the later steps did nothing).
+    fn drain(&mut self, runs: &mut [Run], resolve_f: &cudarc::driver::CudaFunction, put_f: &cudarc::driver::CudaFunction, counters: bool, steps: usize) -> (Vec<u32>, Vec<Option<EData>>, usize) {
         let s = self.stream.clone();
         let s = &s;
         let nw = self.nw;
         let hdr = s.clone_dtoh(&self.hdr).unwrap();
+        let halt = hdr[H_BCOUNT * nw + 1] as usize;
+        let steps = if halt == 0 { steps } else { steps.min(halt) };
         let part = |k: usize| &hdr[k * nw..(k + 1) * nw];
         let (err, ns, al, nk) = (part(H_ERR), part(H_NSTREAM), part(H_ALEN), part(H_NKIN));
         let (ne, nf, nd) = (part(H_NEREC), part(H_NFV), part(H_NDEATH));
@@ -987,6 +1006,7 @@ impl Dev {
         s.memcpy_htod(&offs, &mut self.idsoff).unwrap();
         // nstream, alen, nkin, nerec, nfv and ndeath are contiguous
         s.memset_zeros(&mut self.hdr.slice_mut(H_NSTREAM * nw..(H_NDEATH + 1) * nw)).unwrap();
+        s.memset_zeros(&mut self.hdr.slice_mut(H_BCOUNT * nw + 1..H_BCOUNT * nw + 1 + H_HALT)).unwrap();
         if counters {
             s.memset_zeros(&mut self.ctr).unwrap();
         }
@@ -1003,7 +1023,7 @@ impl Dev {
         }
         // the new species, for the device's known-species tables
         self.spc_add(&born, true, put_f);
-        (part(H_EXTINCT).to_vec(), edata)
+        (part(H_EXTINCT).to_vec(), edata, steps)
     }
 
     /// Empty world w's known-species table (SPECIESFORGET).
@@ -1572,6 +1592,8 @@ fn main() {
     // large alignments: queued and done by a block each (true), or by the warp in the act kernel;
     // default (measured on aida): the warp for one world, the queue for a batch
     let mut queue: Option<bool> = None;
+    // --test-early-drain N: an early drain after every N steps of a batch as well (0: off)
+    let mut halt_test = 0u32;
     let mut i = 2;
     let val = |i: usize| -> &str { args.get(i + 1).map(String::as_str).unwrap_or_else(|| die(usage)) };
     while i < args.len() {
@@ -1585,6 +1607,7 @@ fn main() {
             "--drain" => drain = val(i).parse().unwrap_or_else(|_| die("bad --drain")),
             "--coop" => coop = val(i).parse().unwrap_or_else(|_| die("bad --coop")),
             "--bcache" => bcache = val(i).parse().unwrap_or_else(|_| die("bad --bcache")),
+            "--test-early-drain" => halt_test = val(i).parse().unwrap_or_else(|_| die("bad --test-early-drain")),
             "--species-table" => spsize = Some(val(i).parse().unwrap_or_else(|_| die("bad --species-table"))),
             "--align" => {
                 queue = match val(i) {
@@ -1690,7 +1713,7 @@ fn main() {
     let queue = queue.unwrap_or(runs.len() > 1);
     // known-species table entries per world (a power of two): 8 per cell, at least 64k
     let spsize = spsize.unwrap_or_else(|| (8 * gx * gy).next_power_of_two().max(1 << 16));
-    let mut dev = Dev::new(&ctx, &runs, &cols, drain, stats, coop, bcache, queue, spsize);
+    let mut dev = Dev::new(&ctx, &runs, &cols, drain, stats, coop, bcache, queue, spsize, halt_test);
     // the species known at the start, as far as the tables hold them
     let start: Vec<(usize, u128, u32)> = runs.iter().enumerate().flat_map(|(w, r)| r.map.iter().map(move |(&k, &id)| (w, k, id))).collect();
     dev.spc_add(&start, false, &put_f);
@@ -1715,6 +1738,8 @@ fn main() {
         r.start = Instant::now();
     }
     let mut done = 0u64;
+    // batches cut short by an early drain
+    let mut early = 0u64;
     // rng state after each step of the batch, per world (to stop an extinct run where smol stops)
     let mut snaps: Vec<Vec<[u64; 4]>> = vec![Vec::new(); nw];
     while done < total {
@@ -1754,7 +1779,7 @@ fn main() {
                 let ta = Instant::now();
                 if dev.dw.e_diffuse > 0.0 {
                     let mut b = dev.stream.launch_builder(&influx_f);
-                    b.arg(&dev.dw);
+                    b.arg(&dev.dw).arg(&sidx);
                     unsafe { b.launch(field_cfg) }.unwrap();
                 }
                 let mut b = dev.stream.launch_builder(&field_f);
@@ -1809,8 +1834,11 @@ fn main() {
         // the counters are needed for progress lines (they stop with a world) and energy.tsv
         // (a world can die out at any step, so every drain)
         let counters = dev.energy || runs.iter().any(|r| r.extinct.is_none() && (r.step + d as u64) % 1000 == 0);
-        let (ext, mut edata) = dev.drain(&mut runs, &resolve_f, &put_f, counters, d);
+        let (ext, mut edata, ran) = dev.drain(&mut runs, &resolve_f, &put_f, counters, d);
         t_drain += td.elapsed().as_secs_f64();
+        if ran < d {
+            early += 1;
+        }
         // which worlds reached a step with outputs (or died out) in this batch
         let mut due = vec![false; nw];
         for (w, r) in runs.iter_mut().enumerate() {
@@ -1830,14 +1858,18 @@ fn main() {
                 r.extinct = Some(e);
                 eprintln!("smol-gpu: {}: EXTINCT at step {e}", r.dir.display());
             } else {
-                r.step += d as u64;
+                if ran < d {
+                    // an early drain: the rng as after the last step that ran
+                    r.rng.s = snaps[w][ran - 1];
+                }
+                r.step += ran as u64;
             }
             due[w] = true;
         }
         let tp = Instant::now();
         let mut p = prepare(&mut runs, &due, &mut dev, edata);
         t_prep += tp.elapsed().as_secs_f64();
-        done += d as u64;
+        done += ran as u64;
         if !check {
             pending = Some(p);
         } else {
@@ -1939,6 +1971,9 @@ fn main() {
         "smol-gpu: worlds\t{nw}\tsteps\t{done}\tseconds\t{secs:.3}\tsteps_per_s\t{:.1}\tmol_steps_per_s\t{:.4e}\tmols_start\t{mols0}\tmols_end\t{mols1}",
         done as f64 / secs, msteps / secs
     );
+    if early > 0 {
+        eprintln!("smol-gpu: early drains\t{early}\t(a per-drain log near full{})", if halt_test > 0 { ", or --test-early-drain" } else { "" });
+    }
     if profile {
         eprintln!("smol-gpu: profile\tfield_s\t{t_field:.3}\tact_s\t{t_act:.3}\tmerge_s\t{t_merge:.3}\tdrain_s\t{t_drain:.3}\t(downloads\t{:.3}\tresolving\t{:.3})\tprepare_s\t{t_prep:.3}\toutputs_s\t{t_out:.3}", dev.t_dl, dev.t_host);
     }

@@ -2514,6 +2514,31 @@ or output writing), the next lever.
 +3.3%), 64 small worlds 323.5 (316.6, +2.2%), big classic 2,410 (2,395); the spike 1,326, so
 the sessions are comparable.
 
+## 48. smol-gpu: early drains instead of "log full" (Dec 6)
+
+The B1 ensemble (`experiments/part_b/B1_ENSEMBLE_PLAN.md`) stopped in both 64-world batches at
+~25-30k steps with "device error flags 0x40": the field log (each cell's influx and cap excess,
+per step) was full. It was sized for 1/16 word per cell per step between drains (default
+`--drain` 100 here), but a step can write up to 3 words per cell when cells sit just under
+E_MAX. The gates ran one B1 world at a time and never filled it. The ensemble ran fine
+relaunched with `--drain 10`.
+
+Now every per-drain log drains itself before it can overflow: after each step, merge_kernel
+checks each world's logs against the most one step can write (3 lookups and 9 energy-record
+words per anchor; 3 field words, a kin pair and 2 deaths per cell; the sequence arena, without a
+useful bound, at 3/4 full) and, if one might not take another step, marks the batch to stop
+there. The later steps' kernels do nothing, the host drains the steps that ran and goes on with
+the rng as after the last of them (the snapshots extinctions use). Each log is sized for at
+least two such steps, so a batch always advances. Results do not change; stderr reports the
+count (`early drains N`), and `--test-early-drain N` forces one every N steps.
+
+**Tests:** (A) the ensemble's first 64 seeds fresh to 40k at the default drain: 404 early
+drains, every output file identical to the stage 2 build at `--drain 10`, and 21% faster (643
+against 529 steps/s); (B) the same 64 worlds, 6000 steps, an early drain every 7 steps against
+none, and (C) big_b1, 2000 steps, an early drain every 7 steps against the stage 2 build: both
+identical. **Gates B0-B4 all pass.** B5: big_b1 1,711 steps/s, 64 small worlds 322, big classic
+2,414 (as §47).
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product

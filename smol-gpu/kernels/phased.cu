@@ -218,7 +218,18 @@ struct DevWorld {
     u32* ndeath;
     double e_max, e_influx, e_diffuse, e_return, e_mol_max, e_lysis, e_step;
     u32 energy, lysis, offlog, nblk, drain, ecap, fvcap, dcap;
+    // early drains: the step count at which this batch stops (0: none), set by merge_kernel when a
+    // per-drain log could not take another step; halt_test N (--test-early-drain): also after
+    // every N steps of a batch, to exercise the path
+    u32* halt;
+    u32 halt_test, pad2;
 };
+
+// the batch stopped before this step (an early drain): every kernel of the step does nothing
+__device__ __forceinline__ bool halted(const DevWorld& P, u32 sidx) {
+    u32 h = *(volatile const u32*)P.halt;
+    return h != 0 && sidx >= h;
+}
 
 #define NSTATS 17
 // stats: 0 actions, 1 encounters (alignments for binding), 2 binds, 3 instructions,
@@ -1506,6 +1517,7 @@ template <bool E>
 __device__ void act_body(const DevWorld& P, u32 sidx, u32 done, u32 phase) {
     __shared__ Shared S;
     __shared__ BlockCtr bc;
+    if (halted(P, sidx)) return;
     if (threadIdx.x < CB * NCTR) bc.c[threadIdx.x / NCTR][threadIdx.x % NCTR] = 0;
     if (threadIdx.x == 0) bc.w0 = blockIdx.x * blockDim.x / P.maxcol;
     // every lane stays to the end: in warp mode the warp computes large alignments together
@@ -1582,6 +1594,7 @@ __device__ void align_one(const DevWorld& P, const Shared& S, AlShared& H, u32 c
 extern "C" __global__ void __launch_bounds__(512, 2) align_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done, u32 phase) {
     __shared__ Shared S;
     __shared__ AlShared H;
+    if (halted(P, sidx)) return;
     const u32* nq = P.nreq + phase * NQ;
     u32 n0 = nq[0], n1 = nq[1], n2 = nq[2], n3 = nq[3];
     if (n0 + n1 + n2 + n3 == 0) return;
@@ -1608,6 +1621,7 @@ extern "C" __global__ void __launch_bounds__(512, 2) align_kernel(const __grid_c
 template <bool E>
 __device__ void replay_body(const DevWorld& P, u32 sidx, u32 done, u32 phase) {
     __shared__ Shared S;
+    if (halted(P, sidx)) return;
     const u32* nq = P.nreq + phase * NQ;
     u32 n = nq[0] + nq[1] + nq[2] + nq[3];
     if (n == 0) return;
@@ -1713,6 +1727,7 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
     __shared__ u32 sops[OPS_SH];
     __shared__ u32 stk[STK];
     __shared__ u32 n_anchor, n_pop;
+    if (halted(P, sidx)) return;
     u32 w = blockIdx.x, tid = threadIdx.x;
     u32 nc = P.ncells;
     if (tid == 0) n_pop = 0;
@@ -1854,6 +1869,16 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
         if (w == 0)
             for (u32 p = 0; p < P.ncol * NQ; p++) P.nreq[p] = 0;
         if (nslots == lo + top && P.extinct[w] == 0) P.extinct[w] = now;
+        // an early drain when a log might not take one more step: at most 3 lookups and 9 energy
+        // record words per anchor, 3 field words per cell, a kin pair and 2 deaths per cell (the
+        // host sizes each log for at least two such steps); sequence bytes have no useful bound,
+        // so the arena stops at 3/4 full
+        u64 c = nc;
+        auto near = [](u32 used, u32 cap, u64 worst) { return (u64)used + worst > cap; };
+        bool full = near(ns + L, P.scap, 3 * c) || near(P.alen[w], P.acap, P.acap / 4) || near(P.nkin[w], P.kcap, c)
+                 || (P.energy && (near(P.nerec[w], P.ecap, 9 * c) || near(P.nfv[w], P.fvcap, 3 * c)))
+                 || (P.offlog && near(P.ndeath[w], P.dcap, 2 * c));
+        if (full || (P.halt_test && (sidx + 1) % P.halt_test == 0)) *P.halt = sidx + 1;
     }
     __syncthreads();
     if (fits)
@@ -1873,7 +1898,8 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
 // With diffusion, first each cell's energy after its influx, e + a, to ce2 (the same arithmetic as
 // field_kernel's, so the same bits): computed once, not by each of the four neighbours (FP64 is
 // slow on these cards: field_kernel took twice as long).
-extern "C" __global__ void __launch_bounds__(FB) influx_kernel(const __grid_constant__ DevWorld P) {
+extern "C" __global__ void __launch_bounds__(FB) influx_kernel(const __grid_constant__ DevWorld P, u32 sidx) {
+    if (halted(P, sidx)) return;
     u32 w = blockIdx.y, c = blockIdx.x * FB + threadIdx.x;
     if (c >= P.ncells || P.extinct[w]) return;
     u64 g = (u64)w * P.ncells + c;
@@ -1885,6 +1911,7 @@ extern "C" __global__ void __launch_bounds__(FB) field_kernel(const __grid_const
     __shared__ u32 cnt[3][FB / 32];
     __shared__ u32 sbase;
     __shared__ bool sok;
+    if (halted(P, sidx)) return;
     u32 w = blockIdx.y, b = blockIdx.x, tid = threadIdx.x, lane = tid & 31, wp = tid >> 5;
     u32 c = b * FB + tid;
     u64 base = (u64)w * P.ncells;
