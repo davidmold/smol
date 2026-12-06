@@ -78,3 +78,75 @@ molecules 0.58 [0.42, 0.83] vs 0.15 at 100k, 0.43 vs 0.13 at 250k, 0.23 vs 0.12 
 world was down to 153 occupied vesicles at 100k. m_ctl is the last tested value before the
 lethal step (0.003), so the MIX arm sits close to the threshold; its survival over Stage 1's 2M
 and 10M steps is not tested by D2's 500k.
+
+## Stage 1 plan (fixed 6 Dec 2026, after D2, before any Stage 1 run)
+
+This replaces the outline in spec section 6 (VES vs MIX at `m_ctl`). David's decision, made after
+seeing D2.
+
+**Why the change.** D2 shows that compartments survive only with near-perfect inheritance. With a
+median of 245 steps between divisions (V5), N = 100 gives about 2.5 migration events per vesicle
+generation, so the share of a vesicle's units swapped out per generation is about 0.025% at
+m = 0.0001, 0.07% at 0.0003 and 0.25% at 0.001, and the lethal step (0.003) is under 1%. Every
+survivable MIX arm therefore leaves inheritance more than 99% intact, so a VES-vs-MIX comparison
+is a weak test of "inheritance matters", and at `m_ctl` = 0.001 the arm also sits next to the
+extinction threshold. The primary question becomes whether a helper arises in compartments at
+all; the comparison across m is secondary.
+
+### Arms and runs
+
+| Arm | Setting |
+|---|---|
+| M0 | `V_MIGRATE 100`, `V_MIGRATE_FRAC 0` (no mixing; identical to no migration, gate m1) |
+| M03 | `V_MIGRATE 100`, `V_MIGRATE_FRAC 0.0003` |
+| M10 | `V_MIGRATE 100`, `V_MIGRATE_FRAC 0.001` (`m_ctl`) |
+
+All arms: `VESICLES 1`, 20 x 20, `V_CAP 40`, `V_DECAY 0.0005`, seed vesicles as Stage 0, classic
+chemistry, Part B seeds k = 0..29 (RANDSEED 18018 + 1001 k), the same seeds in every arm.
+30 worlds per arm to 2M; then the first 10 alive at 2M per arm (lowest k) continued to 10M.
+Checkpoints and `vesmembers.tsv.gz` every 100k (`V_MEMBERS_EVERY 100000`), all other logs as in
+D2. Before launching, estimate disk use per world from D2 and report it; aida's root has ~290 GB
+free.
+
+### Census (every 100k, from `vesmembers.tsv.gz`, copies.tsv and species.tsv)
+
+- World classes and parasite measures exactly as in D1/D2 (`classify.py` rules): fraction of
+  occupied vesicles holding a parasite, parasite share of molecules.
+- **F8 candidates** (species level): a species that (1) cannot copy itself (`can_self_copy`, as in
+  Part B), (2) was copied at least 20 times in the window and copied nothing itself, (3) has
+  >= 20 molecules, (4) occurs in >= 25% of occupied vesicles, in vesicles that also hold a copier,
+  for >= 3 consecutive 100k windows. Parasites also meet (1)-(4); the knockout separates them.
+  Report the same at family level (`families.py` clusters) as a secondary view.
+
+### Knockout (decides helper vs parasite)
+
+For each candidate, from a checkpoint inside its qualifying windows (the middle one): (a) remove
+every molecule of the candidate species; (b) control: remove the same number of molecules chosen
+at random **from the same vesicles** (so location and dilution are matched). 3 reseeds of each,
+run 5,000 steps (about 20 division cycles). Readout: divisions by the vesicles that held the
+candidate at the knockout and by their daughters (tracked by slot and lineage; Claude Code to
+choose the tracking, document it and test it on one D2 world before Stage 1 results are read),
+and the number of those lineages still alive at 5,000 steps.
+- **Helper:** (a) gives fewer divisions than (b) in >= 2 of 3 reseeds, and the pooled ratio
+  (a)/(b) is <= 0.9.
+- **Parasite:** (a) gives more divisions than (b) in >= 2 of 3 reseeds, pooled ratio >= 1.1.
+- Otherwise neutral.
+
+### Questions and decision rules
+
+- **Primary (existence):** a confirmed helper (F8) in >= 2 M0 worlds counts as "compartments
+  produce a helper class". A helper in exactly one world is reported as a single case. None in
+  any M0 world, at 2M or 10M: B2a's answer is negative for F8.
+- **Secondary (inheritance):** the fraction of worlds with >= 1 confirmed helper at 2M across M0,
+  M03, M10, tested for a decreasing trend (Cochran-Armitage, one-sided, p < 0.05). Pre-stated
+  caveat: no arm weakens inheritance by more than ~0.25% per generation, so a null here is weak
+  evidence that inheritance doesn't matter.
+- **Reported:** survival per arm at 2M and 10M (does M10, near the threshold, lose worlds over
+  long runs?), the parasite measures over time, median length, QNN, whether self-scan arises (as
+  Part A), and run speed at full occupancy.
+
+### Order
+
+1. Census and knockout tools, tested on D2 worlds (the m = 0 and m = 0.001 arms at 500k).
+2. All three arms to 2M (both cards). Report survival, census and candidates; run the knockouts.
+3. Continuations to 10M, census and knockouts again. Stop and report at each step.
