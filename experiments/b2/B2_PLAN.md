@@ -255,3 +255,53 @@ unmatched control confounds the species' effect with the amount removed.
 - **Overall verdict:** untestable if no fraction is valid; helper if at least one fraction is
   valid, a majority of the valid fractions say helper and none says parasite; parasite likewise;
   otherwise neutral. The ratio at each valid fraction is reported (dose response).
+
+## Knockout rules, revised (decided 6 Dec 2026, after the 2M census, before any knockout ran)
+
+David's decision after the 2M report: the census and candidate list at 2M were known (20 species
+candidates; which fractions could be matched, read from the checkpoints), but **no knockout had
+been run**, so no verdict was known. These rules replace "Knockout: matched-dose partial removal"
+above (fractions, removal and readout as there, except as below) and apply to all 20 candidates.
+
+### (1) Unmatchable vesicles excluded (option 2)
+
+At fraction f, a tracked vesicle v (it holds the candidate, c_v molecules of it, o_v others) with
+o_v < k_v = round(f c_v) cannot be matched. Such vesicles are **excluded at that fraction from
+both the removal and the tracked set, in (a) and in (b)** (their lineages are not counted), so the
+readout covers only vesicles where (a) and (b) remove exactly the same number. The fraction is
+valid if at least **80%** of the candidate's vesicles are kept; otherwise invalid (not run).
+Reported per fraction: vesicles kept and excluded, and the candidate's share c_v / (c_v + o_v) in
+each excluded vesicle (and the median share in the kept ones). Exclusion depends only on the
+checkpoint, never on an outcome. It drops the vesicles where the candidate dominates, probably
+where any effect is strongest, so it biases toward "no effect"; a verdict then applies to
+vesicles where the candidate is not dominant.
+
+### (2) Replicates, consistency and dose-response
+
+- **Replicates:** 5 reseeds (1-5, the same seed for (a) and (b)) x **2 checkpoints** per
+  candidate: the middle window of its qualifying run (as before) and the next window of the same
+  run (the previous one if the middle is the run's last). Each (checkpoint, fraction) is prepared
+  and validated separately.
+- **Per cell** (checkpoint c, valid fraction f), from the 5 seeds' divisions in the tracked
+  lineages: **helper-direction** if (a) < (b) in >= 4 of 5 seeds and the pooled ratio
+  sum(a)/sum(b) <= 0.9; **parasite-direction** if (a) > (b) in >= 4 of 5 and ratio >= 1.1; else
+  no direction.
+- **Helper (confirmed F8 if not copier-derived):** (i) every checkpoint has at least one valid
+  fraction; (ii) a majority of all valid cells are helper-direction, none is parasite-direction,
+  and each checkpoint has at least one helper-direction cell (the direction holds across
+  checkpoints); (iii) **dose-response:** at least 2 valid fractions at some checkpoint, and for
+  every checkpoint with >= 2 valid fractions the ratio at its highest valid fraction is below
+  the ratio at its lowest. A candidate meeting (i) and (ii) but with no checkpoint that has two
+  valid fractions is reported as "helper-direction, dose-response untestable", not confirmed.
+- **Parasite:** the same with the directions and the inequality in (iii) reversed.
+- **Untestable:** no valid fraction at either checkpoint. **Neutral:** anything else.
+
+### (3) Copier-derived candidates
+
+A candidate is **copier-derived** if, at its knockout checkpoint (the middle window), in at
+least half of the vesicles holding it, a co-resident copier (a species that made an exact copy in
+that window) has a sequence containing the candidate's sequence as a substring. Copier-derived
+candidates are knocked out like the others and reported separately; they do not count as F8
+evidence for the primary or secondary questions. Note: a very short sequence (e.g. 3 symbols)
+can be a substring of a copier by chance; the report gives each candidate's length and where
+it occurs in the copier (prefix, suffix, inside).
