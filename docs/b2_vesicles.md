@@ -1,9 +1,8 @@
 # Spec: Part B candidate B2a, compartments (`VESICLES`), classic chemistry
 
 Status: spec for implementation (5 Dec). Branch: `b2`, from main. Builds on `docs/part_b.md`
-(candidate B2, class F8) and reuses what `PHASED` built for deterministic parallel work
-(`src/world/phased.rs`: per-unit random streams, per-thread buffers, deferred materialisation and
-merging in a fixed order). Scope: **B2a only** (pure compartments, constant vesicle death), with the
+(candidate B2, class F8). Built **in smol-gpu only** (section 3), reusing its chemistry and the
+`PHASED` ideas it implements (per-unit random streams, deferred merging in a fixed order). Scope: **B2a only** (pure compartments, constant vesicle death), with the
 **classic chemistry** only. B2b, `STRANDCOPY` and gene-and-machine seeds come later, if at all.
 
 ## 1. Question
@@ -59,25 +58,28 @@ the `V_SEED` vesicles (default 9, a 3 x 3 block at the centre of the vesicle gri
 start empty.
 
 **Config keys:** `VESICLES`, `VGRIDX`, `VGRIDY`, `V_CAP`, `V_DECAY`, `V_SHUFFLE`, `V_SEED`,
-`V_SEED_N`, `THREADS`. Rejected with `VESICLES 1`: `CELL_ENERGY`, `PHASED`, `STRANDCOPY`,
+`V_SEED_N`. Rejected with `VESICLES 1`: `CELL_ENERGY`, `PHASED`, `STRANDCOPY`,
 `TRANSLATE`, `TWOSIDED`, `DISPLACE`, `VERTICAL`, `DEPTH > 1`, `PARASITEFREE`, `COMPAT_PARTNER`,
 `ENCOUNTER_TURN`, `RATE_*`, `DAMAGE`, `DISTURB_EVERY > 0`, `TRACESEQ`. `VESICLES 0` (default) must take exactly
-the current code path.
+the current code path. The CPU `smol` rejects `VESICLES 1` with a clear message (GPU only).
 
-## 3. Determinism and threads (and the GPU)
+## 3. Where it is built, and determinism
+
+**GPU only.** B2a is built once, in smol-gpu, which is where its runs will happen (build policy
+in `CLAUDE.md`). Reactions inside a vesicle reuse smol-gpu's chemistry, already proved
+byte-identical to the CPU; what is new is the vesicle layer, and the gates below check it against
+this spec directly (invariants and statistics) rather than against a second implementation.
+There is no CPU version unless a result later needs an independent check.
 
 Every random draw of the step comes from **per-vesicle streams** seeded from one world-RNG draw
-per step and the vesicle index (as `PHASED` seeds per anchor cell), with separate streams (or a
-fixed sub-stream offset) for the reaction phase, death and division, so the result does not
-depend on the order in which vesicles are processed. The only world-RNG draws in a step are the
-per-step seed and the colour order for divisions; the shuffle uses the world RNG (it is rare and
-can run on the host). Shared state (molecule allocation, species registry, logs, counters,
-binding cache) is handled as in `PHASED`: recorded per vesicle and merged after each phase in
-vesicle-index order. **Requirement:** output byte-identical for any `THREADS`.
-
-These rules are chosen so that a GPU version can reproduce the CPU output exactly (section 7):
-the CPU build is the reference implementation, and nothing in it may depend on a sequential
-order the GPU cannot reproduce cheaply.
+per step and the vesicle index (as `PHASED` seeds per anchor cell), with separate sub-streams for
+the reaction phase, death and division, so nothing depends on the order in which vesicles are
+processed. The only world-RNG draws in a step are the per-step seed and the colour order for
+divisions; the shuffle uses the world RNG (rare; it may run on the host). Shared state (molecule
+allocation, species registry, logs, counters) is merged in vesicle-index order, as smol-gpu does
+now. **Requirement:** a world's output is identical whether it runs alone or in a batch, on
+either card, and across a crash and resume. Natural mapping: one block per vesicle (at most
+`V_CAP` molecules, partners only within the block); death and division as per-colour kernels.
 
 ## 4. Outputs
 
@@ -94,15 +96,30 @@ OFFSPRINGLOG, checkpoints, GZIPLOGS, SPECIESFORGET, the progress line). In addit
 
 ## 5. Stage 0 gates (scripted under `experiments/b2/`, results committed)
 
-- **V0, default unchanged:** `VESICLES 0` byte-identical to main for `designs/base.conf` 100k,
-  a B1 config and `PHASED 1` (templates: `experiments/phased/gates.sh`).
-- **V1, thread invariance:** `VESICLES 1`, THREADS 1, 2, 4, 8, 100k steps: byte-identical,
-  including `vesicles.tsv` and `vesmembers.tsv.gz`; with and without `V_SHUFFLE`.
+- **V0, default unchanged:** smol-gpu with `VESICLES 0` byte-identical to the current smol-gpu
+  (main) for `designs/base.conf` 100k and a B1 config, single and batched; CPU `smol` unchanged
+  (its default output md5 as main).
+- **V1, batch invariance and devices:** `VESICLES 1`, 100k steps: a world run alone, inside a batch
+  of 30, and on each card gives identical output, including `vesicles.tsv` and
+  `vesmembers.tsv.gz`; with and without `V_SHUFFLE`.
 - **V2, resume:** 50k + resume to 100k identical to a straight run (without SPECIESFORGET and
-  OFFSPRINGLOG, findings 40), with and without `V_SHUFFLE`.
-- **V3, invariants (unit tests):** no vesicle ever exceeds `V_CAP`; every bind is within one
-  vesicle; division conserves molecules (apart from an overwritten neighbour's); no bond survives a
-  division or shuffle; a shuffle preserves every vesicle's count and the multiset of molecules.
+  OFFSPRINGLOG, findings 40), with and without `V_SHUFFLE`; and a kill -9 mid-run recovered as in
+  `experiments/gpu/accept` test 4.
+- **V3, invariants:** a debug option (e.g. `V_DEBUG 1`) writes vesicle membership, bonds and
+  division/death/shuffle events every step for short runs, and an independent Python checker
+  (`experiments/b2/check_invariants.py`, written from this spec, not from the kernel code)
+  confirms on 5 seeds x 20k steps, with and without `V_SHUFFLE`: no vesicle ever exceeds
+  `V_CAP`; every bond is within one vesicle; each molecule is in exactly one vesicle; division
+  conserves molecules (apart from an overwritten neighbour's); no bond survives a division or
+  shuffle; a shuffle preserves every vesicle's count and the multiset of molecules; products land
+  in the parent's vesicle or are counted lost; deaths and overwrites remove exactly the molecules
+  of the vesicles concerned; same-colour divisions in one phase never touch a shared neighbour.
+- **V3s, statistics (the rules are right, not just consistent):** from the same debug output:
+  (a) daughter B's share of molecules in divisions fits Binomial(n, 0.5) (chi-square, p > 0.01);
+  (b) daughter placement is uniform over empty neighbours; (c) vesicle death frequency matches
+  `V_DECAY` (within a 99% binomial interval); (d) partner choice is uniform over eligible free
+  molecules in the vesicle (log the number eligible and the chosen one's rank in a fixed order;
+  ranks uniform, chi-square p > 0.01). A failure is a bug until shown otherwise.
 - **V4, calibration** (10 seeds x 500k, `V_CAP 40`, `V_DECAY` in {0.0001, 0.0002, 0.0005, 0.001}):
   choose the `V_DECAY` at which (a) >= 8 of 10 worlds survive, (b) occupied slots are 30-80% of
   the grid at 500k, and (c) parasites are present (world classes from the copy log, as
@@ -112,7 +129,7 @@ OFFSPRINGLOG, checkpoints, GZIPLOGS, SPECIESFORGET, the progress line). In addit
 - **V5, shuffle interval:** `V_SHUFFLE` = one quarter of V4's median division interval (rounded to
   a multiple of 100), so communities are mixed several times per vesicle generation. Check on 3
   seeds that the shuffled arm survives (>= 2 of 3 to 500k).
-- **V6, speed (reported):** steps/s for a 20 x 20 world at 500k, THREADS 1 and 8.
+- **V6, speed (reported):** steps/s for a 20 x 20 world alone and in a batch of 30, per card.
 
 ## 6. Stage 1 (to be fixed in `experiments/b2/B2_PLAN.md` after V4-V5, before any Stage 1 run)
 
@@ -134,23 +151,11 @@ Outline, to be completed with V4's numbers:
 - **Also reported:** survival, parasite share (VES vs SHUF), median length, QNN, and whether
   self-scan arises (as Part A).
 
-## 7. GPU port (smol-gpu, after the CPU gates)
+## 7. Deliverables
 
-The CPU version exists to be the reference; Stage 1 is intended to run on the GPUs. Plan:
-1. CPU `VESICLES 1` passes V0-V3.
-2. While the CPU runs V4 calibration, port the vesicle model to smol-gpu (one block per vesicle
-   is the natural mapping: up to `V_CAP` molecules, partners only within the block; death and
-   division as per-colour kernels; shuffle on the host or as one kernel every `V_SHUFFLE` steps).
-3. **G-V1:** GPU byte-identical to CPU `VESICLES 1` (all outputs, including `vesicles.tsv` and
-   `vesmembers.tsv.gz`) on 20 seeds x 500k, with and without `V_SHUFFLE`, single world and in a
-   batch; **G-V2:** crash recovery exact GPU/GPU and GPU/CPU (as `experiments/gpu/accept` test 4).
-4. Stage 1 then runs on the GPUs (e.g. one arm per card, 30 worlds per batch). If the port is
-   not ready when V5 is done, Stage 1 starts on the CPU and moves over: runs are byte-identical,
-   so a world can resume on either.
-
-## 8. Deliverables
-
-Branch `b2`: the vesicle model (e.g. `src/world/vesicles.rs`), config keys documented in
-`docs/switches.md`, outputs, rejections, unit tests; `experiments/b2/`: gate scripts and results,
-V4/V5 summaries; a findings section with the gates, calibration and speed. On aida: build in its
-own checkout (e.g. `~/smol-b2`), runs under `~/smol/runs/b2/`, nothing running touched.
+Branch `b2`: the vesicle model in smol-gpu, the CPU rejection, config keys documented in
+`docs/switches.md`, outputs, the debug option; `experiments/b2/`: gate scripts, the invariant and
+statistics checkers, results, V4/V5 summaries; a findings section with the gates, calibration and
+speed. On aida: build in its own checkout (e.g. `~/smol-b2`) and leave the validated `~/smol-src`
+and `~/smol-gpu` builds unchanged; runs under `~/smol/runs/b2/`. Stage 1 runs on the GPUs (e.g. one
+arm per card, 30 worlds per batch) once `B2_PLAN.md` is fixed.
