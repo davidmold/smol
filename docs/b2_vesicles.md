@@ -219,7 +219,9 @@ and BREAK. Report mean curves with per-world ranges; no p-values needed.
 
 ### D2, graded mixing (after V4 fixes `V_DECAY` and V5 fixes the interval N)
 
-`V_MIGRATE N` with `m` in {0, 0.01, 0.03, 0.1, 0.3, 1}, 30 worlds each, to 500k. Report survival
+`V_MIGRATE N` with `m` in {0, 0.001, 0.003, 0.01, 0.03, 0.1}, 30 worlds each, to 500k (range
+shifted down 6 Dec: in the MIX gate runs, at interval 1300, m = 0.1 left 0/30 and m = 1 1/30
+worlds alive at 100k, against 30/30 for `V_BREAK`; if m = 0.001 already fails, extend lower). Report survival
 against `m` (with exact binomial 95% intervals) and the parasite measures above at 100k, 250k and
 500k. **`m_ctl`** = the largest `m` whose survival at 500k is at least two thirds of the `m = 0`
 arm's (if none above 0 qualifies, report that and stop for a decision: the result itself, that
