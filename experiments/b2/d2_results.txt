@@ -1,0 +1,36 @@
+D2 graded mixing: V_MIGRATE 100, V_DECAY 0.0005, 20 x 20, V_CAP 40, 30 worlds per m (Part B seeds k = 0..29), to 500k
+
+survival (alive at the step; 95% exact binomial interval at 500k; extinction steps of the dead)
+  m 0       100k 30/30  250k 30/30  500k 30/30 [0.88, 1.00]
+  m 0.0001  100k 30/30  250k 30/30  500k 30/30 [0.88, 1.00]
+  m 0.0003  100k 30/30  250k 30/30  500k 30/30 [0.88, 1.00]
+  m 0.001   100k 30/30  250k 30/30  500k 30/30 [0.88, 1.00]
+  m 0.003   100k  0/30  250k  0/30  500k  0/30 [0.00, 0.12]   died: 30, first 21621, median 32011, last 53046
+  m 0.01    100k  0/30  250k  0/30  500k  0/30 [0.00, 0.12]   died: 30, first 12825, median 20210, last 29599
+
+m_ctl: the largest m with survival at 500k >= 2/3 of the m = 0 arm's (30/30 -> >= 20.0)
+  qualifying m > 0: [0.0001, 0.0003, 0.001]; m_ctl = 0.001
+
+parasite measures (living worlds): vfrac = occupied vesicles holding a parasite, share = parasite share of molecules,
+occ = occupied vesicles; mean over living worlds [min, max]
+  at 100k:
+    m 0       n 30  vfrac 0.527 [0.45, 0.59]  share 0.149 [0.09, 0.20]  occ 372 [346, 391]
+    m 0.0001  n 30  vfrac 0.537 [0.43, 0.67]  share 0.155 [0.09, 0.25]  occ 372 [357, 385]
+    m 0.0003  n 30  vfrac 0.575 [0.43, 0.71]  share 0.195 [0.10, 0.29]  occ 372 [354, 388]
+    m 0.001   n 30  vfrac 0.823 [0.72, 0.93]  share 0.583 [0.42, 0.83]  occ 323 [153, 366]
+    m 0.003   no living worlds
+    m 0.01    no living worlds
+  at 250k:
+    m 0       n 30  vfrac 0.465 [0.37, 0.61]  share 0.131 [0.07, 0.20]  occ 385 [370, 393]
+    m 0.0001  n 30  vfrac 0.459 [0.38, 0.55]  share 0.143 [0.10, 0.19]  occ 383 [367, 394]
+    m 0.0003  n 30  vfrac 0.514 [0.41, 0.64]  share 0.173 [0.10, 0.27]  occ 383 [367, 391]
+    m 0.001   n 30  vfrac 0.716 [0.48, 0.90]  share 0.430 [0.18, 0.76]  occ 366 [262, 389]
+    m 0.003   no living worlds
+    m 0.01    no living worlds
+  at 500k:
+    m 0       n 30  vfrac 0.399 [0.28, 0.50]  share 0.124 [0.08, 0.18]  occ 391 [383, 399]
+    m 0.0001  n 30  vfrac 0.394 [0.28, 0.50]  share 0.116 [0.06, 0.24]  occ 391 [381, 396]
+    m 0.0003  n 30  vfrac 0.412 [0.27, 0.57]  share 0.142 [0.06, 0.29]  occ 390 [377, 394]
+    m 0.001   n 30  vfrac 0.529 [0.34, 0.70]  share 0.229 [0.10, 0.48]  occ 387 [361, 396]
+    m 0.003   no living worlds
+    m 0.01    no living worlds

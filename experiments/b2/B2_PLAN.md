@@ -63,3 +63,18 @@ moved per step; 0/30 alive at 100k in the MIX gate) is matched at N = 100 by m o
 0.01, 0.03 and 0.1 would sit at or above a rate already known to be lethal, and D2 runs 5 times
 longer (500k against 100k). The new range spans per-step rates from about 1e-6 to 1e-4, around
 that lethal point.
+
+## D2 result: m_ctl = 0.001 (6 Dec 2026, `d2_results.txt`)
+
+Survival at 500k (30 worlds each, exact 95% intervals): m = 0, 0.0001, 0.0003, 0.001: 30/30
+[0.88, 1.00] each; m = 0.003 and 0.01: 0/30 [0.00, 0.12] (all dead by 53k and 30k, median 32k and
+20k). By the spec's rule (survival at 500k >= 2/3 of the m = 0 arm's, i.e. >= 20/30), m = 0.0001,
+0.0003 and 0.001 qualify, so **m_ctl = 0.001** (per-step mixing about 1e-5 of units; lethal from
+0.003, about 3e-5, below D1's lethal 7.7e-5).
+
+Parasites at m_ctl against m = 0 (living worlds, mean [min, max]): vesicles holding a parasite
+0.82 [0.72, 0.93] vs 0.53 at 100k, 0.72 vs 0.47 at 250k, 0.53 vs 0.40 at 500k; parasite share of
+molecules 0.58 [0.42, 0.83] vs 0.15 at 100k, 0.43 vs 0.13 at 250k, 0.23 vs 0.12 at 500k; one m_ctl
+world was down to 153 occupied vesicles at 100k. m_ctl is the last tested value before the
+lethal step (0.003), so the MIX arm sits close to the threshold; its survival over Stage 1's 2M
+and 10M steps is not tested by D2's 500k.
