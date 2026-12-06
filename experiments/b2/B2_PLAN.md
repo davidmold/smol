@@ -305,3 +305,37 @@ candidates are knocked out like the others and reported separately; they do not 
 evidence for the primary or secondary questions. Note: a very short sequence (e.g. 3 symbols)
 can be a substring of a copier by chance; the report gives each candidate's length and where
 it occurs in the copier (prefix, suffix, inside).
+
+## Knockout control corrected; positive-control calibration (decided 7 Dec 2026, after the 2M knockouts)
+
+David's decision after seeing the 2M knockouts (`s1/knockout_2M.txt`: no helper, 1 parasite, 19
+neutral).
+
+### Bias correction: control (b) removes only non-copier, non-candidate molecules
+
+In the 2M knockouts the control (b) removed k_v molecules chosen among all of a vesicle's other
+molecules, copiers included. Removing copiers itself lowers division, so (b)'s divisions were
+pushed down and the ratio (a)/(b) up for any candidate: a bias toward "parasite" and against
+"helper" (most cells showed ratios > 1). **Corrected control:** (b) removes k_v molecules chosen
+uniformly among the vesicle's molecules that are neither the candidate nor a copier (a species
+that made an exact copy in the 100k window ending at the knockout checkpoint, as in the census).
+Exclusion and validity as before, with o_v now counting only those molecules (a vesicle with
+fewer than k_v of them is excluded; >= 80% kept for a valid fraction). Everything else (fractions,
+5 seeds x 2 checkpoints, readout, verdict rule, copier-derived tag) is unchanged. The 2M
+knockouts are rerun with the corrected control and both versions are reported (`s1/knockout_2M.txt`
+the original, `s1/knockout_2M_corrected.txt` the corrected); the corrected version is the one
+that counts, and is used at 10M.
+
+### Positive-control calibration: knocking out copiers
+
+To learn what the verdict rule can detect, the same protocol is applied with copiers as the
+target. For each of the 20 candidates, at each of its two checkpoints, in its vesicles: the
+target is the copier molecules (every copier species together), at doses d in {0.05, 0.1, 0.2}
+in place of the fractions: in vesicle v with C_v copier molecules, k_v = round(d C_v) (halves up);
+(a) removes k_v copier molecules, (b) k_v molecules that are not copiers (the corrected control;
+there is no candidate here, so the candidate's own molecules are eligible); exclusion, validity,
+5 seeds, readout and the verdict rule exactly as for candidates (doses in place of fractions).
+Removing copiers should lower division, i.e. come out "helper". Reported: per dose, the share
+of (candidate, checkpoint) cells that are helper-direction, and the overall verdicts, i.e. the
+smallest dose the rule detects in these vesicles. This calibrates sensitivity; it does not change
+any verdict.
