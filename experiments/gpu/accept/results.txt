@@ -1,0 +1,70 @@
+# smol-gpu acceptance test 1: results (5 Dec)
+
+Plan: PLAN.md (fixed before the runs). Binary: smol-gpu from branch gpu at c141ff1.
+
+## Verdict: pass
+
+Every output file of all 100 runs is identical to the CPU PHASED 1 runs (decompressed), and the
+gzip files are byte-identical too (no "gzip bytes differ" notes):
+
+- surv: 70 runs to 500k, 420 files, 0 differences (compare_surv.txt). Wall 731 s for the batch
+  of 70 on card 1.
+- val: 30 runs to 2M (23 extinct along the way), 376 simulation output files, 0 differences
+  (compare_val.txt). Wall 2,504 s for the batch of 30 on card 0.
+
+One deviation from the plan, recorded rather than hidden: compare_val.txt lists 7 runs as
+"DIFFER" with `qnn.tsv: missing`. qnn.tsv is not a simulation output; it was written into the 7
+surviving reference runs' directories afterwards by experiments/part_b/b1_qnn.py (QNN analysis,
+findings 40). The plan's exclusion list (DONE, run.conf, batch markers) should have covered
+analysis files. Excluding it, all 383 - 7 = 376 compared files are identical.
+
+## Speed, for scale
+
+The CPU references: 30 + 70 single-threaded runs (PHASED 1, THREADS 1), one core each. On the GPU,
+the 2M-step batch of 30 took 42 minutes and the 500k batch of 70 took 12 minutes, the two at once
+on the two cards.
+
+== compare_surv.txt (tail)
+s98098   6 files IDENTICAL
+s99099   6 files IDENTICAL
+TOTAL: 70 runs, 420 files, 0 problems, 0 runs with differences
+
+== compare_val.txt
+s18018   7 files IDENTICAL
+s19019   9 files IDENTICAL
+s20020   27 files DIFFER
+    qnn.tsv: missing
+s21021   7 files IDENTICAL
+s22022   27 files DIFFER
+    qnn.tsv: missing
+s23023   27 files DIFFER
+    qnn.tsv: missing
+s24024   9 files IDENTICAL
+s25025   7 files IDENTICAL
+s26026   27 files DIFFER
+    qnn.tsv: missing
+s27027   27 files DIFFER
+    qnn.tsv: missing
+s28028   27 files DIFFER
+    qnn.tsv: missing
+s29029   7 files IDENTICAL
+s30030   7 files IDENTICAL
+s31031   7 files IDENTICAL
+s32032   7 files IDENTICAL
+s33033   8 files IDENTICAL
+s34034   10 files IDENTICAL
+s35035   7 files IDENTICAL
+s36036   7 files IDENTICAL
+s37037   11 files IDENTICAL
+s38038   7 files IDENTICAL
+s39039   10 files IDENTICAL
+s40040   7 files IDENTICAL
+s41041   8 files IDENTICAL
+s42042   23 files IDENTICAL
+s43043   7 files IDENTICAL
+s44044   7 files IDENTICAL
+s45045   27 files DIFFER
+    qnn.tsv: missing
+s46046   7 files IDENTICAL
+s47047   8 files IDENTICAL
+TOTAL: 30 runs, 383 files, 7 problems, 7 runs with differences

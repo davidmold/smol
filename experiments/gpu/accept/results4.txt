@@ -1,0 +1,23 @@
+# smol-gpu acceptance test 4: results (5 Dec)
+
+Plan: PLAN4.md (fixed before the runs). trim_logs.py as committed in 105f3a3.
+
+## Verdict: pass
+In all four variants (run / resumed with: GPU/GPU, CPU/CPU, GPU/CPU, CPU/GPU), a run killed at step
+170000, trimmed with the fixed trim_logs.py to 150000 and resumed to 300k matches the uninterrupted
+run in every file: popdy, species, copies (gzip), energy.tsv, energy_sp.tsv, grid.snap, the
+checkpoints at 200k-300k, and the reconstructed stdout (10 comparisons per variant). No unexpected
+extra files (the crashed run's older checkpoints and the *.trimmed_tail files remain, as planned).
+
+So after a crash, trim_logs.py + resume gives a run indistinguishable from one that never crashed,
+on either program, and a run can be crashed on one program and finished on the other.
+
+## Output
+gg: 10 files compared, IDENTICAL
+killed at 170 progress lines
+cc: 10 files compared, IDENTICAL
+killed at 170 progress lines
+gc: 10 files compared, IDENTICAL
+killed at 170 progress lines
+cg: 10 files compared, IDENTICAL
+killed at 170 progress lines

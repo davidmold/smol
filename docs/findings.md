@@ -1251,6 +1251,13 @@ copying speed; without the pressure it is roughly neutral (comes and goes). Toge
 **Caveats:** at q = 0 only 4 runs live long enough to score (survivors may be biased towards
 self-scan); one trend test on 41 runs; snapshots scored every 200k.
 
+**Added 5 Dec: what the self-copy probe costs.** Measured on these worlds (q = 0.5 and 1, three
+seeds each at 100k and 2M, PHASED 1, one thread; `docs/gpu_buildout.md`, stage 3): the probe's
+cache misses 0.09-2.0 times per step (0.013-0.17 per 1,000 molecule-steps), each 26-120 us,
+**1-7% of the CPU time**, so PARASITEFREE barely slows a run. The lengths are skewed: the median
+probe runs 120-640 interpreter steps, but 1-28% run to the 15,000-step cap (non-self-copiers
+running all three trials), and single probes take up to 20-28 ms.
+
 ## 31. Time-shift matrix: parasites against host worlds from every other time (Nov 20)
 
 Details: `experiments/parasites/timeshift.sh`, `timeshift_agg.py`, `timeshift_results.txt`. Runs on aida
@@ -2125,6 +2132,412 @@ So resumed Stage 1 runs are sound for anything computed from the world state or 
 counts; measures keyed by species id across a resume (identity continuity, QNN at the resume
 window) carry a small relabelling effect. *`tools/assay.py` early stop:* output byte-identical
 before and after the change (base s21021 and PHASED s20020, 0.5M/1M/2M).
+
+## 41. GPU spike: PHASED on CUDA (Dec 4)
+
+Spec `docs/gpu_phased_spike.md`; branch `gpu-spike`; crate `smol-gpu/` (host in Rust with
+`cudarc`, kernels in `smol-gpu/kernels/phased.cu`). Scripts and outputs in `experiments/gpu/`
+(`correct.sh`, `speed.sh`, `batch64.txt`); runs on aida in `~/gpuruns/formal2/` (built in
+`~/smol-gpu`; `~/smol-src` untouched). One RTX 5060 Ti used throughout.
+
+**What was built.** The classic chemistry under `PHASED 1` on the GPU, meant to be bit-exact with
+CPU `PHASED`. Molecules are stored by cell (nothing moves under PHASED), so a product is written
+straight into its cell; slot indices are labels kept for the checkpoint. Per phase an act kernel
+runs one thread per anchor (the same code paths as `Local::act_free`/`act_pair`, seeded as on
+the CPU). Once per step a merge kernel applies the events in phase, then anchor-cell order: the
+free list as the CPU's stack (Removed pushes, a placed product pops) and every species lookup
+the CPU makes, logged as a 128-bit sequence key; the host assigns ids from that stream in order
+(`species_of_keyed`). One merge per step gives the same result as one per phase because nothing
+a merge writes is read again in the same step (products and released molecules have had their
+turn). `smol-gpu resume/run` takes several inputs as one batch; `--check` compares the whole state
+with the CPU world after every step.
+
+**Correctness: all gates pass** (`correct.txt`, final build):
+
+| gate | result |
+|---|---|
+| G0 branch `smol` (checkpoint writer refactored) vs main, PHASED 0 and 1, 20k steps | all logs and checkpoints identical |
+| G1 big classic world 9.8M + 1000 steps | checkpoint byte-identical |
+| G2 64 small classic worlds + 1000 steps, one GPU batch | 64 of 64 byte-identical |
+| G3 fresh start, `designs/base.conf` + PHASED 1 | identical: seed 20020 at 100k; 8008 and 18018 die out (61,356 / 54,115) and the GPU stops at the same step |
+| G4 `--check`, every step | identical: 4 worlds x 5000 steps (one with species.tsv); 2 x 1000 with every alignment cooperative, without the binding cache, and on the warp path; 1 x 1000 queued |
+
+The speed runs' outputs were compared too: big world identical, 64 of 64 batch worlds identical.
+So the PHASED validation (section 40) carries over to the GPU build.
+
+**Speed** (`speed.tsv`; 2000 steps, aida otherwise idle; run minus 0-step resume):
+
+| test | CPU | GPU | GPU / CPU |
+|---|---|---|---|
+| (a) classic 400x300 at 9.8M, steps/s | 115 (THREADS 1), 435 (THREADS 8) | 1381 | **3.18x** THREADS 8 (12x THREADS 1) |
+| (b) 64 small worlds (`batch64.txt`), molecule-steps/s | 65.2M (one THREADS 1 process per world, 10 at a time) | 120.1M (one process) | **1.84x** |
+
+The CPU baseline is higher than in section 40's P5 (435 vs 344 steps/s at THREADS 8): P5 had two
+big B1 worlds running alongside. **Against the gate: go on (a) (>= 3x); (b) is in the "report
+and decide" band.** (b) used one of the two cards, and leaves the CPU nearly idle.
+
+**Where the time goes.** The step is latency-bound, not throughput-bound: a phase lasts as long
+as its slowest action. Big world (nsys, warp mode): act kernel 68 us per phase (12 phases), merge
+25 us per step, about 5200 actions per phase. In the small worlds the strings are long (median
+raw length 281 vs 65), and alignment dominates: 2.6M DP cells per world-step vs 0.3M per step for
+the whole big world, mostly binding-cache misses between long strings (about 11k cells each).
+What made the difference, in order:
+
+| change | big world steps/s | batch mol-steps/s |
+|---|---|---|
+| first exact version (every alignment serial on its thread) | 19 | - |
+| each thread's DP row contiguous | 31 | - |
+| large alignments computed by the whole warp (probe, then replay) | 270 | 29M |
+| binding cache on the device (keyed by sequence; 97.5% / 98.9% hits) | 871 | 64M |
+| one merge per step instead of one per phase | 1190 | 66M |
+| large alignments queued and computed by blocks across the GPU, columns in registers | (warp kept: 1184 vs 1111) | 118M |
+
+A timing-only build without alignments (wrong dynamics) ran the batch at 205M molecule-steps/s:
+the ceiling for the rest of the step. What remains in (b) is the dependency chain of single
+long alignments (about la + lb/4 steps), which is near the critical path of one Smith-Waterman
+DP. More speed for long-string worlds would have to come from avoiding those alignments (e.g.
+reusing DP rows between sequences that share a prefix), not computing them faster.
+
+**Deviations from the spec.**
+- A binding cache was added (the spec had the spike align every attempt and report the cost:
+  without it the big world ran at 270 steps/s). Results do not depend on it (G4 nocache).
+- One merge per step rather than per phase (exact, argued above); no CUDA graphs (launches
+  take a median 2.8 us each, 13 per step for the big world).
+- Two ways of computing large alignments; default warp for one world, queue for a batch (measured).
+- The validation runs' configs have `SPECIESFORGET 1` and `OFFSPRINGLOG 1` (rejected on the GPU);
+  both sides ran with them off (`--set`); neither changes the dynamics.
+- G3 as specified used `designs/base.conf`'s seed 8008, which dies out under PHASED 1 before
+  100k; 18018 does too; 20020 reaches 100k. All three are reported.
+
+**A CPU quirk found on the way.** A product longer than MAXLEN gets the species of its whole
+sequence (`place_product` keys it before `Strand::new` truncates), so a free molecule's species
+does not always match its strand, and the CPU binding cache (keyed by species) is not strictly
+speed-only in that case. It needs a 2001-symbol strand cut at position 0; never seen to matter.
+The GPU keys its cache by the stored sequence.
+
+**Building out would take:** periodic checkpoints and the logs (popdy, species.tsv with
+parents and birth steps, copies.tsv, grid.snap, live view; mostly host work from data already on
+the device or in the species stream); the options rejected now (CELL_ENERGY/LYSIS/E_STEP,
+PARASITEFREE, STRANDCOPY/TRANSLATE, DECAY_CHEM, DECAY_INDEPENDENT, RATE, COMPAT_*,
+ENCOUNTER_TURN, QSEARCH, BINDLEN, BIND_T, OFFSPRINGLOG, DISTURB, DAMAGE, SPECIESFORGET), each
+with a `--check` run against the CPU; and both cards (one batch or one big world each).
+
+**What it means for run lengths.** At 1381 steps/s a big classic world goes from 9.8M to 30M in
+about 4 hours, a fresh one to 30M in about 6 (if the rate holds; it is measured at 9.8M, and a
+long-string state would be slower, nearer the batch's ratio). CPU PHASED THREADS 8: about 19
+hours; the default update: 2.5-5 days (67 steps/s in P5 with other runs alongside; idle it is
+probably near PHASED THREADS 1's 115, not measured).
+
+## 42. GPU build-out, stage 1: smol-gpu with smol's full output (Dec 4)
+
+Spec `docs/gpu_buildout.md` (stage 1); branch `gpu`. Gates `experiments/gpu/buildout.sh`
+(results `buildout_results.txt`), speed `experiments/gpu/speed_b5.sh` (`speed_b5.tsv`); runs on
+aida in `~/gpuruns/buildout3/` and `~/gpuruns/b5final/`, built in `~/smol-gpu`.
+
+**What was built.** `smol-gpu run/resume` now writes everything `smol ... --set PHASED=1` writes
+for the classic chemistry: popdy001.dat, species.tsv (id, birth step, parents, sequence),
+copies.tsv, grid.snap, live.grid/live.json, checkpoints with KEEPCKPT and CKPTKEEPEVERY, GZIPLOGS
+members, SPECIESFORGET, the progress lines (identical apart from the steps/s figure), EXTINCT,
+plus `--nsteps`, `--steps`, `--set`, `--reseed`. The bytes are written by the same code as the
+CPU's: `src/output.rs` gained data-level entry points (`popdy_counts`, `snapshot_frame`,
+`live_pick`/`live_frame`, `progress_line`, `prune_checkpoints`, `read_species`) that `smol`
+itself now calls (B0 shows its output unchanged). On the device, each species lookup in the
+stream is a record (key, kind, step, the bond's species handles, the sequence in a per-world
+byte arena, copied when the action runs because a cut zeroes a product's bytes). Per-world
+counters (summed per block) and a log of kin binds whose handles differ (resolved on the host)
+give the progress line. After each drain, a resolve kernel replaces every handle in the cells by
+its id, so the host keeps only one drain's ids (the spike's id table grew without bound).
+
+**Correctness: all gates pass** (final build):
+
+| gate | result |
+|---|---|
+| B0 branch `smol` vs main, PHASED 0 and 1, base.conf to 20k with every log on, and resumed 10k to 20k | every file and stdout byte-identical |
+| B1a base.conf fresh, SPECIESFORGET, GZIPLOGS, COPYEVERY 1000, CKPTEVERY 50k | identical (bytes, stdout): seed 20020 to 100k; 8008 and 18018 die out at 61,356 and 54,115, at the same step on the GPU |
+| B1b big world 9.8M + 20k steps, its run.conf logging, CKPTEVERY 10k | 9 files and stdout byte-identical |
+| B1c 16 validation worlds as one batch, 10k steps, SPECIESFORGET, CKPTEVERY 5000 | 16 of 16 identical |
+| B2 GPU to 50k then CPU to 100k, and CPU then GPU | both identical to the straight CPU run (logs decompressed) |
+| B3 `--check` every step (correct.sh's G4, plus 2 worlds x 3000 with SPECIESFORGET) | identical every step |
+
+**Speed** (`speed_b5.tsv`; 5000 steps, two repeats, loop time as reported by the binary; aida
+otherwise idle):
+
+| test | steps/s or molecule-steps/s |
+|---|---|
+| (a) big world 9.8M, its logging (POPDY 1000, SNAP 10000, LIVE 200) | 1224, 1220 steps/s |
+| (b) the same, logging off | 1236, 1231 |
+| (b) the spike's build, logging off, same session | 1325, 1322 |
+| (c) (a) on both cards at once | 1217 / 1229, 1217 / 1227 (no detectable slowdown) |
+| (d) 64 small worlds, one batch, their own logging (SPECIESFORGET, GZIPLOGS, POPDY 100) | 104.0M, 104.1M molecule-steps/s (spike, logging off: 120.1M) |
+
+**Against the target (90% of the spike's 1381 steps/s on the big world): not met as stated.**
+With logging the big world runs at 88% of 1381, and at 92% of the spike measured in the same
+session (the spike itself gave 1322-1325 here, not 1381). Logging costs about 1% (a vs b); the rest
+is the larger event records and arena copies in the act kernel and the drain's host work (the
+kernel counters cost about 0.3%, measured by compiling them out). What brought it from 1173 to 1220:
+one download of the drain's small values instead of six, counters read only for progress lines,
+fast hash maps for the host's species map and copies.tsv's counts (the big world makes ~336
+products per step), the drain interval raised from 100 to the smallest output interval, each
+batch's outputs written while the GPU runs the next, and the live view not sorting 116k
+molecules. For the batch, the first version ran at 71M: per-world host work (mostly
+gzip-compressing long new-species lines) ran serially for 64 worlds; it now runs on all cores.
+
+**Deviations from the spec.**
+- Drains happen at every output step and at most every smallest-output-interval steps (100 for
+  small worlds, 200 for the big one); there is no "near full" drain. The buffers hold 0.1
+  lookups per cell per step (seen: about 0.003) and 32 bytes of sequence per lookup on average.
+  An overflow stops the run with an error naming `--drain`.
+- B1b runs without the big world's species.tsv.gz (7.5 GB): species ids start at NEXTSPECIES with
+  an empty map on both sides, as the spike's G1 did.
+- B1c forces CKPTEVERY 5000 (to exercise checkpoints and SPECIESFORGET in a batch) and
+  OFFSPRINGLOG 0 (stage 2) on both sides.
+- B2 compares gzip logs decompressed (members split where a run stops) and checkpoints without
+  their NSTEPS line (the first leg's config has NSTEPS 50000), as PHASED's P3 did.
+- B5 times the step loop as reported by the binaries: subtracting a 0-step run's wall time, as
+  speed.sh did, varied by up to a second here.
+- smol-gpu's own messages, including its summary line, go to stderr; a batch's progress lines go
+  to `log.txt` in each run directory (`--log`).
+- A bug found by B1a and fixed before the final run: a fresh run's SPECIESFORGET cutoff starts at
+  1 (World::new), not at NEXTSPECIES (only `smol resume` sets that); the GPU forgot an absent seed
+  species one checkpoint early (visible only in the "forgot N" line).
+
+## 43. Speed baseline: smol vs the original C++ Stringmol (Dec 4)
+
+Plan `experiments/upstream_speed/PLAN.md` (committed before the runs), script `run.sh`, results
+`results.tsv` and `log.txt`; runs on aida in `~/upspeed/r2`. Every engine starts from the same
+world: run 2 of the published runs (RSOS 8:210441) at step 2,000,000, 125x100, 9,078 molecules
+(1,702 free, 3,688 bound pairs mid-reaction). The C++ restarts from its own snapshot and
+generator state; smol from the same snapshot converted by `tools/pub_to_ckpt.py`. Light logging
+on both sides; aida otherwise idle; each run twice (the repeats agree within 4%).
+
+| engine | rules | ms/step | steps/s | molecule-steps/s | vs C++ dev+PRs |
+|---|---|---|---|---|---|
+| C++ upstream `dev` (109be57) | paper | 1,537 | 0.65 | 5.9k | 0.004x |
+| C++ `dev` + open PRs #55, #53, #54 | paper | 5.77 | 173 | 1.57M | 1x |
+| smol, default update | paper | 0.49 | 2,030 | 18.7M | **11.7x** |
+| smol, default update | smol's | 0.52 | 1,919 | 17.7M | 11.1x |
+| smol PHASED, THREADS 1 | smol's | 0.57 | 1,754 | 16.0M | 10.1x |
+| smol PHASED, THREADS 8 | smol's | 0.22 | 4,606 | 42.1M | 26.6x |
+| smol-gpu (one RTX 5060 Ti) | smol's | 0.31 | 3,280 | 30.0M | 18.9x |
+
+(Means of the two repeats. 50 steps for upstream `dev`, 5,000 for the rest; C++ "paper" rules are
+its own; smol's paper-rules row runs COMPAT_PARTNER, ENCOUNTER_TURN and COMPAT_DELETION.)
+
+**Checks:** C++ `dev` and `dev+PRs` give identical popdy after 50 steps; smol-gpu from this state is
+identical to CPU PHASED every step for 200 steps (`--check`), and both end the timed window with
+the same molecule count (9,183), as they must.
+
+**What it says.**
+- **Like for like (one core, the paper's rules), smol is about 12x faster than the C++ with the
+  open PRs** at this population, and about 3,100x faster than upstream `dev` as it stands. Almost all
+  of the latter is `dev` walking its agent list (PR #55); `dev+PRs` is 265x faster than `dev`.
+- The rules cost little: smol's rules are 6% slower than the paper's here (not investigated).
+  PHASED on one thread is
+  9% slower than the default update; with 8 threads it is 2.6x faster.
+- **On this world, the GPU is slower than PHASED THREADS 8** (3,280 vs 4,606 steps/s). One 125x100
+  world has too little parallel work to fill a GPU: 5,390 actions per step (1,702 free molecules,
+  3,688 pairs) over 20 colours, about 270 per phase, and the step is bound by latency. The GPU's gains are for big worlds (1,220 steps/s at 400x300
+  with 116k molecules, findings 42, 2.8x CPU PHASED THREADS 8) and batches of small worlds (104M
+  molecule-steps/s for 64 worlds). For one small world the CPU is the better tool.
+
+**Caveats.** One state and one population size (9k molecules; strands median 23 symbols, 10th-90th
+percentile 21-64, mean 39);
+the ratios will differ for other populations, and especially for long strings, where alignment
+dominates. The engines start from the same state but follow different trajectories (different
+generators; PHASED and the GPU also update in a different order), so this compares speed over a
+short window, not dynamics; the populations stayed within 4% of the start. The C++ is
+single-threaded. Deviations from the plan: the first launch failed before any timing because the
+C++ reports at step S only if NSTEPS > S (the script now sets NSTEPS one past the end, for the run
+and its baseline alike); the second stopped at the first smol row on a directory name and the
+smol rows were run on their own (`ONLY=`), appending to the same results. No numbers were
+discarded.
+
+## 44. Code review follow-up: GPU and CPU speed-ups, all output-exact (Dec 4)
+
+A review of PHASED and smol-gpu proposed fixes and speed-ups in three phases (GPU quick wins, GPU
+structure before stage 2, CPU). Each change was checked against the CPU every step (`--check`,
+correct.sh's G4) and timed (`experiments/gpu/quick_bench.sh`, `experiments/perf/cpu_bench.sh`);
+the GPU changes then passed the full stage 1 gates (B0-B3, `buildout_results.txt`) and B5
+(`speed_b5.tsv`); the CPU change passed B0 and `experiments/perf/cpu_equiv.sh` (default update,
+PHASED, TWOSIDED, STRANDCOPY, TRANSLATE, B1 energy/lysis with and without PHASED, fresh and
+resumed: every file identical). Commits b6663fe (GPU), 6672a61 (CPU).
+
+| change | effect (measured) |
+|---|---|
+| GPU phase 1: binding-cache inserts without duplicates; alignment without the unused match count, one gap score, complement index table; warp alignments in registers (lb <= 256) and row-per-lane (la <= 32); empty blocks leave early, one world launches only its colour's blocks; Cell 64 bytes; scratch rows sized to use | big world 1207 -> 1447 steps/s; batch unchanged (105M) |
+| GPU phase 2: merge orders anchors from a bitmask (no O(n^2) sort, needed before stage 2's energy events); per-world known-species table (known releases and products skip the stream's sequences); stats arrays only with --stats | big world -> 1496; batch -> 111M |
+| B5 after both (5000 steps, with the big world's logging) | **1521 steps/s** (was 1220; spike 1322 same session, 1381 formally); batch 109M molecule-steps/s (was 104M); both cards at once, no slowdown |
+| CPU: the bond's TWOSIDED/STRANDCOPY state boxed, `orig` u32 (Mol 272 -> 184 bytes) | aida: big world default update 102 -> 123 steps/s, PHASED THREADS 1 113 -> 139, THREADS 8 433 -> 576; small worlds +3-6% |
+| CPU: Strand len/cap u32 (Mol 184 -> 176) | no detectable change (kept: harmless) |
+
+**Tried and dropped (measured, no gain):** a two-row CPU aligner carrying each path's start
+instead of a traceback matrix. It equals the traceback version on 20,000 random pairs, but was
+1-4% slower on a long-string world and no faster elsewhere (packing the start into a u32 made no
+detectable difference). Reverted.
+
+**Not done, with reasons.**
+- *The binding cache's memory ordering* (volatile + fences): the fence-based pattern is sound in
+  the PTX memory model; replaced by explicit acquire/release anyway, for clarity.
+- *CUDA's `pow` vs glibc's (up to 2 ULP)*: it can change a `?` test only if the f32 result sits at
+  a rounding boundary (about 1e-8 per call) and the draw equals that f32 value (about 6e-8),
+  about 1e-16 per call. Left as is; documented.
+- *A persistent CPU thread team instead of a fork-join per phase*: the per-phase overhead is real
+  for small worlds (THREADS 8: parallel section 191 us/step against 540/8 = 68 ideal) but small
+  worlds run 10 at a time with THREADS 1, and big worlds now go to the GPU. The commit is at most
+  10% of a step (big world, THREADS 8), so one commit per step would not help. Deferred.
+- *Splitting the molecules' cold fields out*: after the first shrink, a further 8 bytes made no
+  detectable difference; not pursued.
+
+**Where the batch's time goes now:** its longest alignments (up to 2000 x 2000 cells) on one
+block take about 2,500 barrier rounds, about one phase's length: the row-band `block_align` the
+review proposed (fewer inter-warp barriers) is the next GPU target for long-string worlds.
+
+## 45. GPU alignment: what the row-band proposal led to (Dec 4)
+
+Section 44 ended on the review's row-band `block_align` (fewer inter-warp barriers) as the next
+target for the batch. Measured first: in the 64-world batch (nsys, 300 steps) `align_kernel`, the
+queued large alignments, took **68% of GPU time** (149 us per phase on average; act 23%, replay
+9%, merge 0.3%), and the batch computes only ~280k DP cells per phase: each phase waits for its
+longest alignment. A microbenchmark (`smol-gpu bench-align LA LB`: one block, one alignment
+version at a time on random strings, each result checked against the CPU's Aligner on 300
+random pairs per size) then showed **the barrier is not the cost**: a 2000 x 2000
+`block_align<512>` took 1,118 us, 447 ns per wavefront step, of which the barriers alone are
+16.5 ns. So row-banding would save at most ~4%; it was not built.
+
+The cost was instructions: about 40 per DP cell, most of them branches. The path-start
+selection (`tv == 0 ? .. : tv == 1 ? ..`) compiled to divergent branches in every cell, and the
+per-cell column guard (`x < nj`) to another. Both now branch-free, with the same results:
+
+| change | 2000 x 2000 block | 300 x 300 block | 60 x 60 warp |
+|---|---|---|---|
+| before | 1,118 us | 142 us | 19.0 us |
+| path start by selects ("the last strictly greater candidate wins", as the traceback) | 767 | 101 | 11.7 |
+| no column guard (padding columns computed, excluded from the best cell; their boundary goes to a lane without columns) | 569 | 54 | 9.5 |
+| row symbols staged in shared memory (groups of 128 and 512) | **512** | **46** | - |
+
+Staging the rows alone, before the other two, saved only 2-4% (the load was not the critical
+path then). Warp-sized alignments are now routed by width, by the microbenchmark: in registers
+up to 256 columns (a 3 x 65 `$` search: 3.5 us, against 6.9 us by rows), by rows past that for
+short labels, and the scratch-row version only for the rest (strings over 256 symbols with
+labels over 32; rare). `row_align` also loads its next column's symbol a step ahead (small gain).
+
+**Gates (final build): all pass** (B0-B3, `buildout_results.txt`; plus a 100-step big-world
+`--check`). **B5** (`speed_b5.tsv`, 5000 steps, two repeats):
+
+| test | findings 44 | now |
+|---|---|---|
+| big world 9.8M, its logging | 1,521 steps/s | **2,404** (1.8x the spike's 1,322 same session; 4.2x CPU PHASED THREADS 8 after the Mol shrink, 576) |
+| both cards at once | 1,517 / 1,520 | 2,394 / 2,412 (no slowdown) |
+| 64 small worlds, their logging | 109M molecule-steps/s | **171M** (1.57x) |
+
+Lesson for later GPU work: look at what the compiler made of the inner loop (SASS) and time the
+pieces before restructuring; both the barrier hypothesis (the review's) and the memory-latency one
+(mine) were wrong here.
+
+## 46. smol-gpu stage 2: the B1 chemistry on the GPU, byte-identical (Dec 4)
+
+Stage 2 of `docs/gpu_buildout.md`: `CELL_ENERGY`, `LYSIS 1/2`, `E_STEP`, the `E_*` parameters
+and `OFFSPRINGLOG` now run in `smol-gpu`, with energy.tsv, energy_sp.tsv, lives.tsv and the
+placed column of copies.tsv byte-identical to `smol --set PHASED=1`.
+
+**The one hard part: f64 sums in the CPU's order.** The per-cell energies are parallel-exact
+(influx, the diffusion stencil and the cap are per cell; `--fmad=false`). But energy.tsv prints
+running f64 sums the CPU adds sequentially: each step's influx and cap excess over all cells in
+cell order, then every action's `EDelta` in commit order, and per species. Chosen with the user:
+keep the CPU unchanged and reproduce that order exactly. The deviation from the spec's section 4:
+the sums are done on the **host**, not on one GPU thread per world, because a single GPU thread
+adds a dependent chain of f64s very slowly (1/64-rate FP64; big_b1 has ~120k influx terms per
+step), while the host does it in the deferred-output thread, overlapped with the next batch.
+The kernels log what the host needs, in order. `field_kernel` writes, per block of 256 cells,
+the count of cells that took exactly `E_INFLUX`, the other nonzero influx values with their
+position among those, and the cap excesses. The merge writes each action's nonzero f64 flows to
+a record stream in commit order (`ED`: its own buffer, so `Ev` stays at 3 events). Zeros are left
+out: adding ±0 to a sum that is never -0 changes nothing. Integer flows (stalls, copies paid,
+lysis counts) are device counters, and deaths for OFFSPRINGLOG are logged unordered (integer
+totals).
+
+**Classic speed kept.** With the energy code inside the act kernel, the classic chemistry lost
+7% (big world 2,237 steps/s against 2,404). The act and replay kernels are now templated on the
+stage 2 code (`act_kernel` / `act_kernel_e`), and the classic path is back to stage 1's speed.
+
+**Gates (final build): all pass** (`buildout_results.txt`). B0-B3 unchanged. **B4**: (a) a fresh
+B1 small world, seed 21021, to 100k with SPECIESFORGET, OFFSPRINGLOG, GZIPLOGS: 9 files and stdout
+identical; (b) big_b1 from 10.0M for 20k steps with its own logging: 12 files and stdout
+identical; (c) `--check`, which now also compares the energy window's flows bit for bit, the
+lives totals and the ledger's closure every step: the phased gate's B1 world from 50k (3000
+steps; LYSIS 2, stalls), a dense 64x51 world with LYSIS 1, E_STEP 0.05 and little influx (4000
+steps; stalls, tanks, LYSIS 1 dissolution) and big_b1 (300 steps; LYSIS 2 releases), all
+identical every step. CPU smol: output identical to the stage 1 branch head (and so to main) on
+`experiments/perf/cpu_equiv.sh`, B1 configs included (the energy.tsv / lives.tsv writers were
+split so that smol-gpu can call them).
+
+**B5** (`speed_b5.tsv`, 5000 steps, two repeats):
+
+| test | stage 1 (§45) | stage 2 |
+|---|---|---|
+| big classic world, its logging | 2,404 steps/s | 2,394 |
+| both cards at once | 2,394 / 2,412 | 2,377 / 2,398 |
+| 64 small classic worlds | 317 steps/s (171M mol-steps/s) | 317 |
+| **big_b1 at 10.0M, its logging** | - | **1,664** (CPU PHASED THREADS 8: 281, §40; 5.9x) |
+
+Same session: the spike made 1,325 steps/s (§45: 1,324), so the sessions are comparable.
+
+## 47. smol-gpu: stage 2 review follow-up, measured before changing (Dec 5)
+
+A reviewer proposed six small changes. Profiled first (nsys on aida): big_b1 spends per step
+~311 us in act, 93 us in the merge (22%), 25 us in field_kernel and 1.9 us copying ce2 to ce
+(it runs without the alignment queue); the 64-world batch spends 44% in align_kernel, 38% act,
+17% replay, under 1% merge. Only ~11 blocks per align launch are busy, so the longest alignment
+sets its time. Kept (all byte-identical):
+
+- **merge_kernel**: a warp-shuffle block scan (2 barriers per 1024 anchors instead of 22) and
+  the free-list operations in shared memory when they fit: 93 -> 85 us. Its remaining time is
+  one SM gathering the anchors' scattered `Ev`/`ED`; fusing steps 2 and 3 to load them once was
+  slower (90 us: the scan's barriers stop warps overlapping chunks), so it was dropped.
+- **influx_kernel**: field_kernel was FP64-bound (each cell recomputed its four neighbours'
+  influx; without that it took 13.2 us instead of 24.6). Each cell's e + a is now computed once
+  into ce2 (same arithmetic, same bits) and field_kernel writes ce in place: 26.5 -> 16.9 us
+  with the copy gone.
+- **queue 0 only for lb <= 256**: a short label against a longer strand went to row_align, ~2.7
+  times as slow as block_align (bench-align 30 x 600: 58 against 22.6 us); it now goes by width
+  to block_align. align_kernel 50.2 -> 47.8 us per launch.
+
+Measured and not kept: block_align with 2 columns per thread (a wavefront step costs ~115-135 ns
+with 2 or 4 columns, so it was no faster, sometimes slower; the same per-step cost is why
+shuffle-based warp_align is no faster per step); queue 1 through warp_route (0-9% faster up to
+64 columns, 3% slower near 128; not the longest alignments); the known-species upload's
+allocation and sync (~10 us per drain). Open: big_b1's kernels take ~410 us per step but a step
+~580 us, and the gap does not shrink with a longer drain, so it is per step (host-side launches
+or output writing), the next lever.
+
+**Gates: all pass** (B0-B4 as §46). **B5** (`speed_b5.tsv`): big_b1 1,719 steps/s (§46: 1,664,
++3.3%), 64 small worlds 323.5 (316.6, +2.2%), big classic 2,410 (2,395); the spike 1,326, so
+the sessions are comparable.
+
+## 48. smol-gpu: early drains instead of "log full" (Dec 6)
+
+The B1 ensemble (`experiments/part_b/B1_ENSEMBLE_PLAN.md`) stopped in both 64-world batches at
+~25-30k steps with "device error flags 0x40": the field log (each cell's influx and cap excess,
+per step) was full. It was sized for 1/16 word per cell per step between drains (default
+`--drain` 100 here), but a step can write up to 3 words per cell when cells sit just under
+E_MAX. The gates ran one B1 world at a time and never filled it. The ensemble ran fine
+relaunched with `--drain 10`.
+
+Now every per-drain log drains itself before it can overflow: after each step, merge_kernel
+checks each world's logs against the most one step can write (3 lookups and 9 energy-record
+words per anchor; 3 field words, a kin pair and 2 deaths per cell; the sequence arena, without a
+useful bound, at 3/4 full) and, if one might not take another step, marks the batch to stop
+there. The later steps' kernels do nothing, the host drains the steps that ran and goes on with
+the rng as after the last of them (the snapshots extinctions use). Each log is sized for at
+least two such steps, so a batch always advances. Results do not change; stderr reports the
+count (`early drains N`), and `--test-early-drain N` forces one every N steps.
+
+**Tests:** (A) the ensemble's first 64 seeds fresh to 40k at the default drain: 404 early
+drains, every output file identical to the stage 2 build at `--drain 10`, and 21% faster (643
+against 529 steps/s); (B) the same 64 worlds, 6000 steps, an early drain every 7 steps against
+none, and (C) big_b1, 2000 steps, an early drain every 7 steps against the stage 2 build: both
+identical. **Gates B0-B4 all pass.** B5: big_b1 1,711 steps/s, 64 small worlds 322, big classic
+2,414 (as §47).
 
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 

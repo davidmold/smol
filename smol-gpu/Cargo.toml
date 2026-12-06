@@ -1,0 +1,11 @@
+[package]
+name = "smol-gpu"
+version = "0.1.0"
+edition = "2021"
+description = "PHASED on CUDA, output-identical to smol (docs/gpu_buildout.md)"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+smol = { path = ".." }
+flate2 = "1"
+cudarc = { version = "0.19", features = ["driver", "nvrtc", "cuda-version-from-build-system", "dynamic-loading"] }

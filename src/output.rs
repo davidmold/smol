@@ -1,9 +1,8 @@
 //! Output files (spec: Outputs and reproducibility).
 
-use crate::world::{Bond, Observer, World};
+use crate::world::{Bond, Observer, Stats, World};
 use flate2::write::{GzEncoder, ZlibEncoder};
 use flate2::Compression;
-use std::collections::HashMap;
 use std::fs::{File, OpenOptions};
 use std::io::{BufWriter, Write};
 use std::path::Path;
@@ -56,21 +55,21 @@ impl Drop for GzSink {
 }
 
 pub struct Output {
-    popdy: Box<dyn Sink>,
-    species: Box<dyn Sink>,
-    copies: Box<dyn Sink>,
+    popdy: Box<dyn Sink + Send>,
+    species: Box<dyn Sink + Send>,
+    copies: Box<dyn Sink + Send>,
     snap: BufWriter<File>,
-    copylog: HashMap<(u32, u32, u32), (u32, u32)>,
+    copylog: crate::FastMap<(u32, u32, u32), (u32, u32)>,
     gz: bool,
     /// OFFSPRINGLOG: write the placed column and lives.tsv
-    pub offspring: Option<Box<dyn Sink>>,
+    pub offspring: Option<Box<dyn Sink + Send>>,
 }
 
 fn open(dir: &Path, name: &str) -> std::io::Result<BufWriter<File>> {
     Ok(BufWriter::new(OpenOptions::new().create(true).append(true).open(dir.join(name))?))
 }
 
-fn sink(dir: &Path, name: &str, gz: bool) -> std::io::Result<Box<dyn Sink>> {
+fn sink(dir: &Path, name: &str, gz: bool) -> std::io::Result<Box<dyn Sink + Send>> {
     Ok(if gz { Box::new(GzSink::open(dir.join(format!("{name}.gz")))?) } else { Box::new(open(dir, name)?) })
 }
 
@@ -82,7 +81,7 @@ impl Output {
             species: sink(dir, "species.tsv", gz)?,
             copies: sink(dir, "copies.tsv", gz)?,
             snap: open(dir, "grid.snap")?,
-            copylog: HashMap::new(),
+            copylog: crate::FastMap::default(),
             gz,
             offspring: None,
         })
@@ -100,33 +99,38 @@ impl Output {
     }
 
     pub fn popdy(&mut self, w: &World) -> std::io::Result<()> {
-        let mut counts: HashMap<u32, u32> = HashMap::new();
-        for m in w.mols.iter().filter(|m| m.alive) {
-            *counts.entry(m.species).or_default() += 1;
+        self.popdy_counts(w.step, w.mols.iter().filter(|m| m.alive).map(|m| m.species))
+    }
+
+    /// popdy001.dat rows for `step` from the species of every live molecule.
+    pub fn popdy_counts(&mut self, step: u64, species: impl Iterator<Item = u32>) -> std::io::Result<()> {
+        let mut counts: crate::FastMap<u32, u32> = crate::FastMap::default();
+        for sp in species {
+            *counts.entry(sp).or_default() += 1;
         }
         let mut v: Vec<_> = counts.into_iter().collect();
         v.sort_unstable();
         for (sp, n) in v {
-            writeln!(self.popdy, "{},{},{}", w.step, sp, n)?;
+            writeln!(self.popdy, "{},{},{}", step, sp, n)?;
         }
         self.popdy.flush()
     }
 
     pub fn snapshot(&mut self, w: &World) -> std::io::Result<()> {
-        let mut raw = Vec::with_capacity(w.grid.len() * 4);
-        for &g in &w.grid {
-            let v: u32 = if g == 0 {
-                0
-            } else {
-                let m = &w.mols[(g - 1) as usize];
-                m.species | if m.bond == Bond::Free { 0 } else { 0x8000_0000 }
-            };
+        let vals: Vec<u32> = w.grid.iter().map(|&g| frame_value(w, g)).collect();
+        self.snapshot_frame(w.step, w.gx, w.gy, &vals)
+    }
+
+    /// A grid.snap frame from the cells' values (see `frame_value`), row-major.
+    pub fn snapshot_frame(&mut self, step: u64, gx: usize, gy: usize, vals: &[u32]) -> std::io::Result<()> {
+        let mut raw = Vec::with_capacity(vals.len() * 4);
+        for v in vals {
             raw.extend_from_slice(&v.to_le_bytes());
         }
         let mut z = ZlibEncoder::new(Vec::new(), Compression::default());
         z.write_all(&raw)?;
         let z = z.finish()?;
-        for h in [w.step as u32, w.gx as u32, w.gy as u32, z.len() as u32] {
+        for h in [step as u32, gx as u32, gy as u32, z.len() as u32] {
             self.snap.write_all(&h.to_le_bytes())?;
         }
         self.snap.write_all(&z)?;
@@ -138,7 +142,7 @@ impl Output {
     pub fn live(&mut self, dir: &Path, w: &World) -> std::io::Result<()> {
         // DEPTH > 1: slices are drawn as panels stacked top to bottom, one empty row between
         let (pw, ph) = if w.gz > 1 { (w.sx, w.gz * w.gy + w.gz - 1) } else { (w.gx, w.gy) };
-        let mut raw = Vec::with_capacity(pw * ph * 4);
+        let mut vals = Vec::with_capacity(pw * ph);
         for r in 0..ph {
             let (z, y) = (r / (w.gy + 1), r % (w.gy + 1));
             for c in 0..pw {
@@ -147,51 +151,45 @@ impl Output {
                 } else {
                     w.grid[r * w.gx + c]
                 };
-                let v: u32 = if g == 0 {
-                    0
-                } else {
-                    let m = &w.mols[(g - 1) as usize];
-                    m.species | if m.bond == Bond::Free { 0 } else { 0x8000_0000 }
-                };
-                raw.extend_from_slice(&v.to_le_bytes());
+                vals.push(frame_value(w, g));
             }
+        }
+        let live: Vec<usize> = (0..w.mols.len()).filter(|&i| w.mols[i].alive).collect();
+        let mols: Vec<(u32, bool, usize)> = live.iter().map(|&i| (w.mols[i].species, w.mols[i].bond != Bond::Free, i)).collect();
+        let pick = live_pick(&mols);
+        self.live_frame(dir, w.step, pw, ph, &vals, &pick, &mut |k| w.mols[live[k]].strand.seq().to_vec())
+    }
+
+    /// `live` from plain data: the frame's cell values (see `frame_value`), the counts and top
+    /// species (`live_pick`) and the strand of the k-th molecule given to `live_pick`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn live_frame(&mut self, dir: &Path, step: u64, pw: usize, ph: usize, vals: &[u32], pick: &LivePick, seq: &mut dyn FnMut(usize) -> Vec<u8>) -> std::io::Result<()> {
+        let mut raw = Vec::with_capacity(vals.len() * 4);
+        for v in vals {
+            raw.extend_from_slice(&v.to_le_bytes());
         }
         let mut z = ZlibEncoder::new(Vec::new(), Compression::fast());
         z.write_all(&raw)?;
         let z = z.finish()?;
         let mut buf = Vec::with_capacity(z.len() + 16);
-        for h in [w.step as u32, pw as u32, ph as u32, z.len() as u32] {
+        for h in [step as u32, pw as u32, ph as u32, z.len() as u32] {
             buf.extend_from_slice(&h.to_le_bytes());
         }
         buf.extend_from_slice(&z);
         std::fs::write(dir.join("live.grid.tmp"), &buf)?;
         std::fs::rename(dir.join("live.grid.tmp"), dir.join("live.grid"))?;
 
-        let mut counts: HashMap<u32, (u32, usize)> = HashMap::new();
-        let (mut n, mut bound) = (0u32, 0u32);
-        for (i, m) in w.mols.iter().enumerate() {
-            if m.alive {
-                n += 1;
-                if m.bond != Bond::Free {
-                    bound += 1;
-                }
-                counts.entry(m.species).or_insert((0, i)).0 += 1;
-            }
-        }
-        let mut v: Vec<_> = counts.into_iter().collect();
-        v.sort_unstable_by(|a, b| b.1 .0.cmp(&a.1 .0).then(a.0.cmp(&b.0)));
-        let nspecies = v.len();
-        let top: Vec<String> = v
+        let top: Vec<String> = pick
+            .top
             .iter()
-            .take(40)
-            .map(|(sp, (c, i))| {
-                let seq = String::from_utf8_lossy(w.mols[*i].strand.seq()).into_owned();
+            .map(|&(sp, c, k)| {
+                let seq = String::from_utf8_lossy(&seq(k)).into_owned();
                 format!("{{\"id\":{sp},\"n\":{c},\"seq\":\"{seq}\"}}")
             })
             .collect();
         let json = format!(
-            "{{\"step\":{},\"gx\":{},\"gy\":{},\"n\":{n},\"bound\":{bound},\"species\":{nspecies},\"top\":[{}]}}",
-            w.step, pw, ph, top.join(",")
+            "{{\"step\":{},\"gx\":{},\"gy\":{},\"n\":{},\"bound\":{},\"species\":{},\"top\":[{}]}}",
+            step, pw, ph, pick.n, pick.bound, pick.nspecies, top.join(",")
         );
         std::fs::write(dir.join("live.json.tmp"), json)?;
         std::fs::rename(dir.join("live.json.tmp"), dir.join("live.json"))
@@ -207,11 +205,16 @@ impl Output {
     /// step, species, died, mean lifetime, died having made >= 1 placed product, placed products
     /// made, died having been copied exactly >= 1 time (placed), placed exact copies.
     pub fn flush_lives(&mut self, w: &mut World) -> std::io::Result<()> {
+        self.flush_lives_of(w.step, &mut w.lives)
+    }
+
+    /// `flush_lives` for totals kept outside a World (smol-gpu).
+    pub fn flush_lives_of(&mut self, step: u64, lives: &mut crate::FastMap<u32, crate::world::LifeAgg>) -> std::io::Result<()> {
         if let Some(f) = &mut self.offspring {
-            let mut v: Vec<_> = w.lives.drain().collect();
+            let mut v: Vec<_> = lives.drain().collect();
             v.sort_unstable_by_key(|(k, _)| *k);
             for (sp, e) in v {
-                writeln!(f, "{}\t{}\t{}\t{:.1}\t{}\t{}\t{}\t{}", w.step, sp, e.died, e.life_sum as f64 / e.died.max(1) as f64, e.made_any, e.made_sum, e.copied_any, e.copied_sum)?;
+                writeln!(f, "{}\t{}\t{}\t{:.1}\t{}\t{}\t{}\t{}", step, sp, e.died, e.life_sum as f64 / e.died.max(1) as f64, e.made_any, e.made_sum, e.copied_any, e.copied_sum)?;
             }
             f.flush()?;
         }
@@ -245,24 +248,123 @@ impl Observer for Output {
     }
 }
 
+/// The live view's counts: molecules, bound molecules, species, and the 40 most abundant
+/// species (ties to the lower id) as (species, count, k): k indexes the molecules given to
+/// `live_pick`, the species' molecule in the lowest slot (its strand is shown).
+pub struct LivePick {
+    pub n: u32,
+    pub bound: u32,
+    pub nspecies: usize,
+    pub top: Vec<(u32, u32, usize)>,
+}
+
+/// `LivePick` of the live molecules, given as (species, bound, slot) in any order.
+pub fn live_pick(mols: &[(u32, bool, usize)]) -> LivePick {
+    // species -> (count, lowest slot, its index in mols)
+    let mut counts: crate::FastMap<u32, (u32, usize, usize)> = crate::FastMap::default();
+    let (mut n, mut bound) = (0u32, 0u32);
+    for (k, &(sp, b, slot)) in mols.iter().enumerate() {
+        n += 1;
+        if b {
+            bound += 1;
+        }
+        let e = counts.entry(sp).or_insert((0, slot, k));
+        e.0 += 1;
+        if slot < e.1 {
+            (e.1, e.2) = (slot, k);
+        }
+    }
+    let mut v: Vec<_> = counts.into_iter().collect();
+    v.sort_unstable_by(|a, b| b.1 .0.cmp(&a.1 .0).then(a.0.cmp(&b.0)));
+    LivePick { n, bound, nspecies: v.len(), top: v.iter().take(40).map(|&(sp, (c, _, k))| (sp, c, k)).collect() }
+}
+
+/// A grid frame's value for a grid entry (molecule index + 1, 0 for empty): the molecule's
+/// species, with bit 31 set when it is bound; 0 for an empty cell.
+fn frame_value(w: &World, g: u32) -> u32 {
+    if g == 0 {
+        0
+    } else {
+        let m = &w.mols[(g - 1) as usize];
+        m.species | if m.bond == Bond::Free { 0 } else { 0x8000_0000 }
+    }
+}
+
+/// The progress line `smol` prints every 1000 steps (`rate`: steps per second).
+pub fn progress_line(t: u64, n: usize, bound: usize, rate: f64, st: &Stats) -> String {
+    format!(
+        "Step {t} done, number of molecules is {n}, nbound = {bound}, {:.0} steps/s | enc {} bind {} kin {} ended {} prod {} pairdecay {} displace {} instr {} damaged {} pprod {} pend {} dmg {} blocked {} pfpassed {}",
+        rate,
+        st.encounters, st.binds, st.kin_binds, st.ended, st.products, st.pair_decays, st.displacements, st.instr, st.disp_damaged, st.pas_products, st.pas_ended, st.damage_hits, st.blocked, st.pf_passed
+    )
+}
+
+/// KEEPCKPT / CKPTKEEPEVERY: drop the oldest of `ckpts` (names, oldest first) beyond `keep`,
+/// deleting each unless its step is a multiple of `keep_every` (a permanent checkpoint).
+pub fn prune_checkpoints(dir: &Path, ckpts: &mut Vec<String>, keep: usize, keep_every: u64) {
+    while ckpts.len() > keep {
+        let old = ckpts.remove(0);
+        let step_of = |n: &str| n.trim_start_matches("checkpoint_").trim_end_matches(".txt.gz").parse::<u64>().unwrap_or(1);
+        if keep_every > 0 && step_of(&old) % keep_every == 0 {
+            continue; // CKPTKEEPEVERY: a permanent checkpoint
+        }
+        let _ = std::fs::remove_file(dir.join(old));
+    }
+}
+
+/// Species ids so far, as `smol resume` reads them: (id, sequence) from `dir`'s species.tsv and
+/// species.tsv.gz, in file order, for ids below `next_species` (and in `live`, if given).
+pub fn read_species(dir: &Path, next_species: u32, live: Option<&std::collections::HashSet<u32>>) -> Vec<(u32, Vec<u8>)> {
+    use std::io::BufRead;
+    let mut out = Vec::new();
+    let mut readers: Vec<Box<dyn BufRead>> = Vec::new();
+    if let Ok(f) = File::open(dir.join("species.tsv")) {
+        readers.push(Box::new(std::io::BufReader::new(f)));
+    }
+    if let Ok(f) = File::open(dir.join("species.tsv.gz")) {
+        readers.push(Box::new(std::io::BufReader::new(flate2::read::MultiGzDecoder::new(f))));
+    }
+    for r in readers {
+        for l in r.lines() {
+            let Ok(l) = l else { break }; // a truncated final gzip member ends the read
+            let p: Vec<&str> = l.split('\t').collect();
+            if p.len() >= 5 {
+                if let Ok(id) = p[0].parse::<u32>() {
+                    if id < next_species && live.map_or(true, |s| s.contains(&id)) {
+                        out.push((id, p[4].as_bytes().to_vec()));
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 /// Checkpoint: gzipped text. Species ids are restored from species.tsv on resume.
 /// CELL_ENERGY: append one row to energy.tsv (and the species rows to energy_sp.tsv) and reset
 /// the window's flows. Files are plain text, appended (so a resumed run continues them).
 pub fn energy_log(dir: &Path, w: &mut World, step: u64) -> std::io::Result<()> {
-    use std::fs::OpenOptions;
     let st = std::mem::take(&mut w.e_stats);
+    let n = w.count();
+    let tank: f64 = w.mols.iter().filter(|m| m.alive).map(|m| m.energy).sum();
+    let cells: f64 = w.cell_energy.iter().sum();
+    energy_row(dir, step, n, w.total_energy(), cells, w.cell_energy.len(), tank, &st)
+}
+
+/// `energy_log` from its parts (smol-gpu): live molecules, total energy, the sums of cell
+/// energies (cell order) and of tanks (slot order), the number of cells, the window's flows.
+#[allow(clippy::too_many_arguments)]
+pub fn energy_row(dir: &Path, step: u64, n: usize, total: f64, cells: f64, ncells: usize, tank: f64, st: &crate::world::EnergyStats) -> std::io::Result<()> {
+    use std::fs::OpenOptions;
     let head = !dir.join("energy.tsv").exists();
     let mut f = BufWriter::new(OpenOptions::new().create(true).append(true).open(dir.join("energy.tsv"))?);
     if head {
         writeln!(f, "step\tmols\ttotal_e\tmean_ecell\tmean_emol\tinflux\theat_decay\theat_lost\theat_lysis\theat_copy\theat_cap\theat_step\tspent_mol\tspent_cell\tcopies_paid\tstalls\tlysis_events\tlysed_syms\tlysis_released")?;
     }
-    let n = w.count();
-    let tank: f64 = w.mols.iter().filter(|m| m.alive).map(|m| m.energy).sum();
-    let cells: f64 = w.cell_energy.iter().sum();
     writeln!(
         f,
         "{step}\t{n}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{:.6}\t{}\t{}\t{}\t{}\t{}",
-        w.total_energy(), cells / w.cell_energy.len().max(1) as f64, if n > 0 { tank / n as f64 } else { 0.0 },
+        total, cells / ncells.max(1) as f64, if n > 0 { tank / n as f64 } else { 0.0 },
         st.influx, st.heat_decay, st.heat_lost, st.heat_lysis, st.heat_copy, st.heat_cap, st.heat_step, st.spent_mol, st.spent_cell,
         st.copies_paid, st.stalls, st.lysis_events, st.lysed_syms, st.lysis_released
     )?;
@@ -285,6 +387,19 @@ pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Re
     let name = format!("checkpoint_{}.txt.gz", w.step);
     let f = File::create(dir.join(&name))?;
     let mut z = GzEncoder::new(BufWriter::new(f), Compression::default());
+    z.write_all(checkpoint_text(w, config_text).as_bytes())?;
+    z.finish()?.flush()?;
+    Ok(name)
+}
+
+/// The text of a checkpoint (what `write_checkpoint` compresses).
+pub fn checkpoint_text(w: &World, config_text: &str) -> String {
+    let mut z = Vec::new();
+    write_checkpoint_text(&mut z, w, config_text).expect("writing to memory");
+    String::from_utf8(z).expect("checkpoint text is ASCII")
+}
+
+fn write_checkpoint_text(z: &mut impl Write, w: &World, config_text: &str) -> std::io::Result<()> {
     writeln!(z, "SMOLCKPT 1")?;
     writeln!(z, "STEP {}", w.step)?;
     writeln!(z, "RNG {} {} {} {}", w.rng.s[0], w.rng.s[1], w.rng.s[2], w.rng.s[3])?;
@@ -310,12 +425,12 @@ pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Re
         let bond = match &m.bond {
             Bond::Free => "F".to_string(),
             Bond::Passive { partner } => format!("P {partner}"),
-            Bond::Active { partner, ptr, sp_act, sp_pas, p0, copied, pptr, nas, pnas, .. } => format!(
+            Bond::Active { partner, ptr, sp_act, sp_pas, p0, copied, ext, .. } => format!(
                 "A {partner} {sp_act} {sp_pas} {} {} {} {} {} {} {} {} {} {} {} {} {p0:e} {copied}",
                 ptr.pos[0][0], ptr.pos[0][1], ptr.pos[1][0], ptr.pos[1][1],
                 ptr.pos[2][0], ptr.pos[2][1], ptr.pos[3][0], ptr.pos[3][1],
                 ptr.side[0], ptr.side[1], ptr.side[2], ptr.side[3]
-            ) + &match pptr {
+            ) + &match ext.as_ref().and_then(|e| e.pptr.as_ref()) {
                 None => String::new(),
                 Some(q) => format!(
                     " {} {} {} {} {} {} {} {} {} {} {} {}",
@@ -324,8 +439,9 @@ pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Re
                     q.side[0], q.side[1], q.side[2], q.side[3]
                 ),
             } + &if w.strandcopy {
-                let t = |v: &Vec<u8>| if v.is_empty() { "-".to_string() } else { String::from_utf8_lossy(v).into_owned() };
-                format!(" n={} pn={}", t(nas), t(pnas))
+                let t = |v: &[u8]| if v.is_empty() { "-".to_string() } else { String::from_utf8_lossy(v).into_owned() };
+                let e = ext.as_deref().cloned().unwrap_or_default();
+                format!(" n={} pn={}", t(&e.nas), t(&e.pnas))
             } else {
                 String::new()
             },
@@ -348,6 +464,5 @@ pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Re
             writeln!(z, "{}", r.join(" "))?;
         }
     }
-    z.finish()?.flush()?;
-    Ok(name)
+    Ok(())
 }

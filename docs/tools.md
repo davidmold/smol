@@ -36,6 +36,36 @@ config and the latest special config, and `cmp` `popdy001.dat`, `species.tsv`, `
 | `smol-react PAIRS [MAXSTEPS] [--compat] [--skip N]` plus `--twosided --trace --strand --translate [seed] --stop --bind-t T` | Reaction probe: react listed molecule pairs, report products and steps |
 | `smol-pairprob [BINDLEN] [BIND_T]` | Binding probabilities between molecules |
 | `smol-codon encode STRING [SEED]` / `decode GENE [SEED]` / `table [SEED]` | Translate between machine strings and letter genes |
+| `smol-gpu run CONF...` / `smol-gpu resume CKPT... [--nsteps N \| --steps S] [--set K=V] [--reseed S] [--log NAME] [--device D]` | `PHASED 1` on CUDA (aida only; see below) |
+
+### smol-gpu (aida, `~/smol-gpu`)
+
+A drop-in replacement for `smol` under `PHASED 1` with the classic chemistry and the Part B B1
+chemistry (`CELL_ENERGY`, `LYSIS 1/2`, `E_STEP`, the `E_*` parameters, `OFFSPRINGLOG`;
+`docs/gpu_buildout.md`). Every file it writes (popdy001.dat, species.tsv, copies.tsv, grid.snap,
+live.grid/live.json, checkpoints with KEEPCKPT/CKPTKEEPEVERY, GZIPLOGS members, SPECIESFORGET,
+energy.tsv, energy_sp.tsv, lives.tsv) is byte-identical to what `smol ... --set PHASED=1` writes,
+and so are its progress lines apart from the steps/s figure. So CPU and GPU runs can be resumed
+across each other and all the analysis tools work unchanged (gates: `experiments/gpu/buildout.sh`,
+findings sections 42 and 46). Options it does not implement (PARASITEFREE, STRANDCOPY, ...; see
+`supported` in `smol-gpu/src/main.rs`) are rejected at load, as are the SMOL_CUTLOG /
+SMOL_LYSISLOG diagnostics. A batch also needs the same CELL_ENERGY, LYSIS, E_* and OFFSPRINGLOG.
+
+- Each input runs in its own directory (the config's or checkpoint's). Several inputs make one
+  batch (same grid, MAXLEN, MUTATE, DECAY and number of steps), which is how small worlds use the
+  card well. With one input the progress lines go to stdout; with a batch they go to
+  `log.txt` in each directory (`--log NAME` to choose). smol-gpu's own messages go to stderr.
+- `--device 0|1`: aida has two cards; run one process per card.
+- `--check` steps a CPU world alongside and compares the whole state every step (slow; for testing).
+- `smol-gpu bench-align LA LB [REPS] [SEED] [DEVICE]`: times each alignment version on random
+  strings of those lengths and checks every result against the CPU's (findings 45).
+- Tuning options (results do not depend on them): `--bcache N` (binding cache entries),
+  `--species-table N` (known-species table entries per world; 0 turns it off), `--align
+  queue|warp`, `--coop C`, `--drain D`.
+- Build: `git archive gpu | ssh aida 'cd ~/smol-gpu && tar -x'`, touch `src/*.rs src/bin/*.rs
+  src/world/*.rs smol-gpu/src/*.rs smol-gpu/kernels/*.cu`, then
+  `PATH=/usr/local/cuda/bin:$PATH ~/.cargo/bin/cargo build --release --workspace`. It cannot be
+  built on WSL (cudarc needs CUDA).
 
 Launching a long run on aida so it survives the ssh session:
 `cd RUNDIR && (setsid nohup ~/smol/target/release/smol run run.conf > nohup.out 2>&1 < /dev/null &)`.

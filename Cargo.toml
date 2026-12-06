@@ -5,6 +5,9 @@ edition = "2021"
 description = "Stringmol artificial chemistry, reimplemented from a written specification"
 license = "GPL-3.0-or-later"
 
+[workspace]
+members = ["smol-gpu"]
+
 [dependencies]
 flate2 = "1"
 rayon = "1.12.0"

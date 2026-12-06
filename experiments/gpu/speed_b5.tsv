@@ -1,0 +1,15 @@
+test	rep	steps	seconds	steps_per_s
+a_big_logging	1	5000	2.071	2414.3
+b_big_nolog	1	5000	2.038	2453.4
+b_spike_nolog	1	5000	3.769	1326.6
+c_big_both_cards_dev0	1	5000	2.084	2399.2
+c_big_both_cards_dev1	1	5000	2.069	2416.6
+a_big_logging	2	5000	2.071	2414.3
+b_big_nolog	2	5000	2.040	2451.0
+b_spike_nolog	2	5000	3.767	1327.3
+c_big_both_cards_dev0	2	5000	2.088	2394.6
+c_big_both_cards_dev1	2	5000	2.070	2415.5
+d_batch64_logging	1	2500	7.746	322.7
+d_batch64_logging	2	2500	7.768	321.8
+e_big_b1_logging	1	5000	2.923	1710.6
+e_big_b1_logging	2	5000	2.923	1710.6

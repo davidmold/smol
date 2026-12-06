@@ -1,0 +1,33 @@
+# smol-gpu acceptance tests 2 and 3: results (5 Dec)
+
+Plan: PLAN23.md (fixed before the runs). Binaries from branch gpu at c141ff1.
+
+## Test 2: pass
+big_b1 from 10.0M for 200k steps, GPU vs CPU (PHASED 1, THREADS 8), its own logging and its
+species.tsv.gz: 13 files compared (checkpoints at 10.1M and 10.2M, popdy, species, copies, lives,
+energy.tsv, energy_sp.tsv, grid.snap, live.grid/live.json, stdout with steps/s masked):
+IDENTICAL. Wall: GPU about 2 minutes, CPU (8 threads) about 9.5 minutes.
+
+## Test 3a: pass
+B1 small world, seed 21021, 300k. GPU straight (S) vs GPU SIGKILLed at step 170000 (170 progress
+lines), trim_logs.py to 150000, resumed to 300k (K): every gzip log and every checkpoint of S
+identical in K (6 files).
+Reported: what the standard recovery leaves behind. trim_logs.py trims only the gzip logs. The
+plain-text files keep the crashed run's rows after 150000: energy.tsv (20 extra rows,
+151000-170000), energy_sp.tsv (2 extra rows at 160000), grid.snap (the 160000 and 170000 frames),
+and the old checkpoints 50000-150000 stay (harmless). Dropping the crashed rows after 150000
+makes energy.tsv and energy_sp.tsv identical to S (checked). So: recovery is exact, but trim_logs.py
+should also trim energy.tsv, energy_sp.tsv and grid.snap.
+
+## Test 3b: pass
+Same world with SPECIESFORGET and OFFSPRINGLOG (as real runs), crashed at step 170000 and
+recovered the same way on GPU and on CPU (PHASED 1): the gzip logs (popdy, species, copies, lives)
+and the checkpoints after the resume identical (7 files). (Both sides carry the known
+species-relabelling effect of resuming with SPECIESFORGET, findings 40, identically.)
+
+## Incidents during the test (no effect on the results above)
+The first version of test23.sh passed `--device 1` before the subcommand (smol-gpu refused it), and
+the second killed the wrapper subshell instead of the run, so the run kept going beside its own
+resume. Both were caught by the progress-line counts, the processes stopped, the test-3
+directories deleted and test 3 rerun from scratch with the fixed script (kill by the run's own pid,
+then a check that it is gone). Test 2 ran once, unaffected.

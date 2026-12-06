@@ -46,9 +46,9 @@ impl Pointers {
 pub struct Strand {
     buf: Vec<u8>,
     /// C strlen: the index of the first zero
-    len: usize,
+    len: u32,
     /// logical buffer size, maxl + 1
-    cap: usize,
+    cap: u32,
     /// written or cut since the flag was last cleared (World clears it at binding, so a
     /// molecule untouched by its reaction keeps its species without a lookup)
     pub dirty: bool,
@@ -63,7 +63,7 @@ impl Strand {
     pub fn from_raw(raw: &[u8], maxl: usize) -> Self {
         assert!(raw.len() <= maxl + 1, "strand longer than its buffer");
         let len = raw.iter().position(|&c| c == 0).unwrap_or(raw.len());
-        Strand { buf: raw.to_vec(), len, cap: maxl + 1, dirty: true }
+        Strand { buf: raw.to_vec(), len: len as u32, cap: maxl as u32 + 1, dirty: true }
     }
     #[inline]
     pub fn at(&self, i: usize) -> u8 {
@@ -71,7 +71,7 @@ impl Strand {
     }
     #[inline]
     pub fn put(&mut self, i: usize, c: u8) {
-        if i >= self.cap {
+        if i >= self.cap as usize {
             return;
         }
         if i >= self.buf.len() {
@@ -80,11 +80,11 @@ impl Strand {
         self.buf[i] = c;
         self.dirty = true;
         if c == 0 {
-            self.len = self.len.min(i);
-        } else if i == self.len {
+            self.len = self.len.min(i as u32);
+        } else if i == self.len as usize {
             // the string grew; it may also have joined symbols left beyond a gap
             self.len += 1;
-            while self.len < self.buf.len() && self.buf[self.len] != 0 {
+            while (self.len as usize) < self.buf.len() && self.buf[self.len as usize] != 0 {
                 self.len += 1;
             }
         }
@@ -92,11 +92,11 @@ impl Strand {
     /// C strlen: up to the first zero.
     #[inline]
     pub fn len(&self) -> usize {
-        self.len
+        self.len as usize
     }
     #[inline]
     pub fn seq(&self) -> &[u8] {
-        &self.buf[..self.len]
+        &self.buf[..self.len as usize]
     }
     #[inline]
     pub fn is_empty(&self) -> bool {
@@ -108,9 +108,9 @@ impl Strand {
     }
     /// Cut the string at `at` (< len): the tail is zeroed and returned.
     fn cut(&mut self, at: usize) -> Vec<u8> {
-        let tail = self.buf[at..self.len].to_vec();
-        self.buf[at..self.len].fill(0);
-        self.len = at;
+        let tail = self.buf[at..self.len as usize].to_vec();
+        self.buf[at..self.len as usize].fill(0);
+        self.len = at as u32;
         self.dirty = true;
         tail
     }
