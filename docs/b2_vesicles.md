@@ -126,36 +126,111 @@ OFFSPRINGLOG, checkpoints, GZIPLOGS, SPECIESFORGET, the progress line). In addit
   `experiments/parasites/classify.py`: parasite share of molecules >= 5% at 500k in >= 5 worlds),
   so there is something for compartments to act on. If several pass, take the highest (strongest
   group-level selection). Report the median steps between a vesicle's divisions at that setting.
-- **V5, shuffle interval:** `V_SHUFFLE` = one quarter of V4's median division interval (rounded to
-  a multiple of 100), so communities are mixed several times per vesicle generation. Check on 3
-  seeds that the shuffled arm survives (>= 2 of 3 to 500k).
+- **V5, mixing interval (revised 6 Dec, see section 7):** the mixing interval `N` = one quarter of
+  V4's median division interval (rounded to a multiple of 100), so communities can be mixed several
+  times per vesicle generation. The old survival check on the full shuffle is replaced by D2.
 - **V6, speed (reported):** steps/s for a 20 x 20 world alone and in a batch of 30, per card.
 
 ## 6. Stage 1 (to be fixed in `experiments/b2/B2_PLAN.md` after V4-V5, before any Stage 1 run)
 
 Outline, to be completed with V4's numbers:
-- **Arms:** **VES** (compartments) and **SHUF** (compartments, shuffled every V5 steps); same seeds
+- **Arms (revised 6 Dec):** **VES** (compartments) and **MIX** (compartments with migration at
+  D2's `m_ctl`, every V5 steps, section 7); same seeds
   (RANDSEED 18018 + 1001 k), 30 per arm to 2M, the first 10 alive per arm continued to 10M. The
   open-grid baseline is Part B's existing base arm (not rerun; different size, reference only).
 - **Census every 100k** (from `vesmembers.tsv.gz` and the logs): world classes (copiers, parasites,
   others) and their shares; parasite share per vesicle; species per vesicle; and **F8 candidates**:
   non-self-copying species (self-reaction probe, net gain) with >= 20 molecules that occur in >= 25%
   of occupied vesicles alongside a copier, for >= 3 consecutive windows.
-- **Criterion 1:** F8 candidates in >= 2 VES runs and in fewer SHUF runs (one-sided Fisher on runs,
-  p < 0.05), or in >= 2 VES runs and no SHUF run.
+- **Criterion 1:** F8 candidates in >= 2 VES runs and in fewer MIX runs (one-sided Fisher on runs,
+  p < 0.05), or in >= 2 VES runs and no MIX run.
 - **Criterion 2 (causal):** for each candidate, a knockout from a checkpoint inside its window:
   remove every molecule of the candidate species, against removing the same number of random
   molecules, 3 reseeds, 100k steps; the candidate is a **helper** if division events (or vesicle
   survival) fall against the random removal in >= 2 of 3 reseeds, in >= 2 runs. A candidate whose
   removal raises division is a parasite, not a helper.
-- **Also reported:** survival, parasite share (VES vs SHUF), median length, QNN, and whether
+- **Also reported:** survival, parasite share (VES vs MIX), median length, QNN, and whether
   self-scan arises (as Part A).
 
-## 7. Deliverables
+## 7. Addendum (6 Dec): why the shuffle control dies, and a graded control
+
+Stage 0 found that every shuffled 20 x 20 world dies (0/30 at `V_SHUFFLE` 500, 1300, 2000 and
+5000, all by ~30-47k) while every unshuffled one lives (30/30 at 100k). Two causes are confounded:
+**(H1) mixing** spreads parasites into every vesicle (the stochastic-corrector effect, the
+interesting one), and **(H2) bond breaking**: every shuffle releases every bond, interrupting all
+copying in progress (at `V_SHUFFLE 50` nothing divides at all). The fix is a control that mixes
+without breaking, and that can be graded.
+
+### New switches (smol-gpu; CPU `smol` rejects them as it does `VESICLES 1`)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `V_BREAK N` | 0 | Every N steps, after the divisions, release every bond (as the shuffle does) and move nothing. Diagnostic only |
+| `V_MIGRATE N` | 0 | Every N steps, after the divisions: **migration by swaps**, below |
+| `V_MIGRATE_FRAC m` | 1.0 | Fraction of units chosen for migration at each event |
+
+**Migration by swaps.** A *unit* is a free molecule or a bound pair (moved together, bond and
+reaction state intact, so nothing is interrupted). At a migration event, each unit is chosen
+independently with probability `m`. Chosen units are processed in unit order (vesicle index, then
+slot), with the world RNG: pick a uniformly random *other* occupied vesicle and swap the unit with
+a uniformly random unit of the **same size** there (free with free, pair with pair). If the
+target has no unit of that size, retry with another vesicle, up to 10 tries, then skip (count
+skips). Swaps preserve every vesicle's molecule count and never create a bond across vesicles, so
+division timing is unchanged and only community composition is mixed. `m = 1` is the
+bond-preserving analogue of the full shuffle; `m = 0` is no mixing. It may run on the host (rare
+events); determinism, batch/card invariance and exact resume are required as for everything else.
+`V_SHUFFLE`, `V_BREAK` and `V_MIGRATE` are mutually exclusive.
+
+**Logging:** `vesicles.tsv` gains columns for breaks, migration events, swaps and skips. For the
+diagnostic runs, `vesmembers.tsv.gz` is needed every 1000 steps: add `V_MEMBERS_EVERY` (default:
+checkpoint steps only, so defaults are unchanged) if it doesn't exist.
+
+**Gates for the new switches** (same style as V1-V3s, short): batch/card invariance and resume for
+`V_MIGRATE` (m = 0.1 and 1) and `V_BREAK`; `V_MIGRATE_FRAC 0` byte-identical to no migration;
+the checker extended to confirm counts preserved per vesicle, units moved intact (bonds and
+reaction state unchanged), no cross-vesicle bonds, and (statistics) the number of chosen units
+per event fits Binomial(units, m).
+
+### D1, diagnosis (now; independent of V4)
+
+30 worlds per arm (the V1 seeds, `V_DECAY 0.0002`, 20 x 20), to 100k, `V_MEMBERS_EVERY 1000`:
+
+| Arm | Setting |
+|---|---|
+| VES | none |
+| SHUF | `V_SHUFFLE 1300` (rerun with the members logging; the existing runs can stand in for survival) |
+| BREAK | `V_BREAK 1300` |
+| MIG1 | `V_MIGRATE 1300`, `V_MIGRATE_FRAC 1.0` |
+
+Pre-stated reading (survival at 100k, Fisher exact test on counts, two-sided):
+- **BREAK lives (>= 20/30) and MIG1 dies (<= 10/30, and fewer than BREAK, p < 0.05):** mixing
+  kills; H1 supported.
+- **MIG1 lives like VES (no significant difference):** the shuffle's lethality was bond breaking;
+  H1 not supported at this interval.
+- **BREAK dies:** breaking every 1300 steps is lethal on its own, whatever mixing does.
+- Anything else: report as found.
+
+**Mechanism check (H1's own prediction):** from `vesmembers` every 1000 steps and the copy log,
+classify species as copier / parasite / other (`classify.py` rules over 5k windows) and report,
+per arm, the fraction of occupied vesicles containing any parasite-class molecule, and the
+parasite share of molecules, against time since the last mixing event. H1 predicts the
+vesicle-level spread of parasites jumps after each mix in SHUF and MIG1 and stays patchy in VES
+and BREAK. Report mean curves with per-world ranges; no p-values needed.
+
+### D2, graded mixing (after V4 fixes `V_DECAY` and V5 fixes the interval N)
+
+`V_MIGRATE N` with `m` in {0, 0.01, 0.03, 0.1, 0.3, 1}, 30 worlds each, to 500k. Report survival
+against `m` (with exact binomial 95% intervals) and the parasite measures above at 100k, 250k and
+500k. **`m_ctl`** = the largest `m` whose survival at 500k is at least two thirds of the `m = 0`
+arm's (if none above 0 qualifies, report that and stop for a decision: the result itself, that
+compartments only work unmixed, is then the finding, and Stage 1 needs a different control).
+Stage 1's MIX arm uses `m_ctl` (section 6).
+
+## 8. Deliverables
 
 Branch `b2`: the vesicle model in smol-gpu, the CPU rejection, config keys documented in
 `docs/switches.md`, outputs, the debug option; `experiments/b2/`: gate scripts, the invariant and
-statistics checkers, results, V4/V5 summaries; a findings section with the gates, calibration and
+statistics checkers, results, V4/V5 and D1/D2 summaries; a findings section with the gates, calibration and
 speed. On aida: build in its own checkout (e.g. `~/smol-b2`) and leave the validated `~/smol-src`
 and `~/smol-gpu` builds unchanged; runs under `~/smol/runs/b2/`. Stage 1 runs on the GPUs (e.g. one
 arm per card, 30 worlds per batch) once `B2_PLAN.md` is fixed.
