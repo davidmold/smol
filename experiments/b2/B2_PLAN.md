@@ -200,3 +200,58 @@ copier lowers division; criterion (1) keeps copiers out of the knockouts); a par
    vesicles that hold it have too few other molecules: the copier control above removed 1011
    against 2975 (shortfall 1964), `$OY` 560 against 2982. `knockout.py` reports the shortfall.
    It will matter for any candidate that makes up most of its vesicles.
+
+## Changes to the census and the knockout (decided 6 Dec 2026, before any Stage 1 census or knockout)
+
+David's decision, made after the tool tests on D2 worlds (the two issues above) and before any
+Stage 1 output was examined: the three arms had reached 2M but no census, candidate list or
+knockout had been computed from them. Neither change needs a rerun. These rules replace
+criterion (4) and the knockout section above.
+
+### (4') neutral-null prevalence, per arm (replaces (4))
+
+Criterion (4) asked for >= 25% of occupied vesicles. Without mixing a non-copier spreads only with
+its vesicle lineages (D2, m = 0: the most widespread copied non-copier reached 6%), so (4) all but
+excluded M0, the arm of the primary question, and set different hurdles in different arms.
+(4') asks instead whether a species is more widespread than a typical copied non-copier of the
+same abundance **in the same arm**, so each arm is judged against its own spatial structure.
+
+- **Prevalence** q of species s in a window: occupied vesicles holding s and a copier (a species
+  that made an exact copy in the window), divided by occupied vesicles, at the window's step.
+- **Reference set (the null) for arm A:** every (world, window, species) of arm A meeting (1), (2)
+  and (3), pooled over the arm's 30 worlds and all its windows (100k ... 2M at the 2M census;
+  recomputed over all windows to 10M, for the continued worlds, at the 10M census). These are the
+  copied non-copiers that are not self-copiers, the class a helper belongs to; the null assumes
+  most of them are not helpers (parasites or passengers), so a helper must stand out from it.
+- **Abundance bins:** b = floor(log2(molecules)) (b >= 4, since molecules >= 20). A bin with fewer
+  than 50 reference points is merged with the next lower bin (the lowest with the next higher),
+  until every bin has >= 50.
+- **Threshold:** theta_A(b) = the 95th percentile of q in the reference set's bin b.
+- **(4'):** q > theta_A(b) for the species' own abundance bin.
+- **Candidate:** (1), (2), (3) and (4') in >= 3 consecutive windows (unchanged).
+- By construction about 5% of reference points pass (4') in any window, so the number of
+  candidates is not itself evidence; persistence over 3 windows and the knockout decide.
+  Reported per arm: the null (n and theta per bin), candidates per world, and the pass rate.
+- The family-level view (secondary) applies the same rule with the family's members pooled.
+
+### Knockout: matched-dose partial removal (replaces (a)/(b) above)
+
+Removing every molecule of an abundant species cannot be matched by removing as many other
+molecules from the same vesicles (D2 controls: 1011 against 2975, 560 against 2982), and an
+unmatched control confounds the species' effect with the amount removed.
+
+- **Fractions** f in {0.25, 0.5, 0.75}. In every tracked vesicle v (it held the candidate at the
+  knockout step) with c_v candidate molecules, k_v = round(f * c_v) (halves rounded up):
+  (a) removes k_v of v's candidate molecules, (b) removes k_v of v's other molecules, each chosen
+  uniformly at random (seeded from world, species, step and f). The tracked set is unchanged
+  (the vesicles that held the candidate), the same for (a) and (b).
+- **Validity:** a fraction is a valid comparison only if every tracked vesicle has at least k_v
+  other molecules, so (a) and (b) remove exactly the same number from every vesicle. An
+  unmatched fraction is invalid: it is not run, and it is reported as invalid.
+- Per valid fraction: 3 reseeds (1, 2, 3, the same for (a) and (b)), 5,000 steps, readout as
+  before (divisions in the tracked lineages; lineages alive at the end), and the per-fraction
+  verdict by the earlier rule (helper: (a) fewer than (b) in >= 2 of 3 and pooled ratio <= 0.9;
+  parasite: more in >= 2 of 3 and ratio >= 1.1; else neutral).
+- **Overall verdict:** untestable if no fraction is valid; helper if at least one fraction is
+  valid, a majority of the valid fractions say helper and none says parasite; parasite likewise;
+  otherwise neutral. The ratio at each valid fraction is reported (dose response).
