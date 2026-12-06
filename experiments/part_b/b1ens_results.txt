@@ -1,0 +1,70 @@
+# B1 ensemble: results (6 Dec)
+
+Plan: B1_ENSEMBLE_PLAN.md (fixed before the runs; relaunch addendum 5 Dec). 128 worlds, PHASED 1
+on the GPUs, relaunched with --drain 10; no device errors.
+
+## Verdict: no predator class
+
+- Survival: 61 of 128 alive at 2M, 39 at 10M.
+- **Criterion 1** (lysis-funded species >= 5% of molecules for >= 3 consecutive 100k windows) met
+  in **8 of 128** runs (s65065, s67067, s68068, s87087, s97097, s116116, s131131, s149149), some
+  for most of the run (s67067: 90 consecutive windows).
+- **Test (1), different prey,** on all 8: a 100k lysis replay on the CPU (PHASED 1) from the
+  checkpoint in the middle of each run's longest qualifying stretch. All 8 replays reproduce the
+  GPU run's energy.tsv exactly. Victims outside the eater's family (neither sequence contains the
+  other, normalised edit distance >= 0.5): 4-14% of dissolved symbols; **all 8 fail** (threshold
+  50%). By the plan, all 8 are lysis-enabled cannibalism, as in Stage 1, and tests (2) and (3) do
+  not arise.
+
+So in 128 + 30 small worlds and one big world, lysis-funded families appear regularly (8 of 128
+here, 2 of 30 in Stage 1) and can persist for millions of steps, but every one lives mainly on
+its own family; no predator living on separate prey has arisen.
+
+## End state (39 alive at 10M, medians)
+Occupancy 0.77, median length 22, copiers (F0) 0.49, non-self-copiers 0.42, small species 0.08,
+share of copying paid by lysis 0.3%. One run (of 128) had a processive (F3) species at some point.
+
+## Outputs
+runs 128; alive at 2M 61; alive at 10M 39
+criterion 1 (F4 >= 5% for >= 3 consecutive windows): 8 runs ['s116116', 's131131', 's149149', 's65065', 's67067', 's68068', 's87087', 's97097']
+runs with any F4 window >= 5%: 10; any F4cloud >= 5%: 11; any F3 (processive) > 0: 1
+alive at 10M, medians: occupancy 0.77, length 22, F0 0.49, NS 0.42, small 0.08, lysis share 0.0031
+
+per run with any F4 or F4cloud >= 5% (longest F4 run of windows, max F4, max F4cloud, max lysis share):
+  s116116: longest 64, max F4 0.289, max F4cloud 0.410, max lysis share 0.66, alive at 10M
+  s131131: longest 3, max F4 0.098, max F4cloud 0.098, max lysis share 0.95, extinct at 4648166
+  s149149: longest 41, max F4 0.286, max F4cloud 0.519, max lysis share 0.56, alive at 10M
+  s50050: longest 1, max F4 0.103, max F4cloud 0.122, max lysis share 0.62, extinct at 3159695
+  s65065: longest 42, max F4 0.343, max F4cloud 0.533, max lysis share 0.45, alive at 10M
+  s67067: longest 90, max F4 0.305, max F4cloud 0.394, max lysis share 0.64, alive at 10M
+  s68068: longest 16, max F4 0.251, max F4cloud 0.407, max lysis share 0.73, alive at 10M
+  s72072: longest 0, max F4 0.037, max F4cloud 0.397, max lysis share 0.63, alive at 10M
+  s75075: longest 1, max F4 0.068, max F4cloud 0.068, max lysis share 0.27, alive at 10M
+  s87087: longest 30, max F4 0.200, max F4cloud 0.347, max lysis share 0.55, alive at 10M
+  s97097: longest 3, max F4 0.248, max F4cloud 0.269, max lysis share 0.74, alive at 10M
+
+== test (1)
+s116116 6900000
+s131131 3100000
+s149149 8000000
+s65065 8000000
+s67067 5600000
+s68068 9300000
+s87087 7500000
+s97097 5400000
+replay check: 100 energy.tsv rows, identical to the original run
+s116116_6900000: 40023168 symbols dissolved; from victims outside the eater's family 0.125 (unknown sequences 0.000) -> test (1) FAIL
+replay check: 100 energy.tsv rows, identical to the original run
+s131131_3100000: 840822 symbols dissolved; from victims outside the eater's family 0.107 (unknown sequences 0.000) -> test (1) FAIL
+replay check: 100 energy.tsv rows, identical to the original run
+s149149_8000000: 49831237 symbols dissolved; from victims outside the eater's family 0.110 (unknown sequences 0.000) -> test (1) FAIL
+replay check: 100 energy.tsv rows, identical to the original run
+s65065_8000000: 31785543 symbols dissolved; from victims outside the eater's family 0.067 (unknown sequences 0.000) -> test (1) FAIL
+replay check: 100 energy.tsv rows, identical to the original run
+s67067_5600000: 42612208 symbols dissolved; from victims outside the eater's family 0.045 (unknown sequences 0.000) -> test (1) FAIL
+replay check: 100 energy.tsv rows, identical to the original run
+s68068_9300000: 51124661 symbols dissolved; from victims outside the eater's family 0.140 (unknown sequences 0.000) -> test (1) FAIL
+replay check: 100 energy.tsv rows, identical to the original run
+s87087_7500000: 31431119 symbols dissolved; from victims outside the eater's family 0.090 (unknown sequences 0.000) -> test (1) FAIL
+replay check: 100 energy.tsv rows, identical to the original run
+s97097_5400000: 24769653 symbols dissolved; from victims outside the eater's family 0.042 (unknown sequences 0.000) -> test (1) FAIL
