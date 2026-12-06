@@ -34,15 +34,21 @@ holding one vesicle: a well-mixed bag of at most `V_CAP` molecules (default 40).
   `placed = false`).
 - **Molecule decay** as now (`DECAY`, one roll per pair for bound pairs).
 
-**After the reaction phase, each step, sequentially:**
+**After the reaction phase, each step** (every random draw here comes from the vesicle's own
+stream for this step, section 3, never from a shared sequence, so the GPU can do the same):
 1. **Vesicle death:** each occupied vesicle is cleared, all molecules removed, with probability
-   `V_DECAY` (default 0.0002), in vesicle-index order from the world RNG.
-2. **Division:** every vesicle holding `V_CAP` molecules divides, in a random order (world RNG).
-   All its bonds are broken first, as an interrupted reaction is now (`release`, nascent strands
-   handled as `release` does). Each molecule goes to daughter A (stays in the slot) or daughter B
-   with probability 0.5 each. Daughter B goes to a random empty Moore-neighbour slot, or, if none
-   is empty, replaces a random Moore-neighbour vesicle (whose molecules are removed). An empty
-   daughter is not placed; if A is empty the slot becomes empty.
+   `V_DECAY` (default 0.0002).
+2. **Division:** every vesicle holding `V_CAP` molecules (after deaths) divides. Divisions run in
+   **colour phases**, as `PHASED` does for cells: the vesicle grid is coloured with the
+   `axis_colours` rule at spacing 3, so two same-coloured vesicles never share a Moore neighbour;
+   the colours are visited in a random order (one world-RNG draw per step), and the dividing
+   vesicles of one colour divide independently (in parallel if wanted), against the state left by
+   earlier colours. A dividing vesicle: all its bonds are broken first, as an interrupted reaction
+   is now (`release`, nascent strands handled as `release` does). Each molecule goes to daughter A
+   (stays in the slot) or daughter B with probability 0.5 each. Daughter B goes to a random empty
+   Moore-neighbour slot, or, if none is empty, replaces a random Moore-neighbour vesicle (whose
+   molecules are removed). An empty daughter is not placed; if A is empty the slot becomes empty.
+   A vesicle that was overwritten or emptied earlier in the step does not divide.
 3. **Shuffle (control only):** if `V_SHUFFLE N` > 0, every N steps all bonds are broken and all
    molecules are reassigned uniformly at random among the occupied vesicles, each keeping its
    current count (a random permutation of molecules over the same vesicle sizes). This keeps
@@ -58,14 +64,20 @@ start empty.
 `ENCOUNTER_TURN`, `RATE_*`, `DAMAGE`, `DISTURB_EVERY > 0`, `TRACESEQ`. `VESICLES 0` (default) must take exactly
 the current code path.
 
-## 3. Determinism and threads
+## 3. Determinism and threads (and the GPU)
 
-Vesicles do not interact during the reaction phase, so it parallelises naturally: each vesicle
-acts with its own random stream seeded from one world-RNG draw per step and the vesicle index
-(as `PHASED` seeds per anchor cell). Shared state (molecule allocation, species registry, logs,
-counters, binding cache) is handled as in `PHASED`: recorded per vesicle and merged after the
-phase in vesicle-index order. Death, division and shuffle are sequential. **Requirement:** output
-byte-identical for any `THREADS`.
+Every random draw of the step comes from **per-vesicle streams** seeded from one world-RNG draw
+per step and the vesicle index (as `PHASED` seeds per anchor cell), with separate streams (or a
+fixed sub-stream offset) for the reaction phase, death and division, so the result does not
+depend on the order in which vesicles are processed. The only world-RNG draws in a step are the
+per-step seed and the colour order for divisions; the shuffle uses the world RNG (it is rare and
+can run on the host). Shared state (molecule allocation, species registry, logs, counters,
+binding cache) is handled as in `PHASED`: recorded per vesicle and merged after each phase in
+vesicle-index order. **Requirement:** output byte-identical for any `THREADS`.
+
+These rules are chosen so that a GPU version can reproduce the CPU output exactly (section 7):
+the CPU build is the reference implementation, and nothing in it may depend on a sequential
+order the GPU cannot reproduce cheaply.
 
 ## 4. Outputs
 
@@ -122,7 +134,21 @@ Outline, to be completed with V4's numbers:
 - **Also reported:** survival, parasite share (VES vs SHUF), median length, QNN, and whether
   self-scan arises (as Part A).
 
-## 7. Deliverables
+## 7. GPU port (smol-gpu, after the CPU gates)
+
+The CPU version exists to be the reference; Stage 1 is intended to run on the GPUs. Plan:
+1. CPU `VESICLES 1` passes V0-V3.
+2. While the CPU runs V4 calibration, port the vesicle model to smol-gpu (one block per vesicle
+   is the natural mapping: up to `V_CAP` molecules, partners only within the block; death and
+   division as per-colour kernels; shuffle on the host or as one kernel every `V_SHUFFLE` steps).
+3. **G-V1:** GPU byte-identical to CPU `VESICLES 1` (all outputs, including `vesicles.tsv` and
+   `vesmembers.tsv.gz`) on 20 seeds x 500k, with and without `V_SHUFFLE`, single world and in a
+   batch; **G-V2:** crash recovery exact GPU/GPU and GPU/CPU (as `experiments/gpu/accept` test 4).
+4. Stage 1 then runs on the GPUs (e.g. one arm per card, 30 worlds per batch). If the port is
+   not ready when V5 is done, Stage 1 starts on the CPU and moves over: runs are byte-identical,
+   so a world can resume on either.
+
+## 8. Deliverables
 
 Branch `b2`: the vesicle model (e.g. `src/world/vesicles.rs`), config keys documented in
 `docs/switches.md`, outputs, rejections, unit tests; `experiments/b2/`: gate scripts and results,
