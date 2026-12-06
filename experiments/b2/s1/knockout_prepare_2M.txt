@@ -1,0 +1,120 @@
+M0_w13_s44274_t700000 t 700000 f 0.25: 20 molecules from each arm; 17 of 19 vesicles kept; excluded shares 0.91, 0.88; kept median share 0.147
+M0_w13_s44274_t700000 t 700000 f 0.5: 45 molecules from each arm; 17 of 19 vesicles kept; excluded shares 0.91, 0.88; kept median share 0.147
+M0_w13_s44274_t700000 t 700000 f 0.75: 53 molecules from each arm; 16 of 19 vesicles kept; excluded shares 0.62, 0.91, 0.88; kept median share 0.147
+M0_w13_s44274_t700000 t 800000 f 0.25: 42 molecules from each arm; 28 of 29 vesicles kept; excluded shares 0.82; kept median share 0.242
+M0_w13_s44274_t700000 t 800000 f 0.5: 82 molecules from each arm; 27 of 29 vesicles kept; excluded shares 0.69, 0.82; kept median share 0.235
+M0_w13_s44274_t700000 t 800000 f 0.75: 104 molecules from each arm; 26 of 29 vesicles kept; excluded shares 0.59, 0.69, 0.82; kept median share 0.235
+M03_w11_s279135_t1800000 t 1800000 f 0.25: 21 molecules from each arm; 17 of 19 vesicles kept; excluded shares 0.92, 1.00; kept median share 0.182
+M03_w11_s279135_t1800000 t 1800000 f 0.5: 44 molecules from each arm; 17 of 19 vesicles kept; excluded shares 0.92, 1.00; kept median share 0.182
+M03_w11_s279135_t1800000 t 1800000 f 0.75: 60 molecules from each arm; 17 of 19 vesicles kept; excluded shares 0.92, 1.00; kept median share 0.182
+M03_w11_s279135_t1800000 t 1900000 f 0.25: 46 molecules from each arm; 33 of 33 vesicles kept; kept median share 0.16
+M03_w11_s279135_t1800000 t 1900000 f 0.5: 91 molecules from each arm; 32 of 33 vesicles kept; excluded shares 0.80; kept median share 0.16
+M03_w11_s279135_t1800000 t 1900000 f 0.75: 126 molecules from each arm; 32 of 33 vesicles kept; excluded shares 0.80; kept median share 0.16
+M03_w11_s281298_t1800000 t 1800000 f 0.25: 60 molecules from each arm; 37 of 37 vesicles kept; kept median share 0.182
+M03_w11_s281298_t1800000 t 1800000 f 0.5: 119 molecules from each arm; 36 of 37 vesicles kept; excluded shares 0.74; kept median share 0.182
+M03_w11_s281298_t1800000 t 1800000 f 0.75: 154 molecules from each arm; 35 of 37 vesicles kept; excluded shares 0.60, 0.74; kept median share 0.167
+M03_w11_s281298_t1800000 t 1900000 f 0.25: 30 molecules from each arm; 35 of 35 vesicles kept; kept median share 0.087
+M03_w11_s281298_t1800000 t 1900000 f 0.5: 65 molecules from each arm; 35 of 35 vesicles kept; kept median share 0.087
+M03_w11_s281298_t1800000 t 1900000 f 0.75: 89 molecules from each arm; 35 of 35 vesicles kept; kept median share 0.087
+M03_w11_s281714_t1200000 t 1200000 f 0.25: 21 molecules from each arm; 22 of 22 vesicles kept; kept median share 0.095
+M03_w11_s281714_t1200000 t 1200000 f 0.5: 47 molecules from each arm; 22 of 22 vesicles kept; kept median share 0.095
+M03_w11_s281714_t1200000 t 1200000 f 0.75: 64 molecules from each arm; 22 of 22 vesicles kept; kept median share 0.095
+M03_w11_s281714_t1200000 t 1300000 f 0.25: 18 molecules from each arm; 19 of 19 vesicles kept; kept median share 0.133
+M03_w11_s281714_t1200000 t 1300000 f 0.5: 47 molecules from each arm; 19 of 19 vesicles kept; kept median share 0.133
+M03_w11_s281714_t1200000 t 1300000 f 0.75: 63 molecules from each arm; 19 of 19 vesicles kept; kept median share 0.133
+M03_w11_s282102_t1500000 t 1500000 f 0.25: 5 molecules from each arm; 21 of 21 vesicles kept; kept median share 0.05
+M03_w11_s282102_t1500000 t 1500000 f 0.5: 25 molecules from each arm; 21 of 21 vesicles kept; kept median share 0.05
+M03_w11_s282102_t1500000 t 1500000 f 0.75: 28 molecules from each arm; 21 of 21 vesicles kept; kept median share 0.05
+M03_w11_s282102_t1500000 t 1600000 f 0.25: 5 molecules from each arm; 19 of 19 vesicles kept; kept median share 0.042
+M03_w11_s282102_t1500000 t 1600000 f 0.5: 23 molecules from each arm; 19 of 19 vesicles kept; kept median share 0.042
+M03_w11_s282102_t1500000 t 1600000 f 0.75: 27 molecules from each arm; 19 of 19 vesicles kept; kept median share 0.042
+M03_w11_s321239_t1300000 t 1300000 f 0.25: 116 molecules from each arm; 80 of 82 vesicles kept; excluded shares 0.82, 0.86; kept median share 0.174
+M03_w11_s321239_t1300000 t 1300000 f 0.5: 215 molecules from each arm; 78 of 82 vesicles kept; excluded shares 0.82, 0.86, 0.70, 0.71; kept median share 0.167
+M03_w11_s321239_t1300000 t 1300000 f 0.75: 299 molecules from each arm; 77 of 82 vesicles kept; excluded shares 0.82, 0.86, 0.62, 0.70, 0.71; kept median share 0.167
+M03_w11_s321239_t1300000 t 1400000 f 0.25: 93 molecules from each arm; 69 of 70 vesicles kept; excluded shares 0.88; kept median share 0.12
+M03_w11_s321239_t1300000 t 1400000 f 0.5: 166 molecules from each arm; 66 of 70 vesicles kept; excluded shares 0.88, 0.72, 0.80, 0.73; kept median share 0.118
+M03_w11_s321239_t1300000 t 1400000 f 0.75: 228 molecules from each arm; 66 of 70 vesicles kept; excluded shares 0.88, 0.72, 0.80, 0.73; kept median share 0.118
+M03_w11_s321488_t900000 t 900000 f 0.25: 50 molecules from each arm; 35 of 35 vesicles kept; kept median share 0.154
+M03_w11_s321488_t900000 t 900000 f 0.5: 85 molecules from each arm; 33 of 35 vesicles kept; excluded shares 0.68, 0.75; kept median share 0.136
+M03_w11_s321488_t900000 t 900000 f 0.75: 120 molecules from each arm; 33 of 35 vesicles kept; excluded shares 0.68, 0.75; kept median share 0.136
+M03_w11_s321488_t900000 t 1000000 f 0.25: 51 molecules from each arm; 50 of 51 vesicles kept; excluded shares 0.86; kept median share 0.091
+M03_w11_s321488_t900000 t 1000000 f 0.5: 100 molecules from each arm; 49 of 51 vesicles kept; excluded shares 0.75, 0.86; kept median share 0.087
+M03_w11_s321488_t900000 t 1000000 f 0.75: 112 molecules from each arm; 47 of 51 vesicles kept; excluded shares 0.59, 0.75, 0.86, 0.62; kept median share 0.074
+M03_w11_s321488_t1500000 t 1500000 f 0.25: 34 molecules from each arm; 35 of 35 vesicles kept; kept median share 0.125
+M03_w11_s321488_t1500000 t 1500000 f 0.5: 72 molecules from each arm; 35 of 35 vesicles kept; kept median share 0.125
+M03_w11_s321488_t1500000 t 1500000 f 0.75: 101 molecules from each arm; 35 of 35 vesicles kept; kept median share 0.125
+M03_w11_s321488_t1500000 t 1600000 f 0.25: 14 molecules from each arm; 21 of 21 vesicles kept; kept median share 0.091
+M03_w11_s321488_t1500000 t 1600000 f 0.5: 32 molecules from each arm; 21 of 21 vesicles kept; kept median share 0.091
+M03_w11_s321488_t1500000 t 1600000 f 0.75: 41 molecules from each arm; 21 of 21 vesicles kept; kept median share 0.091
+M03_w21_s613553_t900000 t 900000 f 0.25: 14 molecules from each arm; 13 of 13 vesicles kept; kept median share 0.13
+M03_w21_s613553_t900000 t 900000 f 0.5: 28 molecules from each arm; 13 of 13 vesicles kept; kept median share 0.13
+M03_w21_s613553_t900000 t 900000 f 0.75: 38 molecules from each arm; 13 of 13 vesicles kept; kept median share 0.13
+M03_w21_s613553_t900000 t 1000000 f 0.25: 17 molecules from each arm; 17 of 17 vesicles kept; kept median share 0.133
+M03_w21_s613553_t900000 t 1000000 f 0.5: 33 molecules from each arm; 17 of 17 vesicles kept; kept median share 0.133
+M03_w21_s613553_t900000 t 1000000 f 0.75: 46 molecules from each arm; 17 of 17 vesicles kept; kept median share 0.133
+M10_w10_s534902_t1500000 t 1500000 f 0.25: 17 molecules from each arm; 12 of 12 vesicles kept; kept median share 0.214
+M10_w10_s534902_t1500000 t 1500000 f 0.5: 33 molecules from each arm; 12 of 12 vesicles kept; kept median share 0.214
+M10_w10_s534902_t1500000 t 1500000 f 0.75: 48 molecules from each arm; 12 of 12 vesicles kept; kept median share 0.214
+M10_w10_s534902_t1500000 t 1600000 f 0.25: 33 molecules from each arm; 17 of 17 vesicles kept; kept median share 0.211
+M10_w10_s534902_t1500000 t 1600000 f 0.5: 57 molecules from each arm; 16 of 17 vesicles kept; excluded shares 0.76; kept median share 0.211
+M10_w10_s534902_t1500000 t 1600000 f 0.75: 49 molecules from each arm; 14 of 17 vesicles kept; excluded shares 0.67, 0.76, 0.63; kept median share 0.211
+M10_w16_s50700_t200000 t 200000 f 0.25: 3 molecules from each arm; 28 of 28 vesicles kept; kept median share 0.038
+M10_w16_s50700_t200000 t 200000 f 0.5: 28 molecules from each arm; 28 of 28 vesicles kept; kept median share 0.038
+M10_w16_s50700_t200000 t 200000 f 0.75: 31 molecules from each arm; 28 of 28 vesicles kept; kept median share 0.038
+M10_w16_s50700_t200000 t 300000 f 0.25: 6 molecules from each arm; 20 of 20 vesicles kept; kept median share 0.059
+M10_w16_s50700_t200000 t 300000 f 0.5: 21 molecules from each arm; 20 of 20 vesicles kept; kept median share 0.059
+M10_w16_s50700_t200000 t 300000 f 0.75: 26 molecules from each arm; 20 of 20 vesicles kept; kept median share 0.059
+M10_w9_s288224_t700000 t 700000 f 0.25: 96 molecules from each arm; 54 of 54 vesicles kept; kept median share 0.217
+M10_w9_s288224_t700000 t 700000 f 0.5: 165 molecules from each arm; 50 of 54 vesicles kept; excluded shares 0.73, 0.78, 0.72, 0.72; kept median share 0.211
+M10_w9_s288224_t700000 t 700000 f 0.75: 194 molecules from each arm; 47 of 54 vesicles kept; excluded shares 0.60, 0.60, 0.73, 0.78, 0.63, 0.72, 0.72; kept median share 0.171
+M10_w9_s288224_t700000 t 800000 f 0.25: 126 molecules from each arm; 69 of 69 vesicles kept; kept median share 0.2
+M10_w9_s288224_t700000 t 800000 f 0.5: 205 molecules from each arm; 64 of 69 vesicles kept; excluded shares 0.80, 0.80, 0.71, 0.71, 0.72; kept median share 0.176
+M10_w9_s288224_t700000 t 800000 f 0.75: 189 molecules from each arm; 56 of 69 vesicles kept; excluded shares 0.65, 0.80, 0.64, 0.59, 0.64, 0.60, 0.61, 0.61, 0.80, 0.71, 0.71, 0.64, 0.72; kept median share 0.158
+M10_w9_s288228_t1400000 t 1400000 f 0.25: 7 molecules from each arm; 19 of 19 vesicles kept; kept median share 0.04
+M10_w9_s288228_t1400000 t 1400000 f 0.5: 22 molecules from each arm; 19 of 19 vesicles kept; kept median share 0.04
+M10_w9_s288228_t1400000 t 1400000 f 0.75: 29 molecules from each arm; 19 of 19 vesicles kept; kept median share 0.04
+M10_w9_s288228_t1400000 t 1500000 f 0.25: 6 molecules from each arm; 17 of 17 vesicles kept; kept median share 0.037
+M10_w9_s288228_t1400000 t 1500000 f 0.5: 19 molecules from each arm; 17 of 17 vesicles kept; kept median share 0.037
+M10_w9_s288228_t1400000 t 1500000 f 0.75: 25 molecules from each arm; 17 of 17 vesicles kept; kept median share 0.037
+M10_w9_s288346_t1600000 t 1600000 f 0.25: 37 molecules from each arm; 31 of 31 vesicles kept; kept median share 0.097
+M10_w9_s288346_t1600000 t 1600000 f 0.5: 81 molecules from each arm; 31 of 31 vesicles kept; kept median share 0.097
+M10_w9_s288346_t1600000 t 1600000 f 0.75: 51 molecules from each arm; 26 of 31 vesicles kept; excluded shares 0.61, 0.59, 0.65, 0.65, 0.62; kept median share 0.059
+M10_w9_s288346_t1600000 t 1700000 f 0.25: 21 molecules from each arm; 24 of 24 vesicles kept; kept median share 0.118
+M10_w9_s288346_t1600000 t 1700000 f 0.5: 42 molecules from each arm; 24 of 24 vesicles kept; kept median share 0.118
+M10_w9_s288346_t1600000 t 1700000 f 0.75: 55 molecules from each arm; 24 of 24 vesicles kept; kept median share 0.118
+M10_w9_s288361_t800000 t 800000 f 0.25: 154 molecules from each arm; 98 of 98 vesicles kept; kept median share 0.185
+M10_w9_s288361_t800000 t 800000 f 0.5: 321 molecules from each arm; 98 of 98 vesicles kept; kept median share 0.185
+M10_w9_s288361_t800000 t 800000 f 0.75: 389 molecules from each arm; 93 of 98 vesicles kept; excluded shares 0.65, 0.67, 0.60, 0.58, 0.60; kept median share 0.174
+M10_w9_s288361_t800000 t 900000 f 0.25: 123 molecules from each arm; 75 of 76 vesicles kept; excluded shares 0.86; kept median share 0.129
+M10_w9_s288361_t800000 t 900000 f 0.5: 199 molecules from each arm; 69 of 76 vesicles kept; excluded shares 0.71, 0.75, 0.71, 0.86, 0.78, 0.78, 0.77; kept median share 0.111
+M10_w9_s288361_t800000 t 900000 f 0.75: 237 molecules from each arm; 65 of 76 vesicles kept; excluded shares 0.71, 0.75, 0.71, 0.86, 0.63, 0.78, 0.64, 0.61, 0.60, 0.78, 0.77; kept median share 0.105
+M10_w9_s288361_t1600000 t 1600000 f 0.25: 110 molecules from each arm; 79 of 82 vesicles kept; excluded shares 0.92, 0.91, 0.83; kept median share 0.097
+M10_w9_s288361_t1600000 t 1600000 f 0.5: 168 molecules from each arm; 72 of 82 vesicles kept; excluded shares 0.78, 0.92, 0.91, 0.77, 0.83, 0.68, 0.71, 0.75, 0.73, 0.69; kept median share 0.091
+M10_w9_s288361_t1600000 t 1600000 f 0.75: 182 molecules from each arm; 67 of 82 vesicles kept; excluded shares 0.65, 0.78, 0.92, 0.91, 0.77, 0.83, 0.68, 0.61, 0.62, 0.71, 0.75, 0.73, 0.69, 0.63, 0.63; kept median share 0.091
+M10_w9_s288361_t1600000 t 1700000 f 0.25: 106 molecules from each arm; 78 of 79 vesicles kept; excluded shares 0.83; kept median share 0.143
+M10_w9_s288361_t1600000 t 1700000 f 0.5: 213 molecules from each arm; 78 of 79 vesicles kept; excluded shares 0.83; kept median share 0.143
+M10_w9_s288361_t1600000 t 1700000 f 0.75: 302 molecules from each arm; 78 of 79 vesicles kept; excluded shares 0.83; kept median share 0.143
+M10_w9_s290456_t700000 t 700000 f 0.25: 23 molecules from each arm; 25 of 25 vesicles kept; kept median share 0.125
+M10_w9_s290456_t700000 t 700000 f 0.5: 52 molecules from each arm; 25 of 25 vesicles kept; kept median share 0.125
+M10_w9_s290456_t700000 t 700000 f 0.75: 70 molecules from each arm; 25 of 25 vesicles kept; kept median share 0.125
+M10_w9_s290456_t700000 t 800000 f 0.25: 59 molecules from each arm; 41 of 42 vesicles kept; excluded shares 0.89; kept median share 0.1
+M10_w9_s290456_t700000 t 800000 f 0.5: 103 molecules from each arm; 39 of 42 vesicles kept; excluded shares 0.76, 0.75, 0.89; kept median share 0.1
+M10_w9_s290456_t700000 t 800000 f 0.75: 118 molecules from each arm; 37 of 42 vesicles kept; excluded shares 0.76, 0.61, 0.75, 0.89, 0.61; kept median share 0.1
+M10_w9_s290456_t1500000 t 1500000 f 0.25: 17 molecules from each arm; 20 of 22 vesicles kept; excluded shares 0.94, 0.88; kept median share 0.069
+M10_w9_s290456_t1500000 t 1500000 f 0.5: 39 molecules from each arm; 20 of 22 vesicles kept; excluded shares 0.94, 0.88; kept median share 0.069
+M10_w9_s290456_t1500000 t 1500000 f 0.75: 53 molecules from each arm; 20 of 22 vesicles kept; excluded shares 0.94, 0.88; kept median share 0.069
+M10_w9_s290456_t1500000 t 1600000 f 0.25: 40 molecules from each arm; 33 of 33 vesicles kept; kept median share 0.1
+M10_w9_s290456_t1500000 t 1600000 f 0.5: 75 molecules from each arm; 32 of 33 vesicles kept; excluded shares 0.73; kept median share 0.1
+M10_w9_s290456_t1500000 t 1600000 f 0.75: 91 molecules from each arm; 31 of 33 vesicles kept; excluded shares 0.60, 0.73; kept median share 0.097
+M10_w9_s290835_t1000000 t 1000000 f 0.25: 42 molecules from each arm; 43 of 44 vesicles kept; excluded shares 0.84; kept median share 0.095
+M10_w9_s290835_t1000000 t 1000000 f 0.5: 81 molecules from each arm; 42 of 44 vesicles kept; excluded shares 0.84, 0.68; kept median share 0.095
+M10_w9_s290835_t1000000 t 1000000 f 0.75: 109 molecules from each arm; 42 of 44 vesicles kept; excluded shares 0.84, 0.68; kept median share 0.095
+M10_w9_s290835_t1000000 t 1100000 f 0.25: 49 molecules from each arm; 43 of 43 vesicles kept; kept median share 0.133
+M10_w9_s290835_t1000000 t 1100000 f 0.5: 103 molecules from each arm; 43 of 43 vesicles kept; kept median share 0.133
+M10_w9_s290835_t1000000 t 1100000 f 0.75: 144 molecules from each arm; 43 of 43 vesicles kept; kept median share 0.133
+M10_w9_s290835_t1700000 t 1700000 f 0.25: 67 molecules from each arm; 39 of 39 vesicles kept; kept median share 0.171
+M10_w9_s290835_t1700000 t 1700000 f 0.5: 119 molecules from each arm; 37 of 39 vesicles kept; excluded shares 0.68, 0.79; kept median share 0.148
+M10_w9_s290835_t1700000 t 1700000 f 0.75: 145 molecules from each arm; 35 of 39 vesicles kept; excluded shares 0.67, 0.68, 0.79, 0.60; kept median share 0.138
+M10_w9_s290835_t1700000 t 1800000 f 0.25: 38 molecules from each arm; 30 of 30 vesicles kept; kept median share 0.129
+M10_w9_s290835_t1700000 t 1800000 f 0.5: 71 molecules from each arm; 29 of 30 vesicles kept; excluded shares 0.69; kept median share 0.125
+M10_w9_s290835_t1700000 t 1800000 f 0.75: 88 molecules from each arm; 28 of 30 vesicles kept; excluded shares 0.69, 0.63; kept median share 0.125
