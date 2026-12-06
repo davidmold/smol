@@ -1,0 +1,58 @@
+V4 calibration: 10 worlds per V_DECAY (Part B seeds k = 0..9), 20 x 20, V_CAP 40, to 500k
+
+V_DECAY 0.0006: (a) alive 10/10 PASS; (b) occupied median 98% (reported); (c) parasite share >= 5% in 10 worlds PASS
+  per world (k: occupied, parasite share, R share; extinct step):
+    w0: 97%  P 0.105  R 0.851  N 0.045
+    w1: 98%  P 0.095  R 0.882  N 0.023
+    w2: 98%  P 0.213  R 0.763  N 0.024
+    w3: 97%  P 0.151  R 0.800  N 0.049
+    w4: 98%  P 0.061  R 0.912  N 0.027
+    w5: 96%  P 0.093  R 0.880  N 0.027
+    w6: 98%  P 0.136  R 0.846  N 0.018
+    w7: 98%  P 0.126  R 0.853  N 0.020
+    w8: 97%  P 0.092  R 0.869  N 0.039
+    w9: 96%  P 0.076  R 0.886  N 0.038
+  occupied vesicle-steps per division, 400k-500k: median over worlds 416 (range 306-491)
+
+V_DECAY 0.0007: (a) alive 10/10 PASS; (b) occupied median 96% (reported); (c) parasite share >= 5% in 10 worlds PASS
+  per world (k: occupied, parasite share, R share; extinct step):
+    w0: 96%  P 0.180  R 0.774  N 0.045
+    w1: 96%  P 0.100  R 0.879  N 0.021
+    w2: 98%  P 0.084  R 0.890  N 0.026
+    w3: 98%  P 0.077  R 0.910  N 0.013
+    w4: 97%  P 0.121  R 0.846  N 0.033
+    w5: 93%  P 0.073  R 0.908  N 0.019
+    w6: 96%  P 0.166  R 0.789  N 0.045
+    w7: 96%  P 0.068  R 0.890  N 0.042
+    w8: 96%  P 0.125  R 0.829  N 0.046
+    w9: 95%  P 0.071  R 0.906  N 0.023
+  occupied vesicle-steps per division, 400k-500k: median over worlds 420 (range 302-547)
+
+V_DECAY 0.0008: (a) alive 7/10 fail; (b) occupied median 96% (reported); (c) parasite share >= 5% in 7 worlds PASS
+  per world (k: occupied, parasite share, R share; extinct step):
+    w0: 96%  P 0.067  R 0.893  N 0.039
+    w1: 98%  P 0.109  R 0.854  N 0.037
+    w2: 96%  P 0.094  R 0.865  N 0.041
+    w3: extinct at 32232
+    w4: extinct at 21072
+    w5: 95%  P 0.112  R 0.862  N 0.026
+    w6: 97%  P 0.072  R 0.911  N 0.017
+    w7: extinct at 22950
+    w8: 94%  P 0.146  R 0.816  N 0.039
+    w9: 98%  P 0.096  R 0.861  N 0.043
+  occupied vesicle-steps per division, 400k-500k: median over worlds 483 (range 394-513)
+
+V_DECAY 0.0009: (a) alive 0/10 fail; (b) occupied median 0% (reported); (c) parasite share >= 5% in 0 worlds fail
+  per world (k: occupied, parasite share, R share; extinct step):
+    w0: extinct at 19877
+    w1: extinct at 9430
+    w2: extinct at 7475
+    w3: extinct at 2423
+    w4: extinct at 9471
+    w5: extinct at 6323
+    w6: extinct at 27609
+    w7: extinct at 8983
+    w8: extinct at 12128
+    w9: extinct at 37319
+
+V4 (revised criteria: (a) and (c)): passing V_DECAY [0.0006, 0.0007]

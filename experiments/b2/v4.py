@@ -3,13 +3,14 @@
 
     v4.py V4_DIR [--div RUN_DIR ...]
 
-V4_DIR/d<V_DECAY>/w0..w9 (d1v4.sh): per V_DECAY, (a) worlds alive at 500k (>= 8 of 10), (b)
-occupied slots at 500k as a share of the grid (30-80%: the median over the living worlds, each
-world shown), (c) parasite share of molecules at 500k by classify.py's rules (species present
-at 500k, classed from the whole copy log: R made an exact copy of itself or its partner, P was
-copied exactly but made none, N neither; >= 5% in >= 5 worlds). The chosen V_DECAY: the highest
-that passes all three. Also the mean steps between a vesicle's divisions over 400k-500k
-(occupied vesicle-steps per division, from vesicles.tsv).
+V4_DIR/d<V_DECAY>/w0..w9 (d1v4.sh): per V_DECAY, (a) worlds alive at 500k (>= 8 of 10), (c)
+parasite share of molecules at 500k by classify.py's rules (species present at 500k, classed
+from the whole copy log: R made an exact copy of itself or its partner, P was copied exactly
+but made none, N neither; >= 5% in >= 5 worlds), and (b) occupied slots at 500k as a share of
+the grid, reported only (criteria revised after V4, experiments/b2/B2_PLAN.md: the spec's
+30-80% is no longer required; V_DECAY was then set to 0.0005 by decision, not by this script).
+Also the mean steps between a vesicle's divisions over 400k-500k (occupied vesicle-steps per
+division, from vesicles.tsv).
 
 --div: V_DEBUG runs (resumed from 500k checkpoints at the chosen setting): the median steps
 between a vesicle's divisions, from the division records: a vesicle starts when its slot gets a
@@ -67,7 +68,6 @@ def vrows(w):
 
 def div_intervals(run):
     """completed intervals between a vesicle's divisions, from vdebug.tsv.gz"""
-    cap = int(float(conf(run).get("V_CAP", 40)))
     start, out = {}, []
     cur, recs = None, []
     def step(t, recs):
@@ -104,7 +104,7 @@ def main():
     at = int(a[a.index("--at") + 1]) if "--at" in a else 500000   # (for tests on shorter runs)
     print("V4 calibration: 10 worlds per V_DECAY (Part B seeds k = 0..9), 20 x 20, V_CAP 40, to 500k")
     passing = []
-    for d in sorted((x for x in os.listdir(v4) if x.startswith("d")), key=lambda x: float(x[1:])):
+    for d in sorted((x for x in os.listdir(v4) if x.startswith("d") and os.path.isdir(os.path.join(v4, x))), key=lambda x: float(x[1:])):
         vd = float(d[1:])
         ws = sorted((os.path.join(v4, d, x) for x in os.listdir(os.path.join(v4, d)) if x.startswith("w")), key=lambda p: int(p.rsplit("w", 1)[1]))
         alive, occ, psh, dint = [], [], [], []
@@ -123,10 +123,10 @@ def main():
         lo = sorted(o for o, al in zip(occ, alive) if al)
         med_occ = lo[len(lo) // 2] if lo else 0.0
         npar = sum(1 for p in psh if p is not None and p >= 0.05)
-        ok = (na >= 8, 0.30 <= med_occ <= 0.80, npar >= 5)
+        ok = (na >= 8, True, npar >= 5)   # (b) reported, not required (B2_PLAN.md)
         if all(ok):
             passing.append(vd)
-        print(f"\nV_DECAY {vd}: (a) alive {na}/10 {'PASS' if ok[0] else 'fail'}; (b) occupied median {med_occ:.0%} {'PASS' if ok[1] else 'fail'};"
+        print(f"\nV_DECAY {vd}: (a) alive {na}/10 {'PASS' if ok[0] else 'fail'}; (b) occupied median {med_occ:.0%} (reported);"
               f" (c) parasite share >= 5% in {npar} worlds {'PASS' if ok[2] else 'fail'}")
         print("  per world (k: occupied, parasite share, R share; extinct step):")
         for k, w in enumerate(ws):
@@ -141,9 +141,9 @@ def main():
             print(f"  occupied vesicle-steps per division, {(at - 100000) // 1000}k-{at // 1000}k: median over worlds {dint[len(dint) // 2]:.0f} (range {dint[0]:.0f}-{dint[-1]:.0f})")
     print()
     if passing:
-        print(f"V4: passing V_DECAY {passing}; chosen (highest): {max(passing)}")
+        print(f"V4 (revised criteria: (a) and (c)): passing V_DECAY {passing}")
     else:
-        print("V4: no V_DECAY passes all three criteria: stop for a decision")
+        print("V4 (revised criteria: (a) and (c)): no V_DECAY passes")
     if div:
         iv = []
         for r in div:

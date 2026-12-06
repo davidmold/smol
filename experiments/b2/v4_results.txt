@@ -1,6 +1,6 @@
 V4 calibration: 10 worlds per V_DECAY (Part B seeds k = 0..9), 20 x 20, V_CAP 40, to 500k
 
-V_DECAY 0.0001: (a) alive 10/10 PASS; (b) occupied median 100% fail; (c) parasite share >= 5% in 10 worlds PASS
+V_DECAY 0.0001: (a) alive 10/10 PASS; (b) occupied median 100% (reported); (c) parasite share >= 5% in 10 worlds PASS
   per world (k: occupied, parasite share, R share; extinct step):
     w0: 100%  P 0.101  R 0.889  N 0.010
     w1: 100%  P 0.125  R 0.859  N 0.016
@@ -14,7 +14,7 @@ V_DECAY 0.0001: (a) alive 10/10 PASS; (b) occupied median 100% fail; (c) parasit
     w9: 100%  P 0.138  R 0.848  N 0.014
   occupied vesicle-steps per division, 400k-500k: median over worlds 482 (range 274-580)
 
-V_DECAY 0.0002: (a) alive 10/10 PASS; (b) occupied median 99% fail; (c) parasite share >= 5% in 10 worlds PASS
+V_DECAY 0.0002: (a) alive 10/10 PASS; (b) occupied median 99% (reported); (c) parasite share >= 5% in 10 worlds PASS
   per world (k: occupied, parasite share, R share; extinct step):
     w0: 98%  P 0.096  R 0.871  N 0.033
     w1: 99%  P 0.119  R 0.854  N 0.027
@@ -28,7 +28,7 @@ V_DECAY 0.0002: (a) alive 10/10 PASS; (b) occupied median 99% fail; (c) parasite
     w9: 99%  P 0.112  R 0.863  N 0.026
   occupied vesicle-steps per division, 400k-500k: median over worlds 484 (range 279-521)
 
-V_DECAY 0.0005: (a) alive 10/10 PASS; (b) occupied median 98% fail; (c) parasite share >= 5% in 10 worlds PASS
+V_DECAY 0.0005: (a) alive 10/10 PASS; (b) occupied median 98% (reported); (c) parasite share >= 5% in 10 worlds PASS
   per world (k: occupied, parasite share, R share; extinct step):
     w0: 98%  P 0.079  R 0.875  N 0.047
     w1: 98%  P 0.095  R 0.892  N 0.012
@@ -42,7 +42,7 @@ V_DECAY 0.0005: (a) alive 10/10 PASS; (b) occupied median 98% fail; (c) parasite
     w9: 98%  P 0.118  R 0.866  N 0.016
   occupied vesicle-steps per division, 400k-500k: median over worlds 473 (range 328-524)
 
-V_DECAY 0.001: (a) alive 0/10 fail; (b) occupied median 0% fail; (c) parasite share >= 5% in 0 worlds fail
+V_DECAY 0.001: (a) alive 0/10 fail; (b) occupied median 0% (reported); (c) parasite share >= 5% in 0 worlds fail
   per world (k: occupied, parasite share, R share; extinct step):
     w0: extinct at 27375
     w1: extinct at 5751
@@ -55,4 +55,8 @@ V_DECAY 0.001: (a) alive 0/10 fail; (b) occupied median 0% fail; (c) parasite sh
     w8: extinct at 12128
     w9: extinct at 35816
 
-V4: no V_DECAY passes all three criteria: stop for a decision
+V4 (revised criteria: (a) and (c)): passing V_DECAY [0.0001, 0.0002, 0.0005]
+  div/w0: 8902 completed division intervals
+  div/w1: 11185 completed division intervals
+  div/w2: 10281 completed division intervals
+median steps between a vesicle's divisions: 245 (quartiles 183-292, 30368 intervals)
