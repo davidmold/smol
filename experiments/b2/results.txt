@@ -1,0 +1,84 @@
+V0 2026-12-06 05:37:39 branch /home/davidmold/smol-b2/target/release/smol-gpu vs main /home/davidmold/smol-gpu/target/release/smol-gpu
+V0 GPU (a) one world: identical: 8 files (bytes) and progress lines (102 lines)
+V0 GPU (b) one world: identical: 11 files (bytes) and progress lines (102 lines)
+V0 GPU (c) batch, w0: identical: 8 files (bytes) and progress lines (56 lines)
+V0 GPU (c) batch, w1: identical: 8 files (bytes) and progress lines (102 lines)
+V0 GPU (c) batch, w2: identical: 8 files (bytes) and progress lines (102 lines)
+V0 GPU (c) batch, w3: identical: 8 files (bytes) and progress lines (76 lines)
+V0 GPU (c) batch, w4: identical: 8 files (bytes) and progress lines (102 lines)
+V0 GPU (c) batch, w5: identical: 8 files (bytes) and progress lines (102 lines)
+V0 GPU (c) batch, w6: identical: 8 files (bytes) and progress lines (102 lines)
+V0 GPU (c) batch, w7: identical: 8 files (bytes) and progress lines (76 lines)
+V0 GPU (d) batch, w0: identical: 10 files (bytes) and progress lines (56 lines)
+V0 GPU (d) batch, w1: identical: 11 files (bytes) and progress lines (102 lines)
+V0 GPU (d) batch, w2: identical: 11 files (bytes) and progress lines (102 lines)
+V0 GPU (d) batch, w3: identical: 11 files (bytes) and progress lines (102 lines)
+V0 smol-gpu, VESICLES off, branch == main: PASS
+V0 CPU (p0): identical: 8 files (bytes) and progress lines (102 lines)
+V0 CPU (p1): identical: 8 files (bytes) and progress lines (102 lines)
+V0 CPU (b1): identical: 11 files (bytes) and progress lines (102 lines)
+V0 smol, branch == main: PASS
+V1 2026-12-06 05:52:41 /home/davidmold/smol-b2/target/release/smol-gpu
+V1 s0: batch of 30 on card 0 vs card 1: 30 of 30 worlds identical (30 alive at 100k)
+V1 s0 w0 alone on card 0 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+V1 s0 w0 alone on card 1 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+V1 s0 w11 alone on card 0 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+V1 s0 w11 alone on card 1 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+V1 s0 w29 alone on card 0 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+V1 s0 w29 alone on card 1 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+V1 s1300: batch of 30 on card 0 vs card 1: 30 of 30 worlds identical (0 alive at 100k)
+V1 s1300 w0 alone on card 0 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (23 lines)
+V1 s1300 w0 alone on card 1 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (23 lines)
+V1 s1300 w11 alone on card 0 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (19 lines)
+V1 s1300 w11 alone on card 1 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (19 lines)
+V1 s1300 w29 alone on card 0 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (25 lines)
+V1 s1300 w29 alone on card 1 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (25 lines)
+    smol-gpu: worlds	30	steps	100000	seconds	119.939	steps_per_s	833.8	mol_steps_per_s	1.2024e8	mols_start	5400	mols_end	283024
+    smol-gpu: worlds	30	steps	100000	seconds	118.276	steps_per_s	845.5	mol_steps_per_s	1.2193e8	mols_start	5400	mols_end	283024
+    smol-gpu: worlds	30	steps	28600	seconds	10.420	steps_per_s	2744.8	mol_steps_per_s	7.4110e6	mols_start	5400	mols_end	0
+    smol-gpu: worlds	30	steps	28600	seconds	10.116	steps_per_s	2827.3	mol_steps_per_s	7.6336e6	mols_start	5400	mols_end	0
+    smol-gpu: worlds	1	steps	100000	seconds	143.354	steps_per_s	697.6	mol_steps_per_s	3.3933e6	mols_start	180	mols_end	9549
+    smol-gpu: worlds	1	steps	100000	seconds	141.339	steps_per_s	707.5	mol_steps_per_s	3.4339e6	mols_start	180	mols_end	9527
+    smol-gpu: worlds	1	steps	100000	seconds	142.692	steps_per_s	700.8	mol_steps_per_s	3.3457e6	mols_start	180	mols_end	9368
+    smol-gpu: worlds	1	steps	100000	seconds	145.734	steps_per_s	686.2	mol_steps_per_s	3.3379e6	mols_start	180	mols_end	9549
+    smol-gpu: worlds	1	steps	100000	seconds	143.638	steps_per_s	696.2	mol_steps_per_s	3.3790e6	mols_start	180	mols_end	9527
+    smol-gpu: worlds	1	steps	100000	seconds	145.039	steps_per_s	689.5	mol_steps_per_s	3.2915e6	mols_start	180	mols_end	9368
+    smol-gpu: worlds	1	steps	22400	seconds	12.834	steps_per_s	1745.4	mol_steps_per_s	1.5709e5	mols_start	180	mols_end	0
+    smol-gpu: worlds	1	steps	18900	seconds	9.727	steps_per_s	1943.1	mol_steps_per_s	1.7488e5	mols_start	180	mols_end	0
+    smol-gpu: worlds	1	steps	24800	seconds	13.039	steps_per_s	1902.0	mol_steps_per_s	1.7118e5	mols_start	180	mols_end	0
+    smol-gpu: worlds	1	steps	22400	seconds	12.992	steps_per_s	1724.1	mol_steps_per_s	1.5517e5	mols_start	180	mols_end	0
+    smol-gpu: worlds	1	steps	18900	seconds	9.805	steps_per_s	1927.5	mol_steps_per_s	1.7348e5	mols_start	180	mols_end	0
+    smol-gpu: worlds	1	steps	24800	seconds	13.209	steps_per_s	1877.5	mol_steps_per_s	1.6898e5	mols_start	180	mols_end	0
+V1 batch invariance and devices: PASS
+V2 2026-12-06 06:00:46 /home/davidmold/smol-b2/target/release/smol-gpu
+V2 s0 (V_SHUFFLE 0, seed 19019) resume: 50000 + resume to 100000 vs straight: identical: 10 files (decompressed) and progress lines (100 lines)
+V2 s0 crash: killed after 120 progress lines, trimmed to 100000 and resumed to 150000 vs straight: 12 files compared: IDENTICAL
+V2 s1300 (V_SHUFFLE 1300, seed 23023) resume: 9000 + resume to 18000 vs straight: identical: 10 files (decompressed) and progress lines (18 lines)
+V2 s1300 crash: killed after 21 progress lines, trimmed to 18000 and resumed to 27000 vs straight: 12 files compared: IDENTICAL
+V2 resume and crash recovery: PASS
+V3 2026-12-06 05:40:46 /home/davidmold/smol-b2/target/release/smol-gpu
+V3 s0: V_SHUFFLE 0
+  V3 /home/davidmold/gpuruns/b2/final/v3/s0/w0: 20000 steps, PASS: deaths 213, divisions 963, lost 1026, overwrites 697, products 39076; deaths 213 in 1109098 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2/final/v3/s0/w1: 20000 steps, PASS: deaths 239, divisions 961, lost 993, overwrites 669, products 37839; deaths 239 in 1103050 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2/final/v3/s0/w2: 20000 steps, PASS: deaths 228, divisions 985, lost 1013, overwrites 703, products 38641; deaths 228 in 1120171 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2/final/v3/s0/w3: 20000 steps, PASS: deaths 225, divisions 993, lost 1190, overwrites 714, products 39432; deaths 225 in 1109367 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2/final/v3/s0/w4: 20000 steps, PASS: deaths 223, divisions 912, lost 821, overwrites 636, products 37556; deaths 223 in 1110626 occupied vesicle-steps
+  V3 invariants, 5 runs: PASS
+  V3s (a) daughter B's molecules, 4814 divisions: mean 20.002 (expected 20.0), chi-square 20.8 df 20 p 0.408
+  V3s (b) daughter B's place, 1395 divisions with an empty neighbour: chi-square 11.9 df 12 p 0.452  (by m: 1:976, 2:239, 3:78, 4:43, 5:35, 6:20, 7:4)
+  V3s (c) vesicle deaths: 1128 in 5552312 occupied vesicle-steps = 0.000203 (V_DECAY 0.0002); 99% interval 1025..1196: inside
+  V3s (d) partner choice, 3373256 choices: pooled chi-square 552.4 df 585 p 0.830; 0 of 35 eligible-counts with p <= 0.01
+  V3s statistics: PASS
+V3 s500: V_SHUFFLE 500
+  V3 /home/davidmold/gpuruns/b2/final/v3/s500/w0: 16246 steps, PASS: deaths 72, divisions 84, lost 41, overwrites 10, products 7906, shuffles 32; deaths 72 in 266711 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2/final/v3/s500/w1: 20000 steps, PASS: deaths 104, divisions 284, lost 141, overwrites 177, products 11822, shuffles 40; deaths 104 in 554196 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2/final/v3/s500/w2: 20000 steps, PASS: deaths 176, divisions 525, lost 232, overwrites 347, products 20887, shuffles 40; deaths 176 in 819022 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2/final/v3/s500/w3: 20000 steps, PASS: deaths 126, divisions 289, lost 199, overwrites 161, products 12617, shuffles 40; deaths 126 in 586149 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2/final/v3/s500/w4: 20000 steps, PASS: deaths 170, divisions 430, lost 157, overwrites 254, products 19041, shuffles 40; deaths 170 in 870383 occupied vesicle-steps
+  V3 invariants, 5 runs: PASS
+  V3s (a) daughter B's molecules, 1612 divisions: mean 19.884 (expected 20.0), chi-square 14.0 df 18 p 0.727
+  V3s (b) daughter B's place, 663 divisions with an empty neighbour: chi-square 11.0 df 10 p 0.355  (by m: 1:313, 2:133, 3:105, 4:59, 5:42, 6:9, 7:2)
+  V3s (c) vesicle deaths: 648 in 3096461 occupied vesicle-steps = 0.000209 (V_DECAY 0.0002); 99% interval 555..683: inside
+  V3s (d) partner choice, 21169111 choices: pooled chi-square 693.1 df 684 p 0.397; 0 of 37 eligible-counts with p <= 0.01
+  V3s statistics: PASS
+V3 and V3s: PASS

@@ -2539,6 +2539,76 @@ none, and (C) big_b1, 2000 steps, an early drain every 7 steps against the stage
 identical. **Gates B0-B4 all pass.** B5: big_b1 1,711 steps/s, 64 small worlds 322, big classic
 2,414 (as §47).
 
+## 49. B2a compartments (`VESICLES`) in smol-gpu: stage 0 gates V0-V3s (Dec 6)
+
+`docs/b2_vesicles.md`, branch `b2`, built in smol-gpu only (`kernels/vesicles.cu`,
+`src/ves.rs`; keys in `docs/switches.md`). A vesicle world's molecules sit on a virtual
+(VGRIDX x V_CAP) x VGRIDY grid of cells (vesicle v's sub-slots k are cells v * V_CAP + k), so
+smol-gpu's chemistry, merge, species handling and checkpoints are reused unchanged and a
+checkpoint is an ordinary smol checkpoint of that grid. One GPU thread runs a vesicle's actions
+in order (the warp computes large alignments together); deaths and colour-phased divisions are a
+block per world; the shuffle permutes molecules through a scratch copy. `smol` refuses
+`VESICLES 1`.
+
+**Gates** (scripts and results in `experiments/b2/`, run on aida from `~/smol-b2`):
+- **V0, default unchanged: PASS.** smol-gpu with VESICLES off byte-identical to main's build for
+  base.conf and the B1 small world to 100k, one world and batches (8 and 4 worlds); the branch's
+  smol identical to main's (PHASED 0, PHASED 1, B1).
+- **V1, batch invariance and devices: PASS.** 30 worlds x 100k (every log on, OFFSPRINGLOG and
+  SPECIESFORGET included): the batch on card 0 and card 1 identical world by world, and worlds
+  0, 11, 29 run alone on either card identical to the batch's; with V_SHUFFLE 0 and 1300.
+- **V2, resume and crash recovery: PASS.** 50k + resume to 100k identical to the straight run;
+  a run killed (kill -9) after 120k, trimmed to its 100k checkpoint (`tools/trim_logs.py`, which
+  now knows vesicles.tsv and vesmembers.tsv.gz) and resumed to 150k identical to the straight
+  run. The shuffled arm (V_SHUFFLE 1300) the same on a shorter schedule (9k + 9k; killed after
+  20k, trimmed to 18k, resumed to 27k), because shuffled worlds die out (below).
+- **V3, invariants: PASS** (5 seeds x 20k, 8 x 8 vesicles, V_SHUFFLE 0 and 500).
+  `check_invariants.py` replays the vesicle rules from the logged membership after the reactions
+  and checks the logged end of every step, plus every spec invariant. Added to the spec's list:
+  a free molecule's species label matches its sequence, hashed on the host from the strand's
+  bytes (see the bug below).
+- **V3s, statistics: PASS** on both arms: daughter B's share fits Binomial(40, 1/2) (p 0.41, 0.73
+  over 4,814 and 1,612 divisions); placement uniform over empty neighbours (p 0.45, 0.36);
+  vesicle deaths 0.000203 and 0.000209 per occupied vesicle-step, inside the 99% interval for
+  0.0002; partner choice uniform over the eligible (p 0.83, 0.40, 3.4M and 21M choices).
+
+**A bug V1 caught.** The first build failed V1: popdy/copies/lives differed between cards in 18
+of 30 worlds, while checkpoints and vesmembers agreed. A division releases bound molecules; their
+species lookups were deferred to the end of the step and written back by cell. A later colour
+phase overwriting that vesicle, or the shuffle moving the molecule, left the write on another
+molecule, and two writes to one cell raced. Dynamics were unaffected (binding is keyed by
+sequence), labels were not. Fixed by logging each phase's lookups within the phase (a block scan
+per colour phase, and in the shuffle before the permutation). V3 then had no species check;
+the added one fails a build with the bug re-introduced (labels wrong from step 464) and passes
+the fixed one.
+
+**Where the build interprets or departs from the spec:**
+- A vesicle exists while it holds a molecule: one emptied by molecule decay is gone, so the
+  vesicle grid is the set of non-empty vesicles and needs no checkpoint block of its own.
+- Inside a vesicle a bound pair acts when either molecule comes up in the random order (smol's
+  default sweep), not only from its active's place (PHASED).
+- Products go to the vesicle's lowest empty sub-slot (no draw; sub-slots carry no meaning).
+- The colour order is a Fisher-Yates shuffle with the world RNG (as PHASED: colours - 1 draws,
+  24 for a 20 x 20 grid), not literally one draw. The shuffle takes one extra world-RNG draw on
+  its steps (as the spec says).
+- A vesicle made by a division this step (a daughter B in an empty slot) does not divide again
+  in the step, like an overwritten one.
+- Seed molecules skip step 1 (as smol's World::new marks them).
+
+**Observations for V4-V5 (not yet measured properly):**
+- Every unshuffled 20 x 20 world in V1 (30 seeds) was alive at 100k.
+- **Every shuffled world died**: 30 of 30 at V_SHUFFLE 1300 (V1's shuffled arm, by 28.6k), 500
+  (the first V1 run, whose label bug does not touch dynamics; by 30k), 2000 (by 30k) and 5000
+  (by 47k) (the last two an unscripted probe: V1's 30 seeds to 100k on the dev build). A shuffled world grows after each shuffle, then declines, then
+  collapses. Corrupted molecule moves are excluded by V3's checks, not just argued against
+  (sequences hashed from their bytes). The likely cause, untested, is that a shuffle re-seeds
+  parasites into every vesicle.
+- A shuffle breaks every bond, so an interval shorter than a copy cycle stops replication
+  outright (V_SHUFFLE 50: no division in 3000 steps). V5's rule (a quarter of the median
+  division interval) has to clear that too.
+- Speed (V6 proper comes later): a batch of 30 20 x 20 worlds 830-850 steps/s at ~9,400
+  molecules each; one world alone ~700 steps/s (400 threads; latency-bound).
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product

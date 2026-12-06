@@ -9,13 +9,14 @@
 #     checkpoint 2H (tools/trim_logs.py) and resumed from it to 3H, against the straight run to 3H
 #     (compare_crash.py; as experiments/gpu/accept test 4)
 # Arms: V_SHUFFLE 0, seed $SEED0 (default Part B k = 1), H 50k, K 120k (CKPTEVERY 50k); and
-# V_SHUFFLE $SHUF (default 1300), seed $SEEDS, H 10k, K 22k (CKPTEVERY 10k): shuffled 20 x 20
-# worlds die out at about 20-45k, so that arm runs to 30k (the seed must live that long).
+# V_SHUFFLE $SHUF (default 1300), seed $SEEDS (default k = 5, 23023), H 9k, K 20k (CKPTEVERY 9k):
+# shuffled 20 x 20 worlds die out at about 20-45k, so that arm runs to 27k (the seed must live
+# that long: k = 5 lived longest in V1's V_SHUFFLE 1300 arm, to 28529).
 # Straight runs on card 0, the others on card 1. Usage on aida: v2.sh OUTDIR. Results: OUTDIR/v2.txt.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); . $HERE/lib.sh
 O=$1; mkdir -p -- "$O" && cd -- "$O" || exit 2; O=$(pwd); R=$O/v2.txt; : > $R
-SHUF=${SHUF:-1300}; SEED0=${SEED0:-$(seed 1)}; SEEDS=${SEEDS:-$(seed 1)}
+SHUF=${SHUF:-1300}; SEED0=${SEED0:-$(seed 1)}; SEEDS=${SEEDS:-$(seed 5)}
 LOGS=("KEEPCKPT 10" "GZIPLOGS 1" "COPYEVERY 1000" "LIVEEVERY 1000")
 say "V2 $(date -u +%F' '%T) $GPU"
 crash() {  # DIR KILL_AFTER TRIM_TO END: run, kill -9 after step KILL_AFTER, trim, resume to END
@@ -52,5 +53,5 @@ arm() {  # NAME SHUFFLE SEED H KILL
 }
 v=PASS
 arm s0 0 $SEED0 50000 120000
-arm s$SHUF $SHUF $SEEDS 10000 22000
+arm s$SHUF $SHUF $SEEDS 9000 20000
 say "V2 resume and crash recovery: $v"
