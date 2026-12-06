@@ -5,7 +5,7 @@
 
 With GZIPLOGS each log is one gzip member per checkpoint interval, so the data written
 after checkpoint STEP sits in the trailing member(s). For popdy001.dat.gz, species.tsv.gz,
-copies.tsv.gz and lives.tsv.gz this keeps the leading members whose rows are all at or
+copies.tsv.gz, lives.tsv.gz and vesmembers.tsv.gz (VESICLES: one member per checkpoint) this keeps the leading members whose rows are all at or
 before STEP and drops the rest (including a final member cut off by a crash), so a run
 resumed from checkpoint_STEP does not log the same steps twice. The file is truncated in
 place; the dropped tail is saved as *.trimmed_tail. A member that straddles STEP is reported and kept whole.
@@ -14,7 +14,8 @@ Step column: species.tsv col 2 (born), others col 1 (popdy is comma-separated). 
 log are in step order, so only each member's first and last rows are read.
 
 Plain (uncompressed) logs are trimmed by row: popdy001.dat, species.tsv, copies.tsv and lives.tsv
-when GZIPLOGS is off, and always energy.tsv and energy_sp.tsv (CELL_ENERGY runs): the header and
+when GZIPLOGS is off, and always energy.tsv and energy_sp.tsv (CELL_ENERGY runs) and vesicles.tsv
+(VESICLES runs): the header and
 every complete row at or before STEP are kept. grid.snap is trimmed by frame (16-byte header:
 step, gx, gy, length, then the zlib data): frames at or before STEP are kept, and a frame cut off
 by a crash is dropped. Rows and frames dropped are saved as *.trimmed_tail, as for the gzip logs.
@@ -69,7 +70,8 @@ def step_of(line, col):
 def main():
     run, step = sys.argv[1], int(sys.argv[2])
     dry = "--dry" in sys.argv
-    for f, col in [("popdy001.dat.gz", 0), ("species.tsv.gz", 1), ("copies.tsv.gz", 0), ("lives.tsv.gz", 0)]:
+    for f, col in [("popdy001.dat.gz", 0), ("species.tsv.gz", 1), ("copies.tsv.gz", 0), ("lives.tsv.gz", 0),
+                   ("vesmembers.tsv.gz", 0)]:
         path = os.path.join(run, f)
         if not os.path.exists(path):
             continue
@@ -99,7 +101,7 @@ def main():
 def trim_plain(run, step, dry):
     """Row-based trim of uncompressed logs (header and rows at or before STEP kept)."""
     for f, col in [("popdy001.dat", 0), ("species.tsv", 1), ("copies.tsv", 0), ("lives.tsv", 0),
-                   ("energy.tsv", 0), ("energy_sp.tsv", 0)]:
+                   ("energy.tsv", 0), ("energy_sp.tsv", 0), ("vesicles.tsv", 0)]:
         path = os.path.join(run, f)
         if not os.path.exists(path):
             continue

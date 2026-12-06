@@ -133,6 +133,23 @@ pub struct Config {
     /// THREADS n: threads for the phases under PHASED 1 (0 = all cores). Output does not depend
     /// on it.
     pub threads: usize,
+    /// VESICLES 1 (Part B candidate B2a, docs/b2_vesicles.md; smol-gpu only, `smol` rejects it):
+    /// molecules live in well-mixed bags of at most V_CAP, one per slot of a VGRIDX x VGRIDY
+    /// torus of vesicles; a full vesicle divides into a Moore neighbour slot, an occupied one dies
+    /// whole with probability V_DECAY per step; V_SHUFFLE N > 0 reassigns every molecule at random
+    /// every N steps (control). Seeds: V_SEED_N copies of the AGENT sequence in each of V_SEED
+    /// vesicles at the centre. V_DEBUG 1: per-step membership and event logs (gate V3).
+    pub vesicles: bool,
+    pub vgridx: usize,
+    pub vgridy: usize,
+    pub v_cap: usize,
+    pub v_decay: f64,
+    pub v_shuffle: u64,
+    pub v_seed: usize,
+    pub v_seed_n: usize,
+    pub v_debug: bool,
+    /// the AGENT sequences, in file order (VESICLES seeds from these; GRIDPOS is not used)
+    pub agent_seqs: Vec<Vec<u8>>,
     /// (sequence, x, y)
     pub agents: Vec<(Vec<u8>, usize, usize)>,
     /// Every key/value as read, for run.json.
@@ -153,6 +170,7 @@ impl Config {
         let mut kv: HashMap<String, String> = HashMap::new();
         let mut raw = Vec::new();
         let mut agents = Vec::new();
+        let mut agent_seqs = Vec::new();
         let mut agent_z: Vec<usize> = Vec::new();
         let mut cur: Option<Vec<u8>> = None;
         for line in text.lines() {
@@ -167,6 +185,7 @@ impl Config {
                 "AGENT" => {
                     let seq = rest.first().ok_or("AGENT without a sequence")?;
                     cur = Some(seq.as_bytes().to_vec());
+                    agent_seqs.push(seq.as_bytes().to_vec());
                 }
                 "GRIDPOS" => {
                     let seq = cur.clone().ok_or("GRIDPOS before any AGENT")?;
@@ -245,7 +264,60 @@ impl Config {
                 return Err("PHASED is not implemented with TRACESEQ".into());
             }
         }
+        let vesicles = num("VESICLES", 0.0)? != 0.0;
+        let (vgridx, vgridy, v_cap) = (num("VGRIDX", 20.0)? as usize, num("VGRIDY", 20.0)? as usize, num("V_CAP", 40.0)? as usize);
+        let (v_seed, v_seed_n) = (num("V_SEED", 9.0)? as usize, num("V_SEED_N", 20.0)? as usize);
+        let v_decay = num("V_DECAY", 0.0002)?;
+        if vesicles {
+            // docs/b2_vesicles.md section 2: options that do not apply to bags of molecules
+            let on = |k: &str, off: f64| -> Result<bool, String> { Ok(kv.contains_key(k) && num(k, off)? != off) };
+            let mut bad: Vec<&str> = Vec::new();
+            for k in ["CELL_ENERGY", "PHASED", "STRANDCOPY", "TRANSLATE", "TWOSIDED", "DISPLACE", "VERTICAL", "PARASITEFREE", "COMPAT_PARTNER", "ENCOUNTER_TURN", "DAMAGE", "DISTURB_EVERY"] {
+                if on(k, 0.0)? {
+                    bad.push(k);
+                }
+            }
+            for k in ["RATE_MIN", "RATE_MAX"] {
+                if on(k, 1.0)? {
+                    bad.push(k);
+                }
+            }
+            if depth > 1 {
+                bad.push("DEPTH > 1");
+            }
+            if kv.contains_key("TRACESEQ") {
+                bad.push("TRACESEQ");
+            }
+            if !bad.is_empty() {
+                return Err(format!("VESICLES 1 does not go with {}", bad.join(", ")));
+            }
+            if vgridx < 3 || vgridy < 3 {
+                return Err("VESICLES: VGRIDX and VGRIDY must be at least 3".into());
+            }
+            if !(2..=64).contains(&v_cap) {
+                return Err("VESICLES: V_CAP must be 2 to 64".into());
+            }
+            if !(0.0..=1.0).contains(&v_decay) {
+                return Err("VESICLES: V_DECAY must be in 0..1".into());
+            }
+            if v_seed == 0 || v_seed > vgridx * vgridy || v_seed_n == 0 || v_seed_n > v_cap {
+                return Err("VESICLES: need 1 <= V_SEED <= VGRIDX * VGRIDY and 1 <= V_SEED_N <= V_CAP".into());
+            }
+            if agent_seqs.is_empty() {
+                return Err("VESICLES: no AGENT sequence to seed with".into());
+            }
+        }
         Ok(Config {
+            vesicles,
+            vgridx,
+            vgridy,
+            v_cap,
+            v_decay,
+            v_shuffle: num("V_SHUFFLE", 0.0)? as u64,
+            v_seed,
+            v_seed_n,
+            v_debug: num("V_DEBUG", 0.0)? != 0.0,
+            agent_seqs,
             gridx,
             gridy,
             decay: num("DECAY", 0.0005)?,

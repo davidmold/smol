@@ -44,6 +44,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
+mod ves;
+
 const MAXB: usize = 2048;
 /// u32 words per Cell (see phased.cu): 0 slot, 1 species, 2 len | hi << 16, 3 dirty | side << 8,
 /// 4 partner, 5..9 pointer positions (word 5 + k: pointer k, side 0 | side 1 << 16), 9 sp_act,
@@ -61,8 +63,8 @@ const RW: usize = 5;
 const NSTATS: usize = 17;
 /// queues of large alignments (phased.cu NQ)
 const NQ: usize = 4;
-/// per-world counters (phased.cu C_*)
-const NCTR: usize = 12;
+/// per-world counters (phased.cu C_*; 12.. VESICLES's)
+const NCTR: usize = 17;
 /// threads per block of the act kernel
 const ACT_BLOCK: u32 = 128;
 const HANDLE: u32 = 0x8000_0000;
@@ -152,6 +154,9 @@ struct Run {
     /// --check: the ledger's total at the start of the current energy.tsv window
     ledger0: f64,
     start: Instant,
+    /// VESICLES: the vesicles.tsv window's counters; V_DEBUG's log
+    vstats: ves::VStats,
+    vdebug: Option<ves::Debug>,
 }
 
 fn read_gz(path: &Path) -> String {
@@ -203,7 +208,7 @@ fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Op
             let (k, v) = kv.split_once('=').unwrap_or_else(|| die("--set needs KEY=VALUE"));
             cfg_text = format!("{cfg_text}\n{k} {v}");
         }
-        let cfg = Config::parse(&cfg_text).unwrap_or_else(|e| bail(path, e));
+        let cfg = vworld(Config::parse(&cfg_text).unwrap_or_else(|e| bail(path, e)));
         supported(&cfg).unwrap_or_else(|e| bail(path, e));
         let mut world = World::restore(&cfg, &text).unwrap_or_else(|e| bail(path, e));
         if let Some(s) = reseed {
@@ -219,7 +224,7 @@ fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Op
             die("--set and --reseed are for resume");
         }
         let cfg_text = std::fs::read_to_string(path).unwrap_or_else(|e| bail(path, e));
-        let cfg = Config::parse(&cfg_text).unwrap_or_else(|e| bail(path, e));
+        let cfg = vworld(Config::parse(&cfg_text).unwrap_or_else(|e| bail(path, e)));
         supported(&cfg).unwrap_or_else(|e| bail(path, e));
         for f in ["popdy001.dat", "species.tsv", "copies.tsv", "grid.snap"] {
             if dir.join(f).exists() {
@@ -228,7 +233,15 @@ fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Op
         }
         let mut out = Output::new(&dir, cfg.gziplogs).unwrap_or_else(|e| bail(path, e));
         let world = World::new(&cfg, &mut out).unwrap_or_else(|e| bail(path, e));
-        out.snapshot(&world).unwrap_or_else(|e| bail(path, e));
+        if cfg.vesicles {
+            let mut cells = vec![None; cfg.gridx * cfg.gridy];
+            for m in world.mols().iter().filter(|m| m.alive) {
+                cells[m.y * cfg.gridx + m.x] = Some((m.species, false));
+            }
+            out.snapshot_frame(0, cfg.vgridx, cfg.vgridy, &ves::frame(&cells, cfg.v_cap)).unwrap_or_else(|e| bail(path, e));
+        } else {
+            out.snapshot(&world).unwrap_or_else(|e| bail(path, e));
+        }
         // the seed molecules' species (World::new registered exactly these)
         let known = world.mols().iter().filter(|m| m.alive).map(|m| (m.species, m.strand.seq().to_vec())).collect();
         (cfg, cfg_text, None, world, known, out)
@@ -241,7 +254,10 @@ fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Op
     if cfg.offspring_log {
         out.enable_offspring(&dir).unwrap_or_else(|e| bail(path, e));
     }
+    let vdebug = if cfg.vesicles && cfg.v_debug { Some(ves::Debug::open(&dir).unwrap_or_else(|e| bail(path, e))) } else { None };
     Run {
+        vstats: ves::VStats::default(),
+        vdebug,
         e_stats: EnergyStats::default(),
         lives: smol::FastMap::default(),
         ledger0: world.total_energy(),
@@ -284,12 +300,17 @@ fn cpu_world(r: &Run) -> World {
     }
 }
 
+/// VESICLES: the World it is stored as (ves.rs); other configs as they are.
+fn vworld(c: Config) -> Config {
+    if c.vesicles { ves::world_cfg(&c) } else { c }
+}
+
 /// The options implemented: the classic chemistry and the B1 chemistry (CELL_ENERGY, LYSIS,
-/// E_STEP, OFFSPRINGLOG) under PHASED 1.
+/// E_STEP, OFFSPRINGLOG) under PHASED 1; VESICLES 1 (B2a, classic chemistry, OFFSPRINGLOG).
 fn supported(c: &Config) -> Result<(), String> {
     let env = |k: &str| std::env::var_os(k).is_some();
     let off = [
-        (!c.phased, "PHASED 0 (the GPU runs PHASED 1 only; add --set PHASED=1)"),
+        (!c.phased && !c.vesicles, "PHASED 0 (the GPU runs PHASED 1 only; add --set PHASED=1)"),
         (env("SMOL_CUTLOG") || env("SMOL_LYSISLOG"), "SMOL_CUTLOG / SMOL_LYSISLOG"),
         (c.parasite_free != 0, "PARASITEFREE"),
         (c.strandcopy, "STRANDCOPY"),
@@ -442,6 +463,30 @@ struct DevWorld {
     halt: u64,
     halt_test: u32,
     pad2: u32,
+    // VESICLES (vesicles.cu; zeros when off)
+    vcap: u32,
+    nves: u32,
+    vgx: u32,
+    vgy: u32,
+    vncol: u32,
+    vdebug: u32,
+    vshuffle: u32,
+    dbgcap: u32,
+    v_decay: f64,
+    vmark: u64,
+    vcnt: u64,
+    vev: u64,
+    skeys: u64,
+    vrank: u64,
+    vperm: u64,
+    vcell2: u64,
+    vstrand2: u64,
+    vskey2: u64,
+    vborn2: u64,
+    vturn2: u64,
+    dbg: u64,
+    ndbg: u64,
+    phist: u64,
 }
 unsafe impl DeviceRepr for DevWorld {}
 
@@ -531,6 +576,16 @@ struct Dev {
     ecap: usize,
     fvcap: usize,
     dcap: usize,
+    /// VESICLES: the shuffle seeds (per step of the batch, per world); V_DEBUG: the records, their
+    /// counts, the partner-choice counts, and each cell's state and record after the reactions
+    ves: bool,
+    skeys: CudaSlice<u64>,
+    dbg: CudaSlice<u32>,
+    ndbg: CudaSlice<u32>,
+    dbgcap: usize,
+    phist: CudaSlice<u64>,
+    st1: CudaSlice<u8>,
+    cell1: CudaSlice<u32>,
 }
 
 fn ptr<T>(s: &CudaSlice<T>, st: &CudaStream) -> u64 {
@@ -650,15 +705,23 @@ impl Dev {
         let nw = runs.len();
         let ncol = cols.len();
         let maxcol = cols.iter().map(|c| c.len()).max().unwrap();
+        // VESICLES: the events are laid out per vesicle ("phase" v) and action (anchor k < V_CAP),
+        // so merge_kernel takes them in vesicle, then action order; `cols` colour the vesicles
+        // for the divisions
+        let ves = c0.vesicles;
+        let nves = c0.vgridx * c0.vgridy;
+        let (encol, emaxcol) = if ves { (nves, c0.v_cap) } else { (ncol, maxcol) };
         let fcap = runs.iter().map(|r| r.world.mols().len()).max().unwrap().max(ncells);
         // room for 0.1 lookups per cell per step between drains (seen: about 0.003), with 32
         // bytes of sequence each on average, and as many kin pairs; and for at least two steps
         // at the most a step can log (3 lookups per cell): merge_kernel drains early before a
         // log could overflow (an overflow would stop the run with an error)
-        let scap = (ncells * drain / 10).max(65536).max(2 * 3 * ncells);
+        let scap = (ncells * drain / 10).max(65536).max(2 * if ves { 4 } else { 3 } * ncells);
         let acap = (scap * 32).min(u32::MAX as usize);
         let kcap = scap;
-        let nthreads = nw * maxcol;
+        let nthreads = nw * emaxcol;
+        // threads with scratch rows: the act kernel's (VESICLES: one per vesicle)
+        let sthreads = nthreads.max(if ves { nw * nves } else { 0 });
         let im = image(runs, ncells, fcap);
         let up = |v: &[u8]| s.clone_htod(v).unwrap();
         let st = up(&im.st);
@@ -677,17 +740,17 @@ impl Dev {
         let ids = s.alloc_zeros::<u32>(nw * scap).unwrap();
         let idsoff = s.alloc_zeros::<u32>(nw).unwrap();
         let gat = s.alloc_zeros::<u32>(3 * nw * ncells).unwrap();
-        let ev = s.alloc_zeros::<u64>(ncol * nthreads * EW).unwrap();
-        let evmask = s.alloc_zeros::<u32>(ncol * nw * maxcol.div_ceil(32)).unwrap();
+        let ev = s.alloc_zeros::<u64>(encol * nthreads * EW).unwrap();
+        let evmask = s.alloc_zeros::<u32>(encol * nw * emaxcol.div_ceil(32)).unwrap();
         let evsorted = s.alloc_zeros::<u32>(nw * ncells).unwrap();
         let evoff = s.alloc_zeros::<u64>(nw * ncells).unwrap();
         let ops = s.alloc_zeros::<u32>(3 * nw * ncells).unwrap();
-        assert!(ncol <= 64 && nw * ncells < 1 << 30, "grid too large for the merge kernel");
+        assert!((ves || ncol <= 64) && nw * ncells < 1 << 30, "grid too large for the merge kernel");
         // alignment rows (DP: 8 bytes) per thread, for every thread launched (lanes past the last
         // anchor help with the warp's alignments too): `align` runs only when la * lb <= coop
         // (so lb <= coop), coop_align on at most ceil(MAXB / 32) columns per lane
         let srow = (coop as usize).max(MAXB.div_ceil(32)).min(MAXB) + 1;
-        let scr = s.alloc_zeros::<u32>(2 * srow * nthreads.next_multiple_of(ACT_BLOCK as usize)).unwrap();
+        let scr = s.alloc_zeros::<u32>(2 * srow * sthreads.next_multiple_of(ACT_BLOCK as usize)).unwrap();
         let keys = s.alloc_zeros::<u64>(drain * nw).unwrap();
         let order = s.alloc_zeros::<u32>(drain * nw * ncol).unwrap();
         let flat: Vec<u32> = cols.iter().flatten().copied().collect();
@@ -729,7 +792,7 @@ impl Dev {
         // Al 20; four queues (see qclass in phased.cu)
         let req = s.alloc_zeros::<u64>(NQ * 4 * nthreads).unwrap();
         let res = s.alloc_zeros::<u32>(NQ * 5 * nthreads).unwrap();
-        let nreq = s.alloc_zeros::<u32>(NQ * ncol).unwrap();
+        let nreq = s.alloc_zeros::<u32>(NQ * encol).unwrap();
         // stage 2 (one-element buffers when off). Room per world between drains: energy records
         // for 0.25 words per cell per step (big_b1: about 0.13), field values for 1/16, deaths
         // for 1/100 (big_b1: about 1/1000); and each for two steps at the most a step can log
@@ -739,18 +802,38 @@ impl Dev {
         let on = |b: bool, n: usize| if b { n } else { 1 };
         let ecap = on(energy, (ncells * drain / 4).max(1 << 20).max(2 * 9 * ncells));
         let fvcap = on(energy, (ncells * drain / 16).max(1 << 16).max(2 * 3 * ncells));
-        let dcap = on(offlog, (ncells * drain / 100).max(1 << 16).max(2 * 2 * ncells));
+        let dcap = on(offlog, (ncells * drain / 100).max(1 << 16).max(2 * if ves { 3 } else { 2 } * ncells));
         assert!(ecap < u32::MAX as usize && fvcap < u32::MAX as usize, "--drain too large for the energy logs");
         let ce = s.clone_htod(if energy { &im.ce[..] } else { &[0.0][..] }).unwrap();
         let ce2 = s.alloc_zeros::<f64>(on(energy, nw * ncells)).unwrap();
         let tank = s.clone_htod(if energy { &im.tank[..] } else { &[0.0][..] }).unwrap();
         let born = s.clone_htod(if offlog { &im.born[..] } else { &[0][..] }).unwrap();
-        let ed = s.alloc_zeros::<u64>(on(energy, ncol * nthreads * EDW)).unwrap();
+        let ed = s.alloc_zeros::<u64>(on(energy, encol * nthreads * EDW)).unwrap();
         let erec = s.alloc_zeros::<u64>(on(energy, nw * ecap)).unwrap();
         let erec_end = s.alloc_zeros::<u32>(on(energy, nw * drain)).unwrap();
         let fhdr = s.alloc_zeros::<u64>(on(energy, nw * drain * nblk)).unwrap();
         let fval = s.alloc_zeros::<u64>(on(energy, nw * fvcap)).unwrap();
         let deaths = s.alloc_zeros::<u64>(on(offlog, nw * dcap * 2)).unwrap();
+        // VESICLES (on(.., n): one element when not needed): per vesicle its mark, record counts
+        // and records (VEv, 5 u64, 3 * V_CAP each); the shuffle's scratch (V_SHUFFLE); V_DEBUG's
+        // records (16 u32; at most about 5 per cell in a step, and drain is 1), partner-choice
+        // counts and the cells after the reactions
+        let (shuf, dbgon) = (ves && c0.v_shuffle > 0, ves && c0.v_debug);
+        let vmark = s.alloc_zeros::<u32>(on(ves, nw * nves)).unwrap();
+        let vcnt = s.alloc_zeros::<u32>(on(ves, 2 * nw * nves)).unwrap();
+        let vev = s.alloc_zeros::<u64>(on(ves, nw * nves * 3 * c0.v_cap * 5)).unwrap();
+        let skeys = s.alloc_zeros::<u64>(on(ves, drain * nw)).unwrap();
+        let sc32 = || s.alloc_zeros::<u32>(on(shuf, nw * ncells)).unwrap();
+        let (vrank, vperm, vborn2, vturn2) = (sc32(), sc32(), sc32(), sc32());
+        let vcell2 = s.alloc_zeros::<u32>(on(shuf, nw * ncells * CW)).unwrap();
+        let vstrand2 = s.alloc_zeros::<u8>(on(shuf, nw * ncells * MAXB)).unwrap();
+        let vskey2 = s.alloc_zeros::<u64>(on(shuf, 2 * nw * ncells)).unwrap();
+        let dbgcap = 6 * ncells + 1024;
+        let dbg = s.alloc_zeros::<u32>(on(dbgon, nw * dbgcap * 16)).unwrap();
+        let ndbg = s.alloc_zeros::<u32>(nw).unwrap();
+        let phist = s.alloc_zeros::<u64>(on(dbgon, nw * 64 * 64)).unwrap();
+        let st1 = s.alloc_zeros::<u8>(on(dbgon, nw * ncells)).unwrap();
+        let cell1 = s.alloc_zeros::<u32>(on(dbgon, nw * ncells * CW)).unwrap();
         if energy {
             // the scans in merge_kernel pack per-world counts in 21 and 22 bits
             assert!(3 * ncells < 1 << 21 && 9 * ncells < 1 << 22, "grid too large for the merge kernel's energy records");
@@ -796,8 +879,8 @@ impl Dev {
             gy: gy as u32,
             ncells: ncells as u32,
             nworlds: nw as u32,
-            maxcol: maxcol as u32,
-            ncol: ncol as u32,
+            maxcol: emaxcol as u32,
+            ncol: encol as u32,
             maxl: c0.maxl as u32,
             fcap: fcap as u32,
             scap: scap as u32,
@@ -846,17 +929,44 @@ impl Dev {
             halt: ptr(&hdr, s) + (4 * (H_BCOUNT * nw + 1)) as u64,
             halt_test,
             pad2: 0,
+            vcap: if ves { c0.v_cap as u32 } else { 0 },
+            nves: if ves { nves as u32 } else { 0 },
+            vgx: c0.vgridx as u32,
+            vgy: c0.vgridy as u32,
+            vncol: ncol as u32,
+            vdebug: dbgon as u32,
+            vshuffle: if ves { c0.v_shuffle as u32 } else { 0 },
+            dbgcap: dbgcap as u32,
+            v_decay: c0.v_decay,
+            vmark: ptr(&vmark, s),
+            vcnt: ptr(&vcnt, s),
+            vev: ptr(&vev, s),
+            skeys: ptr(&skeys, s),
+            vrank: ptr(&vrank, s),
+            vperm: ptr(&vperm, s),
+            vcell2: ptr(&vcell2, s),
+            vstrand2: ptr(&vstrand2, s),
+            vskey2: ptr(&vskey2, s),
+            vborn2: ptr(&vborn2, s),
+            vturn2: ptr(&vturn2, s),
+            dbg: ptr(&dbg, s),
+            ndbg: ptr(&ndbg, s),
+            phist: ptr(&phist, s),
         };
+        assert!(c0.v_shuffle <= u32::MAX as u64, "V_SHUFFLE too large");
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
             Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey), Box::new(req), Box::new(res), Box::new(nreq),
             Box::new(born), Box::new(ed), Box::new(ce2),
+            Box::new(vmark), Box::new(vcnt), Box::new(vev), Box::new(vrank), Box::new(vperm), Box::new(vborn2), Box::new(vturn2),
+            Box::new(vcell2), Box::new(vstrand2), Box::new(vskey2),
         ];
         Dev {
             bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,
             keys, order, stats, _keep: keep, dw, nw, ncells, fcap, scap, acap, kcap, t_dl: 0.0, t_host: 0.0,
             spc, spsize, spused: vec![vec![false; spsize]; nw], spcount: vec![0; nw],
             ce, tank, erec, erec_end, fhdr, fval, deaths, energy, offlog, drain, nblk, ecap, fvcap, dcap,
+            ves, skeys, dbg, ndbg, dbgcap, phist, st1, cell1,
         }
     }
 
@@ -881,7 +991,7 @@ impl Dev {
         for (w, &e) in err.iter().enumerate() {
             if e != 0 {
                 die(&format!(
-                    "{}: device error flags {e:#x} (1: species stream full, 4: sequence arena full, 8: kin log full, 32: energy records full, 64: field log full, 128: death log full: lower --drain; 2: replay mismatch; 16: pointer position past 65535)",
+                    "{}: device error flags {e:#x} (1: species stream full, 4: sequence arena full, 8: kin log full, 32: energy records full, 64: field log full, 128: death log full: lower --drain; 256: V_DEBUG records full; 2: replay mismatch; 16: pointer position past 65535)",
                     runs[w].dir.display()
                 ));
             }
@@ -984,6 +1094,12 @@ impl Dev {
                 e.lysis_events += c[9];
                 e.lysis_released += c[10];
                 e.lysed_syms += c[11];
+                let v = &mut r.vstats;
+                v.divisions += c[12];
+                v.deaths += c[13];
+                v.overwrites += c[14];
+                v.lost += c[15];
+                v.shuffles += c[16];
             }
             (ids, born)
         });
@@ -1188,6 +1304,28 @@ impl Dev {
         out
     }
 
+    /// V_DEBUG (drain 1): the step's cells after the reactions and at the end, and its records
+    /// (the count is reset).
+    fn debug_data(&mut self) -> DbgData {
+        let s = self.stream.clone();
+        let n = s.clone_dtoh(&self.ndbg).unwrap();
+        let recs = (0..self.nw)
+            .map(|w| {
+                let k = (n[w] as usize).min(self.dbgcap);
+                if k == 0 { Vec::new() } else { s.clone_dtoh(&self.dbg.slice(w * self.dbgcap * 16..(w * self.dbgcap + k) * 16)).unwrap() }
+            })
+            .collect();
+        s.memset_zeros(&mut self.ndbg).unwrap();
+        DbgData {
+            st1: s.clone_dtoh(&self.st1).unwrap(),
+            cell1: s.clone_dtoh(&self.cell1).unwrap(),
+            st: s.clone_dtoh(&self.st).unwrap(),
+            cell: s.clone_dtoh(&self.cell).unwrap(),
+            strand: s.clone_dtoh(&self.strand).unwrap(),
+            recs,
+        }
+    }
+
     /// Every cell's energy and tank (all worlds).
     fn energies(&self) -> (Vec<f64>, Vec<f64>) {
         (self.stream.clone_dtoh(&self.ce).unwrap(), self.stream.clone_dtoh(&self.tank).unwrap())
@@ -1290,11 +1428,24 @@ fn checkpoint(r: &Run, text: &str) -> String {
 /// due, its step, checkpoint text and the live view's pick and strands.
 struct Pending {
     view: Option<View>,
+    /// V_DEBUG: the step's cells after the reactions and at the end, and its records
+    dbg: Option<DbgData>,
     /// every cell's energy and tank, when an energy.tsv row is due
     energy: Option<(Vec<f64>, Vec<f64>)>,
     /// per world: the batch's energy and death logs (added to the run's windows first)
     edata: Vec<Option<EData>>,
     due: Vec<Due>,
+}
+
+struct DbgData {
+    st1: Vec<u8>,
+    cell1: Vec<u32>,
+    st: Vec<u8>,
+    cell: Vec<u32>,
+    /// every cell's strand buffer (MAXB bytes each)
+    strand: Vec<u8>,
+    /// per world
+    recs: Vec<Vec<u32>>,
 }
 
 struct Due {
@@ -1317,6 +1468,7 @@ fn live_mols(v: &View, w: usize, nc: usize) -> (Vec<usize>, Vec<(u32, bool, usiz
 fn view_due(r: &Run, t: u64) -> bool {
     let c = &r.cfg;
     t % c.popdy_every == 0 || t % c.snap_every == 0 || (c.live_every > 0 && t % c.live_every == 0) || t % c.ckpt_every == 0 || t % 1000 == 0 || r.extinct == Some(t) || energy_due(r, t)
+        || (c.vesicles && (c.v_debug || t % c.copy_every == 0))
 }
 
 /// An energy.tsv row after step t (bin/smol.rs).
@@ -1334,7 +1486,8 @@ fn prepare(runs: &mut [Run], due: &[bool], dev: &mut Dev, edata: Vec<Option<EDat
     let view = if need_view { Some(dev.view()) } else { None };
     let mut texts = if need_text { dev.texts(runs).into_iter().map(Some).collect() } else { vec![None; runs.len()] };
     let energy = if need_energy { Some(dev.energies()) } else { None };
-    let mut out = Pending { view: None, energy, edata, due: Vec::new() };
+    let dbg = if dev.ves && runs[0].cfg.v_debug { Some(dev.debug_data()) } else { None };
+    let mut out = Pending { view: None, dbg, energy, edata, due: Vec::new() };
     for (w, r) in runs.iter_mut().enumerate() {
         if !due[w] {
             continue;
@@ -1373,7 +1526,7 @@ fn prepare(runs: &mut [Run], due: &[bool], dev: &mut Dev, edata: Vec<Option<EDat
 /// What smol's step loop does after step `d.t` (bin/smol.rs), for world `d.w` of the batch:
 /// popdy, snapshot, live view, copies, checkpoint (KEEPCKPT, SPECIESFORGET), progress line,
 /// extinction. Host only. `energy`: every cell's energy and tank (energy.tsv).
-fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>, Vec<f64>)>, nc: usize) {
+fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>, Vec<f64>)>, dbg: Option<&DbgData>, nc: usize) {
     let (t, w) = (d.t, d.w);
     let c = r.cfg.clone();
     let dir = r.dir.clone();
@@ -1396,11 +1549,55 @@ fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>,
     if t % c.popdy_every == 0 {
         r.out.popdy_counts(t, cells().map(sp_of)).unwrap_or_else(fail);
     }
+    // VESICLES: a frame of the vesicle grid (ves::frame), else of the cells
+    let frame = || -> (usize, usize, Vec<u32>) {
+        if !c.vesicles {
+            return (c.gridx, c.gridy, vals());
+        }
+        let v = view.unwrap();
+        let cells: Vec<Option<(u32, bool)>> = (w * nc..(w + 1) * nc).map(|g| if v.st[g] == EMPTY { None } else { Some((v.gat[3 * g], v.st[g] != FREE)) }).collect();
+        (c.vgridx, c.vgridy, ves::frame(&cells, c.v_cap))
+    };
     if t % c.snap_every == 0 {
-        r.out.snapshot_frame(t, c.gridx, c.gridy, &vals()).unwrap_or_else(fail);
+        let (fx, fy, f) = frame();
+        r.out.snapshot_frame(t, fx, fy, &f).unwrap_or_else(fail);
     }
     if let Some((pick, seqs)) = &d.live {
-        r.out.live_frame(&dir, t, c.gridx, c.gridy, &vals(), pick, &mut |k| seqs[&k].clone()).unwrap_or_else(fail);
+        let (fx, fy, f) = frame();
+        r.out.live_frame(&dir, t, fx, fy, &f, pick, &mut |k| seqs[&k].clone()).unwrap_or_else(fail);
+    }
+    // (every step with vesicle outputs downloads the view: view_due)
+    if let (true, Some(v)) = (c.vesicles, view) {
+        if t % c.copy_every == 0 {
+            let counts: Vec<u32> = (w * nc..(w + 1) * nc).collect::<Vec<_>>().chunks(c.v_cap).map(|ch| ch.iter().filter(|&&g| v.st[g] != EMPTY).count() as u32).collect();
+            let st = std::mem::take(&mut r.vstats);
+            ves::row(&dir, t, &counts, &st).unwrap_or_else(fail);
+        }
+        if t % c.ckpt_every == 0 {
+            let sp: Vec<Option<u32>> = (w * nc..(w + 1) * nc).map(|g| if v.st[g] == EMPTY { None } else { Some(v.gat[3 * g]) }).collect();
+            ves::members(&dir, t, c.vgridx, c.v_cap, &sp).unwrap_or_else(fail);
+        }
+        if let (Some(db), Some(dd)) = (r.vdebug.as_mut(), dbg) {
+            // world-local cells: (slot, species, state, partner, sequence key of a free molecule)
+            let cells = |st: &[u8], cell: &[u32], sp: bool| -> Vec<Option<(u32, u32, u8, Option<u32>, Option<u64>)>> {
+                (w * nc..(w + 1) * nc)
+                    .map(|g| {
+                        let s = st[g];
+                        if s == EMPTY {
+                            return None;
+                        }
+                        let cw = &cell[g * CW..(g + 1) * CW];
+                        let p = if s == FREE { None } else { Some(cw[4] - (w * nc) as u32) };
+                        // a free molecule's sequence key, from its bytes (the checker matches keys and species)
+                        let key = || gpu_key(&dd.strand[g * MAXB..g * MAXB + (cw[2] & 0xffff) as usize]) as u64;
+                        Some((cw[0], if sp { v.gat[3 * g] } else { 0 }, s, p, if sp && s == FREE { Some(key()) } else { None }))
+                    })
+                    .collect()
+            };
+            db.dump("S1", t, c.v_cap, &cells(&dd.st1, &dd.cell1, false), false).unwrap_or_else(fail);
+            db.dump("S2", t, c.v_cap, &cells(&dd.st, &dd.cell, true), true).unwrap_or_else(fail);
+            db.records(t, &dd.recs[w]).unwrap_or_else(fail);
+        }
     }
     if energy_due(r, t) {
         // output::energy_log: cells in cell order, molecules in slot order
@@ -1454,7 +1651,7 @@ fn write_outputs(runs: &mut [Run], p: Pending, nc: usize, nblk: usize) {
             ledger(r, e, nblk);
         }
         if let Some(d) = by_world[w] {
-            outputs(r, d, p.view.as_ref(), p.energy.as_ref(), nc);
+            outputs(r, d, p.view.as_ref(), p.energy.as_ref(), p.dbg.as_ref(), nc);
         }
     });
 }
@@ -1667,6 +1864,10 @@ fn main() {
             if chem(c) != chem(c0) {
                 die(&format!("{}: a batch needs the same CELL_ENERGY, LYSIS, E_* and OFFSPRINGLOG", p.display()));
             }
+            let vp = |c: &Config| (c.vesicles, c.vgridx, c.vgridy, c.v_cap, c.v_decay.to_bits(), c.v_shuffle, c.v_debug);
+            if vp(c) != vp(c0) {
+                die(&format!("{}: a batch needs the same VESICLES, VGRIDX, VGRIDY, V_CAP, V_DECAY, V_SHUFFLE and V_DEBUG", p.display()));
+            }
         }
         runs.push(r);
     }
@@ -1683,13 +1884,18 @@ fn main() {
         }
     };
     let (gx, gy) = (runs[0].cfg.gridx, runs[0].cfg.gridy);
-    let cols = colouring(gx, gy);
+    // VESICLES: the colours are the vesicle grid's (divisions, vops_kernel); there are no phases
+    let ves = runs[0].cfg.vesicles;
+    if ves && check {
+        die("--check: VESICLES has no CPU version to compare with (docs/b2_vesicles.md section 3)");
+    }
+    let cols = if ves { colouring(runs[0].cfg.vgridx, runs[0].cfg.vgridy) } else { colouring(gx, gy) };
     let ncol = cols.len();
     // drains happen at every output step; between them at most every `drain` steps (the buffers
     // are sized for it)
     let gap = runs.iter().map(|r| to_next_output(&r.cfg, 0)).min().unwrap() as usize;
     drain = if drain == 0 { gap } else { drain.min(gap) };
-    if check {
+    if check || (ves && runs[0].cfg.v_debug) {
         drain = 1;
     }
     let ctx = CudaContext::new(device).unwrap_or_else(|e| die(&format!("device {device}: {e:?}")));
@@ -1710,7 +1916,12 @@ fn main() {
     let put_f = module.load_function("spc_put_kernel").unwrap();
     let field_f = module.load_function("field_kernel").unwrap();
     let influx_f = module.load_function("influx_kernel").unwrap();
-    let queue = queue.unwrap_or(runs.len() > 1);
+    let vact_f = module.load_function(&format!("vact_kernel{e}")).unwrap();
+    let vops_f = module.load_function("vops_kernel").unwrap();
+    let vshuf_f = module.load_function("vshuf_kernel").unwrap();
+    let vmerge_f = module.load_function("vmerge_kernel").unwrap();
+    // VESICLES: the warp computes large alignments (vact_kernel has no queue)
+    let queue = !ves && queue.unwrap_or(runs.len() > 1);
     // known-species table entries per world (a power of two): 8 per cell, at least 64k
     let spsize = spsize.unwrap_or_else(|| (8 * gx * gy).next_power_of_two().max(1 << 16));
     let mut dev = Dev::new(&ctx, &runs, &cols, drain, stats, coop, bcache, queue, spsize, halt_test);
@@ -1730,6 +1941,10 @@ fn main() {
     let align_cfg = LaunchConfig { grid_dim: (256, 1, 1), block_dim: (512, 1, 1), shared_mem_bytes: 0 };
     let replay_cfg = LaunchConfig { grid_dim: (64, 1, 1), block_dim: (128, 1, 1), shared_mem_bytes: 0 };
     let merge_cfg = LaunchConfig { grid_dim: (nw as u32, 1, 1), block_dim: (1024, 1, 1), shared_mem_bytes: 0 };
+    // VESICLES: a thread per vesicle; deaths and divisions a block of 1024 per world (as merge)
+    let nves = runs[0].cfg.vgridx * runs[0].cfg.vgridy;
+    let vact_cfg = LaunchConfig { grid_dim: (((nw * nves) as u32).div_ceil(ACT_BLOCK).max(1), 1, 1), block_dim: (ACT_BLOCK, 1, 1), shared_mem_bytes: 0 };
+    let vops_cfg = merge_cfg;
     let field_cfg = LaunchConfig { grid_dim: (dev.nblk as u32, nw as u32, 1), block_dim: (FB as u32, 1, 1), shared_mem_bytes: 0 };
     let (mut t_act, mut t_merge, mut t_drain, mut t_prep, mut t_out, mut t_field) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
     let mut pending: Option<Pending> = None;
@@ -1748,6 +1963,9 @@ fn main() {
         let d = (drain as u64).min(total - done).min(next) as usize;
         let mut keys = vec![0u64; d * nw];
         let mut order = vec![0u32; d * nw * ncol];
+        // VESICLES: the shuffle's seed on V_SHUFFLE steps; whether any world shuffles at a step
+        let mut skeys = vec![0u64; if ves { d * nw } else { 0 }];
+        let mut shuf_at = vec![false; d];
         for (w, r) in runs.iter_mut().enumerate() {
             snaps[w].clear();
             for s in 0..d {
@@ -1767,13 +1985,60 @@ fn main() {
                     v.swap(i, j);
                 }
                 o.copy_from_slice(&v);
+                let vs = r.cfg.v_shuffle;
+                if ves && vs > 0 && (r.step + s as u64 + 1) % vs == 0 {
+                    skeys[s * nw + w] = r.rng.next_u64();
+                    shuf_at[s] = true;
+                }
                 snaps[w].push(r.rng.s);
             }
         }
         dev.stream.memcpy_htod(&keys, &mut dev.keys).unwrap();
         dev.stream.memcpy_htod(&order, &mut dev.order).unwrap();
+        if ves {
+            dev.stream.memcpy_htod(&skeys, &mut dev.skeys).unwrap();
+        }
         for s in 0..d {
             let (sidx, dn) = (s as u32, (done + s as u64) as u32);
+            if ves {
+                // VESICLES (vesicles.cu): reactions, their merge, deaths and divisions, the
+                // shuffle, the second merge
+                let ta = Instant::now();
+                let mut b = dev.stream.launch_builder(&vact_f);
+                b.arg(&dev.dw).arg(&sidx).arg(&dn);
+                unsafe { b.launch(vact_cfg) }.unwrap();
+                let p = 0u32;
+                let mut b = dev.stream.launch_builder(&merge_f);
+                b.arg(&dev.dw).arg(&sidx).arg(&dn).arg(&p);
+                unsafe { b.launch(merge_cfg) }.unwrap();
+                if dev.dw.vdebug != 0 {
+                    let st = &mut dev.st1;
+                    dev.stream.memcpy_dtod(&dev.st, st).unwrap();
+                    let cl = &mut dev.cell1;
+                    dev.stream.memcpy_dtod(&dev.cell, cl).unwrap();
+                }
+                if profile {
+                    dev.stream.synchronize().unwrap();
+                    t_act += ta.elapsed().as_secs_f64();
+                }
+                let tm = Instant::now();
+                let mut b = dev.stream.launch_builder(&vops_f);
+                b.arg(&dev.dw).arg(&sidx).arg(&dn);
+                unsafe { b.launch(vops_cfg) }.unwrap();
+                if shuf_at[s] {
+                    let mut b = dev.stream.launch_builder(&vshuf_f);
+                    b.arg(&dev.dw).arg(&sidx).arg(&dn);
+                    unsafe { b.launch(merge_cfg) }.unwrap();
+                }
+                let mut b = dev.stream.launch_builder(&vmerge_f);
+                b.arg(&dev.dw).arg(&sidx).arg(&dn);
+                unsafe { b.launch(merge_cfg) }.unwrap();
+                if profile {
+                    dev.stream.synchronize().unwrap();
+                    t_merge += tm.elapsed().as_secs_f64();
+                }
+                continue;
+            }
             if dev.energy {
                 // World::energy_influx, before the phases
                 let ta = Instant::now();
@@ -1833,7 +2098,7 @@ fn main() {
         let td = Instant::now();
         // the counters are needed for progress lines (they stop with a world) and energy.tsv
         // (a world can die out at any step, so every drain)
-        let counters = dev.energy || runs.iter().any(|r| r.extinct.is_none() && (r.step + d as u64) % 1000 == 0);
+        let counters = dev.energy || ves || runs.iter().any(|r| r.extinct.is_none() && (r.step + d as u64) % 1000 == 0);
         let (ext, mut edata, ran) = dev.drain(&mut runs, &resolve_f, &put_f, counters, d);
         t_drain += td.elapsed().as_secs_f64();
         if ran < d {
@@ -1989,6 +2254,16 @@ fn main() {
         let line: Vec<String> = names.iter().zip(tot).map(|(n, v)| format!("{n}\t{v}")).collect();
         eprintln!("smol-gpu: stats\t{}", line.join("\t"));
         eprintln!("smol-gpu: stats\tactions_per_phase_per_world\t{:.1}", tot[0] as f64 / (done as f64 * ncol as f64 * nw as f64));
+    }
+    // V_DEBUG: the partner-choice counts, and the end of each debug log
+    if ves && runs[0].cfg.v_debug {
+        let h = dev.stream.clone_dtoh(&dev.phist).unwrap();
+        for (w, r) in runs.iter_mut().enumerate() {
+            ves::partner_hist(&r.dir, &h[w * 4096..(w + 1) * 4096]).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())));
+            if let Some(d) = r.vdebug.take() {
+                d.finish().unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())));
+            }
+        }
     }
     // the runs' Outputs close their gzip members when dropped (as smol's at exit)
     drop(runs);

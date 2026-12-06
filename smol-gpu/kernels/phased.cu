@@ -76,6 +76,7 @@ typedef unsigned char u8;
 #define ERR_EREC 32
 #define ERR_FIELD 64
 #define ERR_DEATH 128
+#define ERR_DBG 256
 
 // stream record kinds (| SK_ID: the species id is known, in `off`, and there is no sequence)
 #define SK_PLACED 1
@@ -98,7 +99,14 @@ typedef unsigned char u8;
 #define C_LYSIS 9
 #define C_LREL 10
 #define C_LSYMS 11
-#define NCTR 12
+// VESICLES: divisions, random vesicle deaths, overwrites (a daughter replacing a neighbour),
+// products lost to a full vesicle, shuffles
+#define C_VDIV 12
+#define C_VDEATH 13
+#define C_VOVER 14
+#define C_VLOST 15
+#define C_VSHUF 16
+#define NCTR 17
 
 // 64 bytes, one cache line (main.rs: CW words; image and texts follow this layout)
 struct __align__(64) Cell {
@@ -223,6 +231,27 @@ struct DevWorld {
     // every N steps of a batch, to exercise the path
     u32* halt;
     u32 halt_test, pad2;
+    // VESICLES (docs/b2_vesicles.md; vesicles.cu): vesicle v of world w holds the cells
+    // w * ncells + v * vcap + k, k < vcap (sub-slots); vcap 0: off
+    u32 vcap, nves;
+    u32 vgx, vgy;
+    u32 vncol, vdebug;  // division colours (order: vncol per step and world); V_DEBUG
+    u32 vshuffle, dbgcap;
+    double v_decay;
+    u32* vmark;         // per world, per vesicle: the step in which a division overwrote or made it
+    u32* vcnt;          // per world, per vesicle: 2 words, its VEv records (see vesicles.cu)
+    struct VEv* vev;    // per world, per vesicle: 3 * vcap records
+    u64* skeys;         // per step of the batch, per world: the shuffle's seed (a world-RNG draw)
+    u32* vrank;         // shuffle scratch, per cell of each world: cell of rank i, permutation
+    u32* vperm;
+    Cell* vcell2;       // shuffle scratch, per cell: the permuted molecules
+    u8* vstrand2;
+    u64* vskey2;
+    u32* vborn2;
+    u32* vturn2;
+    u32* dbg;           // V_DEBUG: per world, dbgcap records of 16 u32
+    u32* ndbg;
+    u64* phist;         // V_DEBUG: per world, 64 x 64 counts of partner choices (eligible, rank)
 };
 
 // the batch stopped before this step (an early drain): every kernel of the step does nothing
@@ -808,9 +837,26 @@ struct Ptr {
     __device__ void set_side(int k, u32 s) { side = (side & ~(1u << k)) | (s << k); }
 };
 
+// V_DEBUG records (vesicles.cu): 16 u32 each, kind, vesicle, sequence number, then values
+#define R_PROD 9
+
+__device__ void dbg_rec(const DevWorld& P, u32 w, u32 kind, u32 v, u32 seq, const u32* x, u32 nx) {
+    u32 i = atomicAdd(P.ndbg + w, 1u);
+    if (i >= P.dbgcap) {
+        atomicOr(P.err + w, ERR_DBG);
+        return;
+    }
+    u32* r = P.dbg + ((u64)w * P.dbgcap + i) * 16;
+    r[0] = kind;
+    r[1] = v;
+    r[2] = seq;
+    for (u32 k = 0; k < 13; k++) r[3 + k] = k < nx ? x[k] : 0xffffffffu;
+}
+
 // E: the stage 2 code (CELL_ENERGY, LYSIS, OFFSPRINGLOG) is compiled in; without it the classic
-// chemistry runs stage 1's code (act_kernel / act_kernel_e: the host picks one)
-template <bool E>
+// chemistry runs stage 1's code (act_kernel / act_kernel_e: the host picks one). V: VESICLES
+// (vact_kernel): partners and products within the action's vesicle instead of the 8 neighbours.
+template <bool E, bool V = false>
 struct Act {
     const DevWorld& P;
     const Shared& S;
@@ -819,6 +865,7 @@ struct Act {
     __device__ __forceinline__ u32 ly() const { return E ? P.lysis : 0; }
     u32 w, base, t;  // world, its first cell, thread
     u32 now;
+    u32 vb, vi, vk;  // VESICLES: the vesicle's first cell (global), its index, the action's number
     Rng rng;
     Ev ev;
     u32 cnt[NCTR];
@@ -1062,10 +1109,24 @@ struct Act {
     // place_product: the piece cut from prod_site at prod_at, prod_len bytes, beside `near` (the
     // active); `other`: its partner
     __device__ void place_product(u32 near, u32 other) {
-        u32 nb[8], empty[8], n = 0;
-        neighbours(near - base, nb);
-        for (int k = 0; k < 8; k++)
-            if (P.st[nb[k]] == EMPTY) empty[n++] = nb[k];
+        u32 nb[8], empty[8], n = 0, vat = NO_CELL, vocc = 0;
+        if (V) {
+            // VESICLES: into the vesicle's lowest empty sub-slot, if it is not full
+            for (u32 k = 0; k < P.vcap; k++) {
+                if (P.st[vb + k] != EMPTY) vocc++;
+                else if (vat == NO_CELL) vat = vb + k;
+            }
+            n = vat != NO_CELL;
+            if (!n) atomicAdd(P.ctr + (u64)w * NCTR + C_VLOST, 1ull);
+            if (P.vdebug) {
+                u32 x[3] = {n ? vat - base : NO_CELL, vocc, near - base};
+                dbg_rec(P, w, R_PROD, vi, vk, x, 3);
+            }
+        } else {
+            neighbours(near - base, nb);
+            for (int k = 0; k < 8; k++)
+                if (P.st[nb[k]] == EMPTY) empty[n++] = nb[k];
+        }
         u8* src = buf(prod_site) + prod_at;
         u64 lo, hi;
         seq_key(src, prod_len, lo, hi);
@@ -1084,7 +1145,7 @@ struct Act {
                 if (other != near && same_seq(other, src, prod_len)) C(other).mcop++;
                 else if (same_seq(near, src, prod_len)) C(near).mcop++;
             }
-            u32 at = empty[rng.below(n)];
+            u32 at = V ? vat : empty[rng.below(n)];
             // Strand::new truncates to maxl (the key is of the whole piece)
             u32 L = prod_len < P.maxl ? prod_len : P.maxl;
             u8* dst = buf(at);
@@ -1299,14 +1360,28 @@ struct Act {
             return;
         }
         // RATE 1: always a turn, no draw
-        u32 nb[8], cand[8], n = 0;
-        neighbours(g - base, nb);
-        for (int k = 0; k < 8; k++) {
-            u32 j = nb[k];
-            if (P.st[j] == FREE && P.turn[j] < now) cand[n++] = j;
+        u32 n = 0, b, rank = 0;
+        if (V) {
+            // VESICLES: the other free molecules of the vesicle that have not had their turn,
+            // in sub-slot order
+            u8 cand[64];
+            for (u32 k = 0; k < P.vcap; k++) {
+                u32 j = vb + k;
+                if (j != g && P.st[j] == FREE && P.turn[j] < now) cand[n++] = (u8)k;
+            }
+            if (n == 0) return;
+            rank = rng.below(n);
+            b = vb + cand[rank];
+        } else {
+            u32 nb[8], cand[8];
+            neighbours(g - base, nb);
+            for (int k = 0; k < 8; k++) {
+                u32 j = nb[k];
+                if (P.st[j] == FREE && P.turn[j] < now) cand[n++] = j;
+            }
+            if (n == 0) return;
+            b = cand[rng.below(n)];
         }
-        if (n == 0) return;
-        u32 b = cand[rng.below(n)];
         stat(1, 1);
         count(C_ENC);
         u64 a0 = P.skey[2 * g], a1 = P.skey[2 * g + 1], b0 = P.skey[2 * b], b1 = P.skey[2 * b + 1];
@@ -1322,6 +1397,8 @@ struct Act {
             s2 = a.s2;
             bc_put(P, a0, a1, b0, b1, p, s1, s2);
         }
+        // V_DEBUG: the choice (once: an action that stops for a large alignment returned above)
+        if (V && P.vdebug) atomicAdd(P.phist + ((u64)w * 64 + n) * 64 + rank, 1ull);
         float rno = (float)rng.f64();
         if (rno >= p) return;
         u32 act, pas, ai, pi;
@@ -1457,8 +1534,8 @@ __device__ bool anchor(const DevWorld& P, u32 t, u32 sidx, u32 done, u32 phase, 
 // the counters an Act<E> uses (the energy ones only with E)
 #define NC(E) ((E) ? NCTR : C_INSTR + 1)
 
-template <bool E>
-__device__ void run_action(Act<E>& A, u32 g, u8 s, u64 key, u32 c, int mode) {
+template <bool E, bool V>
+__device__ void run_action(Act<E, V>& A, u32 g, u8 s, u64 key, u32 c, int mode) {
     A.mode = mode;
     A.need = false;
     A.ev.n = 0;
@@ -1468,7 +1545,8 @@ __device__ void run_action(Act<E>& A, u32 g, u8 s, u64 key, u32 c, int mode) {
         for (int i = 0; i < 8; i++) A.ed.f[i] = 0.0;
         A.ed.sp = A.ed.lysed = A.ed.has_sp = A.ed.pad = 0;
     }
-    A.rng.seed(mix64(key ^ mix64((u64)c)));
+    // VESICLES: `key` is already the action's own seed (vsub)
+    A.rng.seed(V ? key : mix64(key ^ mix64((u64)c)));
     A.P.turn[g] = A.now;
     A.stat(0, 1);
     if (s == FREE) A.act_free(g);
@@ -1483,11 +1561,12 @@ struct BlockCtr {
     u32 c[CB][NCTR];
 };
 
-template <bool E>
-__device__ void finish_action(const DevWorld& P, Act<E>& A, u64* local, u64* gstats, long long c0, u32 phase, u32 w, u32 k, u32 t, BlockCtr* bc = nullptr) {
+template <bool E, bool V>
+__device__ void finish_action(const DevWorld& P, Act<E, V>& A, u64* local, u64* gstats, long long c0, u32 phase, u32 w, u32 k, u32 t, BlockCtr* bc = nullptr, u32* acc = nullptr) {
     for (int i = 0; i < NC(E); i++) {
         if (!A.cnt[i]) continue;
-        if (bc && w - bc->w0 < CB) atomicAdd(&bc->c[w - bc->w0][i], A.cnt[i]);
+        if (acc) acc[i] += A.cnt[i];
+        else if (bc && w - bc->w0 < CB) atomicAdd(&bc->c[w - bc->w0][i], A.cnt[i]);
         else atomicAdd(P.ctr + (u64)w * NCTR + i, (u64)A.cnt[i]);
     }
     if (gstats) {
@@ -2049,3 +2128,6 @@ extern "C" __global__ void __launch_bounds__(512, 1) bench_align_kernel(const fl
     }
     if (threadIdx.x == 0) *out = r;
 }
+
+// VESICLES (Part B candidate B2a)
+#include "vesicles.cu"

@@ -8,6 +8,7 @@ fn main() {
     let nvcc = std::env::var("NVCC").unwrap_or_else(|_| "/usr/local/cuda/bin/nvcc".into());
     let arch = std::env::var("SMOL_GPU_ARCH").unwrap_or_else(|_| "sm_120".into());
     println!("cargo:rerun-if-changed=kernels/phased.cu");
+    println!("cargo:rerun-if-changed=kernels/vesicles.cu");
     println!("cargo:rerun-if-env-changed=NVCC");
     println!("cargo:rerun-if-env-changed=SMOL_GPU_ARCH");
     let ptx = format!("{out}/phased.ptx");

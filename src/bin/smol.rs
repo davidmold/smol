@@ -21,6 +21,13 @@ fn flag(args: &[String], name: &str) -> Option<u64> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).map(|v| v.parse().unwrap_or_else(|_| die(&format!("bad {name}"))))
 }
 
+/// VESICLES is built in smol-gpu only (docs/b2_vesicles.md section 3).
+fn no_vesicles(cfg: &Config) {
+    if cfg.vesicles {
+        die("VESICLES 1 runs on the GPU only: use smol-gpu run / resume (docs/b2_vesicles.md)");
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let dir = Path::new(".");
@@ -29,6 +36,7 @@ fn main() {
             let path = args.get(2).unwrap_or_else(|| die("usage: smol run CONF"));
             let text = std::fs::read_to_string(path).unwrap_or_else(|e| die(&format!("{path}: {e}")));
             let cfg = Config::parse(&text).unwrap_or_else(|e| die(&e));
+            no_vesicles(&cfg);
             for f in ["popdy001.dat", "species.tsv", "copies.tsv", "grid.snap"] {
                 if dir.join(f).exists() {
                     die(&format!("{f} already exists here; run in an empty directory"));
@@ -65,6 +73,7 @@ fn main() {
                 }
             }
             let mut cfg = Config::parse(&cfg_text).unwrap_or_else(|e| die(&e));
+            no_vesicles(&cfg);
             if let Some(ns) = flag(&args, "--nsteps") {
                 cfg.nsteps = ns;
             }
