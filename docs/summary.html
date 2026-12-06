@@ -346,6 +346,7 @@
   }
   .badge.live { background: #e2f5e9; color: #1b6e3c; border: 1px solid #b4e2c5; }
   .badge.next { background: var(--slate-soft); color: var(--slate); border: 1px solid #cfd8e3; }
+  .badge.done { background: #f6ece6; color: #8a4419; border: 1px solid #e8cbb9; }
 
   /* Two-column comparison */
   .two-col {
@@ -446,7 +447,8 @@
       <a href="#setup">The Setup</a>
       <a href="#part-a">Part A: Findings</a>
       <a href="#why-ceiling">Why It Stops</a>
-      <a href="#part-b">Part B: Next</a>
+      <a href="#part-b">Part B</a>
+      <a href="#december">December Results</a>
     </nav>
   </div>
 </header>
@@ -464,7 +466,8 @@
     <div class="meta-strip">
       <span><strong>Simulator:</strong> <code>smol</code> (Rust reimplementation of Stringmol)</span>
       <span><strong>Part A:</strong> Closed (Findings 1&ndash;39)</span>
-      <span><strong>Part B:</strong> Candidate B1 Stage&nbsp;1 running</span>
+      <span><strong>Part B:</strong> B1 complete (negative); B2 next</span>
+      <span><strong>Updated:</strong> 6 December 2026</span>
     </div>
   </section>
 
@@ -621,7 +624,8 @@
           anyway when parasites cannot multiply (10/10 runs), built by ordinary mutation through
           non-copying intermediates. Parasites only decide whether it spreads once it exists: they
           filter new traits rather than invent them, so more parasite pressure doesn't mean more
-          innovation. Later
+          innovation. (One exception, found in December: a specific gate in the replicators'
+          control flow does depend on parasites; see <a href="#december">December results</a>.) Later
           replicators cope mostly by <em>stalling</em> on familiar parasites rather than evolving
           general self/non-self discrimination (they still copy roughly two-thirds of their own fresh
           mutants). And across 2,400 time-shift swaps, parasites are most harmful to hosts of their
@@ -790,7 +794,7 @@
   <!-- ==================== PART B ==================== -->
   <section id="part-b">
     <div class="part-banner">
-      <span class="part-tag b">Part B &middot; In Progress</span>
+      <span class="part-tag b">Part B &middot; B1 Complete</span>
       <h2>Testing What Breaks the Ceiling</h2>
     </div>
 
@@ -810,7 +814,7 @@
       <svg viewBox="0 0 840 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Part B three orthogonal candidates">
         <!-- B1 -->
         <rect x="12" y="16" width="260" height="208" rx="12" fill="#fdf2ec" stroke="#b85624" stroke-width="1.8"/>
-        <text x="30" y="40" font-size="11" font-weight="700" fill="#b85624" letter-spacing="0.07em">B1 &middot; RUNNING NOW</text>
+        <text x="30" y="40" font-size="11" font-weight="700" fill="#b85624" letter-spacing="0.07em">B1 &middot; DONE: NEGATIVE</text>
         <text x="30" y="62" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#1c1e22">Conserved Energy + Lysis</text>
         <!-- mini flow -->
         <rect x="30" y="78" width="66" height="32" rx="6" fill="#fff" stroke="#efc8b4"/>
@@ -871,7 +875,7 @@
     <div class="finding b-card">
       <div class="finding-head">
         <span class="finding-num">B1</span>
-        <h3>Conserved Energy + Lytic Digestion <span class="badge live">Stage 1 Running</span></h3>
+        <h3>Conserved Energy + Lytic Digestion <span class="badge done">Complete: Negative</span></h3>
       </div>
       <p>
         <strong>The physics:</strong> Every grid cell receives a slow trickle of energy that diffuses
@@ -908,19 +912,45 @@
           processives routinely escape.</li>
       </ul>
       <p>
-        <strong>Running now:</strong> Three matched arms — <em>baseline</em>, <em>energy only</em>,
-        and <em>energy + lysis</em> — with 30 small worlds per arm to 2M steps, 10 per arm continued
-        to 10M, and a 400&times;300 big world for each energy arm to 10M (the baseline big worlds
-        are Part&nbsp;A's own). Success requires spontaneous lysis-funded
-        predators (&ge;50% of copying funded from their private tank) persisting at &ge;5% for
-        &ge;300k steps in &ge;2 runs, confirmed by prey-removal knockouts.
+        <strong>The experiment:</strong> Three matched arms (<em>baseline</em>, <em>energy only</em>,
+        and <em>energy + lysis</em>), 30 small worlds per arm to 2M steps, 10 per arm continued to 10M,
+        and a 400&times;300 big world for each energy arm to 10M. Then, once the GPU version was ready,
+        <strong>128 more energy + lysis worlds</strong> to 10M, four times the original arm. Success
+        required a lysis-funded class (&ge;50% of its copying paid by dissolving others) at &ge;5% of
+        the world for &ge;300k steps, then three stricter checks: it eats <em>separate</em> prey, the
+        prey survives on its own, and the eaters depend on the prey.
       </p>
+      <div class="verdict amber">
+        <div class="verdict-title">Result: No Predator Class</div>
+        <p>
+          Lysis-eating families do appear, in 2 of 30 worlds in Stage&nbsp;1 and 8 of 128 in the
+          ensemble, and some persist for millions of steps. But every one lives mainly off its own
+          family (only 4&ndash;14% of what it dissolves comes from outside it): cannibalism, not
+          predation. A hand-built predator injected into evolved worlds died out within
+          10,000&nbsp;steps in all 21 tries. As built, energy plus lysis does not open a predator niche.
+        </p>
+      </div>
+      <ul>
+        <li><strong>What energy did:</strong> replicators got shorter (median 23 symbols at 10M
+          against 122 in baseline worlds). Evolutionary activity (QNN, the York group's measure)
+          showed no detectable difference between the arms.</li>
+        <li><strong>What lysis did:</strong> it changed the community, not the kind of replicator.
+          With lysis, self-copying species persist (roughly half the molecules at 10M); in energy-only
+          and baseline worlds the communities lose them, ending as mixes of non-self-copiers and many
+          small species.</li>
+        <li><strong>A telling contrast:</strong> the compact processive replicator from Part&nbsp;A,
+          injected the same way, took over 4 of the 7 evolved worlds tried (14&ndash;54% of molecules
+          within 100k steps), yet none of these worlds evolved one in 10M steps. For processive
+          copying the barrier is <em>getting there</em>; for this predator it is <em>surviving at all</em>.</li>
+        <li><strong>Caveat:</strong> one predator design was tried, built on the long, slow seed, so
+          some of its failure may be slowness rather than predation as such.</li>
+      </ul>
     </div>
 
     <div class="finding b-card">
       <div class="finding-head">
         <span class="finding-num">B2</span>
-        <h3>Compartments / Protocells <span class="badge next">Queued Next</span></h3>
+        <h3>Compartments / Protocells <span class="badge next">Next</span></h3>
       </div>
       <p>
         <strong>The physics:</strong> Run unmodified Stringmol inside a toroidal grid of small
@@ -986,6 +1016,94 @@
         </tr>
       </tbody>
     </table>
+  </section>
+
+  <!-- ==================== DECEMBER ==================== -->
+  <section id="december">
+    <div class="part-banner">
+      <span class="part-tag a">December</span>
+      <h2>Recent Results, and a Much Faster Simulator</h2>
+    </div>
+    <p>
+      Results from the first week of December, several prompted by questions from the York group's
+      published work and talks. Each test had its measures and pass rules fixed before it ran.
+    </p>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">1</span>
+        <h3>Parasites do drive one specific piece of control-flow complexity</h3>
+      </div>
+      <p>
+        Tracing replicators' execution step by step, rather than counting their instructions, showed
+        a gate that only appears when parasites can multiply: before copying, the replicator hands
+        execution over to its partner and back, so only a partner carrying the right code gets copied.
+      </p>
+      <ul>
+        <li><strong>Confirmed on fresh seeds:</strong> the gate appeared in 10 of 14 traceable worlds
+          with parasites unrestricted, and in 0 of 25 with parasites blocked (p&nbsp;&lt;&nbsp;0.0001).</li>
+        <li><strong>Where it comes from:</strong> in one jump, not gradually. The first gated
+          replicator is a working replicator fused with a short fragment of itself; in every case
+          checked, that fragment was one of its own parasites. Parasites supply the raw material as
+          well as the pressure.</li>
+        <li><strong>What it doesn't show:</strong> the control flow is gated and kept, not
+          elaborated: the number of distinct loops in the replicator's program did not reliably differ
+          with and without parasites. It is one step, not a climb.</li>
+      </ul>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">2</span>
+        <h3>Hypercycles: no detectable protection for the hosts</h3>
+      </div>
+      <p>
+        Pairs of molecules that copy each other but not themselves (hypercycles, which we had called
+        obligate partnerships) were tested against a plain self-copier, each facing parasites matched
+        in how they behave. With mutation off, the hosts did equally badly: both kept 22&ndash;28% of
+        their parasite-free numbers. One hint, not part of the planned test: with mutation on, worlds
+        built on hypercycles survived their parasites more often (39 of 40, against 6&ndash;8 of 10 for
+        the self-copier), so any protection may work at the level of the whole community.
+      </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">3</span>
+        <h3>The parasite&ndash;complexity cycle: seen once, not in general</h3>
+      </div>
+      <p>
+        The claim: when defences succeed, parasites vanish, replicators shed their defences, parasites
+        return, and complexity rises again. In the paper's own eight runs (using the authors' reaction
+        tables), parasites nearly vanish in only one run, run&nbsp;2, which does show the sequence once.
+        Across all eight, a change in parasite share is not followed by a matching change in
+        replicator length or copying time at the planned 100k-step lag (a weak link at 200k, seen
+        only in an extra check, needs its own test).
+      </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">4</span>
+        <h3>The simulator is now 4&ndash;35&times; faster, with identical output</h3>
+      </div>
+      <ul>
+        <li><strong>A parallel update:</strong> molecules now act in phases chosen so that no two
+          acting at once can interfere, which lets a world use many cores. It changes the update
+          order, so it was validated against the original: no detectable difference in survival
+          (100 seeds per arm), length, parasite share or evolutionary activity.</li>
+        <li><strong>A GPU version</strong> on aida's two graphics cards writes byte-identical output
+          to the CPU version: 100 complete reruns of earlier experiments matched file for file, and a
+          run crashed mid-way and resumed matches one that never crashed, even when finished on the
+          other program.</li>
+        <li><strong>Speeds:</strong> a 400&times;300 world now runs at about 2,400 steps per second
+          (67 on one CPU core before; about 580 on 8 cores with the parallel update), and the energy +
+          lysis big world at about 1,700. Small worlds run about 2.6&times; faster per card than on
+          the whole CPU. That is what made the 128-world B1 ensemble an overnight job.</li>
+        <li><strong>Where the CPU stays:</strong> experiments that block parasites, whose extra
+          per-molecule test runs poorly on a GPU.</li>
+      </ul>
+    </div>
   </section>
 
   <footer>
