@@ -64,7 +64,7 @@ const NSTATS: usize = 17;
 /// queues of large alignments (phased.cu NQ)
 const NQ: usize = 4;
 /// per-world counters (phased.cu C_*; 12.. VESICLES's)
-const NCTR: usize = 17;
+const NCTR: usize = 21;
 /// threads per block of the act kernel
 const ACT_BLOCK: u32 = 128;
 const HANDLE: u32 = 0x8000_0000;
@@ -343,6 +343,9 @@ fn to_next_output(c: &Config, step: u64) -> u64 {
     if c.live_every > 0 {
         ks.push(c.live_every);
     }
+    if c.vesicles && c.v_members_every > 0 {
+        ks.push(c.v_members_every);
+    }
     ks.iter().map(|&k| k - step % k).min().unwrap()
 }
 
@@ -487,6 +490,10 @@ struct DevWorld {
     dbg: u64,
     ndbg: u64,
     phist: u64,
+    vbreak: u32,
+    vmigrate: u32,
+    v_mfrac: f64,
+    vmig: u64,
 }
 unsafe impl DeviceRepr for DevWorld {}
 
@@ -815,10 +822,13 @@ impl Dev {
         let fval = s.alloc_zeros::<u64>(on(energy, nw * fvcap)).unwrap();
         let deaths = s.alloc_zeros::<u64>(on(offlog, nw * dcap * 2)).unwrap();
         // VESICLES (on(.., n): one element when not needed): per vesicle its mark, record counts
-        // and records (VEv, 5 u64, 3 * V_CAP each); the shuffle's scratch (V_SHUFFLE); V_DEBUG's
+        // and records (VEv, 5 u64, 3 * V_CAP each); the shuffle's scratch (V_SHUFFLE, V_MIGRATE;
+        // and V_MIGRATE's units, vesicles.cu vmigrate); V_DEBUG's
         // records (16 u32; at most about 5 per cell in a step, and drain is 1), partner-choice
         // counts and the cells after the reactions
-        let (shuf, dbgon) = (ves && c0.v_shuffle > 0, ves && c0.v_debug);
+        let (shuf, dbgon) = (ves && (c0.v_shuffle > 0 || c0.v_migrate > 0), ves && c0.v_debug);
+        let mig = ves && c0.v_migrate > 0;
+        let vmig = s.alloc_zeros::<u32>(on(mig, nw * (8 * ncells + 4 * nves))).unwrap();
         let vmark = s.alloc_zeros::<u32>(on(ves, nw * nves)).unwrap();
         let vcnt = s.alloc_zeros::<u32>(on(ves, 2 * nw * nves)).unwrap();
         let vev = s.alloc_zeros::<u64>(on(ves, nw * nves * 3 * c0.v_cap * 5)).unwrap();
@@ -952,14 +962,17 @@ impl Dev {
             dbg: ptr(&dbg, s),
             ndbg: ptr(&ndbg, s),
             phist: ptr(&phist, s),
+            vbreak: if ves { c0.v_break as u32 } else { 0 },
+            vmigrate: if ves { c0.v_migrate as u32 } else { 0 },
+            v_mfrac: c0.v_migrate_frac,
+            vmig: ptr(&vmig, s),
         };
-        assert!(c0.v_shuffle <= u32::MAX as u64, "V_SHUFFLE too large");
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
             Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey), Box::new(req), Box::new(res), Box::new(nreq),
             Box::new(born), Box::new(ed), Box::new(ce2),
             Box::new(vmark), Box::new(vcnt), Box::new(vev), Box::new(vrank), Box::new(vperm), Box::new(vborn2), Box::new(vturn2),
-            Box::new(vcell2), Box::new(vstrand2), Box::new(vskey2),
+            Box::new(vcell2), Box::new(vstrand2), Box::new(vskey2), Box::new(vmig),
         ];
         Dev {
             bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,
@@ -1100,6 +1113,10 @@ impl Dev {
                 v.overwrites += c[14];
                 v.lost += c[15];
                 v.shuffles += c[16];
+                v.breaks += c[17];
+                v.migrations += c[18];
+                v.swaps += c[19];
+                v.skips += c[20];
             }
             (ids, born)
         });
@@ -1468,7 +1485,12 @@ fn live_mols(v: &View, w: usize, nc: usize) -> (Vec<usize>, Vec<(u32, bool, usiz
 fn view_due(r: &Run, t: u64) -> bool {
     let c = &r.cfg;
     t % c.popdy_every == 0 || t % c.snap_every == 0 || (c.live_every > 0 && t % c.live_every == 0) || t % c.ckpt_every == 0 || t % 1000 == 0 || r.extinct == Some(t) || energy_due(r, t)
-        || (c.vesicles && (c.v_debug || t % c.copy_every == 0))
+        || (c.vesicles && (c.v_debug || t % c.copy_every == 0 || members_due(c, t)))
+}
+
+/// A vesmembers.tsv.gz block after step t: at checkpoints, and every V_MEMBERS_EVERY steps.
+fn members_due(c: &Config, t: u64) -> bool {
+    t % c.ckpt_every == 0 || (c.v_members_every > 0 && t % c.v_members_every == 0)
 }
 
 /// An energy.tsv row after step t (bin/smol.rs).
@@ -1571,15 +1593,15 @@ fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>,
         if t % c.copy_every == 0 {
             let counts: Vec<u32> = (w * nc..(w + 1) * nc).collect::<Vec<_>>().chunks(c.v_cap).map(|ch| ch.iter().filter(|&&g| v.st[g] != EMPTY).count() as u32).collect();
             let st = std::mem::take(&mut r.vstats);
-            ves::row(&dir, t, &counts, &st).unwrap_or_else(fail);
+            ves::row(&dir, t, &counts, &st, c.v_break + c.v_migrate > 0).unwrap_or_else(fail);
         }
-        if t % c.ckpt_every == 0 {
+        if members_due(&c, t) {
             let sp: Vec<Option<u32>> = (w * nc..(w + 1) * nc).map(|g| if v.st[g] == EMPTY { None } else { Some(v.gat[3 * g]) }).collect();
             ves::members(&dir, t, c.vgridx, c.v_cap, &sp).unwrap_or_else(fail);
         }
         if let (Some(db), Some(dd)) = (r.vdebug.as_mut(), dbg) {
             // world-local cells: (slot, species, state, partner, sequence key of a free molecule)
-            let cells = |st: &[u8], cell: &[u32], sp: bool| -> Vec<Option<(u32, u32, u8, Option<u32>, Option<u64>)>> {
+            let cells = |st: &[u8], cell: &[u32], sp: bool| -> Vec<Option<(u32, u32, u8, Option<u32>, Option<u64>, Option<u64>)>> {
                 (w * nc..(w + 1) * nc)
                     .map(|g| {
                         let s = st[g];
@@ -1590,7 +1612,12 @@ fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>,
                         let p = if s == FREE { None } else { Some(cw[4] - (w * nc) as u32) };
                         // a free molecule's sequence key, from its bytes (the checker matches keys and species)
                         let key = || gpu_key(&dd.strand[g * MAXB..g * MAXB + (cw[2] & 0xffff) as usize]) as u64;
-                        Some((cw[0], if sp { v.gat[3 * g] } else { 0 }, s, p, if sp && s == FREE { Some(key()) } else { None }))
+                        // a bound molecule's reaction state: its record but word 1 (species
+                        // handle) and 4 (partner's cell), FNV-1a
+                        let h = (s != FREE).then(|| {
+                            cw.iter().enumerate().filter(|&(i, _)| i != 1 && i != 4).fold(0xcbf2_9ce4_8422_2325u64, |h, (_, &x)| (h ^ x as u64).wrapping_mul(0x100_0000_01b3))
+                        });
+                        Some((cw[0], if sp { v.gat[3 * g] } else { 0 }, s, p, if sp && s == FREE { Some(key()) } else { None }, h))
                     })
                     .collect()
             };
@@ -1864,9 +1891,9 @@ fn main() {
             if chem(c) != chem(c0) {
                 die(&format!("{}: a batch needs the same CELL_ENERGY, LYSIS, E_* and OFFSPRINGLOG", p.display()));
             }
-            let vp = |c: &Config| (c.vesicles, c.vgridx, c.vgridy, c.v_cap, c.v_decay.to_bits(), c.v_shuffle, c.v_debug);
+            let vp = |c: &Config| (c.vesicles, c.vgridx, c.vgridy, c.v_cap, c.v_decay.to_bits(), c.v_shuffle, c.v_debug, (c.v_break, c.v_migrate, c.v_migrate_frac.to_bits()));
             if vp(c) != vp(c0) {
-                die(&format!("{}: a batch needs the same VESICLES, VGRIDX, VGRIDY, V_CAP, V_DECAY, V_SHUFFLE and V_DEBUG", p.display()));
+                die(&format!("{}: a batch needs the same VESICLES, VGRIDX, VGRIDY, V_CAP, V_DECAY, V_SHUFFLE, V_BREAK, V_MIGRATE, V_MIGRATE_FRAC and V_DEBUG", p.display()));
             }
         }
         runs.push(r);
@@ -1918,7 +1945,7 @@ fn main() {
     let influx_f = module.load_function("influx_kernel").unwrap();
     let vact_f = module.load_function(&format!("vact_kernel{e}")).unwrap();
     let vops_f = module.load_function("vops_kernel").unwrap();
-    let vshuf_f = module.load_function("vshuf_kernel").unwrap();
+    let vmix_f = module.load_function("vmix_kernel").unwrap();
     let vmerge_f = module.load_function("vmerge_kernel").unwrap();
     // VESICLES: the warp computes large alignments (vact_kernel has no queue)
     let queue = !ves && queue.unwrap_or(runs.len() > 1);
@@ -1963,9 +1990,10 @@ fn main() {
         let d = (drain as u64).min(total - done).min(next) as usize;
         let mut keys = vec![0u64; d * nw];
         let mut order = vec![0u32; d * nw * ncol];
-        // VESICLES: the shuffle's seed on V_SHUFFLE steps; whether any world shuffles at a step
+        // VESICLES: the shuffle's or migration's seed on V_SHUFFLE or V_MIGRATE steps; whether any
+        // world shuffles, breaks or migrates at a step (V_BREAK draws nothing)
         let mut skeys = vec![0u64; if ves { d * nw } else { 0 }];
-        let mut shuf_at = vec![false; d];
+        let mut mix_at = vec![false; d];
         for (w, r) in runs.iter_mut().enumerate() {
             snaps[w].clear();
             for s in 0..d {
@@ -1985,10 +2013,16 @@ fn main() {
                     v.swap(i, j);
                 }
                 o.copy_from_slice(&v);
-                let vs = r.cfg.v_shuffle;
-                if ves && vs > 0 && (r.step + s as u64 + 1) % vs == 0 {
-                    skeys[s * nw + w] = r.rng.next_u64();
-                    shuf_at[s] = true;
+                let t = r.step + s as u64 + 1;
+                let c = &r.cfg;
+                // (V_MIGRATE_FRAC 0 draws no seed: its events choose nothing, and the run is
+                // the run without migration)
+                let mix = c.v_shuffle + c.v_break + c.v_migrate;
+                if ves && mix > 0 && t % mix == 0 {
+                    if c.v_shuffle > 0 || (c.v_migrate > 0 && c.v_migrate_frac > 0.0) {
+                        skeys[s * nw + w] = r.rng.next_u64();
+                    }
+                    mix_at[s] = true;
                 }
                 snaps[w].push(r.rng.s);
             }
@@ -2002,7 +2036,7 @@ fn main() {
             let (sidx, dn) = (s as u32, (done + s as u64) as u32);
             if ves {
                 // VESICLES (vesicles.cu): reactions, their merge, deaths and divisions, the
-                // shuffle, the second merge
+                // shuffle, break or migration, the second merge
                 let ta = Instant::now();
                 let mut b = dev.stream.launch_builder(&vact_f);
                 b.arg(&dev.dw).arg(&sidx).arg(&dn);
@@ -2025,8 +2059,8 @@ fn main() {
                 let mut b = dev.stream.launch_builder(&vops_f);
                 b.arg(&dev.dw).arg(&sidx).arg(&dn);
                 unsafe { b.launch(vops_cfg) }.unwrap();
-                if shuf_at[s] {
-                    let mut b = dev.stream.launch_builder(&vshuf_f);
+                if mix_at[s] {
+                    let mut b = dev.stream.launch_builder(&vmix_f);
                     b.arg(&dev.dw).arg(&sidx).arg(&dn);
                     unsafe { b.launch(merge_cfg) }.unwrap();
                 }

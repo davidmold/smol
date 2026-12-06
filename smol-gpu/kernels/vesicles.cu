@@ -10,12 +10,13 @@
 // A step: vact_kernel (each vesicle's molecules act once each in a random order, one thread per
 // vesicle; partners and products stay in the vesicle), merge_kernel (slot labels and species
 // lookups of the reactions, as on the grid), vops_kernel (vesicle deaths, then divisions in
-// colour phases), vshuf_kernel on V_SHUFFLE steps, then vmerge_kernel (the slot labels of the
+// colour phases), vmix_kernel on V_SHUFFLE, V_BREAK or V_MIGRATE steps, then vmerge_kernel (the slot labels of the
 // molecules vops removed, in a fixed order). The species lookups of the molecules a division or
 // the shuffle releases are logged in the phase that releases them (a later phase may move or
 // remove the molecule), in a fixed order. Every draw comes from a stream of its own
 // vesicle, seeded from the step's key (vsub), so nothing depends on the order in which vesicles
-// are processed; the colour order and the shuffle's seed are world-RNG draws made on the host.
+// are processed; the colour order and the shuffle's and migration's seeds are world-RNG draws
+// made on the host.
 
 // sub-streams of a vesicle in a step
 #define VS_ORDER 1
@@ -27,7 +28,7 @@ __device__ __forceinline__ u64 vsub(u64 key, u32 v, u32 kind, u32 k = 0) {
     return mix64(key ^ mix64(((u64)kind << 56) ^ ((u64)k << 32) ^ (u64)v));
 }
 
-// What vops and vshuf record, per vesicle: region 0 (2 * vcap records: the vesicle's death, or
+// What vops and vmix record, per vesicle: region 0 (2 * vcap records: the vesicle's death, or
 // its division: releases, then the removals of the neighbour its daughter replaced) and region 1
 // (vcap records: the shuffle's releases). vcnt: per vesicle, region 0's count | VC_DEATH or
 // VC_DIV, then region 1's count. The releases' lookups are logged by vlookups in their phase,
@@ -57,6 +58,11 @@ struct VEv {
 #define R_OVER 6      // a molecule of the neighbour v's daughter replaced: seq sub-slot, x0 slot, x1 cell
 #define R_SHUF 7      // x0: molecules shuffled
 #define R_SHUFM 8     // seq: rank (cell order), x0 slot, x1 cell before, x2 cell after
+#define R_BREAK 10    // V_BREAK: x0 molecules that were bound
+#define R_MIG 11      // V_MIGRATE event: x0 units, x1 chosen, x2 swaps, x3 skips, x4 occupied vesicles
+#define R_MIGU 12     // a chosen unit, in v (then), seq: its rank among the chosen (processing
+                      // order): x0 size, x1 x2 its cells (x2 NO_CELL: free), x3 the target vesicle
+                      // and x4 x5 the target unit's cells (NO_CELL: skipped), x6 tries, x7 its rank in unit order
 
 __device__ __forceinline__ u32 vocc(const DevWorld& P, u64 vb) {
     u32 n = 0;
@@ -421,22 +427,172 @@ extern "C" __global__ void __launch_bounds__(MB) vops_kernel(const __grid_consta
     if (tid == 0) P.nstream[w] = ns;
 }
 
-// ---- the shuffle (V_SHUFFLE steps): one block of MB threads per world ----
+// ---- the mixing controls: V_SHUFFLE, V_BREAK, V_MIGRATE (docs/b2_vesicles.md sections 2, 7);
+// one block of MB threads per world, on the steps the host flags ----
 
-extern "C" __global__ void __launch_bounds__(MB) vshuf_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done) {
+// V_MIGRATE: migration by swaps (section 7), serial on thread 0 of the world's block. A unit is a
+// free molecule or a bound pair (its active molecule's cell first), in unit order (cell order of
+// the free and active molecules: vesicle, then sub-slot). Each unit is chosen with probability
+// m (a draw per unit, none when m is 0 or 1) on a stream seeded from the step's world-RNG draw;
+// the chosen units, in unit order, each pick a uniformly random other occupied vesicle and swap
+// with a uniformly random unit of the same size there (up to 10 tries, then skipped). Swaps
+// exchange cells (active with active, passive with passive, free with free), so every cell keeps
+// its state and every vesicle its count. Leaves in vperm each occupied cell's destination
+// (world-local; itself if it stays). Returns swaps; *units, *chosen, *skips, *nocc.
+__device__ u32 vmigrate(const DevWorld& P, u32 w, u32 sidx, u32* units, u32* chosen, u32* skips, u32* nocc_out) {
+    u32 nc = P.ncells, nv = P.nves, vc = P.vcap;
+    u64 base = (u64)w * nc;
+    u32* M = P.vmig + (u64)w * (8 * (u64)nc + 4 * nv);
+    u32 *ua = M, *ub = M + nc, *pa = M + 2 * nc, *pb = M + 3 * nc, *uv = M + 4 * nc, *ui = M + 5 * nc, *L = M + 6 * nc, *ch = M + 7 * nc;
+    u32 *n1 = M + 8 * nc, *n2 = n1 + nv, *occ = n2 + nv, *occi = occ + nv;
+    u32* perm = P.vperm + base;
+    for (u32 v = 0; v < nv; v++) n1[v] = n2[v] = 0;
+    u32 nu = 0;
+    for (u32 c = 0; c < nc; c++) {
+        u8 s = P.st[base + c];
+        if (s != EMPTY) perm[c] = c;
+        if (s != FREE && s != ACTIVE) continue;
+        u32 v = c / vc, b = s == ACTIVE ? (u32)(P.cell[base + c].partner - base) : NO_CELL;
+        ua[nu] = pa[nu] = c;
+        ub[nu] = pb[nu] = b;
+        uv[nu] = v;
+        ui[nu] = b == NO_CELL ? n1[v]++ : vc - 1 - n2[v]++;
+        L[v * vc + ui[nu]] = nu;
+        nu++;
+    }
+    u32 nocc = 0;
+    for (u32 v = 0; v < nv; v++)
+        if (n1[v] + n2[v] > 0) {
+            occi[v] = nocc;
+            occ[nocc++] = v;
+        }
+    Rng r;
+    r.seed(P.skeys[(u64)sidx * P.nworlds + w]);
+    double m = P.v_mfrac;
+    u32 nch = 0;
+    for (u32 u = 0; u < nu; u++)
+        if (m >= 1.0 || (m > 0.0 && r.f64() < m)) ch[nch++] = u;
+    u32 swaps = 0, skip = 0;
+    for (u32 i = 0; i < nch; i++) {
+        u32 a = ch[i], two = ub[a] != NO_CELL, cv = uv[a], a0 = pa[a], a1 = pb[a];
+        u32 tv = NO_CELL, b = NO_CELL, tries = 0;
+        while (nocc > 1 && tries < 10) {
+            tries++;
+            u32 j = r.below(nocc - 1);
+            u32 t = occ[j >= occi[cv] ? j + 1 : j];
+            u32 n = two ? n2[t] : n1[t];
+            if (n == 0) continue;
+            u32 k = r.below(n);
+            tv = t;
+            b = L[t * vc + (two ? vc - 1 - k : k)];
+            break;
+        }
+        if (P.vdebug) {
+            u32 x[8] = {1 + two, a0, a1, tv, b == NO_CELL ? NO_CELL : pa[b], b == NO_CELL ? NO_CELL : pb[b], tries, a};
+            dbg_rec(P, w, R_MIGU, cv, i, x, 8);
+        }
+        if (b == NO_CELL) {
+            skip++;
+            continue;
+        }
+        u32 ia = ui[a], ib = ui[b];
+        L[cv * vc + ia] = b;
+        L[tv * vc + ib] = a;
+        ui[a] = ib;
+        ui[b] = ia;
+        uv[a] = tv;
+        uv[b] = cv;
+        pa[a] = pa[b];
+        pb[a] = pb[b];
+        pa[b] = a0;
+        pb[b] = a1;
+        swaps++;
+    }
+    for (u32 u = 0; u < nu; u++) {
+        perm[ua[u]] = pa[u];
+        if (ub[u] != NO_CELL) perm[ub[u]] = pb[u];
+    }
+    *units = nu;
+    *chosen = nch;
+    *skips = skip;
+    *nocc_out = nocc;
+    return swaps;
+}
+
+extern "C" __global__ void __launch_bounds__(MB) vmix_kernel(const __grid_constant__ DevWorld P, u32 sidx, u32 done) {
     __shared__ u64 ws[2][MB / 32];
+    __shared__ u32 s_nb;
     if (halted(P, sidx)) return;
     u32 w = blockIdx.x, tid = threadIdx.x, nv = P.nves, vc = P.vcap, nc = P.ncells;
     u32 now = (u32)(P.step0[w] + done + 1);
-    if (P.vshuffle == 0 || now % P.vshuffle != 0 || P.extinct[w]) return;
+    u32 every = P.vshuffle ? P.vshuffle : P.vbreak ? P.vbreak : P.vmigrate;
+    if (every == 0 || now % every != 0 || P.extinct[w]) return;
     u64 base = (u64)w * nc;
+    if (P.vmigrate) {
+        // V_MIGRATE: the swaps (thread 0), then the molecules move to their cells, bonds and
+        // reaction state intact (gathered by destination, then back in place)
+        u32* perm = P.vperm + base;
+        if (tid == 0) {
+            u32 nu, nch, nsk, nocc;
+            u32 sw = vmigrate(P, w, sidx, &nu, &nch, &nsk, &nocc);
+            u64* ctr = P.ctr + (u64)w * NCTR;
+            atomicAdd(ctr + C_VMIG, 1ull);
+            atomicAdd(ctr + C_VSWAP, (u64)sw);
+            atomicAdd(ctr + C_VSKIP, (u64)nsk);
+            if (P.vdebug) {
+                u32 x[5] = {nu, nch, sw, nsk, nocc};
+                dbg_rec(P, w, R_MIG, 0, 0, x, 5);
+            }
+        }
+        __syncthreads();
+        for (u32 c = tid; c < nc; c += MB) {
+            u64 gs = base + c;
+            if (P.st[gs] == EMPTY || perm[c] == c) continue;
+            u64 gd = base + perm[c];
+            Cell n = P.cell[gs];
+            if (P.st[gs] != FREE) n.partner = (u32)(base + perm[n.partner - base]);
+            P.vcell2[gd] = n;
+            const u8* sb = P.strand + gs * MAXB;
+            u8* db = P.vstrand2 + gd * MAXB;
+            for (u32 b = 0; b < n.hi; b++) db[b] = sb[b];
+            P.vskey2[2 * gd] = P.skey[2 * gs];
+            P.vskey2[2 * gd + 1] = P.skey[2 * gs + 1];
+            P.vturn2[gd] = P.turn[gs];
+            if (P.offlog) P.vborn2[gd] = P.born[gs];
+        }
+        __syncthreads();
+        for (u32 c = tid; c < nc; c += MB) {
+            if (P.st[base + c] == EMPTY || perm[c] == c) continue;
+            u64 g = base + perm[c];
+            u32 old = P.cell[g].hi;
+            const Cell& n = P.vcell2[g];
+            const u8* sb = P.vstrand2 + g * MAXB;
+            u8* db = P.strand + g * MAXB;
+            for (u32 b = 0; b < n.hi; b++) db[b] = sb[b];
+            for (u32 b = n.hi; b < old; b++) db[b] = 0;
+            P.cell[g] = n;
+            P.skey[2 * g] = P.vskey2[2 * g];
+            P.skey[2 * g + 1] = P.vskey2[2 * g + 1];
+            P.turn[g] = P.vturn2[g];
+            if (P.offlog) P.born[g] = P.vborn2[g];
+        }
+        return;
+    }
     // 1. every bond is broken (World::release), each vesicle in sub-slot order; the lookups are
     // logged in vesicle order (the handles then move with their molecules)
+    if (tid == 0) s_nb = 0;
+    __syncthreads();
     u32 ns = P.nstream[w], nscan = 0;
     for (u32 c0 = 0; c0 < nv; c0 += MB) {
         u32 v = c0 + tid, nl = 0;
         if (v < nv) {
-            for (u32 k = 0; k < vc; k++) vunbind(P, w, v, 1, base + (u64)v * vc + k);
+            u32 nb = 0;
+            for (u32 k = 0; k < vc; k++) {
+                u64 g = base + (u64)v * vc + k;
+                nb += P.st[g] == ACTIVE || P.st[g] == PASSIVE;
+                vunbind(P, w, v, 1, g);
+            }
+            if (nb) atomicAdd(&s_nb, nb);
             nl = P.vcnt[((u64)w * nv + v) * 2 + 1];
         }
         u64 x = nl, tot, off = block_scan(x, ws[nscan++ & 1], tot) - x;
@@ -445,6 +601,17 @@ extern "C" __global__ void __launch_bounds__(MB) vshuf_kernel(const __grid_const
     }
     if (tid == 0) P.nstream[w] = ns;
     __syncthreads();
+    if (P.vbreak) {
+        // V_BREAK: nothing moves
+        if (tid == 0) {
+            atomicAdd(P.ctr + (u64)w * NCTR + C_VBREAK, 1ull);
+            if (P.vdebug) {
+                u32 x[1] = {s_nb};
+                dbg_rec(P, w, R_BREAK, 0, 0, x, 1);
+            }
+        }
+        return;
+    }
     // 2. the occupied cells in cell order: rank -> cell
     u32 *rank = P.vrank + base, *perm = P.vperm + base;
     u32 M = 0;
@@ -514,7 +681,7 @@ extern "C" __global__ void __launch_bounds__(MB) vshuf_kernel(const __grid_const
     }
 }
 
-// ---- after vops and vshuf: the slot labels of the removed molecules, one block of MB threads per world ----
+// ---- after vops and vmix: the slot labels of the removed molecules, one block of MB threads per world ----
 //
 // In merge order: the deaths (vesicle order), then the divisions' overwrites (the step's colour
 // order, a colour's vesicles in index order), each onto the free list. Nothing is popped here (no

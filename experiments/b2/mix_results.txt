@@ -1,0 +1,197 @@
+MIX 2026-12-06 15:09:03 /home/davidmold/smol-b2dev/target/release/smol-gpu
+  V0 2026-12-06 15:09:03 branch /home/davidmold/smol-b2dev/target/release/smol-gpu vs main /home/davidmold/smol-gpu/target/release/smol-gpu
+  V0 GPU (a) one world: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (b) one world: identical: 11 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w0: identical: 8 files (bytes) and progress lines (56 lines)
+  V0 GPU (c) batch, w1: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w2: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w3: identical: 8 files (bytes) and progress lines (76 lines)
+  V0 GPU (c) batch, w4: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w5: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w6: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w7: identical: 8 files (bytes) and progress lines (76 lines)
+  V0 GPU (d) batch, w0: identical: 10 files (bytes) and progress lines (56 lines)
+  V0 GPU (d) batch, w1: identical: 11 files (bytes) and progress lines (102 lines)
+  V0 GPU (d) batch, w2: identical: 11 files (bytes) and progress lines (102 lines)
+  V0 GPU (d) batch, w3: identical: 11 files (bytes) and progress lines (102 lines)
+  V0 smol-gpu, VESICLES off, branch == main: PASS
+  V0 CPU (p0): identical: 8 files (bytes) and progress lines (102 lines)
+  V0 CPU (p1): identical: 8 files (bytes) and progress lines (102 lines)
+  V0 CPU (b1): identical: 11 files (bytes) and progress lines (102 lines)
+  V0 smol, branch == main: PASS
+m0 VESICLES 1 s0 (no new switch), batch of 30: 30 of 30 worlds identical to the gated build's V1
+m0 VESICLES 1 s1300 (no new switch), batch of 30: 30 of 30 worlds identical to the gated build's V1
+m1 V_MIGRATE_FRAC 0 == no migration: 30 of 30 worlds identical (migration events counted: 76 in w0)
+m2 brk (V_BREAK 1300): batch of 30 on card 0 vs card 1: 30 of 30 worlds identical (30 alive at 100k)
+m2 brk w0 alone on card 0 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+m2 brk w0 alone on card 1 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+m2 brk w11 alone on card 0 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+m2 brk w11 alone on card 1 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+m2 brk w29 alone on card 0 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+m2 brk w29 alone on card 1 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+m2 m01 (V_MIGRATE 1300|V_MIGRATE_FRAC 0.1): batch of 30 on card 0 vs card 1: 30 of 30 worlds identical (0 alive at 100k)
+m2 m01 w0 alone on card 0 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (23 lines)
+m2 m01 w0 alone on card 1 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (23 lines)
+m2 m01 w11 alone on card 0 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (25 lines)
+m2 m01 w11 alone on card 1 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (25 lines)
+m2 m01 w29 alone on card 0 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (30 lines)
+m2 m01 w29 alone on card 1 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (30 lines)
+m2 m1 (V_MIGRATE 1300|V_MIGRATE_FRAC 1): batch of 30 on card 0 vs card 1: 30 of 30 worlds identical (1 alive at 100k)
+m2 m1 w0 alone on card 0 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (25 lines)
+m2 m1 w0 alone on card 1 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (25 lines)
+m2 m1 w11 alone on card 0 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+m2 m1 w11 alone on card 1 vs in the batch (card 0): identical: 11 files (bytes) and progress lines (102 lines)
+m2 m1 w29 alone on card 0 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (25 lines)
+m2 m1 w29 alone on card 1 vs in the batch (card 0): identical: 9 files (bytes) and progress lines (25 lines)
+m3 brk (V_BREAK 1300, seed 18018) resume: 9000 + resume to 18000 vs straight: identical: 10 files (decompressed) and progress lines (18 lines)
+m3 brk crash: killed after 20 progress lines, trimmed to 18000 and resumed to 27000 vs straight: 12 files compared: IDENTICAL
+m3 m01 (V_MIGRATE 1300|V_MIGRATE_FRAC 0.1, seed 46046) resume: 9000 + resume to 18000 vs straight: identical: 10 files (decompressed) and progress lines (18 lines)
+m3 m01 crash: killed after 20 progress lines, trimmed to 18000 and resumed to 27000 vs straight: 12 files compared: IDENTICAL
+m3 m1 (V_MIGRATE 1300|V_MIGRATE_FRAC 1, seed 29029) resume: 9000 + resume to 18000 vs straight: identical: 10 files (decompressed) and progress lines (18 lines)
+m3 m1 crash: killed after 20 progress lines, trimmed to 18000 and resumed to 27000 vs straight: 12 files compared: IDENTICAL
+m4 brk: V_BREAK 300
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/brk/w0: 20000 steps, PASS: breaks 66, deaths 196, divisions 505, lost 400, overwrites 254, products 23706; deaths 196 in 1002258 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/brk/w1: 20000 steps, PASS: breaks 66, deaths 211, divisions 532, lost 443, overwrites 268, products 25176; deaths 211 in 975892 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/brk/w2: 20000 steps, PASS: breaks 66, deaths 201, divisions 469, lost 373, overwrites 213, products 23486; deaths 201 in 990771 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/brk/w3: 20000 steps, PASS: breaks 66, deaths 194, divisions 466, lost 384, overwrites 223, products 21867; deaths 194 in 964934 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/brk/w4: 20000 steps, PASS: breaks 66, deaths 204, divisions 540, lost 455, overwrites 288, products 24912; deaths 204 in 1028398 occupied vesicle-steps
+  V3 invariants, 5 runs: PASS
+  V3s (a) daughter B's molecules, 2512 divisions: mean 20.009 (expected 20.0), chi-square 27.1 df 18 p 0.078
+  V3s (b) daughter B's place, 1266 divisions with an empty neighbour: chi-square 13.2 df 12 p 0.354  (by m: 1:725, 2:272, 3:133, 4:64, 5:48, 6:17, 7:4, 8:3)
+  V3s (c) vesicle deaths: 1006 in 4962253 occupied vesicle-steps = 0.000203 (V_DECAY 0.0002); 99% interval 911..1074: inside
+  V3s (d) partner choice, 18340877 choices: pooled chi-square 660.5 df 703 p 0.873; 0 of 37 eligible-counts with p <= 0.01
+  V3s statistics: PASS
+m4 m01: V_MIGRATE 300|V_MIGRATE_FRAC 0.1
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m01/w0: 20000 steps, PASS: deaths 171, divisions 686, lost 244, migrations 66, overwrites 495, products 27782, skips 1, swaps 4219; deaths 171 in 1003308 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m01/w1: 18036 steps, PASS: deaths 124, divisions 329, lost 191, migrations 60, overwrites 202, products 13251, skips 2, swaps 2442; deaths 124 in 583957 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m01/w2: 19630 steps, PASS: deaths 90, divisions 308, lost 145, migrations 65, overwrites 202, products 13226, skips 2, swaps 2535; deaths 90 in 591548 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m01/w3: 17445 steps, PASS: deaths 117, divisions 345, lost 227, migrations 58, overwrites 226, products 14020, skips 3, swaps 3251; deaths 117 in 645866 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m01/w4: 18828 steps, PASS: deaths 91, divisions 180, lost 89, migrations 62, overwrites 77, products 10522, skips 0, swaps 1738; deaths 91 in 497182 occupied vesicle-steps
+  V3 invariants, 5 runs: PASS
+  V3s (a) daughter B's molecules, 1848 divisions: mean 20.007 (expected 20.0), chi-square 27.3 df 18 p 0.074
+  V3s (b) daughter B's place, 646 divisions with an empty neighbour: chi-square 6.4 df 10 p 0.779  (by m: 1:360, 2:111, 3:76, 4:59, 5:32, 6:5, 7:3)
+  V3s (c) vesicle deaths: 593 in 3321861 occupied vesicle-steps = 0.000179 (V_DECAY 0.0002); 99% interval 598..731: OUTSIDE
+  V3s (d) partner choice, 17522745 choices: pooled chi-square 552.8 df 606 p 0.940; 2 of 35 eligible-counts with p <= 0.01
+  V3s (e) migration, 311 events, m 0.1: chosen 14193 of 143520 units (0.0989); per-event chi-square 296.3 df 311 p 0.716; pooled z -1.40 p 0.162
+  V3s statistics: FAIL
+m4 m1: V_MIGRATE 300|V_MIGRATE_FRAC 1
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m1/w0: 17894 steps, PASS: deaths 94, divisions 268, lost 108, migrations 59, overwrites 168, products 10837, skips 27, swaps 24546; deaths 94 in 523093 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m1/w1: 19746 steps, PASS: deaths 116, divisions 310, lost 159, migrations 65, overwrites 195, products 12707, skips 27, swaps 26136; deaths 116 in 522071 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m1/w2: 20000 steps, PASS: deaths 96, divisions 290, lost 93, migrations 66, overwrites 178, products 12017, skips 11, swaps 26567; deaths 96 in 639537 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m1/w3: 17445 steps, PASS: deaths 108, divisions 325, lost 110, migrations 58, overwrites 213, products 12712, skips 18, swaps 27721; deaths 108 in 593222 occupied vesicle-steps
+  V3 /home/davidmold/gpuruns/b2mig/gates/m4/m1/w4: 20000 steps, PASS: deaths 160, divisions 496, lost 123, migrations 66, overwrites 332, products 20029, skips 17, swaps 36836; deaths 160 in 808716 occupied vesicle-steps
+  V3 invariants, 5 runs: PASS
+  V3s (a) daughter B's molecules, 1689 divisions: mean 20.081 (expected 20.0), chi-square 18.4 df 18 p 0.430
+  V3s (b) daughter B's place, 603 divisions with an empty neighbour: chi-square 10.8 df 11 p 0.462  (by m: 1:300, 2:125, 3:81, 4:51, 5:32, 6:10, 7:4)
+  V3s (c) vesicle deaths: 574 in 3086639 occupied vesicle-steps = 0.000186 (V_DECAY 0.0002); 99% interval 553..681: inside
+  V3s (d) partner choice, 22732493 choices: pooled chi-square 661.7 df 638 p 0.250; 1 of 37 eligible-counts with p <= 0.01
+  V3s (e) migration, 314 events, m 1.0: every event chose all of its units: yes
+  V3s statistics: PASS
+MIX gates (all): FAIL
+
+=== follow-up on V3s (c) (m01 death count) and (b): exact replays from RANDSEED (death_replay.py, div_replay.py) and 10 new seeds (Part B k = 5..14)
+-- gate m4 m01 death replay
+(m01 replay run interactively: 5 runs, 0 steps disagreeing; 593 deaths, KS p 0.298)
+-- gate m4 m1 death replay
+m1/w0: steps 17894, rolls 523093, deaths predicted 94, logged 94, steps disagreeing 0; z vs V_DECAY -1.04
+m1/w1: steps 19746, rolls 522071, deaths predicted 116, logged 116, steps disagreeing 0; z vs V_DECAY +1.13
+m1/w2: steps 20000, rolls 639537, deaths predicted 96, logged 96, steps disagreeing 0; z vs V_DECAY -2.82
+m1/w3: steps 17445, rolls 593222, deaths predicted 108, logged 108, steps disagreeing 0; z vs V_DECAY -0.98
+m1/w4: steps 20000, rolls 808716, deaths predicted 160, logged 160, steps disagreeing 0; z vs V_DECAY -0.14
+all runs: 3086639 death draws, KS D 0.00040 p 0.715
+  1-10 after: 19 deaths in 103064 rolls = 0.000184
+  event step: 0 deaths in 10269 rolls = 0.000000
+  other: 555 deaths in 2973306 rolls = 0.000187
+-- gate m4 brk death replay
+brk/w0: steps 20000, rolls 1002258, deaths predicted 196, logged 196, steps disagreeing 0; z vs V_DECAY -0.31
+brk/w1: steps 20000, rolls 975892, deaths predicted 211, logged 211, steps disagreeing 0; z vs V_DECAY +1.13
+brk/w2: steps 20000, rolls 990771, deaths predicted 201, logged 201, steps disagreeing 0; z vs V_DECAY +0.20
+brk/w3: steps 20000, rolls 964934, deaths predicted 194, logged 194, steps disagreeing 0; z vs V_DECAY +0.07
+brk/w4: steps 20000, rolls 1028398, deaths predicted 204, logged 204, steps disagreeing 0; z vs V_DECAY -0.12
+all runs: 4962253 death draws, KS D 0.00042 p 0.358
+  other: 1006 deaths in 4962253 rolls = 0.000203
+-- rerun m01 (k = 5..14), check_invariants.py
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w10: 19848 steps, PASS: deaths 105, divisions 296, lost 174, migrations 66, overwrites 187, products 11995, skips 0, swaps 2761; deaths 105 in 556701 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w11: 20000 steps, PASS: deaths 146, divisions 428, lost 235, migrations 66, overwrites 278, products 17075, skips 1, swaps 3473; deaths 146 in 697940 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w12: 18777 steps, PASS: deaths 124, divisions 426, lost 199, migrations 62, overwrites 299, products 16372, skips 0, swaps 3032; deaths 124 in 615407 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w13: 20000 steps, PASS: deaths 133, divisions 409, lost 160, migrations 66, overwrites 268, products 16426, skips 2, swaps 3196; deaths 133 in 696467 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w14: 20000 steps, PASS: deaths 148, divisions 417, lost 175, migrations 66, overwrites 264, products 16276, skips 4, swaps 3152; deaths 148 in 667949 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w5: 17846 steps, PASS: deaths 118, divisions 333, lost 127, migrations 59, overwrites 208, products 13721, skips 2, swaps 2932; deaths 118 in 614264 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w6: 14381 steps, PASS: deaths 75, divisions 125, lost 64, migrations 47, overwrites 45, products 16008, skips 0, swaps 1156; deaths 75 in 385337 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w7: 16075 steps, PASS: deaths 94, divisions 217, lost 114, migrations 53, overwrites 118, products 9359, skips 1, swaps 2389; deaths 94 in 479350 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w8: 19404 steps, PASS: deaths 119, divisions 313, lost 115, migrations 64, overwrites 189, products 13426, skips 2, swaps 1966; deaths 119 in 529640 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m01/w9: 19074 steps, PASS: deaths 131, divisions 326, lost 149, migrations 63, overwrites 186, products 14429, skips 2, swaps 2667; deaths 131 in 634701 occupied vesicle-steps
+V3 invariants, 10 runs: PASS
+V3s (a) daughter B's molecules, 3290 divisions: mean 20.000 (expected 20.0), chi-square 10.4 df 18 p 0.918
+V3s (b) daughter B's place, 1248 divisions with an empty neighbour: chi-square 10.2 df 12 p 0.602  (by m: 1:629, 2:242, 3:167, 4:98, 5:79, 6:25, 7:6, 8:2)
+V3s (c) vesicle deaths: 1193 in 5877756 occupied vesicle-steps = 0.000203 (V_DECAY 0.0002); 99% interval 1087..1264: inside
+V3s (d) partner choice, 41283993 choices: pooled chi-square 640.5 df 650 p 0.597; 0 of 37 eligible-counts with p <= 0.01
+V3s (e) migration, 612 events, m 0.1: chosen 26738 of 267888 units (0.0998); per-event chi-square 633.7 df 612 p 0.264; pooled z -0.33 p 0.744
+V3s statistics: PASS
+-- rerun m01 death replay
+/home/davidmold/gpuruns/b2mig/rerun/m01/w10: steps 19848, rolls 556701, deaths predicted 105, logged 105, steps disagreeing 0; z vs V_DECAY -0.60
+/home/davidmold/gpuruns/b2mig/rerun/m01/w11: steps 20000, rolls 697940, deaths predicted 146, logged 146, steps disagreeing 0; z vs V_DECAY +0.54
+/home/davidmold/gpuruns/b2mig/rerun/m01/w12: steps 18777, rolls 615407, deaths predicted 124, logged 124, steps disagreeing 0; z vs V_DECAY +0.08
+/home/davidmold/gpuruns/b2mig/rerun/m01/w13: steps 20000, rolls 696467, deaths predicted 133, logged 133, steps disagreeing 0; z vs V_DECAY -0.53
+/home/davidmold/gpuruns/b2mig/rerun/m01/w14: steps 20000, rolls 667949, deaths predicted 148, logged 148, steps disagreeing 0; z vs V_DECAY +1.25
+/home/davidmold/gpuruns/b2mig/rerun/m01/w5: steps 17846, rolls 614264, deaths predicted 118, logged 118, steps disagreeing 0; z vs V_DECAY -0.44
+/home/davidmold/gpuruns/b2mig/rerun/m01/w6: steps 14381, rolls 385337, deaths predicted 75, logged 75, steps disagreeing 0; z vs V_DECAY -0.24
+/home/davidmold/gpuruns/b2mig/rerun/m01/w7: steps 16075, rolls 479350, deaths predicted 94, logged 94, steps disagreeing 0; z vs V_DECAY -0.19
+/home/davidmold/gpuruns/b2mig/rerun/m01/w8: steps 19404, rolls 529640, deaths predicted 119, logged 119, steps disagreeing 0; z vs V_DECAY +1.27
+/home/davidmold/gpuruns/b2mig/rerun/m01/w9: steps 19074, rolls 634701, deaths predicted 131, logged 131, steps disagreeing 0; z vs V_DECAY +0.36
+all runs: 5877756 death draws, KS D 0.00030 p 0.680
+  1-10 after: 36 deaths in 196367 rolls = 0.000183
+  event step: 3 deaths in 19551 rolls = 0.000153
+  other: 1154 deaths in 5661838 rolls = 0.000204
+-- rerun m1 (k = 5..14), check_invariants.py
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w10: 20000 steps, PASS: deaths 150, divisions 485, lost 88, migrations 66, overwrites 332, products 18694, skips 17, swaps 34550; deaths 150 in 748186 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w11: 20000 steps, PASS: deaths 122, divisions 282, lost 96, migrations 66, overwrites 156, products 12230, skips 8, swaps 27885; deaths 122 in 632724 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w12: 19485 steps, PASS: deaths 107, divisions 275, lost 58, migrations 64, overwrites 164, products 11450, skips 28, swaps 19735; deaths 107 in 516523 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w13: 16547 steps, PASS: deaths 91, divisions 228, lost 124, migrations 55, overwrites 128, products 39827, skips 8, swaps 18161; deaths 91 in 489403 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w14: 20000 steps, PASS: deaths 163, divisions 499, lost 145, migrations 66, overwrites 327, products 19479, skips 10, swaps 29583; deaths 163 in 729136 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w5: 17846 steps, PASS: deaths 90, divisions 239, lost 74, migrations 59, overwrites 138, products 13242, skips 16, swaps 16272; deaths 90 in 486421 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w6: 15963 steps, PASS: deaths 67, divisions 116, lost 48, migrations 53, overwrites 41, products 8021, skips 16, swaps 10715; deaths 67 in 347214 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w7: 18174 steps, PASS: deaths 83, divisions 174, lost 48, migrations 60, overwrites 86, products 7316, skips 31, swaps 19613; deaths 83 in 418253 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w8: 19100 steps, PASS: deaths 105, divisions 256, lost 81, migrations 63, overwrites 147, products 11215, skips 13, swaps 17784; deaths 105 in 487380 occupied vesicle-steps
+V3 /home/davidmold/gpuruns/b2mig/rerun/m1/w9: 16172 steps, PASS: deaths 109, divisions 287, lost 88, migrations 53, overwrites 169, products 12625, skips 4, swaps 17740; deaths 109 in 506352 occupied vesicle-steps
+V3 invariants, 10 runs: PASS
+V3s (a) daughter B's molecules, 2841 divisions: mean 19.917 (expected 20.0), chi-square 17.7 df 18 p 0.474
+V3s (b) daughter B's place, 1153 divisions with an empty neighbour: chi-square 29.4 df 12 p 0.003  (by m: 1:573, 2:223, 3:158, 4:102, 5:63, 6:24, 7:10)
+V3s (c) vesicle deaths: 1087 in 5361592 occupied vesicle-steps = 0.000203 (V_DECAY 0.0002); 99% interval 988..1157: inside
+V3s (d) partner choice, 20260251 choices: pooled chi-square 578.8 df 614 p 0.843; 0 of 36 eligible-counts with p <= 0.01
+V3s (e) migration, 605 events, m 1.0: every event chose all of its units: yes
+V3s statistics: FAIL
+-- rerun m1 death replay
+/home/davidmold/gpuruns/b2mig/rerun/m1/w10: steps 20000, rolls 748186, deaths predicted 150, logged 150, steps disagreeing 0; z vs V_DECAY +0.03
+/home/davidmold/gpuruns/b2mig/rerun/m1/w11: steps 20000, rolls 632724, deaths predicted 122, logged 122, steps disagreeing 0; z vs V_DECAY -0.40
+/home/davidmold/gpuruns/b2mig/rerun/m1/w12: steps 19485, rolls 516523, deaths predicted 107, logged 107, steps disagreeing 0; z vs V_DECAY +0.36
+/home/davidmold/gpuruns/b2mig/rerun/m1/w13: steps 16547, rolls 489403, deaths predicted 91, logged 91, steps disagreeing 0; z vs V_DECAY -0.70
+/home/davidmold/gpuruns/b2mig/rerun/m1/w14: steps 20000, rolls 729136, deaths predicted 163, logged 163, steps disagreeing 0; z vs V_DECAY +1.42
+/home/davidmold/gpuruns/b2mig/rerun/m1/w5: steps 17846, rolls 486421, deaths predicted 90, logged 90, steps disagreeing 0; z vs V_DECAY -0.74
+/home/davidmold/gpuruns/b2mig/rerun/m1/w6: steps 15963, rolls 347214, deaths predicted 67, logged 67, steps disagreeing 0; z vs V_DECAY -0.29
+/home/davidmold/gpuruns/b2mig/rerun/m1/w7: steps 18174, rolls 418253, deaths predicted 83, logged 83, steps disagreeing 0; z vs V_DECAY -0.07
+/home/davidmold/gpuruns/b2mig/rerun/m1/w8: steps 19100, rolls 487380, deaths predicted 105, logged 105, steps disagreeing 0; z vs V_DECAY +0.76
+/home/davidmold/gpuruns/b2mig/rerun/m1/w9: steps 16172, rolls 506352, deaths predicted 109, logged 109, steps disagreeing 0; z vs V_DECAY +0.77
+all runs: 5361592 death draws, KS D 0.00019 p 0.990
+  1-10 after: 31 deaths in 179266 rolls = 0.000173
+  event step: 1 deaths in 17840 rolls = 0.000056
+  other: 1055 deaths in 5164486 rolls = 0.000204
+-- rerun m1 division replay
+w5: 239 divisions replayed, 0 differ
+w6: 116 divisions replayed, 0 differ
+w7: 174 divisions replayed, 0 differ
+w8: 256 divisions replayed, 0 differ
+w9: 287 divisions replayed, 0 differ
+w10: 485 divisions replayed, 0 differ
+w11: 282 divisions replayed, 0 differ
+w12: 275 divisions replayed, 0 differ
+w13: 228 divisions replayed, 0 differ
+w14: 499 divisions replayed, 0 differ
+chosen index (neighbour order) per m:
+  m 1: 573
+  m 2: 116 107
+  m 3: 50 57 51
+  m 4: 24 26 27 25
+  m 5: 12 7 10 20 14
+  m 6: 1 1 7 8 2 5
+  m 7: 1 1 1 1 2 3 1

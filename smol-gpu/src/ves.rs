@@ -48,7 +48,7 @@ fn seeds(c: &Config) -> Vec<(Vec<u8>, usize, usize)> {
     out
 }
 
-/// The vesicles.tsv window's counters (device counters C_VDIV .. C_VSHUF).
+/// The vesicles.tsv window's counters (device counters C_VDIV .. C_VSKIP).
 #[derive(Default, Clone, Debug)]
 pub struct VStats {
     pub divisions: u64,
@@ -56,6 +56,10 @@ pub struct VStats {
     pub overwrites: u64,
     pub lost: u64,
     pub shuffles: u64,
+    pub breaks: u64,
+    pub migrations: u64,
+    pub swaps: u64,
+    pub skips: u64,
 }
 
 /// A grid.snap / live frame of the vesicle grid from its cells' (species, bound) (None: empty),
@@ -85,12 +89,15 @@ pub fn frame(cells: &[Option<(u32, bool)>], vcap: usize) -> Vec<u32> {
 
 /// One vesicles.tsv row (header first when the file is new): step, occupied vesicles, molecules,
 /// the window's divisions, random deaths, overwrites, products lost to a full vesicle and
-/// shuffles, then the mean, median and maximum molecules per occupied vesicle.
-pub fn row(dir: &Path, t: u64, counts: &[u32], st: &VStats) -> std::io::Result<()> {
+/// shuffles, then the mean, median and maximum molecules per occupied vesicle; with `mix`
+/// (V_BREAK or V_MIGRATE on) then the window's breaks, migration events, swaps and skips (the
+/// columns are only there with those switches, so other runs' files are as before).
+pub fn row(dir: &Path, t: u64, counts: &[u32], st: &VStats, mix: bool) -> std::io::Result<()> {
     let head = !dir.join("vesicles.tsv").exists();
     let mut f = std::io::BufWriter::new(std::fs::OpenOptions::new().create(true).append(true).open(dir.join("vesicles.tsv"))?);
     if head {
-        writeln!(f, "step\toccupied\tmolecules\tdivisions\tdeaths\toverwrites\tlost\tshuffles\tmean\tmedian\tmax")?;
+        let more = if mix { "\tbreaks\tmigrations\tswaps\tskips" } else { "" };
+        writeln!(f, "step\toccupied\tmolecules\tdivisions\tdeaths\toverwrites\tlost\tshuffles\tmean\tmedian\tmax{more}")?;
     }
     let mut occ: Vec<u32> = counts.iter().copied().filter(|&n| n > 0).collect();
     occ.sort_unstable();
@@ -102,11 +109,15 @@ pub fn row(dir: &Path, t: u64, counts: &[u32], st: &VStats) -> std::io::Result<(
         _ if n % 2 == 1 => occ[n / 2] as f64,
         _ => (occ[n / 2 - 1] + occ[n / 2]) as f64 / 2.0,
     };
-    writeln!(
+    write!(
         f,
         "{t}\t{n}\t{mols}\t{}\t{}\t{}\t{}\t{}\t{mean:.3}\t{median:.1}\t{}",
         st.divisions, st.deaths, st.overwrites, st.lost, st.shuffles, occ.last().copied().unwrap_or(0)
     )?;
+    if mix {
+        write!(f, "\t{}\t{}\t{}\t{}", st.breaks, st.migrations, st.swaps, st.skips)?;
+    }
+    writeln!(f)?;
     f.flush()
 }
 
@@ -126,11 +137,15 @@ pub fn members(dir: &Path, t: u64, vgx: usize, vcap: usize, sp: &[Option<u32>]) 
 
 /// V_DEBUG: vdebug.tsv.gz, every step (spec V3; read by experiments/b2/check_invariants.py).
 /// Lines, tab-separated, cells counted within the world (vesicle = cell / V_CAP):
-///   S1 step v k:slot:state:partner ...     after the reactions (state F, A or P; partner: the
-///                                           partner's cell, or - when free)
-///   S2 step v k:slot:species:state:partner:key  at the end of the step (key: a free molecule's
+///   S1 step v k:slot:state:partner:h ...   after the reactions (state F, A or P; partner: the
+///                                           partner's cell, or - when free; h: a bound molecule's
+///                                           reaction state, below)
+///   S2 step v k:slot:species:state:partner:key:h  at the end of the step (key: a free molecule's
 ///                                           sequence key (low word, hex), hashed on the host from
 ///                                           its strand's bytes; - when bound)
+/// h (hex; - when free): a hash of the bound molecule's cell record but its species handle and
+/// partner's cell (the bond's pointers, sides, species, mutation and copy state, its length), so
+/// the checker can tell that a moved pair kept its reaction state.
 ///   R step kind v seq x0 .. x12            an event record (kernels/vesicles.cu R_*; -1: none)
 /// and at the end vdebug_partner.tsv: eligible partners, the chosen one's rank, count.
 pub struct Debug {
@@ -146,18 +161,19 @@ impl Debug {
     }
 
     /// One membership dump: per cell, (slot, species, state, partner cell, key) of its molecule.
-    pub fn dump(&mut self, tag: &str, t: u64, vcap: usize, cells: &[Option<(u32, u32, u8, Option<u32>, Option<u64>)>], species: bool) -> std::io::Result<()> {
+    pub fn dump(&mut self, tag: &str, t: u64, vcap: usize, cells: &[Option<(u32, u32, u8, Option<u32>, Option<u64>, Option<u64>)>], species: bool) -> std::io::Result<()> {
         for (v, ms) in cells.chunks(vcap).enumerate() {
             let mut l = String::new();
             for (k, m) in ms.iter().enumerate() {
-                let Some((slot, sp, st, p, key)) = *m else { continue };
+                let Some((slot, sp, st, p, key, h)) = *m else { continue };
                 let p = p.map_or("-".to_string(), |c| c.to_string());
                 let st = STATE[st as usize];
+                let h = h.map_or("-".to_string(), |x| format!("{x:x}"));
                 if species {
                     let key = key.map_or("-".to_string(), |x| format!("{x:x}"));
-                    l += &format!("\t{k}:{slot}:{sp}:{st}:{p}:{key}");
+                    l += &format!("\t{k}:{slot}:{sp}:{st}:{p}:{key}:{h}");
                 } else {
-                    l += &format!("\t{k}:{slot}:{st}:{p}");
+                    l += &format!("\t{k}:{slot}:{st}:{p}:{h}");
                 }
             }
             if !l.is_empty() {

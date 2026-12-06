@@ -139,12 +139,20 @@ pub struct Config {
     /// whole with probability V_DECAY per step; V_SHUFFLE N > 0 reassigns every molecule at random
     /// every N steps (control). Seeds: V_SEED_N copies of the AGENT sequence in each of V_SEED
     /// vesicles at the centre. V_DEBUG 1: per-step membership and event logs (gate V3).
+    /// Section 7's controls (one at a time): V_BREAK N releases every bond every N steps;
+    /// V_MIGRATE N swaps each unit (a free molecule or a bound pair) with probability
+    /// V_MIGRATE_FRAC with a same-size unit of another vesicle every N steps. V_MEMBERS_EVERY N:
+    /// vesmembers.tsv.gz also every N steps (0: checkpoint steps only).
     pub vesicles: bool,
     pub vgridx: usize,
     pub vgridy: usize,
     pub v_cap: usize,
     pub v_decay: f64,
     pub v_shuffle: u64,
+    pub v_break: u64,
+    pub v_migrate: u64,
+    pub v_migrate_frac: f64,
+    pub v_members_every: u64,
     pub v_seed: usize,
     pub v_seed_n: usize,
     pub v_debug: bool,
@@ -268,6 +276,23 @@ impl Config {
         let (vgridx, vgridy, v_cap) = (num("VGRIDX", 20.0)? as usize, num("VGRIDY", 20.0)? as usize, num("V_CAP", 40.0)? as usize);
         let (v_seed, v_seed_n) = (num("V_SEED", 9.0)? as usize, num("V_SEED_N", 20.0)? as usize);
         let v_decay = num("V_DECAY", 0.0002)?;
+        let (v_shuffle, v_break, v_migrate) = (num("V_SHUFFLE", 0.0)? as u64, num("V_BREAK", 0.0)? as u64, num("V_MIGRATE", 0.0)? as u64);
+        let (v_migrate_frac, v_members_every) = (num("V_MIGRATE_FRAC", 1.0)?, num("V_MEMBERS_EVERY", 0.0)? as u64);
+        if !vesicles && v_shuffle + v_break + v_migrate + v_members_every > 0 {
+            return Err("V_SHUFFLE, V_BREAK, V_MIGRATE and V_MEMBERS_EVERY need VESICLES 1".into());
+        }
+        if vesicles {
+            // docs/b2_vesicles.md section 7: one mixing control at a time
+            if [v_shuffle, v_break, v_migrate].iter().filter(|&&n| n > 0).count() > 1 {
+                return Err("VESICLES: V_SHUFFLE, V_BREAK and V_MIGRATE are mutually exclusive".into());
+            }
+            if !(0.0..=1.0).contains(&v_migrate_frac) {
+                return Err("VESICLES: V_MIGRATE_FRAC must be in 0..1".into());
+            }
+            if v_shuffle.max(v_break).max(v_migrate) > u32::MAX as u64 {
+                return Err("VESICLES: V_SHUFFLE, V_BREAK and V_MIGRATE must be below 2^32".into());
+            }
+        }
         if vesicles {
             // docs/b2_vesicles.md section 2: options that do not apply to bags of molecules
             let on = |k: &str, off: f64| -> Result<bool, String> { Ok(kv.contains_key(k) && num(k, off)? != off) };
@@ -313,7 +338,11 @@ impl Config {
             vgridy,
             v_cap,
             v_decay,
-            v_shuffle: num("V_SHUFFLE", 0.0)? as u64,
+            v_shuffle,
+            v_break,
+            v_migrate,
+            v_migrate_frac,
+            v_members_every,
             v_seed,
             v_seed_n,
             v_debug: num("V_DEBUG", 0.0)? != 0.0,

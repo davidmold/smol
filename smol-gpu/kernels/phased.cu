@@ -100,13 +100,17 @@ typedef unsigned char u8;
 #define C_LREL 10
 #define C_LSYMS 11
 // VESICLES: divisions, random vesicle deaths, overwrites (a daughter replacing a neighbour),
-// products lost to a full vesicle, shuffles
+// products lost to a full vesicle, shuffles; V_BREAK's breaks, V_MIGRATE's events, swaps and skips
 #define C_VDIV 12
 #define C_VDEATH 13
 #define C_VOVER 14
 #define C_VLOST 15
 #define C_VSHUF 16
-#define NCTR 17
+#define C_VBREAK 17
+#define C_VMIG 18
+#define C_VSWAP 19
+#define C_VSKIP 20
+#define NCTR 21
 
 // 64 bytes, one cache line (main.rs: CW words; image and texts follow this layout)
 struct __align__(64) Cell {
@@ -252,6 +256,9 @@ struct DevWorld {
     u32* dbg;           // V_DEBUG: per world, dbgcap records of 16 u32
     u32* ndbg;
     u64* phist;         // V_DEBUG: per world, 64 x 64 counts of partner choices (eligible, rank)
+    u32 vbreak, vmigrate;  // V_BREAK, V_MIGRATE (0: off)
+    double v_mfrac;        // V_MIGRATE_FRAC
+    u32* vmig;          // V_MIGRATE scratch, per world: 8 * ncells + 2 * nves words (vesicles.cu vmigrate)
 };
 
 // the batch stopped before this step (an early drain): every kernel of the step does nothing

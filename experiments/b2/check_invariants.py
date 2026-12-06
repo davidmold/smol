@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Gates V3 and V3s (docs/b2_vesicles.md section 5): check VESICLES runs made with V_DEBUG 1
-against the spec, from their debug logs alone.
+"""Gates V3 and V3s (docs/b2_vesicles.md section 5), and the gates of section 7's switches
+(V_BREAK, V_MIGRATE): check VESICLES runs made with V_DEBUG 1 against the spec, from their
+debug logs alone.
 
     check_invariants.py RUN_DIR [RUN_DIR ...]
 
@@ -9,9 +10,10 @@ from the kernels. For every step it replays the vesicle rules on the logged memb
 the result, then tests the logged random choices against their distributions.
 
 The log (vdebug.tsv.gz), per step t (cells counted within the world, vesicle = cell // V_CAP):
-  S1 t v k:slot:state:partner ...          membership after the reaction phase
-  S2 t v k:slot:species:state:partner:key  at the end of the step (key: a free molecule's
-                                           sequence key, low word; - when bound)
+  S1 t v k:slot:state:partner:h ...        membership after the reaction phase
+  S2 t v k:slot:species:state:partner:key:h  at the end of the step (key: a free molecule's
+                                           sequence key, low word; - when bound; h: a bound
+                                           molecule's reaction state, hashed; older logs lack h)
   R t kind v seq x0..x12                   events (-1: none):
      1 death roll: x0 occupied vesicles, x1 deaths       2 colour order (13 per record, seq chunk)
      3 a molecule of dying v: x0 slot, x1 cell            4 division of v: x0 phase, x1 u, x2 u was
@@ -21,6 +23,11 @@ The log (vdebug.tsv.gz), per step t (cells counted within the world, vesicle = c
        by v's daughter: x0 slot, x1 cell                  7 shuffle: x0 molecules
      8 shuffle, rank seq: x0 slot, x1 cell before, x2 cell after
      9 product of an action in v: x0 cell placed (-1 lost), x1 v's molecules before, x2 maker's cell
+    10 V_BREAK: x0 molecules that were bound
+    11 V_MIGRATE event: x0 units, x1 chosen, x2 swaps, x3 skips, x4 occupied vesicles
+    12 a chosen unit, in v, seq its rank among the chosen: x0 size, x1 x2 its cells (x2 -1: free),
+       x3 target vesicle, x4 x5 the target unit's cells (-1: skipped), x6 tries, x7 its rank in
+       unit order (the free and active molecules in cell order)
 and vdebug_partner.tsv: partner choices (eligible n, rank of the chosen one, count).
 
 Invariants (V3): no vesicle exceeds V_CAP; every bond is within one vesicle (and reciprocal); each
@@ -33,14 +40,20 @@ replaced neighbour's, which are removed exactly); daughter B goes to an empty Mo
 there is one, else replaces a neighbour; no bond survives a division or shuffle; same-colour
 divisions are at least 3 apart (no shared neighbour); a shuffle moves every molecule (a bijection
 of the occupied cells: every vesicle keeps its count, the molecules are the same); the replay
-gives exactly the logged end-of-step membership; the counters in vesicles.tsv agree. Added to
+gives exactly the logged end-of-step membership; the counters in vesicles.tsv agree. Section 7:
+a break frees every molecule and moves none; a migration swaps units (a free molecule, or a
+bound pair, active to active's cell) between distinct occupied vesicles, same size with same
+size, the chosen units in unit order, each at most once, a skip only after 10 tries (or with one
+occupied vesicle), so every vesicle keeps its count and no bond crosses vesicles; a molecule
+bound at the end of a step was bound after the reactions, with the same reaction state (h). Added to
 the spec's list: species labels match sequences (a free molecule's species is its sequence's:
 over the run, one key per species id and one id per key; SPECIESFORGET is off in these runs).
 
 Statistics (V3s, all runs pooled, chi-square p > 0.01 required): (a) daughter B's share is
 Binomial(V_CAP, 1/2); (b) B's vesicle is uniform over the empty neighbours; (c) vesicle deaths
 per occupied vesicle-step lie in the 99% binomial interval for V_DECAY; (d) partner choice is
-uniform over the eligible molecules.
+uniform over the eligible molecules; (e, V_MIGRATE) the chosen units per event are
+Binomial(units, V_MIGRATE_FRAC) (all of them at 1, none at 0).
 """
 import gzip, math, os, sys
 from collections import defaultdict
@@ -55,7 +68,8 @@ def conf(run):
             c[p[0]] = p[1]
     g = lambda k, d: type(d)(float(c[k])) if k in c else d
     return dict(vgx=g("VGRIDX", 20), vgy=g("VGRIDY", 20), cap=g("V_CAP", 40), vdecay=g("V_DECAY", 0.0002),
-                shuffle=g("V_SHUFFLE", 0), copyevery=g("COPYEVERY", 1000))
+                shuffle=g("V_SHUFFLE", 0), copyevery=g("COPYEVERY", 1000), brk=g("V_BREAK", 0),
+                mig=g("V_MIGRATE", 0), mfrac=g("V_MIGRATE_FRAC", 1.0))
 
 def axis_colours(n, S=3):
     full = S * (n // S)
@@ -131,10 +145,12 @@ def steps(path):
                 q = m.split(":")
                 if p[0] == "S1":
                     k, slot, st, pc = int(q[0]), int(q[1]), q[2], q[3]; sp = None
-                    key = None
+                    key = None; h = q[4] if len(q) > 4 else None
                 else:
                     k, slot, sp, st, pc, key = int(q[0]), int(q[1]), int(q[2]), q[3], q[4], q[5]
-                d[(v, k)] = (slot, sp, ST[st], None if pc == "-" else int(pc), None if key in (None, "-") else key)
+                    h = q[6] if len(q) > 6 else None
+                d[(v, k)] = (slot, sp, ST[st], None if pc == "-" else int(pc), None if key in (None, "-") else key,
+                             None if h in (None, "-") else h)
     if cur is not None:
         yield cur, s1, s2, recs
 
@@ -163,7 +179,7 @@ def check_run(run, stats):
         def cellmap(d, tag):
             out = {}
             slots = set()
-            for (v, k), (slot, sp, st, pc, key) in d.items():
+            for (v, k), (slot, sp, st, pc, key, h) in d.items():
                 if not (0 <= v < nv and 0 <= k < cap):
                     err(t, f"{tag}: vesicle {v} sub-slot {k} out of range (V_CAP {cap})")
                 if slot in slots:
@@ -340,6 +356,69 @@ def check_run(run, stats):
             stats["shuffled"] += len(occ)
         elif sh or shm:
             err(t, "shuffle records on a step without a shuffle")
+        # break (V_BREAK): every bond released, nothing moves
+        if c["brk"] and t % c["brk"] == 0 and S1:
+            nb = sum(1 for x in state.values() if x[1] != 1)
+            if len(R[10]) != 1 or R[10][0][3] != nb: err(t, f"break header {R[10]} for {nb} bound molecules")
+            state = {cell: (x[0], 1, None) for cell, x in state.items()}
+            tot["breaks"] += 1; win[t]["breaks"] += 1
+        elif R[10]:
+            err(t, "break records on a step without a break")
+        # migration (V_MIGRATE): swaps of same-size units between occupied vesicles
+        if c["mig"] and t % c["mig"] == 0 and S1:
+            units = sorted(cell for cell, x in state.items() if x[1] in (1, 2))
+            pos = {i: (a, state[a][2] if state[a][1] == 2 else None) for i, a in enumerate(units)}
+            at = {a: i for i, (a, b) in pos.items()}   # first cell -> unit
+            occv = sorted({x // cap for x in state})
+            hdr = R[11]; mu = sorted(R[12], key=lambda r: r[2])
+            nsw = nsk = 0; last = -1; ok_m = True
+            for j, r in enumerate(mu):
+                v, seq, size, a0, a1, tv, b0, b1, tries, rank = r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]
+                if seq != j or rank <= last or rank not in pos:
+                    err(t, f"migration: unit records out of order (seq {seq}, rank {rank} after {last})"); ok_m = False; break
+                last = rank
+                pa, pb = pos[rank]
+                if (a0, None if a1 < 0 else a1) != (pa, pb) or size != (1 if pb is None else 2) or v != pa // cap:
+                    err(t, f"migration: unit {rank} logged at {a0},{a1} size {size} in {v}, replay {pa},{pb}"); ok_m = False; break
+                if b0 < 0:
+                    nsk += 1
+                    if not (tries == 10 or (len(occv) < 2 and tries == 0)): err(t, f"migration: unit {rank} skipped after {tries} tries")
+                    continue
+                if not 1 <= tries <= 10: err(t, f"migration: unit {rank} swapped after {tries} tries")
+                ub = at.get(b0)
+                if ub is None or pos[ub] != (b0, None if b1 < 0 else b1):
+                    err(t, f"migration: target {b0},{b1} is not a unit"); ok_m = False; break
+                if (pos[ub][1] is None) != (pb is None): err(t, f"migration: unit {rank} (size {size}) swapped with a unit of another size")
+                if tv != b0 // cap or tv == pa // cap or tv not in occv: err(t, f"migration: unit {rank} of {pa // cap} swapped into vesicle {tv} (target cell {b0})")
+                pos[rank], pos[ub] = pos[ub], pos[rank]
+                at[pos[rank][0]] = rank; at[pos[ub][0]] = ub
+                nsw += 1
+            if ok_m:
+                if len(hdr) != 1 or hdr[0][3:8] != [len(units), len(mu), nsw, nsk, len(occv)]:
+                    err(t, f"migration header {hdr[0][3:8] if hdr else None}, replay {[len(units), len(mu), nsw, nsk, len(occv)]}")
+                new = {}
+                for i, a in enumerate(units):
+                    na, nb = pos[i]; ob = state[a][2] if state[a][1] == 2 else None
+                    new[na] = (state[a][0], state[a][1], nb)
+                    if ob is not None:
+                        new[nb] = (state[ob][0], 3, na)
+                if len(new) != len(state): err(t, "migration: molecules lost or duplicated")
+                before = defaultdict(int); after = defaultdict(int)
+                for x in state: before[x // cap] += 1
+                for x in new: after[x // cap] += 1
+                if before != after: err(t, "migration changed vesicle counts")
+                state = new
+                stats["mig"].append((len(units), len(mu)))
+            tot["migrations"] += 1; tot["swaps"] += nsw; tot["skips"] += nsk
+            win[t]["migrations"] += 1; win[t]["swaps"] += nsw; win[t]["skips"] += nsk
+        elif R[11] or R[12]:
+            err(t, "migration records on a step without a migration")
+        # a molecule bound at the end of the step was bound after the reactions, same reaction state
+        h1 = {m[0]: m[5] for m in s1r.values() if m[2] != 1}
+        for m in s2r.values():
+            if m[2] != 1:
+                if m[0] not in h1: err(t, f"molecule {m[0]} bound at the end of the step, free after the reactions")
+                elif m[5] is not None and h1[m[0]] != m[5]: err(t, f"molecule {m[0]}: reaction state changed after the reactions")
         # the end of the step
         end = {cell: (m[0], m[2], m[3]) for cell, m in S2.items()}
         if end != state:
@@ -349,9 +428,13 @@ def check_run(run, stats):
     # counters: vesicles.tsv windows
     rows = [l.split("\t") for l in open(os.path.join(run, "vesicles.tsv")).read().split("\n")[1:] if l]
     lo = 0
+    cols = [(3, "divisions"), (4, "deaths"), (5, "overwrites"), (6, "lost"), (7, "shuffles")]
+    if c["brk"] or c["mig"]:
+        cols += [(11, "breaks"), (12, "migrations"), (13, "swaps"), (14, "skips")]
     for row in rows:
         hi = int(row[0])
-        for i, k in [(3, "divisions"), (4, "deaths"), (5, "overwrites"), (6, "lost"), (7, "shuffles")]:
+        if len(row) != (15 if c["brk"] or c["mig"] else 11): err(hi, f"vesicles.tsv row has {len(row)} columns")
+        for i, k in cols:
             n = sum(win[s][k] for s in win if lo < s <= hi)
             if int(row[i]) != n: err(hi, f"vesicles.tsv {k} {row[i]}, records {n}")
         lo = hi
@@ -367,13 +450,13 @@ def check_run(run, stats):
 def main():
     runs = sys.argv[1:]
     stats = {"nB": defaultdict(int), "place": defaultdict(lambda: defaultdict(int)), "partner": defaultdict(lambda: defaultdict(int)),
-             "occ_steps": 0, "deaths": 0, "shuffled": 0}
-    ok = True; cap = vdecay = None
+             "occ_steps": 0, "deaths": 0, "shuffled": 0, "mig": []}
+    ok = True; cap = vdecay = mfrac = None
     for run in runs:
         c = conf(run)
-        if cap is not None and (c["cap"], c["vdecay"]) != (cap, vdecay):
-            sys.exit("runs need the same V_CAP and V_DECAY for the pooled statistics")
-        cap, vdecay = c["cap"], c["vdecay"]
+        if cap is not None and (c["cap"], c["vdecay"], c["mfrac"]) != (cap, vdecay, mfrac):
+            sys.exit("runs need the same V_CAP, V_DECAY and V_MIGRATE_FRAC for the pooled statistics")
+        cap, vdecay, mfrac = c["cap"], c["vdecay"], c["mfrac"]
         o, d = stats["occ_steps"], stats["deaths"]
         errs, tot, n = check_run(run, stats)
         ok &= not errs
@@ -418,6 +501,19 @@ def main():
                 tested += 1; bad += chi2_sf(x, df) <= 0.01
     p = chi2_sf(X, DF); sok &= p > 0.01
     print(f"V3s (d) partner choice, {tot} choices: pooled chi-square {X:.1f} df {DF} p {p:.3f}; {bad} of {tested} eligible-counts with p <= 0.01")
+    # (e) migration: chosen units per event Binomial(units, m)
+    ev = stats["mig"]
+    if ev:
+        m = mfrac
+        if m in (0.0, 1.0):
+            good = all(k == (n if m == 1.0 else 0) for n, k in ev); sok &= good
+            print(f"V3s (e) migration, {len(ev)} events, m {m}: every event chose {'all' if m == 1.0 else 'none'} of its units: {'yes' if good else 'NO'}")
+        else:
+            X = sum((k - n * m) ** 2 / (n * m * (1 - m)) for n, k in ev if n > 0); DF = sum(1 for n, k in ev if n > 0)
+            N = sum(n for n, k in ev); K = sum(k for n, k in ev)
+            z = (K - N * m) / math.sqrt(N * m * (1 - m))
+            p = chi2_sf(X, DF); pz = math.erfc(abs(z) / math.sqrt(2)); sok &= p > 0.01 and pz > 0.01
+            print(f"V3s (e) migration, {len(ev)} events, m {m}: chosen {K} of {N} units ({K / N:.4f}); per-event chi-square {X:.1f} df {DF} p {p:.3f}; pooled z {z:.2f} p {pz:.3f}")
     print(f"V3s statistics: {'PASS' if sok else 'FAIL'}")
     sys.exit(0 if ok and sok else 1)
 
