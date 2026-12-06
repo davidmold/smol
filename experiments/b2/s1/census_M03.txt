@@ -1,0 +1,37 @@
+s1/M03/w0: windows 20, at 2000000: occupied 389, vfrac 0.29, pshare 0.068; window-species meeting (1)-(3) 240, also (4') 13; candidates: 0 species, 0 families
+s1/M03/w1: windows 20, at 2000000: occupied 392, vfrac 0.36, pshare 0.107; window-species meeting (1)-(3) 241, also (4') 10; candidates: 0 species, 0 families
+s1/M03/w10: windows 20, at 2000000: occupied 396, vfrac 0.35, pshare 0.101; window-species meeting (1)-(3) 245, also (4') 14; candidates: 0 species, 1 families
+s1/M03/w11: windows 20, at 2000000: occupied 396, vfrac 0.57, pshare 0.253; window-species meeting (1)-(3) 316, also (4') 80; candidates: 7 species, 1 families
+s1/M03/w12: windows 20, at 2000000: occupied 398, vfrac 0.24, pshare 0.068; window-species meeting (1)-(3) 228, also (4') 11; candidates: 0 species, 0 families
+s1/M03/w13: windows 20, at 2000000: occupied 395, vfrac 0.36, pshare 0.182; window-species meeting (1)-(3) 309, also (4') 10; candidates: 0 species, 1 families
+s1/M03/w14: windows 20, at 2000000: occupied 396, vfrac 0.45, pshare 0.241; window-species meeting (1)-(3) 284, also (4') 7; candidates: 0 species, 0 families
+s1/M03/w15: windows 20, at 2000000: occupied 397, vfrac 0.25, pshare 0.089; window-species meeting (1)-(3) 210, also (4') 8; candidates: 0 species, 0 families
+s1/M03/w16: windows 20, at 2000000: occupied 386, vfrac 0.40, pshare 0.131; window-species meeting (1)-(3) 354, also (4') 11; candidates: 0 species, 0 families
+s1/M03/w17: windows 20, at 2000000: occupied 397, vfrac 0.24, pshare 0.078; window-species meeting (1)-(3) 240, also (4') 4; candidates: 0 species, 0 families
+s1/M03/w18: windows 20, at 2000000: occupied 387, vfrac 0.50, pshare 0.246; window-species meeting (1)-(3) 254, also (4') 15; candidates: 0 species, 0 families
+s1/M03/w19: windows 20, at 2000000: occupied 394, vfrac 0.36, pshare 0.126; window-species meeting (1)-(3) 253, also (4') 8; candidates: 0 species, 0 families
+s1/M03/w2: windows 20, at 2000000: occupied 393, vfrac 0.40, pshare 0.176; window-species meeting (1)-(3) 263, also (4') 13; candidates: 0 species, 1 families
+s1/M03/w20: windows 20, at 2000000: occupied 395, vfrac 0.29, pshare 0.078; window-species meeting (1)-(3) 245, also (4') 6; candidates: 0 species, 0 families
+s1/M03/w21: windows 20, at 2000000: occupied 394, vfrac 0.33, pshare 0.085; window-species meeting (1)-(3) 249, also (4') 17; candidates: 1 species, 0 families
+s1/M03/w22: windows 20, at 2000000: occupied 395, vfrac 0.31, pshare 0.072; window-species meeting (1)-(3) 209, also (4') 8; candidates: 0 species, 0 families
+s1/M03/w23: windows 20, at 2000000: occupied 396, vfrac 0.27, pshare 0.080; window-species meeting (1)-(3) 254, also (4') 7; candidates: 0 species, 0 families
+s1/M03/w24: windows 20, at 2000000: occupied 399, vfrac 0.34, pshare 0.118; window-species meeting (1)-(3) 241, also (4') 11; candidates: 0 species, 0 families
+s1/M03/w25: windows 20, at 2000000: occupied 398, vfrac 0.33, pshare 0.075; window-species meeting (1)-(3) 211, also (4') 13; candidates: 0 species, 0 families
+s1/M03/w26: windows 20, at 2000000: occupied 398, vfrac 0.28, pshare 0.085; window-species meeting (1)-(3) 240, also (4') 5; candidates: 0 species, 0 families
+s1/M03/w27: windows 20, at 2000000: occupied 397, vfrac 0.35, pshare 0.127; window-species meeting (1)-(3) 270, also (4') 6; candidates: 0 species, 0 families
+s1/M03/w28: windows 20, at 2000000: occupied 392, vfrac 0.32, pshare 0.096; window-species meeting (1)-(3) 213, also (4') 4; candidates: 0 species, 0 families
+s1/M03/w29: windows 20, at 2000000: occupied 394, vfrac 0.35, pshare 0.157; window-species meeting (1)-(3) 264, also (4') 18; candidates: 0 species, 1 families
+s1/M03/w3: windows 20, at 2000000: occupied 395, vfrac 0.37, pshare 0.088; window-species meeting (1)-(3) 284, also (4') 13; candidates: 0 species, 0 families
+s1/M03/w4: windows 20, at 2000000: occupied 392, vfrac 0.31, pshare 0.105; window-species meeting (1)-(3) 205, also (4') 12; candidates: 0 species, 0 families
+s1/M03/w5: windows 20, at 2000000: occupied 396, vfrac 0.37, pshare 0.093; window-species meeting (1)-(3) 208, also (4') 13; candidates: 0 species, 0 families
+s1/M03/w6: windows 20, at 2000000: occupied 385, vfrac 0.32, pshare 0.092; window-species meeting (1)-(3) 263, also (4') 6; candidates: 0 species, 0 families
+s1/M03/w7: windows 20, at 2000000: occupied 395, vfrac 0.35, pshare 0.098; window-species meeting (1)-(3) 245, also (4') 8; candidates: 0 species, 0 families
+s1/M03/w8: windows 20, at 2000000: occupied 395, vfrac 0.45, pshare 0.138; window-species meeting (1)-(3) 204, also (4') 11; candidates: 0 species, 1 families
+s1/M03/w9: windows 20, at 2000000: occupied 391, vfrac 0.32, pshare 0.098; window-species meeting (1)-(3) 263, also (4') 4; candidates: 0 species, 1 families
+arm null over 30 worlds ((1)-(3) reference points 7505):
+  bins 4-4 (molecules 16-31): n 2637, theta 0.0178
+  bins 5-5 (molecules 32-63): n 2714, theta 0.0253
+  bins 6-6 (molecules 64-127): n 1458, theta 0.0380
+  bins 7-7 (molecules 128-255): n 493, theta 0.0785
+  bins 8-10 (molecules 256-2047): n 203, theta 0.1586
+pass (4'): 366 of 7505 (4.9%); candidates: 8 species, 7 families; worlds with a species candidate: 2 of 30
