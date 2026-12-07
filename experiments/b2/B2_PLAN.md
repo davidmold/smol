@@ -398,3 +398,23 @@ steps), an artefact about the size of the effect to be detected.
 - **Reported:** per candidate mean x, 95% CI, p, BH q, verdict, f = 0.5 mean x, the 2,500-step
   readout; per ladder dose the share of targets BH-significant (the detection rate); the
   filler null; copier-derived candidates separately.
+
+## Protocol v4 results (7 Dec 2026, `s1/knockout_v4.txt`)
+
+57 tests (2M and 10M candidates), 80 replicates each (40 seeds x 2 checkpoints), mu0 = 0 (filler
+null: ratio 0.981, 95% CI includes 1; `s1/filler_null_2M.txt`), BH over 57. **Positive control:**
+copier ladder BH-significant (helper direction) in 26/57 targets at 5%, 56/57 at 10%, 57/57 at
+20%: the design detects a 10% copier-equivalent knockout as powered. **Verdicts at f = 1.0:** 3
+helper, 23 parasite, 31 neutral. Helpers: M03 w21 613553 (t 900k; ratio 0.64, q 2e-14; **not
+copier-derived**), M0 w9 769672 and M03 w2 1004669 (both copier-derived prefixes). Independent
+candidates: 613553 helper; M0 w9 819825 parasite (ratio 1.18); M10 w16 `$O$OY`, M10 w5 357769 and
+1641916 neutral. **Primary question:** no confirmed F8 in any M0 world at 2M or 10M (the M0 helper
+is copier-derived): by the pre-stated rule, B2a's answer is negative for F8. **Secondary:** worlds
+with a confirmed helper at 2M: M0 0/30, M03 1/30, M10 0/30 (no decreasing trend).
+Notes for interpretation (not part of the rule): `HHH` (M0 w13) gives exactly the sham's divisions
+in every replicate, i.e. it never reacted: inert junk, and an exact check that the filler is
+neutral. 613553 is not a passive passenger: in the 200k steps around its checkpoints it was the
+active partner in ~61k reactions (half with itself) with non-exact products, and the template
+of 14.5k exact copies; since division is triggered by reaching V_CAP, a heavy molecule producer
+speeds division by itself, and its effect fades by 2,500 steps (x -0.08). At 2,500 steps most
+copier-derived fragments turn parasite-ward (removal raises division).
