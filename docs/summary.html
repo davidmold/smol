@@ -1022,6 +1022,52 @@
         </tr>
       </tbody>
     </table>
+
+    <div class="finding b-card" id="physics-search">
+      <div class="finding-head">
+        <span class="finding-num">Search</span>
+        <h3>Beyond Hand-Picked Candidates: Searching the Physics <span class="badge next">Planned</span></h3>
+      </div>
+      <p>
+        B1&ndash;B3 each test one rule we chose by hand. The complementary approach is to let the
+        computer search the space of rules. Bigger worlds alone buy complexity only slowly (in
+        Channon's Geb system, the most complex individual grew with the <em>logarithm</em> of population
+        size), so the rules of the world look like a better thing to spend compute on than its size.
+        Similar searches have recently found new lifeforms in other artificial-life systems (ASAL from
+        Sakana and MIT, and Leniabreeder from Imperial, both 2024), but they search the settings of a
+        fixed world and judge results by how they look. Stringmol has nothing natural to look at, so
+        its judge has to be functional.
+      </p>
+      <p><strong>How it would work, as two nested loops:</strong></p>
+      <ul>
+        <li><strong>Outer loop:</strong> proposes a physics, a combination of smol's existing switches
+          (binding rule, mutation rate, decay, displacement, energy and lysis, and B2/B3 once built).
+          Later, an AI model could propose new rules as code, kept only if default output stays
+          byte-identical and known test reactions still behave the same.</li>
+        <li><strong>Inner loop:</strong> runs that physics on the grid across several seeds.</li>
+        <li><strong>The judge:</strong> rewards innovation that is <em>still happening late in the
+          run</em>, measured against a neutral-drift baseline at the same mutation rate, and not total
+          novelty or activity. Survival is a minimum bar, not a reward. Results are kept in a map sorted
+          by kind of outcome (how many replicator families coexist, how much is parasite, how deep the
+          who-copies-whom chain runs, replicator length), so different ways of escaping the ceiling are
+          all kept rather than only one.</li>
+      </ul>
+      <p>
+        <strong>Keeping it affordable:</strong> candidates race through stages: a quick screen on a few
+        short worlds, then more seeds for the survivors, then a full matched-seed test to 10M steps for
+        the finalists, each of which also gets one big world to watch. The screen only sets priorities.
+        Under Part&nbsp;B's rule nothing is called negative before 10M steps, so a candidate dropped early
+        is &ldquo;not yet tested&rdquo;, not &ldquo;failed&rdquo;. The GPU simulator is what makes this
+        practical: the 128-world B1 ensemble already runs overnight.
+      </p>
+      <ul>
+        <li><strong>Main risk:</strong> any search will exploit gaps in its judge, for example by raising
+          mutation to fake novelty or growing long junk molecules.</li>
+        <li><strong>First step:</strong> before searching anything, check the judge against worlds we
+          already understand. Baseline Stringmol and B1 must score as not open-ended; if a known dead end
+          scores well, the judge has a hole.</li>
+      </ul>
+    </div>
   </section>
 
   <!-- ==================== DECEMBER ==================== -->
