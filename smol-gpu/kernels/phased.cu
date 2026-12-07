@@ -263,6 +263,15 @@ struct DevWorld {
     u32 vdivlog, divcap;  // V_DIVLOG; records per world per drain
     u32* divlog;        // V_DIVLOG: per world, divcap records of 4 u32 (vesicles.cu vdlog)
     u32* ndiv;          // V_DIVLOG: per world, records this drain
+    // B2b V_DECAY_CHEM (docs/b2b_durability.md; vesicles.cu vops_kernel): death probability
+    // V_DECAY x w / w_seed; w a vesicle's mean molecule weight (wtab, per byte), or (decoupled)
+    // a random other occupied vesicle's. A molecule's weight override (knockout filler): its
+    // cell's `orig` word as f32 bits, 0 = none (orig is CELL_ENERGY's, which VESICLES rejects)
+    u32 vdchem, vdecouple;
+    double w_seed;
+    double* wtab;       // 256 symbol weights
+    double* vw;         // per world, per vesicle: w at this step's death roll (-1: empty)
+    u32* vlist;         // per world: 2 x nves, the occupied vesicles in index order, and each one's place
 };
 
 // the batch stopped before this step (an early drain): every kernel of the step does nothing
@@ -1166,6 +1175,7 @@ struct Act {
             d.len = (u16)L;
             d.hi = (u16)L;
             d.dirty = 1;
+            if (V) d.orig = 0;  // B2b: a new molecule has no weight override
             if (L == prod_len) {
                 P.skey[2 * at] = lo;
                 P.skey[2 * at + 1] = hi;

@@ -92,12 +92,17 @@ pub fn frame(cells: &[Option<(u32, bool)>], vcap: usize) -> Vec<u32> {
 /// shuffles, then the mean, median and maximum molecules per occupied vesicle; with `mix`
 /// (V_BREAK or V_MIGRATE on) then the window's breaks, migration events, swaps and skips (the
 /// columns are only there with those switches, so other runs' files are as before).
-pub fn row(dir: &Path, t: u64, counts: &[u32], st: &VStats, mix: bool) -> std::io::Result<()> {
+///
+/// B2b V_DECAY_CHEM (`wv`: the occupied vesicles' weights at the last death roll): then the mean,
+/// 10th and 90th percentile of those weights (sorted, the values at index floor(0.1 (n - 1)) and
+/// floor(0.9 (n - 1))).
+pub fn row(dir: &Path, t: u64, counts: &[u32], st: &VStats, mix: bool, wv: Option<&[f64]>) -> std::io::Result<()> {
     let head = !dir.join("vesicles.tsv").exists();
     let mut f = std::io::BufWriter::new(std::fs::OpenOptions::new().create(true).append(true).open(dir.join("vesicles.tsv"))?);
     if head {
         let more = if mix { "\tbreaks\tmigrations\tswaps\tskips" } else { "" };
-        writeln!(f, "step\toccupied\tmolecules\tdivisions\tdeaths\toverwrites\tlost\tshuffles\tmean\tmedian\tmax{more}")?;
+        let chem = if wv.is_some() { "\tw_mean\tw_p10\tw_p90" } else { "" };
+        writeln!(f, "step\toccupied\tmolecules\tdivisions\tdeaths\toverwrites\tlost\tshuffles\tmean\tmedian\tmax{more}{chem}")?;
     }
     let mut occ: Vec<u32> = counts.iter().copied().filter(|&n| n > 0).collect();
     occ.sort_unstable();
@@ -116,6 +121,17 @@ pub fn row(dir: &Path, t: u64, counts: &[u32], st: &VStats, mix: bool) -> std::i
     )?;
     if mix {
         write!(f, "\t{}\t{}\t{}\t{}", st.breaks, st.migrations, st.swaps, st.skips)?;
+    }
+    if let Some(wv) = wv {
+        let mut s: Vec<f64> = wv.to_vec();
+        s.sort_by(|a, b| a.total_cmp(b));
+        if s.is_empty() {
+            write!(f, "\t0\t0\t0")?;
+        } else {
+            let n = s.len();
+            let mean = s.iter().sum::<f64>() / n as f64;
+            write!(f, "\t{mean:.6}\t{:.6}\t{:.6}", s[(n - 1) / 10], s[9 * (n - 1) / 10])?;
+        }
     }
     writeln!(f)?;
     f.flush()
@@ -201,6 +217,23 @@ impl Debug {
             }
             if !l.is_empty() {
                 writeln!(self.z, "{tag}\t{t}\t{v}{l}")?;
+            }
+        }
+        Ok(())
+    }
+
+    /// B2b V_DECAY_CHEM: the strands and weight overrides after the reactions, one line per
+    /// occupied vesicle: `W1 step v k:strand:override ...` (override: f32 bits in hex, - if none).
+    pub fn dump_strands(&mut self, t: u64, vcap: usize, cells: &[Option<(String, Option<u32>)>]) -> std::io::Result<()> {
+        for (v, ms) in cells.chunks(vcap).enumerate() {
+            let mut l = String::new();
+            for (k, m) in ms.iter().enumerate() {
+                let Some((sq, o)) = m else { continue };
+                let o = o.map_or("-".to_string(), |x| format!("{x:08x}"));
+                l += &format!("\t{k}:{sq}:{o}");
+            }
+            if !l.is_empty() {
+                writeln!(self.z, "W1\t{t}\t{v}{l}")?;
             }
         }
         Ok(())

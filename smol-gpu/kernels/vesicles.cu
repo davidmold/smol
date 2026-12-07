@@ -60,6 +60,8 @@ struct VEv {
 #define R_SHUFM 8     // seq: rank (cell order), x0 slot, x1 cell before, x2 cell after
 #define R_BREAK 10    // V_BREAK: x0 molecules that were bound
 #define R_MIG 11      // V_MIGRATE event: x0 units, x1 chosen, x2 swaps, x3 skips, x4 occupied vesicles
+#define R_WV 13       // B2b V_DECAY_CHEM, an occupied vesicle's death roll: x0 x1 its w (f64 bits, lo hi),
+                      // x2 the donor (NO_CELL: coupled), x3 x4 the death probability (f64 bits), x5 died
 #define R_MIGU 12     // a chosen unit, in v (then), seq: its rank among the chosen (processing
                       // order): x0 size, x1 x2 its cells (x2 NO_CELL: free), x3 the target vesicle
                       // and x4 x5 the target unit's cells (NO_CELL: skipped), x6 tries, x7 its rank in unit order
@@ -77,6 +79,18 @@ __device__ void vdlog(const DevWorld& P, u32 w, u32 now, u32 kind, u32 v, u32 u)
     r[1] = kind;
     r[2] = v;
     r[3] = u;
+}
+
+// B2b: a molecule's weight, its override or the mean table weight of its strand (1 if empty)
+__device__ double vmol_weight(const DevWorld& P, u64 g) {
+    const Cell& c = P.cell[g];
+    if (c.orig) return (double)__uint_as_float(c.orig);
+    u32 n = c.len;
+    if (!n) return 1.0;
+    const u8* s = P.strand + g * MAXB;
+    double sw = 0.0;
+    for (u32 i = 0; i < n; i++) sw += P.wtab[s[i]];
+    return sw / n;
 }
 
 __device__ __forceinline__ u32 vocc(const DevWorld& P, u64 vb) {
@@ -387,14 +401,64 @@ extern "C" __global__ void __launch_bounds__(MB) vops_kernel(const __grid_consta
     }
     __syncthreads();
     if (P.extinct[w]) return;
-    // 1. vesicle deaths: each occupied vesicle is cleared with probability V_DECAY
+    // 1. vesicle deaths: each occupied vesicle is cleared with probability V_DECAY; B2b
+    // V_DECAY_CHEM: V_DECAY x w / w_seed (capped at 1), w the vesicle's own weight or, decoupled,
+    // a uniformly random other occupied vesicle's (every w computed first, then read). The death
+    // stream's first draw is the roll (as B2a), the second the donor.
+    u32 nocc = 0;
+    double* vw = P.vw + (u64)w * nv;
+    u32 *vl = P.vlist + (u64)w * nv * 2, *vi = vl + nv;
+    if (P.vdchem) {
+        u32 nscan0 = 0;
+        for (u32 c0 = 0; c0 < nv; c0 += blockDim.x) {
+            u32 v = c0 + tid;
+            u64 x = 0;
+            if (v < nv) {
+                u64 vb = base + (u64)v * vc;
+                double sw = 0.0;
+                u32 n = 0;
+                for (u32 k = 0; k < vc; k++)
+                    if (P.st[vb + k] != EMPTY) {
+                        sw += vmol_weight(P, vb + k);
+                        n++;
+                    }
+                vw[v] = n ? sw / n : -1.0;
+                x = n > 0;
+            }
+            u64 tot, pos = block_scan(x, ws[nscan0++ & 1], tot) - x;
+            if (x) {
+                vl[nocc + pos] = v;
+                vi[v] = nocc + (u32)pos;
+            }
+            nocc += (u32)tot;
+        }
+        __syncthreads();
+    }
     for (u32 v = tid; v < nv; v += blockDim.x) {
         u64 vb = base + (u64)v * vc;
         if (vocc(P, vb) == 0) continue;
         atomicAdd(&s_occ, 1u);
         Rng r;
         r.seed(vsub(key, v, VS_DEATH));
-        if (r.f64() >= P.v_decay) continue;
+        double u = r.f64();
+        if (!P.vdchem) {
+            if (u >= P.v_decay) continue;
+        } else {
+            u32 donor = v;
+            if (P.vdecouple && nocc > 1) {
+                u32 j = r.below(nocc - 1), me = vi[v];
+                donor = vl[j >= me ? j + 1 : j];
+            }
+            double p = P.v_decay * vw[donor] / P.w_seed;
+            if (p > 1.0) p = 1.0;
+            bool die = u < p;
+            if (P.vdebug) {
+                u64 wb = __double_as_longlong(vw[v]), pb = __double_as_longlong(p);
+                u32 x[6] = {(u32)wb, (u32)(wb >> 32), P.vdecouple ? donor : NO_CELL, (u32)pb, (u32)(pb >> 32), die};
+                dbg_rec(P, w, R_WV, v, 0, x, 6);
+            }
+            if (!die) continue;
+        }
         atomicAdd(&s_died, 1u);
         if (P.vdivlog) vdlog(P, w, now, 0, v, NO_CELL);
         for (u32 k = 0; k < vc; k++) {

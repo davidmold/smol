@@ -159,6 +159,19 @@ pub struct Mol {
     pub bound_at: u64,
     /// CELL_ENERGY: private energy tank (checkpointed when CELL_ENERGY is on)
     pub energy: f64,
+    /// B2b knockout filler: a fixed weight for V_DECAY_CHEM in place of its strand's (checkpointed
+    /// as w=<f32 bits> when set; `replace_with`)
+    pub wover: Option<f32>,
+}
+
+/// B2b knockout filler weight (`World::replace_with`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum FillerWeight {
+    /// no override (the filler's own strand weight)
+    None,
+    Fixed(f32),
+    /// the weight of the molecule it replaces
+    Keep,
 }
 
 /// TRACESEQ: event log for one introduced sequence and its descendants (trace.tsv).
@@ -232,6 +245,8 @@ pub struct World {
     pub(crate) shade: f64,
     /// DECAY_CHEM weights, None when off
     pub(crate) dweights: Option<[f64; 256]>,
+    /// B2b V_DECAY_CHEM: the symbol weight table of vesicle durability (None when off)
+    pub(crate) vweights: Option<[f64; 256]>,
     pub(crate) bindlen: usize,
     pub(crate) bind_t: f64,
     pub(crate) compat_partner: bool,
@@ -341,6 +356,7 @@ impl World {
             vertical: cfg.vertical,
             shade: if cfg.vertical { cfg.shade } else { 0.0 },
             dweights: if cfg.decay_chem > 0.0 { Some(crate::symbols::decay_weights(cfg.decay_chem, cfg.decay_chem_seed)) } else { None },
+            vweights: if cfg.vesicles && cfg.v_decay_chem > 0.0 { Some(crate::symbols::decay_weights(cfg.v_decay_chem, cfg.v_decay_chem_seed)) } else { None },
             bindlen: cfg.bindlen,
             bind_t: cfg.bind_t,
             compat_partner: cfg.compat_partner,
@@ -448,6 +464,20 @@ impl World {
         self.dweights.as_ref()
     }
 
+    /// B2b V_DECAY_CHEM: the symbol weight table (None when off).
+    pub fn vweights(&self) -> Option<&[f64; 256]> {
+        self.vweights.as_ref()
+    }
+
+    /// B2b: a sequence's weight, the mean of its symbols' weights in `w` (1 when empty).
+    pub fn seq_weight(w: &[f64; 256], s: &[u8]) -> f64 {
+        if s.is_empty() {
+            1.0
+        } else {
+            s.iter().map(|&c| w[c as usize]).sum::<f64>() / s.len() as f64
+        }
+    }
+
     pub fn gx(&self) -> usize {
         self.gx
     }
@@ -525,7 +555,7 @@ impl World {
     }
 
     fn add(&mut self, strand: Strand, x: usize, y: usize, species: u32) -> usize {
-        let m = Mol { strand, x, y, species, bond: Bond::Free, alive: true, born: self.step, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0 };
+        let m = Mol { strand, x, y, species, bond: Bond::Free, alive: true, born: self.step, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0, wover: None };
         let idx = if let Some(i) = self.free_slots.pop() {
             self.mols[i] = m;
             i
@@ -982,16 +1012,33 @@ impl World {
     /// in these cells (`knock_out`: partners freed), then put a free molecule `filler` in each
     /// cell that held one, so the cell count is unchanged. The filler's species is looked up
     /// (or created) as for any sequence. Returns the number replaced.
-    pub fn replace_with(&mut self, cells: &[usize], filler: &[u8], obs: &mut dyn Observer) -> usize {
+    ///
+    /// B2b (docs/b2b_durability.md section 2): `weight` gives each filler a weight override for
+    /// V_DECAY_CHEM: Fixed(W), or Keep (the weight of the molecule it replaces: its override if
+    /// it has one, else its strand's weight in the V_DECAY_CHEM table, which must be on).
+    pub fn replace_with(&mut self, cells: &[usize], filler: &[u8], weight: FillerWeight, obs: &mut dyn Observer) -> Result<usize, String> {
         let held: Vec<usize> = cells.iter().copied().filter(|&c| self.grid[c] != 0).collect();
+        let mut ws = Vec::with_capacity(held.len());
+        for &c in &held {
+            let m = &self.mols[(self.grid[c] - 1) as usize];
+            ws.push(match weight {
+                FillerWeight::None => None,
+                FillerWeight::Fixed(w) => Some(w),
+                FillerWeight::Keep => Some(match m.wover {
+                    Some(w) => w,
+                    None => Self::seq_weight(self.vweights.as_ref().ok_or("--filler-weight keep needs V_DECAY_CHEM > 0")?, m.strand.seq()) as f32,
+                }),
+            });
+        }
         let n = self.knock_out(&held, obs);
         let maxl = self.chem.maxl;
         let sp = self.species_of(filler, -1, -1, obs);
-        for &c in &held {
+        for (&c, wv) in held.iter().zip(ws) {
             let (x, y) = (c % self.gx, c / self.gx);
-            self.add(Strand::new(filler, maxl), x, y, sp);
+            let i = self.add(Strand::new(filler, maxl), x, y, sp);
+            self.mols[i].wover = wv;
         }
-        n
+        Ok(n)
     }
 
     pub fn step(&mut self, obs: &mut dyn Observer) {
@@ -1872,7 +1919,8 @@ impl World {
                 let mut it = v.split(',').map(|x| x.parse::<u32>().unwrap());
                 [it.next().unwrap(), it.next().unwrap()]
             }).unwrap_or([0, 0]);
-            let p: Vec<&str> = p.iter().copied().filter(|t| !t.starts_with("e=") && !t.starts_with("o=")).collect();
+            let wover = p.iter().find_map(|t| t.strip_prefix("w=")).map(|v| f32::from_bits(u32::from_str_radix(v, 16).unwrap()));
+            let p: Vec<&str> = p.iter().copied().filter(|t| !t.starts_with("e=") && !t.starts_with("o=") && !t.starts_with("w=")).collect();
             let strand = Strand::from_raw(&seq, maxl);
             let bond = match p[5] {
                 "F" => Bond::Free,
@@ -1895,7 +1943,7 @@ impl World {
                 b => return Err(format!("bad bond {b}")),
             };
             while w.mols.len() <= idx {
-                w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0 });
+                w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0, wover: None });
                 w.acted.push(0);
             }
             if x >= w.gx || y >= w.gy {
@@ -1903,10 +1951,10 @@ impl World {
             }
             let c = w.cell(x, y);
             w.grid[c] = idx as u32 + 1;
-            w.mols[idx] = Mol { strand, x, y, species, bond, alive: true, born: w.step, made: 0, copied: 0, tag: false, bound_at: 0, energy };
+            w.mols[idx] = Mol { strand, x, y, species, bond, alive: true, born: w.step, made: 0, copied: 0, tag: false, bound_at: 0, energy, wover };
         }
         while w.mols.len() < slots {
-            w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0 });
+            w.mols.push(Mol { strand: Strand::new(&[], 0), x: 0, y: 0, species: 0, bond: Bond::Free, alive: false, born: 0, made: 0, copied: 0, tag: false, bound_at: 0, energy: 0.0, wover: None });
             w.acted.push(0);
         }
         w.slot = w.mols.iter().map(Self::slot_state).collect();

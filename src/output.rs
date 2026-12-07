@@ -453,6 +453,9 @@ fn write_checkpoint_text(z: &mut impl Write, w: &World, config_text: &str) -> st
                 _ => String::new(),
             };
             writeln!(z, "{i} {} {} {} {s} {bond} e={:x}{o}", m.x, m.y, m.species, m.energy.to_bits())?;
+        } else if let Some(wv) = m.wover {
+            // B2b knockout filler: its weight override (f32 bits)
+            writeln!(z, "{i} {} {} {} {s} {bond} w={:08x}", m.x, m.y, m.species, wv.to_bits())?;
         } else {
             writeln!(z, "{i} {} {} {} {s} {bond}", m.x, m.y, m.species)?;
         }

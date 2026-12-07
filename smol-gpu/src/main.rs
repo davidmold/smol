@@ -255,6 +255,15 @@ fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Op
         out.enable_offspring(&dir).unwrap_or_else(|e| bail(path, e));
     }
     let vdebug = if cfg.vesicles && cfg.v_debug { Some(ves::Debug::open(&dir).unwrap_or_else(|e| bail(path, e))) } else { None };
+    if let Some(wt) = world.vweights() {
+        // B2b V_DECAY_CHEM: the symbol weights (as smol writes DECAY_CHEM's), and the seed's weight
+        let mut t = String::from("symbol\tweight\n");
+        for &c in smol::symbols::KEY.iter() {
+            t += &format!("{}\t{:.17e}\n", c as char, wt[c as usize]);
+        }
+        t += &format!("# w_seed\t{:.17e}\n", World::seq_weight(wt, &cfg.agent_seqs[0]));
+        std::fs::write(dir.join("decay_weights.tsv"), t).unwrap_or_else(|e| bail(path, e));
+    }
     Run {
         vstats: ves::VStats::default(),
         vdebug,
@@ -498,6 +507,12 @@ struct DevWorld {
     divcap: u32,
     divlog: u64,
     ndiv: u64,
+    vdchem: u32,
+    vdecouple: u32,
+    w_seed: f64,
+    wtab: u64,
+    vw: u64,
+    vlist: u64,
 }
 unsafe impl DeviceRepr for DevWorld {}
 
@@ -601,6 +616,11 @@ struct Dev {
     divlog: CudaSlice<u32>,
     ndiv: CudaSlice<u32>,
     divcap: usize,
+    /// B2b V_DECAY_CHEM: each vesicle's weight at the last death roll (-1: empty), and (V_DEBUG)
+    /// every strand after the reactions
+    vdchem: bool,
+    vw: CudaSlice<f64>,
+    strand1: CudaSlice<u8>,
 }
 
 fn ptr<T>(s: &CudaSlice<T>, st: &CudaStream) -> u64 {
@@ -661,6 +681,12 @@ fn image(runs: &[Run], ncells: usize, fcap: usize) -> Image {
             im.born[g] = u32::try_from(m.born).expect("birth step past u32");
             c[14] = m.made;
             c[15] = m.copied;
+            if let Some(wv) = m.wover {
+                // B2b knockout filler: its weight override in `orig` (free molecules only; orig is
+                // CELL_ENERGY's, which VESICLES rejects)
+                assert!(matches!(m.bond, Bond::Free) && !wd.energy_on() && wv > 0.0, "weight override on a bound molecule or with CELL_ENERGY");
+                c[13] = wv.to_bits();
+            }
             match &m.bond {
                 Bond::Free => im.st[g] = FREE,
                 Bond::Passive { partner } => {
@@ -857,6 +883,14 @@ impl Dev {
         let ndbg = s.alloc_zeros::<u32>(nw).unwrap();
         let phist = s.alloc_zeros::<u64>(on(dbgon, nw * 64 * 64)).unwrap();
         let st1 = s.alloc_zeros::<u8>(on(dbgon, nw * ncells)).unwrap();
+        // B2b V_DECAY_CHEM: the symbol weights, the seed's weight, per-vesicle weights and lists
+        let vdchem = ves && c0.v_decay_chem > 0.0;
+        let wt = if vdchem { smol::symbols::decay_weights(c0.v_decay_chem, c0.v_decay_chem_seed) } else { [1.0f64; 256] };
+        let w_seed = if vdchem { World::seq_weight(&wt, &c0.agent_seqs[0]) } else { 1.0 };
+        let wtab = s.clone_htod(&wt[..]).unwrap();
+        let vw = s.alloc_zeros::<f64>(on(vdchem, nw * nves)).unwrap();
+        let vlist = s.alloc_zeros::<u32>(on(vdchem, 2 * nw * nves)).unwrap();
+        let strand1 = s.alloc_zeros::<u8>(on(vdchem && dbgon, nw * ncells * MAXB)).unwrap();
         let cell1 = s.alloc_zeros::<u32>(on(dbgon, nw * ncells * CW)).unwrap();
         if energy {
             // the scans in merge_kernel pack per-world counts in 21 and 22 bits
@@ -984,20 +1018,26 @@ impl Dev {
             divcap: divcap as u32,
             divlog: ptr(&divlog, s),
             ndiv: ptr(&ndiv, s),
+            vdchem: vdchem as u32,
+            vdecouple: (vdchem && c0.v_decay_chem_decouple) as u32,
+            w_seed,
+            wtab: ptr(&wtab, s),
+            vw: ptr(&vw, s),
+            vlist: ptr(&vlist, s),
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
             Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey), Box::new(req), Box::new(res), Box::new(nreq),
             Box::new(born), Box::new(ed), Box::new(ce2),
             Box::new(vmark), Box::new(vcnt), Box::new(vev), Box::new(vrank), Box::new(vperm), Box::new(vborn2), Box::new(vturn2),
-            Box::new(vcell2), Box::new(vstrand2), Box::new(vskey2), Box::new(vmig),
+            Box::new(vcell2), Box::new(vstrand2), Box::new(vskey2), Box::new(vmig), Box::new(wtab), Box::new(vlist),
         ];
         Dev {
             bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,
             keys, order, stats, _keep: keep, dw, nw, ncells, fcap, scap, acap, kcap, t_dl: 0.0, t_host: 0.0,
             spc, spsize, spused: vec![vec![false; spsize]; nw], spcount: vec![0; nw],
             ce, tank, erec, erec_end, fhdr, fval, deaths, energy, offlog, drain, nblk, ecap, fvcap, dcap,
-            ves, skeys, dbg, ndbg, dbgcap, phist, st1, cell1, divlog, ndiv, divcap,
+            ves, skeys, dbg, ndbg, dbgcap, phist, st1, cell1, divlog, ndiv, divcap, vdchem, vw, strand1,
         }
     }
 
@@ -1335,6 +1375,9 @@ impl Dev {
                     // CELL_ENERGY: the tank's bits, and an active's orig
                     let o = if st[g] == ACTIVE { format!(" o={},{}", cw[13] & 0xffff, cw[13] >> 16) } else { String::new() };
                     writeln!(t, "{i} {} {} {} {seq} {bond} e={:x}{o}", c % gx, c / gx, sp(cw[1]), tank[g].to_bits()).unwrap();
+                } else if r.cfg.vesicles && cw[13] != 0 {
+                    // B2b knockout filler: its weight override (f32 bits, as output.rs)
+                    writeln!(t, "{i} {} {} {} {seq} {bond} w={:08x}", c % gx, c / gx, sp(cw[1]), cw[13]).unwrap();
                 } else {
                     writeln!(t, "{i} {} {} {} {seq} {bond}", c % gx, c / gx, sp(cw[1])).unwrap();
                 }
@@ -1366,6 +1409,7 @@ impl Dev {
         DbgData {
             st1: s.clone_dtoh(&self.st1).unwrap(),
             cell1: s.clone_dtoh(&self.cell1).unwrap(),
+            strand1: if self.vdchem { s.clone_dtoh(&self.strand1).unwrap() } else { Vec::new() },
             st: s.clone_dtoh(&self.st).unwrap(),
             cell: s.clone_dtoh(&self.cell).unwrap(),
             strand: s.clone_dtoh(&self.strand).unwrap(),
@@ -1479,6 +1523,8 @@ struct Pending {
     dbg: Option<DbgData>,
     /// every cell's energy and tank, when an energy.tsv row is due
     energy: Option<(Vec<f64>, Vec<f64>)>,
+    /// B2b V_DECAY_CHEM: every vesicle's weight at the last death roll, when a vesicles.tsv row is due
+    vw: Option<Vec<f64>>,
     /// per world: the batch's energy and death logs (added to the run's windows first)
     edata: Vec<Option<EData>>,
     due: Vec<Due>,
@@ -1487,6 +1533,8 @@ struct Pending {
 struct DbgData {
     st1: Vec<u8>,
     cell1: Vec<u32>,
+    /// B2b: every strand after the reactions (V_DECAY_CHEM only)
+    strand1: Vec<u8>,
     st: Vec<u8>,
     cell: Vec<u32>,
     /// every cell's strand buffer (MAXB bytes each)
@@ -1539,7 +1587,9 @@ fn prepare(runs: &mut [Run], due: &[bool], dev: &mut Dev, edata: Vec<Option<EDat
     let mut texts = if need_text { dev.texts(runs).into_iter().map(Some).collect() } else { vec![None; runs.len()] };
     let energy = if need_energy { Some(dev.energies()) } else { None };
     let dbg = if dev.ves && runs[0].cfg.v_debug { Some(dev.debug_data()) } else { None };
-    let mut out = Pending { view: None, dbg, energy, edata, due: Vec::new() };
+    let need_vw = dev.vdchem && runs.iter().zip(due).any(|(r, &d)| d && r.step % r.cfg.copy_every == 0);
+    let vw = if need_vw { Some(dev.stream.clone_dtoh(&dev.vw).unwrap()) } else { None };
+    let mut out = Pending { view: None, dbg, energy, vw, edata, due: Vec::new() };
     for (w, r) in runs.iter_mut().enumerate() {
         if !due[w] {
             continue;
@@ -1578,7 +1628,7 @@ fn prepare(runs: &mut [Run], due: &[bool], dev: &mut Dev, edata: Vec<Option<EDat
 /// What smol's step loop does after step `d.t` (bin/smol.rs), for world `d.w` of the batch:
 /// popdy, snapshot, live view, copies, checkpoint (KEEPCKPT, SPECIESFORGET), progress line,
 /// extinction. Host only. `energy`: every cell's energy and tank (energy.tsv).
-fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>, Vec<f64>)>, dbg: Option<&DbgData>, nc: usize) {
+fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>, Vec<f64>)>, dbg: Option<&DbgData>, vw: Option<&[f64]>, nc: usize) {
     let (t, w) = (d.t, d.w);
     let c = r.cfg.clone();
     let dir = r.dir.clone();
@@ -1623,7 +1673,10 @@ fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>,
         if t % c.copy_every == 0 {
             let counts: Vec<u32> = (w * nc..(w + 1) * nc).collect::<Vec<_>>().chunks(c.v_cap).map(|ch| ch.iter().filter(|&&g| v.st[g] != EMPTY).count() as u32).collect();
             let st = std::mem::take(&mut r.vstats);
-            ves::row(&dir, t, &counts, &st, c.v_break + c.v_migrate > 0).unwrap_or_else(fail);
+            // B2b: the weights of this world's vesicles at the last death roll
+            let nv = c.vgridx * c.vgridy;
+            let wv = vw.map(|a| a[w * nv..(w + 1) * nv].iter().copied().filter(|&x| x >= 0.0).collect::<Vec<f64>>());
+            ves::row(&dir, t, &counts, &st, c.v_break + c.v_migrate > 0, wv.as_deref()).unwrap_or_else(fail);
         }
         if members_due(&c, t) {
             let sp: Vec<Option<u32>> = (w * nc..(w + 1) * nc).map(|g| if v.st[g] == EMPTY { None } else { Some(v.gat[3 * g]) }).collect();
@@ -1653,6 +1706,22 @@ fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>,
             };
             db.dump("S1", t, c.v_cap, &cells(&dd.st1, &dd.cell1, false), false).unwrap_or_else(fail);
             db.dump("S2", t, c.v_cap, &cells(&dd.st, &dd.cell, true), true).unwrap_or_else(fail);
+            if c.v_decay_chem > 0.0 {
+                // B2b: every molecule's strand (its first len bytes) and weight override after
+                // the reactions (what the death roll reads)
+                let ws: Vec<Option<(String, Option<u32>)>> = (w * nc..(w + 1) * nc)
+                    .map(|g| {
+                        if dd.st1[g] == EMPTY {
+                            return None;
+                        }
+                        let cw = &dd.cell1[g * CW..(g + 1) * CW];
+                        let len = (cw[2] & 0xffff) as usize;
+                        let sq = String::from_utf8_lossy(&dd.strand1[g * MAXB..g * MAXB + len]).into_owned();
+                        Some((sq, (cw[13] != 0).then_some(cw[13])))
+                    })
+                    .collect();
+                db.dump_strands(t, c.v_cap, &ws).unwrap_or_else(fail);
+            }
             db.records(t, &dd.recs[w]).unwrap_or_else(fail);
         }
     }
@@ -1708,7 +1777,7 @@ fn write_outputs(runs: &mut [Run], p: Pending, nc: usize, nblk: usize) {
             ledger(r, e, nblk);
         }
         if let Some(d) = by_world[w] {
-            outputs(r, d, p.view.as_ref(), p.energy.as_ref(), p.dbg.as_ref(), nc);
+            outputs(r, d, p.view.as_ref(), p.energy.as_ref(), p.dbg.as_ref(), p.vw.as_deref(), nc);
         }
     });
 }
@@ -1822,20 +1891,47 @@ fn bench_align(args: &[String]) {
     }
 }
 
-/// smol-gpu knockout CKPT OUTDIR CELLS [--filler SEQ]: B2a Stage 1's knockout
-/// (experiments/b2/B2_PLAN.md), on the host only. Removes the molecules on the cells listed in the
-/// file CELLS (lines "x y", the checkpoint's molecule coordinates) with World::knock_out (a
-/// removed molecule's partner is freed), or with --filler replaces each by a free molecule SEQ
-/// (World::replace_with), and writes the result as OUTDIR's checkpoint at the same step (same
-/// config and RNG), to be resumed with --reseed.
+/// smol-gpu knockout CKPT OUTDIR CELLS [--filler SEQ [--filler-weight W|keep]]: B2a Stage 1's
+/// knockout (experiments/b2/B2_PLAN.md), on the host only. Removes the molecules on the cells
+/// listed in the file CELLS (lines "x y", the checkpoint's molecule coordinates) with
+/// World::knock_out (a removed molecule's partner is freed), or with --filler replaces each by a
+/// free molecule SEQ (World::replace_with), and writes the result as OUTDIR's checkpoint at the
+/// same step (same config and RNG), to be resumed with --reseed. B2b (docs/b2b_durability.md):
+/// --filler-weight gives each filler a V_DECAY_CHEM weight override, a fixed W or `keep` (the
+/// weight of the molecule it replaces).
 fn knockout_cmd(a: &[String]) {
-    let filler = a.iter().position(|x| x == "--filler").map(|i| a.get(i + 1).unwrap_or_else(|| die("--filler needs SEQ")).clone());
-    let a: Vec<String> = match a.iter().position(|x| x == "--filler") {
-        Some(i) => a[..i].iter().chain(a[i + 2..].iter()).cloned().collect(),
-        None => a.to_vec(),
-    };
-    if a.len() != 3 {
-        die("usage: smol-gpu knockout CKPT OUTDIR CELLS [--filler SEQ]");
+    let usage = "usage: smol-gpu knockout CKPT OUTDIR CELLS [--filler SEQ [--filler-weight W|keep]]";
+    let mut rest = Vec::new();
+    let (mut filler, mut fw) = (None::<String>, smol::world::FillerWeight::None);
+    let mut i = 0;
+    while i < a.len() {
+        match a[i].as_str() {
+            "--filler" => {
+                filler = Some(a.get(i + 1).unwrap_or_else(|| die(usage)).clone());
+                i += 2;
+            }
+            "--filler-weight" => {
+                let v = a.get(i + 1).unwrap_or_else(|| die(usage));
+                fw = if v == "keep" {
+                    smol::world::FillerWeight::Keep
+                } else {
+                    let w: f32 = v.parse().unwrap_or_else(|_| die("--filler-weight: a number or keep"));
+                    if !(w > 0.0 && w.is_finite()) {
+                        die("--filler-weight must be > 0");
+                    }
+                    smol::world::FillerWeight::Fixed(w)
+                };
+                i += 2;
+            }
+            _ => {
+                rest.push(a[i].clone());
+                i += 1;
+            }
+        }
+    }
+    let a = rest;
+    if a.len() != 3 || (filler.is_none() && fw != smol::world::FillerWeight::None) {
+        die(usage);
     }
     let path = Path::new(&a[0]);
     let text = read_gz(path);
@@ -1864,7 +1960,7 @@ fn knockout_cmd(a: &[String]) {
     }
     let empty = cells.iter().filter(|&&c| world.grid()[c] == 0).count();
     let removed = match &filler {
-        Some(f) => world.replace_with(&cells, f.as_bytes(), &mut Nop),
+        Some(f) => world.replace_with(&cells, f.as_bytes(), fw, &mut Nop).unwrap_or_else(|e| bail(path, e)),
         None => world.knock_out(&cells, &mut Nop),
     };
     let out = Path::new(&a[1]);
@@ -1980,9 +2076,9 @@ fn main() {
             if chem(c) != chem(c0) {
                 die(&format!("{}: a batch needs the same CELL_ENERGY, LYSIS, E_* and OFFSPRINGLOG", p.display()));
             }
-            let vp = |c: &Config| (c.vesicles, c.vgridx, c.vgridy, c.v_cap, c.v_decay.to_bits(), c.v_shuffle, c.v_debug, (c.v_break, c.v_migrate, c.v_migrate_frac.to_bits(), c.v_divlog));
+            let vp = |c: &Config| (c.vesicles, c.vgridx, c.vgridy, c.v_cap, c.v_decay.to_bits(), c.v_shuffle, c.v_debug, (c.v_break, c.v_migrate, c.v_migrate_frac.to_bits(), c.v_divlog), (c.v_decay_chem.to_bits(), c.v_decay_chem_seed, c.v_decay_chem_decouple, c.agent_seqs.first().cloned()));
             if vp(c) != vp(c0) {
-                die(&format!("{}: a batch needs the same VESICLES, VGRIDX, VGRIDY, V_CAP, V_DECAY, V_SHUFFLE, V_BREAK, V_MIGRATE, V_MIGRATE_FRAC, V_DIVLOG and V_DEBUG", p.display()));
+                die(&format!("{}: a batch needs the same VESICLES, VGRIDX, VGRIDY, V_CAP, V_DECAY, V_SHUFFLE, V_BREAK, V_MIGRATE, V_MIGRATE_FRAC, V_DIVLOG, V_DECAY_CHEM (seed, decouple, first AGENT) and V_DEBUG", p.display()));
             }
         }
         runs.push(r);
@@ -2139,6 +2235,10 @@ fn main() {
                     dev.stream.memcpy_dtod(&dev.st, st).unwrap();
                     let cl = &mut dev.cell1;
                     dev.stream.memcpy_dtod(&dev.cell, cl).unwrap();
+                    if dev.vdchem {
+                        let sb = &mut dev.strand1;
+                        dev.stream.memcpy_dtod(&dev.strand, sb).unwrap();
+                    }
                 }
                 if profile {
                     dev.stream.synchronize().unwrap();
