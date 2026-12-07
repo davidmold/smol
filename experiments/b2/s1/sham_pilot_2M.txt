@@ -1,0 +1,56 @@
+per-seed x = log((D_knockout + 0.5) / (D_sham + 0.5)), divisions in the tracked lineages
+
+copiers cells, arm a (target removed):
+  window  1000  dose  0.05: mean -0.094 (ratio 0.91), SD 0.221, within-target SD 0.220  (195 seed-values, 20 targets)
+  window  1000  dose   0.1: mean -0.127 (ratio 0.88), SD 0.271, within-target SD 0.269  (200 seed-values, 20 targets)
+  window  1000  dose   0.2: mean -0.293 (ratio 0.75), SD 0.306, within-target SD 0.293  (165 seed-values, 20 targets)
+  window  2500  dose  0.05: mean -0.124 (ratio 0.88), SD 0.430, within-target SD 0.433  (195 seed-values, 20 targets)
+  window  2500  dose   0.1: mean -0.148 (ratio 0.86), SD 0.467, within-target SD 0.473  (200 seed-values, 20 targets)
+  window  2500  dose   0.2: mean -0.363 (ratio 0.70), SD 0.446, within-target SD 0.426  (165 seed-values, 20 targets)
+  window  5000  dose  0.05: mean -0.203 (ratio 0.82), SD 0.676, within-target SD 0.662  (195 seed-values, 20 targets)
+  window  5000  dose   0.1: mean -0.191 (ratio 0.83), SD 0.664, within-target SD 0.672  (200 seed-values, 20 targets)
+  window  5000  dose   0.2: mean -0.399 (ratio 0.67), SD 0.562, within-target SD 0.545  (165 seed-values, 20 targets)
+
+copiers cells, arm b (control removal (non-copier, non-target)):
+  window  1000  dose  0.05: mean -0.019 (ratio 0.98), SD 0.249, within-target SD 0.241  (195 seed-values, 20 targets)
+  window  1000  dose   0.1: mean -0.012 (ratio 0.99), SD 0.288, within-target SD 0.292  (200 seed-values, 20 targets)
+  window  1000  dose   0.2: mean -0.006 (ratio 0.99), SD 0.304, within-target SD 0.307  (165 seed-values, 20 targets)
+  window  2500  dose  0.05: mean +0.016 (ratio 1.02), SD 0.477, within-target SD 0.473  (195 seed-values, 20 targets)
+  window  2500  dose   0.1: mean +0.018 (ratio 1.02), SD 0.500, within-target SD 0.509  (200 seed-values, 20 targets)
+  window  2500  dose   0.2: mean +0.066 (ratio 1.07), SD 0.507, within-target SD 0.512  (165 seed-values, 20 targets)
+  window  5000  dose  0.05: mean +0.023 (ratio 1.02), SD 0.767, within-target SD 0.747  (195 seed-values, 20 targets)
+  window  5000  dose   0.1: mean +0.029 (ratio 1.03), SD 0.759, within-target SD 0.778  (200 seed-values, 20 targets)
+  window  5000  dose   0.2: mean +0.117 (ratio 1.12), SD 0.678, within-target SD 0.676  (165 seed-values, 20 targets)
+
+species cells, arm a (target removed):
+  window  1000  f  0.25: mean -0.030 (ratio 0.97), SD 0.207, within-target SD 0.207  (130 seed-values, 17 targets)
+  window  1000  f   0.5: mean -0.076 (ratio 0.93), SD 0.314, within-target SD 0.317  (75 seed-values, 11 targets)
+  window  1000  f  0.75: mean -0.117 (ratio 0.89), SD 0.325, within-target SD 0.330  (55 seed-values, 7 targets)
+  window  2500  f  0.25: mean -0.069 (ratio 0.93), SD 0.380, within-target SD 0.385  (130 seed-values, 17 targets)
+  window  2500  f   0.5: mean -0.065 (ratio 0.94), SD 0.483, within-target SD 0.496  (75 seed-values, 11 targets)
+  window  2500  f  0.75: mean -0.081 (ratio 0.92), SD 0.523, within-target SD 0.545  (55 seed-values, 7 targets)
+  window  5000  f  0.25: mean -0.140 (ratio 0.87), SD 0.645, within-target SD 0.644  (130 seed-values, 17 targets)
+  window  5000  f   0.5: mean -0.033 (ratio 0.97), SD 0.721, within-target SD 0.728  (75 seed-values, 11 targets)
+  window  5000  f  0.75: mean -0.123 (ratio 0.88), SD 0.631, within-target SD 0.645  (55 seed-values, 7 targets)
+
+species cells, arm b (control removal (non-copier, non-target)):
+  window  1000  f  0.25: mean +0.008 (ratio 1.01), SD 0.223, within-target SD 0.228  (130 seed-values, 17 targets)
+  window  1000  f   0.5: mean -0.043 (ratio 0.96), SD 0.306, within-target SD 0.301  (75 seed-values, 11 targets)
+  window  1000  f  0.75: mean -0.071 (ratio 0.93), SD 0.273, within-target SD 0.253  (55 seed-values, 7 targets)
+  window  2500  f  0.25: mean +0.026 (ratio 1.03), SD 0.398, within-target SD 0.408  (130 seed-values, 17 targets)
+  window  2500  f   0.5: mean -0.013 (ratio 0.99), SD 0.515, within-target SD 0.498  (75 seed-values, 11 targets)
+  window  2500  f  0.75: mean -0.015 (ratio 0.99), SD 0.474, within-target SD 0.441  (55 seed-values, 7 targets)
+  window  5000  f  0.25: mean +0.005 (ratio 1.01), SD 0.656, within-target SD 0.643  (130 seed-values, 17 targets)
+  window  5000  f   0.5: mean -0.012 (ratio 0.99), SD 0.763, within-target SD 0.732  (75 seed-values, 11 targets)
+  window  5000  f  0.75: mean -0.013 (ratio 0.99), SD 0.663, within-target SD 0.614  (55 seed-values, 7 targets)
+
+seeds (replicates per candidate, the two checkpoints pooled) for 80% power, one-sample t on x:
+  window  1000: delta -0.127, within-target SD 0.269: alpha 0.05: n = 38
+  window  1000: delta -0.127, within-target SD 0.269: alpha 0.05/20 (BH with 1 true of 20): n = 72
+  window  1000: delta -0.127, within-target SD 0.269: alpha 0.05/40: n = 80
+  window  2500: delta -0.148, within-target SD 0.473: alpha 0.05: n = 83
+  window  2500: delta -0.148, within-target SD 0.473: alpha 0.05/20 (BH with 1 true of 20): n = 158
+  window  2500: delta -0.148, within-target SD 0.473: alpha 0.05/40: n = 175
+  window  5000: delta -0.191, within-target SD 0.672: alpha 0.05: n = 100
+  window  5000: delta -0.191, within-target SD 0.672: alpha 0.05/20 (BH with 1 true of 20): n = 191
+  window  5000: delta -0.191, within-target SD 0.672: alpha 0.05/40: n = 212

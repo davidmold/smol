@@ -1,0 +1,140 @@
+M03_w11_s279135_t1800000 (checkpoints 1800000, 1900000): neutral
+    t 1800000 f 0.25: INVALID: kept 14/19 vesicles (excluded shares 0.32, 0.92, 1.00, 0.37, 0.38)
+    t 1800000 f 0.5: INVALID: kept 13/19 vesicles (excluded shares 0.32, 0.92, 1.00, 0.06, 0.37, 0.38)
+    t 1800000 f 0.75: INVALID: kept 13/19 vesicles (excluded shares 0.32, 0.92, 1.00, 0.06, 0.37, 0.38)
+    t 1900000 f 0.25: kept 29/33 vesicles (excluded shares 0.22, 0.52, 0.33, 0.80); removed 35; divisions a/b by seed 40/54 441/108 93/96 60/56 101/174; ratio 1.51 -> -
+    t 1900000 f 0.5: INVALID: kept 24/33 vesicles (excluded shares 0.22, 0.41, 0.10, 0.52, 0.57, 0.33, 0.80, 0.18, 0.25)
+    t 1900000 f 0.75: INVALID: kept 23/33 vesicles (excluded shares 0.22, 0.41, 0.10, 0.52, 0.57, 0.50, 0.33, 0.80, 0.18, 0.25)
+M03_w11_s281298_t1800000 (checkpoints 1800000, 1900000): neutral
+    t 1800000 f 0.25: INVALID: kept 26/37 vesicles (excluded shares 0.24, 0.52, 0.60, 0.43, 0.54, 0.29, 0.23, 0.74, 0.17, 0.18, 0.14)
+    t 1800000 f 0.5: INVALID: kept 20/37 vesicles (excluded shares 0.24, 0.04, 0.52, 0.56, 0.60, 0.22, 0.43, 0.52, 0.54, 0.29, 0.21, 0.23, 0.74, 0.37, 0.17, 0.18, 0.14)
+    t 1800000 f 0.75: INVALID: kept 19/37 vesicles (excluded shares 0.24, 0.04, 0.47, 0.52, 0.56, 0.60, 0.22, 0.43, 0.52, 0.54, 0.29, 0.21, 0.23, 0.74, 0.37, 0.17, 0.18, 0.14)
+    t 1900000 f 0.25: kept 35/35 vesicles; removed 30; divisions a/b by seed 205/72 147/51 111/155 87/169 90/143; ratio 1.08 -> -
+    t 1900000 f 0.5: kept 35/35 vesicles; removed 65; divisions a/b by seed 73/148 120/96 117/120 57/151 64/84; ratio 0.72 -> helper
+    t 1900000 f 0.75: kept 35/35 vesicles; removed 89; divisions a/b by seed 82/85 93/109 109/158 151/127 215/92; ratio 1.14 -> -
+M03_w11_s281714_t1200000 (checkpoints 1200000, 1300000): neutral
+    t 1200000 f 0.25: kept 22/22 vesicles; removed 21; divisions a/b by seed 58/133 223/199 107/39 171/195 35/52; ratio 0.96 -> -
+    t 1200000 f 0.5: kept 22/22 vesicles; removed 47; divisions a/b by seed 469/62 90/407 56/53 613/304 27/32; ratio 1.46 -> -
+    t 1200000 f 0.75: kept 21/22 vesicles (excluded shares 0.07); removed 62; divisions a/b by seed 111/85 64/499 46/32 564/50 17/15; ratio 1.18 -> parasite
+    t 1300000 f 0.25: INVALID: kept 14/19 vesicles (excluded shares 0.50, 0.30, 0.23, 0.23, 0.28)
+    t 1300000 f 0.5: INVALID: kept 13/19 vesicles (excluded shares 0.50, 0.30, 0.23, 0.23, 0.43, 0.28)
+    t 1300000 f 0.75: INVALID: kept 12/19 vesicles (excluded shares 0.50, 0.30, 0.23, 0.23, 0.50, 0.43, 0.28)
+M03_w11_s282102_t1500000 (checkpoints 1500000, 1600000): neutral (no dose-response)
+    t 1500000 f 0.25: kept 20/21 vesicles (excluded shares 0.07); removed 4; divisions a/b by seed 136/102 480/131 299/380 367/300 84/96; ratio 1.35 -> -
+    t 1500000 f 0.5: kept 17/21 vesicles (excluded shares 0.05, 0.07, 0.14, 0.06); removed 19; divisions a/b by seed 47/70 99/672 30/174 110/247 35/34; ratio 0.27 -> helper
+    t 1500000 f 0.75: kept 17/21 vesicles (excluded shares 0.05, 0.07, 0.14, 0.06); removed 20; divisions a/b by seed 57/97 181/183 26/61 55/336 31/36; ratio 0.49 -> helper
+    t 1600000 f 0.25: kept 18/19 vesicles (excluded shares 0.22); removed 4; divisions a/b by seed 57/72 185/110 73/282 91/108 118/251; ratio 0.64 -> helper
+    t 1600000 f 0.5: kept 16/19 vesicles (excluded shares 0.22, 0.28, 0.03); removed 16; divisions a/b by seed 36/83 39/56 89/109 43/51 59/102; ratio 0.66 -> helper
+    t 1600000 f 0.75: kept 16/19 vesicles (excluded shares 0.22, 0.28, 0.03); removed 18; divisions a/b by seed 35/65 42/57 166/85 43/43 46/136; ratio 0.86 -> -
+M03_w11_s321239_t1300000 (checkpoints 1300000, 1400000): untestable
+    t 1300000 f 0.25: INVALID: kept 59/82 vesicles (excluded shares 0.29, 0.18, 0.22, 0.18, 0.82, 0.50, 0.86, 0.44, 0.31, 0.29, 0.36, 0.39, 0.33, 0.09, 0.41, 0.10, 0.70, 0.21, 0.50, 0.14, 0.32, 0.33, 0.71)
+    t 1300000 f 0.5: INVALID: kept 49/82 vesicles (excluded shares 0.29, 0.18, 0.22, 0.18, 0.06, 0.82, 0.50, 0.86, 0.50, 0.44, 0.31, 0.29, 0.36, 0.39, 0.33, 0.09, 0.41, 0.10, 0.17, 0.40, 0.70, 0.50, 0.21, 0.05, 0.50, 0.14, 0.33, 0.32, 0.33, 0.29, 0.71, 0.26, 0.39)
+    t 1300000 f 0.75: INVALID: kept 41/82 vesicles (excluded shares 0.54, 0.29, 0.18, 0.22, 0.44, 0.18, 0.35, 0.06, 0.82, 0.09, 0.50, 0.86, 0.50, 0.30, 0.44, 0.31, 0.29, 0.36, 0.39, 0.33, 0.62, 0.09, 0.41, 0.10, 0.25, 0.17, 0.40, 0.70, 0.50, 0.21, 0.05, 0.50, 0.14, 0.33, 0.32, 0.33, 0.21, 0.29, 0.71, 0.26, 0.39)
+    t 1400000 f 0.25: INVALID: kept 51/70 vesicles (excluded shares 0.88, 0.09, 0.72, 0.24, 0.80, 0.43, 0.42, 0.31, 0.12, 0.38, 0.35, 0.07, 0.54, 0.18, 0.30, 0.73, 0.55, 0.58, 0.14)
+    t 1400000 f 0.5: INVALID: kept 44/70 vesicles (excluded shares 0.88, 0.09, 0.09, 0.72, 0.24, 0.43, 0.80, 0.21, 0.43, 0.32, 0.42, 0.31, 0.12, 0.38, 0.03, 0.35, 0.07, 0.54, 0.18, 0.30, 0.73, 0.55, 0.58, 0.10, 0.04, 0.14)
+    t 1400000 f 0.75: INVALID: kept 38/70 vesicles (excluded shares 0.57, 0.88, 0.09, 0.09, 0.72, 0.24, 0.09, 0.43, 0.80, 0.12, 0.21, 0.30, 0.43, 0.32, 0.42, 0.31, 0.12, 0.38, 0.03, 0.35, 0.07, 0.54, 0.18, 0.30, 0.73, 0.55, 0.58, 0.10, 0.04, 0.41, 0.14, 0.09)
+M03_w11_s321488_t1500000 (checkpoints 1500000, 1600000): neutral
+    t 1500000 f 0.25: kept 30/35 vesicles (excluded shares 0.09, 0.31, 0.12, 0.44, 0.12); removed 27; divisions a/b by seed 54/95 130/93 77/87 59/91 59/96; ratio 0.82 -> helper
+    t 1500000 f 0.5: INVALID: kept 27/35 vesicles (excluded shares 0.17, 0.09, 0.31, 0.12, 0.44, 0.12, 0.03, 0.38)
+    t 1500000 f 0.75: INVALID: kept 25/35 vesicles (excluded shares 0.17, 0.28, 0.09, 0.31, 0.12, 0.44, 0.12, 0.03, 0.38, 0.41)
+    t 1600000 f 0.25: kept 19/21 vesicles (excluded shares 0.38, 0.14); removed 11; divisions a/b by seed 125/85 106/218 140/532 84/184 404/368; ratio 0.62 -> -
+    t 1600000 f 0.5: INVALID: kept 13/21 vesicles (excluded shares 0.09, 0.06, 0.38, 0.14, 0.04, 0.17, 0.03, 0.13)
+    t 1600000 f 0.75: INVALID: kept 13/21 vesicles (excluded shares 0.09, 0.06, 0.38, 0.14, 0.04, 0.17, 0.03, 0.13)
+M03_w11_s321488_t900000 (checkpoints 900000, 1000000): neutral
+    t 900000 f 0.25: kept 29/35 vesicles (excluded shares 0.13, 0.75, 0.17, 0.25, 0.12, 0.10); removed 40; divisions a/b by seed 68/142 85/37 585/667 75/72 115/344; ratio 0.74 -> -
+    t 900000 f 0.5: INVALID: kept 25/35 vesicles (excluded shares 0.13, 0.68, 0.75, 0.14, 0.17, 0.25, 0.12, 0.41, 0.10, 0.06)
+    t 900000 f 0.75: INVALID: kept 20/35 vesicles (excluded shares 0.13, 0.68, 0.33, 0.75, 0.39, 0.14, 0.17, 0.33, 0.39, 0.25, 0.38, 0.12, 0.41, 0.10, 0.06)
+    t 1000000 f 0.25: INVALID: kept 39/51 vesicles (excluded shares 0.12, 0.41, 0.59, 0.10, 0.75, 0.86, 0.62, 0.43, 0.41, 0.10, 0.09, 0.17)
+    t 1000000 f 0.5: INVALID: kept 30/51 vesicles (excluded shares 0.04, 0.12, 0.41, 0.59, 0.10, 0.15, 0.75, 0.86, 0.62, 0.43, 0.41, 0.04, 0.06, 0.05, 0.05, 0.10, 0.29, 0.06, 0.09, 0.37, 0.17)
+    t 1000000 f 0.75: INVALID: kept 26/51 vesicles (excluded shares 0.04, 0.12, 0.41, 0.59, 0.10, 0.15, 0.75, 0.86, 0.62, 0.25, 0.43, 0.07, 0.20, 0.41, 0.04, 0.06, 0.10, 0.05, 0.05, 0.10, 0.29, 0.06, 0.09, 0.37, 0.17)
+M03_w21_s613553_t900000 (checkpoints 900000, 1000000): neutral
+    t 900000 f 0.25: kept 13/13 vesicles; removed 14; divisions a/b by seed 19/190 12/14 22/46 30/28 34/47; ratio 0.36 -> helper
+    t 900000 f 0.5: kept 13/13 vesicles; removed 28; divisions a/b by seed 15/44 8/14 55/23 123/28 100/61; ratio 1.77 -> -
+    t 900000 f 0.75: kept 13/13 vesicles; removed 38; divisions a/b by seed 38/22 6/10 112/41 42/23 17/44; ratio 1.54 -> -
+    t 1000000 f 0.25: kept 17/17 vesicles; removed 17; divisions a/b by seed 70/100 40/126 48/66 76/52 55/194; ratio 0.54 -> helper
+    t 1000000 f 0.5: kept 16/17 vesicles (excluded shares 0.03); removed 32; divisions a/b by seed 281/52 35/38 21/52 266/27 233/61; ratio 3.63 -> -
+    t 1000000 f 0.75: kept 15/17 vesicles (excluded shares 0.10, 0.03); removed 43; divisions a/b by seed 24/60 22/26 23/56 34/22 440/110; ratio 1.98 -> -
+M0_w13_s44274_t700000 (checkpoints 700000, 800000): helper-direction, dose-response untestable
+    t 700000 f 0.25: kept 16/19 vesicles (excluded shares 0.91, 0.11, 0.88); removed 19; divisions a/b by seed 264/192 138/341 33/104 45/215 241/390; ratio 0.58 -> helper
+    t 700000 f 0.5: INVALID: kept 12/19 vesicles (excluded shares 0.15, 0.91, 0.40, 0.11, 0.04, 0.88, 0.19)
+    t 700000 f 0.75: INVALID: kept 8/19 vesicles (excluded shares 0.15, 0.62, 0.91, 0.40, 0.11, 0.04, 0.15, 0.22, 0.35, 0.88, 0.19)
+    t 800000 f 0.25: kept 28/29 vesicles (excluded shares 0.82); removed 42; divisions a/b by seed 75/144 105/115 193/265 163/371 660/740; ratio 0.73 -> helper
+    t 800000 f 0.5: INVALID: kept 16/29 vesicles (excluded shares 0.04, 0.59, 0.69, 0.50, 0.33, 0.43, 0.82, 0.42, 0.33, 0.57, 0.28, 0.36, 0.04)
+    t 800000 f 0.75: INVALID: kept 14/29 vesicles (excluded shares 0.04, 0.59, 0.45, 0.43, 0.69, 0.50, 0.33, 0.43, 0.82, 0.42, 0.33, 0.57, 0.28, 0.36, 0.04)
+M10_w10_s534902_t1500000 (checkpoints 1500000, 1600000): untestable
+    t 1500000 f 0.25: INVALID: kept 8/12 vesicles (excluded shares 0.07, 0.42, 0.21, 0.23)
+    t 1500000 f 0.5: INVALID: kept 5/12 vesicles (excluded shares 0.31, 0.07, 0.42, 0.21, 0.23, 0.15, 0.39)
+    t 1500000 f 0.75: INVALID: kept 5/12 vesicles (excluded shares 0.31, 0.07, 0.42, 0.21, 0.23, 0.15, 0.39)
+    t 1600000 f 0.25: INVALID: kept 9/17 vesicles (excluded shares 0.58, 0.67, 0.76, 0.19, 0.32, 0.29, 0.43, 0.63)
+    t 1600000 f 0.5: INVALID: kept 7/17 vesicles (excluded shares 0.58, 0.67, 0.76, 0.19, 0.32, 0.06, 0.29, 0.43, 0.41, 0.63)
+    t 1600000 f 0.75: INVALID: kept 6/17 vesicles (excluded shares 0.58, 0.67, 0.76, 0.19, 0.32, 0.06, 0.12, 0.29, 0.43, 0.41, 0.63)
+M10_w16_s50700_t200000 (checkpoints 200000, 300000): neutral
+    t 200000 f 0.25: kept 28/28 vesicles; removed 3; divisions a/b by seed 35/42 38/45 45/37 26/28 29/33; ratio 0.94 -> -
+    t 200000 f 0.5: kept 28/28 vesicles; removed 28; divisions a/b by seed 22/22 34/35 29/34 32/26 29/22; ratio 1.05 -> -
+    t 200000 f 0.75: kept 28/28 vesicles; removed 31; divisions a/b by seed 25/21 46/29 27/37 29/22 28/24; ratio 1.17 -> parasite
+    t 300000 f 0.25: kept 20/20 vesicles; removed 6; divisions a/b by seed 20/11 25/24 15/13 40/26 24/23; ratio 1.28 -> parasite
+    t 300000 f 0.5: kept 20/20 vesicles; removed 21; divisions a/b by seed 9/8 27/41 17/19 21/28 25/17; ratio 0.88 -> -
+    t 300000 f 0.75: kept 20/20 vesicles; removed 26; divisions a/b by seed 19/15 37/26 17/19 19/23 26/17; ratio 1.18 -> -
+M10_w9_s288224_t700000 (checkpoints 700000, 800000): neutral
+    t 700000 f 0.25: INVALID: kept 39/54 vesicles (excluded shares 0.25, 0.25, 0.50, 0.23, 0.60, 0.73, 0.78, 0.57, 0.72, 0.52, 0.41, 0.56, 0.72, 0.13, 0.43)
+    t 700000 f 0.5: INVALID: kept 35/54 vesicles (excluded shares 0.25, 0.25, 0.50, 0.23, 0.60, 0.73, 0.78, 0.63, 0.53, 0.52, 0.39, 0.57, 0.72, 0.52, 0.41, 0.56, 0.72, 0.13, 0.43)
+    t 700000 f 0.75: INVALID: kept 32/54 vesicles (excluded shares 0.25, 0.25, 0.50, 0.23, 0.60, 0.60, 0.73, 0.78, 0.55, 0.63, 0.53, 0.52, 0.39, 0.57, 0.72, 0.52, 0.41, 0.56, 0.72, 0.13, 0.43, 0.53)
+    t 800000 f 0.25: kept 58/69 vesicles (excluded shares 0.65, 0.80, 0.36, 0.80, 0.39, 0.55, 0.71, 0.37, 0.17, 0.09, 0.64); removed 89; divisions a/b by seed 101/108 158/166 167/151 138/200 131/105; ratio 0.95 -> -
+    t 800000 f 0.5: INVALID: kept 45/69 vesicles (excluded shares 0.65, 0.80, 0.26, 0.64, 0.59, 0.40, 0.36, 0.64, 0.60, 0.61, 0.42, 0.61, 0.80, 0.71, 0.39, 0.55, 0.71, 0.37, 0.04, 0.17, 0.09, 0.64, 0.20, 0.72)
+    t 800000 f 0.75: INVALID: kept 43/69 vesicles (excluded shares 0.65, 0.80, 0.26, 0.19, 0.64, 0.59, 0.40, 0.36, 0.64, 0.60, 0.61, 0.42, 0.61, 0.80, 0.71, 0.39, 0.55, 0.71, 0.37, 0.04, 0.17, 0.09, 0.14, 0.64, 0.20, 0.72)
+M10_w9_s288228_t1400000 (checkpoints 1400000, 1500000): neutral
+    t 1400000 f 0.25: kept 19/19 vesicles; removed 7; divisions a/b by seed 164/97 77/100 66/61 118/79 198/97; ratio 1.44 -> parasite
+    t 1400000 f 0.5: kept 17/19 vesicles (excluded shares 0.06, 0.04); removed 20; divisions a/b by seed 57/60 57/69 109/85 63/56 24/33; ratio 1.02 -> -
+    t 1400000 f 0.75: kept 17/19 vesicles (excluded shares 0.06, 0.04); removed 27; divisions a/b by seed 79/52 80/59 79/74 52/438 29/40; ratio 0.48 -> -
+    t 1500000 f 0.25: kept 15/17 vesicles (excluded shares 0.12, 0.24); removed 3; divisions a/b by seed 44/25 43/62 70/49 175/45 37/53; ratio 1.58 -> -
+    t 1500000 f 0.5: kept 14/17 vesicles (excluded shares 0.12, 0.05, 0.24); removed 14; divisions a/b by seed 27/44 29/23 96/281 35/57 53/303; ratio 0.34 -> helper
+    t 1500000 f 0.75: kept 14/17 vesicles (excluded shares 0.12, 0.05, 0.24); removed 17; divisions a/b by seed 22/67 41/46 44/145 30/39 39/121; ratio 0.42 -> helper
+M10_w9_s288346_t1600000 (checkpoints 1600000, 1700000): neutral
+    t 1600000 f 0.25: kept 26/31 vesicles (excluded shares 0.61, 0.59, 0.65, 0.65, 0.62); removed 16; divisions a/b by seed 73/86 112/339 122/149 95/120 61/145; ratio 0.55 -> helper
+    t 1600000 f 0.5: kept 25/31 vesicles (excluded shares 0.61, 0.11, 0.59, 0.65, 0.65, 0.62); removed 38; divisions a/b by seed 53/67 51/110 208/239 100/108 92/42; ratio 0.89 -> helper
+    t 1600000 f 0.75: INVALID: kept 24/31 vesicles (excluded shares 0.61, 0.11, 0.59, 0.65, 0.12, 0.65, 0.62)
+    t 1700000 f 0.25: kept 21/24 vesicles (excluded shares 0.13, 0.12, 0.47); removed 17; divisions a/b by seed 67/69 109/112 100/89 90/87 74/37; ratio 1.12 -> -
+    t 1700000 f 0.5: INVALID: kept 19/24 vesicles (excluded shares 0.13, 0.04, 0.18, 0.12, 0.47)
+    t 1700000 f 0.75: INVALID: kept 19/24 vesicles (excluded shares 0.13, 0.04, 0.18, 0.12, 0.47)
+M10_w9_s288361_t1600000 (checkpoints 1600000, 1700000): neutral
+    t 1600000 f 0.25: INVALID: kept 55/82 vesicles (excluded shares 0.10, 0.11, 0.05, 0.09, 0.50, 0.65, 0.78, 0.15, 0.92, 0.91, 0.77, 0.83, 0.68, 0.61, 0.07, 0.62, 0.46, 0.71, 0.75, 0.73, 0.69, 0.63, 0.10, 0.09, 0.08, 0.07, 0.27)
+    t 1600000 f 0.5: INVALID: kept 43/82 vesicles (excluded shares 0.03, 0.10, 0.11, 0.05, 0.35, 0.05, 0.09, 0.50, 0.50, 0.04, 0.65, 0.78, 0.15, 0.92, 0.91, 0.77, 0.83, 0.68, 0.61, 0.07, 0.62, 0.46, 0.71, 0.75, 0.04, 0.73, 0.69, 0.05, 0.63, 0.10, 0.06, 0.63, 0.09, 0.08, 0.31, 0.23, 0.07, 0.27, 0.22)
+    t 1600000 f 0.75: INVALID: kept 40/82 vesicles (excluded shares 0.03, 0.10, 0.11, 0.05, 0.35, 0.05, 0.09, 0.50, 0.50, 0.04, 0.44, 0.65, 0.78, 0.15, 0.92, 0.91, 0.77, 0.83, 0.68, 0.61, 0.07, 0.62, 0.46, 0.71, 0.75, 0.04, 0.73, 0.69, 0.05, 0.63, 0.10, 0.06, 0.63, 0.09, 0.18, 0.08, 0.31, 0.23, 0.07, 0.28, 0.27, 0.22)
+    t 1700000 f 0.25: kept 66/79 vesicles (excluded shares 0.40, 0.30, 0.83, 0.17, 0.10, 0.07, 0.42, 0.28, 0.09, 0.38, 0.15, 0.42, 0.34); removed 85; divisions a/b by seed 243/171 280/181 286/229 343/243 194/239; ratio 1.27 -> parasite
+    t 1700000 f 0.5: INVALID: kept 50/79 vesicles (excluded shares 0.28, 0.40, 0.50, 0.30, 0.30, 0.37, 0.04, 0.47, 0.04, 0.30, 0.44, 0.83, 0.17, 0.10, 0.07, 0.04, 0.42, 0.39, 0.04, 0.28, 0.31, 0.57, 0.50, 0.26, 0.09, 0.38, 0.15, 0.42, 0.34)
+    t 1700000 f 0.75: INVALID: kept 48/79 vesicles (excluded shares 0.28, 0.40, 0.50, 0.30, 0.30, 0.37, 0.04, 0.47, 0.04, 0.30, 0.44, 0.83, 0.17, 0.10, 0.07, 0.04, 0.42, 0.39, 0.04, 0.28, 0.31, 0.10, 0.57, 0.29, 0.50, 0.26, 0.09, 0.38, 0.15, 0.42, 0.34)
+M10_w9_s288361_t800000 (checkpoints 800000, 900000): untestable
+    t 800000 f 0.25: INVALID: kept 68/98 vesicles (excluded shares 0.13, 0.17, 0.48, 0.47, 0.67, 0.39, 0.38, 0.45, 0.49, 0.21, 0.45, 0.46, 0.57, 0.46, 0.48, 0.35, 0.07, 0.52, 0.30, 0.21, 0.45, 0.60, 0.56, 0.23, 0.15, 0.35, 0.20, 0.35, 0.41, 0.33)
+    t 800000 f 0.5: INVALID: kept 60/98 vesicles (excluded shares 0.65, 0.13, 0.17, 0.48, 0.47, 0.67, 0.39, 0.44, 0.38, 0.45, 0.49, 0.21, 0.45, 0.46, 0.57, 0.46, 0.48, 0.35, 0.07, 0.52, 0.60, 0.30, 0.21, 0.58, 0.45, 0.60, 0.56, 0.18, 0.23, 0.15, 0.04, 0.35, 0.20, 0.35, 0.41, 0.33, 0.23, 0.19)
+    t 800000 f 0.75: INVALID: kept 57/98 vesicles (excluded shares 0.29, 0.65, 0.25, 0.13, 0.17, 0.48, 0.47, 0.67, 0.39, 0.44, 0.38, 0.45, 0.49, 0.21, 0.45, 0.46, 0.57, 0.46, 0.48, 0.35, 0.07, 0.52, 0.60, 0.30, 0.21, 0.58, 0.45, 0.60, 0.56, 0.18, 0.23, 0.15, 0.04, 0.50, 0.35, 0.20, 0.35, 0.41, 0.33, 0.23, 0.19)
+    t 900000 f 0.25: INVALID: kept 44/76 vesicles (excluded shares 0.07, 0.41, 0.15, 0.75, 0.32, 0.71, 0.18, 0.10, 0.22, 0.86, 0.50, 0.45, 0.46, 0.63, 0.78, 0.46, 0.32, 0.33, 0.37, 0.41, 0.32, 0.46, 0.56, 0.50, 0.22, 0.08, 0.60, 0.11, 0.78, 0.33, 0.77, 0.09)
+    t 900000 f 0.5: INVALID: kept 38/76 vesicles (excluded shares 0.71, 0.07, 0.41, 0.15, 0.75, 0.32, 0.71, 0.18, 0.10, 0.22, 0.86, 0.50, 0.45, 0.46, 0.33, 0.63, 0.78, 0.46, 0.64, 0.32, 0.33, 0.37, 0.41, 0.32, 0.46, 0.56, 0.50, 0.22, 0.03, 0.08, 0.08, 0.60, 0.11, 0.78, 0.33, 0.77, 0.03, 0.09)
+    t 900000 f 0.75: INVALID: kept 35/76 vesicles (excluded shares 0.71, 0.07, 0.41, 0.15, 0.75, 0.32, 0.71, 0.18, 0.10, 0.22, 0.86, 0.50, 0.45, 0.46, 0.33, 0.63, 0.78, 0.46, 0.64, 0.32, 0.33, 0.41, 0.37, 0.41, 0.32, 0.46, 0.61, 0.56, 0.50, 0.22, 0.03, 0.32, 0.08, 0.08, 0.60, 0.11, 0.78, 0.33, 0.77, 0.03, 0.09)
+M10_w9_s290456_t1500000 (checkpoints 1500000, 1600000): neutral
+    t 1500000 f 0.25: kept 19/22 vesicles (excluded shares 0.94, 0.45, 0.88); removed 14; divisions a/b by seed 46/41 29/18 27/22 41/72 50/55; ratio 0.93 -> -
+    t 1500000 f 0.5: kept 18/22 vesicles (excluded shares 0.94, 0.45, 0.37, 0.88); removed 25; divisions a/b by seed 50/36 22/21 29/29 40/52 80/44; ratio 1.21 -> -
+    t 1500000 f 0.75: kept 18/22 vesicles (excluded shares 0.94, 0.45, 0.37, 0.88); removed 32; divisions a/b by seed 56/39 29/31 25/28 52/55 53/38; ratio 1.13 -> -
+    t 1600000 f 0.25: kept 28/33 vesicles (excluded shares 0.60, 0.73, 0.43, 0.53, 0.35); removed 24; divisions a/b by seed 98/88 84/177 107/117 143/451 72/222; ratio 0.48 -> helper
+    t 1600000 f 0.5: INVALID: kept 23/33 vesicles (excluded shares 0.04, 0.06, 0.04, 0.52, 0.03, 0.60, 0.73, 0.43, 0.53, 0.35)
+    t 1600000 f 0.75: INVALID: kept 23/33 vesicles (excluded shares 0.04, 0.06, 0.04, 0.52, 0.03, 0.60, 0.73, 0.43, 0.53, 0.35)
+M10_w9_s290456_t700000 (checkpoints 700000, 800000): neutral
+    t 700000 f 0.25: kept 22/25 vesicles (excluded shares 0.08, 0.35, 0.16); removed 19; divisions a/b by seed 42/69 80/121 52/53 62/75 63/100; ratio 0.72 -> helper
+    t 700000 f 0.5: kept 20/25 vesicles (excluded shares 0.08, 0.35, 0.30, 0.24, 0.16); removed 39; divisions a/b by seed 84/91 48/61 43/39 59/44 57/69; ratio 0.96 -> -
+    t 700000 f 0.75: INVALID: kept 19/25 vesicles (excluded shares 0.08, 0.18, 0.35, 0.30, 0.24, 0.16)
+    t 800000 f 0.25: INVALID: kept 29/42 vesicles (excluded shares 0.15, 0.76, 0.30, 0.61, 0.38, 0.50, 0.28, 0.39, 0.36, 0.21, 0.75, 0.89, 0.61)
+    t 800000 f 0.5: INVALID: kept 24/42 vesicles (excluded shares 0.15, 0.76, 0.30, 0.05, 0.61, 0.38, 0.50, 0.28, 0.39, 0.04, 0.36, 0.16, 0.21, 0.75, 0.89, 0.61, 0.04, 0.05)
+    t 800000 f 0.75: INVALID: kept 19/42 vesicles (excluded shares 0.50, 0.21, 0.15, 0.76, 0.30, 0.10, 0.05, 0.61, 0.38, 0.50, 0.28, 0.39, 0.04, 0.36, 0.16, 0.21, 0.75, 0.89, 0.61, 0.04, 0.35, 0.05, 0.14)
+M10_w9_s290835_t1000000 (checkpoints 1000000, 1100000): neutral
+    t 1000000 f 0.25: kept 36/44 vesicles (excluded shares 0.24, 0.21, 0.84, 0.68, 0.33, 0.54, 0.05, 0.10); removed 27; divisions a/b by seed 111/215 102/172 286/233 259/212 294/155; ratio 1.07 -> -
+    t 1000000 f 0.5: INVALID: kept 33/44 vesicles (excluded shares 0.03, 0.24, 0.21, 0.84, 0.68, 0.12, 0.33, 0.54, 0.05, 0.10, 0.05)
+    t 1000000 f 0.75: INVALID: kept 33/44 vesicles (excluded shares 0.03, 0.24, 0.21, 0.84, 0.68, 0.12, 0.33, 0.54, 0.05, 0.10, 0.05)
+    t 1100000 f 0.25: kept 37/43 vesicles (excluded shares 0.36, 0.06, 0.31, 0.21, 0.39, 0.47); removed 37; divisions a/b by seed 103/89 493/280 83/100 106/129 145/159; ratio 1.23 -> -
+    t 1100000 f 0.5: kept 36/43 vesicles (excluded shares 0.36, 0.06, 0.03, 0.31, 0.21, 0.39, 0.47); removed 79; divisions a/b by seed 91/58 178/110 88/83 105/115 175/151; ratio 1.23 -> parasite
+    t 1100000 f 0.75: INVALID: kept 33/43 vesicles (excluded shares 0.36, 0.06, 0.03, 0.31, 0.21, 0.36, 0.41, 0.24, 0.39, 0.47)
+M10_w9_s290835_t1700000 (checkpoints 1700000, 1800000): neutral
+    t 1700000 f 0.25: INVALID: kept 28/39 vesicles (excluded shares 0.15, 0.67, 0.68, 0.40, 0.79, 0.43, 0.48, 0.09, 0.23, 0.60, 0.39)
+    t 1700000 f 0.5: INVALID: kept 26/39 vesicles (excluded shares 0.15, 0.53, 0.67, 0.68, 0.40, 0.32, 0.79, 0.43, 0.48, 0.09, 0.23, 0.60, 0.39)
+    t 1700000 f 0.75: INVALID: kept 21/39 vesicles (excluded shares 0.15, 0.56, 0.53, 0.10, 0.67, 0.68, 0.40, 0.32, 0.79, 0.43, 0.48, 0.09, 0.48, 0.08, 0.23, 0.60, 0.39, 0.29)
+    t 1800000 f 0.25: kept 27/30 vesicles (excluded shares 0.14, 0.46, 0.29); removed 32; divisions a/b by seed 94/175 65/93 88/143 574/427 436/575; ratio 0.89 -> helper
+    t 1800000 f 0.5: kept 24/30 vesicles (excluded shares 0.14, 0.69, 0.10, 0.46, 0.29, 0.63); removed 47; divisions a/b by seed 817/250 59/45 80/67 71/125 840/110; ratio 3.13 -> parasite
+    t 1800000 f 0.75: INVALID: kept 21/30 vesicles (excluded shares 0.14, 0.69, 0.08, 0.10, 0.13, 0.46, 0.29, 0.30, 0.63)
