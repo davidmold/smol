@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stringmol / smol — How the GPU Version Works</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-soft: #f3f1eb;
+    --ink: #1c1e22;
+    --ink-muted: #565b66;
+    --border: #e5e2d9;
+    --teal: #0f6b6e;
+    --teal-soft: #eaf4f4;
+    --teal-border: #b8dcdd;
+    --amber: #b85624;
+    --amber-soft: #fdf2ec;
+    --amber-border: #efc8b4;
+    --slate: #3a4f66;
+    --slate-soft: #eef2f6;
+    --shadow: 0 1px 3px rgba(20, 24, 31, 0.05), 0 8px 24px rgba(20, 24, 31, 0.04);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16.5px;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top navigation bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(250, 249, 246, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand span { color: var(--teal); }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 14px;
+  }
+  .nav-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--teal); }
+
+  /* Main container */
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 44px 24px 88px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 40px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1, h2, h3 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.2vw, 2.85rem);
+    line-height: 1.16;
+    margin: 0 0 16px;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 18.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    margin: 0 0 24px;
+    max-width: 740px;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .meta-strip strong { color: var(--ink); font-weight: 600; }
+
+  /* Question box */
+  .question-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+    margin: 28px 0 40px;
+  }
+  .question-box .q-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  .question-box .q-text {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    line-height: 1.45;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .question-box p:last-child {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+
+  /* Section headers */
+  .part-banner {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 56px 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .part-tag {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .part-tag.a { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .part-tag.b { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .part-banner h2 {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+    line-height: 1.25;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    margin: 28px 0 10px;
+    line-height: 1.3;
+  }
+
+  p { margin: 0 0 15px; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.87em;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #2b2f36;
+  }
+
+  /* Verdict callout */
+  .verdict {
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 20px 0 28px;
+  }
+  .verdict.teal {
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+  }
+  .verdict.amber {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+  }
+  .verdict-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .verdict.teal .verdict-title { color: var(--teal); }
+  .verdict.amber .verdict-title { color: var(--amber); }
+  .verdict p { margin: 0; font-size: 15.8px; color: var(--ink); }
+
+  /* Stat strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    margin: 22px 0 30px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-num {
+    font-family: Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .stat-card.amber .stat-num { color: var(--amber); }
+  .stat-label {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* Diagram figure */
+  .diagram-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 14px;
+    margin: 26px 0 32px;
+    box-shadow: var(--shadow);
+  }
+  .diagram-card figcaption {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .diagram-card svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Finding cards */
+  .finding {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 18px 0;
+    box-shadow: var(--shadow);
+  }
+  .finding-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .finding-num {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .finding.b-card .finding-num {
+    background: var(--amber);
+    width: auto;
+    border-radius: 6px;
+    padding: 2px 9px;
+    height: auto;
+  }
+  .finding-head h3 {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+  .finding p:last-child, .finding ul:last-child { margin-bottom: 0; }
+  .finding ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  .finding li { margin-bottom: 6px; font-size: 15.2px; }
+  .finding li:last-child { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  .badge.live { background: #e2f5e9; color: #1b6e3c; border: 1px solid #b4e2c5; }
+  .badge.next { background: var(--slate-soft); color: var(--slate); border: 1px solid #cfd8e3; }
+  .badge.done { background: #f6ece6; color: #8a4419; border: 1px solid #e8cbb9; }
+
+  /* Two-column comparison */
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+    margin: 20px 0 28px;
+  }
+  .col-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .col-box h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate);
+  }
+  .col-box p { margin: 0; font-size: 15px; color: var(--ink-muted); }
+  .col-box p strong { color: var(--ink); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 14.5px;
+    box-shadow: var(--shadow);
+  }
+  th {
+    text-align: left;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.muted { color: var(--ink-muted); }
+
+  /* Note / sidebar */
+  .sidebar-note {
+    background: var(--slate-soft);
+    border: 1px solid #d5dde7;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 26px 0;
+    font-size: 14.8px;
+    color: #2f3b4a;
+  }
+  .sidebar-note strong { color: var(--ink); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 28px 16px 64px; }
+    .finding, .question-box { padding: 18px; }
+    .topbar-inner { padding: 10px 16px; }
+  }
+
+  @media print {
+    .topbar { display: none; }
+    body { background: #fff; font-size: 11pt; }
+    .finding, .stat-card, .diagram-card, .col-box, table { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+
+<style>
+  /* additions for this page */
+  .steps-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 22px 0 30px;
+    counter-reset: step;
+  }
+  .step-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--teal);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    font-size: 13.8px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+  .step-box .when {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .step-box strong { color: var(--ink); display: block; margin-bottom: 3px; font-size: 14.5px; }
+  .yes { color: #1b6e3c; font-weight: 600; }
+  .no { color: #8a4419; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">Stringmol <span>/ smol</span></a>
+    <nav class="nav-links">
+      <a href="#short">Short Answer</a>
+      <a href="#problem">Why It Was Hard</a>
+      <a href="#phased">The Trick</a>
+      <a href="#gpu">On the GPU</a>
+      <a href="#same">Same Results</a>
+      <a href="#compare">CPU vs GPU</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <section class="hero">
+    <div class="eyebrow">Technical Summary &middot; December 2026</div>
+    <h1>How We Run Stringmol on a Graphics Card</h1>
+    <p class="subtitle">
+      A plain-language account of how <code>smol</code> gained a GPU version, how it differs from the
+      CPU version, and why we can trust that it computes exactly the same thing.
+    </p>
+    <div class="meta-strip">
+      <span><strong>Hardware:</strong> 2 &times; NVIDIA RTX 5060 Ti (16 GB), consumer cards</span>
+      <span><strong>Built:</strong> 3&ndash;6 December 2026</span>
+      <span><strong>Output:</strong> byte-identical to CPU <code>smol</code></span>
+      <span><strong>Detail:</strong> <code>docs/findings.md</code> sections 40&ndash;49</span>
+    </div>
+  </section>
+
+  <section class="question-box" id="short">
+    <div class="q-label">The Short Answer</div>
+    <p class="q-text">
+      The GPU version is not a new simulator. It computes the same steps as the CPU version and writes
+      the same files, byte for byte; it just does many molecules at once.
+    </p>
+    <p>
+      To make that possible we first changed <em>the order</em> in which molecules take their turns,
+      so that many can act at the same time without interfering. That new order was tested as
+      science, against the original, before any GPU code was written. The GPU version then had to
+      reproduce the CPU version exactly, and it does: across 100 complete rerun experiments, every one
+      of 796 output files matched.
+    </p>
+  </section>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num">4&times;</div>
+      <div class="stat-label">faster than 8 CPU cores on the big 400&times;300 world (about 20&times; one core)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">~6&times;</div>
+      <div class="stat-label">faster than 8 CPU cores on the big energy + lysis (B1) world</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">64</div>
+      <div class="stat-label">small worlds run side by side on one card, about 2.6&times; the whole CPU</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">0</div>
+      <div class="stat-label">differences in 796 output files from 100 full-length reruns</div>
+    </div>
+  </div>
+
+  <!-- ==================== THE PROBLEM ==================== -->
+  <section id="problem">
+    <div class="part-banner">
+      <span class="part-tag b">The Problem</span>
+      <h2>Why Stringmol Doesn't Naturally Run in Parallel</h2>
+    </div>
+    <p>
+      In Stringmol as published, each time step visits every molecule in a fresh random order, one at
+      a time. Each molecule sees everything the molecules before it did in that step: who is now bound
+      to whom, which cells were just filled. That makes the update <strong>inherently
+      sequential</strong>. Two molecules can't take their turns at the same moment, because the second
+      might depend on what the first did. So however many cores a computer has, one world used one.
+    </p>
+    <p>
+      Profiling the CPU version also showed where the time went: about <strong>73% of a big world's
+      time was spent waiting for memory</strong>, fetching each molecule's data, and only about 17%
+      running its instructions. Little arithmetic and lots of scattered memory reads is exactly the
+      kind of work graphics cards are built to hide, provided there are thousands of independent jobs
+      to switch between. The question was how to make the molecules independent.
+    </p>
+  </section>
+
+  <!-- ==================== THE TRICK ==================== -->
+  <section id="phased">
+    <div class="part-banner">
+      <span class="part-tag a">Step 1 &middot; On the CPU</span>
+      <h2>The Trick: Take Turns by Colour</h2>
+    </div>
+
+    <figure class="diagram-card">
+        <svg viewBox="0 0 840 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Original one-at-a-time update compared with the phased update">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b85624"/></marker></defs>
+        <text x="20" y="26" font-size="11" font-weight="700" fill="#b85624" letter-spacing="0.07em">ORIGINAL UPDATE</text>
+        <text x="20" y="46" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#1c1e22">One molecule at a time</text>
+        <rect x="40" y="66" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="70" y="66" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="100" y="66" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="130" y="66" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="160" y="66" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="190" y="66" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="220" y="66" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="250" y="66" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="280" y="66" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="40" y="96" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="70" y="96" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="100" y="96" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="130" y="96" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="160" y="96" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="190" y="96" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="220" y="96" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="250" y="96" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="280" y="96" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="40" y="126" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="70" y="126" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="100" y="126" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="130" y="126" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="160" y="126" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="190" y="126" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="220" y="126" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="250" y="126" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="280" y="126" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="40" y="156" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="70" y="156" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="100" y="156" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="130" y="156" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="160" y="156" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="190" y="156" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="220" y="156" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="250" y="156" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="280" y="156" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="40" y="186" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="70" y="186" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="100" y="186" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="130" y="186" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="160" y="186" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="190" y="186" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="220" y="186" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="250" y="186" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="280" y="186" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="40" y="216" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="70" y="216" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="100" y="216" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="130" y="216" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="160" y="216" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="190" y="216" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="220" y="216" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="250" y="216" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <rect x="280" y="216" width="28" height="28" rx="3" fill="#f3f1eb" stroke="#e5e2d9"/>
+        <line x1="84" y1="200" x2="234" y2="110" stroke="#b85624" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <line x1="234" y1="110" x2="144" y2="140" stroke="#b85624" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <line x1="144" y1="140" x2="264" y2="200" stroke="#b85624" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <line x1="264" y1="200" x2="114" y2="80" stroke="#b85624" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <line x1="114" y1="80" x2="204" y2="170" stroke="#b85624" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <circle cx="84" cy="200" r="10" fill="#b85624"/>
+        <text x="84" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">1</text>
+        <circle cx="234" cy="110" r="10" fill="#b85624"/>
+        <text x="234" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">2</text>
+        <circle cx="144" cy="140" r="10" fill="#b85624"/>
+        <text x="144" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">3</text>
+        <circle cx="264" cy="200" r="10" fill="#b85624"/>
+        <text x="264" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">4</text>
+        <circle cx="114" cy="80" r="10" fill="#b85624"/>
+        <text x="114" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">5</text>
+        <circle cx="204" cy="170" r="10" fill="#b85624"/>
+        <text x="204" y="174" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">6</text>
+        <text x="40" y="270" font-size="12.5" fill="#3a3d45">Each step visits every molecule in a fresh</text>
+        <text x="40" y="288" font-size="12.5" fill="#3a3d45">random order. Each one sees what the one</text>
+        <text x="40" y="306" font-size="12.5" fill="#3a3d45">before it did, so only one core can do the work.</text>
+        <line x1="420" y1="20" x2="420" y2="314" stroke="#e5e2d9" stroke-width="1.5"/>
+        <text x="450" y="26" font-size="11" font-weight="700" fill="#0f6b6e" letter-spacing="0.07em">PHASED UPDATE</text>
+        <text x="450" y="46" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#1c1e22">Many at once, never touching</text>
+        <rect x="470" y="66" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="500" y="66" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="530" y="66" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="560" y="66" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="590" y="66" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="620" y="66" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="650" y="66" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="680" y="66" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="710" y="66" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="470" y="96" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="500" y="96" width="28" height="28" rx="3" fill="#0f6b6e" stroke="#b8dcdd"/>
+        <rect x="530" y="96" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="560" y="96" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="590" y="96" width="28" height="28" rx="3" fill="#0f6b6e" stroke="#b8dcdd"/>
+        <rect x="620" y="96" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="650" y="96" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="680" y="96" width="28" height="28" rx="3" fill="#0f6b6e" stroke="#b8dcdd"/>
+        <rect x="710" y="96" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="470" y="126" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="500" y="126" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="530" y="126" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="560" y="126" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="590" y="126" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="620" y="126" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="650" y="126" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="680" y="126" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="710" y="126" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="470" y="156" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="500" y="156" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="530" y="156" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="560" y="156" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="590" y="156" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="620" y="156" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="650" y="156" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="680" y="156" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="710" y="156" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="470" y="186" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="500" y="186" width="28" height="28" rx="3" fill="#0f6b6e" stroke="#b8dcdd"/>
+        <rect x="530" y="186" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="560" y="186" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="590" y="186" width="28" height="28" rx="3" fill="#0f6b6e" stroke="#b8dcdd"/>
+        <rect x="620" y="186" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="650" y="186" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="680" y="186" width="28" height="28" rx="3" fill="#0f6b6e" stroke="#b8dcdd"/>
+        <rect x="710" y="186" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="470" y="216" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="500" y="216" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="530" y="216" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="560" y="216" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="590" y="216" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="620" y="216" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="650" y="216" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="680" y="216" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="710" y="216" width="28" height="28" rx="3" fill="#eaf4f4" stroke="#b8dcdd"/>
+        <rect x="468" y="64" width="92" height="92" rx="5" fill="none" stroke="#0f6b6e" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="558" y="64" width="92" height="92" rx="5" fill="none" stroke="#0f6b6e" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="648" y="64" width="92" height="92" rx="5" fill="none" stroke="#0f6b6e" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="468" y="154" width="92" height="92" rx="5" fill="none" stroke="#0f6b6e" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="558" y="154" width="92" height="92" rx="5" fill="none" stroke="#0f6b6e" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="648" y="154" width="92" height="92" rx="5" fill="none" stroke="#0f6b6e" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <text x="470" y="270" font-size="12.5" fill="#3a3d45">A molecule only ever touches its own cell and</text>
+        <text x="470" y="288" font-size="12.5" fill="#3a3d45">the 8 around it (dashed). Cells of one colour sit</text>
+        <text x="470" y="306" font-size="12.5" fill="#3a3d45">3 apart, so all of them can act at the same time.</text>
+        </svg>
+      <figcaption>
+        <strong>The phased update.</strong> The grid is coloured in 3&times;3 blocks (20 colours on the
+        standard 125&times;100 grid, 12 on 400&times;300). Each step, the colours come up in a random
+        order, and in each <em>phase</em> every molecule on that colour acts at once.
+      </figcaption>
+    </figure>
+
+    <p>
+      The key fact is that a Stringmol reaction is <strong>local</strong>. Whatever a molecule does
+      (binding a neighbour, copying, cutting, placing a product), it only touches its own cell and the
+      eight around it. We checked this by reading every code path, and debug builds check it on every
+      memory access. So two molecules at least three cells apart can never interfere, and they can act
+      simultaneously. Colouring the grid guarantees that all molecules of one colour are that far apart.
+    </p>
+
+    <div class="two-col">
+      <div class="col-box">
+        <h4>Same answer however it's split</h4>
+        <p>
+          Each molecule's turn gets its <strong>own random-number stream</strong>, seeded from the run's
+          seed, the step number and its cell. So its dice rolls don't depend on which processor runs it,
+          or when. Bookkeeping that needs a single order (numbering new species, filing new molecules,
+          writing logs) is done after each phase in cell order. Result: <strong>identical output on 1,
+          2, 4 or 8 threads</strong>.
+        </p>
+      </div>
+      <div class="col-box">
+        <h4>One deliberate rule change</h4>
+        <p>
+          In the original update a bound pair takes its turn when <em>either</em> member comes up. In the
+          phased update it acts only from its <strong>active</strong> member's cell. Either way each pair
+          acts once per step. This, and the colour order itself, are the only changes to the rules.
+        </p>
+      </div>
+    </div>
+
+    <h3>Tested as science before anything was built on it</h3>
+    <p>
+      A different turn order could, in principle, change how the chemistry evolves. So before any GPU
+      work, the phased update was compared with the original in a test whose measures and pass rule
+      were fixed in advance.
+    </p>
+    <table>
+      <thead>
+        <tr><th style="width:38%">Test</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>30 matched seeds to 2M steps</strong>, compared on survival, molecule length,
+            population size, parasitic and mutual shares, self-scanning replicators, and evolutionary
+            activity (QNN)</td>
+          <td>No measure differed after correcting for multiple comparisons. Grid snapshots showed the same
+            patterns: replicator patches with parasites at their edges.</td>
+        </tr>
+        <tr>
+          <td><strong>Follow-up on survival</strong>, the one measure with a visible gap: both versions
+            brought to 100 seeds, run to 500k</td>
+          <td>67 of 100 alive (original) against 59 of 100 (phased), p&nbsp;=&nbsp;0.31. On the 70 fresh
+            seeds alone: 50 against 51. The early gap was chance.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="verdict teal">
+      <div class="verdict-title">What we claim, and what we don't</div>
+      <p>
+        <strong>No detectable difference at these sample sizes</strong> on the measures we use. That is
+        not a proof of equivalence. The original update is still in <code>smol</code> unchanged
+        (<code>PHASED 0</code> is the default) and remains the reference.
+      </p>
+    </div>
+    <p>
+      On its own, the phased update already made a big world run about 4&ndash;5&times; faster on 8
+      CPU cores. But its real value was that it turned each phase into thousands of independent jobs,
+      which is what a GPU needs.
+    </p>
+  </section>
+
+  <!-- ==================== ON THE GPU ==================== -->
+  <section id="gpu">
+    <div class="part-banner">
+      <span class="part-tag a">Step 2 &middot; On the GPU</span>
+      <h2>Moving the Phases onto a Graphics Card</h2>
+    </div>
+
+    <p>
+      A graphics card runs tens of thousands of small threads at once. In the GPU version, each phase
+      gives <strong>one thread to each cell of the current colour</strong>, and every thread runs the
+      same chemistry code as the CPU version: bind, execute instructions, copy with mutation, cut,
+      place products.
+    </p>
+
+    <figure class="diagram-card">
+        <svg viewBox="0 0 840 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One simulation step on the GPU">
+        <defs><marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f6b6e"/></marker></defs>
+        <rect x="200" y="20" width="440" height="190" rx="14" fill="#f3f1eb" stroke="#e5e2d9" stroke-dasharray="6 4"/>
+        <text x="420" y="40" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="0.07em" fill="#565b66">REPEATED FOR EACH COLOUR (12 TO 20 PER STEP)</text>
+        <rect x="20" y="70" width="160" height="96" rx="10" fill="#ffffff" stroke="#b8dcdd" stroke-width="1.5"/>
+        <text x="34" y="90" font-size="10.5" font-weight="700" letter-spacing="0.07em" fill="#0f6b6e">CPU</text>
+        <text x="34" y="110" font-family="Georgia, serif" font-size="14.5" font-weight="700" fill="#1c1e22">Pick the order</text>
+        <text x="34" y="130" font-size="12" fill="#565b66">the step's colour order,</text>
+        <text x="34" y="146" font-size="12" fill="#565b66">from the run's seed</text>
+        <rect x="220" y="70" width="190" height="96" rx="10" fill="#0f6b6e" stroke="#0f6b6e" stroke-width="1.5"/>
+        <text x="234" y="90" font-size="10.5" font-weight="700" letter-spacing="0.07em" fill="#b8dcdd">GPU</text>
+        <text x="234" y="110" font-family="Georgia, serif" font-size="14.5" font-weight="700" fill="#ffffff">Act</text>
+        <text x="234" y="130" font-size="12" fill="#eaf4f4">one GPU thread per cell</text>
+        <text x="234" y="146" font-size="12" fill="#eaf4f4">of this colour, all at once</text>
+        <rect x="430" y="70" width="190" height="96" rx="10" fill="#ffffff" stroke="#b8dcdd" stroke-width="1.5"/>
+        <text x="444" y="90" font-size="10.5" font-weight="700" letter-spacing="0.07em" fill="#0f6b6e">GPU</text>
+        <text x="444" y="110" font-family="Georgia, serif" font-size="14.5" font-weight="700" fill="#1c1e22">Tidy up</text>
+        <text x="444" y="130" font-size="12" fill="#565b66">new molecules, deaths, new</text>
+        <text x="444" y="146" font-size="12" fill="#565b66">species, applied in cell order</text>
+        <rect x="660" y="70" width="160" height="96" rx="10" fill="#ffffff" stroke="#b8dcdd" stroke-width="1.5"/>
+        <text x="674" y="90" font-size="10.5" font-weight="700" letter-spacing="0.07em" fill="#0f6b6e">CPU</text>
+        <text x="674" y="110" font-family="Georgia, serif" font-size="14.5" font-weight="700" fill="#1c1e22">Write the files</text>
+        <text x="674" y="130" font-size="12" fill="#565b66">species numbers, logs,</text>
+        <text x="674" y="146" font-size="12" fill="#565b66">checkpoints, as in smol</text>
+        <line x1="182" y1="118" x2="216" y2="118" stroke="#0f6b6e" stroke-width="1.8" marker-end="url(#arrT)"/>
+        <line x1="412" y1="118" x2="426" y2="118" stroke="#0f6b6e" stroke-width="1.8" marker-end="url(#arrT)"/>
+        <line x1="622" y1="118" x2="656" y2="118" stroke="#0f6b6e" stroke-width="1.8" marker-end="url(#arrT)"/>
+        <path d="M525,168 C525,198 315,198 315,172" fill="none" stroke="#0f6b6e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrT)"/>
+        <text x="420" y="204" text-anchor="middle" font-size="11.5" fill="#0f6b6e">next colour</text>
+        <text x="420" y="238" text-anchor="middle" font-size="12" fill="#565b66">The chemistry itself (binding, running instructions, copying, cutting) all happens in the Act box.</text>
+        </svg>
+      <figcaption>
+        <strong>One simulation step on the GPU.</strong> The CPU only sets the order and does the
+        paperwork; the chemistry runs on the card. The GPU program reuses <code>smol</code>'s own
+        code for reading settings, writing logs and checkpoints, so the files come out identical.
+      </figcaption>
+    </figure>
+
+    <h3>How we built it: small steps, each with a pass/fail gate</h3>
+    <div class="steps-row">
+      <div class="step-box"><div class="when">3 Dec</div><strong>Phased update</strong>
+        Built on the CPU, gated for identical output on any thread count, then validated as science.</div>
+      <div class="step-box"><div class="when">4 Dec</div><strong>Feasibility test</strong>
+        A time-boxed trial with a rule fixed up front: exact, and at least 3&times; faster, or stop.
+        It passed.</div>
+      <div class="step-box"><div class="when">4 Dec</div><strong>Full build</strong>
+        Every log file <code>smol</code> writes, then the B1 energy + lysis chemistry, each stage
+        gated against the CPU.</div>
+      <div class="step-box"><div class="when">5 Dec</div><strong>Acceptance tests</strong>
+        Full-length reruns of real experiments, a long big-world window, and crash recovery.</div>
+      <div class="step-box"><div class="when">6 Dec</div><strong>In use</strong>
+        The 128-world B1 ensemble ran overnight; B2 compartments were built GPU-only.</div>
+    </div>
+
+    <h3>Making a GPU give exactly the CPU's answer</h3>
+    <p>
+      GPUs are usually allowed to be slightly different from CPUs: different rounding, sums added in a
+      different order. We made <strong>exactness the rule</strong>: a feature that couldn't be made exact
+      was left out rather than approximated. In practice that meant:
+    </p>
+    <ul>
+      <li><strong>The same dice rolls:</strong> the same random-number generator, seeded the same way
+        for each molecule's turn as on the CPU.</li>
+      <li><strong>The same arithmetic:</strong> the same precision as the CPU code at every comparison,
+        and the GPU compiler's shortcut of fusing a multiply and an add switched off, because it rounds
+        differently.</li>
+      <li><strong>The same order wherever order matters:</strong> new molecules and deaths are applied in
+        cell order; the B1 energy ledger's running totals are added up on the CPU in exactly the CPU
+        version's order, from records the GPU writes in that order.</li>
+      <li><strong>The same species numbers:</strong> on the card, each sequence is identified by a
+        fingerprint (a 128-bit hash); the CPU then hands out species numbers in the same order the CPU
+        version would.</li>
+    </ul>
+
+    <h3>Where the speed came from</h3>
+    <p>
+      The first exact GPU version was slow: 19 steps per second on the big world, slower than one CPU
+      core. Almost all of the time went on one thing, <strong>binding</strong>: the sequence alignment
+      that decides whether two neighbours bind, which is the only heavy computation in a step.
+    </p>
+    <table>
+      <thead>
+        <tr><th style="width:62%">Change</th><th>Big world, steps/s</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>First exact version (each alignment done by a single thread)</td><td>19</td></tr>
+        <tr><td>Long alignments shared by a group of 32 threads working together</td><td>270</td></tr>
+        <tr><td>A memory of past binding results, kept on the card (about 98% of attempts are repeats)</td><td>871</td></tr>
+        <tr><td>Tidy-up once per step instead of once per phase (proven to give the same result)</td><td>1,190</td></tr>
+        <tr><td>Tuning after a code review (tighter memory layout, faster tidy-up)</td><td>1,521</td></tr>
+        <tr><td>Alignment rewritten to avoid branching inside its inner loop</td><td><strong>2,404</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="sidebar-note">
+      <strong>A lesson from the tuning:</strong> two plausible explanations for what was slow (threads
+      waiting for each other, and memory delays) were both wrong. Timing each piece and reading what the
+      compiler actually produced showed the cost was instructions spent on branching. Every change in
+      the table was checked against the CPU, step by step, before it was kept.
+    </div>
+  </section>
+
+  <!-- ==================== SAME RESULTS ==================== -->
+  <section id="same">
+    <div class="part-banner">
+      <span class="part-tag a">The Checks</span>
+      <h2>How We Know It Computes the Same Thing</h2>
+    </div>
+    <p>
+      Because the output is byte-identical, every check already made on the phased update carries over to
+      the GPU version with no new science runs needed. The CPU version stays as a reference that any
+      GPU result can be checked against, step by step. The checks, each with its pass rule fixed before
+      it ran:
+    </p>
+    <table>
+      <thead>
+        <tr><th style="width:40%">Check</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Step-by-step comparison</strong>: the GPU's whole world state compared with the CPU's
+            after every step</td>
+          <td class="yes">Identical at every step, on every world tested</td>
+        </tr>
+        <tr>
+          <td><strong>100 real experiments rerun from scratch</strong> on the GPU: the 30 phased validation
+            runs (to 2M steps) and the 70 survival runs (to 500k)</td>
+          <td class="yes">All 796 output files identical (populations, species, copy logs, checkpoints)</td>
+        </tr>
+        <tr>
+          <td><strong>The big B1 world</strong> (400&times;300, energy + lysis), 200,000 steps from its
+            10M-step checkpoint</td>
+          <td class="yes">All 13 files identical; about 2 minutes on the GPU against 9.5 minutes on 8 CPU cores</td>
+        </tr>
+        <tr>
+          <td><strong>Crash and recover</strong>: a run killed mid-way, trimmed back to its last
+            checkpoint and resumed, in all four combinations of GPU and CPU</td>
+          <td class="yes">Identical to a run that never crashed, even when started on one program and
+            finished on the other</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      The checks have also caught real bugs: in the B2 compartment code, comparing the two cards world by
+      world found a species-labelling race, which was fixed before any results were taken.
+    </p>
+  </section>
+
+  <!-- ==================== COMPARE ==================== -->
+  <section id="compare">
+    <div class="part-banner">
+      <span class="part-tag b">In Practice</span>
+      <h2>CPU or GPU: Which to Use When</h2>
+    </div>
+
+    <figure class="diagram-card">
+        <svg viewBox="0 0 840 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Steps per second for the 400 by 300 world">
+        <text x="20" y="24" font-size="11" font-weight="700" letter-spacing="0.07em" fill="#565b66">BIG WORLD (400 &#xd7; 300, ABOUT 116,000 MOLECULES): SIMULATION STEPS PER SECOND</text>
+        <text x="238" y="67" text-anchor="end" font-size="13" fill="#1c1e22">CPU, original update (1 core)</text>
+        <rect x="250" y="50" width="26" height="26" rx="4" fill="#b85624"/>
+        <text x="284" y="68" font-size="13" font-weight="700" fill="#b85624">123</text>
+        <text x="238" y="113" text-anchor="end" font-size="13" fill="#1c1e22">CPU, phased update (8 cores)</text>
+        <rect x="250" y="96" width="120" height="26" rx="4" fill="#3a4f66"/>
+        <text x="378" y="114" font-size="13" font-weight="700" fill="#3a4f66">576</text>
+        <text x="238" y="159" text-anchor="end" font-size="13" fill="#1c1e22">GPU, one card</text>
+        <rect x="250" y="142" width="500" height="26" rx="4" fill="#0f6b6e"/>
+        <text x="758" y="160" font-size="13" font-weight="700" fill="#0f6b6e">2,404</text>
+        <text x="20" y="190" font-size="12" fill="#565b66">Same world, same output. At 2,404 steps/s, a million steps takes about 7 minutes; on one core it takes over 2 hours.</text>
+        </svg>
+      <figcaption>
+        <strong>Speed on the big world.</strong> Measured on aida with nothing else running, with the
+        world's normal logging switched on.
+      </figcaption>
+    </figure>
+
+    <p>
+      The GPU wins when there is a lot of parallel work: a big world, or many small worlds run side by
+      side as one batch (one batch per card, and the two cards run at once without slowing each other).
+      A single small world doesn't give it enough to do: a 125&times;100 world has only about 270
+      turns to take per phase, so the 8-core CPU is faster there.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28%"></th>
+          <th>CPU, original update</th>
+          <th>CPU, phased update</th>
+          <th>GPU</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Turn order</strong></td>
+          <td>Random, one molecule at a time</td>
+          <td>By colour</td>
+          <td>By colour (identical to the phased CPU)</td>
+        </tr>
+        <tr>
+          <td><strong>One small world</strong> (125&times;100, ~9k molecules)</td>
+          <td>1,919 steps/s</td>
+          <td><strong>4,606</strong> steps/s (8 cores)</td>
+          <td>3,280 steps/s</td>
+        </tr>
+        <tr>
+          <td><strong>Big world</strong> (400&times;300, ~116k molecules)</td>
+          <td>123 steps/s</td>
+          <td>576 steps/s (8 cores)</td>
+          <td><strong>2,404</strong> steps/s</td>
+        </tr>
+        <tr>
+          <td><strong>Many small worlds</strong></td>
+          <td colspan="2">10 single-core runs at once, about 65M molecule-steps/s in total</td>
+          <td><strong>171M</strong> molecule-steps/s for 64 worlds on one card</td>
+        </tr>
+        <tr>
+          <td><strong>Chemistry options</strong></td>
+          <td>Everything</td>
+          <td>All except two-sided reactions, strand displacement and a few others</td>
+          <td>Classic chemistry, B1 energy + lysis, and B2 compartments (GPU only)</td>
+        </tr>
+        <tr>
+          <td><strong>Best for</strong></td>
+          <td class="muted">Reference runs; options the others lack</td>
+          <td class="muted">Single small worlds; parasite-blocking experiments</td>
+          <td class="muted">Big worlds and batches of many seeds</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      For scale against the original C++ Stringmol: on the same 125&times;100 world from one of the
+      published runs, the C++ with its pending speed-up changes ran at about 173 steps/s on one core,
+      and <code>smol</code> on one core at about 1,900, roughly 11&times;. Those runs follow different
+      random sequences, so that comparison is of speed only.
+    </p>
+
+    <h3>What it doesn't do (yet), and why</h3>
+    <ul>
+      <li><strong>Parasite-blocking experiments stay on the CPU.</strong> Their extra test runs a trial
+        copy of a molecule, which can take up to 15,000 instruction steps on a single GPU thread while the
+        whole phase waits. Measured first, it would have gained little, so it was not built.</li>
+      <li><strong>Very long molecules slow it down.</strong> Where strings run to hundreds or thousands
+        of symbols, the longest alignment in each phase sets the pace.</li>
+      <li><strong>Options that reach further than one cell</strong> (two-sided reactions, strand
+        displacement) don't fit the 3&times;3 colouring as it stands. They could, with a wider spacing
+        and more colours, if an experiment needs them.</li>
+    </ul>
+
+    <div class="verdict amber">
+      <div class="verdict-title">What it has made possible</div>
+      <p>
+        The 128-world B1 ensemble to 10M steps ran overnight. The 30 validation worlds to 2M steps took
+        42 minutes on one card, while the other card ran 70 more worlds. Run lengths that used to take
+        days are now hours, which is what makes the searches planned for Part&nbsp;B affordable.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Stringmol / <code>smol</code> &middot; How the GPU version works, for general readers</span>
+    <span>Specs: <code>docs/phased_update.md</code> &middot; <code>docs/gpu_phased_spike.md</code> &middot; <code>docs/gpu_buildout.md</code> &middot; results: <code>docs/findings.md</code> &sect;40&ndash;49</span>
+  </footer>
+
+</main>
+</body>
+</html>
