@@ -1822,14 +1822,20 @@ fn bench_align(args: &[String]) {
     }
 }
 
-/// smol-gpu knockout CKPT OUTDIR CELLS: B2a Stage 1's knockout (experiments/b2/B2_PLAN.md), on
-/// the host only. Removes the molecules on the cells listed in the file CELLS (lines "x y", the
-/// checkpoint's molecule coordinates) with World::knock_out (a removed molecule's partner is
-/// freed), and writes the result as OUTDIR's checkpoint at the same step (same config, RNG and
-/// species counter), to be resumed with --reseed.
+/// smol-gpu knockout CKPT OUTDIR CELLS [--filler SEQ]: B2a Stage 1's knockout
+/// (experiments/b2/B2_PLAN.md), on the host only. Removes the molecules on the cells listed in the
+/// file CELLS (lines "x y", the checkpoint's molecule coordinates) with World::knock_out (a
+/// removed molecule's partner is freed), or with --filler replaces each by a free molecule SEQ
+/// (World::replace_with), and writes the result as OUTDIR's checkpoint at the same step (same
+/// config and RNG), to be resumed with --reseed.
 fn knockout_cmd(a: &[String]) {
+    let filler = a.iter().position(|x| x == "--filler").map(|i| a.get(i + 1).unwrap_or_else(|| die("--filler needs SEQ")).clone());
+    let a: Vec<String> = match a.iter().position(|x| x == "--filler") {
+        Some(i) => a[..i].iter().chain(a[i + 2..].iter()).cloned().collect(),
+        None => a.to_vec(),
+    };
     if a.len() != 3 {
-        die("usage: smol-gpu knockout CKPT OUTDIR CELLS");
+        die("usage: smol-gpu knockout CKPT OUTDIR CELLS [--filler SEQ]");
     }
     let path = Path::new(&a[0]);
     let text = read_gz(path);
@@ -1857,11 +1863,18 @@ fn knockout_cmd(a: &[String]) {
         fn product(&mut self, _: u32, _: u32, _: u32, _: bool) {}
     }
     let empty = cells.iter().filter(|&&c| world.grid()[c] == 0).count();
-    let removed = world.knock_out(&cells, &mut Nop);
+    let removed = match &filler {
+        Some(f) => world.replace_with(&cells, f.as_bytes(), &mut Nop),
+        None => world.knock_out(&cells, &mut Nop),
+    };
     let out = Path::new(&a[1]);
     std::fs::create_dir_all(out).unwrap_or_else(|e| bail(out, e));
     let name = write_checkpoint(out, &world, &cfg_text).unwrap_or_else(|e| bail(out, e));
-    eprintln!("smol-gpu knockout: {} cells listed, {removed} molecules removed ({empty} cells empty), {} left; wrote {name}", cells.len(), world.count());
+    let what = match &filler {
+        Some(f) => format!("replaced by {f}"),
+        None => "removed".to_string(),
+    };
+    eprintln!("smol-gpu knockout: {} cells listed, {removed} molecules {what} ({empty} cells empty), {} now; wrote {name}", cells.len(), world.count());
 }
 
 fn main() {

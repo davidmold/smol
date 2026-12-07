@@ -1,0 +1,18 @@
+s1/M0/w0: windows 100, at 10000000: occupied 394, vfrac 0.33, pshare 0.133; window-species meeting (1)-(3) 1056, also (4') 42; candidates: 0 species, 11 families
+s1/M0/w1: windows 100, at 10000000: occupied 397, vfrac 0.29, pshare 0.099; window-species meeting (1)-(3) 1006, also (4') 43; candidates: 0 species, 7 families
+s1/M0/w2: windows 100, at 10000000: occupied 392, vfrac 0.32, pshare 0.091; window-species meeting (1)-(3) 1018, also (4') 49; candidates: 0 species, 9 families
+s1/M0/w3: windows 100, at 10000000: occupied 396, vfrac 0.26, pshare 0.063; window-species meeting (1)-(3) 1011, also (4') 49; candidates: 0 species, 7 families
+s1/M0/w4: windows 100, at 10000000: occupied 397, vfrac 0.36, pshare 0.092; window-species meeting (1)-(3) 949, also (4') 42; candidates: 0 species, 9 families
+s1/M0/w5: windows 100, at 10000000: occupied 396, vfrac 0.30, pshare 0.090; window-species meeting (1)-(3) 1055, also (4') 43; candidates: 0 species, 4 families
+s1/M0/w6: windows 100, at 10000000: occupied 397, vfrac 0.31, pshare 0.115; window-species meeting (1)-(3) 1032, also (4') 44; candidates: 0 species, 9 families
+s1/M0/w7: windows 100, at 10000000: occupied 397, vfrac 0.28, pshare 0.093; window-species meeting (1)-(3) 876, also (4') 67; candidates: 2 species, 6 families
+s1/M0/w8: windows 100, at 10000000: occupied 394, vfrac 0.32, pshare 0.100; window-species meeting (1)-(3) 952, also (4') 36; candidates: 0 species, 10 families
+s1/M0/w9: windows 100, at 10000000: occupied 395, vfrac 0.42, pshare 0.135; window-species meeting (1)-(3) 1231, also (4') 68; candidates: 2 species, 20 families
+arm null over 10 worlds ((1)-(3) reference points 10186):
+  bins 4-4 (molecules 16-31): n 3640, theta 0.0179
+  bins 5-5 (molecules 32-63): n 3755, theta 0.0254
+  bins 6-6 (molecules 64-127): n 1970, theta 0.0358
+  bins 7-7 (molecules 128-255): n 608, theta 0.0561
+  bins 8-8 (molecules 256-511): n 145, theta 0.0740
+  bins 9-10 (molecules 512-2047): n 68, theta 0.1131
+pass (4'): 483 of 10186 (4.7%); candidates: 4 species, 92 families; worlds with a species candidate: 2 of 10

@@ -1,0 +1,18 @@
+s1/M03/w0: windows 100, at 10000000: occupied 397, vfrac 0.33, pshare 0.120; window-species meeting (1)-(3) 1122, also (4') 31; candidates: 0 species, 5 families
+s1/M03/w1: windows 100, at 10000000: occupied 397, vfrac 0.27, pshare 0.092; window-species meeting (1)-(3) 999, also (4') 29; candidates: 0 species, 14 families
+s1/M03/w2: windows 100, at 10000000: occupied 395, vfrac 0.40, pshare 0.156; window-species meeting (1)-(3) 1231, also (4') 133; candidates: 7 species, 4 families
+s1/M03/w3: windows 100, at 10000000: occupied 392, vfrac 0.38, pshare 0.137; window-species meeting (1)-(3) 1126, also (4') 44; candidates: 0 species, 14 families
+s1/M03/w4: windows 100, at 10000000: occupied 400, vfrac 0.39, pshare 0.178; window-species meeting (1)-(3) 1051, also (4') 48; candidates: 1 species, 6 families
+s1/M03/w5: windows 100, at 10000000: occupied 395, vfrac 0.27, pshare 0.084; window-species meeting (1)-(3) 1045, also (4') 46; candidates: 0 species, 7 families
+s1/M03/w6: windows 100, at 10000000: occupied 389, vfrac 0.33, pshare 0.089; window-species meeting (1)-(3) 1097, also (4') 41; candidates: 0 species, 8 families
+s1/M03/w7: windows 100, at 10000000: occupied 392, vfrac 0.30, pshare 0.118; window-species meeting (1)-(3) 937, also (4') 54; candidates: 4 species, 10 families
+s1/M03/w8: windows 100, at 10000000: occupied 394, vfrac 0.31, pshare 0.099; window-species meeting (1)-(3) 921, also (4') 61; candidates: 0 species, 7 families
+s1/M03/w9: windows 100, at 10000000: occupied 389, vfrac 0.26, pshare 0.070; window-species meeting (1)-(3) 1160, also (4') 36; candidates: 0 species, 7 families
+arm null over 10 worlds ((1)-(3) reference points 10689):
+  bins 4-4 (molecules 16-31): n 3630, theta 0.0202
+  bins 5-5 (molecules 32-63): n 3849, theta 0.0276
+  bins 6-6 (molecules 64-127): n 2073, theta 0.0406
+  bins 7-7 (molecules 128-255): n 691, theta 0.0631
+  bins 8-8 (molecules 256-511): n 228, theta 0.0783
+  bins 9-10 (molecules 512-2047): n 218, theta 0.1250
+pass (4'): 523 of 10689 (4.9%); candidates: 12 species, 82 families; worlds with a species candidate: 3 of 10

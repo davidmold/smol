@@ -1,0 +1,5 @@
+filler null, window 1000, candidates' tracked vesicles: mean x -0.0188 (ratio 0.981), 95% CI [-0.0626, +0.0250], p 0.398, n 200
+filler null, window 1000, all occupied vesicles: mean x +0.0040 (ratio 1.004), 95% CI [-0.0010, +0.0089], p 0.114, n 135
+filler null, window 2500, candidates' tracked vesicles: mean x -0.0028 (ratio 0.997), 95% CI [-0.0762, +0.0706], p 0.94, n 200
+filler null, window 2500, all occupied vesicles: mean x +0.0051 (ratio 1.005), 95% CI [+0.0012, +0.0091], p 0.0118, n 135
+mu0 (B2_PLAN rule: 0 if the 95% CI over the candidates' tracked vesicles at 1,000 steps contains 0): +0.0000

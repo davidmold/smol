@@ -978,6 +978,22 @@ impl World {
         n
     }
 
+    /// Knockout with filler (B2a, experiments/b2/B2_PLAN.md protocol v4): knock out the molecules
+    /// in these cells (`knock_out`: partners freed), then put a free molecule `filler` in each
+    /// cell that held one, so the cell count is unchanged. The filler's species is looked up
+    /// (or created) as for any sequence. Returns the number replaced.
+    pub fn replace_with(&mut self, cells: &[usize], filler: &[u8], obs: &mut dyn Observer) -> usize {
+        let held: Vec<usize> = cells.iter().copied().filter(|&c| self.grid[c] != 0).collect();
+        let n = self.knock_out(&held, obs);
+        let maxl = self.chem.maxl;
+        let sp = self.species_of(filler, -1, -1, obs);
+        for &c in &held {
+            let (x, y) = (c % self.gx, c / self.gx);
+            self.add(Strand::new(filler, maxl), x, y, sp);
+        }
+        n
+    }
+
     pub fn step(&mut self, obs: &mut dyn Observer) {
         let now = self.step + 1;
         if self.energy_on {
