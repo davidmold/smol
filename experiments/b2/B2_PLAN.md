@@ -339,3 +339,62 @@ Removing copiers should lower division, i.e. come out "helper". Reported: per do
 of (candidate, checkpoint) cells that are helper-direction, and the overall verdicts, i.e. the
 smallest dose the rule detects in these vesicles. This calibrates sensitivity; it does not change
 any verdict.
+
+## Knockout protocol v4: sham-paired, filler-replaced, powered (decided 7 Dec 2026, before any 10M knockout)
+
+David's decision after the corrected 2M knockouts, the copier calibration and the sham pilot
+(`s1/sham_pilot_2M.txt`). It replaces every earlier knockout rule (sections "Knockout",
+"matched-dose partial removal", "Knockout rules, revised" and "Knockout control corrected")
+for the 2M and 10M analyses; the earlier 2M results stay on record as superseded. The census,
+candidates, (4') and the copier-derived tag are unchanged.
+
+**Why.** The vote rule (4 of 5 seeds, both checkpoints, dose-response) detected a 5-20% copier
+knockout in only 2 of 20 calibration targets: too little power for a negative answer to mean
+anything. The non-copier-matched control left many cells invalid. And removal itself is not
+neutral: a vesicle divides on reaching V_CAP, so taking molecules out delays division (pilot:
+removing 75% of a candidate or of non-copiers gave ratio ~0.93 against the sham over 1,000
+steps), an artefact about the size of the effect to be detected.
+
+### Design
+
+- **Filler instead of removal.** Every removed molecule is replaced, in the same place, by a free
+  molecule `AA`. `AA` cannot bind: every alignment it takes part in has length <= 2, so P = 0
+  (checked with `smol-pairprob` against the seed replicator, the 2M candidates, copier
+  fragments, `NN` (its perfect complement: score 2, length 2, P = 0) and itself, both orders).
+  So a knockout keeps every vesicle's molecule count and its time to V_CAP; the filler still
+  occupies space, is inherited at division and decays at the normal rate, like the molecule it
+  replaces. A removed molecule's partner is freed as before (`World::knock_out`).
+- **Control: unperturbed sister runs (sham).** The checkpoint resumed unchanged with the same
+  reseed. Knockout and sham differ only by the replacement.
+- **Arms per candidate and checkpoint:** sham; **f = 1.0** (every molecule of the candidate
+  replaced; primary); **f = 0.5** (in each vesicle round(0.5 c_v), halves up, chosen at random;
+  secondary, dose-response, reported only). No vesicle is excluded: the tracked set is every
+  vesicle holding the candidate at the checkpoint.
+- **Positive control (copier ladder):** in the same vesicles, d = 5%, 10%, 20% of each vesicle's
+  copier molecules (round(d C_v)) replaced by filler, against the same shams; copiers as in the
+  census (a species that made an exact copy in the 100k window ending at the checkpoint).
+- **Replicates:** **72 per candidate = 36 reseeds x 2 checkpoints** (the middle window of the
+  qualifying run and the next, as before). If the 10M census adds about 20 candidates or more
+  (40 in all), **80 = 40 x 2** for every candidate, 2M and 10M alike. Runs are 2,500 steps.
+- **Readout:** per replicate, x = log((D_ko + 0.5) / (D_sham + 0.5)), D the divisions in the
+  tracked lineages (lineage replay as before) in the **first 1,000 steps** after the knockout.
+  The window was chosen from the copier ladder alone (pilot: the 10% copier dose gives the best
+  effect/SD at 1,000 steps: delta -0.127, within-target SD 0.269, against 0.148/0.473 at 2,500 and
+  0.191/0.672 at 5,000); the pilot also printed candidate arms, which played no part in the
+  choice. 2,500 steps is reported as a secondary readout.
+- **Test:** per candidate, a two-sided one-sample t-test of the 72 (or 80) x values at f = 1.0
+  against mu0; **Benjamini-Hochberg at q = 0.05 across all candidates tested (2M and 10M
+  together)**. Helper: BH-significant with mean x < mu0; parasite: BH-significant with mean
+  x > mu0; else neutral. Confirmed F8 = helper and not copier-derived; the primary and
+  secondary questions as before.
+- **mu0, the filler null (pilot, run before any candidate knockout):** on each of the 27 2M
+  knockout checkpoints, 50% of the non-copier molecules of the world (round(0.5 n_v) per vesicle,
+  at random) replaced by filler, against the sham, 5 reseeds; x over the 1,000-step window,
+  computed (i) over every candidate's tracked vesicles at that checkpoint and (ii) over all
+  occupied vesicles. If the 95% CI of the mean x over (i) contains 0, mu0 = 0; otherwise mu0 = that
+  mean (the candidates are tested against the filler's own effect rather than against 1).
+- **Power (from the pilot):** 80% for a 10% copier-equivalent effect at alpha = 0.05/20
+  (BH with one true effect among 20) needs 72 replicates; 80 for 0.05/40.
+- **Reported:** per candidate mean x, 95% CI, p, BH q, verdict, f = 0.5 mean x, the 2,500-step
+  readout; per ladder dose the share of targets BH-significant (the detection rate); the
+  filler null; copier-derived candidates separately.
