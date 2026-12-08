@@ -1,0 +1,159 @@
+B2b Stage 1 tests at 2000000 (census census_2M)
+
+Survival (worlds with a census row at t): t1cpl 30/30, t1dec 30/30, t2cpl 30/30, t2dec 30/30, t3cpl 30/30, t3dec 30/30
+
+Candidates (persistent non-copier species, first window <= 2000000):
+arm	world	species	first	last	windows	weight	PV	copier_derived	length	seq
+t1cpl	w1	386006	1100000	1300000	3	0.519	+0.1248	1	2	RE
+t1dec	w1	766674	1700000	2000000	4	2.866	-0.3308	1	2	UW
+t1dec	w13	125525	1600000	1800000	3	0.203	+0.1349	1	2	RH
+t2cpl	w15	610713	1500000	1700000	3	0.830	+0.0205	1	2	EU
+t2cpl	w18	733448	1200000	1400000	3	1.042	-0.0525	1	19	EUWRHJ$BO^B>C$==?>$
+t2cpl	w18	806815	1200000	1400000	3	1.476	-0.0546	0	19	EUWRHJ$BOEUWRHJ$?>$
+t2cpl	w24	217196	1300000	1500000	3	1.063	-0.0080	1	11	RHEUR$B^B>C
+t2cpl	w24	222600	1100000	1400000	4	0.926	+0.0134	1	13	RHEUR$B^B>C$=
+t2cpl	w24	235859	600000	800000	3	1.079	-0.0049	1	10	RHEUR$B^B>
+t2cpl	w24	235859	1000000	2000000	11	1.079	-0.0053	1	10	RHEUR$B^B>
+t2cpl	w24	236829	1200000	1400000	3	0.872	+0.0308	1	14	RHEUR$B^B>C$==
+t2cpl	w24	236829	1700000	1900000	3	0.872	+0.0311	1	14	RHEUR$B^B>C$==
+t2cpl	w24	236830	1300000	1800000	6	0.989	+0.0019	1	12	RHEUR$B^B>C$
+t2cpl	w24	304000	1400000	2000000	7	1.085	-0.0137	1	15	RHEUR$B^B>C$==?
+t2cpl	w24	304132	900000	1400000	6	1.131	-0.0167	1	9	RHEUR$B^B
+t2cpl	w26	575716	1200000	1400000	3	0.954	+0.0084	0	22	HHFHHFUUS$B^B>C?B>$B%O
+t2dec	w26	348491	500000	800000	4	1.944	-0.2200	1	2	UW
+t2dec	w27	409722	600000	800000	3	1.393	-0.0161	0	19	L%YEJRWE$L^B>?>$L%Y
+t3cpl	w8	296782	1000000	1200000	3	0.926	+0.0185	1	11	WYJLW$B^B>C
+t3cpl	w8	296782	1400000	1600000	3	0.926	+0.0098	1	11	WYJLW$B^B>C
+t3cpl	w8	316235	600000	1200000	7	0.724	+0.0176	1	10	WYJLW$B^B>
+t3cpl	w8	316235	1400000	1600000	3	0.724	+0.0166	1	10	WYJLW$B^B>
+t3cpl	w8	316249	600000	1000000	5	1.345	-0.0497	1	13	WYJLW$B^B>C$=
+t3cpl	w8	316249	1300000	1600000	4	1.345	-0.0503	1	13	WYJLW$B^B>C$=
+t3cpl	w8	316458	800000	1200000	5	1.070	-0.0111	1	12	WYJLW$B^B>C$
+t3cpl	w8	316458	1400000	1600000	3	1.070	-0.0135	1	12	WYJLW$B^B>C$
+t3cpl	w8	333580	1000000	1200000	3	1.581	-0.1155	1	14	WYJLW$B^B>C$==
+t3cpl	w8	580537	1700000	2000000	4	0.806	+0.0125	1	10	WZJMW$B^B>
+t3cpl	w8	581004	1700000	2000000	4	1.535	-0.0804	1	15	WZJMW$B^B>C$==?
+t3cpl	w8	581157	1700000	2000000	4	1.409	-0.0560	1	13	WZJMW$B^B>C$=
+t3cpl	w28	709649	1500000	1700000	3	0.676	+0.0705	1	2	EU
+t3dec	w8	412917	1500000	1700000	3	0.218	+0.0840	1	2	YE
+t3dec	w9	12852	1000000	2000000	11	0.829	+0.0062	1	1	O
+t3dec	w20	564970	1700000	2000000	4	1.025	-0.0051	1	12	UAJHNW$B^B>C
+t3dec	w25	466244	1500000	2000000	6	0.082	+0.1611	1	2	RE
+species candidates per arm: t1cpl 1, t1dec 2, t2cpl 13, t2dec 2, t3cpl 13, t3dec 4
+
+Primary test, all candidates (primary): worlds with a candidate of PV >= 10%
+  table 1: cpl 1/30, dec 1/30
+  table 2: cpl 0/30, dec 0/30
+  table 3: cpl 0/30, dec 1/30
+  pooled: coupled 1/90, decoupled 2/90; one-sided Fisher p = 0.8771
+
+Primary test, excluding copier-derived: worlds with a candidate of PV >= 10%
+  table 1: cpl 0/30, dec 0/30
+  table 2: cpl 0/30, dec 0/30
+  table 3: cpl 0/30, dec 0/30
+  pooled: coupled 0/90, decoupled 0/90; one-sided Fisher p = 1
+
+Copier molecule weight (secondary) at 2000000: per table, coupled vs decoupled (Mann-Whitney, one-sided: lower when coupled)
+  table 1: coupled mean 0.86849 (median 0.86752), decoupled mean 0.96004 (median 0.96875); ratio of means 0.905; U 263, p = 0.00291
+  table 2: coupled mean 0.98168 (median 1.0024), decoupled mean 1.0917 (median 1.1123); ratio of means 0.899; U 235, p = 0.000759
+  table 3: coupled mean 1.2184 (median 1.2325), decoupled mean 1.3267 (median 1.3015); ratio of means 0.918; U 240, p = 0.000976
+
+Vesicle division rate (per occupied vesicle per step) at 2000000: per table, coupled vs decoupled (Mann-Whitney, two-sided)
+  table 1: coupled mean 0.004417 (median 0.0044218), decoupled mean 0.004366 (median 0.0044392); ratio of means 1.012; U 393, p = 0.404
+  table 2: coupled mean 0.0043696 (median 0.0044226), decoupled mean 0.0044034 (median 0.0044213); ratio of means 0.992; U 456, p = 0.935
+  table 3: coupled mean 0.0042027 (median 0.0044012), decoupled mean 0.0044349 (median 0.0044255); ratio of means 0.948; U 258, p = 0.00464
+
+Copier length (mean sequence length of copier molecules) at 2000000: per table, coupled vs decoupled (Mann-Whitney, two-sided)
+  table 1: coupled mean 24.922 (median 25.097), decoupled mean 25.394 (median 25.354); ratio of means 0.981; U 327, p = 0.0701
+  table 2: coupled mean 25.18 (median 25.123), decoupled mean 25.391 (median 25.155); ratio of means 0.992; U 457, p = 0.923
+  table 3: coupled mean 25.457 (median 25.181), decoupled mean 25.493 (median 25.172); ratio of means 0.999; U 451, p = 0.994
+
+Copier weight, arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	0.8626	0.87	0.877	0.8685
+t1dec	0.9498	0.9468	0.9582	0.96
+t2cpl	0.9537	1.027	0.9969	0.9817
+t2dec	1.059	1.102	1.101	1.092
+t3cpl	0.9969	1.182	1.213	1.218
+t3dec	1.201	1.272	1.323	1.327
+
+Vesicle weight / w_seed, arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	0.7578	0.7722	0.7777	0.7727
+t1dec	0.8439	0.8441	0.8549	0.8494
+t2cpl	0.7894	0.8435	0.8199	0.8059
+t2dec	0.8808	0.9133	0.9101	0.9041
+t3cpl	1.131	1.351	1.379	1.397
+t3dec	1.378	1.462	1.513	1.523
+
+Non-copier weight, arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	0.9046	1.016	1.027	1.041
+t1dec	1.047	1.096	1.138	1.074
+t2cpl	1.07	1.114	1.077	1.03
+t2dec	1.199	1.249	1.233	1.244
+t3cpl	0.7548	0.8684	0.8682	0.8981
+t3dec	0.9621	0.9511	0.9605	0.9683
+
+Copier share of molecules, arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	0.8667	0.9046	0.9087	0.9078
+t1dec	0.8549	0.8912	0.8943	0.9017
+t2cpl	0.8753	0.9051	0.8998	0.9017
+t2dec	0.8514	0.8898	0.8996	0.8974
+t3cpl	0.847	0.8869	0.8798	0.8913
+t3dec	0.8627	0.898	0.8942	0.9033
+
+Division rate, arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	0.002432	0.004075	0.004376	0.004417
+t1dec	0.00257	0.004193	0.004279	0.004366
+t2cpl	0.002589	0.004122	0.004332	0.00437
+t2dec	0.002527	0.00403	0.004362	0.004403
+t3cpl	0.002415	0.003878	0.004147	0.004203
+t3dec	0.002491	0.004084	0.004353	0.004435
+
+Observed death rate, arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	0.0003794	0.0003847	0.0003897	0.0003856
+t1dec	0.000434	0.0004229	0.0004258	0.0004258
+t2cpl	0.0003932	0.0004218	0.0004104	0.0004036
+t2dec	0.0004375	0.000454	0.000454	0.0004509
+t3cpl	0.0005529	0.000665	0.000693	0.0006958
+t3dec	0.0006751	0.0007277	0.0007586	0.000759
+
+Copier length, arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	32.43	25.37	25.07	24.92
+t1dec	33.54	25.76	25.47	25.39
+t2cpl	32.91	25.22	25.14	25.18
+t2dec	33.52	25.85	25.51	25.39
+t3cpl	34.23	26.05	25.59	25.46
+t3dec	32.61	25.83	25.52	25.49
+
+Non-copier length, arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	23.58	17.4	17.51	16.69
+t1dec	22.77	16.68	15.9	16.83
+t2cpl	24.72	17.46	17	16.86
+t2dec	22.78	16.78	16.82	16.48
+t3cpl	23.72	17.21	15.78	16.28
+t3dec	23	16.9	15.56	16.35
+
+vfrac (vesicles with a parasite), arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	0.3774	0.3106	0.3152	0.3052
+t1dec	0.3999	0.3376	0.3252	0.3155
+t2cpl	0.377	0.3202	0.3243	0.3189
+t2dec	0.4001	0.3417	0.3178	0.3217
+t3cpl	0.4078	0.3363	0.3425	0.3331
+t3dec	0.3821	0.3245	0.3285	0.318
+
+pshare (parasite share of molecules), arm means:
+arm	500k	1000k	1500k	2000k
+t1cpl	0.1099	0.08861	0.09279	0.08581
+t1dec	0.124	0.1045	0.1052	0.09694
+t2cpl	0.1039	0.08917	0.09762	0.09392
+t2dec	0.1261	0.1053	0.09737	0.1004
+t3cpl	0.1191	0.1063	0.1108	0.1044
+t3dec	0.1169	0.09883	0.1035	0.09424
