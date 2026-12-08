@@ -1,0 +1,14 @@
+B2b Stage 1 at 2M (s1.sh, started 2026-12-08 14:09 UTC, finished 16:51 UTC; ~/smol/runs/b2b/s1, 17 GB)
+All six arms 30/30 alive at 2M; every batch of 30 ran at ~207 steps/s (three batches per card).
+Mean vesicle weight relative to the seed (vesicles.tsv w_mean / w_seed, mean over the 30 worlds; p10-p90 of w_v):
+arm     500k   1M     2M     (p10-p90 at 2M)
+t1cpl   0.758  0.772  0.773  (0.735-0.802)
+t1dec   0.844  0.844  0.850  (0.810-0.899)
+t2cpl   0.789  0.844  0.806  (0.775-0.840)
+t2dec   0.881  0.913  0.904  (0.861-0.951)
+t3cpl   1.131  1.351  1.397  (1.278-1.490)
+t3dec   1.378  1.462  1.523  (1.424-1.622)
+(w_seed: table 1 1.144, table 2 1.227, table 3 0.848.) Coupled worlds are tougher (lower weight) than
+decoupled in every table at every time, as in G4. Vesicle weight is mostly copier weight (copiers are
+~85% of molecules); the secondary test proper (copier-molecule weight, Mann-Whitney per table) needs
+the B2b census, not yet built.
