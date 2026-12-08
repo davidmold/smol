@@ -1,0 +1,16 @@
+bench 2026-12-08 18:53:50 /home/davidmold/smol-b2b/target/release/smol-gpu
+classic states: 172 worlds alive at 100k, 402 states in the pool
+vesicle states: 240
+ves  30 worlds: status 0, steps/s per world    609.6, world-steps/s    18288, wall   36.4 s, peak card-0 memory   1838 MiB
+ves  60 worlds: status 0, steps/s per world    356.4, world-steps/s    21384, wall   62.3 s, peak card-0 memory   3438 MiB
+ves 120 worlds: status 0, steps/s per world    210.9, world-steps/s    25308, wall  106.1 s, peak card-0 memory   6638 MiB
+cls  30 worlds: status 0, steps/s per world   1277.6, world-steps/s    38328, wall   18.4 s, peak card-0 memory   1550 MiB
+cls  60 worlds: status 0, steps/s per world    920.3, world-steps/s    55218, wall   25.9 s, peak card-0 memory   2830 MiB
+cls 120 worlds: status 0, steps/s per world    605.6, world-steps/s    72672, wall   40.7 s, peak card-0 memory   5390 MiB
+bench done 2026-12-08 19:02:04
+bench 2026-12-08 19:05:02 /home/davidmold/smol-b2b/target/release/smol-gpu
+classic states: 172 worlds alive at 100k, 402 states in the pool
+vesicle states: 240
+ves 240 worlds: status 0, steps/s per world    112.7, world-steps/s    27048, wall  199.8 s, peak card-0 memory  13006 MiB
+cls 240 worlds: status 0, steps/s per world    379.5, world-steps/s    91080, wall   66.5 s, peak card-0 memory  10510 MiB
+bench done 2026-12-08 19:09:30
