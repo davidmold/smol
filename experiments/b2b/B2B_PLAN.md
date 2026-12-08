@@ -114,6 +114,19 @@ over all candidates. mu0 = 0: the pilot's keep-filler null over the tracked vesi
 Mean weight of copier molecules at 2M, COUPLED vs DECOUPLED, per table (Mann-Whitney, one-sided:
 lower when coupled), and its time course; toughening copiers without helpers = answer (b).
 
+### Census and added measures (8 Dec 2026, before the 2M census was run)
+
+`census.py` (B2a's census extended; `tests.py` for the tests). Weights are read from the
+checkpoints: the model weighs a molecule's whole stored strand, and an active molecule's strand
+carries the product it is writing (Stringmol writes the copy onto the active's end), so species
+sequences alone give vesicle weights 0.5-1.5% low; from the checkpoint strands the census agrees
+with vesicles.tsv's logged w_mean to within 0.003 (the log is taken before the step's deaths and
+divisions). Copier lengths are those of the species' sequences. Added at David's request:
+**vesicle division rate** (vesicles.tsv divisions over occupied vesicle-steps, the 100k window
+ending at t) and **copier length** (copier molecules' mean sequence length at t), COUPLED vs
+DECOUPLED per table at 2M, Mann-Whitney **two-sided** (no direction stated in advance);
+time courses reported.
+
 ### Check: observed deaths against computed rates (option 4, `deathcheck.py`, `deathcheck_results.txt`)
 
 From the pilot runs: each tracked vesicle's death probability computed from its checkpoint weights
