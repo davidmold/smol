@@ -67,3 +67,71 @@ L gets noisier with the window much faster than its effect grows (10% copiers: |
 0.05/20 (1,978 at 0.05/40)**: about 3,600-4,000 runs of 5,000 steps per candidate for the toughness
 channel alone. Not fixed: stopped for David's decision (the rule's outcome is impractical and the
 effect it powers for is small; see the report).
+
+## Changes after the pilots, before Stage 1 (decided 8 Dec 2026)
+
+David's decision after the pilot report; no Stage 1 run had started. These rules replace the
+toughness channel and the knockout's window/replicate rule above (spec section 6) for Stage 1.
+
+**Why.** The toughness channel only changes weights, and weights only change the death
+probability V_DECAY x w_v / w_seed, so its effect can be computed exactly from a checkpoint
+instead of simulated: no knockout runs, no noise. (The pilot rule asked for 1,785 replicates per
+candidate because a lineage count is a very noisy readout of a small change in a rare death rate.)
+
+### Protective value (replaces the toughness channel)
+
+For a candidate species s at a checkpoint: for each vesicle v holding s, w_v(actual) is v's weight
+(mean molecule weight; each molecule's weight the mean table weight of its strand in the
+checkpoint), and w_v(s at 1) the same with every molecule of s given weight 1.0 (the table
+mean). **Protective value** PV = mean over those vesicles of 1 - w_v(actual) / w_v(s at 1): the
+share of its vesicles' death rate that s's toughness removes (positive when s is tougher than the
+table mean). Computed at every checkpoint of the candidate's qualifying run; the candidate's PV is
+the median over those checkpoints (each reported). **A structural helper needs PV >= 10%.**
+
+### Primary (selection) test
+
+Worlds with at least one persistent non-copier candidate (the census candidate of spec section 4:
+(1), (2) widened to products, (3), (4') per-arm null, >= 3 consecutive windows) with **PV >= 10%**,
+COUPLED against DECOUPLED, pooled over the three tables (30 + 30 + 30 worlds per mode), **one-sided
+Fisher exact (more when coupled), p < 0.05**; per-table counts reported; at 2M, and at 10M for the
+continued worlds. Copier-derived candidates (B2a's tag) are not excluded here, since spec section 4
+widened (2) so that a copier's by-product can count as a structural molecule; the counts without
+them are reported alongside.
+
+### Chemistry channel (as B2a's protocol v4)
+
+K_keep (every molecule of the candidate replaced by AA fillers carrying their own weights: its
+chemistry removed, its toughness kept) against the sham, paired by seed; readout **divisions in the
+tracked lineages over the first 1,000 steps** (the copier-ladder window: in the pilot the copier
+ladder is best detected on divisions at 1,000 steps, |m|/SD 0.86 at 10%); **80 replicates = 40
+reseeds x 2 checkpoints** (B2a's count); two-sided one-sample t of x against mu0, BH at q = 0.05
+over all candidates. mu0 = 0: the pilot's keep-filler null over the tracked vesicles, divisions at
+1,000 steps, coupled, -0.019 (SE 0.010), whose 95% CI contains 0 (B2a's rule). Copier ladder (5,
+10, 20% of copiers, keep fillers) as the positive control, as B2a.
+
+### Copier weight (secondary, as spec section 5)
+
+Mean weight of copier molecules at 2M, COUPLED vs DECOUPLED, per table (Mann-Whitney, one-sided:
+lower when coupled), and its time course; toughening copiers without helpers = answer (b).
+
+### Check: observed deaths against computed rates (option 4, `deathcheck.py`, `deathcheck_results.txt`)
+
+From the pilot runs: each tracked vesicle's death probability computed from its checkpoint weights
+(decoupled: the mean weight of the other occupied vesicles), against the deaths observed while it
+was exposed. Shams (independent runs; the arms of a target reuse its seeds' death rolls): 250
+steps, coupled 626 observed / 625.9 computed, decoupled 723 / 700.7; by decile of computed p,
+chi-square p 0.98 (coupled) and 0.58 (decoupled); 1,000 steps, 1,288 / 1,248.7 and 1,437 / 1,405.8,
+deciles p 0.72 and 0.70 (the start weight drifts a little over 1,000 steps). The toughness
+contrast matches its computed value: neutral vs keep fillers on 50% of non-copiers, deaths ratio
+1.017 observed against 1.014 computed (1.009 / 1.005 at 25%): swapping half a vesicle's
+non-copiers changes its death rate by about 1.5%, which is why the lineage-count ladder could not
+see it. So PV, computed from weights, is a faithful measure of the toughness channel.
+
+### Stage 1 runs
+
+`s1.sh`: arms {COUPLED, DECOUPLED} x tables {1, 2, 3}, 30 worlds each (Part B seeds k = 0..29),
+no mixing, V_DECAY 0.0005, V_DECAY_CHEM 10, to 2M; checkpoints and vesmembers every 100k (all
+kept), V_DIVLOG 1, GZIPLOGS, SPECIESFORGET, COPYEVERY 1000. Build `~/smol-b2b` (the gated build,
+smol-gpu md5 3e353741...; not rebuilt while runs use it). Disk: about 33 MB per world at 500k in
+G4, so about 135 MB per world at 2M, about 24 GB for 180 worlds (224 GB free). Then: the first 10
+alive per arm continued to 10M (spec section 4).

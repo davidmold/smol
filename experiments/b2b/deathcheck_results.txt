@@ -1,0 +1,49 @@
+observed vs computed vesicle deaths in tracked vesicles, first 250 steps after the checkpoint
+  cpl cop   : observed   1895, computed    1881.5, ratio 1.007, z +0.31
+  cpl nullk : observed    632, computed     632.2, ratio 1.000, z -0.01
+  cpl nulln : observed    637, computed     638.6, ratio 0.998, z -0.06
+  cpl sham  : observed    626, computed     625.9, ratio 1.000, z +0.00
+  cpl tk    : observed   1877, computed    1877.8, ratio 1.000, z -0.02
+  cpl tn    : observed   1894, computed    1888.2, ratio 1.003, z +0.13
+  dec cop   : observed   2163, computed    2106.5, ratio 1.027, z +1.23
+  dec nullk : observed    733, computed     708.9, ratio 1.034, z +0.91
+  dec nulln : observed    723, computed     707.1, ratio 1.022, z +0.60
+  dec sham  : observed    723, computed     700.7, ratio 1.032, z +0.84
+  dec tk    : observed   2165, computed    2103.0, ratio 1.029, z +1.35
+  dec tn    : observed   2161, computed    2103.5, ratio 1.027, z +1.25
+  cpl by decile of computed p [6.95e-05 .. 9.87e-04]: chi-square 2.9 df 10 p 0.984
+     observed / computed: 37/40 51/49 57/51 59/55 47/54 57/59 67/65 80/78 87/84 84/91
+  dec by decile of computed p [3.12e-04 .. 8.31e-04]: chi-square 8.5 df 10 p 0.579
+     observed / computed: 54/46 55/58 61/62 64/59 56/59 85/69 83/72 77/84 91/91 97/101
+  toughness contrast (neutral vs keep fillers on non-copiers): deaths observed and computed
+  cpl 10%: neutral 627 (computed 627.1), keep 624 (computed 625.8); ratio neutral/keep observed 1.005, computed 1.002
+  cpl 25%: neutral 632 (computed 629.4), keep 628 (computed 625.8); ratio neutral/keep observed 1.006, computed 1.006
+  cpl 50%: neutral 635 (computed 631.7), keep 625 (computed 626.2); ratio neutral/keep observed 1.016, computed 1.009
+  dec 10%: neutral 722 (computed 700.7), keep 722 (computed 700.6); ratio neutral/keep observed 1.000, computed 1.000
+  dec 25%: neutral 720 (computed 701.4), keep 723 (computed 700.7); ratio neutral/keep observed 0.996, computed 1.001
+  dec 50%: neutral 719 (computed 701.4), keep 720 (computed 701.6); ratio neutral/keep observed 0.999, computed 1.000
+====
+observed vs computed vesicle deaths in tracked vesicles, first 1000 steps after the checkpoint
+  cpl cop   : observed   3873, computed    3739.8, ratio 1.036, z +2.18
+  cpl nullk : observed   1308, computed    1261.1, ratio 1.037, z +1.32
+  cpl nulln : observed   1317, computed    1275.6, ratio 1.032, z +1.16
+  cpl sham  : observed   1288, computed    1248.7, ratio 1.031, z +1.11
+  cpl tk    : observed   3875, computed    3740.5, ratio 1.036, z +2.20
+  cpl tn    : observed   3912, computed    3769.6, ratio 1.038, z +2.32
+  dec cop   : observed   4357, computed    4256.2, ratio 1.024, z +1.55
+  dec nullk : observed   1477, computed    1418.8, ratio 1.041, z +1.54
+  dec nulln : observed   1478, computed    1414.6, ratio 1.045, z +1.69
+  dec sham  : observed   1437, computed    1405.8, ratio 1.022, z +0.83
+  dec tk    : observed   4331, computed    4222.9, ratio 1.026, z +1.66
+  dec tn    : observed   4322, computed    4224.2, ratio 1.023, z +1.51
+  cpl by decile of computed p [6.95e-05 .. 9.87e-04]: chi-square 7.1 df 10 p 0.715
+     observed / computed: 85/82 124/104 115/105 118/113 103/101 121/115 138/134 168/166 175/173 141/156
+  dec by decile of computed p [3.12e-04 .. 8.31e-04]: chi-square 7.3 df 10 p 0.699
+     observed / computed: 90/85 120/120 134/134 125/115 106/108 169/146 163/148 163/167 175/179 192/204
+  toughness contrast (neutral vs keep fillers on non-copiers): deaths observed and computed
+  cpl 10%: neutral 1294 (computed 1254.9), keep 1291 (computed 1249.4); ratio neutral/keep observed 1.002, computed 1.004
+  cpl 25%: neutral 1303 (computed 1253.7), keep 1291 (computed 1247.8); ratio neutral/keep observed 1.009, computed 1.005
+  cpl 50%: neutral 1315 (computed 1261.0), keep 1293 (computed 1243.2); ratio neutral/keep observed 1.017, computed 1.014
+  dec 10%: neutral 1435 (computed 1406.5), keep 1443 (computed 1407.6); ratio neutral/keep observed 0.994, computed 0.999
+  dec 25%: neutral 1449 (computed 1407.5), keep 1455 (computed 1406.1); ratio neutral/keep observed 0.996, computed 1.001
+  dec 50%: neutral 1438 (computed 1410.2), keep 1433 (computed 1409.2); ratio neutral/keep observed 1.003, computed 1.001
