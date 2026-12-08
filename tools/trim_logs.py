@@ -5,7 +5,8 @@
 
 With GZIPLOGS each log is one gzip member per checkpoint interval, so the data written
 after checkpoint STEP sits in the trailing member(s). For popdy001.dat.gz, species.tsv.gz,
-copies.tsv.gz, lives.tsv.gz and vesmembers.tsv.gz (VESICLES: one member per checkpoint) this keeps the leading members whose rows are all at or
+copies.tsv.gz, lives.tsv.gz, vesmembers.tsv.gz (VESICLES: one member per checkpoint) and
+divlog.tsv.gz (V_DIVLOG: one member per drain; a drain ends at every checkpoint) this keeps the leading members whose rows are all at or
 before STEP and drops the rest (including a final member cut off by a crash), so a run
 resumed from checkpoint_STEP does not log the same steps twice. The file is truncated in
 place; the dropped tail is saved as *.trimmed_tail. A member that straddles STEP is reported and kept whole.
@@ -71,7 +72,7 @@ def main():
     run, step = sys.argv[1], int(sys.argv[2])
     dry = "--dry" in sys.argv
     for f, col in [("popdy001.dat.gz", 0), ("species.tsv.gz", 1), ("copies.tsv.gz", 0), ("lives.tsv.gz", 0),
-                   ("vesmembers.tsv.gz", 0)]:
+                   ("vesmembers.tsv.gz", 0), ("divlog.tsv.gz", 0)]:
         path = os.path.join(run, f)
         if not os.path.exists(path):
             continue

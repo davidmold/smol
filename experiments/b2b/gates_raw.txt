@@ -1,0 +1,128 @@
+G0 2026-12-07 15:31:30 branch /home/davidmold/smol-b2b/target/release/smol-gpu vs main /home/davidmold/smol-mainref/target/release/smol-gpu
+  V0 2026-12-07 15:31:30 branch /home/davidmold/smol-b2b/target/release/smol-gpu vs main /home/davidmold/smol-mainref/target/release/smol-gpu
+  V0 GPU (a) one world: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (b) one world: identical: 11 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w0: identical: 8 files (bytes) and progress lines (56 lines)
+  V0 GPU (c) batch, w1: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w2: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w3: identical: 8 files (bytes) and progress lines (76 lines)
+  V0 GPU (c) batch, w4: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w5: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w6: identical: 8 files (bytes) and progress lines (102 lines)
+  V0 GPU (c) batch, w7: identical: 8 files (bytes) and progress lines (76 lines)
+  V0 GPU (d) batch, w0: identical: 10 files (bytes) and progress lines (56 lines)
+  V0 GPU (d) batch, w1: identical: 11 files (bytes) and progress lines (102 lines)
+  V0 GPU (d) batch, w2: identical: 11 files (bytes) and progress lines (102 lines)
+  V0 GPU (d) batch, w3: identical: 11 files (bytes) and progress lines (102 lines)
+  V0 smol-gpu, VESICLES off, branch == main: PASS
+  V0 CPU (p0): identical: 8 files (bytes) and progress lines (102 lines)
+  V0 CPU (p1): identical: 8 files (bytes) and progress lines (102 lines)
+  V0 CPU (b1): identical: 11 files (bytes) and progress lines (102 lines)
+  V0 smol, branch == main: PASS
+G0 VESICLES 1 nomig (no migration), batch of 10 to 100k: 10 of 10 worlds identical, branch vs main
+G0 VESICLES 1 mig (V_MIGRATE 100|V_MIGRATE_FRAC 0.001|V_DECAY 0.0005), batch of 10 to 100k: 10 of 10 worlds identical, branch vs main
+G0 default unchanged: PASS
+
+G1 2026-12-07 15:37:13 /home/davidmold/smol-b2b/target/release/smol-gpu
+G1 cpl: batch of 30 on card 0 vs card 1: 30 of 30 worlds identical (30 alive at 100k)
+G1 cpl w0 alone on card 0 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 cpl w0 alone on card 1 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 cpl w11 alone on card 0 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 cpl w11 alone on card 1 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 cpl w29 alone on card 0 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 cpl w29 alone on card 1 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 dec: batch of 30 on card 0 vs card 1: 30 of 30 worlds identical (30 alive at 100k)
+G1 dec w0 alone on card 0 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 dec w0 alone on card 1 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 dec w11 alone on card 0 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 dec w11 alone on card 1 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 dec w29 alone on card 0 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G1 dec w29 alone on card 1 vs in the batch (card 0): identical: 13 files (bytes) and progress lines (102 lines)
+G5 speed (batches of 30, 20 x 20, to 100k; while the other card ran the same):
+  cpl card 0: steps_per_s	595.7
+  cpl card 1: steps_per_s	596.8
+  dec card 0: steps_per_s	594.3
+  dec card 1: steps_per_s	595.5
+G1 batch and card invariance: PASS
+
+G2 2026-12-07 19:42:08 /home/davidmold/smol-b2b/target/release/smol-gpu
+G2 cpl resume: 50k + resume to 100k vs straight: identical: 12 files (decompressed) and progress lines (100 lines)
+G2 cpl crash: killed after 120 progress lines, trimmed to 100k and resumed to 150k vs straight: 14 files compared: IDENTICAL
+G2 dec resume: 50k + resume to 100k vs straight: identical: 12 files (decompressed) and progress lines (100 lines)
+G2 dec crash: killed after 120 progress lines, trimmed to 100k and resumed to 150k vs straight: 14 files compared: IDENTICAL
+G2 fillers: smol-gpu knockout: 229 cells listed, 229 molecules replaced by AA (0 cells empty; smol-gpu knockout: 52 cells listed, 52 molecules replaced by AA (0 cells empty),
+G2 fillers (keep and 0.5 weights) 2k + resume to 4k vs straight: identical (vesicles.tsv, divlog, vesmembers, checkpoints with species ids blanked, w= lines included); molecules with an override: 281 at the knockout, 23 at +2k, 2 at +4k
+G2 resume and crash recovery: PASS
+
+G3 2026-12-07 16:03:33 /home/davidmold/smol-b2b/target/release/smol-gpu
+G3 fillers: 37 fillers (24 keep, 13 fixed 0.3 / 3.0): all overrides as expected
+G3 cpl:
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/cpl/w0: 20000 steps, PASS
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/cpl/w1: 20000 steps, PASS
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/cpl/w2: 20000 steps, PASS
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/cpl/w3: 20000 steps, PASS
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/cpl/w4: 20000 steps, PASS
+  G3 invariants, 5 runs: PASS
+  G3s deaths vs predicted p, 4777850 rolls, 2315 deaths (expected 2338.3), deciles of p [3.84e-05 .. 0.000618]: chi-square 3.7 df 10 p 0.960
+       by decile (observed / expected): 190/205.0 232/227.4 237/232.8 219/235.0 235/236.3 248/237.4 246/238.2 232/238.9 239/240.2 237/246.9
+  G3s statistics: PASS
+G3 dec:
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/dec/w0: 20000 steps, PASS
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/dec/w1: 20000 steps, PASS
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/dec/w2: 20000 steps, PASS
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/dec/w3: 20000 steps, PASS
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/dec/w4: 20000 steps, PASS
+  G3 invariants, 5 runs: PASS
+  G3s deaths vs predicted p, 4797263 rolls, 2326 deaths (expected 2351.9), deciles of p [3.84e-05 .. 0.000618]: chi-square 16.0 df 10 p 0.100
+       by decile (observed / expected): 230/209.7 197/228.1 229/233.8 224/236.0 226/237.3 219/238.4 253/239.2 273/239.9 222/241.2 253/248.2
+  G3s donor rank, 4797263 decoupled rolls: pooled chi-square 1964.5 df 1947 p 0.386
+  G3s decoupled: deaths among rolls with own w above the stratum median: 1134 observed, 1176.2 predicted from p; z -1.23, p 0.219 (reported)
+  G3s statistics: PASS
+G3 fillers (keep, 0.3, 3.0; divisions, migration, resume):
+  G3 /home/davidmold/gpuruns/b2b/gates/g3/fill/run: 6000 steps, PASS
+  G3 invariants, 1 runs: PASS
+  G3s deaths vs predicted p, 250325 rolls, 125 deaths (expected 134.9), deciles of p [0.000232 .. 0.000816]: chi-square 8.6 df 10 p 0.572
+       by decile (observed / expected): 10/10.7 5/11.5 13/11.7 8/12.0 15/12.8 9/13.5 14/14.3 16/15.1 20/15.9 15/17.4
+  G3 fillers: overrides per step from 37 to 0; filler molecules sent to daughter B 79 times; migration swaps 1933
+  G3s statistics: PASS
+G3 invariants and statistics: PASS
+
+G4 2026-12-07 16:33:01 /home/davidmold/smol-b2b/target/release/smol-gpu
+G4 V_DECAY 0.0005 table 1 cpl: 10/10 alive at 500k
+G4 V_DECAY 0.0005 table 1 dec: 10/10 alive at 500k
+G4 V_DECAY 0.0005 table 2 cpl: 10/10 alive at 500k
+G4 V_DECAY 0.0005 table 2 dec: 10/10 alive at 500k
+G4 V_DECAY 0.0005 table 3 cpl: 10/10 alive at 500k
+G4 V_DECAY 0.0005 table 3 dec: 10/10 alive at 500k
+vd0.0005 t1 cpl: 10/10 alive at 500k; w_seed 1.1440
+   100k: w_v mean 1.0141 (p10 0.9385, p90 1.0930); w_mean / w_seed 0.886; occupied 376
+   250k: w_v mean 0.8792 (p10 0.7826, p90 0.9566); w_mean / w_seed 0.769; occupied 388
+   500k: w_v mean 0.8380 (p10 0.7632, p90 0.8964); w_mean / w_seed 0.733; occupied 394
+   400k-500k: deaths per occupied vesicle-step 0.000371 (V_DECAY 0.0005); median division interval 241 steps (964192 intervals)
+vd0.0005 t1 dec: 10/10 alive at 500k; w_seed 1.1440
+   100k: w_v mean 1.1044 (p10 1.0299, p90 1.1901); w_mean / w_seed 0.965; occupied 370
+   250k: w_v mean 0.9771 (p10 0.8962, p90 1.0107); w_mean / w_seed 0.854; occupied 384
+   500k: w_v mean 0.9883 (p10 0.8976, p90 1.0948); w_mean / w_seed 0.864; occupied 393
+   400k-500k: deaths per occupied vesicle-step 0.000433 (V_DECAY 0.0005); median division interval 239 steps (978074 intervals)
+vd0.0005 t2 cpl: 10/10 alive at 500k; w_seed 1.2265
+   100k: w_v mean 1.1062 (p10 1.0217, p90 1.1708); w_mean / w_seed 0.902; occupied 375
+   250k: w_v mean 1.0271 (p10 0.9354, p90 1.1088); w_mean / w_seed 0.837; occupied 386
+   500k: w_v mean 0.9740 (p10 0.9104, p90 1.0198); w_mean / w_seed 0.794; occupied 393
+   400k-500k: deaths per occupied vesicle-step 0.000392 (V_DECAY 0.0005); median division interval 227 steps (998077 intervals)
+vd0.0005 t2 dec: 10/10 alive at 500k; w_seed 1.2265
+   100k: w_v mean 1.1907 (p10 1.0774, p90 1.2883); w_mean / w_seed 0.971; occupied 371
+   250k: w_v mean 1.0875 (p10 0.9985, p90 1.1596); w_mean / w_seed 0.887; occupied 386
+   500k: w_v mean 1.0387 (p10 0.9812, p90 1.1014); w_mean / w_seed 0.847; occupied 393
+   400k-500k: deaths per occupied vesicle-step 0.000422 (V_DECAY 0.0005); median division interval 227 steps (1026207 intervals)
+vd0.0005 t3 cpl: 10/10 alive at 500k; w_seed 0.8477
+   100k: w_v mean 0.8451 (p10 0.6238, p90 0.9727); w_mean / w_seed 0.997; occupied 369
+   250k: w_v mean 0.9107 (p10 0.7995, p90 1.0189); w_mean / w_seed 1.074; occupied 380
+   500k: w_v mean 1.0066 (p10 0.9139, p90 1.0893); w_mean / w_seed 1.187; occupied 389
+   400k-500k: deaths per occupied vesicle-step 0.000583 (V_DECAY 0.0005); median division interval 229 steps (1005956 intervals)
+vd0.0005 t3 dec: 10/10 alive at 500k; w_seed 0.8477
+   100k: w_v mean 0.9851 (p10 0.9163, p90 1.0843); w_mean / w_seed 1.162; occupied 365
+   250k: w_v mean 1.0661 (p10 0.9617, p90 1.1666); w_mean / w_seed 1.258; occupied 377
+   500k: w_v mean 1.1200 (p10 1.0229, p90 1.2102); w_mean / w_seed 1.321; occupied 387
+   400k-500k: deaths per occupied vesicle-step 0.000651 (V_DECAY 0.0005); median division interval 242 steps (961911 intervals)
+G4 survival: PASS
+

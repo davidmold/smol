@@ -50,18 +50,29 @@ for a in cpl dec; do
   else r="RUN FAILED ($(head -1 $d/crash/crash.txt 2>/dev/null))"; v=FAIL; fi
   say "G2 $a crash: $(head -1 $d/crash/crash.txt), trimmed to 100k and resumed to 150k vs straight: $r"
 done
-# fillers through resume
+# fillers through resume: from the coupled straight run's 50k checkpoint (this gate's logs: no
+# SPECIESFORGET), 20% of free molecules replaced by AA with --filler-weight keep and 5% with 0.5;
+# straight 4k against 2k + resume 2k (checkpoints every 2k, while most fillers are still alive)
 F=$O/fill; rm -rf $F; mkdir -p $F
-CK=$G1/cpl/a0/w0/checkpoint_50000.txt.gz
+CK=$O/cpl/straight/checkpoint_50000.txt.gz
 zcat $CK | awk 'BEGIN {srand(7)} /^MOLS /{m=1; next} m && NF>5 && $6=="F" {r=rand(); if (r < 0.2) print $2, $3 > "'$F'/keep.txt"; else if (r < 0.25) print $2, $3 > "'$F'/w05.txt"}'
 $GPU knockout $CK $F/k1 $F/keep.txt --filler AA --filler-weight keep 2> $F/k1.err
 $GPU knockout $F/k1/checkpoint_50000.txt.gz $F/k2 $F/w05.txt --filler AA --filler-weight 0.5 2> $F/k2.err
-say "G2 fillers: $(cat $F/k1.err | cut -c1-90); $(cat $F/k2.err | cut -c1-90)"
+say "G2 fillers: $(cut -c1-80 $F/k1.err); $(cut -c1-80 $F/k2.err)"
 mkdir -p $F/straight $F/split
 for x in straight split; do cp $F/k2/checkpoint_50000.txt.gz $F/$x/; done
-(cd $F/straight && $GPU resume checkpoint_50000.txt.gz --nsteps 100000 --set KEEPCKPT=10 --set CKPTEVERY=25000 --device 0 > out.txt 2> err.txt; echo $? > status)
-(cd $F/split && $GPU resume checkpoint_50000.txt.gz --nsteps 75000 --set KEEPCKPT=10 --set CKPTEVERY=25000 --device 0 > out.txt 2> err.txt && $GPU resume checkpoint_75000.txt.gz --nsteps 100000 --device 0 >> out.txt 2>> err.txt; echo $? > status)
-r=$(same $F/straight $F/split $F/straight/out.txt $F/split/out.txt decompressed) || v=FAIL
-nw=$(zcat $F/straight/checkpoint_100000.txt.gz | grep -c " w=")
-say "G2 fillers (keep and 0.5 weights) 25k + resume to 100k vs straight: $r; molecules with an override at 100k: $nw"
+(cd $F/straight && $GPU resume checkpoint_50000.txt.gz --nsteps 54000 --set CKPTEVERY=2000 --device 0 > out.txt 2> err.txt; echo $? > status)
+(cd $F/split && $GPU resume checkpoint_50000.txt.gz --nsteps 52000 --set CKPTEVERY=2000 --device 0 > out.txt 2> err.txt && $GPU resume checkpoint_52000.txt.gz --nsteps 54000 --device 0 >> out.txt 2>> err.txt; echo $? > status)
+# Resuming a checkpoint copied into a directory without its run's species log gives a resumed
+# run different species ids (one extra id) from the straight run, with identical dynamics: main's
+# build does the same on a B2a world (results.txt, G2). So here: every file but the species-id
+# logs identical, and the checkpoints identical with species ids blanked, w= lines included.
+r="identical"
+for f in vesicles.tsv divlog.tsv.gz vesmembers.tsv.gz decay_weights.tsv; do cmp -s <(zcat -f $F/straight/$f) <(zcat -f $F/split/$f) || { r="DIFF $f"; v=FAIL; }; done
+for st in 52000 54000; do
+  blank() { zcat $1 | awk '{$4=""; if ($6=="A") {$8=""; $9=""}; print}' | grep -v NEXTSPECIES; }
+  cmp -s <(blank $F/straight/checkpoint_$st.txt.gz) <(blank $F/split/checkpoint_$st.txt.gz) || { r="DIFF checkpoint_$st (species ids blanked)"; v=FAIL; }
+done
+n0=$(zcat $F/k2/checkpoint_50000.txt.gz | grep -c " w="); n2=$(zcat $F/split/checkpoint_52000.txt.gz | grep -c " w="); n4=$(zcat $F/straight/checkpoint_54000.txt.gz | grep -c " w=")
+say "G2 fillers (keep and 0.5 weights) 2k + resume to 4k vs straight: $r (vesicles.tsv, divlog, vesmembers, checkpoints with species ids blanked, w= lines included); molecules with an override: $n0 at the knockout, $n2 at +2k, $n4 at +4k"
 say "G2 resume and crash recovery: $v"

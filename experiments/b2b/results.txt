@@ -1,0 +1,36 @@
+B2b Stage 0 gates (docs/b2b_durability.md section 3), branch b2b, build ~/smol-b2b (code 4a99596),
+reference ~/smol-mainref (`git archive main`). Gate scratch on aida: ~/gpuruns/b2b/gates. Raw
+outputs: gates_raw.txt.
+
+G0 default unchanged: PASS. V_DECAY_CHEM 0 byte-identical to main: base.conf and a B1 config,
+  one world and batches, GPU; CPU smol (PHASED 0, PHASED 1, B1); VESICLES 1 without and with
+  migration, 10 worlds each to 100k.
+G1 batch and card invariance: PASS. Coupled and decoupled, batch of 30 to 100k identical across
+  the cards; worlds 0, 11, 29 alone on each card identical to the batch.
+G2 resume and kill -9 recovery: PASS (third run). Coupled and decoupled resume and crash recovery
+  identical. Fillers (keep and 0.5) 2k + resume 2k against straight: dynamics, w= overrides,
+  vesicles.tsv, divlog and vesmembers identical.
+  Two fixes on the way: (1) tools/trim_logs.py did not trim divlog.tsv.gz (V_DIVLOG predates
+  nothing it knew), so a crash-resumed run logged ~20k steps twice: fixed (a drain ends at every
+  checkpoint, so divlog trims by gzip member). (2) Resuming a checkpoint copied into a directory
+  without its run's species log, then resuming again, gives one extra species id against the
+  straight run (identical dynamics): main's build does the same on a plain B2a world without
+  SPECIESFORGET (~/gpuruns/b2b/g2diag/main_v2), so it is pre-existing and not B2b's; real runs
+  resume in their own directory (exact, above), and a knockout resumes once. The filler check
+  therefore compares dynamics with species ids blanked.
+G3 invariants and statistics: PASS. check_b2b.py (independent; the table recomputed from the
+  spec): every logged w_v equals the recomputed one to 1e-9 and every p equals
+  min(1, V_DECAY w / w_seed); deaths against predicted p by decile: coupled chi-square p 0.96,
+  decoupled 0.10, filler run 0.57; decoupled donor rank uniform (p 0.39), own w not predictive of
+  death given p (z -1.23, p 0.22). Fillers: 37 (keep, 0.3, 3.0) carried exactly the
+  independently computed overrides through 79 moves to daughter B, 1,933 migration swaps and a
+  resume.
+G4 survival: PASS at V_DECAY 0.0005 (no fallback). 10/10 alive at 500k in all six arms.
+  table  w_seed  w_mean/w_seed at 500k (cpl / dec)  deaths per vesicle-step 400-500k (cpl / dec)  median division interval
+  1      1.1440  0.733 / 0.864                      0.000371 / 0.000433                           241 / 239
+  2      1.2265  0.794 / 0.847                      0.000392 / 0.000422                           227 / 227
+  3      0.8477  1.187 / 1.321                      0.000583 / 0.000651                           229 / 242
+  (w_v p10-p90 at 500k and the time course in gates_raw.txt.) In every table coupled worlds end
+  tougher than decoupled ones; table 3's seed is unusually tough and both arms drift heavier.
+G5 speed: batch of 30, 20 x 20, about 596 steps/s per card (coupled and decoupled alike, both
+  cards busy).
