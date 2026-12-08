@@ -127,6 +127,29 @@ ending at t) and **copier length** (copier molecules' mean sequence length at t)
 DECOUPLED per table at 2M, Mann-Whitney **two-sided** (no direction stated in advance);
 time courses reported.
 
+### Knockouts and added 10M analyses (decided 8 Dec 2026, after the 2M census, before any 10M data)
+
+**Chemistry-channel knockouts are not run on the 2M candidates** (David): every 2M candidate is
+copier-derived, so none can count as an F8 helper. **At 10M, knockouts (the chemistry channel
+above) are run only for candidates that are not copier-derived and have PV >= 10%.** If there are
+none, no knockouts are run.
+
+Also reported at the 10M census:
+- **Table 3's division-rate gap over time:** coupled vs decoupled division rate (census.py's
+  div_rate) in every 100k window from 100k to 10M, per table (table 3 the one asked about):
+  arm means, the ratio, and the per-window two-sided Mann-Whitney p (descriptive, not corrected).
+- **Where in the copier toughening happened.** Copier molecules as in the census (species that
+  made an exact copy in the window ending at t), each molecule's species sequence (not the
+  partial product on its strand), weighted by molecule count. Symbols split into **code** (the
+  operators `$ % ^ ? } > =`) and **letters** (A-Z). Per table, at 2M and 10M, coupled vs
+  decoupled: (i) mean weight of code positions and of letter positions; (ii) mean weight of the
+  **head** (the letters before the first `$`, the copier's binding/label region) and the
+  **body** (from the first `$` on); (iii) a per-position profile, positions counted from the
+  first `$` (negative for the head), mean weight and number of molecules at each position;
+  (iv) per symbol, its share of copier positions, coupled vs decoupled, so that toughening is
+  split into a shift of symbol use and the table weights. The per-world means of (i) and (ii)
+  are compared with two-sided Mann-Whitney per table (descriptive).
+
 ### Check: observed deaths against computed rates (option 4, `deathcheck.py`, `deathcheck_results.txt`)
 
 From the pilot runs: each tracked vesicle's death probability computed from its checkpoint weights

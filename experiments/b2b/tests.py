@@ -87,6 +87,15 @@ def main():
     mw("div_rate", "two-sided", "Vesicle division rate (per occupied vesicle per step)")
     mw("copier_len", "two-sided", "Copier length (mean sequence length of copier molecules)")
 
+    P("\nDivision rate by window (B2B_PLAN 10M analyses): per table, coupled / decoupled arm means, ratio, two-sided Mann-Whitney p (uncorrected)")
+    for tb in (1, 2, 3):
+        P(f"  table {tb}:\n  step\tcoupled\tdecoupled\tratio\tp")
+        for t in sorted({t for k in cen if k[0] == f"t{tb}cpl" for t in cen[k] if t <= T}):
+            x, y = col(f"t{tb}cpl", "div_rate", t), col(f"t{tb}dec", "div_rate", t)
+            if len(x) > 1 and len(y) > 1:
+                mx, my = sum(x) / len(x), sum(y) / len(y)
+                P(f"  {t}\t{mx:.6f}\t{my:.6f}\t{mx / my:.3f}\t{mannwhitneyu(x, y, alternative='two-sided')[1]:.3g}")
+
     steps = sorted({t for k in cen for t in cen[k] if t % 500000 == 0 and t <= T})
     for name, label in (("copier_w", "Copier weight"), ("w_rel", "Vesicle weight / w_seed"), ("noncopier_w", "Non-copier weight"),
                         ("copier_share", "Copier share of molecules"), ("div_rate", "Division rate"), ("death_rate", "Observed death rate"),
