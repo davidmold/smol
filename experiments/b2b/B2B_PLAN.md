@@ -135,3 +135,11 @@ kept), V_DIVLOG 1, GZIPLOGS, SPECIESFORGET, COPYEVERY 1000. Build `~/smol-b2b` (
 smol-gpu md5 3e353741...; not rebuilt while runs use it). Disk: about 33 MB per world at 500k in
 G4, so about 135 MB per world at 2M, about 24 GB for 180 worlds (224 GB free). Then: the first 10
 alive per arm continued to 10M (spec section 4).
+
+### 10M continuation (changed 8 Dec 2026, after the 2M survival count, before any 10M data)
+
+David's decision: **all 30 worlds per arm** (all 180 alive at 2M) are continued from their 2M
+checkpoints to 10M, not the first 10 alive per arm; the 10M primary test is therefore on 30 + 30
++ 30 worlds per mode, as at 2M. `s1cont.sh`: one batch of 30 per arm, three per card (as at 2M),
+the same gated build, logs appended; the launcher raises the open-file limit. No code change.
+Disk: about 85 GB at 10M in all (17 GB at 2M); 207 GB free at launch.

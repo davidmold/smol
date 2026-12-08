@@ -56,6 +56,14 @@ SMOL_LYSISLOG diagnostics. A batch also needs the same CELL_ENERGY, LYSIS, E_* a
   card well. With one input the progress lines go to stdout; with a batch they go to
   `log.txt` in each directory (`--log NAME` to choose). smol-gpu's own messages go to stderr.
 - `--device 0|1`: aida has two cards; run one process per card.
+- Batch size (benchmark on one RTX 5060 Ti 16 GB, 20k steps from developed worlds,
+  `experiments/b2b/bench_results.txt`): classic 125x100 worlds scale well, so use batches of about
+  **240 per card** (91k world-steps/s, 2.4x a batch of 30, 10.5 GB). Vesicle worlds (B2b, 20x20,
+  V_CAP 40) gain little past **120** (25k world-steps/s, 1.38x a batch of 30, 6.6 GB; 240 gives
+  only 1.48x at 13 GB). **Parallel batches on one card add no throughput**: three batches of 30 ran
+  no faster in total than one, so prefer one large batch per card. Batch size does not change any
+  output. Batches over ~100 worlds keep more files open than the default limit of 1024: put
+  `ulimit -n $(ulimit -Hn)` in the launcher ("Too many open files" otherwise).
 - `--check` steps a CPU world alongside and compares the whole state every step (slow; for testing).
 - `smol-gpu bench-align LA LB [REPS] [SEED] [DEVICE]`: times each alignment version on random
   strings of those lengths and checks every result against the CPU's (findings 45).
