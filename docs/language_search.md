@@ -60,6 +60,12 @@ with `VESICLES 1`, `STRANDCOPY`, `TRANSLATE`, `TWOSIDED`, `DISPLACE` and `QSEARC
   fitted and checked entry by entry, including how distance 17 (new with 34 symbols) is scored; `L_COPY` 0 and 1 use the classic
   table unchanged. Insertions draw from the 34 symbols only when `L_COPY 2`. (York's own matrix
   with `+` was not found locally; this placement is ours.)
+  **Open until discussed with the York group:** how `+` is scored is not settled; the v0.2 language
+  specification (YCS-2010-458) has a formula, but its status relative to the C++ code is unclear
+  (its alphabet order also differs from the code's). The implementation on this branch (the classic
+  step fitted to the table, applied on the 34-symbol circle, so pairs that straddle `+` and distance
+  17 get new scores) stands provisionally and is to be revisited after that discussion; only
+  `L_COPY 2` depends on it.
 
 ### 1.2 Argument redundancy, `L_ARGS`
 
