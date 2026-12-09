@@ -817,7 +817,7 @@ impl Dev {
         let tab = smol::symbols::Table::for_lang(&c0.lang);
         let score: Vec<f32> = tab.score.iter().flatten().copied().collect();
         // the kernels use one gap score (Shared::gap)
-        let gaps = &tab.score[smol::symbols::MAXSYM];
+        let gaps = &tab.score[smol::symbols::MAXSYM][..tab.n];
         assert!(gaps.iter().all(|&g| g.to_bits() == gaps[0].to_bits()), "the gap scores differ by symbol");
         let lkey = s.clone_htod(&tab.key[..]).unwrap();
         let nbr: Vec<u8> = tab.nbr.iter().flatten().copied().collect();
