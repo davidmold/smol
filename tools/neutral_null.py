@@ -24,6 +24,9 @@ ap.add_argument("--end", type=int, default=1000000)
 ap.add_argument("--decay", type=float, default=0.0005)
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--placed", action="store_true", help="calibrate r from new species whose first product was placed (needs OFFSPRINGLOG copies.tsv)")
+ap.add_argument("--lang", default=None, help="language code CAKO (docs/language_search.md): mutate with the language's own kernel "
+                "(substitution to a neighbour in its order, insertion of a uniform symbol of its alphabet, deletion; 2:1:1) "
+                "instead of Part A's (uniform substitution, insertion, deletion over the observed alphabet; 1:1:1)")
 a = ap.parse_args()
 rng = random.Random(a.seed)
 
@@ -73,7 +76,42 @@ for t, sp in pop0.items():
             if s not in known:
                 known.add(s); sp_out.write(f"{s}\t{birth.get(s, 0)}\t-1\t-1\t{seq[s]}\n")
 
+KEY33 = "ABC$DEF%GH^IJK?LMN}OPQ>RST=UVWXYZ"
+KEY34 = "ABC$DEF%GH^IJK?LMN}OPQ>RST=UVW+XYZ"
+
+
+def lang_kernel(code):
+    """(alphabet in table order, neighbours) of language CODE, as symbols.rs Table::for_lang."""
+    fine = code[0] == "2"
+    key = KEY34 if fine else KEY33
+    if code[3] == "1":
+        order = ("$%^?}>=+" if fine else "$%^?}>=") + "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    else:
+        order = key
+    n = len(order)
+    nb = {}
+    for i, c in enumerate(order):
+        a, b = order[(i - 1) % n], order[(i + 1) % n]
+        nb[c] = (a, b) if key.index(a) < key.index(b) else (b, a)
+    return key, nb
+
+
+if a.lang:
+    lkey, lnb = lang_kernel(a.lang)
+
+
 def mutate(x):
+    if a.lang:
+        # the language's kernel: substitution 1/2 (a random neighbour), insertion 1/4 (after a
+        # random position, as copying inserts), deletion 1/4
+        if not x:
+            return rng.choice(lkey)
+        i = rng.randrange(len(x)); u = rng.random()
+        if u < 0.5:
+            return x[:i] + rng.choice(lnb[x[i]]) + x[i + 1:]
+        if u < 0.75:
+            return x[:i + 1] + rng.choice(lkey) + x[i + 1:]
+        return x[:i] + x[i + 1:] if len(x) > 1 else x
     k = rng.randrange(3); i = rng.randrange(len(x)) if x else 0
     if k == 0 and x:
         return x[:i] + rng.choice(alphabet) + x[i + 1:]
