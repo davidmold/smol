@@ -33,12 +33,14 @@ struct Env {
     maxsteps: usize,
 }
 
-#[derive(Clone, Copy, Default, Debug)]
+#[derive(Clone, Default, Debug)]
 struct Via {
     viable: bool,
     passes: u32,
     /// steps per exact self-copy, over the passing reactions (0 if none)
     spc: f64,
+    /// the executed code of the first passing self-copy reaction (see `react`)
+    exec: String,
 }
 
 /// One reaction of `a` initiating with `b` (the active is the one whose alignment starts later),
@@ -52,6 +54,40 @@ struct Rx {
     own: Vec<u8>,
     partner: Vec<u8>,
     act_is_a: bool,
+    /// executed code (decided after L1): every instruction site the active executed, in order of
+    /// first execution, as a token (opcode; `^`/`>`/`+` with the argument resolved to I R W F;
+    /// `$L`/`?L` for a labelled search or test); sites on the partner's string prefixed `p`.
+    /// Loop iterations and letters executed as no-ops do not count.
+    exec: String,
+}
+
+/// The token of the instruction at `i` of strand `st` (None: a letter or 0, a no-op or the end).
+fn token(st: &Strand, i: usize, lang: &Lang) -> Option<String> {
+    const NAME: [char; 4] = ['I', 'R', 'W', 'F'];
+    let c = st.at(i);
+    let m = st.at(i + 1);
+    match c {
+        0 => None,
+        _ if is_letter(c) => None,
+        b'$' | b'?' => Some(if is_letter(m) { format!("{}L", c as char) } else { (c as char).to_string() }),
+        b'^' | b'>' | b'+' if c != b'+' || lang.copy == 2 => Some(format!("{}{}", c as char, NAME[target(c, m, lang)])),
+        _ => Some((c as char).to_string()),
+    }
+}
+
+/// The pointer an `^X`, `>X` or `+X` addresses in the language (0 I, 1 R, 2 W, 3 F).
+fn target(c: u8, m: u8, lang: &Lang) -> usize {
+    if lang.args == 1 {
+        match block(m) {
+            Some(t) if c == b'>' && t == 3 => 0,
+            Some(t) => t,
+            None => if c == b'>' { 0 } else { 3 },
+        }
+    } else if c == b'>' {
+        match m { b'B' => 1, b'C' => 2, _ => 0 }
+    } else {
+        match m { b'A' => 0, b'B' => 1, b'C' => 2, _ => 3 }
+    }
 }
 
 fn react(env: &Env, al: &mut Aligner, a: &[u8], b: &[u8], seed: u64, sw_cache: Option<&smol::align::Align>) -> Rx {
@@ -75,7 +111,21 @@ fn react(env: &Env, al: &mut Aligner, a: &[u8], b: &[u8], seed: u64, sw_cache: O
     let mut ended = false;
     let mut own_alive = true;
     let mut pas_alive = true;
+    let mut seen: std::collections::HashSet<(u8, usize)> = std::collections::HashSet::new();
+    let mut exec = String::new();
     while steps < env.maxsteps {
+        let (sd, ip) = (ptr.side[0], ptr.get(0));
+        if seen.insert((sd, ip)) {
+            if let Some(t) = token(if sd == 1 { &own } else { &partner }, ip, &env.lang) {
+                if !exec.is_empty() {
+                    exec.push(' ');
+                }
+                if sd == 0 {
+                    exec.push('p');
+                }
+                exec += &t;
+            }
+        }
         let o = exec_step(&mut ptr, &mut own, &mut partner, &mut ctx, &mut rng, &mut prods);
         steps += 1;
         match o {
@@ -95,6 +145,7 @@ fn react(env: &Env, al: &mut Aligner, a: &[u8], b: &[u8], seed: u64, sw_cache: O
         own: if own_alive { own.seq().to_vec() } else { Vec::new() },
         partner: if pas_alive { partner.seq().to_vec() } else { Vec::new() },
         act_is_a,
+        exec,
     }
 }
 
@@ -115,6 +166,9 @@ fn viability(env: &Env, al: &mut Aligner, s: &[u8]) -> Via {
         let gain = exact + (r.own == s) as usize + (r.partner == s) as usize;
         if r.ended && exact > 0 && gain >= 3 {
             v.passes += 1;
+            if v.passes == 1 {
+                v.exec = r.exec;
+            }
             steps += r.steps;
             copies += exact;
             if v.passes >= NEED {
@@ -171,17 +225,7 @@ fn skeleton(s: &[u8], lang: &Lang) -> String {
             }
             b'^' | b'>' | b'+' if c != b'+' || lang.copy == 2 => {
                 let m = s.get(i + 1).copied().unwrap_or(0);
-                let t = if lang.args == 1 {
-                    match block(m) {
-                        Some(t) if c == b'>' && t == 3 => 0,
-                        Some(t) => t,
-                        None => if c == b'>' { 0 } else { 3 },
-                    }
-                } else if c == b'>' {
-                    match m { b'B' => 1, b'C' => 2, _ => 0 }
-                } else {
-                    match m { b'A' => 0, b'B' => 1, b'C' => 2, _ => 3 }
-                };
+                let t = target(c, m, lang);
                 out.push(c as char);
                 out.push(NAME[t]);
                 i += if is_letter(m) { 2 } else { 1 };
@@ -283,6 +327,8 @@ struct Walk {
     dist: [usize; 3],
     /// skeletons and phenotypes of accepted variants by step (index: accepted step - 1)
     skel: Vec<String>,
+    /// the executed code of each accepted variant's self-copy (Via::exec)
+    exe: Vec<String>,
     phen: Vec<(bool, bool, u32, usize)>,
 }
 
@@ -290,17 +336,18 @@ fn walk(env: &Env, reference: &[u8], seed: u64, steps: usize, cap: usize) -> Wal
     let mut al = Aligner::new();
     let mut rng = Xoshiro::new(seed);
     let mut cur = reference.to_vec();
-    let mut w = Walk { proposals: 0, accepted: 0, dist: [0; 3], skel: Vec::new(), phen: Vec::new() };
+    let mut w = Walk { proposals: 0, accepted: 0, dist: [0; 3], skel: Vec::new(), exe: Vec::new(), phen: Vec::new() };
     let marks = [50, 100, 200];
     let mut cache: HashMap<Vec<u8>, Via> = HashMap::new();
     while w.accepted < steps && w.proposals < cap {
         let m = draw(&cur, &env.tab, &mut rng);
         w.proposals += 1;
-        let v = *cache.entry(m.clone()).or_insert_with(|| viability(env, &mut al, &m));
+        let v = cache.entry(m.clone()).or_insert_with(|| viability(env, &mut al, &m)).clone();
         if v.viable {
             cur = m;
             w.accepted += 1;
             w.skel.push(skeleton(&cur, &env.lang));
+            w.exe.push(v.exec.clone());
             w.phen.push(phenotype(env, &mut al, &cur, reference, v.spc));
             for (k, &mk) in marks.iter().enumerate() {
                 if w.accepted == mk {
@@ -371,9 +418,9 @@ fn main() {
             (code.clone(), name.clone(), seq.clone(), v, if cp > 0 { st as f64 / cp as f64 } else { f64::NAN }, longest)
         })
         .collect();
-    let mut t = String::from("lang\tref\tviable\tpasses\tsteps_per_copy\tlongest_reaction\tlen\tseq\n");
+    let mut t = String::from("lang\tref\tviable\tpasses\tsteps_per_copy\tlongest_reaction\tlen\tseq\texecuted\n");
     for (code, name, seq, v, spc, longest) in &ref_rows {
-        writeln!(t, "{code}\t{name}\t{}\t{}\t{spc:.2}\t{longest}\t{}\t{}", v.viable as u8, v.passes, seq.len(), String::from_utf8_lossy(seq)).unwrap();
+        writeln!(t, "{code}\t{name}\t{}\t{}\t{spc:.2}\t{longest}\t{}\t{}\t{}", v.viable as u8, v.passes, seq.len(), String::from_utf8_lossy(seq), v.exec).unwrap();
     }
     std::fs::write(outdir.join("refs.tsv"), &t).unwrap();
     eprintln!("references: {} of {} viable", ref_rows.iter().filter(|r| r.3.viable).count(), ref_rows.len());
@@ -385,9 +432,10 @@ fn main() {
     let viable: Vec<&(String, String, Vec<u8>, Via, f64, usize)> = ref_rows.iter().filter(|r| r.3.viable).collect();
     let mut header = String::from("lang\tref\tlen\tsteps_per_copy");
     header += "\tsingle_w\tsingle_u\tsingle_code_w\tsingle_letter_w\tn_single\tallsub_u\tdouble\taccept\twalk_steps_mean\twalks_complete";
-    header += "\tdist50\tdist100\tdist200\tskel50\tskel100\tskel200\tskel_walk200\tphen50\tphen100\tphen200\n";
+    header += "\tdist50\tdist100\tdist200\tskel50\tskel100\tskel200\tskel_walk200\tphen50\tphen100\tphen200\texec50\texec100\texec200\texec_walk200\n";
     let mut out = header.clone();
     let mut skel_out = String::from("lang\tref\tskeleton\tfirst_step\twalks\n");
+    let mut exec_out = String::from("lang\tref\texecuted\tfirst_step\twalks\n");
     for (code, name, seq, _, spc, _) in viable {
         let t0 = std::time::Instant::now();
         let lang = Lang::from_code(code).unwrap();
@@ -447,29 +495,38 @@ fn main() {
         let acc: usize = walks.iter().map(|w| w.accepted).sum();
         let complete = walks.iter().filter(|w| w.accepted >= wsteps).count();
         let mean = |f: &dyn Fn(&Walk) -> f64| walks.iter().map(f).sum::<f64>() / walks.len() as f64;
-        let mut first: HashMap<&str, (usize, usize)> = HashMap::new(); // skeleton -> (first step, walks)
-        let mut counts = [0usize; 3];
-        let mut pcounts = [0usize; 3];
-        for (k, &mk) in [50usize, 100, 200].iter().enumerate() {
-            let set: BTreeSet<&str> = walks.iter().flat_map(|w| w.skel.iter().take(mk).map(|s| s.as_str())).collect();
-            counts[k] = set.len();
-            let pset: BTreeSet<&(bool, bool, u32, usize)> = walks.iter().flat_map(|w| w.phen.iter().take(mk)).collect();
-            pcounts[k] = pset.len();
-        }
-        for w in &walks {
-            let mut seen: BTreeSet<&str> = BTreeSet::new();
-            for (st, s) in w.skel.iter().enumerate() {
-                let e = first.entry(s.as_str()).or_insert((usize::MAX, 0));
-                e.0 = e.0.min(st + 1);
-                if seen.insert(s.as_str()) {
-                    e.1 += 1;
+        // distinct strings (skeletons or executed code) by 50, 100, 200 accepted steps, pooled over
+        // walks; each one's first step and number of walks; mean distinct per walk
+        type Tally<'a> = ([usize; 3], Vec<(&'a str, usize, usize)>, f64);
+        let tally = |get: &dyn for<'w> Fn(&'w Walk) -> &'w Vec<String>| -> Tally {
+            let mut counts = [0usize; 3];
+            for (k, &mk) in [50usize, 100, 200].iter().enumerate() {
+                counts[k] = walks.iter().flat_map(|w| get(w).iter().take(mk).map(|s| s.as_str())).collect::<BTreeSet<&str>>().len();
+            }
+            let mut first: HashMap<&str, (usize, usize)> = HashMap::new();
+            for w in &walks {
+                let mut seen: BTreeSet<&str> = BTreeSet::new();
+                for (st, s) in get(w).iter().enumerate() {
+                    let e = first.entry(s.as_str()).or_insert((usize::MAX, 0));
+                    e.0 = e.0.min(st + 1);
+                    if seen.insert(s.as_str()) {
+                        e.1 += 1;
+                    }
                 }
             }
+            let mut v: Vec<(&str, usize, usize)> = first.into_iter().map(|(s, (a, b))| (s, a, b)).collect();
+            v.sort();
+            (counts, v, mean(&|w: &Walk| get(w).iter().collect::<BTreeSet<_>>().len() as f64))
+        };
+        let (counts, sk, skel_walk) = tally(&|w: &Walk| &w.skel);
+        let (ecounts, ek, exec_walk) = tally(&|w: &Walk| &w.exe);
+        let mut pcounts = [0usize; 3];
+        for (k, &mk) in [50usize, 100, 200].iter().enumerate() {
+            pcounts[k] = walks.iter().flat_map(|w| w.phen.iter().take(mk)).collect::<BTreeSet<_>>().len();
         }
-        let skel_walk = mean(&|w: &Walk| w.skel.iter().collect::<BTreeSet<_>>().len() as f64);
         writeln!(
             out,
-            "{code}\t{name}\t{}\t{spc:.2}\t{:.4}\t{single_u:.4}\t{:.4}\t{:.4}\t{}\t{allsub_ok:.4}\t{dbl_ok:.4}\t{:.4}\t{:.1}\t{complete}\t{:.2}\t{:.2}\t{:.2}\t{}\t{}\t{}\t{skel_walk:.2}\t{}\t{}\t{}",
+            "{code}\t{name}\t{}\t{spc:.2}\t{:.4}\t{single_u:.4}\t{:.4}\t{:.4}\t{}\t{allsub_ok:.4}\t{dbl_ok:.4}\t{:.4}\t{:.1}\t{complete}\t{:.2}\t{:.2}\t{:.2}\t{}\t{}\t{}\t{skel_walk:.2}\t{}\t{}\t{}\t{}\t{}\t{}\t{exec_walk:.2}",
             seq.len(),
             w_ok / w_all,
             if wc > 0.0 { wc_ok / wc } else { f64::NAN },
@@ -486,16 +543,21 @@ fn main() {
             pcounts[0],
             pcounts[1],
             pcounts[2],
+            ecounts[0],
+            ecounts[1],
+            ecounts[2],
         )
         .unwrap();
-        let mut sk: Vec<(&&str, &(usize, usize))> = first.iter().collect();
-        sk.sort();
-        for (s, (st, nw)) in sk {
+        for (s, st, nw) in sk {
             writeln!(skel_out, "{code}\t{name}\t{s}\t{st}\t{nw}").unwrap();
+        }
+        for (s, st, nw) in ek {
+            writeln!(exec_out, "{code}\t{name}\t{s}\t{st}\t{nw}").unwrap();
         }
         std::fs::write(outdir.join("screen.tsv"), &out).unwrap();
         std::fs::write(outdir.join("skeletons.tsv"), &skel_out).unwrap();
-        eprintln!("{code} {name}: single {:.3} accept {:.3} skel200 {} ({:.0} s)", w_ok / w_all, acc as f64 / props.max(1) as f64, counts[2], t0.elapsed().as_secs_f64());
+        std::fs::write(outdir.join("executed.tsv"), &exec_out).unwrap();
+        eprintln!("{code} {name}: single {:.3} accept {:.3} skel200 {} exec200 {} ({:.0} s)", w_ok / w_all, acc as f64 / props.max(1) as f64, counts[2], ecounts[2], t0.elapsed().as_secs_f64());
     }
 }
 
@@ -512,6 +574,22 @@ mod tests {
         assert_eq!(skeleton(b">V>$", &b), ">I>I$");
         let f = Lang { copy: 2, ..c };
         assert_eq!(skeleton(b"=+B+C?>$", &f), "=+R+W?>I$");
+    }
+    #[test]
+    fn executed_code() {
+        let seed = b"WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB";
+        let env = Env { lang: Lang::default(), tab: Table::new(), maxsteps: 5000 };
+        let v = viability(&env, &mut Aligner::new(), seed);
+        assert!(v.viable);
+        // loop iterations fold into one; letters and the inert tail do not count
+        assert_eq!(v.exec, "$L ^R >W $ = ? >I $ $L % }");
+        // an opcode inserted in the inert prefix changes the skeleton but not the executed code
+        let mut m = seed.to_vec();
+        m.insert(3, b'%');
+        let vm = viability(&env, &mut Aligner::new(), &m);
+        assert!(vm.viable);
+        assert_eq!(vm.exec, v.exec);
+        assert_ne!(skeleton(&m, &env.lang), skeleton(seed, &env.lang));
     }
     #[test]
     fn kernel_weights() {

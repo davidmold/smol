@@ -1398,16 +1398,18 @@ struct Act {
         return CONTINUE;
     }
 
-    // L_COPY 0 (reaction.rs copy_coarse): copy symbol by symbol until R is at the template's end
-    // (I advances, the reaction goes on) or W or R reaches MAXLEN (the reaction ends)
+    // L_COPY 0 (reaction.rs copy_coarse): copy symbol by symbol up to the template's length when
+    // the instruction started (I advances, the reaction goes on), or until W or R reaches MAXLEN
+    // (the reaction ends)
     __device__ int copy_coarse(Ptr& p, u32* G) {
         u32 maxl = P.maxl;
+        u32 end = C(G[p.sd(PR)]).len;
         for (;;) {
             if (p.get(PW) >= maxl || p.get(PR) >= maxl) {
                 p.bump(PI, 1);
                 return ENDED;
             }
-            u8 ch = at(buf(G[p.sd(PR)]), p.get(PR));
+            u8 ch = p.get(PR) >= end ? 0 : at(buf(G[p.sd(PR)]), p.get(PR));
             if (ch == 0) {
                 p.bump(PI, 1);
                 return CONTINUE;

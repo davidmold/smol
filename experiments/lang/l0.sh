@@ -94,8 +94,14 @@ if run_gate resume; then
     (cd $d/cg && $CPU run run.conf > out.txt 2>&1 && $GPU resume checkpoint_20000.txt.gz --nsteps 40000 --device 1 >> out.txt 2> err.txt; echo $? > status) &
     (cd $d/gc && $GPU run run.conf --device 0 > out.txt 2> err.txt && $CPU resume checkpoint_20000.txt.gz --nsteps 40000 >> out.txt 2>&1; echo $? > status)
     wait
+    # the halves ran with NSTEPS 20000 and the straight run with 40000; checkpoints embed the config,
+    # so compare copies whose checkpoints have the NSTEPS line removed (nothing else is changed)
+    for x in straight gc cg; do
+      rm -rf $d/m_$x; cp -r $d/$x $d/m_$x
+      for f in $d/m_$x/checkpoint_*.txt.gz; do zcat $f | grep -v '^NSTEPS ' | gzip -n > $f.t && mv $f.t $f; done
+    done
     for x in gc cg; do
-      r=$(same $d/straight $d/$x $d/straight/out.txt $d/$x/out.txt decompressed) || v=FAIL
+      r=$(same $d/m_straight $d/m_$x $d/straight/out.txt $d/$x/out.txt decompressed) || v=FAIL
       say "  $code $( [ $x = gc ] && echo "GPU to 20k, CPU to 40k" || echo "CPU to 20k, GPU to 40k") vs straight CPU: $r"
     done
   done

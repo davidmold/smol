@@ -442,16 +442,19 @@ pub fn lang_label_prob(al: &crate::align::Align, len: usize, label: u8) -> f32 {
 }
 
 /// L_COPY 0 (coarse): `=` copies R to W symbol by symbol in one instruction, each symbol with
-/// classic `copy`'s mutation draws, until the symbol under R is 0 (I advances, the reaction
-/// goes on) or W or R reaches MAXLEN (the reaction ends, as classic).
+/// classic `copy`'s mutation draws, up to the template's length as it was when the instruction
+/// started (decided after L1, docs/language_search.md: a copy onto R's own strand cannot run away
+/// to MAXLEN): when R reaches that length or a 0 (I advances, the reaction goes on), or W or R
+/// reaches MAXLEN (the reaction ends, as classic).
 fn copy_coarse<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &mut Ctx, rng: &mut R) -> Outcome {
     let maxl = ctx.params.maxl;
+    let end = if p.side[R] == 1 { own.len() } else { partner.len() };
     loop {
         if p.get(W) >= maxl || p.get(R) >= maxl {
             p.bump(I, 1);
             return Outcome::Ended;
         }
-        let ch = if p.side[R] == 1 { own.at(p.get(R)) } else { partner.at(p.get(R)) };
+        let ch = if p.get(R) >= end { 0 } else if p.side[R] == 1 { own.at(p.get(R)) } else { partner.at(p.get(R)) };
         if ch == 0 {
             p.bump(I, 1);
             return Outcome::Continue;
@@ -756,9 +759,16 @@ mod tests {
         // e36): a no-op scan that leaves R and W at the end
         let (o, own, _, p, _) = step1(lang(0, 0, 1, 0), 2000, 0.0, "=ABC", "XY", [(1, 0), (1, 1), (1, 1), (1, 0)], vec![0.9; 9]);
         assert_eq!((o, own.as_str(), p.get(R), p.get(W)), (Outcome::Continue, "=ABC", 4, 4));
-        // R behind W on the same string: the copy chases its tail to MAXLEN
+        // R behind W on the same string: copies up to the length the string had when `=` started
+        // (it used to chase its tail to MAXLEN)
         let (o, own, _, p, _) = step1(lang(0, 0, 1, 0), 12, 0.0, "=ABC", "XY", [(1, 0), (1, 1), (1, 4), (1, 0)], vec![0.9; 20]);
-        assert_eq!((o, own.as_str(), p.get(R), p.get(W)), (Outcome::Ended, "=ABCABCABCAB", 9, 12));
+        assert_eq!((o, own.as_str(), p.get(R), p.get(W)), (Outcome::Continue, "=ABCABC", 4, 7));
+        // an insertion does not extend the template either
+        let (o, own, _, p, _) = step1(lang(0, 0, 1, 0), 2000, 0.3, "=AB", "XY", [(1, 0), (1, 1), (1, 3), (1, 0)], vec![0.1, 0.2, 0.0, 0.9]);
+        assert_eq!((o, own.as_str(), p.get(R), p.get(W)), (Outcome::Continue, "=ABAAB", 3, 6));
+        // MAXLEN still ends it when the original template is long enough
+        let (o, _, _, p, _) = step1(lang(0, 0, 1, 0), 6, 0.0, "=ABCD", "XY", [(1, 0), (1, 1), (1, 5), (1, 0)], vec![0.9; 20]);
+        assert_eq!((o, p.get(W)), (Outcome::Ended, 6));
     }
 
     #[test]
