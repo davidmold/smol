@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Summarise the L1 screen (docs/language_search.md section 3) and propose the 8 L2 languages.
+
+    summarise_screen.py SCREEN_DIR > summary.txt
+
+Reads SCREEN_DIR/refs.tsv and screen.tsv (smol-screen). Per language: the measures on the compiled
+seed (primary: the seed is the L2 AGENT and the one reference viable in every language), and the
+mean over the language's viable references (secondary; the set of viable references differs
+between languages). The stop rule (3x range in single-mutant robustness or in reachable
+code-skeleton variety) and the section 4 selection are applied to the seed's measures:
+classic (1010); the York point (2010); the lowest and highest in robustness (single_w); the lowest
+and highest in code-skeleton variety (skel200); and two near the middle: the language nearest the
+median robustness and the one nearest the median variety. A choice that coincides with one already
+chosen is replaced by the next distinct language in that rank order.
+"""
+import csv
+import statistics
+import sys
+
+NAMES = {
+    "copy": {"0": "coarse", "1": "classic", "2": "fine"},
+    "args": {"0": "classic", "1": "blocks"},
+    "label": {"0": "strict", "1": "classic", "2": "graded"},
+    "order": {"0": "classic", "1": "grouped"},
+}
+
+
+def describe(code):
+    c, a, k, o = code
+    parts = []
+    if c != "1":
+        parts.append(f"{NAMES['copy'][c]} copy")
+    if a != "0":
+        parts.append("block args")
+    if k != "1":
+        parts.append(f"{NAMES['label'][k]} labels")
+    if o != "0":
+        parts.append("grouped order")
+    return ", ".join(parts) or "classic"
+
+
+def read(path):
+    with open(path) as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def main(d):
+    refs = read(f"{d}/refs.tsv")
+    rows = read(f"{d}/screen.tsv")
+    codes = sorted({r["lang"] for r in refs})
+    viable = {c: [r["ref"] for r in refs if r["lang"] == c and r["viable"] == "1"] for c in codes}
+    seed = {r["lang"]: r for r in rows if r["ref"] == "seed"}
+    by = {}
+    for r in rows:
+        by.setdefault(r["lang"], []).append(r)
+    keys = ["single_w", "single_u", "single_code_w", "single_letter_w", "double", "accept", "dist200", "skel200", "skel_walk200", "phen200", "steps_per_copy"]
+
+    print("L1 screen summary (docs/language_search.md section 3)\n")
+    print("Compiled references viable in their language (section 2):")
+    for ref in ["seed", "e57", "e21", "e32", "e36"]:
+        n = sum(1 for c in codes if ref in viable[c])
+        print(f"  {ref:5s} {n:2d} of {len(codes)}")
+    print(f"  languages with no viable reference: {sum(1 for c in codes if not viable[c])}\n")
+
+    print("Per language, on the compiled seed (primary) | mean over viable references (secondary):")
+    hdr = f"{'lang':5s} {'description':40s} {'refs':>4s} {'single_w':>8s} {'code':>6s} {'letter':>6s} {'double':>6s} {'accept':>6s} {'dist200':>7s} {'skel200':>7s} {'phen200':>7s} {'st/copy':>7s} | {'single_w':>8s} {'skel200':>8s}"
+    print(hdr)
+    for c in codes:
+        s = seed.get(c)
+        m = by.get(c, [])
+        mean = lambda k: statistics.mean(float(r[k]) for r in m) if m else float("nan")
+        if s is None:
+            print(f"{c:5s} {describe(c):40s} {len(viable[c]):4d}  (seed not viable)")
+            continue
+        print(f"{c:5s} {describe(c):40s} {len(viable[c]):4d} {float(s['single_w']):8.3f} {float(s['single_code_w']):6.3f} {float(s['single_letter_w']):6.3f} "
+              f"{float(s['double']):6.3f} {float(s['accept']):6.3f} {float(s['dist200']):7.1f} {int(s['skel200']):7d} {int(s['phen200']):7d} {float(s['steps_per_copy']):7.0f} | "
+              f"{mean('single_w'):8.3f} {mean('skel200'):8.0f}")
+
+    rob = {c: float(seed[c]["single_w"]) for c in seed}
+    var = {c: int(seed[c]["skel200"]) for c in seed}
+    rr = max(rob.values()) / min(rob.values())
+    vr = max(var.values()) / min(var.values())
+    print(f"\nStop rule (seed): robustness range {min(rob.values()):.3f}-{max(rob.values()):.3f} = {rr:.2f}x; "
+          f"code-skeleton variety {min(var.values())}-{max(var.values())} = {vr:.2f}x; "
+          f"{'PROCEED to L2 (>= 3x)' if max(rr, vr) >= 3 else 'STOP: below 3x in both (widen the family)'}")
+    # also on the secondary (mean over viable references)
+    rob2 = {c: statistics.mean(float(r["single_w"]) for r in by[c]) for c in by}
+    var2 = {c: statistics.mean(float(r["skel200"]) for r in by[c]) for c in by}
+    print(f"  (secondary, mean over viable references: robustness {max(rob2.values()) / min(rob2.values()):.2f}x, variety {max(var2.values()) / min(var2.values()):.2f}x)")
+
+    chosen = []
+
+    def take(order, why):
+        for c in order:
+            if c not in [x for x, _ in chosen]:
+                chosen.append((c, why))
+                return
+
+    take(["1010"], "classic")
+    take(["2010"], "York point (fine copy, otherwise classic)")
+    take(sorted(rob, key=lambda c: (rob[c], c)), f"lowest robustness")
+    take(sorted(rob, key=lambda c: (-rob[c], c)), f"highest robustness")
+    take(sorted(var, key=lambda c: (var[c], c)), f"lowest code-skeleton variety")
+    take(sorted(var, key=lambda c: (-var[c], c)), f"highest code-skeleton variety")
+    mr = statistics.median(rob.values())
+    mv = statistics.median(var.values())
+    take(sorted(rob, key=lambda c: (abs(rob[c] - mr), c)), f"near the middle in robustness (median {mr:.3f})")
+    take(sorted(var, key=lambda c: (abs(var[c] - mv), c)), f"near the middle in code-skeleton variety (median {mv:.0f})")
+    print("\nProposed 8 languages for L2 (section 4 rule, seed measures):")
+    for c, why in chosen:
+        print(f"  {c}  {describe(c):40s} robustness {rob[c]:.3f}  skel200 {var[c]:5d}  steps/copy {float(seed[c]['steps_per_copy']):5.0f}  -- {why}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
