@@ -53,7 +53,11 @@ with `VESICLES 1`, `STRANDCOPY`, `TRANSLATE`, `TWOSIDED`, `DISPLACE` and `QSEARC
   like the other opcodes and sits in the circular order between `W` and `X`
   (`…=UVW+XYZ`, 34 symbols). Its alignment scores: derive the rule that generates the classic 33 x 33
   table (`score_table.rs`) from circular position and symbol class, **verify the rule reproduces the
-  classic table exactly**, and generate the 34 x 34 table with it; `L_COPY` 0 and 1 use the classic
+  classic table exactly**, and generate the 34 x 34 table with it. Note: the classic table is
+  literal strings in the C++ too (`stringmol-fast/src/alignment.cpp` `default_table()`), not a
+  formula: diagonal 1.000 for letters and 0.500 for opcodes, then about -0.1213 per step of circular
+  distance rounded to 3 decimals (distance 16 is -1.941), plus the indel row; the rule must be
+  fitted and checked entry by entry, including how distance 17 (new with 34 symbols) is scored; `L_COPY` 0 and 1 use the classic
   table unchanged. Insertions draw from the 34 symbols only when `L_COPY 2`. (York's own matrix
   with `+` was not found locally; this placement is ours.)
 
@@ -65,7 +69,9 @@ with `VESICLES 1`, `STRANDCOPY`, `TRANSLATE`, `TWOSIDED`, `DISPLACE` and `QSEARC
   letters A–F -> I, G–M -> R, N–S -> W, T–Z -> F (for `>`, whose classic targets are I, R, W, the F
   block means I, its classic default). A non-letter argument (an opcode, e.g. the `$` in `>$`) keeps
   the classic default (I for `>`, F for `^` and `+`). The compiler writes each argument as the
-  block's interior letter whose both neighbours are in the block: B (I), J (R), P (W), W (F).
+  block's interior letter whose both neighbours are letters of the same block in every order used
+  here (classic, classic with `+` between W and X, grouped): B (I), J (R), P (W), V (F). (Not W:
+  with `L_COPY 2` its neighbour is `+`.)
 
 ### 1.3 Label tolerance, `L_LABEL`
 
@@ -84,6 +90,10 @@ the alignment score table and binding stay classic.
 - **1 grouped:** the opcodes together, then the letters: `$%^?}>=` (then `+` if `L_COPY 2`)
   followed by `A`–`Z`, circular. Opcode substitutions now give other opcodes (more machinery
   change per mutation); letter substitutions give letters.
+
+The two neighbours are put in a fixed order before the coin flip that picks one, as classic
+`symbols::neighbours` does (sorted by classic table index); CPU and GPU must use the same order
+(the L0 CPU = GPU gate checks it).
 
 ## 2. Reference replicators, compiled per language
 
@@ -116,7 +126,9 @@ Per language and viable reference:
   viable, overall and split into **code positions** (opcodes plus the argument symbol right after
   `^`, `>`, `+`) and **letter positions**.
 - **Connectivity:** 100 neutral walks of 200 accepted steps (proposals from the kernel, accepted if
-  viable): acceptance rate, and edit distance from the reference after 50, 100, 200 accepted steps.
+  viable), each capped at 20,000 proposals (record the accepted steps reached, so a brittle language
+  cannot stall the screen): acceptance rate, and edit distance from the reference after 50, 100, 200
+  accepted steps (or as far as reached).
 - **Reachable code variety:** along the walks, the **canonical code skeleton** of each accepted
   variant: the sequence of opcodes with `^X`/`>X`/`+X` arguments resolved to their target (I, R, W,
   F) in that language and each label collapsed to a placeholder (`$L`, `?L`). Count distinct
@@ -142,7 +154,9 @@ with one already chosen, take the next distinct language in rank order.
   compute mean generations. Run every language to 2M steps, and any language whose median
   generations at 2M fall short of classic's at 2M further, up to 6M steps, until it matches.
   Report everything at **matched generations (primary)** and at matched steps (secondary), plus
-  early survival (to 200k).
+  early survival (to 200k). A fast language (coarse copy) reaches classic's 2M-step generation count
+  long before 2M steps: its matched-generation late window is then taken from inside its own 0–2M
+  trajectory, while its step-matched window is still 1.5M–2M.
 - **Per-language neutral null:** update `tools/neutral_null.py` to use the language's kernel
   (neighbour substitutions in its order, uniform insertions over its alphabet, deletions, 2 : 1 : 1)
   instead of uniform substitutions; window length and number of null replicates per world as Part A
