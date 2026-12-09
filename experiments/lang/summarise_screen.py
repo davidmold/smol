@@ -90,6 +90,19 @@ def main(d):
               f"{float(s['double']):6.3f} {float(s['accept']):6.3f} {float(s['dist200']):7.1f} {int(s['skel200']):7d} {int(s['exec200']):7d} {int(s['phen200']):7d} {float(s['steps_per_copy']):7.0f} | "
               f"{mean('single_w'):8.3f} {mean('exec200'):8.0f}")
 
+    # executed variety per executed instruction (decided before L2): the raw count divided by (a)
+    # the number of instructions in the compiled seed's own executed code (static sites; fine copy
+    # has two more, coarse copy two fewer) and (b) the steps of one self-copy (dynamic)
+    ninstr = {r["lang"]: len(r["executed"].split()) for r in refs if r["ref"] == "seed"}
+    print("\nExecuted-code variety per executed instruction (seed):")
+    print(f"{'lang':5s} {'exec200':>7s} {'sites':>5s} {'per site':>8s} {'steps/copy':>10s} {'per step':>8s}")
+    for c in codes:
+        if c in seed:
+            e = int(seed[c]["exec200"]); spc = float(seed[c]["steps_per_copy"])
+            print(f"{c:5s} {e:7d} {ninstr[c]:5d} {e / ninstr[c]:8.1f} {spc:10.0f} {e / spc:8.2f}")
+    per_site = {c: int(seed[c]["exec200"]) / ninstr[c] for c in seed}
+    print(f"  range per site: {min(per_site.values()):.1f}-{max(per_site.values()):.1f} = {max(per_site.values()) / min(per_site.values()):.2f}x")
+
     rob = {c: float(seed[c]["single_w"]) for c in seed}
     var = {c: int(seed[c]["exec200"]) for c in seed}
     rr = max(rob.values()) / min(rob.values())
@@ -128,7 +141,7 @@ def main(d):
     take(sorted(var, key=lambda c: (abs(var[c] - mv), c)), f"near the middle in executed-code variety (median {mv:.0f})")
     print("\nProposed 8 languages for L2 (section 4 rule, seed measures):")
     for c, why in chosen:
-        print(f"  {c}  {describe(c):40s} robustness {rob[c]:.3f}  exec200 {var[c]:5d}  steps/copy {float(seed[c]['steps_per_copy']):5.0f}  -- {why}")
+        print(f"  {c}  {describe(c):40s} robustness {rob[c]:.3f}  exec200 {var[c]:5d}  per site {per_site[c]:6.1f}  steps/copy {float(seed[c]['steps_per_copy']):5.0f}  -- {why}")
 
 
 if __name__ == "__main__":

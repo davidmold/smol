@@ -55,16 +55,56 @@ lang  description                              refs single_w   code letter doubl
 2120  fine copy, block args, graded labels        1    0.603  0.403  0.670  0.352  0.325    44.7    4479    2270     750     515 |    0.603     2270
 2121  fine copy, block args, graded labels, grouped order    1    0.618  0.374  0.700  0.369  0.356    44.4    1796    1029     653     515 |    0.618     1029
 
+Executed-code variety per executed instruction (seed):
+lang  exec200 sites per site steps/copy per step
+0000     1881     9    209.0         41    45.88
+0001     1279     9    142.1         41    31.20
+0010     1808     9    200.9         41    44.10
+0011     1054     9    117.1         41    25.71
+0020     1582     9    175.8         41    38.59
+0021      873     9     97.0         41    21.29
+0100     2131     9    236.8         41    51.98
+0101     1448     9    160.9         41    35.32
+0110     1897     9    210.8         41    46.27
+0111     1137     9    126.3         41    27.73
+0120     1693     9    188.1         41    41.29
+0121     1150     9    127.8         41    28.05
+1000     1445    11    131.4        231     6.26
+1001     1074    11     97.6        231     4.65
+1010     1318    11    119.8        231     5.71
+1011      715    11     65.0        231     3.10
+1020     1061    11     96.5        231     4.59
+1021      530    11     48.2        231     2.29
+1100     1984    11    180.4        231     8.59
+1101     1190    11    108.2        231     5.15
+1110     1563    11    142.1        231     6.77
+1111      825    11     75.0        231     3.57
+1120     1316    11    119.6        231     5.70
+1121      725    11     65.9        231     3.14
+2000     2275    13    175.0        515     4.42
+2001     1327    13    102.1        515     2.58
+2010     1777    13    136.7        515     3.45
+2011      973    13     74.8        515     1.89
+2020     1825    13    140.4        515     3.54
+2021     1013    13     77.9        515     1.97
+2100     2653    13    204.1        515     5.15
+2101     1549    13    119.2        515     3.01
+2110     2345    13    180.4        515     4.55
+2111     1067    13     82.1        515     2.07
+2120     2270    13    174.6        515     4.41
+2121     1029    13     79.2        515     2.00
+  range per site: 48.2-236.8 = 4.91x
+
 Stop rule (seed): robustness range 0.521-0.792 = 1.52x; executed-code variety 530-2653 = 5.01x; PROCEED to L2 (>= 3x)
   (old measure, code-skeleton variety on the seed: 4.60x)
   (secondary, mean over viable references: robustness 1.69x, variety 3.04x)
 
 Proposed 8 languages for L2 (section 4 rule, seed measures):
-  1010  classic                                  robustness 0.701  exec200  1318  steps/copy   231  -- classic
-  2010  fine copy                                robustness 0.669  exec200  1777  steps/copy   515  -- York point (fine copy, otherwise classic)
-  2000  fine copy, strict labels                 robustness 0.521  exec200  2275  steps/copy   515  -- lowest robustness
-  0111  coarse copy, block args, grouped order   robustness 0.792  exec200  1137  steps/copy    41  -- highest robustness
-  1021  graded labels, grouped order             robustness 0.612  exec200   530  steps/copy   231  -- lowest executed-code variety
-  2100  fine copy, block args, strict labels     robustness 0.565  exec200  2653  steps/copy   515  -- highest executed-code variety
-  0101  coarse copy, block args, strict labels, grouped order robustness 0.616  exec200  1448  steps/copy    41  -- near the middle in robustness (median 0.615)
-  2001  fine copy, strict labels, grouped order  robustness 0.543  exec200  1327  steps/copy   515  -- near the middle in executed-code variety (median 1322)
+  1010  classic                                  robustness 0.701  exec200  1318  per site  119.8  steps/copy   231  -- classic
+  2010  fine copy                                robustness 0.669  exec200  1777  per site  136.7  steps/copy   515  -- York point (fine copy, otherwise classic)
+  2000  fine copy, strict labels                 robustness 0.521  exec200  2275  per site  175.0  steps/copy   515  -- lowest robustness
+  0111  coarse copy, block args, grouped order   robustness 0.792  exec200  1137  per site  126.3  steps/copy    41  -- highest robustness
+  1021  graded labels, grouped order             robustness 0.612  exec200   530  per site   48.2  steps/copy   231  -- lowest executed-code variety
+  2100  fine copy, block args, strict labels     robustness 0.565  exec200  2653  per site  204.1  steps/copy   515  -- highest executed-code variety
+  0101  coarse copy, block args, strict labels, grouped order robustness 0.616  exec200  1448  per site  160.9  steps/copy    41  -- near the middle in robustness (median 0.615)
+  2001  fine copy, strict labels, grouped order  robustness 0.543  exec200  1327  per site  102.1  steps/copy   515  -- near the middle in executed-code variety (median 1322)
