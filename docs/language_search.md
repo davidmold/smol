@@ -24,6 +24,13 @@ loop is `$=?>`, not `=?>$`; (5) the screen used uniform substitutions instead of
 kernel; (6) copy speed differs between languages, a confound for step-matched comparisons; plus
 several statistical and build details.
 
+**Decided after L1, before any evolution (9 Dec 2026; details in
+`experiments/lang/LANG_PLAN.md`):** (1) the stop rule and the L2 choice use the compiled seed's
+measures, the evolved references are secondary; (2) executed-code variety (the instructions actually
+executed in each viable variant's self-copy) replaces code-skeleton variety in section 3's stop rule
+and section 4's choice; (3) `L_COPY 0`'s `=` copies up to the template's length as it was when the
+instruction started (section 1.1 below is amended accordingly).
+
 ## 1. The language family (switches; each default byte-identical)
 
 Four axes, 3 x 2 x 3 x 2 = **36 languages**. Classic Stringmol is (C1, A0, K1, O0). The switches
@@ -33,6 +40,7 @@ with `VESICLES 1`, `STRANDCOPY`, `TRANSLATE`, `TWOSIDED`, `DISPLACE` and `QSEARC
 ### 1.1 Copy grain, `L_COPY`
 
 - **0 coarse:** `=` copies from R to W symbol by symbol, inside one instruction, until `at(R) == 0`
+  or R reaches the template's length as it was when the instruction started (amended after L1)
   (then I advances by one and the reaction continues) or `W >= MAXLEN` or `R >= MAXLEN` (the
   reaction ends, as classic). Mutation is rolled independently for each copied symbol with exactly
   classic `copy()`'s rules (substitution to a neighbour, insertion, deletion). R and W may be on the
