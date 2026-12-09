@@ -1,0 +1,45 @@
+Copy speed of the commonest copiers, coupled vs decoupled (per-world molecule-weighted means
+over the top 5 copiers; smol-react --self, 20 seeds; two-sided Mann-Whitney)
+
+table 1, step 2000000: 30 coupled, 30 decoupled worlds
+  P(bind)                      median coupled     1.000  decoupled     0.995  ratio 1.005  p 0.0984
+  exact self-copy share        median coupled     1.000  decoupled     0.987  ratio 1.014  p 0.122
+  steps per exact self-copy    median coupled    61.768  decoupled    61.435  ratio 1.005  p 0.186
+  '=' per copier               median coupled     2.169  decoupled     2.171  ratio 0.999  p 0.959
+  length                       median coupled    23.749  decoupled    23.859  ratio 0.995  p 0.212
+
+table 1, step 10000000: 30 coupled, 30 decoupled worlds
+  P(bind)                      median coupled     0.995  decoupled     0.995  ratio 1.000  p 0.448
+  exact self-copy share        median coupled     0.988  decoupled     0.987  ratio 1.001  p 0.457
+  steps per exact self-copy    median coupled    61.241  decoupled    61.237  ratio 1.000  p 0.706
+  '=' per copier               median coupled     2.189  decoupled     2.183  ratio 1.003  p 0.762
+  length                       median coupled    24.004  decoupled    24.041  ratio 0.998  p 0.61
+
+table 2, step 2000000: 30 coupled, 30 decoupled worlds
+  P(bind)                      median coupled     0.996  decoupled     0.996  ratio 0.999  p 0.609
+  exact self-copy share        median coupled     0.989  decoupled     1.000  ratio 0.989  p 0.677
+  steps per exact self-copy    median coupled    61.666  decoupled    61.348  ratio 1.005  p 0.34
+  '=' per copier               median coupled     2.173  decoupled     2.163  ratio 1.005  p 0.652
+  length                       median coupled    23.821  decoupled    23.816  ratio 1.000  p 1
+
+table 2, step 10000000: 30 coupled, 30 decoupled worlds
+  P(bind)                      median coupled     0.995  decoupled     1.000  ratio 0.995  p 0.217
+  exact self-copy share        median coupled     0.989  decoupled     1.000  ratio 0.989  p 0.418
+  steps per exact self-copy    median coupled    61.391  decoupled    57.306  ratio 1.071  p 0.395
+  '=' per copier               median coupled     2.179  decoupled     3.252  ratio 0.670  p 0.0905
+  length                       median coupled    23.909  decoupled    24.365  ratio 0.981  p 0.0232
+
+table 3, step 2000000: 30 coupled, 30 decoupled worlds
+  P(bind)                      median coupled     0.995  decoupled     1.000  ratio 0.995  p 0.122
+  exact self-copy share        median coupled     0.990  decoupled     1.000  ratio 0.990  p 0.981
+  steps per exact self-copy    median coupled    61.636  decoupled    61.556  ratio 1.001  p 0.569
+  '=' per copier               median coupled     2.162  decoupled     2.164  ratio 0.999  p 0.171
+  length                       median coupled    23.818  decoupled    23.806  ratio 1.000  p 0.728
+
+table 3, step 10000000: 30 coupled, 30 decoupled worlds
+  P(bind)                      median coupled     0.995  decoupled     0.998  ratio 0.997  p 0.196
+  exact self-copy share        median coupled     0.987  decoupled     1.000  ratio 0.987  p 0.138
+  steps per exact self-copy    median coupled    61.461  decoupled    61.230  ratio 1.004  p 0.549
+  '=' per copier               median coupled     2.172  decoupled     2.183  ratio 0.995  p 0.559
+  length                       median coupled    23.864  decoupled    23.865  ratio 1.000  p 0.807
+
