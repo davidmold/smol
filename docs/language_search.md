@@ -1,129 +1,207 @@
 # Spec: a methodical search over the Stringmol language
 
-Status: spec for implementation (9 Dec 2026). Branch `lang` from main. Part B so far changed the
-**physics** (B1 energy and lysis, B2a compartments, B2b chemistry-coupled durability); none lifted
-the ceiling, and every result points at a rigid core program (Part A: 22 of 24 end replicators keep
-the seed's engine `^B…$=?>…%`; B2b: copiers toughen everywhere except the core operator positions;
-the one new control structure, the parasite gate, arrived by fusion in one jump). This spec tests the
-other explanation: that the **instruction set** makes new kinds of replicator hard to reach by
-mutation (part_b.md section 1; Hickinbotham et al. 2016, section 7.2: splitting `=` into `=+A+B`
-raised evolutionary activity, QNN, strongly).
+Status: spec for implementation, **revision 2** (9 Dec 2026), after a review (Gemini) that found
+several design errors in revision 1, checked against the code. Branch `lang` from main.
 
-A single new language would be one more guess, and one negative would rule out only that language.
-So this spec (1) defines a **family** of languages as switches, (2) **measures each language's
-mutational landscape cheaply**, without evolution, and (3) runs evolution on a handful spanning that
-range, so each language is a data point relating evolvability to whether the ceiling lifts.
+## 0. Why, and what changed in revision 2
+
+Part B so far changed the **physics** (B1 energy and lysis, B2a compartments, B2b chemistry-coupled
+durability); none lifted the ceiling, and every result points at a rigid core program (Part A: 22
+of 24 end replicators keep the seed's engine `^B…$=?>…%`; B2b: copiers toughen everywhere except the
+core operator positions; the one new control structure, the parasite gate, arrived by fusion in one
+jump). This spec tests the other explanation: the **instruction set** makes new kinds of replicator
+hard to reach by mutation (part_b.md section 1; Hickinbotham et al. 2016, section 7.2: splitting `=`
+into `=+A+B` raised evolutionary activity, QNN). One new language would be one more guess, so the
+spec defines a **family** of languages, **measures each one's mutational landscape cheaply**, and
+evolves a spread of them, so each language is a data point relating evolvability to the ceiling.
+
+Revision 1 errors fixed here: (1) the argument-redundancy rule (letter index mod 4) gave *no*
+neutral substitutions, because Stringmol substitutions only step to a neighbour in the circular
+order `ABC$DEF%GH^IJK?LMN}OPQ>RST=UVWXYZ` (`symbols::neighbours`); (2) the label-tolerance power was
+inert, because `search_prob` is already 1.0 for any exact local match and the references' `?` have
+no label; (3) `QSEARCH` was inert on the references and is not on the GPU (dropped); (4) the copy
+loop is `$=?>`, not `=?>$`; (5) the screen used uniform substitutions instead of Stringmol's mutation
+kernel; (6) copy speed differs between languages, a confound for step-matched comparisons; plus
+several statistical and build details.
 
 ## 1. The language family (switches; each default byte-identical)
 
-Four axes, 3 x 2 x 3 x 2 = **36 languages**. Classic Stringmol is (G1, A0, K1, Q0).
+Four axes, 3 x 2 x 3 x 2 = **36 languages**. Classic Stringmol is (C1, A0, K1, O0). The switches
+apply to the classic grid (CPU default and PHASED, smol-gpu phased kernel) only; they are rejected
+with `VESICLES 1`, `STRANDCOPY`, `TRANSLATE`, `TWOSIDED`, `DISPLACE` and `QSEARCH`.
 
-| Axis | Key | Levels |
-|---|---|---|
-| Copy grain | `L_COPY` | **0 coarse:** `=` copies from R to W until the end of the template (or `MAXLEN`), advancing both, as one instruction, then ends the copy (no loop needed). **1 classic:** `=` copies one symbol and advances R and W. **2 fine:** `=` copies one symbol and advances nothing; new instruction `+X` advances pointer X by one (X as `^X`: A = I, B = R, C = W, else F) |
-| Argument redundancy | `L_ARGS` | **0 classic:** `^X`, `>X`, `+X` targets: A, B, C specific, every other letter the default. **1 classes:** the target is set by the letter's class, letter index mod 4 (I, R, W, F), so about 6 letters name each target: many more neutral mutations in arguments |
-| Label tolerance | `L_LABEL` | Label-match probabilities for `$` (search_prob) and `?` (label_prob) raised to a power kappa: **0 strict** kappa = 2, **1 classic** kappa = 1, **2 loose** kappa = 0.5 |
-| Test scope | `QSEARCH` | existing: **0** `?` tests the label at R; **1** anywhere on the strand under R |
+### 1.1 Copy grain, `L_COPY`
 
-**New symbol for `+` (L_COPY 2 only):** one new opcode symbol, self-complementary like the other
-opcodes, scored in alignment exactly as the existing opcodes are (check the score table's rule for
-opcodes and document it); mutation draws from the 34-symbol alphabet only when `L_COPY 2`. With
-`L_COPY` 0 or 1 the alphabet is unchanged. Everything else (binding, partner choice, decay,
-cleave, products, space) is unchanged.
+- **0 coarse:** `=` copies from R to W symbol by symbol, inside one instruction, until `at(R) == 0`
+  (then I advances by one and the reaction continues) or `W >= MAXLEN` or `R >= MAXLEN` (the
+  reaction ends, as classic). Mutation is rolled independently for each copied symbol with exactly
+  classic `copy()`'s rules (substitution to a neighbour, insertion, deletion). R and W may be on the
+  same strand (it happens in the first `$=?>` of e57, e32, e36): unit-test it.
+- **1 classic:** unchanged.
+- **2 fine** (York's `granular_1`, checked in `stringmol-fast/src/stringPM.cpp` `hcopy` and the `+`
+  case): `=` writes R's symbol at W and advances **neither**; a new instruction `+X` advances one
+  pointer by one, X as for `^X` (A = I, B = R, C = W, else F; `+A` advances I by one *in addition*
+  to the normal advance of I past the instruction, i.e. skips one symbol, as York). Mutation on `=`:
+  - substitution: the neighbour symbol is written at W, nothing advances;
+  - insertion: R's symbol is written at W, W advances by one, a random symbol is written at the new
+    W, and W does not advance further (York), so a following `+C` lands at W + 2;
+  - deletion: **differs from York**, whose code skips the next instruction and leaves a zero gap
+    after `+C` (a truncated product): here R advances by one and the symbol now under R (if
+    non-zero) is written at W, so a following `+B+C` lands at (R + 2, W + 1) with no gap.
 
-**Where it is built.** The screen (section 3) uses `smol-react`, so the switches go into the CPU
-reaction code (`src/reaction.rs`, analysis tools); the evolution runs (section 4) use smol-gpu, so
-they go there too. That is two implementations, but the GPU interpreter is already a byte-identical
-port, so the cross-check is cheap and is part of the gates. This fits `CLAUDE.md`'s build policy,
-which keeps the analysis tools on the CPU.
+  Pointer increments stop at `MAXLEN` (no write past it). The new symbol `+` is self-complementary
+  like the other opcodes and sits in the circular order between `W` and `X`
+  (`…=UVW+XYZ`, 34 symbols). Its alignment scores: derive the rule that generates the classic 33 x 33
+  table (`score_table.rs`) from circular position and symbol class, **verify the rule reproduces the
+  classic table exactly**, and generate the 34 x 34 table with it; `L_COPY` 0 and 1 use the classic
+  table unchanged. Insertions draw from the 34 symbols only when `L_COPY 2`. (York's own matrix
+  with `+` was not found locally; this placement is ours.)
+
+### 1.2 Argument redundancy, `L_ARGS`
+
+- **0 classic:** `^X`/`+X` target A = I, B = R, C = W, else F; `>X` target B = R, C = W, else I.
+- **1 blocks:** the target is set by the **block** of the argument letter, contiguous in the
+  circular order, so a substitution to either neighbour usually keeps the target:
+  letters A–F -> I, G–M -> R, N–S -> W, T–Z -> F (for `>`, whose classic targets are I, R, W, the F
+  block means I, its classic default). A non-letter argument (an opcode, e.g. the `$` in `>$`) keeps
+  the classic default (I for `>`, F for `^` and `+`). The compiler writes each argument as the
+  block's interior letter whose both neighbours are in the block: B (I), J (R), P (W), W (F).
+
+### 1.3 Label tolerance, `L_LABEL`
+
+Let x = clamp(alignment score / label length, 0, 1), using the **full query label length** (clamp
+before any power, so no NaN). Classic `search_prob` saturates at 1.0 for any exact local match.
+- **0 strict:** `$` succeeds with probability x^3; `?` with x^(2 len).
+- **1 classic:** unchanged (`search_prob`, `label_prob`).
+- **2 graded:** `$` with probability x; `?` with x^(len / 2).
+
+### 1.4 Mutation order, `L_ORDER`
+
+Substitutions step to a neighbour in the circular order, so the order is Stringmol's genetic code:
+it decides which mutations are neutral. **Only the mutation neighbourhood changes**; complements,
+the alignment score table and binding stay classic.
+- **0 classic:** `ABC$DEF%GH^IJK?LMN}OPQ>RST=UVWXYZ` (with `+` as in 1.1).
+- **1 grouped:** the opcodes together, then the letters: `$%^?}>=` (then `+` if `L_COPY 2`)
+  followed by `A`–`Z`, circular. Opcode substitutions now give other opcodes (more machinery
+  change per mutation); letter substitutions give letters.
 
 ## 2. Reference replicators, compiled per language
 
-A small compiler (`tools/langc.py`) rewrites a replicator written in classic Stringmol into each
-language: `L_COPY 0` replaces each copy loop `=?>$` (and its variants in the reference set) by a
-single `=`; `L_COPY 2` replaces `=` by `=+B+C`; `L_ARGS 1` rewrites `^X`/`>X` arguments to a letter
-of the right class (choosing, where possible, the classic letter itself); other axes need no
-rewrite. References: the seed (`designs/base.conf`), and the evolved `e57`, `e21`, `e32`, `e36` in
-`designs/evolved.txt`. Each compiled reference must self-copy exactly (`smol-react --self`, 20
-seeds, >= 15 exact) in its language; a reference that fails in a language is reported and dropped
-there; a language where no reference works is dropped and reported (that is itself information).
+`tools/langc.py` rewrites a classic replicator into each language: `L_COPY 0` replaces each copy
+loop `$=?>` by `$=` (check each reference's loops by hand and document the rewrite); `L_COPY 2`
+replaces `=` by `=+B+C` (with `L_ARGS 1`: `=+J+P`); `L_ARGS 1` rewrites `^X`/`>X` letter arguments to
+the block's interior letter, leaving non-letter arguments alone. References: the seed
+(`designs/base.conf`) and `e57`, `e21`, `e32`, `e36` (`designs/evolved.txt`). A compiled reference
+is **viable** if (section 3's test) it passes in its language; a reference that fails is reported
+and dropped there; a language with no viable reference is reported and dropped.
 
 ## 3. Stage L1: the landscape screen (CPU, no evolution)
 
-For each language and each working reference, with `smol-react` (mutation off, 20 seeds per
-reaction unless stated):
+A Rust binary `src/bin/smol-screen.rs` calls `smol::reaction::exec_step` directly (no subprocess
+per reaction), parallel over mutants (rayon), `MAXSTEPS` 5000 (coarse and fine copies need
+different step budgets: check the references' copy times and set it so no viable copy is cut off).
 
-- **Robustness (single mutants):** every substitution (each position x every other symbol of the
-  language), every single insertion and deletion. Share that still self-copy exactly (>= 15 of 20),
-  overall and split into code (opcodes and their arguments) and letters.
-- **Robustness (double mutants):** 10,000 random doubles; same share.
-- **Connectivity (neutral walks):** 100 walks of 200 accepted steps from the reference, each step a
-  random single mutation accepted only if the mutant self-copies; record acceptance rate and edit
-  distance from the reference after 50, 100, 200 accepted steps.
-- **Reachable variety:** along the walks, the phenotype of each accepted variant: (self-copies;
-  copies the reference; is copied by the reference; steps per self-copy in bins of 10; product
-  length bin; whether its code region differs from the reference's). Count distinct phenotypes
-  reached by 50, 100 and 200 steps, and distinct **code regions** (variety in the machinery, not
-  just the letters).
+**Viability** (Part B's net-gain rule, part_b.md section on classes): reacting with itself, P(bind)
+> 0, and in at least 15 of 20 seeds the reaction ends with an exact copy and a net gain (exact
+copies among products plus surviving active and passive >= 3, i.e. more than went in). Stop early
+per mutant as soon as 15 passes or 6 failures are reached.
 
-Report per language: these measures (mean over references, with ranges), compute cost, and a
-table ranking the 36 languages. **Stop rule:** if the family spans less than a 2x range in both
-single-mutant robustness and reachable code variety, the family is too narrow to test the
-hypothesis: stop and report, to widen the family before any evolution.
+**Mutation kernel** = the language's own: substitution to a neighbour in its order, insertion of any
+symbol of its alphabet, deletion, weighted 2 : 1 : 1 (classic `copy()`: substitution with rate m,
+indel with rate m split equally). All-symbol substitutions are a secondary diagnostic only.
+
+Per language and viable reference:
+- **Robustness:** every single mutant in the kernel (all neighbour substitutions, insertions,
+  deletions), weighted 2 : 1 : 1 and unweighted; 10,000 doubles drawn from the kernel. Share
+  viable, overall and split into **code positions** (opcodes plus the argument symbol right after
+  `^`, `>`, `+`) and **letter positions**.
+- **Connectivity:** 100 neutral walks of 200 accepted steps (proposals from the kernel, accepted if
+  viable): acceptance rate, and edit distance from the reference after 50, 100, 200 accepted steps.
+- **Reachable code variety:** along the walks, the **canonical code skeleton** of each accepted
+  variant: the sequence of opcodes with `^X`/`>X`/`+X` arguments resolved to their target (I, R, W,
+  F) in that language and each label collapsed to a placeholder (`$L`, `?L`). Count distinct
+  skeletons by 50, 100 and 200 steps (synonymous spellings count once). Also distinct phenotypes:
+  (viable; copies the reference; copied by the reference; steps per self-copy in bins of 10;
+  product length bin).
+- **Copy time:** steps per exact self-copy of each reference (needed for the generation matching
+  in section 4).
+
+**Stop rule:** proceed to L2 only if the 36 languages span at least a **3x** range in single-mutant
+robustness or in reachable code-skeleton variety; otherwise stop and report, to widen the family.
 
 ## 4. Stage L2: evolution on a spread of languages (GPU)
 
-**Choose 8 languages after L1, before any evolution run** (recorded in `experiments/lang/LANG_PLAN.md`):
-classic; the York point (fine copy, otherwise classic); and 6 chosen to span the screen: the
-lowest and highest in robustness, the lowest and highest in reachable code variety, and two near
-the middle, with ties broken toward different axes. Compiled seed as the AGENT (121 copies, as
-`designs/base.conf`).
+**Choose 8 languages after L1, before any evolution** (in `experiments/lang/LANG_PLAN.md`):
+classic; the York point (fine copy, otherwise classic); then the lowest and highest in robustness,
+the lowest and highest in code-skeleton variety, and two near the middle. If a choice coincides
+with one already chosen, take the next distinct language in rank order.
 
-- **Worlds:** classic small world (125 x 100, base.conf settings), Part B seeds k = 0..59 (60 per
-  language, matched seeds across languages), to 2M; one batch per language (batches of up to 240
-  per card are efficient, docs/tools.md).
-- **Measures** (Part A's tools): survival; evolutionary activity (QNN); **novelty against the
-  neutral-drift null built for each language** (its own alphabet and mutation spectrum: the null
-  must be per-language); replicator families and turnover (families.py, replicators.py); number of
-  structural transitions; median length; whether the code region changes over the run.
-- **Primary readout: late innovation:** novelty above the language's own null in the last 500k of
-  2M (and of 10M at L3), per world.
+- **Worlds:** classic small world (125 x 100, `designs/base.conf` settings, `ENERGY 0`), compiled
+  seed as the AGENT, Part B seeds k = 0..59 (the same in every language), one batch per language.
+- **Generation matching:** log per world the cumulative exact copies placed and the population, and
+  compute mean generations. Run every language to 2M steps, and any language whose median
+  generations at 2M fall short of classic's at 2M further, up to 6M steps, until it matches.
+  Report everything at **matched generations (primary)** and at matched steps (secondary), plus
+  early survival (to 200k).
+- **Per-language neutral null:** update `tools/neutral_null.py` to use the language's kernel
+  (neighbour substitutions in its order, uniform insertions over its alphabet, deletions, 2 : 1 : 1)
+  instead of uniform substitutions; window length and number of null replicates per world as Part A
+  used, written into `LANG_PLAN.md` before L2.
+- **Co-primary readouts, per world, in the late window** (the last quarter of the matched-generation
+  horizon):
+  - (a) sequence novelty above the null, as **real minus null**;
+  - (b) **code-skeleton novelty**: new canonical skeletons among replicators (families.py
+    clustering on skeletons) above the null, so label churn alone cannot count;
+  - (c) Part B's functional-class census (F0–F3) at the end of the window.
+  Also reported: QNN (per step and per generation), survival, families and turnover, structural
+  transitions, median length.
 
 ## 5. Stage L3: finalists to 10M
 
-The classic language, and up to 3 languages whose late innovation at 2M beats classic (one-sided
-Mann-Whitney on matched seeds, p < 0.05 before correction), continued to 10M (the first 30 alive
-per language). If none beats classic at 2M, continue classic, the York point and the top 2 by late
-innovation anyway, so the conclusion rests on 10M as Part B's rule requires.
+Classic, and up to 3 languages that beat classic at L2 on (a) and (b) (one-sided unpaired
+Mann-Whitney on surviving worlds, p < 0.05 uncorrected), continued to 10M steps (or the
+generation-matched equivalent): the first 30 surviving worlds per language, or all survivors if
+fewer. If none beats classic, continue classic, the York point and the top 2 by (b) anyway, so the
+conclusion rests on 10M as Part B's rule requires. Late window at L3: the last 2M steps (or their
+generation equivalent).
 
 ## 6. Decision rules (fixed now)
 
-- **Positive control:** the York point should raise QNN over classic at 2M (their 2016 result). If
-  it does not, our setup is not detecting language effects; report that before interpreting
-  anything else.
-- **Language lifts the ceiling:** at least one language beats classic on late innovation at 10M
-  (Holm-corrected across the finalists, p < 0.05), with innovation still above its null in the last
-  2M steps in at least half its worlds.
+- **Positive control:** the York point should raise QNN over classic at L2 (per step and per
+  generation). If it does not, first diagnose whether space, `ENERGY 0` or slower copying explains
+  the difference from their well-mixed, energy-limited setting, before interpreting other arms.
+- **Language lifts the ceiling:** a language beats classic at L3 on both (a) and (b) (one-sided
+  unpaired Mann-Whitney on surviving worlds, Holm across finalists, p < 0.05), with code-skeleton
+  novelty above its null in at least half its worlds; report (c) alongside. Sensitivity: the same
+  test with extinct worlds scored 0, and Wilcoxon signed-rank on seeds surviving in both languages.
 - **Evolvability predicts it:** Spearman correlation across the 8 L2 languages between each screen
-  measure and late innovation at 2M, reported with 95% CIs. With 8 points this is descriptive; a
-  correlation of 0.6 or more for reachable code variety is the pattern the hypothesis predicts.
-- **Evidence against the language explanation (within this family):** no language beats classic
-  at 10M, while the L2 languages span at least a 5x range in single-mutant robustness or reachable
-  code variety. State the conclusion as "languages in this family", not "language" in general.
+  measure and (b), with 95% CIs. Descriptive with 8 points; 0.6 or more for code-skeleton variety is
+  the pattern the hypothesis predicts.
+- **Evidence against (within this family):** no language beats classic at L3 while the 8 span at
+  least a 3x range in robustness or code-skeleton variety (the L1 threshold, so there is no
+  inconclusive gap). State it as "languages in this family".
 
 ## 7. Gates (Stage L0)
 
-- **Default unchanged:** all switches at classic: byte-identical to main (CPU `smol`, smol-gpu,
-  smol-react on the reference set).
-- **CPU = GPU per switch:** for each non-classic level of each axis, smol-gpu `--check` for 2,000
-  steps and a 50k-step batch identical to CPU PHASED, on a compiled seed.
-- **Unit tests:** each new instruction and argument rule on hand-made cases; coarse `=` ends at the
-  template's end and at `MAXLEN`; `+X` on both sides; kappa applied to both match functions.
-- **Compiler:** each compiled reference checked as in section 2.
+- **Default unchanged:** every switch classic: byte-identical to main (CPU `smol`, smol-gpu,
+  `smol-react` on the references).
+- **CPU = GPU:** for each non-classic level of each axis, and for two combinations (`L_COPY 0`,
+  `L_ARGS 1`, `L_LABEL 0`, `L_ORDER 1`; and `L_COPY 2`, `L_ARGS 1`, `L_LABEL 2`, `L_ORDER 1`):
+  smol-gpu `--check` for 2,000 steps, and a 50k-step batch identical to CPU PHASED, on a compiled
+  seed.
+- **Resume:** CPU <-> GPU checkpoint resume exact with non-classic switches on.
+- **Unit tests:** coarse `=` (end of template, `MAXLEN`, same-strand R and W, per-symbol mutation);
+  fine `=` and `+X` (all four targets, both sides, every mutation case including the deletion rule
+  above, `MAXLEN`); block arguments including non-letter arguments; x clamping; the 34-symbol table
+  reproducing the classic 33-symbol table; mutation neighbours in both orders.
+- **Rejections:** the switches with `VESICLES 1` and the other options listed in section 1.
+- **Compiler and viability:** each compiled reference checked as in section 2.
 
 ## 8. Deliverables and stops
 
-Branch `lang`: the switches (CPU and GPU), `tools/langc.py`, `docs/switches.md`;
-`experiments/lang/`: gates, screen scripts and results, `LANG_PLAN.md`, evolution results; a
-findings section. On aida: own checkout, leave validated builds alone. **Stop and report** after the
-gates, after the L1 screen (with the proposed 8 languages), after L2 at 2M, and after L3.
+Branch `lang`: the switches (CPU reaction code and smol-gpu phased kernel), `smol-screen`,
+`tools/langc.py`, the per-language null, `docs/switches.md`; `experiments/lang/`: gates, screen
+results, `LANG_PLAN.md`, evolution results; a findings section. On aida: own checkout, leave
+validated builds alone. **Stop and report** if any gate or reference compilation fails; after a
+clean L0 continue straight into L1, then stop with the screen results and the proposed 8 languages
+before any evolution; stop again after L2 and after L3.
