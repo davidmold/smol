@@ -380,9 +380,10 @@ impl World {
                 codon: if cfg.translate && cfg.strandcopy { Some(crate::symbols::codon_table(cfg.translate_seed)) } else { None },
                 translate_stop: cfg.translate_stop,
                 qsearch: cfg.qsearch,
+                lang: cfg.lang,
             },
             stats: Stats::default(),
-            tab: Table::new(),
+            tab: Table::for_lang(&cfg.lang),
             al: Aligner::new(),
             parasite_free: cfg.parasite_free,
             pf_prob: cfg.pf_prob,
@@ -1122,7 +1123,6 @@ impl World {
     /// molecule's species is re-read at once (the binding cache relies on it); a bound one's is
     /// re-read when its reaction ends, as for any change made during a reaction.
     fn apply_damage(&mut self, obs: &mut dyn Observer) {
-        use crate::symbols::{KEY, NSYM};
         for idx in 0..self.mols.len() {
             if !self.mols[idx].alive || (self.damage_shield_bound && self.mols[idx].bond != Bond::Free) {
                 continue;
@@ -1136,8 +1136,9 @@ impl World {
                 continue;
             }
             let at = self.rng.below(len);
-            let k = self.rng.below(NSYM);
-            self.mols[idx].strand.put(at, KEY[k]);
+            // the language's alphabet (classic: the 33 in KEY order, as before)
+            let k = self.rng.below(self.tab.n);
+            self.mols[idx].strand.put(at, self.tab.key[k]);
             self.stats.damage_hits += 1;
             if self.mols[idx].bond == Bond::Free {
                 let seq = self.mols[idx].strand.seq().to_vec();

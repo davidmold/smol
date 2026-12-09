@@ -4,6 +4,7 @@
 //!
 //!   smol-react PAIRS [MAXSTEPS] [--compat] [--skip N] [--seed N]
 //!
+//! --lang CAKO selects a language of docs/language_search.md (default 1010, classic).
 //! PAIRS lines: "R name seq" or "P name seq". --compat uses the old generator (MT19937,
 //! default seed 4357) and the old deletion quirk, for draw-for-draw comparison; --skip N
 //! discards N draws first, to line up with draws the old code spent while loading.
@@ -67,7 +68,9 @@ fn main() {
     for _ in 0..skip {
         rng.next_f64();
     }
-    let tab = Table::new();
+    // --lang CAKO: a language of docs/language_search.md (four digits L_COPY L_ARGS L_LABEL L_ORDER)
+    let lang = args.iter().position(|a| a == "--lang").map(|i| smol::symbols::Lang::from_code(&args[i + 1]).unwrap_or_else(|e| panic!("{e}"))).unwrap_or_default();
+    let tab = Table::for_lang(&lang);
     let mut al = Aligner::new();
     let codon = args.iter().position(|a| a == "--translate").map(|i| {
         let seed = args.get(i + 1).and_then(|v| v.parse().ok()).unwrap_or(1);
@@ -75,7 +78,7 @@ fn main() {
     });
     let translate_stop = args.iter().any(|a| a == "--stop");
     let qsearch = args.iter().any(|a| a == "--qsearch");
-    let params = ChemParams { maxl: 2000, mutate, compat_deletion_skip: compat, codon, translate_stop, qsearch };
+    let params = ChemParams { maxl: 2000, mutate, compat_deletion_skip: compat, codon, translate_stop, qsearch, lang };
     let mut ctx = Ctx { tab: &tab, al: &mut al, params: &params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
     let out = std::io::stdout();
     let mut out = out.lock();

@@ -5,7 +5,7 @@
 
 use crate::align::{label_prob, search_prob, Aligner};
 use crate::rng::Rng;
-use crate::symbols::{complement, is_letter, neighbours, Table, KEY, NSYM};
+use crate::symbols::{complement, is_letter, neighbours, Lang, Table};
 
 pub const I: usize = 0;
 pub const R: usize = 1;
@@ -132,6 +132,9 @@ pub struct ChemParams {
     /// QSEARCH: a `?` label test (label of 2+ letters) looks for its label anywhere in the
     /// strand under the read pointer (best local match), not only at the read pointer.
     pub qsearch: bool,
+    /// The language (docs/language_search.md); classic by default. The table in `Ctx` must be
+    /// `Table::for_lang` of the same language.
+    pub lang: Lang,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -214,7 +217,10 @@ pub fn exec_step<R: Rng + ?Sized>(
                 }
                 let target = s!(p.side[F]).seq();
                 let al = ctx.al.align(&ctx.label, target, ctx.tab);
-                let prob = search_prob(&al);
+                let prob = match ctx.params.lang.label {
+                    1 => search_prob(&al),
+                    k => lang_search_prob(&al, len, k),
+                };
                 let rno = rng.next_f64() as f32;
                 if rno < prob {
                     p.set(F, al.e2);
@@ -227,10 +233,18 @@ pub fn exec_step<R: Rng + ?Sized>(
         }
         b'>' => {
             let m = s!(p.side[I]).at(ip + 1);
-            let target = match m {
-                b'B' => R,
-                b'C' => W,
-                _ => I,
+            let target = if ctx.params.lang.args == 1 {
+                match block(m) {
+                    Some(R) => R,
+                    Some(W) => W,
+                    _ => I,
+                }
+            } else {
+                match m {
+                    b'B' => R,
+                    b'C' => W,
+                    _ => I,
+                }
             };
             let (fs, fp) = (p.side[F], p.get(F));
             p.side[target] = fs;
@@ -239,13 +253,17 @@ pub fn exec_step<R: Rng + ?Sized>(
         }
         b'^' => {
             let m = s!(p.side[I]).at(ip + 1);
-            let target = match m {
-                b'A' => I,
-                b'B' => R,
-                b'C' => W,
-                _ => F,
-            };
+            let target = arg_target(m, ctx.params.lang.args);
             p.side[target] ^= 1;
+            p.bump(I, 1);
+        }
+        b'+' if ctx.params.lang.copy == 2 => {
+            // fine copy: advance one pointer by one (not past MAXLEN); `+A` skips a symbol
+            let m = s!(p.side[I]).at(ip + 1);
+            let target = arg_target(m, ctx.params.lang.args);
+            if p.get(target) < ctx.params.maxl {
+                p.bump(target, 1);
+            }
             p.bump(I, 1);
         }
         b'?' => {
@@ -278,14 +296,23 @@ pub fn exec_step<R: Rng + ?Sized>(
                         }
                     }
                     let al = ctx.al.align(&ctx.label, &ctx.other, ctx.tab);
-                    let prob = label_prob(&al, len);
+                    let prob = match ctx.params.lang.label {
+                        1 => label_prob(&al, len),
+                        k => lang_label_prob(&al, len, k),
+                    };
                     let rno = rng.next_f64() as f32;
                     if rno < prob { next + len + 1 } else { next + len }
                 }
             };
             p.set(I, newip);
         }
-        b'=' => return copy(p, own, partner, ctx, rng),
+        b'=' => {
+            return match ctx.params.lang.copy {
+                1 => copy(p, own, partner, ctx, rng),
+                0 => copy_coarse(p, own, partner, ctx, rng),
+                _ => copy_fine(p, own, partner, ctx, rng),
+            }
+        }
         b'%' => return cleave(p, own, partner, products, ctx),
         0 | b'}' => return Outcome::Ended,
         _ => p.bump(I, 1),
@@ -316,8 +343,7 @@ fn copy<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &mut Stran
                 // insertion: copy, then a random symbol after it
                 write(p, ch, own, partner);
                 p.bump(W, 1);
-                let k = ((rng.next_f64() as f32) * NSYM as f32) as usize;
-                write(p, KEY[k.min(NSYM - 1)], own, partner);
+                write(p, random_symbol(ctx.tab, rng), own, partner);
                 p.bump(W, 1);
             } else if ctx.params.compat_deletion_skip {
                 p.bump(I, 1);
@@ -334,6 +360,181 @@ fn copy<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &mut Stran
             write(p, out, own, partner);
             p.bump(W, 1);
             p.bump(R, 1);
+        }
+    }
+    p.bump(I, 1);
+    Outcome::Continue
+}
+
+/// The target of a `^X` or `+X` argument: classic A = I, B = R, C = W, else F; with L_ARGS 1 the
+/// letter's block (a non-letter keeps the classic default, F).
+#[inline]
+fn arg_target(m: u8, args: u8) -> usize {
+    if args == 1 {
+        block(m).unwrap_or(F)
+    } else {
+        match m {
+            b'A' => I,
+            b'B' => R,
+            b'C' => W,
+            _ => F,
+        }
+    }
+}
+
+/// L_ARGS 1: the block of an argument letter, A-F -> I, G-M -> R, N-S -> W, T-Z -> F; None for
+/// a non-letter (docs/language_search.md 1.2).
+#[inline]
+pub fn block(m: u8) -> Option<usize> {
+    match m {
+        b'A'..=b'F' => Some(I),
+        b'G'..=b'M' => Some(R),
+        b'N'..=b'S' => Some(W),
+        b'T'..=b'Z' => Some(F),
+        _ => None,
+    }
+}
+
+/// An insertion's random symbol: uniform over the language's alphabet (classic: the 33 in KEY
+/// order, the same draw as before).
+#[inline]
+fn random_symbol<R: Rng + ?Sized>(tab: &Table, rng: &mut R) -> u8 {
+    let n = tab.n;
+    let k = ((rng.next_f64() as f32) * n as f32) as usize;
+    tab.key[k.min(n - 1)]
+}
+
+/// x^k for an integer k >= 0 by repeated multiplication in f64 (the GPU does the same, so the
+/// two agree bit for bit without relying on pow).
+#[inline]
+pub fn ipow(x: f64, k: usize) -> f64 {
+    let mut r = 1.0f64;
+    for _ in 0..k {
+        r *= x;
+    }
+    r
+}
+
+/// x = clamp(score / label length, 0, 1) (docs/language_search.md 1.3), in f32 as label_prob.
+#[inline]
+pub fn label_x(score: f32, len: usize) -> f64 {
+    let x = score / len as f32;
+    (if x > 1.0 { 1.0 } else if x > 0.0 { x } else { 0.0 }) as f64
+}
+
+/// `$` success probability under L_LABEL 0 (x^3) or 2 (x).
+pub fn lang_search_prob(al: &crate::align::Align, len: usize, label: u8) -> f32 {
+    let x = label_x(al.score, len);
+    (if label == 0 { x * x * x } else { x }) as f32
+}
+
+/// `?` match probability under L_LABEL 0 (x^(2 len)) or 2 (x^(len / 2); for odd len,
+/// x^((len - 1) / 2) * sqrt(x)).
+pub fn lang_label_prob(al: &crate::align::Align, len: usize, label: u8) -> f32 {
+    let x = label_x(al.score, len);
+    (if label == 0 {
+        ipow(x, 2 * len)
+    } else if len % 2 == 0 {
+        ipow(x, len / 2)
+    } else {
+        ipow(x, len / 2) * x.sqrt()
+    }) as f32
+}
+
+/// L_COPY 0 (coarse): `=` copies R to W symbol by symbol in one instruction, each symbol with
+/// classic `copy`'s mutation draws, until the symbol under R is 0 (I advances, the reaction
+/// goes on) or W or R reaches MAXLEN (the reaction ends, as classic).
+fn copy_coarse<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &mut Ctx, rng: &mut R) -> Outcome {
+    let maxl = ctx.params.maxl;
+    loop {
+        if p.get(W) >= maxl || p.get(R) >= maxl {
+            p.bump(I, 1);
+            return Outcome::Ended;
+        }
+        let ch = if p.side[R] == 1 { own.at(p.get(R)) } else { partner.at(p.get(R)) };
+        if ch == 0 {
+            p.bump(I, 1);
+            return Outcome::Continue;
+        }
+        copy_symbol(p, own, partner, ctx, rng, ch);
+    }
+}
+
+/// One symbol of classic copying (ch != 0 under R): the mutation draws, the writes, R and W.
+#[inline]
+fn copy_symbol<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &mut Ctx, rng: &mut R, ch: u8) {
+    let write = |p: &Pointers, c: u8, own: &mut Strand, partner: &mut Strand| {
+        let at = p.get(W);
+        if p.side[W] == 1 { own.put(at, c) } else { partner.put(at, c) }
+    };
+    let m = ctx.params.mutate;
+    let rno = rng.next_f64() as f32;
+    if rno < m {
+        let r2 = rng.next_f64() as f32;
+        if r2 < 0.5 {
+            write(p, ch, own, partner);
+            p.bump(W, 1);
+            write(p, random_symbol(ctx.tab, rng), own, partner);
+            p.bump(W, 1);
+        }
+        p.bump(R, 1);
+    } else {
+        let out = if rno < m + m {
+            let nb = neighbours(ch, ctx.tab);
+            let r3 = rng.next_f64() as f32;
+            if (2.0f32 * r3).ceil() as usize <= 1 { nb[0] } else { nb[1] }
+        } else {
+            ch
+        };
+        write(p, out, own, partner);
+        p.bump(W, 1);
+        p.bump(R, 1);
+    }
+}
+
+/// L_COPY 2 (fine, York's granular copy): `=` writes R's symbol at W and advances neither.
+/// Mutation, with classic `copy`'s draws: substitution writes a neighbour; insertion writes R's
+/// symbol, advances W by one and writes a random symbol there; deletion advances R by one and
+/// writes the symbol now under R, if any (docs/language_search.md 1.1; differs from York).
+fn copy_fine<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, ctx: &mut Ctx, rng: &mut R) -> Outcome {
+    let maxl = ctx.params.maxl;
+    if p.get(W) >= maxl || p.get(R) >= maxl {
+        p.bump(I, 1);
+        return Outcome::Ended;
+    }
+    let read = |p: &Pointers, own: &Strand, partner: &Strand| if p.side[R] == 1 { own.at(p.get(R)) } else { partner.at(p.get(R)) };
+    let write = |p: &Pointers, c: u8, own: &mut Strand, partner: &mut Strand| {
+        let at = p.get(W);
+        if p.side[W] == 1 { own.put(at, c) } else { partner.put(at, c) }
+    };
+    let ch = read(p, own, partner);
+    if ch != 0 {
+        let m = ctx.params.mutate;
+        let rno = rng.next_f64() as f32;
+        if rno < m {
+            let r2 = rng.next_f64() as f32;
+            if r2 < 0.5 {
+                write(p, ch, own, partner);
+                p.bump(W, 1);
+                write(p, random_symbol(ctx.tab, rng), own, partner);
+            } else {
+                if p.get(R) < maxl {
+                    p.bump(R, 1);
+                }
+                let c2 = read(p, own, partner);
+                if c2 != 0 {
+                    write(p, c2, own, partner);
+                }
+            }
+        } else {
+            let out = if rno < m + m {
+                let nb = neighbours(ch, ctx.tab);
+                let r3 = rng.next_f64() as f32;
+                if (2.0f32 * r3).ceil() as usize <= 1 { nb[0] } else { nb[1] }
+            } else {
+                ch
+            };
+            write(p, out, own, partner);
         }
     }
     p.bump(I, 1);
@@ -437,8 +638,7 @@ fn copy_nascent<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &m
             let r2 = rng.next_f64() as f32;
             if r2 < 0.5 {
                 n.push(ch);
-                let k = ((rng.next_f64() as f32) * NSYM as f32) as usize;
-                n.push(KEY[k.min(NSYM - 1)]);
+                n.push(random_symbol(ctx.tab, rng));
             }
             p.bump(R, step);
         } else {
@@ -461,6 +661,7 @@ fn copy_nascent<R: Rng + ?Sized>(p: &mut Pointers, own: &mut Strand, partner: &m
 mod tests {
     use super::*;
     use crate::rng::{Rng, Xoshiro};
+    use crate::symbols::{KEY, NSYM};
 
     /// The stored strand against the plain model it replaced: a zero-filled buffer of
     /// maxl + 1 bytes whose length is the position of its first zero.
@@ -498,5 +699,200 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// A generator that returns scripted values (each test states its draws).
+    struct Script(Vec<f64>, usize);
+    impl Rng for Script {
+        fn next_f64(&mut self) -> f64 {
+            let v = self.0[self.1];
+            self.1 += 1;
+            v
+        }
+    }
+
+    fn lang(c: u8, a: u8, k: u8, o: u8) -> Lang {
+        Lang { copy: c, args: a, label: k, order: o }
+    }
+
+    /// Run one instruction; own/partner given as strings, pointers as (side, pos) for I R W F.
+    fn step1(l: Lang, maxl: usize, m: f32, own: &str, partner: &str, ptr: [(u8, u32); 4], draws: Vec<f64>) -> (Outcome, String, String, Pointers, usize) {
+        let tab = Table::for_lang(&l);
+        let mut al = Aligner::new();
+        let params = ChemParams { maxl, mutate: m, compat_deletion_skip: false, codon: None, translate_stop: false, qsearch: false, lang: l };
+        let mut ctx = Ctx { tab: &tab, al: &mut al, params: &params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
+        let mut o = Strand::new(own.as_bytes(), maxl);
+        let mut pa = Strand::new(partner.as_bytes(), maxl);
+        let mut p = Pointers::default();
+        for (k, (sd, pos)) in ptr.iter().enumerate() {
+            p.side[k] = *sd;
+            p.pos[k] = [*pos, *pos];
+        }
+        let mut rng = Script(draws, 0);
+        let mut prods = Vec::new();
+        let out = exec_step(&mut p, &mut o, &mut pa, &mut ctx, &mut rng, &mut prods);
+        let used = rng.1;
+        (out, String::from_utf8(o.seq().to_vec()).unwrap(), String::from_utf8(pa.seq().to_vec()).unwrap(), p, used)
+    }
+
+    #[test]
+    fn coarse_copies_to_end_of_template() {
+        let (o, own, _, p, n) = step1(lang(0, 0, 1, 0), 2000, 0.0, "=}", "ABC", [(1, 0), (0, 0), (1, 2), (1, 0)], vec![0.9; 3]);
+        assert_eq!((o, own.as_str(), p.get(I), p.get(R), p.get(W), n), (Outcome::Continue, "=}ABC", 1, 3, 5, 3));
+    }
+
+    #[test]
+    fn coarse_stops_at_maxlen() {
+        let (o, own, _, p, _) = step1(lang(0, 0, 1, 0), 6, 0.0, "=}", "ABCDEF", [(1, 0), (0, 0), (1, 2), (1, 0)], vec![0.9; 9]);
+        assert_eq!((o, own.as_str(), p.get(I), p.get(W)), (Outcome::Ended, "=}ABCD", 1, 6));
+        // R reaching MAXLEN ends it too
+        let (o, _, _, p, _) = step1(lang(0, 0, 1, 0), 6, 0.0, "=}", "ABCDEF", [(1, 0), (0, 4), (0, 0), (1, 0)], vec![0.9; 9]);
+        assert_eq!((o, p.get(R)), (Outcome::Ended, 6));
+    }
+
+    #[test]
+    fn coarse_same_strand() {
+        // R and W at the same place on the executor's own string (the front `$=?>` of e57, e32,
+        // e36): a no-op scan that leaves R and W at the end
+        let (o, own, _, p, _) = step1(lang(0, 0, 1, 0), 2000, 0.0, "=ABC", "XY", [(1, 0), (1, 1), (1, 1), (1, 0)], vec![0.9; 9]);
+        assert_eq!((o, own.as_str(), p.get(R), p.get(W)), (Outcome::Continue, "=ABC", 4, 4));
+        // R behind W on the same string: the copy chases its tail to MAXLEN
+        let (o, own, _, p, _) = step1(lang(0, 0, 1, 0), 12, 0.0, "=ABC", "XY", [(1, 0), (1, 1), (1, 4), (1, 0)], vec![0.9; 20]);
+        assert_eq!((o, own.as_str(), p.get(R), p.get(W)), (Outcome::Ended, "=ABCABCABCAB", 9, 12));
+    }
+
+    #[test]
+    fn coarse_mutates_per_symbol() {
+        // m 0.3: A substituted (0.4; r3 0.2 -> first neighbour B), B kept (0.9), C insertion
+        // (0.1, 0.2, symbol draw 0.0 -> A), D deleted (0.1, 0.7)
+        let draws = vec![0.4, 0.2, 0.9, 0.1, 0.2, 0.0, 0.1, 0.7];
+        let (o, own, _, p, n) = step1(lang(0, 0, 1, 0), 2000, 0.3, "=}", "ABCD", [(1, 0), (0, 0), (1, 2), (1, 0)], draws);
+        assert_eq!((o, own.as_str(), p.get(R), p.get(W), n), (Outcome::Continue, "=}BBCA", 4, 6, 8));
+    }
+
+    #[test]
+    fn fine_copy_cases() {
+        let l = lang(2, 0, 1, 0);
+        let ptr = [(1, 0), (0, 0), (1, 1), (1, 0)];
+        // no mutation: R's symbol at W, nothing advances
+        let (o, own, _, p, _) = step1(l, 2000, 0.0, "=", "AB", ptr, vec![0.9]);
+        assert_eq!((o, own.as_str(), p.get(I), p.get(R), p.get(W)), (Outcome::Continue, "=A", 1, 0, 1));
+        // substitution (0.4 < 2m; r3 0.7 -> second neighbour of A, Z)
+        let (_, own, _, p, _) = step1(l, 2000, 0.3, "=", "AB", ptr, vec![0.4, 0.7]);
+        assert_eq!((own.as_str(), p.get(R), p.get(W)), ("=Z", 0, 1));
+        // insertion: A at W, W + 1, a random symbol there (0.99 -> the 34th symbol, Z), W stays
+        let (_, own, _, p, _) = step1(l, 2000, 0.3, "=", "AB", ptr, vec![0.1, 0.2, 0.99]);
+        assert_eq!((own.as_str(), p.get(R), p.get(W)), ("=AZ", 0, 2));
+        // the insertion alphabet has 34 symbols: 30/34 -> `+`
+        let (_, own, _, _, _) = step1(l, 2000, 0.3, "=", "AB", ptr, vec![0.1, 0.2, 30.5 / 34.0]);
+        assert_eq!(own.as_str(), "=A+");
+        // deletion: R + 1 and the symbol now under R written at W (no gap)
+        let (_, own, _, p, _) = step1(l, 2000, 0.3, "=", "AB", ptr, vec![0.1, 0.7]);
+        assert_eq!((own.as_str(), p.get(R), p.get(W)), ("=B", 1, 1));
+        // deletion at the template's end: nothing to write
+        let (_, own, _, p, _) = step1(l, 2000, 0.3, "=", "A", ptr, vec![0.1, 0.7]);
+        assert_eq!((own.as_str(), p.get(R), p.get(W)), ("=", 1, 1));
+        // MAXLEN: W at MAXLEN ends the reaction
+        let (o, _, _, p, _) = step1(l, 4, 0.0, "=", "AB", [(1, 0), (0, 0), (1, 4), (1, 0)], vec![0.9]);
+        assert_eq!((o, p.get(I)), (Outcome::Ended, 1));
+    }
+
+    #[test]
+    fn fine_loop_follows_the_spec() {
+        // insertion then +C: W lands at W + 2; deletion then +B+C: (R + 2, W + 1)
+        let run = |draws: Vec<f64>| {
+            let l = lang(2, 0, 1, 0);
+            let tab = Table::for_lang(&l);
+            let mut al = Aligner::new();
+            let params = ChemParams { maxl: 2000, mutate: 0.3, compat_deletion_skip: false, codon: None, translate_stop: false, qsearch: false, lang: l };
+            let mut ctx = Ctx { tab: &tab, al: &mut al, params: &params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
+            let mut o = Strand::new(b"=+B+C}", 2000);
+            let mut pa = Strand::new(b"ABC", 2000);
+            let mut p = Pointers::at_bind(0, 0);
+            p.side[R] = 0;
+            p.pos[W][1] = 6;
+            let mut rng = Script(draws, 0);
+            let mut prods = Vec::new();
+            // `=`, `+`, `B` (a no-op letter), `+`, `C`
+            for _ in 0..5 {
+                exec_step(&mut p, &mut o, &mut pa, &mut ctx, &mut rng, &mut prods);
+            }
+            (String::from_utf8(o.seq().to_vec()).unwrap(), p.get(R), p.get(W))
+        };
+        assert_eq!(run(vec![0.1, 0.2, 0.0]), ("=+B+C}AA".to_string(), 1, 8));
+        assert_eq!(run(vec![0.1, 0.7]), ("=+B+C}B".to_string(), 2, 7));
+        assert_eq!(run(vec![0.9]), ("=+B+C}A".to_string(), 1, 7));
+    }
+
+    #[test]
+    fn plus_targets() {
+        for args in [0u8, 1] {
+            let l = lang(2, args, 1, 0);
+            let [ai, ar, aw, af] = if args == 0 { ["A", "B", "C", "D"] } else { ["B", "J", "P", "V"] };
+            for side in [0u8, 1] {
+                let ptr = [(1, 0), (side, 5), (side, 7), (side, 9)];
+                let (_, _, _, p, _) = step1(l, 2000, 0.0, &format!("+{ar}"), "XYZ", ptr, vec![]);
+                assert_eq!((p.get(I), p.side[R], p.get(R), p.get(W), p.get(F)), (1, side, 6, 7, 9));
+                assert_eq!(p.pos[R][1 - side as usize], 5, "only R's position on its own side moves");
+                let (_, _, _, p, _) = step1(l, 2000, 0.0, &format!("+{aw}"), "XYZ", ptr, vec![]);
+                assert_eq!((p.get(R), p.get(W), p.get(F)), (5, 8, 9));
+                let (_, _, _, p, _) = step1(l, 2000, 0.0, &format!("+{af}"), "XYZ", ptr, vec![]);
+                assert_eq!((p.get(R), p.get(W), p.get(F)), (5, 7, 10));
+                // +$: a non-letter argument is F
+                let (_, _, _, p, _) = step1(l, 2000, 0.0, "+$", "XYZ", ptr, vec![]);
+                assert_eq!(p.get(F), 10);
+            }
+            // +A (I): skips one symbol, I + 2
+            let (_, _, _, p, _) = step1(l, 2000, 0.0, &format!("+{ai}"), "XYZ", [(1, 0), (0, 5), (0, 7), (0, 9)], vec![]);
+            assert_eq!(p.get(I), 2);
+            // on the partner's side for I
+            let (_, _, _, p, _) = step1(l, 2000, 0.0, "", &format!("+{ai}"), [(0, 0), (0, 5), (0, 7), (0, 9)], vec![]);
+            assert_eq!((p.side[I], p.get(I)), (0, 2));
+            // MAXLEN: a pointer at MAXLEN does not move
+            let (_, _, _, p, _) = step1(l, 6, 0.0, &format!("+{ar}"), "XYZ", [(1, 0), (0, 6), (0, 7), (0, 9)], vec![]);
+            assert_eq!(p.get(R), 6);
+        }
+        // without L_COPY 2, `+` is not an instruction (and not a symbol): I just moves on
+        let (_, _, _, p, _) = step1(lang(1, 0, 1, 0), 2000, 0.0, "+B", "XYZ", [(1, 0), (0, 5), (0, 7), (0, 9)], vec![]);
+        assert_eq!((p.get(I), p.get(R)), (1, 5));
+    }
+
+    #[test]
+    fn block_arguments() {
+        let ptr = [(1, 0), (1, 0), (1, 0), (1, 0)];
+        for (a, want) in [("A", I), ("B", I), ("F", I), ("G", R), ("J", R), ("M", R), ("N", W), ("P", W), ("S", W), ("T", F), ("V", F), ("Z", F), ("$", F), ("", F)] {
+            let (_, _, _, p, _) = step1(lang(1, 1, 1, 0), 2000, 0.0, &format!("^{a}"), "XYZ", ptr, vec![]);
+            let mut s = [1u8; 4];
+            s[want] = 0;
+            assert_eq!(p.side, s, "^{a}");
+        }
+        // classic: ^J and ^V are F
+        let (_, _, _, p, _) = step1(lang(1, 0, 1, 0), 2000, 0.0, "^J", "XYZ", ptr, vec![]);
+        assert_eq!(p.side, [1, 1, 1, 0]);
+        // `>`: blocks I R W, and the F block (and a non-letter) mean I
+        let ptr = [(1, 0), (1, 1), (1, 2), (0, 7)];
+        for (a, want) in [("B", I), ("J", R), ("P", W), ("V", I), ("$", I), ("", I)] {
+            let (_, _, _, p, _) = step1(lang(1, 1, 1, 0), 2000, 0.0, &format!(">{a}"), "XYZ", ptr, vec![]);
+            assert_eq!((p.side[want], p.pos[want][0]), (0, if want == I { 8 } else { 7 }), ">{a}");
+        }
+    }
+
+    #[test]
+    fn label_probabilities() {
+        use crate::align::Align;
+        let al = |score: f32| Align { score, s1: 0, e1: 3, s2: 0, e2: 3, matches: 3 };
+        // x is clamped to 0..1 before any power: no NaN, no value above 1
+        for k in [0u8, 2] {
+            assert_eq!(lang_search_prob(&al(-2.0), 3, k), 0.0);
+            assert_eq!(lang_search_prob(&al(5.0), 3, k), 1.0);
+            assert_eq!(lang_label_prob(&al(-2.0), 3, k), 0.0);
+            assert_eq!(lang_label_prob(&al(5.0), 3, k), 1.0);
+        }
+        let x = (1.5f32 / 3.0) as f64;
+        assert_eq!(lang_search_prob(&al(1.5), 3, 0), (x * x * x) as f32);
+        assert_eq!(lang_search_prob(&al(1.5), 3, 2), x as f32);
+        assert_eq!(lang_label_prob(&al(1.5), 3, 0), x.powi(6) as f32);
+        assert_eq!(lang_label_prob(&al(1.5), 3, 2), (x * x.sqrt()) as f32);
+        assert_eq!(lang_label_prob(&al(2.0), 4, 2), ((0.5f64) * 0.5) as f32);
     }
 }

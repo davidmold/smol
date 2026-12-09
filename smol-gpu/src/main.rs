@@ -513,6 +513,12 @@ struct DevWorld {
     wtab: u64,
     vw: u64,
     vlist: u64,
+    lkey: u64,
+    lnbr: u64,
+    nsym: u32,
+    lcopy: u32,
+    largs: u32,
+    llabel: u32,
 }
 unsafe impl DeviceRepr for DevWorld {}
 
@@ -807,10 +813,15 @@ impl Dev {
         let collen = s.clone_htod(&len).unwrap();
         let step0: Vec<u64> = runs.iter().map(|r| r.step).collect();
         let step0 = s.clone_htod(&step0).unwrap();
-        let tab = smol::symbols::Table::new();
+        // the language's table (docs/language_search.md): 35 x 34 scores, alphabet, neighbours
+        let tab = smol::symbols::Table::for_lang(&c0.lang);
         let score: Vec<f32> = tab.score.iter().flatten().copied().collect();
         // the kernels use one gap score (Shared::gap)
-        assert!(tab.score[33].iter().all(|&g| g.to_bits() == tab.score[33][0].to_bits()), "the gap scores differ by symbol");
+        let gaps = &tab.score[smol::symbols::MAXSYM];
+        assert!(gaps.iter().all(|&g| g.to_bits() == gaps[0].to_bits()), "the gap scores differ by symbol");
+        let lkey = s.clone_htod(&tab.key[..]).unwrap();
+        let nbr: Vec<u8> = tab.nbr.iter().flatten().copied().collect();
+        let lnbr = s.clone_htod(&nbr).unwrap();
         let score = s.clone_htod(&score).unwrap();
         let index: Vec<u8> = tab.index.iter().map(|&i| i as u8).collect();
         let index = up(&index);
@@ -1024,13 +1035,19 @@ impl Dev {
             wtab: ptr(&wtab, s),
             vw: ptr(&vw, s),
             vlist: ptr(&vlist, s),
+            lkey: ptr(&lkey, s),
+            lnbr: ptr(&lnbr, s),
+            nsym: tab.n as u32,
+            lcopy: c0.lang.copy as u32,
+            largs: c0.lang.args as u32,
+            llabel: c0.lang.label as u32,
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
             Box::new(colcells), Box::new(colstart), Box::new(collen), Box::new(step0), Box::new(score), Box::new(index), Box::new(skey), Box::new(req), Box::new(res), Box::new(nreq),
             Box::new(born), Box::new(ed), Box::new(ce2),
             Box::new(vmark), Box::new(vcnt), Box::new(vev), Box::new(vrank), Box::new(vperm), Box::new(vborn2), Box::new(vturn2),
-            Box::new(vcell2), Box::new(vstrand2), Box::new(vskey2), Box::new(vmig), Box::new(wtab), Box::new(vlist),
+            Box::new(vcell2), Box::new(vstrand2), Box::new(vskey2), Box::new(vmig), Box::new(wtab), Box::new(vlist), Box::new(lkey), Box::new(lnbr),
         ];
         Dev {
             bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,
@@ -2096,6 +2113,10 @@ fn main() {
         }
     };
     let (gx, gy) = (runs[0].cfg.gridx, runs[0].cfg.gridy);
+    // the language is the batch's (docs/language_search.md): every run must have the same one
+    if runs.iter().any(|r| r.cfg.lang != runs[0].cfg.lang) {
+        die("runs in one batch need the same language (L_COPY, L_ARGS, L_LABEL, L_ORDER)");
+    }
     // VESICLES: the colours are the vesicle grid's (divisions, vops_kernel); there are no phases
     let ves = runs[0].cfg.vesicles;
     if ves && check {
