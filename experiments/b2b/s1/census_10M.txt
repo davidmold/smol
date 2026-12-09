@@ -1,0 +1,234 @@
+== t1cpl
+s1/t1cpl/w0: windows 100, at 10000000: occupied 396, vfrac 0.28, pshare 0.063, w_rel 0.878; (1)-(3) 1066, also (4') 52; candidates: 1 species, 10 families
+s1/t1cpl/w1: windows 100, at 10000000: occupied 398, vfrac 0.25, pshare 0.102, w_rel 0.620; (1)-(3) 703, also (4') 58; candidates: 2 species, 8 families
+s1/t1cpl/w2: windows 100, at 10000000: occupied 394, vfrac 0.34, pshare 0.125, w_rel 0.776; (1)-(3) 1083, also (4') 38; candidates: 0 species, 8 families
+s1/t1cpl/w3: windows 100, at 10000000: occupied 397, vfrac 0.31, pshare 0.075, w_rel 0.764; (1)-(3) 817, also (4') 58; candidates: 1 species, 8 families
+s1/t1cpl/w4: windows 100, at 10000000: occupied 399, vfrac 0.43, pshare 0.135, w_rel 0.699; (1)-(3) 1102, also (4') 54; candidates: 1 species, 11 families
+s1/t1cpl/w5: windows 100, at 10000000: occupied 393, vfrac 0.32, pshare 0.091, w_rel 0.814; (1)-(3) 1073, also (4') 44; candidates: 0 species, 11 families
+s1/t1cpl/w6: windows 100, at 10000000: occupied 398, vfrac 0.27, pshare 0.093, w_rel 0.784; (1)-(3) 1097, also (4') 42; candidates: 1 species, 11 families
+s1/t1cpl/w7: windows 100, at 10000000: occupied 396, vfrac 0.29, pshare 0.080, w_rel 0.846; (1)-(3) 960, also (4') 46; candidates: 0 species, 7 families
+s1/t1cpl/w8: windows 100, at 10000000: occupied 396, vfrac 0.33, pshare 0.094, w_rel 0.700; (1)-(3) 1208, also (4') 48; candidates: 0 species, 10 families
+s1/t1cpl/w9: windows 100, at 10000000: occupied 398, vfrac 0.38, pshare 0.134, w_rel 0.556; (1)-(3) 928, also (4') 57; candidates: 2 species, 10 families
+s1/t1cpl/w10: windows 100, at 10000000: occupied 393, vfrac 0.34, pshare 0.092, w_rel 0.819; (1)-(3) 1062, also (4') 51; candidates: 0 species, 10 families
+s1/t1cpl/w11: windows 100, at 10000000: occupied 396, vfrac 0.28, pshare 0.148, w_rel 0.568; (1)-(3) 815, also (4') 73; candidates: 3 species, 11 families
+s1/t1cpl/w12: windows 100, at 10000000: occupied 397, vfrac 0.28, pshare 0.095, w_rel 0.596; (1)-(3) 1039, also (4') 31; candidates: 0 species, 11 families
+s1/t1cpl/w13: windows 100, at 10000000: occupied 394, vfrac 0.31, pshare 0.074, w_rel 0.790; (1)-(3) 1096, also (4') 48; candidates: 0 species, 8 families
+s1/t1cpl/w14: windows 100, at 10000000: occupied 391, vfrac 0.28, pshare 0.075, w_rel 0.885; (1)-(3) 1152, also (4') 62; candidates: 0 species, 13 families
+s1/t1cpl/w15: windows 100, at 10000000: occupied 398, vfrac 0.38, pshare 0.158, w_rel 0.725; (1)-(3) 1039, also (4') 53; candidates: 1 species, 10 families
+s1/t1cpl/w16: windows 100, at 10000000: occupied 391, vfrac 0.29, pshare 0.085, w_rel 1.035; (1)-(3) 1173, also (4') 57; candidates: 0 species, 10 families
+s1/t1cpl/w17: windows 100, at 10000000: occupied 398, vfrac 0.37, pshare 0.137, w_rel 0.601; (1)-(3) 1134, also (4') 38; candidates: 0 species, 9 families
+s1/t1cpl/w18: windows 100, at 10000000: occupied 394, vfrac 0.29, pshare 0.102, w_rel 0.773; (1)-(3) 1044, also (4') 49; candidates: 0 species, 9 families
+s1/t1cpl/w19: windows 100, at 10000000: occupied 398, vfrac 0.36, pshare 0.094, w_rel 0.783; (1)-(3) 1103, also (4') 57; candidates: 0 species, 9 families
+s1/t1cpl/w20: windows 100, at 10000000: occupied 396, vfrac 0.34, pshare 0.109, w_rel 0.812; (1)-(3) 1080, also (4') 44; candidates: 0 species, 9 families
+s1/t1cpl/w21: windows 100, at 10000000: occupied 398, vfrac 0.24, pshare 0.050, w_rel 0.732; (1)-(3) 847, also (4') 45; candidates: 2 species, 9 families
+s1/t1cpl/w22: windows 100, at 10000000: occupied 394, vfrac 0.36, pshare 0.187, w_rel 0.788; (1)-(3) 1451, also (4') 53; candidates: 0 species, 2 families
+s1/t1cpl/w23: windows 100, at 10000000: occupied 398, vfrac 0.34, pshare 0.121, w_rel 0.635; (1)-(3) 1184, also (4') 43; candidates: 0 species, 5 families
+s1/t1cpl/w24: windows 100, at 10000000: occupied 395, vfrac 0.30, pshare 0.125, w_rel 0.926; (1)-(3) 1113, also (4') 49; candidates: 0 species, 13 families
+s1/t1cpl/w25: windows 100, at 10000000: occupied 397, vfrac 0.35, pshare 0.119, w_rel 0.798; (1)-(3) 1050, also (4') 53; candidates: 0 species, 8 families
+s1/t1cpl/w26: windows 100, at 10000000: occupied 397, vfrac 0.29, pshare 0.091, w_rel 0.781; (1)-(3) 1081, also (4') 55; candidates: 2 species, 14 families
+s1/t1cpl/w27: windows 100, at 10000000: occupied 396, vfrac 0.29, pshare 0.079, w_rel 0.752; (1)-(3) 1090, also (4') 40; candidates: 0 species, 10 families
+s1/t1cpl/w28: windows 100, at 10000000: occupied 395, vfrac 0.29, pshare 0.086, w_rel 0.754; (1)-(3) 1123, also (4') 50; candidates: 0 species, 11 families
+s1/t1cpl/w29: windows 100, at 10000000: occupied 396, vfrac 0.29, pshare 0.098, w_rel 0.575; (1)-(3) 837, also (4') 50; candidates: 1 species, 13 families
+arm null over 30 worlds to 10000000 ((1)-(3) reference points 31550):
+  bins 4-4 (molecules 16-31): n 10995, theta 0.0203
+  bins 5-5 (molecules 32-63): n 11373, theta 0.0276
+  bins 6-6 (molecules 64-127): n 6181, theta 0.0405
+  bins 7-7 (molecules 128-255): n 2243, theta 0.0628
+  bins 8-8 (molecules 256-511): n 543, theta 0.0833
+  bins 9-10 (molecules 512-2047): n 215, theta 0.1108
+pass (4'): 1498 of 31550 (4.7%); candidates: 17 species, 288 families; worlds with a species candidate: 11 of 30
+== t1dec
+s1/t1dec/w0: windows 100, at 10000000: occupied 396, vfrac 0.34, pshare 0.110, w_rel 0.881; (1)-(3) 1139, also (4') 65; candidates: 0 species, 9 families
+s1/t1dec/w1: windows 100, at 10000000: occupied 395, vfrac 0.30, pshare 0.074, w_rel 0.917; (1)-(3) 1041, also (4') 60; candidates: 1 species, 5 families
+s1/t1dec/w2: windows 100, at 10000000: occupied 394, vfrac 0.28, pshare 0.123, w_rel 1.027; (1)-(3) 1120, also (4') 42; candidates: 0 species, 10 families
+s1/t1dec/w3: windows 100, at 10000000: occupied 396, vfrac 0.27, pshare 0.080, w_rel 0.761; (1)-(3) 1083, also (4') 50; candidates: 0 species, 11 families
+s1/t1dec/w4: windows 100, at 10000000: occupied 397, vfrac 0.28, pshare 0.102, w_rel 0.882; (1)-(3) 1061, also (4') 17; candidates: 1 species, 11 families
+s1/t1dec/w5: windows 100, at 10000000: occupied 395, vfrac 0.35, pshare 0.121, w_rel 0.722; (1)-(3) 1160, also (4') 44; candidates: 0 species, 7 families
+s1/t1dec/w6: windows 100, at 10000000: occupied 396, vfrac 0.32, pshare 0.080, w_rel 0.898; (1)-(3) 899, also (4') 58; candidates: 0 species, 9 families
+s1/t1dec/w7: windows 100, at 10000000: occupied 394, vfrac 0.25, pshare 0.079, w_rel 0.981; (1)-(3) 1150, also (4') 50; candidates: 0 species, 10 families
+s1/t1dec/w8: windows 100, at 10000000: occupied 396, vfrac 0.30, pshare 0.100, w_rel 0.905; (1)-(3) 1076, also (4') 62; candidates: 0 species, 8 families
+s1/t1dec/w9: windows 100, at 10000000: occupied 398, vfrac 0.32, pshare 0.083, w_rel 0.885; (1)-(3) 1103, also (4') 51; candidates: 0 species, 7 families
+s1/t1dec/w10: windows 100, at 10000000: occupied 392, vfrac 0.28, pshare 0.078, w_rel 0.922; (1)-(3) 951, also (4') 61; candidates: 0 species, 10 families
+s1/t1dec/w11: windows 100, at 10000000: occupied 395, vfrac 0.22, pshare 0.040, w_rel 0.899; (1)-(3) 1093, also (4') 58; candidates: 1 species, 10 families
+s1/t1dec/w12: windows 100, at 10000000: occupied 395, vfrac 0.29, pshare 0.075, w_rel 0.898; (1)-(3) 1017, also (4') 43; candidates: 0 species, 7 families
+s1/t1dec/w13: windows 100, at 10000000: occupied 396, vfrac 0.28, pshare 0.101, w_rel 0.856; (1)-(3) 1002, also (4') 49; candidates: 0 species, 8 families
+s1/t1dec/w14: windows 100, at 10000000: occupied 395, vfrac 0.33, pshare 0.081, w_rel 0.844; (1)-(3) 1031, also (4') 54; candidates: 0 species, 11 families
+s1/t1dec/w15: windows 100, at 10000000: occupied 399, vfrac 0.35, pshare 0.154, w_rel 0.852; (1)-(3) 907, also (4') 50; candidates: 1 species, 10 families
+s1/t1dec/w16: windows 100, at 10000000: occupied 396, vfrac 0.40, pshare 0.161, w_rel 0.872; (1)-(3) 933, also (4') 60; candidates: 2 species, 9 families
+s1/t1dec/w17: windows 100, at 10000000: occupied 398, vfrac 0.31, pshare 0.127, w_rel 0.864; (1)-(3) 852, also (4') 72; candidates: 1 species, 3 families
+s1/t1dec/w18: windows 100, at 10000000: occupied 399, vfrac 0.28, pshare 0.069, w_rel 0.621; (1)-(3) 1095, also (4') 47; candidates: 1 species, 7 families
+s1/t1dec/w19: windows 100, at 10000000: occupied 398, vfrac 0.30, pshare 0.115, w_rel 0.856; (1)-(3) 996, also (4') 34; candidates: 0 species, 10 families
+s1/t1dec/w20: windows 100, at 10000000: occupied 397, vfrac 0.26, pshare 0.077, w_rel 0.716; (1)-(3) 1025, also (4') 51; candidates: 1 species, 12 families
+s1/t1dec/w21: windows 100, at 10000000: occupied 394, vfrac 0.45, pshare 0.197, w_rel 1.246; (1)-(3) 1442, also (4') 55; candidates: 1 species, 19 families
+s1/t1dec/w22: windows 100, at 10000000: occupied 393, vfrac 0.34, pshare 0.096, w_rel 0.831; (1)-(3) 1112, also (4') 55; candidates: 0 species, 10 families
+s1/t1dec/w23: windows 100, at 10000000: occupied 396, vfrac 0.28, pshare 0.113, w_rel 0.750; (1)-(3) 975, also (4') 31; candidates: 1 species, 8 families
+s1/t1dec/w24: windows 100, at 10000000: occupied 392, vfrac 0.32, pshare 0.110, w_rel 1.008; (1)-(3) 1149, also (4') 65; candidates: 0 species, 8 families
+s1/t1dec/w25: windows 100, at 10000000: occupied 400, vfrac 0.32, pshare 0.109, w_rel 0.938; (1)-(3) 999, also (4') 43; candidates: 0 species, 13 families
+s1/t1dec/w26: windows 100, at 10000000: occupied 394, vfrac 0.30, pshare 0.077, w_rel 0.917; (1)-(3) 1053, also (4') 56; candidates: 0 species, 9 families
+s1/t1dec/w27: windows 100, at 10000000: occupied 398, vfrac 0.19, pshare 0.051, w_rel 0.682; (1)-(3) 780, also (4') 63; candidates: 1 species, 6 families
+s1/t1dec/w28: windows 100, at 10000000: occupied 396, vfrac 0.28, pshare 0.062, w_rel 0.814; (1)-(3) 1063, also (4') 57; candidates: 0 species, 6 families
+s1/t1dec/w29: windows 100, at 10000000: occupied 398, vfrac 0.38, pshare 0.147, w_rel 0.696; (1)-(3) 1157, also (4') 51; candidates: 0 species, 8 families
+arm null over 30 worlds to 10000000 ((1)-(3) reference points 31464):
+  bins 4-4 (molecules 16-31): n 10830, theta 0.0203
+  bins 5-5 (molecules 32-63): n 11169, theta 0.0278
+  bins 6-6 (molecules 64-127): n 6007, theta 0.0403
+  bins 7-7 (molecules 128-255): n 2472, theta 0.0608
+  bins 8-8 (molecules 256-511): n 712, theta 0.0814
+  bins 9-10 (molecules 512-2047): n 274, theta 0.1150
+pass (4'): 1554 of 31464 (4.9%); candidates: 12 species, 271 families; worlds with a species candidate: 11 of 30
+== t2cpl
+s1/t2cpl/w0: windows 100, at 10000000: occupied 399, vfrac 0.36, pshare 0.140, w_rel 0.649; (1)-(3) 957, also (4') 52; candidates: 0 species, 0 families
+s1/t2cpl/w1: windows 100, at 10000000: occupied 394, vfrac 0.32, pshare 0.149, w_rel 0.616; (1)-(3) 1154, also (4') 17; candidates: 0 species, 0 families
+s1/t2cpl/w2: windows 100, at 10000000: occupied 396, vfrac 0.36, pshare 0.158, w_rel 0.627; (1)-(3) 974, also (4') 42; candidates: 0 species, 0 families
+s1/t2cpl/w3: windows 100, at 10000000: occupied 396, vfrac 0.34, pshare 0.130, w_rel 0.768; (1)-(3) 1020, also (4') 49; candidates: 1 species, 1 families
+s1/t2cpl/w4: windows 100, at 10000000: occupied 397, vfrac 0.28, pshare 0.062, w_rel 0.642; (1)-(3) 972, also (4') 16; candidates: 0 species, 0 families
+s1/t2cpl/w5: windows 100, at 10000000: occupied 397, vfrac 0.35, pshare 0.122, w_rel 0.538; (1)-(3) 1116, also (4') 31; candidates: 0 species, 0 families
+s1/t2cpl/w6: windows 100, at 10000000: occupied 397, vfrac 0.30, pshare 0.083, w_rel 0.761; (1)-(3) 1103, also (4') 44; candidates: 0 species, 0 families
+s1/t2cpl/w7: windows 100, at 10000000: occupied 397, vfrac 0.26, pshare 0.089, w_rel 0.702; (1)-(3) 1116, also (4') 17; candidates: 0 species, 0 families
+s1/t2cpl/w8: windows 100, at 10000000: occupied 398, vfrac 0.34, pshare 0.103, w_rel 0.605; (1)-(3) 1077, also (4') 45; candidates: 0 species, 1 families
+s1/t2cpl/w9: windows 100, at 10000000: occupied 398, vfrac 0.30, pshare 0.103, w_rel 0.720; (1)-(3) 876, also (4') 21; candidates: 0 species, 0 families
+s1/t2cpl/w10: windows 100, at 10000000: occupied 395, vfrac 0.25, pshare 0.070, w_rel 0.778; (1)-(3) 1024, also (4') 40; candidates: 1 species, 1 families
+s1/t2cpl/w11: windows 100, at 10000000: occupied 396, vfrac 0.41, pshare 0.123, w_rel 0.842; (1)-(3) 1131, also (4') 49; candidates: 0 species, 1 families
+s1/t2cpl/w12: windows 100, at 10000000: occupied 395, vfrac 0.33, pshare 0.103, w_rel 0.760; (1)-(3) 1058, also (4') 43; candidates: 0 species, 0 families
+s1/t2cpl/w13: windows 100, at 10000000: occupied 396, vfrac 0.31, pshare 0.093, w_rel 0.693; (1)-(3) 1070, also (4') 53; candidates: 0 species, 0 families
+s1/t2cpl/w14: windows 100, at 10000000: occupied 393, vfrac 0.31, pshare 0.068, w_rel 0.679; (1)-(3) 1068, also (4') 39; candidates: 0 species, 0 families
+s1/t2cpl/w15: windows 100, at 10000000: occupied 397, vfrac 0.37, pshare 0.177, w_rel 0.731; (1)-(3) 1008, also (4') 43; candidates: 0 species, 0 families
+s1/t2cpl/w16: windows 100, at 10000000: occupied 393, vfrac 0.25, pshare 0.075, w_rel 0.640; (1)-(3) 1051, also (4') 35; candidates: 0 species, 0 families
+s1/t2cpl/w17: windows 100, at 10000000: occupied 396, vfrac 0.22, pshare 0.057, w_rel 0.697; (1)-(3) 997, also (4') 37; candidates: 0 species, 0 families
+s1/t2cpl/w18: windows 100, at 10000000: occupied 398, vfrac 0.40, pshare 0.116, w_rel 0.496; (1)-(3) 1333, also (4') 57; candidates: 2 species, 1 families
+s1/t2cpl/w19: windows 100, at 10000000: occupied 398, vfrac 0.25, pshare 0.046, w_rel 0.604; (1)-(3) 810, also (4') 30; candidates: 0 species, 0 families
+s1/t2cpl/w20: windows 100, at 10000000: occupied 400, vfrac 0.20, pshare 0.066, w_rel 0.747; (1)-(3) 858, also (4') 25; candidates: 0 species, 0 families
+s1/t2cpl/w21: windows 100, at 10000000: occupied 399, vfrac 0.26, pshare 0.080, w_rel 0.642; (1)-(3) 1145, also (4') 36; candidates: 0 species, 0 families
+s1/t2cpl/w22: windows 100, at 10000000: occupied 398, vfrac 0.35, pshare 0.105, w_rel 0.561; (1)-(3) 1003, also (4') 29; candidates: 0 species, 0 families
+s1/t2cpl/w23: windows 100, at 10000000: occupied 395, vfrac 0.27, pshare 0.059, w_rel 0.855; (1)-(3) 1021, also (4') 44; candidates: 0 species, 0 families
+s1/t2cpl/w24: windows 100, at 10000000: occupied 397, vfrac 0.57, pshare 0.260, w_rel 0.832; (1)-(3) 1721, also (4') 449; candidates: 47 species, 1 families
+s1/t2cpl/w25: windows 100, at 10000000: occupied 400, vfrac 0.31, pshare 0.084, w_rel 0.544; (1)-(3) 1020, also (4') 36; candidates: 0 species, 0 families
+s1/t2cpl/w26: windows 100, at 10000000: occupied 398, vfrac 0.32, pshare 0.155, w_rel 0.511; (1)-(3) 1037, also (4') 23; candidates: 0 species, 0 families
+s1/t2cpl/w27: windows 100, at 10000000: occupied 398, vfrac 0.28, pshare 0.096, w_rel 0.770; (1)-(3) 1061, also (4') 40; candidates: 0 species, 0 families
+s1/t2cpl/w28: windows 100, at 10000000: occupied 397, vfrac 0.28, pshare 0.083, w_rel 0.623; (1)-(3) 978, also (4') 44; candidates: 0 species, 0 families
+s1/t2cpl/w29: windows 100, at 10000000: occupied 396, vfrac 0.31, pshare 0.079, w_rel 0.850; (1)-(3) 816, also (4') 35; candidates: 0 species, 0 families
+arm null over 30 worlds to 10000000 ((1)-(3) reference points 31575):
+  bins 4-4 (molecules 16-31): n 10712, theta 0.0203
+  bins 5-5 (molecules 32-63): n 11063, theta 0.0278
+  bins 6-6 (molecules 64-127): n 6197, theta 0.0429
+  bins 7-7 (molecules 128-255): n 2560, theta 0.0779
+  bins 8-8 (molecules 256-511): n 779, theta 0.1591
+  bins 9-10 (molecules 512-2047): n 264, theta 0.2146
+pass (4'): 1521 of 31575 (4.8%); candidates: 51 species, 6 families; worlds with a species candidate: 4 of 30
+== t2dec
+s1/t2dec/w0: windows 100, at 10000000: occupied 396, vfrac 0.30, pshare 0.066, w_rel 0.774; (1)-(3) 1168, also (4') 38; candidates: 0 species, 7 families
+s1/t2dec/w1: windows 100, at 10000000: occupied 398, vfrac 0.33, pshare 0.137, w_rel 0.823; (1)-(3) 1061, also (4') 37; candidates: 0 species, 11 families
+s1/t2dec/w2: windows 100, at 10000000: occupied 398, vfrac 0.29, pshare 0.098, w_rel 0.622; (1)-(3) 1038, also (4') 56; candidates: 0 species, 8 families
+s1/t2dec/w3: windows 100, at 10000000: occupied 395, vfrac 0.30, pshare 0.083, w_rel 0.993; (1)-(3) 1117, also (4') 60; candidates: 2 species, 7 families
+s1/t2dec/w4: windows 100, at 10000000: occupied 397, vfrac 0.36, pshare 0.195, w_rel 0.812; (1)-(3) 1105, also (4') 43; candidates: 0 species, 7 families
+s1/t2dec/w5: windows 100, at 10000000: occupied 397, vfrac 0.34, pshare 0.119, w_rel 0.883; (1)-(3) 890, also (4') 54; candidates: 3 species, 9 families
+s1/t2dec/w6: windows 100, at 10000000: occupied 399, vfrac 0.32, pshare 0.101, w_rel 0.904; (1)-(3) 1026, also (4') 65; candidates: 2 species, 9 families
+s1/t2dec/w7: windows 100, at 10000000: occupied 395, vfrac 0.33, pshare 0.119, w_rel 0.832; (1)-(3) 1041, also (4') 36; candidates: 1 species, 9 families
+s1/t2dec/w8: windows 100, at 10000000: occupied 398, vfrac 0.34, pshare 0.139, w_rel 0.759; (1)-(3) 1065, also (4') 36; candidates: 0 species, 9 families
+s1/t2dec/w9: windows 100, at 10000000: occupied 397, vfrac 0.29, pshare 0.084, w_rel 0.914; (1)-(3) 1043, also (4') 60; candidates: 0 species, 13 families
+s1/t2dec/w10: windows 100, at 10000000: occupied 388, vfrac 0.34, pshare 0.143, w_rel 0.977; (1)-(3) 807, also (4') 55; candidates: 3 species, 10 families
+s1/t2dec/w11: windows 100, at 10000000: occupied 395, vfrac 0.21, pshare 0.046, w_rel 0.868; (1)-(3) 967, also (4') 50; candidates: 0 species, 9 families
+s1/t2dec/w12: windows 100, at 10000000: occupied 397, vfrac 0.26, pshare 0.097, w_rel 0.767; (1)-(3) 1067, also (4') 30; candidates: 0 species, 6 families
+s1/t2dec/w13: windows 100, at 10000000: occupied 394, vfrac 0.32, pshare 0.093, w_rel 0.717; (1)-(3) 864, also (4') 56; candidates: 2 species, 9 families
+s1/t2dec/w14: windows 100, at 10000000: occupied 394, vfrac 0.32, pshare 0.119, w_rel 0.838; (1)-(3) 923, also (4') 57; candidates: 0 species, 10 families
+s1/t2dec/w15: windows 100, at 10000000: occupied 396, vfrac 0.27, pshare 0.090, w_rel 0.862; (1)-(3) 1053, also (4') 36; candidates: 0 species, 9 families
+s1/t2dec/w16: windows 100, at 10000000: occupied 394, vfrac 0.31, pshare 0.085, w_rel 0.974; (1)-(3) 999, also (4') 53; candidates: 0 species, 12 families
+s1/t2dec/w17: windows 100, at 10000000: occupied 395, vfrac 0.32, pshare 0.115, w_rel 0.838; (1)-(3) 1098, also (4') 67; candidates: 0 species, 9 families
+s1/t2dec/w18: windows 100, at 10000000: occupied 396, vfrac 0.39, pshare 0.153, w_rel 0.690; (1)-(3) 1307, also (4') 72; candidates: 0 species, 23 families
+s1/t2dec/w19: windows 100, at 10000000: occupied 399, vfrac 0.31, pshare 0.083, w_rel 0.920; (1)-(3) 1056, also (4') 60; candidates: 0 species, 8 families
+s1/t2dec/w20: windows 100, at 10000000: occupied 398, vfrac 0.28, pshare 0.064, w_rel 0.760; (1)-(3) 1011, also (4') 52; candidates: 0 species, 10 families
+s1/t2dec/w21: windows 100, at 10000000: occupied 399, vfrac 0.36, pshare 0.180, w_rel 0.801; (1)-(3) 1122, also (4') 28; candidates: 0 species, 8 families
+s1/t2dec/w22: windows 100, at 10000000: occupied 396, vfrac 0.35, pshare 0.094, w_rel 0.893; (1)-(3) 1191, also (4') 71; candidates: 0 species, 8 families
+s1/t2dec/w23: windows 100, at 10000000: occupied 393, vfrac 0.33, pshare 0.091, w_rel 0.889; (1)-(3) 1040, also (4') 63; candidates: 0 species, 9 families
+s1/t2dec/w24: windows 100, at 10000000: occupied 396, vfrac 0.29, pshare 0.081, w_rel 0.906; (1)-(3) 1117, also (4') 57; candidates: 0 species, 9 families
+s1/t2dec/w25: windows 100, at 10000000: occupied 394, vfrac 0.31, pshare 0.114, w_rel 0.861; (1)-(3) 1133, also (4') 48; candidates: 0 species, 8 families
+s1/t2dec/w26: windows 100, at 10000000: occupied 398, vfrac 0.25, pshare 0.074, w_rel 0.811; (1)-(3) 1157, also (4') 63; candidates: 1 species, 8 families
+s1/t2dec/w27: windows 100, at 10000000: occupied 394, vfrac 0.28, pshare 0.095, w_rel 0.940; (1)-(3) 1160, also (4') 57; candidates: 3 species, 11 families
+s1/t2dec/w28: windows 100, at 10000000: occupied 396, vfrac 0.30, pshare 0.098, w_rel 0.864; (1)-(3) 1136, also (4') 54; candidates: 1 species, 6 families
+s1/t2dec/w29: windows 100, at 10000000: occupied 397, vfrac 0.37, pshare 0.119, w_rel 0.879; (1)-(3) 1163, also (4') 52; candidates: 0 species, 9 families
+arm null over 30 worlds to 10000000 ((1)-(3) reference points 31925):
+  bins 4-4 (molecules 16-31): n 11002, theta 0.0202
+  bins 5-5 (molecules 32-63): n 11340, theta 0.0276
+  bins 6-6 (molecules 64-127): n 6184, theta 0.0400
+  bins 7-7 (molecules 128-255): n 2336, theta 0.0630
+  bins 8-8 (molecules 256-511): n 748, theta 0.0783
+  bins 9-10 (molecules 512-2047): n 315, theta 0.1108
+pass (4'): 1566 of 31925 (4.9%); candidates: 18 species, 280 families; worlds with a species candidate: 9 of 30
+== t3cpl
+s1/t3cpl/w0: windows 100, at 10000000: occupied 396, vfrac 0.24, pshare 0.049, w_rel 1.476; (1)-(3) 937, also (4') 42; candidates: 0 species, 0 families
+s1/t3cpl/w1: windows 100, at 10000000: occupied 396, vfrac 0.34, pshare 0.101, w_rel 1.491; (1)-(3) 1027, also (4') 44; candidates: 0 species, 1 families
+s1/t3cpl/w2: windows 100, at 10000000: occupied 395, vfrac 0.20, pshare 0.049, w_rel 1.420; (1)-(3) 1081, also (4') 26; candidates: 0 species, 0 families
+s1/t3cpl/w3: windows 100, at 10000000: occupied 394, vfrac 0.45, pshare 0.151, w_rel 1.375; (1)-(3) 1462, also (4') 74; candidates: 4 species, 7 families
+s1/t3cpl/w4: windows 100, at 10000000: occupied 387, vfrac 0.28, pshare 0.052, w_rel 1.554; (1)-(3) 1029, also (4') 64; candidates: 0 species, 0 families
+s1/t3cpl/w5: windows 100, at 10000000: occupied 392, vfrac 0.28, pshare 0.100, w_rel 1.359; (1)-(3) 1024, also (4') 31; candidates: 0 species, 0 families
+s1/t3cpl/w6: windows 100, at 10000000: occupied 393, vfrac 0.34, pshare 0.127, w_rel 1.830; (1)-(3) 947, also (4') 36; candidates: 1 species, 0 families
+s1/t3cpl/w7: windows 100, at 10000000: occupied 390, vfrac 0.39, pshare 0.124, w_rel 1.434; (1)-(3) 1097, also (4') 45; candidates: 0 species, 0 families
+s1/t3cpl/w8: windows 100, at 10000000: occupied 396, vfrac 0.58, pshare 0.237, w_rel 1.591; (1)-(3) 1685, also (4') 472; candidates: 51 species, 1 families
+s1/t3cpl/w9: windows 100, at 10000000: occupied 395, vfrac 0.28, pshare 0.043, w_rel 1.458; (1)-(3) 908, also (4') 32; candidates: 0 species, 0 families
+s1/t3cpl/w10: windows 100, at 10000000: occupied 391, vfrac 0.67, pshare 0.338, w_rel 1.443; (1)-(3) 1043, also (4') 79; candidates: 5 species, 1 families
+s1/t3cpl/w11: windows 100, at 10000000: occupied 387, vfrac 0.32, pshare 0.117, w_rel 1.162; (1)-(3) 1252, also (4') 34; candidates: 0 species, 0 families
+s1/t3cpl/w12: windows 100, at 10000000: occupied 390, vfrac 0.33, pshare 0.099, w_rel 1.358; (1)-(3) 1150, also (4') 51; candidates: 0 species, 0 families
+s1/t3cpl/w13: windows 100, at 10000000: occupied 392, vfrac 0.31, pshare 0.101, w_rel 1.448; (1)-(3) 1072, also (4') 52; candidates: 0 species, 0 families
+s1/t3cpl/w14: windows 100, at 10000000: occupied 394, vfrac 0.33, pshare 0.120, w_rel 1.408; (1)-(3) 883, also (4') 44; candidates: 0 species, 0 families
+s1/t3cpl/w15: windows 100, at 10000000: occupied 390, vfrac 0.26, pshare 0.069, w_rel 1.321; (1)-(3) 1030, also (4') 40; candidates: 0 species, 0 families
+s1/t3cpl/w16: windows 100, at 10000000: occupied 388, vfrac 0.31, pshare 0.081, w_rel 1.454; (1)-(3) 1136, also (4') 38; candidates: 0 species, 0 families
+s1/t3cpl/w17: windows 100, at 10000000: occupied 395, vfrac 0.29, pshare 0.086, w_rel 1.369; (1)-(3) 1122, also (4') 37; candidates: 0 species, 0 families
+s1/t3cpl/w18: windows 100, at 10000000: occupied 393, vfrac 0.35, pshare 0.137, w_rel 1.481; (1)-(3) 1259, also (4') 34; candidates: 0 species, 2 families
+s1/t3cpl/w19: windows 100, at 10000000: occupied 392, vfrac 0.36, pshare 0.103, w_rel 1.374; (1)-(3) 1122, also (4') 35; candidates: 0 species, 0 families
+s1/t3cpl/w20: windows 100, at 10000000: occupied 390, vfrac 0.30, pshare 0.083, w_rel 1.433; (1)-(3) 1164, also (4') 33; candidates: 0 species, 0 families
+s1/t3cpl/w21: windows 100, at 10000000: occupied 394, vfrac 0.38, pshare 0.122, w_rel 1.104; (1)-(3) 1346, also (4') 41; candidates: 0 species, 0 families
+s1/t3cpl/w22: windows 100, at 10000000: occupied 395, vfrac 0.36, pshare 0.093, w_rel 1.374; (1)-(3) 1180, also (4') 33; candidates: 0 species, 0 families
+s1/t3cpl/w23: windows 100, at 10000000: occupied 390, vfrac 0.25, pshare 0.056, w_rel 1.470; (1)-(3) 1150, also (4') 28; candidates: 0 species, 0 families
+s1/t3cpl/w24: windows 100, at 10000000: occupied 394, vfrac 0.29, pshare 0.106, w_rel 1.668; (1)-(3) 899, also (4') 40; candidates: 1 species, 1 families
+s1/t3cpl/w25: windows 100, at 10000000: occupied 396, vfrac 0.30, pshare 0.085, w_rel 1.361; (1)-(3) 1207, also (4') 28; candidates: 0 species, 0 families
+s1/t3cpl/w26: windows 100, at 10000000: occupied 394, vfrac 0.36, pshare 0.132, w_rel 1.355; (1)-(3) 1203, also (4') 32; candidates: 0 species, 0 families
+s1/t3cpl/w27: windows 100, at 10000000: occupied 393, vfrac 0.41, pshare 0.156, w_rel 1.635; (1)-(3) 975, also (4') 35; candidates: 0 species, 0 families
+s1/t3cpl/w28: windows 100, at 10000000: occupied 393, vfrac 0.31, pshare 0.135, w_rel 1.619; (1)-(3) 1130, also (4') 38; candidates: 0 species, 0 families
+s1/t3cpl/w29: windows 100, at 10000000: occupied 394, vfrac 0.32, pshare 0.103, w_rel 1.497; (1)-(3) 1114, also (4') 40; candidates: 0 species, 0 families
+arm null over 30 worlds to 10000000 ((1)-(3) reference points 33634):
+  bins 4-4 (molecules 16-31): n 11074, theta 0.0205
+  bins 5-5 (molecules 32-63): n 11452, theta 0.0282
+  bins 6-6 (molecules 64-127): n 6637, theta 0.0436
+  bins 7-7 (molecules 128-255): n 3199, theta 0.0765
+  bins 8-8 (molecules 256-511): n 1037, theta 0.1615
+  bins 9-10 (molecules 512-2047): n 235, theta 0.2030
+pass (4'): 1658 of 33634 (4.9%); candidates: 62 species, 13 families; worlds with a species candidate: 5 of 30
+== t3dec
+s1/t3dec/w0: windows 100, at 10000000: occupied 394, vfrac 0.34, pshare 0.102, w_rel 1.544; (1)-(3) 1097, also (4') 44; candidates: 0 species, 12 families
+s1/t3dec/w1: windows 100, at 10000000: occupied 395, vfrac 0.37, pshare 0.108, w_rel 1.380; (1)-(3) 1100, also (4') 43; candidates: 0 species, 10 families
+s1/t3dec/w2: windows 100, at 10000000: occupied 390, vfrac 0.34, pshare 0.106, w_rel 1.621; (1)-(3) 1086, also (4') 57; candidates: 1 species, 13 families
+s1/t3dec/w3: windows 100, at 10000000: occupied 396, vfrac 0.33, pshare 0.092, w_rel 1.509; (1)-(3) 1032, also (4') 34; candidates: 0 species, 12 families
+s1/t3dec/w4: windows 100, at 10000000: occupied 391, vfrac 0.32, pshare 0.110, w_rel 1.679; (1)-(3) 1061, also (4') 45; candidates: 0 species, 5 families
+s1/t3dec/w5: windows 100, at 10000000: occupied 391, vfrac 0.30, pshare 0.082, w_rel 1.473; (1)-(3) 805, also (4') 40; candidates: 0 species, 7 families
+s1/t3dec/w6: windows 100, at 10000000: occupied 396, vfrac 0.32, pshare 0.089, w_rel 1.816; (1)-(3) 1091, also (4') 34; candidates: 0 species, 6 families
+s1/t3dec/w7: windows 100, at 10000000: occupied 394, vfrac 0.35, pshare 0.092, w_rel 1.398; (1)-(3) 1053, also (4') 62; candidates: 3 species, 11 families
+s1/t3dec/w8: windows 100, at 10000000: occupied 394, vfrac 0.27, pshare 0.086, w_rel 1.585; (1)-(3) 987, also (4') 37; candidates: 1 species, 10 families
+s1/t3dec/w9: windows 100, at 10000000: occupied 394, vfrac 0.28, pshare 0.076, w_rel 1.677; (1)-(3) 1362, also (4') 183; candidates: 9 species, 5 families
+s1/t3dec/w10: windows 100, at 10000000: occupied 392, vfrac 0.28, pshare 0.088, w_rel 1.976; (1)-(3) 879, also (4') 53; candidates: 1 species, 10 families
+s1/t3dec/w11: windows 100, at 10000000: occupied 387, vfrac 0.35, pshare 0.115, w_rel 1.476; (1)-(3) 1281, also (4') 64; candidates: 0 species, 3 families
+s1/t3dec/w12: windows 100, at 10000000: occupied 394, vfrac 0.38, pshare 0.114, w_rel 1.395; (1)-(3) 1209, also (4') 40; candidates: 0 species, 8 families
+s1/t3dec/w13: windows 100, at 10000000: occupied 389, vfrac 0.38, pshare 0.117, w_rel 1.455; (1)-(3) 1332, also (4') 56; candidates: 1 species, 5 families
+s1/t3dec/w14: windows 100, at 10000000: occupied 389, vfrac 0.38, pshare 0.177, w_rel 1.689; (1)-(3) 1024, also (4') 49; candidates: 0 species, 8 families
+s1/t3dec/w15: windows 100, at 10000000: occupied 389, vfrac 0.35, pshare 0.116, w_rel 1.806; (1)-(3) 1048, also (4') 42; candidates: 0 species, 10 families
+s1/t3dec/w16: windows 100, at 10000000: occupied 385, vfrac 0.25, pshare 0.053, w_rel 1.560; (1)-(3) 1077, also (4') 49; candidates: 0 species, 9 families
+s1/t3dec/w17: windows 100, at 10000000: occupied 393, vfrac 0.24, pshare 0.066, w_rel 1.432; (1)-(3) 1101, also (4') 41; candidates: 1 species, 13 families
+s1/t3dec/w18: windows 100, at 10000000: occupied 394, vfrac 0.34, pshare 0.093, w_rel 1.426; (1)-(3) 954, also (4') 29; candidates: 0 species, 11 families
+s1/t3dec/w19: windows 100, at 10000000: occupied 398, vfrac 0.25, pshare 0.061, w_rel 1.367; (1)-(3) 962, also (4') 42; candidates: 0 species, 13 families
+s1/t3dec/w20: windows 100, at 10000000: occupied 394, vfrac 0.37, pshare 0.164, w_rel 1.820; (1)-(3) 1005, also (4') 62; candidates: 4 species, 6 families
+s1/t3dec/w21: windows 100, at 10000000: occupied 392, vfrac 0.35, pshare 0.122, w_rel 1.858; (1)-(3) 1043, also (4') 52; candidates: 1 species, 8 families
+s1/t3dec/w22: windows 100, at 10000000: occupied 397, vfrac 0.33, pshare 0.089, w_rel 1.462; (1)-(3) 1139, also (4') 41; candidates: 0 species, 12 families
+s1/t3dec/w23: windows 100, at 10000000: occupied 389, vfrac 0.31, pshare 0.085, w_rel 1.365; (1)-(3) 992, also (4') 42; candidates: 0 species, 11 families
+s1/t3dec/w24: windows 100, at 10000000: occupied 391, vfrac 0.29, pshare 0.125, w_rel 1.714; (1)-(3) 1055, also (4') 23; candidates: 0 species, 9 families
+s1/t3dec/w25: windows 100, at 10000000: occupied 394, vfrac 0.33, pshare 0.085, w_rel 1.477; (1)-(3) 789, also (4') 109; candidates: 7 species, 10 families
+s1/t3dec/w26: windows 100, at 10000000: occupied 393, vfrac 0.27, pshare 0.129, w_rel 1.587; (1)-(3) 647, also (4') 39; candidates: 0 species, 2 families
+s1/t3dec/w27: windows 100, at 10000000: occupied 389, vfrac 0.29, pshare 0.100, w_rel 1.522; (1)-(3) 1144, also (4') 38; candidates: 0 species, 5 families
+s1/t3dec/w28: windows 100, at 10000000: occupied 392, vfrac 0.31, pshare 0.090, w_rel 1.777; (1)-(3) 1136, also (4') 46; candidates: 0 species, 6 families
+s1/t3dec/w29: windows 100, at 10000000: occupied 395, vfrac 0.30, pshare 0.074, w_rel 1.459; (1)-(3) 1107, also (4') 47; candidates: 0 species, 10 families
+arm null over 30 worlds to 10000000 ((1)-(3) reference points 31598):
+  bins 4-4 (molecules 16-31): n 10820, theta 0.0207
+  bins 5-5 (molecules 32-63): n 11353, theta 0.0281
+  bins 6-6 (molecules 64-127): n 6092, theta 0.0411
+  bins 7-7 (molecules 128-255): n 2467, theta 0.0633
+  bins 8-8 (molecules 256-511): n 647, theta 0.0831
+  bins 9-10 (molecules 512-2047): n 219, theta 0.1122
+pass (4'): 1543 of 31598 (4.9%); candidates: 29 species, 260 families; worlds with a species candidate: 10 of 30
