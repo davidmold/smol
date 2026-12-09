@@ -466,7 +466,7 @@
     <div class="meta-strip">
       <span><strong>Simulator:</strong> <code>smol</code> (Rust reimplementation of Stringmol)</span>
       <span><strong>Part A:</strong> Closed (Findings 1&ndash;39)</span>
-      <span><strong>Part B:</strong> B1 complete (negative); B2a complete (negative for helpers)</span>
+      <span><strong>Part B:</strong> B1 complete (negative); B2a and B2b complete (no helper class)</span>
       <span><strong>Updated:</strong> 6 December 2026</span>
     </div>
   </section>
@@ -950,7 +950,7 @@
     <div class="finding b-card">
       <div class="finding-head">
         <span class="finding-num">B2</span>
-        <h3>Compartments / Protocells <span class="badge done">B2a done</span></h3>
+        <h3>Compartments / Protocells <span class="badge done">B2a &amp; B2b done</span></h3>
       </div>
       <p>
         <strong>The physics:</strong> Run unmodified Stringmol inside a toroidal grid of small
@@ -972,6 +972,11 @@
         when each compartment's community is inherited almost perfectly, and under that protection no
         helper class evolved. B2a ran on the GPU (20&times;20 compartments of up to 40 molecules), and the
         gene-and-machine comparison was not part of it.
+      </p>
+      <p>
+        <strong>Outcome of B2b</strong> (December finding 8): when a compartment's survival depends on
+        how tough its molecules are, the copiers make themselves tougher; no separate structural
+        helper evolved.
       </p>
     </div>
 
@@ -1225,6 +1230,42 @@
           that depends on copying, or on what a compartment contains, would make &ldquo;help&rdquo; mean
           helping the copiers.</li>
       </ul>
+    </div>
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">8</span>
+        <h3>When compartment survival depends on its contents, copiers toughen themselves</h3>
+      </div>
+      <p>
+        B2b gives a non-copier a job to do: each symbol has a fixed stability weight, and a
+        compartment's chance of dying scales with the average weight of the molecules inside it, so a
+        tough molecule protects the compartment carrying it. Molecules themselves decay as before. The
+        control takes each compartment's death rate from a random other compartment, so the world's
+        death rates are the same but a compartment's own contents don't matter. Three different weight
+        tables, coupled and control, 30 worlds each to 10M steps; all 180 worlds survived.
+      </p>
+      <ul>
+        <li><strong>The coupling selects, and the effect keeps growing:</strong> copiers are
+          8&ndash;18% lighter (tougher) when coupled, in all three tables (p&nbsp;&le;&nbsp;0.002), and in
+          one table the gap widened right up to 10M steps. This is the first trait in the project seen
+          to be shaped by selection between compartments rather than between molecules.</li>
+        <li><strong>No structural helper:</strong> the only non-copiers with real protective value
+          were two-letter fragments of copiers, in coupled and control worlds alike. Without those,
+          0 of 90 worlds in each mode had one.</li>
+        <li><strong>How copiers do it:</strong> the core copying engine stays the same; heavy symbols
+          are swapped for light ones wherever a swap is tolerated: the end-of-reaction operator in one
+          table, the leading letters in another, letters in the third.</li>
+        <li><strong>And it is free:</strong> the commonest copiers copy themselves equally fast and
+          bind equally well in both modes, in every table. Only one table showed a small cost (about 4%
+          fewer divisions), and it does not come from copying speed; its cause is not yet known.</li>
+      </ul>
+      <p>
+        <strong>What B2a and B2b say together:</strong> compartments protect against parasites, but only
+        with near-perfect inheritance; when a compartment needs something, the copier supplies it if it
+        can. A helper class would need a job the copier cannot do itself without a real cost, a
+        trade-off it cannot escape by swapping symbols. Neither variant supplied one, and that is the
+        design requirement for any next attempt.
+      </p>
     </div>
   </section>
 
