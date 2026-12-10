@@ -70,7 +70,7 @@ switches of `docs/language_search.md` (one experiment at a time).
 - **Properties test** (Susan's suggestion): random bindable string pairs (random letters and
   instructions, lengths 10-80, plus mutants of the designs; at least 100,000 reactions per
   condition sampled over all 81), every step checked: (a) a fixed pointer's side never differs from
-  its fixed side; (b) a toggleable pointer behaves exactly as under `TTTT` for the same history (a
+  its fixed side; (b) a toggleable pointer behaves exactly as under `3333` for the same history (a
   reference run with the constraint check alone); (c) positions stay within both strands; (d) no
   panic. Plus hand-made unit cases for each rule in section 2.
 - **CPU = GPU:** for every one of the 81 conditions, smol-gpu `--check` for 2,000 steps on a seeded
