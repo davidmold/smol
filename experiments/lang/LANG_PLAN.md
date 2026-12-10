@@ -133,7 +133,29 @@ about 4.5M steps to match classic's generations at 2M). If not, stop: the fallba
 instructions per step for fine copy. The null for (a) then needs `neutral_null.py --decay` set to
 the language's DECAY (its default is 0.0005).
 
-Result: [bench_decay running]
+Result (`~/gpuruns/lang/bench_decay`, 60 worlds x 150k, 10 Dec 2026): **target met.**
+
+| lang | DECAY | alive at 150k | mean molecules | gen/1000 steps (120k-150k) | wall 150k |
+|---|---|---|---|---|---|
+| 1010 | 0.0005 | 36 | 5338 | 0.472 | 171 s |
+| 1111 | 0.0005 | 33 | 5438 | 0.473 | 164 s |
+| 1021 | 0.0005 | 40 | 4211 | 0.469 | 167 s |
+| 1120 | 0.0005 | 34 | 3472 | 0.468 | 156 s |
+| 2010 | 0.000224 | 51 | 2739 | 0.222 | 147 s |
+| 2000 | 0.000224 | 53 | 2162 | 0.207 | 145 s |
+| 2100 | 0.000224 | 44 | 1653 | 0.203 | 134 s |
+| 2001 | 0.000224 | 59 | 1906 | 0.211 | 147 s |
+
+Fine-copy survival 44-59 of 60, against classic's 36 (target >= 24): above classic in all four.
+1010's numbers are identical to the DECAY 0.0005 bench (same configs). Fine-copy worlds are smaller
+(1.7-2.7k molecules vs 3.5-5.4k), so they may still be growing at 150k. Fine copy turns over at
+0.20-0.22 generations per 1000 steps against classic's 0.47, so generation matching needs about
+2M x 0.47 / 0.21 = 4.5M steps.
+
+GPU hours with these rates (one 60-world batch per card): classic-speed languages ~170 s per 150k,
+so ~0.6 h each to 2M (2.5 h for four); fine copy ~145 s per 150k now, ~1.2 h each to 4.5M if speed
+holds, more if populations grow (allow up to ~3 h each). Total about 7-15 GPU-hours, 4-8 h wall on
+two cards.
 
 ### Windows and null replicates (Part A's values)
 
@@ -191,6 +213,9 @@ L2 configs need `OFFSPRINGLOG 1` (copies.tsv, for G, the `--placed` calibration 
 `GZIPLOGS 1`.
 
 ### GPU hours (one card per 60-world batch; aida has 2)
+
+Superseded by the decay-scaled estimate above (coarse dropped): about 7-15 GPU-hours. The original
+estimate, with coarse copy and DECAY 0.0005 everywhere:
 
 From the 150k bench (wall time for 60 worlds; aida shared with the L0 CPU gates):
 - 1010 177 s, 1021 173 s for 150k → about 0.7 h to 2M each.
