@@ -1,0 +1,19 @@
+[package]
+name = "smol-applet"
+version = "0.1.0"
+edition = "2021"
+description = "Stringmol reaction applet: smol's reaction engine compiled to WebAssembly"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+smol = { path = "../../.." }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
