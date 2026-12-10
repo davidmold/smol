@@ -82,7 +82,8 @@ are fixed by turnover at steady state: with DECAY 0.0005 each molecule dies at 0
 so births per molecule match that whatever the copy speed. Bench (60 worlds, 20k-30k steps):
 median generations per 1000 steps 1010 0.501, 2010 0.509, 2000 0.493, 2100 0.495, 2001 0.499,
 1021 0.499, 0111 0.423, 0101 0.470. At 120k-150k (150k bench, worlds alive at 150k): 1010 0.472
-(36 worlds), 1021 0.469 (42), 2000 0.448 (13), 2010 0.444 (11).
+(36 worlds), 1021 0.469 (42), 2000 0.448 (13), 2010 0.444 (11), 2001 0.452 (16), 2100 0.372 (11)
+(coarse not computed: millions of species per world make the logs too slow to parse).
 So generation matching changes the horizon only slightly: fine copy runs about 5% short of classic
 per step, so it matches at about 2.1M steps, not 6M. Matching is still applied as written (median G
 at 2M vs classic's, extend in 100k steps up to 6M), and the late window is the last quarter of each
@@ -91,9 +92,9 @@ language's matched horizon.
 ### Found in the bench, to decide before L2
 
 1. **Fine copy mostly dies early.** Alive at 150k of 60 worlds: 1010 36 (mean 5338 molecules),
-   1021 40 (4211), **2000 9 (275), 2010 8 (609)**. If this holds for all four fine-copy languages,
-   L2 compares at most about 8 surviving worlds in each against classic's ~36 (and fewer by 2M), and
-   the York-point positive control rests on those few.
+   1021 40 (4211), **2000 9 (275), 2010 8 (609), 2001 11 (365), 2100 3 (441)**; coarse 0111 53,
+   0101 40. L2 would compare 3-11 surviving worlds per fine-copy language against classic's ~36
+   (fewer by 2M), and the York-point positive control rests on those few.
 2. **Coarse copy still runs away to MAXLEN, at the lineage level.** The patch stops one `=` at the
    template's length, but copies accumulate onto existing strands: in 0111 w0, mean length 60 at 5k,
    102 at 20k, 1495 at 50k (4381 of 7946 molecules at >= 1900), 1755 at 90k (7246 of 10605);
@@ -154,10 +155,10 @@ L2 configs need `OFFSPRINGLOG 1` (copies.tsv, for G, the `--placed` calibration 
 
 From the 150k bench (wall time for 60 worlds; aida shared with the L0 CPU gates):
 - 1010 177 s, 1021 173 s for 150k → about 0.7 h to 2M each.
-- 2000 83 s, 2010 88 s (fast because most worlds are dead or tiny) → under 0.5 h to the matched
-  ~2.1M each; 2100 and 2001 assumed the same (bench still running).
-- 0111, 0101 (coarse): about 9 steps/s by 90k with strands at the cap → about 60 h to 2M each,
-  more if generation matching extends them.
+- 2000 85 s, 2010 91 s, 2100 76 s, 2001 82 s (fast because most worlds are dead or tiny) → under
+  0.5 h each to the matched ~2.1M.
+- 0101 6455 s, 0111 15893 s for 150k (coarse): 0111 had slowed to ~6 steps/s by 90k-127k with
+  strands at the cap → about 90 h to 2M each, more if generation matching extends them.
 
-Total: about 4 GPU-hours for the six non-coarse languages, plus about 120 for the two coarse ones
-(about 60 h wall on two cards). Coarse copy as it stands is 97% of the cost.
+Total: about 4 GPU-hours for the six non-coarse languages, plus about 180 for the two coarse ones
+(about 90 h wall on two cards). Coarse copy as it stands is about 98% of the cost.
