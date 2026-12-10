@@ -23,6 +23,7 @@ ap.add_argument("--start", type=int, default=300000)
 ap.add_argument("--end", type=int, default=1000000)
 ap.add_argument("--decay", type=float, default=0.0005)
 ap.add_argument("--seed", type=int, default=1)
+ap.add_argument("--calib", type=int, default=100000, help="calibrate r over this many steps before --start (Part A: 100000; language search: one generation-matched window)")
 ap.add_argument("--placed", action="store_true", help="calibrate r from new species whose first product was placed (needs OFFSPRINGLOG copies.tsv)")
 ap.add_argument("--lang", default=None, help="language code CAKO (docs/language_search.md): mutate with the language's own kernel "
                 "(substitution to a neighbour in its order, insertion of a uniform symbol of its alphabet, deletion; 2:1:1) "
@@ -45,12 +46,12 @@ if a.placed:
         if len(r) > 6 and int(r[6]) > 0:
             first.setdefault(int(r[3]), int(r[0]))
     # a species counts as born when its first placed product is logged (rows are per 1000 steps)
-    born = sum(1 for s, t in first.items() if a.start - 100000 < t <= a.start and birth.get(s, 0) > a.start - 101000)
+    born = sum(1 for s, t in first.items() if a.start - a.calib < t <= a.start and birth.get(s, 0) > a.start - a.calib - 1000)
 else:
-    born = sum(1 for b in birth.values() if a.start - 100000 < b <= a.start)
-r = born / (N * a.decay * 100000)
+    born = sum(1 for b in birth.values() if a.start - a.calib < b <= a.start)
+r = born / (N * a.decay * a.calib)
 alphabet = sorted({ch for s in seq.values() for ch in s})
-print(f"N={N} new species in previous 100k={born} r={r:.4f} alphabet={len(alphabet)}", flush=True)
+print(f"N={N} new species in previous {a.calib}={born} r={r:.4f} alphabet={len(alphabet)}", flush=True)
 
 pop = [s for s, c in counts.items() for _ in range(c)]
 seq_id = {}

@@ -1,0 +1,25 @@
+#!/bin/bash
+# L2 readouts (LANG_PLAN.md): per language and mode (gen = matched generations, primary; steps =
+# matched steps, secondary): windows, then per scored world the neutral null for (a)
+# (neutral_null.py --placed --lang CODE --decay DECAY, 1 replicate, seed 1, from the window before
+# the late window to its end, r calibrated over one window), then (a) and (b).
+# Usage on aida: l2_readouts.sh L2DIR OUTDIR [CODES]. Needs ~/smenv (numpy, rapidfuzz).
+set -u
+L2=$(cd "$1" && pwd); O=$2; mkdir -p "$O"; O=$(cd "$O" && pwd)
+CODES=${3:-"1010 2010 2000 2100 2001 1111 1021 1120"}
+P=${PY:-$HOME/smenv/bin/python}; T=${TOOLS:-$HOME/smol-lang/tools}; S=${SCREEN:-$HOME/smol-lang/target/release/smol-screen}
+J=${JOBS:-6}
+for mode in gen steps; do
+  for code in $CODES; do
+    d=$O/$mode/$code; mkdir -p $d/nulls
+    $P $T/lang_readouts.py windows $L2/$code $L2/1010 $d/windows.tsv --mode $mode --horizon 2000000 --n 20 2> $d/windows.log
+    dec=$(grep '^DECAY' $L2/$code/w0/run.conf | awk '{print $2}')
+    # one null per scored world
+    awk -F'\t' 'NR > 1 && $2 == "ok" { split($3, b, ","); print $1, b[15], b[21], b[15] - b[14] }' $d/windows.tsv |
+      xargs -P $J -L 1 sh -c 'nice '"$P $T"'/neutral_null.py '"$L2/$code"'/$0 '"$d"'/nulls/$0 --start $1 --end $2 --calib $3 --placed --lang '"$code"' --decay '"$dec"' > '"$d"'/nulls/$0.log 2>&1'
+    $P $T/lang_readouts.py a $L2/$code $d/windows.tsv $d/a.tsv --null $d/nulls > $d/a.log 2>&1
+    $P $T/lang_readouts.py b $L2/$code $d/windows.tsv $d/b --screen $S > $d/b.log 2>&1
+    echo "$mode $code: $(cut -f2 $d/windows.tsv | tail -n +2 | sort | uniq -c | tr -s ' ' | tr '\n' ' ')" >> $O/readouts.txt
+  done
+done
+date -u +%F' '%T > $O/done

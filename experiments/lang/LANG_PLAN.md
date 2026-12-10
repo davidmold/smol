@@ -226,3 +226,23 @@ From the 150k bench (wall time for 60 worlds; aida shared with the L0 CPU gates)
 
 Total: about 4 GPU-hours for the six non-coarse languages, plus about 180 for the two coarse ones
 (about 90 h wall on two cards). Coarse copy as it stands is about 98% of the cost.
+
+## L2 launched (10 Dec 2026, 17:25 UTC; `~/gpuruns/lang/l2`, `l2.sh`)
+
+The 8 languages, 60 worlds each, DECAY scaled as above, PHASED 1, OFFSPRINGLOG 1, GZIPLOGS 1,
+CKPTEVERY 250000. smol-gpu md5 3183134932a6ca33ec2dbd866ebc9669 (the L0-gated build).
+- **Deviation (procedure only):** fine copy runs straight to 4.5M, its expected matched horizon,
+  instead of 2M and then resume; the two give identical output (resume is gated exact). Matching is
+  computed afterwards from the logs; a language still short is extended with `smol-gpu resume` (up to
+  6M). Classic-speed languages run to 2M (extended the same way if short of classic).
+- **Readouts:** `tools/lang_readouts.py` (windows, a, b), driven by `l2_readouts.sh`.
+  - Windows: generation-matched per world (primary) and matched steps (secondary), 20 windows to
+    classic's 2M; late window = windows 15-19.
+  - (a) re-implements `window_novelty.py` on arbitrary window bounds, importing Part A's
+    `families.py` (now in `tools/`, with `window_novelty.py`, byte copies of aida `~/stringmol`).
+    Check: on Part A's 24 placed nulls (`~/smol/nulls_pr0placed`, 100k windows to 1M) its output is
+    byte-identical to `window_novelty.py`'s.
+  - Null for (a): `neutral_null.py --placed --lang CODE --decay DECAY`, 1 replicate per world (seed 1),
+    from window 14's start to window 19's end; `--calib` (new, default 100000 as Part A) calibrates r
+    over one window (window 13).
+  - (b) as "Readout (b)" above: `smol-screen --viability`; the null's lethal mutants are discarded.
