@@ -40,7 +40,10 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .btn:hover{border-color:var(--mute)}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pR);outline-offset:2px}
 .btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-.err{color:var(--pI);margin-top:10px;min-height:1.5em}
+.err{color:var(--pI);margin-top:10px}
+.status{color:var(--mute);font-size:14px;min-height:1.5em}
+.status.flash{animation:fl 1.2s ease-out}
+@keyframes fl{from{color:var(--ink);background:var(--hi)}to{color:var(--mute);background:transparent}}
 @media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}.row3{grid-template-columns:repeat(3,minmax(0,1fr))}.row3>:first-child{grid-column:1/-1}.row3>:last-child{grid-column:1/-1}.row3 .go{width:100%}}
 </style>
 <section class="band top">
@@ -58,6 +61,7 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
     </div>
   </form>
   <div class="err" id="err" role="alert"></div>
+  <div class="status" id="status" aria-live="polite"></div>
 </section>
 
 <style>
@@ -163,7 +167,7 @@ const PRESETS = [
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
 const PN = ["I","R","W","F"];
-let wasm = null, res = null, states = [], k = 0, timer = null;
+let wasm = null, res = null, states = [], k = 0, timer = null, last = "";
 
 $("preset").innerHTML = '<option value="">Choose an example…</option>' + PRESETS.map((p, i) => `<option value="${i}">${esc(p[0])}</option>`).join("");
 
@@ -192,7 +196,7 @@ function react(text) {
   return JSON.parse(json);
 }
 
-function run() {
+function run(fromUser) {
   stop();
   const a = $("a").value.trim(), b = $("b").value.trim();
   const seed = Math.max(0, parseInt($("seed").value, 10) || 0);
@@ -209,6 +213,11 @@ function run() {
   $("scrub").max = states.length - 1;
   summary();
   show(0);
+  const st = $("status"), same = last === JSON.stringify([a, b, seed, max, mut]);
+  last = JSON.stringify([a, b, seed, max, mut]);
+  st.textContent = `Ran at ${new Date().toLocaleTimeString()}: ${r.steps.toLocaleString()} steps, ${r.end}, seed ${seed}.` + (same ? " Same inputs give the same reaction: change the seed to see another run." : "");
+  st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
+  if (fromUser) play();
 }
 
 function nameOf(s) { return s === res.A && s === res.B ? "copy of A and B" : s === res.A ? "copy of A" : s === res.B ? "copy of B" : "new molecule"; }
@@ -291,8 +300,8 @@ function play() {
   timer = setInterval(() => { if (k >= states.length - 1) stop(); else show(k + 1); }, 1000 / +$("speed").value);
 }
 
-$("f").addEventListener("submit", e => { e.preventDefault(); run(); });
-$("preset").addEventListener("change", e => { const p = PRESETS[+e.target.value]; if (!p) return; $("a").value = p[1]; $("b").value = p[2]; run(); });
+$("f").addEventListener("submit", e => { e.preventDefault(); run(true); });
+$("preset").addEventListener("change", e => { const p = PRESETS[+e.target.value]; if (!p) return; $("a").value = p[1]; $("b").value = p[2]; run(true); });
 $("first").onclick = () => { stop(); show(0); };
 $("last").onclick = () => { stop(); show(states.length - 1); };
 $("prev").onclick = () => { stop(); show(k - 1); };
