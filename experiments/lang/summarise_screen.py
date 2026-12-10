@@ -125,6 +125,8 @@ def main(d):
 
     def take(order, why):
         for c in order:
+            if NO_COARSE and c[0] == "0":
+                continue
             if c not in [x for x, _ in chosen]:
                 chosen.append((c, why))
                 return
@@ -143,6 +145,10 @@ def main(d):
     for c, why in chosen:
         print(f"  {c}  {describe(c):40s} robustness {rob[c]:.3f}  exec200 {var[c]:5d}  per site {per_site[c]:6.1f}  steps/copy {float(seed[c]['steps_per_copy']):5.0f}  -- {why}")
 
+
+# --no-coarse (David, 10 Dec 2026): coarse copy (L_COPY 0) is dropped from L2 after the bench
+# (junk runaway to MAXLEN); its languages are skipped as candidates, ranks and medians stay over all 36
+NO_COARSE = "--no-coarse" in sys.argv
 
 if __name__ == "__main__":
     main(sys.argv[1])

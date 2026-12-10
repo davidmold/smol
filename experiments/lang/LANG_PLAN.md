@@ -36,7 +36,16 @@ spec where it says otherwise.
 
 ## Fixed before L2 (David, 9-10 Dec 2026)
 
-### The 8 L2 languages (confirmed)
+### The 8 L2 languages (confirmed; coarse copy dropped 10 Dec 2026)
+
+**Coarse copy (L_COPY 0) is dropped from L2** (David, 10 Dec 2026, after the 150k bench below):
+0111 and 0101 are replaced by the next distinct languages in rank order under section 4's rule
+(`summarise_screen.py screen_q2 --no-coarse`: coarse languages skipped as candidates; ranks and
+medians stay over all 36): **1111** (highest robustness without coarse, 0.754) and **1120**
+(nearest the median robustness 0.615, 0.614). 2001 keeps the middle-variety slot (0001 is coarse,
+which settles the token-fix question). Note: run from scratch without coarse, the rule would pick
+1000 (1298, 51 from the median 1247) for that slot rather than 2001 (1181, 66 away); 2001 stays as
+confirmed, since only 0111 and 0101 were replaced.
 
 From the rerun screen, seed measures, section 4's rule. Numbers are from `screen_q2/` (10 Dec
 2026): the screen rerun after the `?` token fix (a `?` with one letter is the plain end test, so it
@@ -51,17 +60,18 @@ seven picks are unchanged. 2001 stays as confirmed unless David decides otherwis
 | 1010 | classic | classic | 0.701 | 1182 | 11 | 107.5 | 231 | 5.12 |
 | 2010 | fine copy | York point | 0.669 | 1654 | 13 | 127.2 | 515 | 3.21 |
 | 2000 | fine copy, strict labels | lowest robustness | 0.521 | 2117 | 13 | 162.8 | 515 | 4.11 |
-| 0111 | coarse copy, block args, grouped order | highest robustness | 0.792 | 1140 | 9 | 126.7 | 41 | 27.80 |
+| 1111 | block args, grouped order | highest robustness (replaces 0111) | 0.754 | 730 | 11 | 66.4 | 231 | 3.16 |
 | 1021 | graded labels, grouped order | lowest executed variety | 0.612 | 474 | 11 | 43.1 | 231 | 2.05 |
 | 2100 | fine copy, block args, strict labels | highest executed variety | 0.565 | 2465 | 13 | 189.6 | 515 | 4.79 |
-| 0101 | coarse copy, block args, strict labels, grouped order | middle robustness | 0.616 | 1461 | 9 | 162.3 | 41 | 35.63 |
-| 2001 | fine copy, strict labels, grouped order | middle executed variety (confirmed; see note) | 0.543 | 1181 | 13 | 90.8 | 515 | 2.29 |
+| 1120 | block args, graded labels | middle robustness (replaces 0101) | 0.614 | 1220 | 11 | 110.9 | 231 | 4.80 |
+| 2001 | fine copy, strict labels, grouped order | middle executed variety | 0.543 | 1181 | 13 | 90.8 | 515 | 2.29 |
 
 ### What the proceed decision rests on
 
 The decision to run L2 rests on **executed-code variety only**: 474-2465 = 5.20x over the 36
 languages (2.80x as the secondary mean over viable references; 530-2653 = 5.01x before the `?` token fix). **Robustness spans only 1.52x**
-(0.521-0.792; 1.69x secondary), below the 3x threshold. So the section 6 "evidence against" rule
+(0.521-0.792; 1.69x secondary), below the 3x threshold; over the 8 L2 languages without coarse
+copy, 0.521-0.754 = 1.45x. So the section 6 "evidence against" rule
 can be met only through executed variety, and any negative conclusion from L2 or L3 must say that
 the family spans 3x in executed-code variety but not in robustness: robustness has not been tested
 across a wide range.
@@ -95,7 +105,7 @@ per step, so it matches at about 2.1M steps, not 6M. Matching is still applied a
 at 2M vs classic's, extend in 100k steps up to 6M), and the late window is the last quarter of each
 language's matched horizon.
 
-### Found in the bench, to decide before L2
+### Found in the 150k bench (DECAY 0.0005 everywhere; `bench150/`)
 
 1. **Fine copy mostly dies early.** Alive at 150k of 60 worlds: 1010 36 (mean 5338 molecules),
    1021 40 (4211), **2000 9 (275), 2010 8 (609), 2001 11 (365), 2100 3 (441)**; coarse 0111 53,
@@ -107,7 +117,23 @@ language's matched horizon.
    0101 w0: 61, 91, 260, 1418. Long strands are concatenated copies of the program and its
    fragments, and almost every molecule is a distinct species (10502 species in 10605 molecules).
    This makes coarse copy about 20x slower per molecule-step than classic (~9 steps/s for a
-   60-world batch at 90k).
+   60-world batch at 90k): about 90 GPU-hours per language to 2M. **A screen-level finding about
+   coarse copy, not a result of L2**: in this family, copying the whole template in one instruction
+   leads to junk runaway to MAXLEN. Coarse copy is dropped from L2 (David, 10 Dec 2026).
+
+### Decay scaled per language (David, 10 Dec 2026)
+
+To equalise copies per lifetime: **DECAY = 0.0005 x 231 / (the language's seed steps per copy)**
+(L1 screen, exact: 231 for L_COPY 1, 515 for fine copy). Classic-speed languages keep 0.0005 (their
+config is byte-identical to before); fine copy (2010, 2000, 2100, 2001) gets **0.000224271845**.
+`bench.sh` with `SCALE_DECAY=1` writes it. Test: rerun the 150k bench on the 8 languages; the
+target is fine-copy survival at 150k at least 2/3 of classic's. If met, L2 uses these rates, with
+generation matching as specified (fine copy turns over at about 0.22 per 1000 steps, so it needs
+about 4.5M steps to match classic's generations at 2M). If not, stop: the fallback is more
+instructions per step for fine copy. The null for (a) then needs `neutral_null.py --decay` set to
+the language's DECAY (its default is 0.0005).
+
+Result: [bench_decay running]
 
 ### Windows and null replicates (Part A's values)
 
