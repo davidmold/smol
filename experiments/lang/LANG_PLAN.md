@@ -63,7 +63,7 @@ seven picks are unchanged. 2001 stays as confirmed unless David decides otherwis
 | 1111 | block args, grouped order | highest robustness (replaces 0111) | 0.754 | 730 | 11 | 66.4 | 231 | 3.16 |
 | 1021 | graded labels, grouped order | lowest executed variety | 0.612 | 474 | 11 | 43.1 | 231 | 2.05 |
 | 2100 | fine copy, block args, strict labels | highest executed variety | 0.565 | 2465 | 13 | 189.6 | 515 | 4.79 |
-| 1120 | block args, graded labels | middle robustness (replaces 0101) | 0.614 | 1220 | 11 | 110.9 | 231 | 4.80 |
+| 1120 | block args, graded labels | middle robustness (replaces 0101) | 0.614 | 1220 | 11 | 110.9 | 231 | 5.28 |
 | 2001 | fine copy, strict labels, grouped order | middle executed variety | 0.543 | 1181 | 13 | 90.8 | 515 | 2.29 |
 
 ### What the proceed decision rests on
