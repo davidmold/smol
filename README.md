@@ -7,7 +7,9 @@ A fast reimplementation, in Rust, of the spatial **Stringmol** automata chemistr
 [uoy-research/stringmol](https://github.com/uoy-research/stringmol)). It was written from a
 description of the model rather than translated from the C++ code, and is used for long and
 large evolution experiments: a full 125 x 100 world runs at roughly 200 steps per second on one
-core, and much larger worlds are practical.
+core, faster with the parallel update on several cores, and batches of hundreds of worlds on a GPU.
+
+Project summaries: **[davidmold.github.io/smol](https://davidmold.github.io/smol/)**.
 
 It reads Stringmol-style configs (`GRIDX`, `GRIDY`, `DECAY`, `MUTATE`, `RANDSEED`, `AGENT`,
 `GRIDPOS`, ...), plus switches for the variations studied here (`docs/switches.md`).
@@ -56,13 +58,59 @@ the last being to processive (amplifying) replicators, then settles into churn w
 
 ## Build and run
 
+**Install Rust** (Linux or macOS; once): `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`,
+then open a new terminal.
+
+**Build** (about 30 seconds; no GPU or CUDA needed):
+
 ```
+git clone https://github.com/davidmold/smol.git
+cd smol
 cargo build --release
+```
+
+The programs are in `target/release/`. The GPU version, `smol-gpu`, is a separate package that
+this does not build (it needs an NVIDIA GPU and the CUDA toolkit; see
+[How the GPU version works](https://davidmold.github.io/smol/gpu_summary.html)).
+
+**Run a world:**
+
+```
 mkdir run && cd run
 ../target/release/smol run ../designs/base.conf      # the baseline 125 x 100 world
 ../target/release/smol resume checkpoint_500000.txt.gz [--reseed S] [--nsteps N]
-../target/release/smol-react pairs.txt 5000 --self  # reaction probe
 ```
+
+- Configs are Stringmol-style: `GRIDX`, `GRIDY`, `DECAY`, `MUTATE`, `NSTEPS`, `RANDSEED`, and
+  `AGENT` lines each followed by `GRIDPOS` lines. Every switch is listed in `docs/switches.md`.
+- About half of all seeds die out early under the default settings, as with the C++ code. A run
+  stops on extinction; change `RANDSEED` and run again.
+- Outputs: `popdy001.dat` (species counts every 100 steps), `species.tsv` (every species, its
+  parents and sequence), `copies.tsv` (who copied whom), `grid.snap`, and a gzipped checkpoint
+  every 50k steps.
+- For several cores, add `PHASED 1` and `THREADS 0` to the config: a parallel update whose output
+  is identical for any number of threads (`docs/phased_update.md`).
+
+**Single reactions:**
+
+- In a browser: the [reaction applet](https://davidmold.github.io/smol/applet.html) runs smol's
+  reaction code (compiled to WebAssembly) and steps through one reaction instruction by
+  instruction. Source in `web/applet/`.
+- On the command line: a file of lines `R name SEQUENCE`, then
+  `target/release/smol-react pairs.txt 5000` reacts every pair both ways (add `--self` for each
+  molecule with itself only) and reports P(bind), who copied whom, the steps and the products.
+
+**With Docker** (no Rust install needed):
+
+```
+docker build -t smol .
+mkdir -p run
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/run:/work" smol smol run /opt/smol/designs/base.conf
+docker run --rm -v "$PWD/run:/work" smol smol-react /work/pairs.txt 5000
+```
+
+The image holds the CPU programs, the example designs (`/opt/smol/designs`) and the Python
+tools (`/opt/smol/tools`); the run directory is mounted at `/work`.
 
 ## Documentation
 

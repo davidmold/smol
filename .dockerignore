@@ -1,0 +1,6 @@
+target
+**/target
+.git
+experiments
+web/applet/wasm/target
+docs/*.pdf
