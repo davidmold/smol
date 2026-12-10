@@ -34,7 +34,130 @@ spec where it says otherwise.
    coarse languages' resume tests never finished on the old one) and the coarse languages are in
    the new screen.
 
-## Not yet fixed (before L2)
+## Fixed before L2 (David, 9-10 Dec 2026)
 
-Window lengths and null replicates (section 4), the L2 readout (b) definition on executed code,
-and the 8 languages (proposed by `summarise_screen.py`, to be confirmed).
+### The 8 L2 languages (confirmed)
+
+From the rerun screen (`screen/summary.txt`), seed measures, section 4's rule:
+
+| code | language | role | robustness | exec200 | sites | per site | steps/copy | per step |
+|---|---|---|---|---|---|---|---|---|
+| 1010 | classic | classic | 0.701 | 1318 | 11 | 119.8 | 231 | 5.71 |
+| 2010 | fine copy | York point | 0.669 | 1777 | 13 | 136.7 | 515 | 3.45 |
+| 2000 | fine copy, strict labels | lowest robustness | 0.521 | 2275 | 13 | 175.0 | 515 | 4.42 |
+| 0111 | coarse copy, block args, grouped order | highest robustness | 0.792 | 1137 | 9 | 126.3 | 41 | 27.73 |
+| 1021 | graded labels, grouped order | lowest executed variety | 0.612 | 530 | 11 | 48.2 | 231 | 2.29 |
+| 2100 | fine copy, block args, strict labels | highest executed variety | 0.565 | 2653 | 13 | 204.1 | 515 | 5.15 |
+| 0101 | coarse copy, block args, strict labels, grouped order | middle robustness | 0.616 | 1448 | 9 | 160.9 | 41 | 35.32 |
+| 2001 | fine copy, strict labels, grouped order | middle executed variety | 0.543 | 1327 | 13 | 102.1 | 515 | 2.58 |
+
+### What the proceed decision rests on
+
+The decision to run L2 rests on **executed-code variety only**: 530-2653 = 5.0x over the 36
+languages (3.04x as the secondary mean over viable references). **Robustness spans only 1.52x**
+(0.521-0.792; 1.69x secondary), below the 3x threshold. So the section 6 "evidence against" rule
+can be met only through executed variety, and any negative conclusion from L2 or L3 must say that
+the family spans 3x in executed-code variety but not in robustness: robustness has not been tested
+across a wide range.
+
+### Executed variety per executed instruction
+
+Fine copy executes more instructions per copy, so the raw count (distinct executed code among
+accepted variants of 100 walks x 200 steps) is reported with two normalisations:
+- **per site**: exec200 / number of instruction sites in the seed's executed code (coarse 9,
+  classic 11, fine 13). Range over the 36: 48.2-236.8 = 4.91x (so the proceed decision holds on
+  this measure too); over the 8: 48.2-204.1 = 4.2x.
+- **per step**: exec200 / steps per self-copy (coarse 41, classic 231, fine 515). Mostly copy speed
+  (coarse 21-52, fine 1.9-5.2), so reported but not used to choose.
+
+Section 6's "evolvability predicts it" Spearman correlations (with 95% CIs) are given across the 8 for
+the raw count, per site and per step, against (a) and (b), alongside robustness. The 0.6 pattern
+the hypothesis predicts is read on the raw count, as the spec says; the per-site correlation is the
+check that it does not come from fine copy's longer programs.
+
+### Generations (from the bench, `~/gpuruns/lang/bench*`)
+
+Generations as section 4 defines them (sum over 1000-step rows of exact copies placed / population)
+are fixed by turnover at steady state: with DECAY 0.0005 each molecule dies at 0.5 per 1000 steps,
+so births per molecule match that whatever the copy speed. Bench (60 worlds, 20k-30k steps):
+median generations per 1000 steps 1010 0.501, 2010 0.509, 2000 0.493, 2100 0.495, 2001 0.499,
+1021 0.499, 0111 0.423, 0101 0.470. At 120k-150k (150k bench, worlds alive at 150k): 1010 0.472
+(36 worlds), 1021 0.469 (42), 2000 0.448 (13), 2010 0.444 (11).
+So generation matching changes the horizon only slightly: fine copy runs about 5% short of classic
+per step, so it matches at about 2.1M steps, not 6M. Matching is still applied as written (median G
+at 2M vs classic's, extend in 100k steps up to 6M), and the late window is the last quarter of each
+language's matched horizon.
+
+### Found in the bench, to decide before L2
+
+1. **Fine copy mostly dies early.** Alive at 150k of 60 worlds: 1010 36 (mean 5338 molecules),
+   1021 40 (4211), **2000 9 (275), 2010 8 (609)**. If this holds for all four fine-copy languages,
+   L2 compares at most about 8 surviving worlds in each against classic's ~36 (and fewer by 2M), and
+   the York-point positive control rests on those few.
+2. **Coarse copy still runs away to MAXLEN, at the lineage level.** The patch stops one `=` at the
+   template's length, but copies accumulate onto existing strands: in 0111 w0, mean length 60 at 5k,
+   102 at 20k, 1495 at 50k (4381 of 7946 molecules at >= 1900), 1755 at 90k (7246 of 10605);
+   0101 w0: 61, 91, 260, 1418. Long strands are concatenated copies of the program and its
+   fragments, and almost every molecule is a distinct species (10502 species in 10605 molecules).
+   This makes coarse copy about 20x slower per molecule-step than classic (~9 steps/s for a
+   60-world batch at 90k).
+
+### Windows and null replicates (Part A's values)
+
+- **Windows:** 100k steps, or for a language whose matched horizon is not 2M, the same number of
+  windows (20) of equal generations: window w runs from the step where the world's G reaches
+  classic's median G at w x 100k to the step where it reaches it at (w+1) x 100k. The late window
+  is windows 15-19 (classic 1.5M-2M).
+- **(a) sequence novelty** is Part A's `window_novelty.py` (aida `~/stringmol`): A_w = species
+  reaching 1% and 20 molecules at a sampled step (every 1000 steps) in window w; new = members of
+  A_w further than 0.25 normalised Levenshtein from every member of A_(w-1), clustered single-linkage
+  at 0.25; (a) = new families summed over the late window's 5 windows, real minus null. Before L2 it
+  needs a horizon / window-boundary option (it assumes 1M and 100k windows) and a copy in `tools/`.
+- **Null for (a):** `tools/neutral_null.py --placed --lang CODE`, **1 replicate per world (seed 1)**
+  as Part A, started at the step one window before the late window (so A_(w-1) exists for its first
+  window) and run to the end of the late window; r calibrated from the 100k (or one window) before.
+
+### Readout (b): new executed-code variants
+
+Per world, per window of the late window (as above):
+1. **Above-cut replicators.** The species in A_w (Part A's cut: >= 1% of the population and >= 20
+   molecules at a sampled step in the window; the same set (a) uses). Each is run through
+   smol-screen's viability test in its language (self-binding P > 0; exact copy with net gain >= 3 in
+   >= 15 of 20 seeds, mutation off, MAXSTEPS 5000); species that pass are the window's replicators,
+   and smol-screen gives each one's executed code (same tokens as the screen).
+2. **New executed code**: executed code among window w's replicators not present among window
+   (w-1)'s replicators (window to window, as (a)). **(b) = number of distinct new executed codes,
+   summed over the late window's 5 windows.** Reported also: the fraction of A_w that are
+   replicators, and distinct executed codes present per window.
+3. **Null**: for each window, n_w neutral lineages, n_w = number of replicators in the real window.
+   Each starts from a replicator of window (w-1) chosen in proportion to its summed abundance at
+   window (w-1)'s sampled steps, and takes k ~ Poisson(lambda_w) kernel mutations under the
+   language's kernel (2:1:1 neighbour substitution, uniform insertion over its alphabet, deletion).
+   A mutation that makes the sequence non-viable is redrawn (as the screen's walks: drift on the
+   neutral network, purifying selection only). Null (b) = distinct endpoint executed codes not
+   among window (w-1)'s replicators, summed over the 5 windows; **1 replicate per world** (as Part A),
+   seed fixed per world.
+4. **Walk length** lambda_w = G_w x 2m x L_w: G_w the world's generations in the window (from
+   copies.tsv, as for matching), 2m the per-symbol mutation probability (MUTATE 0.0002 gives an
+   indel with probability m and a neighbour substitution with probability m per symbol copied), L_w
+   the abundance-weighted mean length of window (w-1)'s replicators. So one null lineage receives
+   the expected number of mutations a lineage receives over the window's copy events. At classic
+   rates (0.5 generations per 1000 steps, L ~ 64): lambda ~ 1.3 per 100k window.
+
+Real minus null is reported per world; section 6's "above its null in at least half its worlds"
+reads (b) > null (b).
+
+L2 configs need `OFFSPRINGLOG 1` (copies.tsv, for G, the `--placed` calibration and lambda_w) and
+`GZIPLOGS 1`.
+
+### GPU hours (one card per 60-world batch; aida has 2)
+
+From the 150k bench (wall time for 60 worlds; aida shared with the L0 CPU gates):
+- 1010 177 s, 1021 173 s for 150k → about 0.7 h to 2M each.
+- 2000 83 s, 2010 88 s (fast because most worlds are dead or tiny) → under 0.5 h to the matched
+  ~2.1M each; 2100 and 2001 assumed the same (bench still running).
+- 0111, 0101 (coarse): about 9 steps/s by 90k with strands at the cap → about 60 h to 2M each,
+  more if generation matching extends them.
+
+Total: about 4 GPU-hours for the six non-coarse languages, plus about 120 for the two coarse ones
+(about 60 h wall on two cards). Coarse copy as it stands is 97% of the cost.
