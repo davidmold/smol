@@ -1,7 +1,10 @@
 //! Stage L1 of docs/language_search.md: the landscape screen (no evolution).
 //!
 //!   smol-screen REFS OUTDIR [--maxsteps N] [--walks N] [--steps N] [--cap N] [--doubles N]
-//!                           [--threads N] [--only CODE,...] [--refs-only]
+//!                           [--threads N] [--only CODE,...] [--refs-only | --viability]
+//!
+//! --viability: only viability() per line (early stop), to OUTDIR/viability.tsv (lang, id, viable,
+//! passes, len, executed); for many sequences (L2 readout (b)).
 //!
 //! REFS: lines "CODE NAME SEQ" (tools/langc.py --refs), the compiled references. For each line:
 //! the reference's viability and copy time, then (if viable) single mutants, doubles and neutral
@@ -69,7 +72,10 @@ fn token(st: &Strand, i: usize, lang: &Lang) -> Option<String> {
     match c {
         0 => None,
         _ if is_letter(c) => None,
-        b'$' | b'?' => Some(if is_letter(m) { format!("{}L", c as char) } else { (c as char).to_string() }),
+        // `$` with any label searches; `?` aligns a label only from 2 letters (with 0 or 1 it runs
+        // the same end-of-template test, src/reaction.rs), so `?A` is the same instruction as `?`
+        b'$' => Some(if is_letter(m) { "$L".to_string() } else { "$".to_string() }),
+        b'?' => Some(if is_letter(m) && is_letter(st.at(i + 2)) { "?L".to_string() } else { "?".to_string() }),
         b'^' | b'>' | b'+' if c != b'+' || lang.copy == 2 => Some(format!("{}{}", c as char, NAME[target(c, m, lang)])),
         _ => Some((c as char).to_string()),
     }
@@ -218,7 +224,8 @@ fn skeleton(s: &[u8], lang: &Lang) -> String {
                 while i + 1 + n < s.len() && is_letter(s[i + 1 + n]) {
                     n += 1;
                 }
-                if n > 0 {
+                // as token(): `?` is a labelled test only from 2 letters
+                if n > (c == b'?') as usize {
                     out.push('L');
                 }
                 i += 1 + n;
@@ -397,6 +404,25 @@ fn main() {
         .filter(|(c, _, _)| only.as_ref().is_none_or(|o| o.contains(c)))
         .collect();
 
+    // --viability: one viability() per sequence (early stop at 15 passes / 6 fails), for many
+    // sequences (L2 readout (b): A_w species, null lineages). No copy time, no screen.
+    if args.iter().any(|a| a == "--viability") {
+        let rows: Vec<String> = refs
+            .par_iter()
+            .map(|(code, name, seq)| {
+                let lang = Lang::from_code(code).unwrap();
+                let env = Env { lang, tab: Table::for_lang(&lang), maxsteps };
+                let v = viability(&env, &mut Aligner::new(), seq);
+                format!("{code}\t{name}\t{}\t{}\t{}\t{}\n", v.viable as u8, v.passes, seq.len(), v.exec)
+            })
+            .collect();
+        let mut t = String::from("lang\tid\tviable\tpasses\tlen\texecuted\n");
+        rows.iter().for_each(|r| t.push_str(r));
+        std::fs::write(outdir.join("viability.tsv"), &t).unwrap();
+        eprintln!("viability: {} of {} viable", rows.iter().filter(|r| r.split('\t').nth(2) == Some("1")).count(), rows.len());
+        return;
+    }
+
     // 1. the references: viability and copy time (all 20 seeds, for the copy time)
     let ref_rows: Vec<(String, String, Vec<u8>, Via, f64, usize)> = refs
         .par_iter()
@@ -574,6 +600,19 @@ mod tests {
         assert_eq!(skeleton(b">V>$", &b), ">I>I$");
         let f = Lang { copy: 2, ..c };
         assert_eq!(skeleton(b"=+B+C?>$", &f), "=+R+W?>I$");
+        // `?` with one letter is the plain end test; from two letters it is labelled; `$A` searches
+        assert_eq!(skeleton(b"?A>$", &c), "?>I$");
+        assert_eq!(skeleton(b"?AB>$A", &c), "?L>I$L");
+    }
+    #[test]
+    fn question_tokens() {
+        let c = Lang::default();
+        let tok = |s: &[u8]| token(&Strand::new(s, MAXL), 0, &c);
+        assert_eq!(tok(b"?>"), Some("?".into()));
+        assert_eq!(tok(b"?A>"), Some("?".into()));
+        assert_eq!(tok(b"?AB>"), Some("?L".into()));
+        assert_eq!(tok(b"$A"), Some("$L".into()));
+        assert_eq!(tok(b"$>"), Some("$".into()));
     }
     #[test]
     fn executed_code() {

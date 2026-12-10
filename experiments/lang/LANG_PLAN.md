@@ -38,23 +38,29 @@ spec where it says otherwise.
 
 ### The 8 L2 languages (confirmed)
 
-From the rerun screen (`screen/summary.txt`), seed measures, section 4's rule:
+From the rerun screen, seed measures, section 4's rule. Numbers are from `screen_q2/` (10 Dec
+2026): the screen rerun after the `?` token fix (a `?` with one letter is the plain end test, so it
+tokens as `?`, not `?L`). Walks, acceptance and robustness are identical to `screen/`; only executed
+code and skeletons changed. The fix is not a pure merge (`?A` used to share `?L` with `?AB`, now
+shares `?` with `?`), so a few coarse counts rise. Under the fixed tokens the rule's "near the middle
+in executed variety" pick would be **0001** (1274; median 1247) instead of 2001 (1181); the other
+seven picks are unchanged. 2001 stays as confirmed unless David decides otherwise.
 
 | code | language | role | robustness | exec200 | sites | per site | steps/copy | per step |
 |---|---|---|---|---|---|---|---|---|
-| 1010 | classic | classic | 0.701 | 1318 | 11 | 119.8 | 231 | 5.71 |
-| 2010 | fine copy | York point | 0.669 | 1777 | 13 | 136.7 | 515 | 3.45 |
-| 2000 | fine copy, strict labels | lowest robustness | 0.521 | 2275 | 13 | 175.0 | 515 | 4.42 |
-| 0111 | coarse copy, block args, grouped order | highest robustness | 0.792 | 1137 | 9 | 126.3 | 41 | 27.73 |
-| 1021 | graded labels, grouped order | lowest executed variety | 0.612 | 530 | 11 | 48.2 | 231 | 2.29 |
-| 2100 | fine copy, block args, strict labels | highest executed variety | 0.565 | 2653 | 13 | 204.1 | 515 | 5.15 |
-| 0101 | coarse copy, block args, strict labels, grouped order | middle robustness | 0.616 | 1448 | 9 | 160.9 | 41 | 35.32 |
-| 2001 | fine copy, strict labels, grouped order | middle executed variety | 0.543 | 1327 | 13 | 102.1 | 515 | 2.58 |
+| 1010 | classic | classic | 0.701 | 1182 | 11 | 107.5 | 231 | 5.12 |
+| 2010 | fine copy | York point | 0.669 | 1654 | 13 | 127.2 | 515 | 3.21 |
+| 2000 | fine copy, strict labels | lowest robustness | 0.521 | 2117 | 13 | 162.8 | 515 | 4.11 |
+| 0111 | coarse copy, block args, grouped order | highest robustness | 0.792 | 1140 | 9 | 126.7 | 41 | 27.80 |
+| 1021 | graded labels, grouped order | lowest executed variety | 0.612 | 474 | 11 | 43.1 | 231 | 2.05 |
+| 2100 | fine copy, block args, strict labels | highest executed variety | 0.565 | 2465 | 13 | 189.6 | 515 | 4.79 |
+| 0101 | coarse copy, block args, strict labels, grouped order | middle robustness | 0.616 | 1461 | 9 | 162.3 | 41 | 35.63 |
+| 2001 | fine copy, strict labels, grouped order | middle executed variety (confirmed; see note) | 0.543 | 1181 | 13 | 90.8 | 515 | 2.29 |
 
 ### What the proceed decision rests on
 
-The decision to run L2 rests on **executed-code variety only**: 530-2653 = 5.0x over the 36
-languages (3.04x as the secondary mean over viable references). **Robustness spans only 1.52x**
+The decision to run L2 rests on **executed-code variety only**: 474-2465 = 5.20x over the 36
+languages (2.80x as the secondary mean over viable references; 530-2653 = 5.01x before the `?` token fix). **Robustness spans only 1.52x**
 (0.521-0.792; 1.69x secondary), below the 3x threshold. So the section 6 "evidence against" rule
 can be met only through executed variety, and any negative conclusion from L2 or L3 must say that
 the family spans 3x in executed-code variety but not in robustness: robustness has not been tested
@@ -65,8 +71,8 @@ across a wide range.
 Fine copy executes more instructions per copy, so the raw count (distinct executed code among
 accepted variants of 100 walks x 200 steps) is reported with two normalisations:
 - **per site**: exec200 / number of instruction sites in the seed's executed code (coarse 9,
-  classic 11, fine 13). Range over the 36: 48.2-236.8 = 4.91x (so the proceed decision holds on
-  this measure too); over the 8: 48.2-204.1 = 4.2x.
+  classic 11, fine 13). Range over the 36: 43.1-240.8 = 5.59x (so the proceed decision holds on
+  this measure too); over the 8: 43.1-189.6 = 4.4x.
 - **per step**: exec200 / steps per self-copy (coarse 41, classic 231, fine 515). Mostly copy speed
   (coarse 21-52, fine 1.9-5.2), so reported but not used to choose.
 
@@ -125,17 +131,24 @@ Per world, per window of the late window (as above):
    molecules at a sampled step in the window; the same set (a) uses). Each is run through
    smol-screen's viability test in its language (self-binding P > 0; exact copy with net gain >= 3 in
    >= 15 of 20 seeds, mutation off, MAXSTEPS 5000); species that pass are the window's replicators,
-   and smol-screen gives each one's executed code (same tokens as the screen).
+   and smol-screen gives each one's executed code (same tokens as the screen). Run with
+   `smol-screen --viability` (one viability test per sequence, early stop at 15 passes or 6 fails;
+   no copy-time pass), for the A_w species and the null lineages' mutants alike. Token rule fixed
+   10 Dec 2026 before L2: `?` is a labelled test (`?L`) only with 2 or more letters; with 0 or 1 it
+   runs the same end-of-template test as bare `?` (src/reaction.rs), so `?A` tokens as `?`.
 2. **New executed code**: executed code among window w's replicators not present among window
    (w-1)'s replicators (window to window, as (a)). **(b) = number of distinct new executed codes,
    summed over the late window's 5 windows.** Reported also: the fraction of A_w that are
    replicators, and distinct executed codes present per window.
 3. **Null**: for each window, n_w neutral lineages, n_w = number of replicators in the real window.
    Each starts from a replicator of window (w-1) chosen in proportion to its summed abundance at
-   window (w-1)'s sampled steps, and takes k ~ Poisson(lambda_w) kernel mutations under the
+   window (w-1)'s sampled steps, and makes k ~ Poisson(lambda_w) **attempted** mutations under the
    language's kernel (2:1:1 neighbour substitution, uniform insertion over its alphabet, deletion).
-   A mutation that makes the sequence non-viable is redrawn (as the screen's walks: drift on the
-   neutral network, purifying selection only). Null (b) = distinct endpoint executed codes not
+   A viable mutant replaces the current sequence; a non-viable one is discarded and the lineage
+   keeps its current sequence (not redrawn: lethal mutants die under purifying selection, so a
+   surviving lineage accumulates about Poisson(R x lambda_w) neutral mutations, R the language's
+   robustness. Redrawing would force lambda_w accepted steps in every language and inflate the
+   null by about 1/R in low-robustness ones; corrected 10 Dec 2026 before L2). Null (b) = distinct endpoint executed codes not
    among window (w-1)'s replicators, summed over the 5 windows; **1 replicate per world** (as Part A),
    seed fixed per world.
 4. **Walk length** lambda_w = G_w x 2m x L_w: G_w the world's generations in the window (from
