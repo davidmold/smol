@@ -29,6 +29,5 @@ you deviate.
 - Never `pkill -f` with a pattern that can match your own command line (over ssh it kills the
   session); kill by pid.
 - Don't delete run data or archive copies (`/mnt/abackup`) without asking David.
-- Leave `docs/Stringmol_project_status_notes-1.pdf` untracked. Never commit or publish Simon
-  Hickinbotham's private self-replicator molecule.
+- Leave `docs/Stringmol_project_status_notes-1.pdf` untracked.
 - Commit locally; push only when David asks.
