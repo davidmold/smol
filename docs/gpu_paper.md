@@ -1,0 +1,68 @@
+# The 2021 paper's configurations on smol-gpu (branch gpu-paper, Dec 2026)
+
+Task from David (11 Dec 2026): run Hickinbotham et al. 2021's parasite-paper configurations in
+bulk on smol-gpu. The paper's rules in smol: `COMPAT_PARTNER 1`, `ENCOUNTER_TURN 1`,
+`COMPAT_DELETION 1`, `DECAY 0.0005`, `MUTATE 0.0002`. Layouts (`~/smol/runs/observe/base/` on
+aida): box.conf (125x100, 121 seeds in a block), rand.conf (100x125, 51 in random pairs),
+slot.conf (250x50, 121 block); pf.conf = box + `PARASITEFREE 1`.
+
+## Stage 1: the three switches on smol-gpu
+
+As CPU PHASED (`src/world/phased.rs` act_free, `src/reaction.rs` copy):
+
+- `COMPAT_PARTNER`: candidates in `World::scan_order` (dx outer, dy inner, each -1, 0, 1)
+  instead of `neighbours_into` (dy outer); the first free one that has not had its turn; one
+  ignored f64 draw in place of `below(n)`.
+- `ENCOUNTER_TURN`: the chosen partner's turn marker is set at the encounter, bound or not.
+  On the GPU it is set after the binding lookup, not before as on the CPU: an action stopped in
+  probe mode for a large alignment must leave other turn markers alone, since the replay
+  chooses the partner again. Nothing reads the marker in between, so the order is invisible.
+- `COMPAT_DELETION`: a copy-deletion (mutation draw < m, second draw >= 0.5) also bumps I.
+
+Per world, not per batch: `DevWorld.oldr` points at one u32 per world (`OLD_PARTNER 1`,
+`OLD_TURN 2`, `OLD_DELETION 4`), null when no world of the batch uses them, so a batch can mix
+rule sets and the default path reads nothing new. Rejected with `VESICLES` (no CPU version).
+The binding cache is shared by the batch; it depends only on the sequences, so mixing is safe.
+
+**Gates** (`experiments/gpu/paper_gates.sh`, results in `paper_gates_results.txt`):
+P0 default unchanged (new build vs the current `~/smol-gpu`, base.conf and a box batch, all
+files and stdout); P1 per layout a mixed batch of 15 (none, P, T, D, PTD x 3 seeds), 100k
+steps, each world byte-identical to its CPU PHASED 1 run (popdy, species, copies, lives,
+snapshots, checkpoints, progress lines); P2 the PTD worlds alone on the other card; P3 resume
+(CPU->GPU, GPU->GPU, GPU->CPU at 50k vs straight CPU); P4 `--check` every step, 3 box worlds x
+3000 steps from a full grid (25k).
+
+## Stage 2: PARASITEFREE on the GPU
+
+Not built. The cost was measured on 5 Dec (`docs/gpu_buildout.md` stage 3, step 1): probes are
+long-tailed (1-28% hit the 15,000-step cap, single probes 20-28 ms of CPU), and in a batch
+each of the ~20 phases waits for its slowest probe; the simulated GPU batch reaches about 1.2x
+the whole 12-thread CPU at best, below the 2x bar. The pf controls stay on the CPU.
+
+## Stage 3: is phased close enough to the sequential update under the old rules?
+
+Findings section 40 compared the updates under the default rules only. Fixed before the runs:
+
+- **Arms.** SEQ: sequential CPU (`~/smol-src` smol, PHASED 0); PH: PHASED 1 (smol-gpu; CPU
+  PHASED 1 is byte-identical by the stage 1 gates). box.conf, seeds 18018 + 1001k, k = 0..39,
+  2M steps. SEQ reuses `~/smol/runs/observe/box` (k = 0..9, run with these rules on the
+  sequential path; reproducibility checked by rerunning one seed to 100k); the other 30 run new.
+- **Measures**, each per arm with a 95% CI, and the two arms compared:
+  1. alive at 2M (Wilson CIs; difference with Newcombe CI; Fisher exact; McNemar on matched seeds);
+  2. extinction times (Kaplan-Meier, censored at 2M; log-rank);
+  3. molecules at 0.1, 0.25, 0.5, 1, 1.5, 2M among worlds alive then (median, bootstrap CI;
+     Mann-Whitney);
+  4. top replicator at 1M and 2M (replicators.py's rule: made and received >= 3 exact copies in
+     the 200k steps up to that point; the most abundant): length, and self-copy time
+     (smol-react `--self`, mutation 0, steps to the first product, median over 20 trials);
+  5. parasite share at 1M and 2M (section 18: species present at the checkpoint classed by the
+     next 20k steps' copies; P = never copied, was copied exactly; share of molecules), from a
+     20k-step resume in a separate directory.
+- **Verdict rule.** Holm over the 14 primary tests (Fisher for 1, log-rank for 2, 6 for 3,
+  4 for 4, 2 for 5; McNemar is secondary). "Difference" if any survives Holm; otherwise "no detectable difference at
+  n = 40", with the CIs stated. Not a claim of equivalence: David decides whether the GPU runs
+  count as paper-equivalent.
+
+## Stage 4: bulk launcher
+
+`experiments/gpu/paper_launch.sh` (see its header).
