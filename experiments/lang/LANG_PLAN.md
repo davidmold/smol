@@ -335,3 +335,42 @@ Stopped here for David's decision before extending or computing readouts.
    molecules in the popdy row at exactly step 150000, and an extinct world has no such row. They
    agree exactly with L2's own counts at 150k (1010 36; 2010 51, 2000 53, 2100 44, 2001 59: the
    same seeds and settings to 150k).
+
+### Item 2: what replicates in 2010 (probe, 11 Dec 2026; `probe_lang.py`, `~/gpuruns/lang/probe`)
+
+Trajectories (medians over each language's worlds alive at the end; per molecule per 1000 steps):
+
+| lang | exact placed (2M / end) | all placed (2M / end) | exact share | median length (2M / end) |
+|---|---|---|---|---|
+| 1010 | 0.477 | 0.502 | 0.95 | 28 |
+| 1111 | 0.490 | 0.520 | 0.94 | 27 |
+| 1021 | 0.479 | 0.494 | 0.97 | 40 |
+| 1120 | 0.479 | 0.496 | 0.97 | 37 |
+| 2010 | 0.102 / 0.021 | 0.227 / 0.226 | 0.45 / 0.09 | 60 / 58 |
+| 2000 | 0.210 / 0.209 | 0.224 / 0.221 | 0.94 | 52.5 / 55 |
+| 2100 | 0.210 / 0.209 | 0.223 / 0.223 | 0.94 | 67 / 58.5 |
+| 2001 | 0.213 / 0.194 | 0.231 / 0.224 | 0.92 / 0.86 | 55 / 53.5 |
+
+- All placed products per molecule equal turnover (DECAY x 1000) in every language, throughout: births
+  balance deaths. Only the share of births that are exact copies differs.
+- 2010 alone lost exact replication: exact share 0.96 at 100k, 0.83 at 1.5M, 0.45 at 2M, ~0.1 from
+  2.5M on (median length unchanged, 51-70: no bloat). In 4.0-4.5M, of 33.8M placed products
+  (pooled over 26 worlds): exact 13.4%, = maker 12.6%, 1 edit 4.9%, 2 edits 2.6%, **3+ edits 66.5%**;
+  71% shorter than their template. Mutation (2 x MUTATE x ~68 = 2.7% per copy) cannot produce this:
+  the copying itself is inexact or chimeric. In 23 of 26 worlds the commonest species is <= 0.2% of
+  molecules and none of the top 3 is viable; in 3 (w3, w21, w48) viable replicators dominate, and in
+  w3 they copy themselves and each other exactly (smol-react, mutation off).
+- Late A_w species passing `smol-screen --viability`: 2010 15% (19% weighted by abundance), against
+  1010 51% (67%) and 2001 20% (33%). Readout (b) would miss most of what persists in 2010.
+- Pooled over worlds (rather than median per world) the exact share is lower everywhere (1010 72% +
+  6% = maker; 2001 36% + 17%): a few worlds with many placements copy inexactly. 2001's late edit
+  distribution (3+ edits 35%) shows the same drift as 2010, less advanced.
+
+Proposal for the generation measure (David to decide): **all placed products / population**, applied
+to all 8. It is defined for every language, including 2010, and measures lifetimes, which is what
+the scaled DECAY equalised; the exact-copy share becomes a reported readout (the loss of exact
+replication is itself a result). Under it, approximately (from the medians above): classic's G at 2M
+~1004; fine copy matches at ~4.4M (inside its 4.5M runs, 2010 included); 1111 at ~1.93M; 1021 and
+1120 at ~2.03-2.04M (a short resume, ~0.1 GPU-hour). Exact horizons to be computed once decided.
+Extra seed batches at these horizons: about the same as the estimate above (~9 GPU-hours, ~11 for
+the 80% sizing).
