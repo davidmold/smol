@@ -9,6 +9,7 @@ L2=$(cd "$1" && pwd); O=$2; mkdir -p "$O"; O=$(cd "$O" && pwd)
 CODES=${3:-"1010 2010 2000 2100 2001 1111 1021 1120"}
 P=${PY:-$HOME/smenv/bin/python}; T=${TOOLS:-$HOME/smol-lang/tools}; S=${SCREEN:-$HOME/smol-lang/target/release/smol-screen}
 J=${JOBS:-6}
+export LR_CACHE=${LR_CACHE:-$O/curves}   # per-world G curves (shared with the windows check)
 for mode in gen steps; do
   for code in $CODES; do
     d=$O/$mode/$code; mkdir -p $d/nulls
