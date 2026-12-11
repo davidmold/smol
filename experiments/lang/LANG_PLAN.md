@@ -160,9 +160,14 @@ two cards.
 ### Windows and null replicates (Part A's values)
 
 - **Windows:** 100k steps, or for a language whose matched horizon is not 2M, the same number of
-  windows (20) of equal generations: window w runs from the step where the world's G reaches
-  classic's median G at w x 100k to the step where it reaches it at (w+1) x 100k. The late window
-  is windows 15-19 (classic 1.5M-2M).
+  windows (20) of equal generations, matched **at the language level** (section 4): window w runs
+  from the step where the language's median G (over its worlds alive at the end of its run) reaches
+  classic's median G at w x 100k (over classic worlds alive at 2M) to the step where it reaches it at
+  (w+1) x 100k; the same boundaries for all of a language's worlds. The late window is windows 15-19
+  (classic 1.5M-2M). *Corrected 11 Dec 2026, after L2 ran and before any readout:* this plan first
+  said per world (each world's own G against classic's median). That fails by construction: about
+  half of classic's own surviving worlds never reach the median (15 of 28 did), so worlds were
+  dropped for slow turnover, not death. The language-level version is the spec's.
 - **(a) sequence novelty** is Part A's `window_novelty.py` (aida `~/stringmol`): A_w = species
   reaching 1% and 20 molecules at a sampled step (every 1000 steps) in window w; new = members of
   A_w further than 0.25 normalised Levenshtein from every member of A_(w-1), clustered single-linkage
@@ -236,7 +241,7 @@ CKPTEVERY 250000. smol-gpu md5 3183134932a6ca33ec2dbd866ebc9669 (the L0-gated bu
   computed afterwards from the logs; a language still short is extended with `smol-gpu resume` (up to
   6M). Classic-speed languages run to 2M (extended the same way if short of classic).
 - **Readouts:** `tools/lang_readouts.py` (windows, a, b), driven by `l2_readouts.sh`.
-  - Windows: generation-matched per world (primary) and matched steps (secondary), 20 windows to
+  - Windows: generation-matched per language (primary; see "Windows" above) and matched steps (secondary), 20 windows to
     classic's 2M; late window = windows 15-19.
   - (a) re-implements `window_novelty.py` on arbitrary window bounds, importing Part A's
     `families.py` (now in `tools/`, with `window_novelty.py`, byte copies of aida `~/stringmol`).

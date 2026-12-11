@@ -7,10 +7,11 @@
     lang_readouts.py check   PARTA_RUNS_DIR [--glob seed*]
 
 windows: per world, the boundaries b_0..b_n of n windows. --mode steps: b_w = w x horizon / n
-  (matched steps). --mode gen (primary): b_w = the first logged step at which the world's
-  generations G reach classic's median G at w x horizon / n (median over classic worlds alive at
-  the horizon); a world that never reaches b_n is "extinct" (died first) or "short" (alive at its
-  last step: extend the run). G as gen.py: the sum over
+  (matched steps). --mode gen (primary, section 4's language-level matching): b_w = the first step
+  at which the language's median G (over its worlds alive at the end of the run) reaches classic's
+  median G at w x horizon / n (over classic worlds alive at the horizon); the same bounds for every
+  world of the language. Not reached: every world "short" (extend the run). A world is "ok" if
+  alive at b_n, else "extinct". G as gen.py: the sum over
   1000-step rows of exact copies placed / population. The late window is windows n-5 .. n-1.
 a: Part A's window novelty (window_novelty.py, imported functions, same definitions) on the
   given boundaries: A_w = species reaching 1% (and 20 molecules) at a sampled step (every 1000) in
@@ -54,7 +55,13 @@ def conf(d):
 
 
 def gen_curve(d):
-    """[(step, G(step))] at every 1000-step row with a population, G cumulative (as gen.py)."""
+    """[(step, G(step), population)] at every 1000-step row, G cumulative (as gen.py). Cached in
+    $LR_CACHE/<language>/<world>.tsv when LR_CACHE is set (the logs of a 4.5M run are large)."""
+    cache = os.environ.get("LR_CACHE")
+    if cache:
+        cp = os.path.join(cache, os.path.basename(os.path.dirname(os.path.abspath(d))), os.path.basename(os.path.abspath(d)) + ".tsv")
+        if os.path.exists(cp):
+            return [(int(t), float(g), int(n)) for t, g, n in (l.split("\t") for l in open(cp))]
     pop = {}
     for l in op(d, "popdy001.dat"):
         f = l.strip().split(",")
@@ -75,48 +82,71 @@ def gen_curve(d):
         n = pop[t]
         if n and t in ex:
             G += ex[t] / n
-        out.append((t, G))
+        out.append((t, G, n))
+    if cache:
+        os.makedirs(os.path.dirname(cp), exist_ok=True)
+        with open(cp + ".tmp", "w") as f:
+            f.writelines(f"{t}\t{g!r}\t{n}\n" for t, g, n in out)
+        os.replace(cp + ".tmp", cp)
     return out
 
 
 def g_at(curve, t):
-    i = bisect.bisect_right([s for s, _ in curve], t) - 1
+    i = bisect.bisect_right([c[0] for c in curve], t) - 1
     return curve[i][1] if i >= 0 else 0.0
 
 
-def alive_at(d, t):
-    for l in op(d, "popdy001.dat"):
-        f = l.split(",")
-        if len(f) >= 3 and int(f[0]) >= t and int(f[2]) > 0:
-            return True
-    return False
+def alive_in(curve, t):
+    """population > 0 at the last logged row at or before t, and the run reached t"""
+    i = bisect.bisect_right([c[0] for c in curve], t) - 1
+    return i >= 0 and curve[-1][0] >= t and curve[i][2] > 0
+
+
+def curves(dirs, jobs=6):
+    from multiprocessing import Pool
+    with Pool(jobs) as p:
+        return p.map(gen_curve, dirs)
 
 
 # ---------------------------------------------------------------- windows
 def cmd_windows(a):
     n, H = a.n, a.horizon
     rows = []
+    ws = worlds(a.lang)
+    cs = curves(ws)
     if a.mode == "steps":
-        for d in worlds(a.lang):
-            rows.append((os.path.basename(d), "ok", [w * H // n for w in range(n + 1)]))
+        b = [w * H // n for w in range(n + 1)]
     else:
-        ref = []
-        for d in worlds(a.classic):
-            c = gen_curve(d)
-            if c and c[-1][0] >= H and alive_at(d, H):
-                ref.append(c)
+        # language-level matching (section 4): the language's median G (over its worlds alive at the
+        # end of its run) against classic's median G (over classic worlds alive at H) at w x H / n;
+        # one set of boundaries for all the language's worlds
+        ref = [c for c in curves(worlds(a.classic)) if alive_in(c, H)]
         targets = [statistics.median(g_at(c, w * H // n) for c in ref) for w in range(n + 1)]
-        print(f"classic reference: {len(ref)} worlds alive at {H}; median G at horizon {targets[-1]:.1f}", file=sys.stderr)
-        for d in worlds(a.lang):
-            c = gen_curve(d)
-            b = [0]
-            for w in range(1, n + 1):
-                t = next((s for s, g in c if g >= targets[w]), None)
-                if t is None:
-                    break
-                b.append(t)
-            st = "ok" if len(b) == n + 1 else ("short" if alive_at(d, c[-1][0] if c else 0) else "extinct")
-            rows.append((os.path.basename(d), st, b))
+        own = [c for c in cs if c and alive_in(c, c[-1][0])]
+        end = min(c[-1][0] for c in own)
+        grid = np.arange(0, end + 1, 1000)
+
+        def on_grid(c):
+            st = np.array([x[0] for x in c]); g = np.array([x[1] for x in c])
+            i = np.searchsorted(st, grid, side="right") - 1
+            return np.where(i >= 0, g[np.maximum(i, 0)], 0.0)
+        med = np.median(np.array([on_grid(c) for c in own]), axis=0)
+        grid = grid.tolist(); med = med.tolist()
+        b = [0]
+        for w in range(1, n + 1):
+            t = next((t for t, g in zip(grid, med) if g >= targets[w]), None)
+            if t is None:
+                break
+            b.append(t)
+        print(f"classic reference: {len(ref)} worlds alive at {H}; median G there {targets[-1]:.1f}; "
+              f"{a.lang}: median G over {len(own)} worlds alive at {end}: {med[-1]:.1f}; "
+              f"matched horizon {b[-1] if len(b) == n + 1 else 'NOT REACHED'}", file=sys.stderr)
+    for d, c in zip(ws, cs):
+        if len(b) < n + 1:
+            st = "short"
+        else:
+            st = "ok" if alive_in(c, b[-1]) else "extinct"
+        rows.append((os.path.basename(d), st, b))
     with open(a.out, "w") as f:
         f.write("world\tstatus\tbounds\n")
         for w, s, b in rows:
