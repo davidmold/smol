@@ -68,7 +68,7 @@ def self_copy_time(s):
 
 
 def world(d, arm):
-    w = {"seed": seed_of(d), "dir": d}
+    w = {"seed": seed_of(d), "dir": d, "arm": arm}
     ext = None
     for l in ropen(os.path.join(d, "log.txt")):
         if l.startswith("EXTINCT at step"):
@@ -256,7 +256,12 @@ for T in REP_T:
     cmp(f"parasite share at {T/1e6:g}M (section 18)", [w["pshare"][T] for w in S if T in w["pshare"]],
         [w["pshare"][T] for w in P if T in w["pshare"]], "{:.2f}")
 
-ph = holm([r[3] for r in rows])
+# Holm over the tests that could be run (a measure with no data in an arm has p = nan)
+ok = [i for i, r in enumerate(rows) if not math.isnan(r[3])]
+hv = holm([rows[i][3] for i in ok])
+ph = [float("nan")] * len(rows)
+for i, h in zip(ok, hv):
+    ph[i] = h
 print("| measure | SEQ (sequential CPU) | PH (phased GPU) | p | Holm p |")
 print("|---|---|---|---|---|")
 for r, h in zip(rows, ph):
@@ -267,11 +272,13 @@ print(f"Log-rank chi2 = {chi:.2f}")
 nr = {T: sum(1 for w in S + P if T in w["rep"] and w["rep"][T][1] is None) for T in REP_T}
 print(f"Top replicators with no exact self-copy (left out of self-copy steps): {nr}")
 sig = [r[0] for r, h in zip(rows, ph) if h < 0.05]
+if len(ok) < len(rows):
+    print(f"Not testable (no data in an arm): {', '.join(rows[i][0] for i in range(len(rows)) if i not in ok)}")
 print("\nVerdict (rule fixed in docs/gpu_paper.md): " +
       (f"DIFFERENCE in {', '.join(sig)}" if sig else f"no detectable difference at n = {n} (not equivalence)"))
 print("\n# per world: seed, arm, extinct at, molecules at 1M/2M, top replicator 1M/2M (len, self-copy steps), P share 1M/2M")
-for w in sorted(S + P, key=lambda w: (w["seed"], w in P)):
-    arm = "PH" if w in P else "SEQ"
+for w in sorted(S + P, key=lambda w: (w["seed"], w["arm"] == "ph")):
+    arm = w["arm"].upper()
     r = lambda T: f"{w['rep'][T][0]}/{w['rep'][T][1]}" if T in w["rep"] else "-"
     s = lambda T: f"{w['pshare'][T]:.2f}" if T in w["pshare"] else "-"
     print(w["seed"], arm, w["ext"] or "-", w["pop"].get(1000000, "-"), w["pop"].get(2000000, "-"), r(1000000), r(2000000), s(1000000), s(2000000))

@@ -75,8 +75,15 @@ Findings section 40 compared the updates under the default rules only. Fixed bef
      the 200k steps up to that point; the most abundant): length, and self-copy time
      (smol-react `--self`, mutation 0, steps to the first product, median over 20 trials);
   5. parasite share at 1M and 2M (section 18: species present at the checkpoint classed by the
-     next 20k steps' copies; P = never copied, was copied exactly; share of molecules), from a
-     20k-step resume in a separate directory.
+     next 20k steps' copies; P = never copied, was copied exactly; share of molecules). At 1M the
+     run's own copies.tsv over (1M, 1.02M]; at 2M a 20k-step resume in a separate directory
+     with a copy of the run's species.tsv (without it a resume gives exact copies new species
+     ids and the P share collapses: 0 instead of 0.38 on observe seed 20020 at 1M; with it the
+     resumed copies.tsv equals the original run's window byte for byte).
+- **Runs.** SEQ k = 10..39 launched 11 Dec (`runs/paper_box_seq`, batch.sh, 8 at a time). PH
+  waits until L2 has finished and both cards are idle (David, 11 Dec), then runs as two batches
+  of 20 (`runs/paper_box_ph`); `experiments/gpu/stage3.sh` does the waiting, the windows and
+  the comparison unattended.
 - **Verdict rule.** Holm over the 14 primary tests (Fisher for 1, log-rank for 2, 6 for 3,
   4 for 4, 2 for 5; McNemar is secondary). "Difference" if any survives Holm; otherwise "no detectable difference at
   n = 40", with the CIs stated. Not a claim of equivalence: David decides whether the GPU runs
