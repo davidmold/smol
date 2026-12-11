@@ -44,6 +44,9 @@ struct Via {
     spc: f64,
     /// the executed code of the first passing self-copy reaction (see `react`)
     exec: String,
+    /// the executed code of the first seed's self-reaction, passing or not (empty if it cannot
+    /// bind itself): the "all species" version of readout (b) (David, 11 Dec 2026)
+    exec_any: String,
 }
 
 /// One reaction of `a` initiating with `b` (the active is the one whose alignment starts later),
@@ -168,6 +171,9 @@ fn viability(env: &Env, al: &mut Aligner, s: &[u8]) -> Via {
     let (mut fails, mut steps, mut copies) = (0u32, 0usize, 0usize);
     for k in 0..SEEDS {
         let r = react(env, al, s, s, 1000 + k, Some(&sw));
+        if k == 0 {
+            v.exec_any = r.exec.clone();
+        }
         let exact = r.prods.iter().filter(|q| &q[..] == s).count();
         let gain = exact + (r.own == s) as usize + (r.partner == s) as usize;
         if r.ended && exact > 0 && gain >= 3 {
@@ -413,10 +419,10 @@ fn main() {
                 let lang = Lang::from_code(code).unwrap();
                 let env = Env { lang, tab: Table::for_lang(&lang), maxsteps };
                 let v = viability(&env, &mut Aligner::new(), seq);
-                format!("{code}\t{name}\t{}\t{}\t{}\t{}\n", v.viable as u8, v.passes, seq.len(), v.exec)
+                format!("{code}\t{name}\t{}\t{}\t{}\t{}\t{}\n", v.viable as u8, v.passes, seq.len(), v.exec, v.exec_any)
             })
             .collect();
-        let mut t = String::from("lang\tid\tviable\tpasses\tlen\texecuted\n");
+        let mut t = String::from("lang\tid\tviable\tpasses\tlen\texecuted\texecuted_any\n");
         rows.iter().for_each(|r| t.push_str(r));
         std::fs::write(outdir.join("viability.tsv"), &t).unwrap();
         eprintln!("viability: {} of {} viable", rows.iter().filter(|r| r.split('\t').nth(2) == Some("1")).count(), rows.len());
@@ -622,6 +628,7 @@ mod tests {
         assert!(v.viable);
         // loop iterations fold into one; letters and the inert tail do not count
         assert_eq!(v.exec, "$L ^R >W $ = ? >I $ $L % }");
+        assert_eq!(v.exec_any, v.exec); // the first seed passes
         // an opcode inserted in the inert prefix changes the skeleton but not the executed code
         let mut m = seed.to_vec();
         m.insert(3, b'%');

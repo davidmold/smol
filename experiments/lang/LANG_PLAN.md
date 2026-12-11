@@ -374,3 +374,35 @@ replication is itself a result). Under it, approximately (from the medians above
 1120 at ~2.03-2.04M (a short resume, ~0.1 GPU-hour). Exact horizons to be computed once decided.
 Extra seed batches at these horizons: about the same as the estimate above (~9 GPU-hours, ~11 for
 the 80% sizing).
+
+## Decisions on the generation measure and readouts (David, 11 Dec 2026)
+
+1. **Generation measure: all placed products / population, for all 8 languages** (lifetimes). The
+   exact-copy share of births (G_exact / G) is reported as a readout. `lang_readouts.py` caches
+   both (`<world>.v2.tsv`: step, G, population, G_exact). Classic's median G at 2M = 1036.4 (28
+   worlds). Matched horizons: 1111 1.865M, 2010 4.452M (both inside their runs); 1021 ~2.004M,
+   1120 ~2.094M, 2000 ~4.61M, 2100 ~4.65M, 2001 ~4.55M (short: extended with margin to 2.1M,
+   2.2M and 4.8M, `l2x.sh`, `l2x_jobs.txt`).
+2. **Extra seeds sized to the 80% target** (P(>= 19 survivors) >= 0.8 at the k = 0..59 survival
+   fraction): 2001 +35, 2000 +164, 2100 +276, 1021 +61, 1120 +164 (k = 60 onward; batches of at most
+   70), run to the same horizons. Launched 11 Dec 2026, 15:58 UTC with the extensions (estimated
+   ~12 GPU-hours, ~6-7 h wall on two cards). Survival tests stay on k = 0..59; the extra worlds
+   enter only the conditional-on-survival readouts.
+3. **Novelty must not reward sloppy copying.** Both readouts are reported twice, against their own
+   drift nulls (`lang_readouts.py ab`): all species, and viable/heritable species only (passing
+   `smol-screen --viability`, or placed as an exact copy of their template by the window's end).
+   - a_all / a_her: Part A's window novelty on all of A_w / on its heritable species; null: the
+     world's Moran null (`neutral_null.py`, which now also writes the species it copied unmutated,
+     exact.tsv: the null's "made by an exact copy"; its random draws are unchanged).
+   - b_all: new executed code among all A_w species (each species' first-seed self-reaction trace,
+     passing or not: `smol-screen --viability`'s new `executed_any` column); null: drift with every
+     mutation kept. b_her: viable or exact-copied species; null: purifying selection (non-viable
+     mutants discarded).
+4. **2010 split by regime**, per world: "replicator" if the most abundant species over the late
+   window is viable, else "no-replicator"; reported per regime rather than pooled, and the same
+   split is applied to every language (including the extra seeds). 2010 has 26 survivors and gets
+   no extra seeds, so the split "in the new seeds" can only be checked in 2001, the language drifting
+   the same way (exact share 0.86 at 4.5M).
+5. **2010 takeover look** (`probe_lang.py takeover`): per surviving world, every 50k over 1-3M, the
+   exact-copy share and the top species (share, length, viable, same as before or not), with the
+   collapse point (first bin with exact share < 0.5).

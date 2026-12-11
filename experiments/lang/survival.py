@@ -22,13 +22,28 @@ COLORS = {"1010": "#257de0", "2010": "#f47230", "2000": "#00b894", "1111": "#f2a
 NSTEPS = {"1": 2000000, "2": 4500000}
 
 
-def times(cdir, code, k=60):
+def times(cdir, code, k=60, nsteps=None):
     out = []
     for i in range(k):
-        rows = [l.split("\t") for l in open(os.path.join(cdir, code, f"w{i}.tsv"))]
-        last = int(rows[-1][0]); n = NSTEPS[code[0]]
+        p = os.path.join(cdir, code, f"w{i}.v2.tsv")
+        if not os.path.exists(p):
+            p = os.path.join(cdir, code, f"w{i}.tsv")
+        rows = [l.split("\t") for l in open(p)]
+        last = int(rows[-1][0]); n = nsteps or NSTEPS[code[0]]
         out.append((last, last < n) if last < n else (n, False))
     return out
+
+
+def to_classic(tt, bounds, H=2000000):
+    """map a language's steps to classic-equivalent steps by its generation-matched window bounds
+    (b_w <-> w x H / n, piecewise linear; beyond b_n, the last window's slope)"""
+    n = len(bounds) - 1
+    def f(t):
+        for w in range(n):
+            if t <= bounds[w + 1]:
+                return w * H / n + (t - bounds[w]) / (bounds[w + 1] - bounds[w]) * H / n
+        return H + (t - bounds[n]) / (bounds[n] - bounds[n - 1]) * H / n
+    return [(f(t), e) for t, e in tt]
 
 
 def censor(tt, to):
@@ -65,8 +80,17 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("curves"); ap.add_argument("out")
     ap.add_argument("--to", type=int, default=2000000)
     ap.add_argument("--codes", nargs="+", default=["1010", "1111", "2010", "1021", "1120", "2000", "2100", "2001"])
+    ap.add_argument("--windows", help="directory of lang_readouts windows --mode gen outputs (CODE.tsv): "
+                    "time axis = classic-equivalent steps (generation-matched), censored at classic's 2M")
+    ap.add_argument("--nsteps", nargs="*", default=[], help="CODE=STEPS: a language's run end, if extended")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    full = {c: times(a.curves, c) for c in a.codes}
+    ns = dict(x.split("=") for x in a.nsteps)
+    full = {c: times(a.curves, c, nsteps=int(ns[c]) if c in ns else None) for c in a.codes}
+    if a.windows:
+        for c in a.codes:
+            b = [int(x) for x in open(os.path.join(a.windows, c + ".tsv")).readlines()[1].split("\t")[2].split(",")]
+            full[c] = to_classic(full[c], b)
+        NSTEPS.update({"1": a.to, "2": a.to})
     cen = {c: censor(full[c], a.to) for c in a.codes}
     with open(os.path.join(a.out, "km.tsv"), "w") as f:
         f.write("lang\tstep\tsurvival\tat_risk\n")
@@ -77,7 +101,7 @@ def main():
     lines.append("lang  alive@500k  alive@1M  alive@2M  alive@end  deaths<=2M  vs 1010: chi2   p")
     for c in a.codes:
         al = lambda T: sum(1 for t, e in full[c] if t >= T and not (e and t <= T))
-        end = NSTEPS[c[0]]
+        end = max(t for t, _ in full[c])
         if c == "1010":
             st = "(reference)"
         else:

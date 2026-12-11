@@ -132,7 +132,7 @@ def screen(exe, code, seqs):
         subprocess.run([exe, os.path.join(td, "in.txt"), td, "--viability"], check=True, stderr=subprocess.DEVNULL)
         for l in open(os.path.join(td, "viability.tsv")).readlines()[1:]:
             f = l.rstrip("\n").split("\t")
-            out[seqs[int(f[1])]] = (f[2] == "1", f[5] if len(f) > 5 else "")
+            out[seqs[int(f[1])]] = (f[2] == "1", f[5] if len(f) > 5 else "", f[6] if len(f) > 6 else "")
     return out
 
 
@@ -214,14 +214,55 @@ def cmd_late(a):
         f.write(f"ALL\tA_w {nt}\tviable {nv} ({nv / max(1, nt):.3f})\tabundance-weighted {wv / max(1, wt):.3f}\n")
 
 
+def cmd_takeover(a):
+    """per surviving world, every --bin steps in [T0, T1]: exact-copy share of placed births in the
+    bin (from lang_readouts' cached G curves, LR_CACHE), and the top species at the bin's end (share,
+    length, viable, executed code; same id as the previous bin or not). The collapse point is the
+    first bin whose exact share falls below 0.5."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+    import lang_readouts as lr
+    code = os.path.basename(os.path.normpath(a.lang))
+    sv, n = survivors(a.lang)
+    ends = list(range(a.t0, a.t1 + 1, a.bin))
+    rows = {}
+    for d in sv:
+        k = os.path.basename(d); cv = lr.gen_curve(d); seq = species(d)
+        pr = popdy_rows(d, set(ends))
+        out = []
+        for i, t in enumerate(ends):
+            sp = pr.get(t, {}); tot = sum(sp.values())
+            top, c = max(sp.items(), key=lambda x: x[1]) if sp else (None, 0)
+            if i:
+                g0 = lr.g_at(cv, ends[i - 1]); g1 = lr.g_at(cv, t)
+                ge0 = cv[bisect.bisect_right([x[0] for x in cv], ends[i - 1]) - 1][3]; ge1 = cv[bisect.bisect_right([x[0] for x in cv], t) - 1][3]
+                es = (ge1 - ge0) / (g1 - g0) if g1 > g0 else float("nan")
+            else:
+                es = float("nan")
+            out.append((t, es, top, c / tot if tot else 0, seq.get(top, "")))
+        rows[k] = out
+    via = screen(a.screen, code, [x[4] for v in rows.values() for x in v if x[4]])
+    with open(a.out, "w") as f:
+        f.write("world\tbin_end\texact_share\ttop\ttop_share\ttop_len\ttop_viable\tsame_top_as_previous\ttop_exec\tcollapse\n")
+        for k, out in rows.items():
+            coll = next((t for t, es, *_ in out if es == es and es < 0.5), None)
+            prev = None
+            for t, es, top, sh, sq in out:
+                v = via.get(sq, (False, "", ""))
+                f.write(f"{k}\t{t}\t{es:.3f}\ts{top}\t{sh:.3f}\t{len(sq)}\t{int(v[0])}\t{int(top == prev)}\t{v[1]}\t{'<- collapse' if t == coll else ''}\n")
+                prev = top
+
+
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("traj"); p.add_argument("lang"); p.add_argument("out"); p.add_argument("--bin", type=int, default=100000)
     p = sub.add_parser("late"); p.add_argument("lang"); p.add_argument("out")
     p.add_argument("--from", dest="t0", type=int, required=True); p.add_argument("--to", dest="t1", type=int, required=True)
     p.add_argument("--screen", required=True); p.add_argument("--react", required=True)
+    p = sub.add_parser("takeover"); p.add_argument("lang"); p.add_argument("out")
+    p.add_argument("--from", dest="t0", type=int, default=1000000); p.add_argument("--to", dest="t1", type=int, default=3000000)
+    p.add_argument("--bin", type=int, default=50000); p.add_argument("--screen", required=True)
     a = ap.parse_args()
-    {"traj": cmd_traj, "late": cmd_late}[a.cmd](a)
+    {"traj": cmd_traj, "late": cmd_late, "takeover": cmd_takeover}[a.cmd](a)
 
 
 if __name__ == "__main__":

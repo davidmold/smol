@@ -128,6 +128,7 @@ if a.bounds:
 else:
     write_at = None
 lam = N * a.decay
+exact_first = {}
 for t in range(a.start, a.end + 1):
     if (t in write_at) if write_at is not None else (t % 1000 == 0):
         c = {}
@@ -151,5 +152,11 @@ for t in range(a.start, a.end + 1):
             pop[d] = sid
         else:
             pop[d] = par
+            if par not in exact_first:
+                exact_first[par] = t
 sp_out.close(); pd_out.close()
+# species copied without mutation (the null's "made by an exact copy"), first step: lang_readouts'
+# heritable filter reads it (David, 11 Dec 2026)
+with open(os.path.join(a.out, "exact.tsv"), "w") as f:
+    f.writelines(f"{sp}\t{t}\n" for sp, t in sorted(exact_first.items()))
 print("done", flush=True)
