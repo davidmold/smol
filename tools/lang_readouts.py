@@ -25,7 +25,7 @@ b: new executed-code variants among replicators (LANG_PLAN "Readout (b)"), and i
 check: windows of 100k to 1M on Part A runs; prints new families per window, which must equal
   window_novelty.py's output on the same runs (the equivalence check of this re-implementation).
 """
-import argparse, bisect, glob, gzip, math, os, random, statistics, subprocess, sys, tempfile
+import argparse, bisect, collections, glob, gzip, math, os, random, statistics, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from rapidfuzz.distance import Levenshtein
@@ -166,13 +166,43 @@ def read_windows(p):
 
 
 # ---------------------------------------------------------------- (a), Part A's definitions
+SAMPLES = 100   # samples per window (David, 11 Dec 2026)
+
+
+def sample_steps(bounds):
+    """the sampled steps (David, 11 Dec 2026): in each window [b_w, b_w+1), SAMPLES samples spaced
+    round(window length / SAMPLES) to the nearest 100 steps (popdy is logged every 100), from b_w;
+    plus b_n, which belongs to the last window (as window_novelty.py). A 100k window is sampled
+    every 1000 steps, as Part A; a generation-matched fine-copy window (~225k) every ~2300, not 1000."""
+    out = set()
+    for w in range(len(bounds) - 1):
+        st = max(100, int(round((bounds[w + 1] - bounds[w]) / SAMPLES / 100)) * 100)
+        out.update(t for t in range(bounds[w], bounds[w + 1], st))
+    out.add(bounds[-1])
+    return out
+
+
+def read_samples(run, steps):
+    """{step: {species: count}} for the steps in `steps`"""
+    out = collections.defaultdict(dict)
+    for l in op(run, "popdy001.dat"):
+        p = l.split(",")
+        if len(p) < 3:
+            continue
+        t = int(p[0])
+        if t in steps:
+            out[t][int(p[1])] = int(p[2])
+    return dict(sorted(out.items()))
+
+
 def abundant_sets(run, bounds, seq=None, pop=None):
     """A_w and abundance (summed over sampled steps) per window, and whether the window is live;
-    window w = [b_w, b_w+1), the last window closed (as window_novelty.py's min())."""
+    window w = [b_w, b_w+1), the last window closed (as window_novelty.py's min()). Sampled per
+    sample_steps(bounds); pass pop (e.g. read_popdy(run, 1000)) to use other samples (check)."""
     if seq is None:
         seq, _ = load_species(run)
     if pop is None:
-        pop = read_popdy(run, 1000)
+        pop = read_samples(run, sample_steps(bounds))
     nw = len(bounds) - 1
     A = [dict() for _ in range(nw)]; live = [False] * nw
     for t, sp in pop.items():
@@ -236,7 +266,7 @@ def cmd_a(a):
 
 def cmd_check(a):
     for d in sorted(glob.glob(os.path.join(a.runs, a.glob))):
-        A, live, seq = abundant_sets(d, [w * 100000 for w in range(11)])
+        A, live, seq = abundant_sets(d, [w * 100000 for w in range(11)], pop=read_popdy(d, 1000))
         row = [v for v in new_families(A, live, seq)]
         row = [v for v in row if v is not None]
         print(f"{os.path.basename(d):<10} new families per window: {row}")

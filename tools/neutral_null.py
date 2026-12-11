@@ -23,6 +23,8 @@ ap.add_argument("--start", type=int, default=300000)
 ap.add_argument("--end", type=int, default=1000000)
 ap.add_argument("--decay", type=float, default=0.0005)
 ap.add_argument("--seed", type=int, default=1)
+ap.add_argument("--bounds", default=None, help="comma-separated window bounds b_0..b_n: write popdy rows at "
+                "lang_readouts.sample_steps(bounds) (100 samples per window) instead of every 1000 steps")
 ap.add_argument("--calib", type=int, default=100000, help="calibrate r over this many steps before --start (Part A: 100000; language search: one generation-matched window)")
 ap.add_argument("--placed", action="store_true", help="calibrate r from new species whose first product was placed (needs OFFSPRINGLOG copies.tsv)")
 ap.add_argument("--lang", default=None, help="language code CAKO (docs/language_search.md): mutate with the language's own kernel "
@@ -120,9 +122,14 @@ def mutate(x):
         return x[:i] + rng.choice(alphabet) + x[i:]
     return x[:i] + x[i + 1:] if len(x) > 1 else x
 
+if a.bounds:
+    from lang_readouts import sample_steps
+    write_at = sample_steps([int(x) for x in a.bounds.split(",")])
+else:
+    write_at = None
 lam = N * a.decay
 for t in range(a.start, a.end + 1):
-    if t % 1000 == 0:
+    if (t in write_at) if write_at is not None else (t % 1000 == 0):
         c = {}
         for s in pop:
             c[s] = c.get(s, 0) + 1

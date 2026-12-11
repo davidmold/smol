@@ -278,3 +278,60 @@ All 8 batches finished (exit 0; wall 1600-11105 s). Alive (mean molecules) by st
   classic-speed languages are also low: 1021 11, 1120 6.
 
 Stopped here for David's decision before extending or computing readouts.
+
+## Decisions after L2 ran, before readouts (David, 11 Dec 2026)
+
+1. **No fallback; survival is a primary result.** The three classic-label languages (1010, 1111,
+   2010) survived well; all five L_LABEL 0/2 languages crashed. Survival is reported with
+   Kaplan-Meier curves and log-rank tests strictly on the matched cohort k = 0..59
+   (`survival.py`; `~/gpuruns/lang/l2r/survival/`: km.tsv, logrank.txt, km.png). On steps,
+   censored at the common 2M horizon:
+
+   | lang | alive 500k | 1M | 2M | end (4.5M fine) | log-rank vs 1010 (to 2M) |
+   |---|---|---|---|---|---|
+   | 1010 | 30 | 29 | 28 | 28 | reference |
+   | 1111 | 29 | 26 | 20 | 20 | chi2 1.23, p 0.27 |
+   | 2010 | 41 | 32 | 27 | 26 | 0.71, p 0.40 |
+   | 1021 | 27 | 17 | 11 | 11 | 4.42, p 0.035 |
+   | 1120 | 13 | 8 | 6 | 6 | 10.49, p 0.0012 |
+   | 2000 | 35 | 27 | 19 | 6 | 0.11, p 0.74 |
+   | 2100 | 15 | 13 | 12 | 4 | 3.53, p 0.06 |
+   | 2001 | 36 | 30 | 24 | 14 | 0.16, p 0.69 |
+
+   All 8: chi2 44.5 on 7 df, p = 1.7e-7. Exploratory (grouping suggested by the data after L2):
+   L_LABEL 1 vs 0/2 pooled, chi2 8.2, p = 0.004. The classic-label curves level off; the label-0/2
+   curves keep falling to the end of their runs. Fine copy's deaths come mostly after 2M, so on
+   steps to 2M 2000 and 2001 do not differ from classic; the comparison that matches lifetimes is on
+   generations (to be added once item 2 fixes the generation measure).
+
+   **Survivor-only readouts are conditional on survival.** (a), (b), QNN and the census are computed
+   on the worlds alive at the end of the late window; they describe what survivors do, not the
+   language as a whole, and are always reported next to its survival.
+
+   **Extra seed batches** (fixed in advance, no optional stopping) for the five languages below 19
+   survivors, sized to expect >= 19 survivors at the matched horizon from the survival fraction of
+   the first 60 (seeds k = 60.. onward, as Part B's seed rule), all extra worlds counted whatever
+   happens. Not launched until item 2 settles the target horizon (estimates below use the current
+   horizons, 2M / 4.5M):
+
+   | lang | p (95% CI) | N total | extra | GPU-h | (N for P(>= 19) = 0.8) |
+   |---|---|---|---|---|---|
+   | 2001 | 0.233 (0.14-0.35) | 82 | 22 | 0.5 | 95 |
+   | 2000 | 0.100 (0.05-0.20) | 190 | 130 | 2.8 | 224 |
+   | 2100 | 0.067 (0.03-0.16) | 285 | 225 | 4.1 | 336 |
+   | 1021 | 0.183 (0.11-0.30) | 104 | 44 | 0.4 | 121 |
+   | 1120 | 0.100 (0.05-0.20) | 190 | 130 | 1.0 | 224 |
+
+   About 9 GPU-hours (about 11 for the 80% sizing). Sized to the expectation, each language has only
+   a 53-56% chance of reaching 19 survivors, and p is uncertain (4-14 survivors).
+3. Extensions and extra seeds wait for items 1 and 2.
+4. **Readout sampling:** popdy is sampled 100 times per window, every round(window length / 100)
+   to the nearest 100 steps (`lang_readouts.sample_steps`; `neutral_null.py --bounds` writes the
+   null's rows at the same steps; `b1_qnn.py` with `BOUNDS=`), so fine copy's longer
+   generation-matched windows are not sampled 2.25x more densely. A 100k window is sampled every
+   1000 steps, exactly as before (checked: the sample set equals Part A's); `b1_qnn.py` without
+   BOUNDS writes byte-identical output (md5 checked).
+5. **The bench survival counts did not use the faulty "alive" check:** they counted worlds with
+   molecules in the popdy row at exactly step 150000, and an extinct world has no such row. They
+   agree exactly with L2's own counts at 150k (1010 36; 2010 51, 2000 53, 2100 44, 2001 59: the
+   same seeds and settings to 150k).
