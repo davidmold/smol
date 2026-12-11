@@ -122,7 +122,10 @@ def cmd_windows(a):
         # one set of boundaries for all the language's worlds
         ref = [c for c in curves(worlds(a.classic)) if alive_in(c, H)]
         targets = [statistics.median(g_at(c, w * H // n) for c in ref) for w in range(n + 1)]
-        own = [c for c in cs if c and alive_in(c, c[-1][0])]
+        # alive at the end of the run: the log reaches NSTEPS (an extinct world's log stops early,
+        # and its last row still has molecules)
+        nsteps = int(conf(ws[0])["NSTEPS"])
+        own = [c for c in cs if c and alive_in(c, nsteps)]
         end = min(c[-1][0] for c in own)
         grid = np.arange(0, end + 1, 1000)
 

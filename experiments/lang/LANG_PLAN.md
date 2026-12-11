@@ -251,3 +251,30 @@ CKPTEVERY 250000. smol-gpu md5 3183134932a6ca33ec2dbd866ebc9669 (the L0-gated bu
     from window 14's start to window 19's end; `--calib` (new, default 100000 as Part A) calibrates r
     over one window (window 13).
   - (b) as "Readout (b)" above: `smol-screen --viability`; the null's lethal mutants are discarded.
+
+### L2 outcome before readouts (11 Dec 2026)
+
+All 8 batches finished (exit 0; wall 1600-11105 s). Alive (mean molecules) by step:
+
+| lang | 150k | 500k | 1M | 2M | 4.5M | median G at end | G per 1000, last 500k |
+|---|---|---|---|---|---|---|---|
+| 1010 | 36 (5338) | 30 | 29 | 28 (9809) | - | 974.0 | 0.481 |
+| 1111 | 33 | 29 | 26 | 20 | - | 1077.7 | 0.511 |
+| 1021 | 40 | 27 | 17 | 11 | - | 967.8 | 0.472 |
+| 1120 | 34 | 13 | 8 | 6 | - | 954.5 | 0.485 |
+| 2010 | 51 | 41 | 32 | 27 | 26 (10884) | 472.1 | **0.027** |
+| 2000 | 53 | 35 | 27 | 19 | 6 | 954.3 | 0.211 |
+| 2100 | 44 | 15 | 13 | 12 | 4 | 950.4 | 0.210 |
+| 2001 | 59 | 36 | 30 | 24 | 14 | 953.8 | 0.209 |
+
+- Matching (language level): 1111 matches at 1.797M. 1021, 1120 (at 2M) and 2000, 2100, 2001 (at 4.5M)
+  fall 1-2% short: they need about 2.1M and 4.7M (resume; about 1-2 GPU-hours). Not yet done.
+- **2010 stalls:** exact placed copies per molecule fell to 0.027 per 1000 steps over the last 500k
+  while its worlds hold ~10.9k molecules, so its generation count (472 at 4.5M) cannot reach classic's
+  974 within the 6M cap. Its populations are sustained by products that are not exact copies of the
+  template or maker, so section 4's generation measure does not capture how 2010 replicates.
+- **Survival:** the 150k bench target (fine copy >= 2/3 of classic) held at 150k but not at the
+  matched horizon: 2001 14, 2000 6, 2100 4 against classic's 28 (2/3 = 19); 2010 26 passes. Two
+  classic-speed languages are also low: 1021 11, 1120 6.
+
+Stopped here for David's decision before extending or computing readouts.
