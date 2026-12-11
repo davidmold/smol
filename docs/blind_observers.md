@@ -22,17 +22,18 @@ Possible outcomes:
 Agreement between LLM observers is weaker evidence than it looks: they share training data and a
 habit of telling biological stories. Disagreement is more informative than agreement.
 
-## 2. The reference frame (written by Simon and Susan, before anything runs)
+## 2. The reference frame: the 2021 paper
 
-Simon and Susan write down, in their own words, what Simon sees in these worlds: the entities,
-the relationships, and the claims about how the system changes over time. This is frozen before
-any observer session. It is a reference for sorting the observers' accounts (section 7), not a
-set of goalposts to score against.
+The reference frame is the paper's own account. Its claims are listed (the entities, the
+relationships, and how the system changes over time), with the paper's section for each, and
+Susan checks the list against the paper. The list is frozen before any observer session. It is
+a reference for sorting the observers' accounts (section 7), not a set of goalposts to score
+against.
 
-We (not the observers) then check that each claim in it is visible in the new runs, so that an
-observer not reporting something can't be put down to it being absent. Most claims are already
-checked in smol under the old rules (findings sections 18-31); this is a confirmation, not new
-work.
+We (not the observers) then check that each claim on the list is visible in the new runs, so
+that an observer not reporting something can't be put down to it being absent. Most claims are
+already checked in smol under the old rules (findings sections 18-31); this is a confirmation,
+not new work.
 
 ## 3. Run set
 
@@ -145,7 +146,7 @@ The stage 1 report is frozen when submitted.
 
 ## 8. Roles and order
 
-1. Simon and Susan write the reference frame (section 2).
+1. List the paper's claims (section 2); Susan checks the list.
 2. Claude Code generates the 60 runs and the confirmation checks, and builds the package (in a
    separate repo) from a spec of this design.
 3. Independent leak review of the package.
@@ -154,7 +155,6 @@ The stage 1 report is frozen when submitted.
 
 ## 9. Open questions
 
-- The reference frame: Simon's own statement.
 - Human observers: wanted, and who?
 - Is the reaction tool in? It makes the observers much stronger, but also brings in more of the
   mechanics' vocabulary.
