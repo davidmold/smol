@@ -69,8 +69,16 @@ def last_step(d):
 
 
 def survivors(lang):
-    ws = worlds(lang); n = int(conf(ws[0])["NSTEPS"])
-    return [d for d in ws if last_step(d) >= n], n
+    ws = [d for d in worlds(lang) if int(os.path.basename(d)[1:]) < 60]   # the L2 cohort k = 0..59
+    n = int(conf(ws[0])["NSTEPS"])
+    cache = os.environ.get("LR_CACHE")
+    def last(d):
+        p = os.path.join(cache or "", os.path.basename(os.path.normpath(lang)), os.path.basename(d) + ".v2.tsv")
+        if cache and os.path.exists(p):
+            *_, l = open(p)
+            return int(l.split("\t")[0])
+        return last_step(d)
+    return [d for d in ws if last(d) >= n], n
 
 
 def traj_world(args):
@@ -214,6 +222,34 @@ def cmd_late(a):
         f.write(f"ALL\tA_w {nt}\tviable {nv} ({nv / max(1, nt):.3f})\tabundance-weighted {wv / max(1, wt):.3f}\n")
 
 
+def takeover_world(args):
+    d, ends = args
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+    import lang_readouts as lr
+    k = os.path.basename(d); cv = lr.gen_curve(d)
+    pr = popdy_rows(d, set(ends))
+    tops = {t: max(sp.items(), key=lambda x: x[1]) for t, sp in pr.items() if sp}
+    want = {s for s, _ in tops.values()}
+    seq = {}
+    for l in op(d, "species.tsv"):
+        f = l.rstrip("\n").split("\t")
+        if len(f) >= 5 and f[0].isdigit() and int(f[0]) in want:
+            seq[int(f[0])] = f[4]
+    steps = [x[0] for x in cv]
+    out = []
+    for i, t in enumerate(ends):
+        sp = pr.get(t, {}); tot = sum(sp.values())
+        top, c = tops.get(t, (None, 0))
+        es = float("nan")
+        if i:
+            j0 = bisect.bisect_right(steps, ends[i - 1]) - 1; j1 = bisect.bisect_right(steps, t) - 1
+            dg = cv[j1][1] - cv[j0][1]
+            if dg > 0:
+                es = (cv[j1][3] - cv[j0][3]) / dg
+        out.append((t, es, top, c / tot if tot else 0, seq.get(top, "")))
+    return k, out
+
+
 def cmd_takeover(a):
     """per surviving world, every --bin steps in [T0, T1]: exact-copy share of placed births in the
     bin (from lang_readouts' cached G curves, LR_CACHE), and the top species at the bin's end (share,
@@ -224,22 +260,10 @@ def cmd_takeover(a):
     code = os.path.basename(os.path.normpath(a.lang))
     sv, n = survivors(a.lang)
     ends = list(range(a.t0, a.t1 + 1, a.bin))
-    rows = {}
-    for d in sv:
-        k = os.path.basename(d); cv = lr.gen_curve(d); seq = species(d)
-        pr = popdy_rows(d, set(ends))
-        out = []
-        for i, t in enumerate(ends):
-            sp = pr.get(t, {}); tot = sum(sp.values())
-            top, c = max(sp.items(), key=lambda x: x[1]) if sp else (None, 0)
-            if i:
-                g0 = lr.g_at(cv, ends[i - 1]); g1 = lr.g_at(cv, t)
-                ge0 = cv[bisect.bisect_right([x[0] for x in cv], ends[i - 1]) - 1][3]; ge1 = cv[bisect.bisect_right([x[0] for x in cv], t) - 1][3]
-                es = (ge1 - ge0) / (g1 - g0) if g1 > g0 else float("nan")
-            else:
-                es = float("nan")
-            out.append((t, es, top, c / tot if tot else 0, seq.get(top, "")))
-        rows[k] = out
+    from multiprocessing import Pool
+    with Pool(6) as p:
+        res = p.map(takeover_world, [(d, ends) for d in sv])
+    rows = dict(res)
     via = screen(a.screen, code, [x[4] for v in rows.values() for x in v if x[4]])
     with open(a.out, "w") as f:
         f.write("world\tbin_end\texact_share\ttop\ttop_share\ttop_len\ttop_viable\tsame_top_as_previous\ttop_exec\tcollapse\n")
