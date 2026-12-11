@@ -1,3 +1,6 @@
+# paper_gates.sh on aida, 11 Dec 2026 (~/gpuruns/paper/g1). The first P3/P4 attempt below failed on two
+# script errors, fixed and rerun (lines after it): P3 kept OFFSPRINGLOG on, which makes any resume
+# inexact in lives.tsv (CPU too: see the control line); P4 asked for 25k checkpoints that KEEPCKPT had removed.
 P0 base (switches off), 100000: new build vs current: identical: 6 files (bytes) and stdout (102 lines)
 P0 box18018 (switches off), extinct at 54115: new build vs current: identical: 8 files (bytes) and stdout (55 lines)
 P0 box19019 (switches off), 100000: new build vs current: identical: 8 files (bytes) and stdout (100 lines)
@@ -86,3 +89,4 @@ P5 slot PTD.26026, extinct at 79193, peak 5674 molecules: identical: 6 files (by
 P5 slot D.18018, 400000, peak 6226 molecules: identical: 8 files (bytes) and stdout (400 lines)
 P5 slot T.19019, 400000, peak 9895 molecules: identical: 8 files (bytes) and stdout (400 lines)
 P5 slot batch to 400000 identical to CPU PHASED 1: PASS
+P6 box mixed batch with --drain 100: 15 of 15 identical to the default drain: PASS

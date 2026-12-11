@@ -192,3 +192,17 @@ for x in $W5; do
 done
 say "P5 slot batch to $NS5 identical to CPU PHASED 1: $p5"
 fi
+
+# ---- P6 ----
+# the drain interval (--drain 100, as paper_launch.sh uses for big batches) does not change the
+# output: P1's box mixed batch again with --drain 100, each world identical to P1's GPU run
+if run_gate p6; then
+d=$O/p6; rm -rf $d; mkdir -p $d; p6=PASS; n=0
+for w in $O/p1/box/gpu/*/; do x=$(basename $w); mkdir -p $d/$x; cp $w/run.conf $d/$x/; done
+(cd $d && $GPU run --device 0 --drain 100 */run.conf --log out.txt > batch.out 2> batch.err; st=$?; for w in */; do echo $st > $w/status; done)
+for w in $d/*/; do
+  x=$(basename $w)
+  r=$(same $O/p1/box/gpu/$x $d/$x $O/p1/box/gpu/$x/out.txt $d/$x/out.txt) && n=$((n + 1)) || { p6=FAIL; say "P6 $x: $r"; }
+done
+say "P6 box mixed batch with --drain 100: $n of 15 identical to the default drain: $p6"
+fi

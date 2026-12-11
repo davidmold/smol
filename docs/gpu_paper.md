@@ -30,7 +30,26 @@ files and stdout); P1 per layout a mixed batch of 15 (none, P, T, D, PTD x 3 see
 steps, each world byte-identical to its CPU PHASED 1 run (popdy, species, copies, lives,
 snapshots, checkpoints, progress lines); P2 the PTD worlds alone on the other card; P3 resume
 (CPU->GPU, GPU->GPU, GPU->CPU at 50k vs straight CPU); P4 `--check` every step, 3 box worlds x
-3000 steps from a full grid (25k).
+3000 steps from a full grid (50k); P5 slot, which fills slowly, a batch of 8 to 400k (two reach
+~9.9k molecules); P6 `--drain 100` leaves the output unchanged.
+
+**Result (11 Dec): all pass.** 45 mixed-batch worlds + 9 alone + 8 long slot worlds byte-identical
+to CPU PHASED 1 (all files and progress lines); resume exact both ways (with OFFSPRINGLOG off:
+lives.tsv is inexact on any resume, CPU included, findings 40); default output unchanged. The
+existing sequential observe/box runs reproduce byte for byte on `~/smol-src` (seeds 18018, 19019).
+
+**Speed** (aida, card 1, while the L2 batches ran on both cards; full-grid box worlds resumed from
+sequential checkpoints at 0.3-2M with PHASED 1, `~/gpuruns/paper/timing`):
+
+| batch | batch steps/s | molecule-steps/s | worlds/hour/card at 2M steps | GPU memory |
+|---|---|---|---|---|
+| 40 | 343-345 | 1.1e8 | 25 | |
+| 168 | 144 | 1.9e8 | 44 | ~10 GB (drain 250) |
+| 240 (72 repeated) | 115 | 2.2e8 | 50 | ~10.8 GB (drain 100) |
+
+Worlds that die stop costing, so real batches (about half the box worlds die early) go faster.
+At the default drain (1000 steps, POPDYEVERY) a 240-world batch needs ~20 GB and fails;
+`--drain 100` costs nothing measurable (40 worlds: 345 vs 343).
 
 ## Stage 2: PARASITEFREE on the GPU
 
@@ -65,4 +84,11 @@ Findings section 40 compared the updates under the default rules only. Fixed bef
 
 ## Stage 4: bulk launcher
 
-`experiments/gpu/paper_launch.sh` (see its header).
+`experiments/gpu/paper_launch.sh LAYOUT COND NWORLDS STEPS [--k0 K] [--devices 0,1] [--batch 240]
+[--set KEY=VAL] [--desc TEXT] [--dry]` (header has the details): writes `runs/COND/seed<N>/run.conf`
+(the observe base config + RANDSEED, NSTEPS, PHASED 1), adds COND to conditions.json, packs the
+worlds into batches of at most 240 spread over the cards (one worker per card), raises ulimit -n,
+runs with `--drain 100`, marks finished worlds `done` and logs each batch to `runs/COND/launch.txt`.
+smol appends to its logs even on a fresh run, so a half-run world's files are moved to
+`interrupted_<time>/` and it runs again from the start. Tested in scratch (4 worlds, 2 batches:
+identical to CPU PHASED 1; rerun skips; an interrupted world reruns identically).
