@@ -406,3 +406,39 @@ the 80% sizing).
 5. **2010 takeover look** (`probe_lang.py takeover`): per surviving world, every 50k over 1-3M, the
    exact-copy share and the top species (share, length, viable, same as before or not), with the
    collapse point (first bin with exact share < 0.5).
+
+## L2 readouts, matched generations (12 Dec 2026; `~/gpuruns/lang/l2r2`)
+
+Two tool fixes first (both committed): gen windows took "end of run" from w0's NSTEPS, which the
+extensions left unchanged, so 2001/1021/1120 came out short and 2000/2100's bounds shifted (1010,
+2010, 1111 byte-identical after the fix); `ab` held every world's full species table and 2010
+needed 62 GB (now A_w species only; 1010 output md5-identical, 2010 peak 8 GB). The old
+`l2r/curves` cache is stale for extended worlds; l2r2 rebuilt it. Horizons: 1111 1.865M, 2010
+4.452M, 1021 2.056M, 1120 2.074M, 2001 4.586M, 2000 4.638M, 2100 4.598M.
+
+Survival on classic-equivalent steps (generation-matched), k = 0..59, censored at 2M
+(`survival_gen/`): alive at the horizon 1010 28, 2010 26, 1111 22, 2001 13, 1021 10, 1120 6, 2000 6,
+2100 4. Log-rank vs 1010: 2010 p 0.96, 1111 0.39, 2001 0.11, 1021 0.024, 2000 0.0034, 1120 0.0012,
+2100 1.2e-5; all 8 chi2 49.1/7 df, p 2.2e-8; exploratory L_LABEL 1 vs 0/2, p 1.5e-7.
+
+Readouts (surviving worlds incl. extra seeds; medians real / null / per-world diff; MW = one-sided
+Mann-Whitney on diff vs 1010; `l2_summary.py`):
+
+| lang | ok | repl/no | a_all diff (MW p) | a_her diff (MW p) | b_all diff (MW p) | b_her diff (MW p) |
+|---|---|---|---|---|---|---|
+| 1010 | 28 | 21/7 | 3.5 (null 15.5) | 0.5 | 5.0 | 57.5 (null 9) |
+| 1111 | 22 | 14/8 | 14.0 (0.016) | 10.5 (0.021) | -3.0 (0.97) | 40.0 (0.98) |
+| 2010 | 26 | 3/23 | 0.0 (0.73) | 0.0 (0.64) | 0.0 (0.99) | 1.0 (1) |
+| 1021 | 28 | 7/21 | 18.0 (0.0099) | 14.0 (0.012) | 2.5 (0.67) | 20.0 (1) |
+| 1120 | 30 | 9/21 | 9.0 (0.026) | 5.0 (0.043) | 0.5 (0.82) | 13.0 (1) |
+| 2000 | 32 | 10/22 | 15.0 (0.024) | 8.5 (0.053) | -14.0 (1) | 11.0 (1) |
+| 2100 | 38 | 14/24 | 18.5 (0.014) | 13.0 (0.014) | -4.0 (1) | 13.0 (1) |
+| 2001 | 18 | 8/10 | 6.5 (0.056) | 3.0 (0.11) | -22.0 (1) | 8.5 (1) |
+
+No language beats classic on both (a) and (b), so by section 5 none qualifies on merit; the
+fallback sends classic, the York point (2010) and the top 2 by (b) to L3 (which (b) is open).
+Caveats: classic's (a) null (15.5) is about 3x every other language's (3-6), and the margins on (a)
+come mostly from that; b_her's purifying null is near 0 everywhere (too weak to discriminate);
+"no-replicator" mixes 2010's inexact copying (exact share 0.12) with exactly copied but not
+self-viable dominants (exact 0.92-0.96, viable share 0) in the other languages. Steps-matched pass
+(secondary) still running.
