@@ -1,4 +1,4 @@
-# Mechanism plots, mechanism classes, and property videos
+# Mechanism plots, mechanism classes, property videos and property cards
 
 Spec, 12 Dec 2026. Requested by Susan Stepney (project status notes, section 9 "Combining
 analyses"): mechanism figures like Figure 4 of Hickinbotham, Stepney & Hogeweg (2021), videos like
@@ -87,7 +87,57 @@ reaction in progress) for both the 2021 runs and smol runs (smol: checkpoints ev
 and run 6 (hypercycle takeover): the colouring should show what the 2024 paper's Figures 10-11
 show.
 
+## M6. Property cards
+
+One card per property (replicator, parasite, hypercycle, conversion, `^A` gate, ...), generated
+from the catalogue so that adding a property means writing its definition and detector, and the
+card follows. Each card has:
+
+1. **Formal definition** (from M4, or the 2021 definitions paper), with its "always / sometimes /
+   probability" status over K seeds.
+2. **Reaction trace diagram** (M2) of a typical case, chosen as the M3 cluster representative.
+3. **Dynamics plots**: the property's share of observed reactions over time, for a single run and
+   as median with a 10-90% band across all runs of a condition (survivors and dead runs shown
+   separately).
+4. **Video highlight** (M5): contact sheet with this property highlighted and the rest grey.
+5. Short text: where it appears (which runs, which conditions, when), and the measures below that
+   bear on it.
+
+Output: `docs/properties/<name>.md` plus figures, and an index page. Check on two cards first
+(parasite, hypercycle) against the 2024 paper's Figures 3, 4, 10 and 11. **Stop and send the two
+cards before generating the rest.**
+
+## Measures (which to keep from the 2024 OE paper, and new ones)
+
+Keep:
+- population over time;
+- reaction-class time series (their Figs 10-11): the core per-property dynamics plot;
+- string-length heat map (Fig 8): shows architecture shifts as bands appear and disappear;
+- top-species trajectories (Fig 6);
+- per-species self-replication test (Fig 9).
+
+Generalise:
+- toggle-use heat map (Fig 12) -> heat map of any mechanism feature from M3 (execution switches,
+  loop passes, gate use). This is where the `^A` gate shows up.
+
+Drop or demote:
+- QNN (only comparative, dominated by churn, totals depend on where sampling starts);
+- summary violins (the paper's own conclusion is that summary statistics don't help);
+- unique-species totals (exact-sequence identity is inflated by junk).
+
+New:
+- survival curves by condition, and median/band versions of every property plot across runs;
+- death analysis: share of non-self-copiers as a run collapses (dead vs surviving runs);
+- time-shift matrices: parasites from one time against hosts from every other time (arms race vs
+  turnover; findings section 31);
+- novelty against a neutral-drift baseline, so churn is not mistaken for innovation;
+- lineage measures: when architecture transitions happen and what their stepping stones were;
+- spatial measures: segregation and clustering of properties on the grid.
+
+Each measure is a function over the archive-format records (2021 runs and smol runs alike), so the
+same code serves both.
+
 ## Order and stops
 
-M1 -> M2 (stop: send example figures) -> M3 (stop: report clusters) -> M4 -> M5. M5 can run in
-parallel with M3 once M1 exists.
+M1 -> M2 (stop: send example figures) -> M3 (stop: report clusters) -> M4 -> M5 -> M6 (stop: send
+two cards). M5 can run in parallel with M3 once M1 exists; the measures can be built alongside M5.
