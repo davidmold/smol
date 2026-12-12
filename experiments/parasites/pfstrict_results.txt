@@ -125,7 +125,7 @@ Today's observe pf/pf2: all partner-releasers.
 
 B2a M10 w9 (low priority question): 20 random lax-pass/strict-fail sequences (of 652,038; seed
 1211), self-reacted (no --compat): none is partner-releasing. In all 20 the copy is exact and the
-passive unchanged; the active ends shorter (18: by 1-64 symbols) or destroyed (1, len 18). They are
+passive unchanged; the active ends shorter (19, by 1-64 symbols) or destroyed (1, len 18). They are
 copier strands carrying partial copies (e.g. YJ$LW$B^B>C$==?>X$B%OYJ$LW$B^B>C$==?>X): the cut that
 releases the copy takes part of the copier's own string. Count 2 -> strict fail. Rare strings: none
 meets census criteria (2)-(3).
