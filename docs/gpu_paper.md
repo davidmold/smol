@@ -99,3 +99,17 @@ runs with `--drain 100`, marks finished worlds `done` and logs each batch to `ru
 smol appends to its logs even on a fresh run, so a half-run world's files are moved to
 `interrupted_<time>/` and it runs again from the start. Tested in scratch (4 worlds, 2 batches:
 identical to CPU PHASED 1; rerun skips; an interrupted world reruns identically).
+
+**Stage 3 result (12 Dec; `experiments/gpu/stage3_results.txt`).** Nothing survives Holm; the
+rule fixed above gives **no detectable difference at n = 40** (not equivalence; David decides).
+Alive at 2M 16/40 SEQ vs 14/40 PH (difference +0.05, 95% CI [-0.16, +0.25]; matched seeds 10 vs 8,
+McNemar p = 0.82); log-rank p = 0.61 (KM medians 1158k vs 765k, deaths' medians 225k vs 137k).
+Molecules, top-replicator length and self-copy steps, and section 18 parasite share all overlap;
+the smallest raw p is molecules at 0.25M (7110 vs 5641, p = 0.014, Holm 0.19). Parasite share is
+lower in PH at both times (0.35/0.26 at 1M, 0.25/0.18 at 2M) but with wide CIs. 7 (1M) and 10
+(2M) top replicators make no exact self-copy (cross- or inexact replicators) and are left out of
+the self-copy measure. The CIs are wide: survival differences up to ~20 points either way, or
+population shifts of ~20%, cannot be excluded at this n.
+
+Real batch timing (2M steps, cards otherwise idle): 20 box worlds in 1619 s (card 0) and 2393 s
+(card 1), i.e. 30-44 worlds/hour/card at batch 20 (about half the worlds die early).
