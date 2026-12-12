@@ -145,7 +145,7 @@ Top replicator, medians over 10 runs:
   ctl     31 / 28 / 24     203/197/165     2 / 2                2.00-2.07 in every survivor
 (The recomputed pf 2M row, n 10, len 36, q 1, rt 110, differs from section 23's table, n 7, len 38,
 q 2, rt 105, which was computed before all pf runs had reached 2M.)
-Per seed at 2M (pfs '?' 2 = a '?' in the non-coding head in 3 of 5 cases): pfs_complexity.
+Per seed at 2M (pfs '?' 2: in all 5 such seeds the second '?' is in the non-coding head, before the engine): pfs_complexity.
 Reading (not yet in findings): section 23's pf results do not depend on the partner-releasing
 parasites the lax filter let through: with them removed, replicators stay long, keep one '?' test,
 never self-scan, and get steadily faster, as before. n = 10 seeds, descriptive only.
