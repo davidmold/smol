@@ -7,14 +7,15 @@
 # species, each against its drift null, plus regime and exact-copy share per world (11 Dec 2026).
 # Sampling: 100 per window (lang_readouts.sample_steps). All worlds of a language directory are
 # scored, extra seed batches (w60..) included; survival.py uses k = 0..59 only.
-# Usage on aida: l2_readouts.sh L2DIR OUTDIR [CODES]. Needs ~/smenv (numpy, rapidfuzz).
+# Usage on aida: [MODES="gen steps"] [JOBS=6] l2_readouts.sh L2DIR OUTDIR [CODES]. Needs ~/smenv
+# (numpy, rapidfuzz). Memory: 2010's `ab` peaks above 50 GB (aida has 60): run it with nothing else.
 set -u
 L2=$(cd "$1" && pwd); O=$2; mkdir -p "$O"; O=$(cd "$O" && pwd)
 CODES=${3:-"1010 2010 2000 2100 2001 1111 1021 1120"}
 P=${PY:-$HOME/smenv/bin/python}; T=${TOOLS:-$HOME/smol-lang/tools}; S=${SCREEN:-$HOME/smol-lang/target/release/smol-screen}
 J=${JOBS:-6}
 export LR_CACHE=${LR_CACHE:-$O/curves}   # per-world G curves (shared with the windows check)
-for mode in gen steps; do
+for mode in ${MODES:-gen steps}; do
   for code in $CODES; do
     d=$O/$mode/$code; mkdir -p $d/nulls
     $P $T/lang_readouts.py windows $L2/$code $L2/1010 $d/windows.tsv --mode $mode --horizon 2000000 --n 20 2> $d/windows.log

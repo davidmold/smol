@@ -150,11 +150,13 @@ def cmd_windows(a):
         # one set of boundaries for all the language's worlds
         ref = [c for c in curves(worlds(a.classic)) if alive_in(c, H)]
         targets = [statistics.median(g_at(c, w * H // n) for c in ref) for w in range(n + 1)]
-        # alive at the end of the run: the log reaches NSTEPS (an extinct world's log stops early,
-        # and its last row still has molecules)
-        nsteps = int(conf(ws[0])["NSTEPS"])
+        # alive at the end of the run: the log reaches the language's last logged step (an extinct
+        # world's log stops early, and its last row still has molecules). Not w0's NSTEPS: an
+        # extension (l2x.sh) runs past it without updating run.conf, and a world that died between
+        # the two ends would count as alive and cut the median curve short (fixed 12 Dec 2026)
+        nsteps = max(c[-1][0] for c in cs if c)
         own = [c for c in cs if c and alive_in(c, nsteps)]
-        end = min(c[-1][0] for c in own)
+        end = nsteps
         grid = np.arange(0, end + 1, 1000)
 
         def on_grid(c):
