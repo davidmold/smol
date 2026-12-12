@@ -129,3 +129,23 @@ passive unchanged; the active ends shorter (19, by 1-64 symbols) or destroyed (1
 copier strands carrying partial copies (e.g. YJ$LW$B^B>C$==?>X$B%OYJ$LW$B^B>C$==?>X): the cut that
 releases the copy takes part of the copier's own string. Count 2 -> strict fail. Rare strings: none
 meets census criteria (2)-(3).
+
+----- Dec 12: section 23's pf arm rerun with PFSTRICT 1 (pfs) -----
+aida ~/smol/runs/pfree/pfs/s201-s210: pf's run.conf + PFSTRICT 1 (same seeds, old rules), 2M,
+binary ~/smol-pfstrict/target/release/smol (md5 7938a041). Measured with section 23's scripts
+(aida ~/smol/runs/complexity.py, expo_dir.py; pfs_measure.sh), ctl and pf measured again alongside:
+pfree_pfs_{complexity,expo,survival,blocked}.txt. Check: in pfs no lax-pass/strict-fail species
+ever has a molecule in popdy (all 10 runs), i.e. the filter removes them.
+
+Survival: pfs 10/10 (pf 10/10, ctl 5/10). Blocked products per run about 0.9-1.4M (pf 0.9-1.4M).
+Top replicator, medians over 10 runs:
+          len 200k/1M/2M   rt 200k/1M/2M   '?' (to 1.5M / 2M)   self-scan (300k, 1M, 2M snapshots)
+  pf      60 / 42 / 36     208/151/110     1 / 1                ~1.00 in 29 of 30 (s210 2M: 2.00)
+  pfs     59 / 44 / 38     214/154/126     1 / 1.5              1.00-1.03 in 30 of 30
+  ctl     31 / 28 / 24     203/197/165     2 / 2                2.00-2.07 in every survivor
+(The recomputed pf 2M row, n 10, len 36, q 1, rt 110, differs from section 23's table, n 7, len 38,
+q 2, rt 105, which was computed before all pf runs had reached 2M.)
+Per seed at 2M (pfs '?' 2 = a '?' in the non-coding head in 3 of 5 cases): pfs_complexity.
+Reading (not yet in findings): section 23's pf results do not depend on the partner-releasing
+parasites the lax filter let through: with them removed, replicators stay long, keep one '?' test,
+never self-scan, and get steadily faster, as before. n = 10 seeds, descriptive only.

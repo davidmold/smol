@@ -1,0 +1,30 @@
+pfsview/ctl/s201 Step 2000000
+pfsview/ctl/s202 EXTINCT at step 166726
+pfsview/ctl/s203 EXTINCT at step 306996
+pfsview/ctl/s204 Step 2000000
+pfsview/ctl/s205 EXTINCT at step 107577
+pfsview/ctl/s206 Step 2000000
+pfsview/ctl/s207 Step 2000000
+pfsview/ctl/s208 EXTINCT at step 268266
+pfsview/ctl/s209 EXTINCT at step 73198
+pfsview/ctl/s210 Step 2000000
+pfsview/pf/s201 Step 2000000
+pfsview/pf/s202 Step 2000000
+pfsview/pf/s203 Step 2000000
+pfsview/pf/s204 Step 2000000
+pfsview/pf/s205 Step 2000000
+pfsview/pf/s206 Step 2000000
+pfsview/pf/s207 Step 2000000
+pfsview/pf/s208 Step 2000000
+pfsview/pf/s209 Step 2000000
+pfsview/pf/s210 Step 2000000
+pfsview/pfs/s201 Step 2000000
+pfsview/pfs/s202 Step 2000000
+pfsview/pfs/s203 Step 2000000
+pfsview/pfs/s204 Step 2000000
+pfsview/pfs/s205 Step 2000000
+pfsview/pfs/s206 Step 2000000
+pfsview/pfs/s207 Step 2000000
+pfsview/pfs/s208 Step 2000000
+pfsview/pfs/s209 Step 2000000
+pfsview/pfs/s210 Step 2000000
