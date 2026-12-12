@@ -485,7 +485,7 @@ impl Local {
         if let Some(&b) = w.selfcopy.get(seq).or_else(|| self.selfcopy_new.get(seq)) {
             return b;
         }
-        let ok = self_copy_probe(seq, &mut self.al, &w.tab, w.bindlen, w.bind_t, &w.chem);
+        let ok = self_copy_probe(seq, &mut self.al, &w.tab, w.bindlen, w.bind_t, &w.chem, w.pf_strict);
         self.selfcopy_new.insert(seq.to_vec(), ok);
         ok
     }

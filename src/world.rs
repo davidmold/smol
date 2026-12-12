@@ -274,6 +274,7 @@ pub struct World {
     /// PARASITEFREE and its cache: sequence -> can copy itself
     parasite_free: u8,
     pf_prob: f64,
+    pf_strict: bool,
     selfcopy: HashMap<Vec<u8>, bool>,
     acted: Vec<u64>,
     /// per molecule slot: DEAD, FREE or BOUND, mirroring `alive` and `bond`, so the scans over
@@ -386,6 +387,7 @@ impl World {
             al: Aligner::new(),
             parasite_free: cfg.parasite_free,
             pf_prob: cfg.pf_prob,
+            pf_strict: cfg.pf_strict,
             selfcopy: HashMap::new(),
             acted: Vec::new(),
             slot: Vec::new(),
@@ -815,7 +817,7 @@ impl World {
         if let Some(&b) = self.selfcopy.get(seq) {
             return b;
         }
-        let ok = self_copy_probe(seq, &mut self.al, &self.tab, self.bindlen, self.bind_t, &self.chem);
+        let ok = self_copy_probe(seq, &mut self.al, &self.tab, self.bindlen, self.bind_t, &self.chem, self.pf_strict);
         self.selfcopy.insert(seq.to_vec(), ok);
         ok
     }
@@ -824,6 +826,13 @@ impl World {
     /// "cannot copy itself" test (experiments/b2/B2_PLAN.md).
     pub fn self_copies(&mut self, seq: &[u8]) -> bool {
         self.can_self_copy(seq)
+    }
+
+    /// Switch the probe to strict (net gain) or lax for tools (smol-selfcopy --strict). Clears
+    /// the cache, which holds results of one mode only.
+    pub fn set_selfcopy_strict(&mut self, strict: bool) {
+        self.pf_strict = strict;
+        self.selfcopy.clear();
     }
 
     /// near: the molecule that made the product; other: its partner in the reaction.
@@ -1787,7 +1796,16 @@ impl World {
 }
 
 /// The PARASITEFREE probe (see World::can_self_copy), uncached.
-fn self_copy_probe(seq: &[u8], al: &mut Aligner, tab: &Table, bindlen: usize, bind_t: f64, chem: &ChemParams) -> bool {
+///
+/// Lax (default): true as soon as an exact copy of `seq` is released, whatever then happens to
+/// the two reactants (a reaction that releases a copy while cutting its partner to nothing
+/// passes).
+///
+/// Strict (PFSTRICT 1, smol-selfcopy --strict): the reaction runs to its end (or the step cap)
+/// and passes only on net gain: more than 2 copies of `seq` among {final active, final passive,
+/// released products}, as Rstringmol's SelfReplicator (reaction_type.R). A destroyed reactant
+/// has an empty string and counts 0. At the step cap the strings are counted as they stand.
+fn self_copy_probe(seq: &[u8], al: &mut Aligner, tab: &Table, bindlen: usize, bind_t: f64, chem: &ChemParams, strict: bool) -> bool {
     let mut comp = Vec::with_capacity(seq.len());
     let sw = crate::bind_align(seq, seq, al, tab, &mut comp);
     let p = bind_prob_rule(&sw, bindlen, bind_t);
@@ -1806,13 +1824,19 @@ fn self_copy_probe(seq: &[u8], al: &mut Aligner, tab: &Table, bindlen: usize, bi
             let mut ctx = Ctx { tab, al: &mut *al, params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
             for _ in 0..5000 {
                 let o = exec_step(&mut ptr, &mut own, &mut partner, &mut ctx, &mut rng, &mut prods);
-                if prods.iter().any(|q| &q[..] == seq) {
+                if !strict && prods.iter().any(|q| &q[..] == seq) {
                     ok = true;
                     break;
                 }
                 if o != Outcome::Continue {
                     break;
                 }
+            }
+            if strict {
+                let n = prods.iter().filter(|q| &q[..] == seq).count()
+                    + (own.seq() == seq) as usize
+                    + (partner.seq() == seq) as usize;
+                ok = n > 2;
             }
             if ok {
                 break;

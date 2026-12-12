@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """B2a Stage 1 census (experiments/b2/B2_PLAN.md, "Census"): per world, every 100k.
 
-    census.py [--every 100000] [--selfcopy BIN] [--out DIR] WORLD_DIR [WORLD_DIR ...]
+    census.py [--every 100000] [--tmax T] [--strict] [--selfcopy BIN] [--out DIR] WORLD_DIR [WORLD_DIR ...]
 
 The worlds given are ONE arm: criterion (4')'s null is pooled over them.
 
@@ -47,13 +47,13 @@ def species_seqs(w, ids):
                 out[int(p[0])] = p[4]
     return out
 
-def members(w, every):
+def members(w, every, tmax=None):
     snaps = defaultdict(list)
     with gzip.open(os.path.join(w, "vesmembers.tsv.gz"), "rt") as f:
         for l in f:
             q = l.rstrip("\n").split("\t")
             t = int(q[0])
-            if t % every == 0:
+            if t % every == 0 and (tmax is None or t <= tmax):
                 snaps[t].append([int(x) for x in q[4].split(",")])
     return snaps
 
@@ -77,10 +77,12 @@ def copies(w, steps, every):
                     small[t][0].add(a); small[t][1].add(c)
     return big, small
 
+STRICT = []  # ["--strict"] with --strict: smol-selfcopy's net-gain probe (PFSTRICT)
+
 def selfcopy_probe(binary, conf, seqs, cache):
     todo = [q for q in seqs if q not in cache]
     if todo:
-        r = subprocess.run([binary, conf], input="\n".join(todo) + "\n", capture_output=True, text=True, check=True)
+        r = subprocess.run([binary] + STRICT + [conf], input="\n".join(todo) + "\n", capture_output=True, text=True, check=True)
         for l in r.stdout.splitlines():
             b, q = l.split("\t", 1)
             cache[q] = b == "1"
@@ -114,10 +116,10 @@ def families(seqs):
         fam[i] = find(i)
     return fam
 
-def stage1(w, every, binary, cache):
+def stage1(w, every, binary, cache, tmax=None):
     """per window: parasite measures and the species meeting (1), (2), (3) with their molecules,
     prevalence q and exact-copied count"""
-    snaps = members(w, every)
+    snaps = members(w, every, tmax)
     steps = sorted(snaps)
     big, small = copies(w, steps, every)
     rows, pre, vesR = [], {}, {}
@@ -251,11 +253,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("worlds", nargs="+", help="the worlds of ONE arm (the (4') null is pooled over them)")
     ap.add_argument("--every", type=int, default=100000)
+    ap.add_argument("--tmax", type=int, default=None, help="windows up to this step only (default: all)")
+    ap.add_argument("--strict", action="store_true", help="criterion (1) by net gain (smol-selfcopy --strict)")
     ap.add_argument("--selfcopy", default=os.path.expanduser("~/smol-b2ko/target/release/smol-selfcopy"))
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
+    if a.strict:
+        STRICT.append("--strict")
     cache = {}
-    Ws = [stage1(w, a.every, a.selfcopy, cache) for w in a.worlds]
+    Ws = [stage1(w, a.every, a.selfcopy, cache, a.tmax) for w in a.worlds]
     null = null_of(Ws)
     tot = [0, 0, 0, 0, 0]
     for W in Ws:
