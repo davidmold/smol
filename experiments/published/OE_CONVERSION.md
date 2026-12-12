@@ -40,8 +40,8 @@ under the paper's rules, every kept checkpoint: 100k; the three new parasite-fre
 
 In the parasite-free worlds (no product is placed unless it can copy itself), the 2024 scheme
 still classes **10-12% of observed reactions as parasitic** (paper-setup worlds: 16-30%). The
-pairwise definition (A copies B, but neither B copies A nor A copies itself... in that pair)
-includes asymmetric copying between two molecules that are each able to copy themselves. So
+pairwise definition (in the A-B reaction one partner gains a copy, and the other gains none in
+either order) includes asymmetric copying between two molecules that can each copy themselves. So
 roughly half of the "parasitic" signal at the paper's typical levels arises without any molecule
 that cannot replicate. Caveat: the parasite-free worlds were scanned only to 680k steps, against
 2M for the rest.
