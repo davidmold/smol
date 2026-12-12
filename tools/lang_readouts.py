@@ -367,6 +367,12 @@ def cmd_ab(a):
         nef = {int(x): int(y) for x, y in (l.split("\t") for l in open(os.path.join(nd, "exact.tsv")))}
         ef = exact_first(d)
         scr.run([seq[x] for w in ws for x in A[w]] + [sqn[x] for w in ws for x in An[w]])
+        # keep only the A_w species (pass 2 reads no others): whole species tables for every world
+        # at once exceeded aida's 60 GB in 2010, whose inexact copying makes millions of species
+        keep = set().union(*A); keep_n = set().union(*An)
+        seq = {s: seq[s] for s in keep}; sqn = {s: sqn[s] for s in keep_n}
+        ef = {s: t for s, t in ef.items() if s in keep or s in keep_n}
+        nef = {s: t for s, t in nef.items() if s in keep_n}
         worlds_ok.append((k, "ok", dict(b=b, n=n, A=A, live=live, seq=seq, An=An, ln=ln, sqn=sqn, nef=nef, ef=ef, ws=ws,
                                          m=float(conf(d).get("MUTATE", 0.0002)), curve=gen_curve(d))))
     # pass 2: per world, the real readouts, and the null lineages for (b)
