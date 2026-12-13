@@ -725,3 +725,38 @@ a stable two-family structure, consistent with the high (a)). One exception: 112
 2.1M (just past its matched horizon, 2.07M): self-copying 0.46-0.55, cross 0.04-0.20, two families
 of one lineage (`EWLHHREWWKR...`, 27-30 and 82-83 symbols). So a network can be replaced by a
 self-copier; 1 of 4 within the tracked span.
+
+### Sensitivity: viability of the exact-copying "collapsed" worlds (13 Dec 2026; `viasens.py`, `~/gpuruns/lang/viasens`)
+
+The 11 worlds above (exact share >= 0.9, non-viable top species), top 3 late species (late A_w
+molecules summed over windows n-5..n-1, as in `ab`), each reacted with itself, mutation off, seeds
+1-10 (`smol-react --self`); a pass is the viability rule per reaction (ends normally, an exact copy,
+>= 3 exact molecules out); viable = >= 8 of 10. No relabelling: sensitivity only.
+
+- **None reclassifies:** the top species fails 0/10 in all 11 (every result is 0/10 or 10/10).
+- But in all 11 a species passing 10/10 is 2nd or 3rd (3.6-12.4% of late abundant molecules, close
+  to the top's 4.4-12.8%; e.g. 1010 w40: top `$U?>DCK=^A` 0.128, 2nd, viable, 0.124). The tops are
+  mostly short (3-15 symbols in 7 of 11, e.g. `$=?>$`) or non-viable relatives of the replicator
+  (29-41 symbols). These are replicator worlds whose most abundant species is a parasite or a
+  non-viable mutant; under a "viable species among the top 3" rule all 11 would be replicator worlds
+  (1111's split would become 19/1/2).
+
+### Just before onset: self-copiers fall first, or cross-copiers rise first? (13 Dec 2026; `preonset.py`, `~/gpuruns/lang/preonset`)
+
+10k bins over onset - 300k to onset + 150k: absolute copies of abundant species by copier, and molecules
+of self-copied vs cross-copied abundant species (>= 50% of their copies in the bin by themselves / by
+another family). Change points read by eye.
+
+| world | cross-copying rises | self-copying falls | order |
+|---|---|---|---|
+| 1021 w34 | ~2k -> 4-7k copies/bin at 220-230k, 11k by 270k | ~10k -> 6k at 250k, 3k at 260k, ~0 by 300k | cross first (~30k earlier) |
+| 1120 w163 | ~4-5k -> 8.5k at 360k, 11.5k at 400k | 11-15k -> 5-6k over 280-320k (with a same-family phase, 2.5-6.6k/bin, 290-350k), 0 at 540k | self first (~80k earlier) |
+| 2000 w174 | 2.6k -> 5.0k at 1.21M | 3.8k -> 1.5k at 1.22M, 0 at 1.36M | together (one bin) |
+| 2100 w229 | 1.3k -> 2.6k at 1.83M, 5.6k at 1.91M | 7k -> 4.6k at 1.81M, 3.5k at 1.82M, 0 at 2.06M | together (self ~20k earlier) |
+
+No single order: 1 cross-first, 1 self-first, 2 within 1-2 bins. Common to all four: (i) cross-family
+copying is present well before onset (15-35% of copies for 100k+ steps; in 2000 w174 cross-copied
+molecules already match self-copied ones 300k before onset); (ii) the population never collapses
+(2.3-9k molecules per bin throughout): the cross-copied families replace the self-copier molecule
+for molecule, not by refilling an emptied world; (iii) after the switch, self-copying lingers at low
+levels for 50-200k steps before reaching 0.
