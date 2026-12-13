@@ -517,3 +517,28 @@ of the run: 1010 0.18, 1111 0.21, 1021 0.15, 1120 0.14, 2000 0.14, 2100 0.13, 20
 (product-born new species copied again: 0.21-0.27). Among the new species the calibrated r
 counted (first placed row in the window), 1010 32-45%, label 0/2 languages ~10-30% were born in
 place.
+
+### (a) rescored with the point-mutation null, matched generations (13 Dec 2026; `l2r3/gen`)
+
+(b), regime, viable and exact shares identical to l2r2 in all 8 languages (b does not use r).
+Surviving worlds; medians; MW = one-sided Mann-Whitney vs 1010 (raw: on real values; null columns:
+on per-world real minus null). `rescore.py l2r2 l2r3 gen [regime]`.
+
+| lang | n | a_all raw (MW) | old null / diff (MW) | point null / diff, >0 (MW) | a_her raw (MW) | point null diff (MW) |
+|---|---|---|---|---|---|---|
+| 1010 | 28 | 18.0 | 15.5 / 3.5 | 4.0 / 17.0, 23/28 | 17.5 | 15.0 |
+| 1111 | 22 | 21.0 (0.40) | 6.0 / 14.0 (0.016) | 2.5 / 18.5, 19/22 (0.35) | 18.0 (0.54) | 15.0 (0.43) |
+| 2010 | 26 | 2.0 (1.0) | 0.0 / 0.0 (0.73) | 9.0 / -7.0, 5/26 (1.0) | 0.0 (1.0) | -8.5 (1.0) |
+| 1021 | 28 | 31.5 (0.11) | 5.5 / 18.0 (0.010) | 2.5 / 30.0, 21/28 (0.036) | 26.0 (0.18) | 24.0 (0.051) |
+| 1120 | 30 | 19.5 (0.59) | 3.0 / 9.0 (0.026) | 2.5 / 16.5, 21/30 (0.41) | 14.0 (0.85) | 12.5 (0.66) |
+| 2000 | 32 | 24.0 (0.31) | 6.0 / 15.0 (0.024) | 1.0 / 23.0, 28/32 (0.13) | 18.0 (0.62) | 16.0 (0.36) |
+| 2100 | 38 | 25.5 (0.29) | 5.0 / 18.5 (0.014) | 1.5 / 23.5, 29/38 (0.12) | 20.5 (0.42) | 18.5 (0.20) |
+| 2001 | 18 | 25.5 (0.46) | 3.5 / 6.5 (0.056) | 1.0 / 24.5, 15/18 (0.15) | 19.0 (0.77) | 17.5 (0.53) |
+
+With the point null every language except 2010 is above its null (Wilcoxon p <= 0.003 on a_all);
+only 1021 beats classic on a_all (0.036), borderline on a_her (0.051); raw (a) shows no language
+beating classic. By regime: in replicator worlds no language beats classic (1021 a_all 0.033, n 7);
+in no-replicator worlds every label 0/2 language "beats" classic (MW 0.003-0.032) because classic's
+7 such worlds (collapsed copying) sit below the point null (real 7, null 13), as do 2010's 23 (real
+1, null 12): in collapsed worlds the point null, which keeps exact copying, out-innovates the real
+run. 2010 is below its point null overall (5/26 above).
