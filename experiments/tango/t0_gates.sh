@@ -135,8 +135,11 @@ g0pid=$!
 (cd $d/gpu/w1 && $NEW/smol-gpu run --device 1 */run.conf --log out.txt > batch.out 2> batch.err; st=$?; for w in */; do echo $st > $w/status; done)
 wait $g0pid
 echo "GPU batches (81 + 54 worlds, 50k): $(( $(date +%s) - t0 )) s" >> $d/timing.txt
+(cd $d/chk/w0 && $NEW/smol-gpu run --device 0 */run.conf --check --log log.txt > out.txt 2>&1; echo $? > status) &
+(cd $d/chk/w1 && $NEW/smol-gpu run --device 1 */run.conf --check --log log.txt > out.txt 2>&1; echo $? > status)
+wait $!
+while [ ! -f $d/chk/w0/status ]; do sleep 5; done
 for x in w0 w1; do
-  (cd $d/chk/$x && $NEW/smol-gpu run --device 0 */run.conf --check --log log.txt > out.txt 2>&1; echo $? > status)
   n=$(ls -d $d/chk/$x/*/ | wc -l)
   if [ "$(cat $d/chk/$x/status)" = 0 ] && grep -q "check: 2000 steps identical" $d/chk/$x/out.txt; then
     say "G2 --check $x: $n worlds (one batch) x 2000 steps: identical every step"
