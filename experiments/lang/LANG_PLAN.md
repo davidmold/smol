@@ -442,3 +442,23 @@ come mostly from that; b_her's purifying null is near 0 everywhere (too weak to 
 "no-replicator" mixes 2010's inexact copying (exact share 0.12) with exactly copied but not
 self-viable dominants (exact 0.92-0.96, viable share 0) in the other languages. Steps-matched pass
 (secondary) still running.
+
+### Why classic's (a) null is ~3x the others' (12 Dec 2026; diagnosis only, nothing rerun)
+
+- The null's new families are almost all mutants the null itself made (1010 83/85 new species,
+  1111 55/55, 2000 63/68 in 6 worlds each), about 3 edits (1-14) from their real ancestor, often
+  short (length <= 4: 26-41 of them). Standing diversity at the null's start is not the source.
+- Null novelty scales with x = r x (null generations per window) / (0.25 x median length): edits per
+  lineage per window, in units of the family distance. Generations per window are ~50 everywhere
+  (scaled DECAY), so x is r / L. Medians: 1010 0.123; others 0.055-0.069. Spearman a_null vs x over
+  170 worlds (r < 0.1) +0.43, within classic +0.78. Non-classic worlds with x in classic's
+  interquartile range: median a_null 14 vs classic's 19 (most of the 15.5 vs 3-6 gap).
+- x is high in classic for two reasons: short molecules (median 26 vs 44-58 in the label 0/2
+  languages; 1111 is also 26) and r at 1.54x the point-mutation expectation 2 x MUTATE x L (all
+  others 0.67-0.86x; 1111 0.86x). In typical classic worlds 20-46% of new placed species are 5+
+  edits from their template at unchanged length (1111, 2100: 6-23%); the null turns each of them
+  into one random edit, so it mutates classic lineages faster than mutation does.
+- Unexplained: classic stays ~5 above other languages at matched x (OLS classic term +6.7, R2 0.20);
+  26 worlds with r > 0.1 (inexact-copying collapse) have null novelty 0 and were left out of the
+  fits; 30-40% of "new" placed species measure 0 edits from the template column of copies.tsv in
+  every language (not understood; counted in r).
