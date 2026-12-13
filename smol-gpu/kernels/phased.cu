@@ -274,12 +274,22 @@ struct DevWorld {
     u32* vlist;         // per world: 2 x nves, the occupied vesicles in index order, and each one's place
     // the 2021 paper's rules (docs/gpu_paper.md), per world: OLD_* bits; null when no world uses them
     u32* oldr;
+    // POINTERS / POINTERS_WEND (docs/two_to_tango.md section 2), per world: PC_* bits; null when
+    // every world of the batch has the default (2222, WEND 0, FEND 0)
+    u32* ptrc;
 };
 
 // OLD_*: per-world bits of P.oldr
 #define OLD_PARTNER 1u   // COMPAT_PARTNER: the first free neighbour in scan order (World::scan_order)
 #define OLD_TURN 2u      // ENCOUNTER_TURN: a failed encounter also uses up the partner's turn
 #define OLD_DELETION 4u  // COMPAT_DELETION: a copy-deletion also skips the next instruction
+
+// PC_*: per-world bits of P.ptrc. Bit k (k = PI, PR, PW, PF): pointer k is fixed; bit 4 + k: the
+// side it is fixed on (1 = own strand, 0 = partner's, as Ptr::side); PC_WEND: POINTERS_WEND;
+// PC_FEND: POINTERS_FEND
+#define PC_WEND 0x100u
+#define PC_FEND 0x200u
+__device__ __forceinline__ bool pc_held(u32 pc, int k, u32 s) { return ((pc >> k) & 1u) && ((pc >> (4 + k)) & 1u) != s; }
 
 // the batch stopped before this step (an early drain): every kernel of the step does nothing
 __device__ __forceinline__ bool halted(const DevWorld& P, u32 sidx) {
@@ -890,6 +900,8 @@ struct Act {
     __device__ __forceinline__ bool en() const { return E && P.energy; }
     __device__ __forceinline__ bool ol() const { return E && P.offlog; }
     __device__ __forceinline__ u32 ly() const { return E ? P.lysis : 0; }
+    // POINTERS (PC_* bits) of this world; 0: the default
+    __device__ __forceinline__ u32 pc() const { return P.ptrc ? P.ptrc[w] : 0u; }
     u32 w, base, t;  // world, its first cell, thread
     u32 now;
     u32 vb, vi, vk;  // VESICLES: the vesicle's first cell (global), its index, the action's number
@@ -1252,9 +1264,13 @@ struct Act {
         switch (c) {
         case '$': {
             u32 len = label_len(buf(G[sI]), ip);
+            // POINTERS rule 4: a fixed F is not moved to the other side
+            bool held = pc_held(pc(), PF, sI);
             if (len == 0) {
-                p.set_side(PF, sI);
-                p.set(PF, ip);
+                if (!held) {
+                    p.set_side(PF, sI);
+                    p.set(PF, ip);
+                }
             } else {
                 u32 sF = p.sd(PF);
                 Al a = al(buf(G[sI]) + ip + 1, len, buf(G[sF]), C(G[sF]).len);
@@ -1265,7 +1281,7 @@ struct Act {
                 float rno = (float)rng.f64();
                 if (rno < prob) {
                     p.set(PF, a.e2);
-                } else {
+                } else if (!held) {
                     p.set_side(PF, sI);
                     p.set(PF, ip + len);
                 }
@@ -1277,15 +1293,19 @@ struct Act {
             u8 m = at(buf(G[sI]), ip + 1);
             int tg = m == 'B' ? PR : m == 'C' ? PW : PI;
             u32 fs = p.sd(PF), fp = p.get(PF);
-            p.set_side(tg, fs);
-            p.set(tg, fp);
+            // POINTERS rule 3: a fixed pointer moves to F only if F is on its side
+            if (!pc_held(pc(), tg, fs)) {
+                p.set_side(tg, fs);
+                p.set(tg, fp);
+            }
             p.bump(PI, 1);
             break;
         }
         case '^': {
             u8 m = at(buf(G[sI]), ip + 1);
             int tg = m == 'A' ? PI : m == 'B' ? PR : m == 'C' ? PW : PF;
-            p.side ^= 1u << tg;
+            // POINTERS rule 2: `^` aimed at a fixed pointer does nothing
+            p.side ^= (1u << tg) & ~pc();
             p.bump(PI, 1);
             break;
         }
@@ -1385,14 +1405,15 @@ struct Act {
                     if (p.pos[2 * k] > plen) p.pos[2 * k] = plen;
             } else {
                 for (int k = 0; k < 4; k++) p.pos[2 * k] = 0;
-                p.side = 0xf;
+                u32 m = pc() & 0xfu;  // POINTERS: fixed sides are kept (the reaction ends here)
+                p.side = (p.side & m) | (0xfu & ~m);
             }
             if (alen > 0) {
                 for (int k = 0; k < 4; k++)
                     if (p.pos[2 * k + 1] > alen) p.pos[2 * k + 1] = alen;
             } else {
                 for (int k = 0; k < 4; k++) p.pos[2 * k + 1] = 0;
-                if (plen > 0) p.side = 0;
+                if (plen > 0) p.side &= pc() & 0xfu;
             }
             if (alen == 0) return ACTIVE_DESTROYED;
             if (plen == 0) return PASSIVE_DESTROYED;
@@ -1479,6 +1500,20 @@ struct Act {
             ca.pos[2 * k + 1] = (u16)ai;
         }
         ca.side = 0xf;
+        if (u32 q = pc()) {
+            // POINTERS rule 1: fixed pointers start on their side; POINTERS_WEND / _FEND: a fixed
+            // W / F at the end of its strand
+            u32 m = q & 0xfu;
+            ca.side = (u8)((0xfu & ~m) | ((q >> 4) & m));
+            if ((q & PC_WEND) && (m & (1u << PW))) {
+                u32 s = (q >> (4 + PW)) & 1u;
+                ca.pos[2 * PW + s] = (u16)(s ? ca.len : cp.len);
+            }
+            if ((q & PC_FEND) && (m & (1u << PF))) {
+                u32 s = (q >> (4 + PF)) & 1u;
+                ca.pos[2 * PF + s] = (u16)(s ? ca.len : cp.len);
+            }
+        }
         ca.sp_act = ca.sp;
         ca.sp_pas = cp.sp;
         ca.p0 = __float_as_uint(p);

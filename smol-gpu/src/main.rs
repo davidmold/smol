@@ -512,12 +512,27 @@ struct DevWorld {
     vw: u64,
     vlist: u64,
     oldr: u64,
+    ptrc: u64,
 }
 unsafe impl DeviceRepr for DevWorld {}
 
 /// The 2021 paper's rules as phased.cu's OLD_* bits (docs/gpu_paper.md).
 fn old_rules(c: &Config) -> u32 {
     c.compat_partner as u32 | (c.encounter_turn as u32) << 1 | (c.compat_deletion as u32) << 2
+}
+
+/// POINTERS / POINTERS_WEND as phased.cu's PC_* bits (docs/two_to_tango.md section 2): bit k,
+/// pointer k (I R W F) is fixed; bit 4 + k, its side (1 own strand, 0 partner's); 0x100, WEND;
+/// 0x200, FEND.
+fn ptr_rules(c: &Config) -> u32 {
+    let mut v = 0u32;
+    for (k, &d) in c.pointers.iter().enumerate() {
+        if d != 2 {
+            // 0 partner (side 0), 1 own (side 1), 2 toggleable
+            v |= 1 << k | (d as u32) << (4 + k);
+        }
+    }
+    v | (c.pointers_wend as u32) << 8 | (c.pointers_fend as u32) << 9
 }
 
 /// The drain's small per-world values, in one device buffer (one download): offsets in u32
@@ -895,6 +910,9 @@ impl Dev {
         // the old rules, per world (null when no world of the batch uses them)
         let oldv: Vec<u32> = runs.iter().map(|r| old_rules(&r.cfg)).collect();
         let oldr = if oldv.iter().any(|&o| o != 0) { Some(s.clone_htod(&oldv[..]).unwrap()) } else { None };
+        // POINTERS, per world (null when every world has the default)
+        let pcv: Vec<u32> = runs.iter().map(|r| ptr_rules(&r.cfg)).collect();
+        let ptrc = if pcv.iter().any(|&o| o != 0) { Some(s.clone_htod(&pcv[..]).unwrap()) } else { None };
         let vw = s.alloc_zeros::<f64>(on(vdchem, nw * nves)).unwrap();
         let vlist = s.alloc_zeros::<u32>(on(vdchem, 2 * nw * nves)).unwrap();
         let strand1 = s.alloc_zeros::<u8>(on(vdchem && dbgon, nw * ncells * MAXB)).unwrap();
@@ -1032,6 +1050,7 @@ impl Dev {
             vw: ptr(&vw, s),
             vlist: ptr(&vlist, s),
             oldr: oldr.as_ref().map_or(0, |v| ptr(v, s)),
+            ptrc: ptrc.as_ref().map_or(0, |v| ptr(v, s)),
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
@@ -1040,6 +1059,7 @@ impl Dev {
             Box::new(vmark), Box::new(vcnt), Box::new(vev), Box::new(vrank), Box::new(vperm), Box::new(vborn2), Box::new(vturn2),
             Box::new(vcell2), Box::new(vstrand2), Box::new(vskey2), Box::new(vmig), Box::new(wtab), Box::new(vlist),
             Box::new(oldr),
+            Box::new(ptrc),
         ];
         Dev {
             bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,

@@ -18,11 +18,19 @@ constrain where each of the four pointers may be once a pair has bound.
 
 ## 2. The switch: `POINTERS abcd`
 
-Four digits, one per pointer in the order I (instruction), R (read), W (write), F (flow), using the
-status document's cases: **1** fixed on string 1 (the executing molecule's own strand), **2** fixed
-on string 2 (the partner's strand), **3** toggleable (as now). Default `3333`, which must take
-exactly the current code path. 3^4 = **81 conditions**, named as in the status document, e.g.
-`I1R2W1F3` for `POINTERS 1213`; outputs and plots use these names.
+Four digits, one per pointer in the order I (instruction), R (read), W (write), F (flow). The
+digits match the code's side numbers (Susan, 13 Dec 2026): **0** fixed on side 0 (the partner's
+strand), **1** fixed on side 1 (the executing molecule's own strand), **2** toggleable (as now).
+Default `2222`, which must take exactly the current code path. 3^4 = **81 conditions**, named e.g.
+`I1R0W1F2` for `POINTERS 1012`; outputs and plots use these names. (Until 13 Dec the digits were
+1 own, 2 partner, 3 toggleable, default `3333`; the parser now rejects a 3 with a message saying
+the scheme changed. Old name to new: digit 1 stays 1, 2 becomes 0, 3 becomes 2.)
+
+`LOCK_TOGGLE <letters>` is another way to write `POINTERS` for Simon's narrowed set (status
+document 3.3, item 2: each pointer locked on string 1 or toggleable): the listed letters are fixed
+on the own strand (1), the others toggleable (2); `LOCK_TOGGLE IW` = `POINTERS 1212`,
+`LOCK_TOGGLE -` = `2222`. Error if `POINTERS` is also given. These 16 conditions are also named
+`L_<letters>` (e.g. `L_IRWF` = `I1R1W1F1`).
 
 **How a pointer changes side in the current code** (`src/reaction.rs`, which matches the C++
 reference code; a `Pointers` value holds, for each pointer, a position on *each* strand and a side
@@ -54,23 +62,25 @@ this spec follows:
 5. No other code path changes a side; check, and list in the code, every place that writes
    `side[..]` (including `clamp_ptrs` and anything world-level).
 
-**Option `POINTERS_WEND 1`** (Susan's question 5; default 0): at binding, a W that is fixed (`S`
-or `O`) starts at the **end** of its strand instead of the binding-site start, because the
+**Option `POINTERS_WEND 1`** (Susan's question 5; default 0): at binding, a W that is fixed (0
+or 1) starts at the **end** of its strand (one past the last symbol, so copies append; confirmed by
+David, 13 Dec) instead of the binding-site start, because the
 classic replicator needs W there and, with F on the other strand, may not be able to move it
 there itself. Screened both ways in section 4; the evolution runs use whichever the screen and
-Simon choose.
+Simon choose. **`POINTERS_FEND 1`** (Susan, status notes 5.3; default 0) does the same for a fixed
+F, independently of `POINTERS_WEND`.
 
 Rejected with: `VESICLES`, `STRANDCOPY`, `TRANSLATE`, `TWOSIDED`, `DISPLACE`, and the language
 switches of `docs/language_search.md` (one experiment at a time).
 
 ## 3. Gates (Stage T0)
 
-- **Default unchanged:** `POINTERS 3333` byte-identical to main for base.conf (CPU default and
+- **Default unchanged:** `POINTERS 2222` byte-identical to main for base.conf (CPU default and
   PHASED, smol-gpu single and batched) and `smol-react` on `designs/*.txt`.
 - **Properties test** (Susan's suggestion): random bindable string pairs (random letters and
   instructions, lengths 10-80, plus mutants of the designs; at least 100,000 reactions per
   condition sampled over all 81), every step checked: (a) a fixed pointer's side never differs from
-  its fixed side; (b) a toggleable pointer behaves exactly as under `3333` for the same history (a
+  its fixed side; (b) a toggleable pointer behaves exactly as under `2222` for the same history (a
   reference run with the constraint check alone); (c) positions stay within both strands; (d) no
   panic. Plus hand-made unit cases for each rule in section 2.
 - **CPU = GPU:** for every one of the 81 conditions, smol-gpu `--check` for 2,000 steps on a seeded
@@ -110,8 +120,8 @@ argument). **Stop and report** (this table goes to Simon and Susan) before any e
   5-6). The status document says 100 x 125: **which layout is confirmed with Susan and Simon before
   T2** and written into TANGO_PLAN.md; the default is the 121 block.
 - **Not a reproduction run by run:** smol uses a different random generator from the C++ code, so
-  `3333` with the paper's seed does not reproduce the paper's individual runs (smol matches the C++
-  reaction by reaction, and its worlds match statistically). `3333` is the statistical replication
+  `2222` with the paper's seed does not reproduce the paper's individual runs (smol matches the C++
+  reaction by reaction, and its worlds match statistically). `2222` is the statistical replication
   of the paper's control; an exact rerun of a paper run needs the C++ code.
 - **Seeds:** RANDSEED = 18018 + 1001 k, k = 0..39: **40 worlds per condition**, the same 40 in every
   condition (matched). Every world is kept and analysed, **including those that die**.
@@ -141,17 +151,17 @@ and macromutation events (`switchpath.py`).
 last 100k before extinction (a parasite death spike: parasite share above 50% and population
 falling) against other causes (population collapse without parasites, failure to establish).
 
-**Controls:** `I3R3W3F3` (standard Stringmol, the parasite paper's control: expected rich dynamics)
-and the 16 conditions with no 3 (nothing can toggle, expected dull and brittle; `I1R1W1` boring,
+**Controls:** `I2R2W2F2` (standard Stringmol, the parasite paper's control: expected rich dynamics)
+and the 16 conditions with no 2 (nothing can toggle, expected dull and brittle; `I1R1W1` boring,
 status document).
 
 **Primary hypothesis (status document, 4.1.2):** novelty, parasites included, is ordered
-**R1 < R2 < R3**: copying self (R fixed on string 1, cf. Tierra/Avida) gives least, copying other
-(R fixed on string 2) more, and toggleable R (which evolves a mixture) most. Each R level pools 27
+**R1 < R0 < R2**: copying self (R fixed on the own strand, cf. Tierra/Avida) gives least, copying
+other (R fixed on the partner's strand) more, and toggleable R (which evolves a mixture) most. Each R level pools 27
 conditions (the other three pointers' settings), matched seeds. This needs a seed viable at every
 R level; if none is, the comparison uses the closest set and is reported as confounded by seed.
-Measures, each tested for the ordered trend R1 < R2 < R3 (Jonckheere-Terpstra, one-sided), with the
-two pairwise contrasts R1 vs R2 and R2 vs R3 reported alongside:
+Measures, each tested for the ordered trend R1 < R0 < R2 (Jonckheere-Terpstra, one-sided), with the
+two pairwise contrasts R1 vs R0 and R0 vs R2 reported alongside:
 1. parasites emerge (parasite share at least 5% in any window): share of worlds;
 2. late innovation: novelty above the null in the last 500k, surviving worlds;
 3. survival to 2M.

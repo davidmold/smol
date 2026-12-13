@@ -381,6 +381,10 @@ impl World {
                 codon: if cfg.translate && cfg.strandcopy { Some(crate::symbols::codon_table(cfg.translate_seed)) } else { None },
                 translate_stop: cfg.translate_stop,
                 qsearch: cfg.qsearch,
+                pin: crate::reaction::pin_sides(cfg.pointers),
+                pinned: cfg.pointers != crate::reaction::POINTERS_DEFAULT,
+                wend: cfg.pointers_wend,
+                fend: cfg.pointers_fend,
             },
             stats: Stats::default(),
             tab: Table::new(),
@@ -1319,7 +1323,7 @@ impl World {
         let pptr = if self.twosided { Some(Pointers::at_bind(pas_idx, act_idx)) } else { None };
         let orig = if self.energy_on { [self.mols[act].strand.len() as u32, self.mols[pas].strand.len() as u32] } else { [0, 0] };
         let ext = if self.twosided || self.strandcopy { Some(Box::new(BondExt { pptr, ..Default::default() })) } else { None };
-        self.mols[act].bond = Bond::Active { partner: pas, ptr: Pointers::at_bind(act_idx, pas_idx), sp_act, sp_pas, p0: p, copied: 0, orig, ext };
+        self.mols[act].bond = Bond::Active { partner: pas, ptr: Pointers::at_bind_with(act_idx, pas_idx, &self.chem, self.mols[act].strand.len(), self.mols[pas].strand.len()), sp_act, sp_pas, p0: p, copied: 0, orig, ext };
         self.mols[pas].bond = Bond::Passive { partner: act };
         self.slot[act] = BOUND;
         self.slot[pas] = BOUND;
@@ -1818,7 +1822,7 @@ fn self_copy_probe(seq: &[u8], al: &mut Aligner, tab: &Table, bindlen: usize, bi
         for trial in 0..3u64 {
             let mut own = Strand::new(seq, params.maxl);
             let mut partner = Strand::new(seq, params.maxl);
-            let mut ptr = Pointers::at_bind(act_idx, pas_idx);
+            let mut ptr = Pointers::at_bind_with(act_idx, pas_idx, params, seq.len(), seq.len());
             let mut prods: Vec<Vec<u8>> = Vec::new();
             let mut rng = Xoshiro::new(0x5eed + trial);
             let mut ctx = Ctx { tab, al: &mut *al, params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };

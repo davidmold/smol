@@ -25,6 +25,26 @@ impl Pointers {
     pub fn at_bind(own_start: usize, partner_start: usize) -> Self {
         Pointers { pos: [[partner_start as u32, own_start as u32]; 4], side: [1; 4] }
     }
+    /// Binding with POINTERS (docs/two_to_tango.md section 2, rule 1): as `at_bind`, then each
+    /// fixed pointer is put on its side (positions unchanged); with POINTERS_WEND a fixed W, and
+    /// with POINTERS_FEND a fixed F, starts at the end of its strand (its length, one past the
+    /// last symbol: the next write appends). Default 2222 gives exactly `at_bind`.
+    pub fn at_bind_with(own_start: usize, partner_start: usize, params: &ChemParams, own_len: usize, partner_len: usize) -> Self {
+        let mut p = Self::at_bind(own_start, partner_start);
+        if params.pinned {
+            for k in 0..4 {
+                if let Some(s) = params.pin[k] {
+                    p.side[k] = s;
+                }
+            }
+            for (k, on) in [(W, params.wend), (F, params.fend)] {
+                if let (true, Some(s)) = (on, params.pin[k]) {
+                    p.pos[k][s as usize] = if s == 1 { own_len } else { partner_len } as u32;
+                }
+            }
+        }
+        p
+    }
     #[inline]
     pub fn get(&self, p: usize) -> usize {
         self.pos[p][self.side[p] as usize] as usize
@@ -132,6 +152,40 @@ pub struct ChemParams {
     /// QSEARCH: a `?` label test (label of 2+ letters) looks for its label anywhere in the
     /// strand under the read pointer (best local match), not only at the read pointer.
     pub qsearch: bool,
+    /// POINTERS (docs/two_to_tango.md section 2): per pointer I R W F, the side it is fixed on
+    /// (1 = own strand, 0 = partner's), or None (toggleable). `pinned`: any is fixed.
+    pub pin: [Option<u8>; 4],
+    pub pinned: bool,
+    /// POINTERS_WEND: a fixed W starts at the end of its strand at binding
+    pub wend: bool,
+    /// POINTERS_FEND: a fixed F starts at the end of its strand at binding
+    pub fend: bool,
+}
+
+/// POINTERS digits -> ChemParams::pin. The digits are the code's side numbers (Susan, 13 Dec
+/// 2026): 0 = fixed on side 0 (the partner's strand), 1 = fixed on side 1 (the executing
+/// molecule's own strand), 2 = toggleable.
+pub fn pin_sides(pointers: [u8; 4]) -> [Option<u8>; 4] {
+    pointers.map(|d| if d < 2 { Some(d) } else { None })
+}
+
+/// The default POINTERS: every pointer toggleable (the standard chemistry)
+pub const POINTERS_DEFAULT: [u8; 4] = [2; 4];
+
+/// Parse a POINTERS value (four digits 0-2, pointers I R W F). The old scheme (1 own, 2 partner,
+/// 3 toggleable) is refused with a message when a 3 appears.
+pub fn parse_pointers(v: &str) -> Result<[u8; 4], String> {
+    let b = v.as_bytes();
+    if b.contains(&b'3') {
+        return Err(format!(
+            "POINTERS {v}: the digit scheme changed (13 Dec 2026): 0 = fixed on the partner's strand (side 0), \
+             1 = fixed on the own strand (side 1), 2 = toggleable; the default is 2222 (was 1 own, 2 partner, 3 toggleable)"
+        ));
+    }
+    if b.len() != 4 || !b.iter().all(|c| (b'0'..=b'2').contains(c)) {
+        return Err(format!("POINTERS is four digits 0-2 (pointers I R W F: 0 partner, 1 own, 2 toggleable), not {v}"));
+    }
+    Ok([b[0] - b'0', b[1] - b'0', b[2] - b'0', b[3] - b'0'])
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -203,9 +257,13 @@ pub fn exec_step<R: Rng + ?Sized>(
     match c {
         b'$' => {
             let len = label_len(s!(p.side[I]), ip);
+            // POINTERS rule 4: a fixed F is not moved to the other side (I advances as usual)
+            let held = matches!(ctx.params.pin[F], Some(s) if s != p.side[I]);
             if len == 0 {
-                p.side[F] = p.side[I];
-                p.set(F, ip);
+                if !held {
+                    p.side[F] = p.side[I];
+                    p.set(F, ip);
+                }
             } else {
                 ctx.label.clear();
                 let src = s!(p.side[I]);
@@ -218,7 +276,7 @@ pub fn exec_step<R: Rng + ?Sized>(
                 let rno = rng.next_f64() as f32;
                 if rno < prob {
                     p.set(F, al.e2);
-                } else {
+                } else if !held {
                     p.side[F] = p.side[I];
                     p.set(F, ip + len);
                 }
@@ -233,8 +291,11 @@ pub fn exec_step<R: Rng + ?Sized>(
                 _ => I,
             };
             let (fs, fp) = (p.side[F], p.get(F));
-            p.side[target] = fs;
-            p.set(target, fp);
+            // POINTERS rule 3: a fixed pointer moves to F only if F is on its side
+            if !matches!(ctx.params.pin[target], Some(s) if s != fs) {
+                p.side[target] = fs;
+                p.set(target, fp);
+            }
             p.bump(I, 1);
         }
         b'^' => {
@@ -245,7 +306,10 @@ pub fn exec_step<R: Rng + ?Sized>(
                 b'C' => W,
                 _ => F,
             };
-            p.side[target] ^= 1;
+            // POINTERS rule 2: `^` aimed at a fixed pointer does nothing
+            if ctx.params.pin[target].is_none() {
+                p.side[target] ^= 1;
+            }
             p.bump(I, 1);
         }
         b'?' => {
@@ -370,9 +434,12 @@ fn cleave(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, products: &m
                 }
             }
         } else {
+            // (the reaction ends here: PassiveDestroyed; POINTERS: fixed sides are kept)
             for k in 0..4 {
                 p.pos[k][0] = 0;
-                p.side[k] = 1;
+                if ctx.params.pin[k].is_none() {
+                    p.side[k] = 1;
+                }
             }
         }
         if alen > 0 {
@@ -386,7 +453,11 @@ fn cleave(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, products: &m
                 p.pos[k][1] = 0;
             }
             if plen > 0 {
-                p.side = [0; 4];
+                for k in 0..4 {
+                    if ctx.params.pin[k].is_none() {
+                        p.side[k] = 0;
+                    }
+                }
             }
         }
         if alen == 0 {

@@ -648,8 +648,9 @@ impl Local {
         let orig = if w.energy_on { [sh.m(act).strand.len() as u32, sh.m(pas).strand.len() as u32] } else { [0, 0] };
         // STRANDCOPY state (TWOSIDED is rejected under PHASED)
         let ext = if w.strandcopy { Some(Box::new(crate::world::BondExt::default())) } else { None };
+        let (la, lp) = (sh.m(act).strand.len(), sh.m(pas).strand.len());
         let ma = sh.mm(act);
-        ma.bond = Bond::Active { partner: pas, ptr: Pointers::at_bind(act_idx, pas_idx), sp_act, sp_pas, p0: p, copied: 0, orig, ext };
+        ma.bond = Bond::Active { partner: pas, ptr: Pointers::at_bind_with(act_idx, pas_idx, &w.chem, la, lp), sp_act, sp_pas, p0: p, copied: 0, orig, ext };
         ma.bound_at = now;
         ma.strand.dirty = false;
         let mp = sh.mm(pas);

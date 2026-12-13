@@ -60,6 +60,10 @@ every checkpoint, so a resumed run keeps its switches.
 | `TRANSLATE` | 0 | With STRANDCOPY: when `^C` has toggled W to the partner side, `=` reads two letters and writes their codon-table symbol (opcodes pass through) |
 | `TRANSLATE_SEED` | 1 | Seed of the balanced 676 -> 33 codon table (`smol-codon table`) |
 | `TRANSLATE_STOP` | 0 | In translate mode a non-letter pair is a stop codon: the reaction ends |
+| `POINTERS` | 2222 | Two to Tango (`docs/two_to_tango.md`): four digits for the pointers I R W F, matching the code's side numbers: 0 = fixed on the partner's strand (side 0), 1 = fixed on the executing molecule's own strand (side 1), 2 = toggleable. (Scheme changed 13 Dec 2026, from 1 own / 2 partner / 3 toggleable; a 3 is rejected with a message.) A fixed pointer starts on its side at binding (positions as usual); `^` aimed at it does nothing; `>` moves it to F only if F is on its side; a `$` (no label, or a failed search) that would move a fixed F to the other side leaves F alone; I advances as usual in every case. When a cut destroys a strand (the reaction ends), fixed pointers keep their side. Per world on `smol-gpu`. Not with VESICLES, STRANDCOPY, TRANSLATE, TWOSIDED, DISPLACE. `smol-react --pointers abcd` |
+| `LOCK_TOGGLE` | (none) | Another way to write `POINTERS` (Simon's narrowed set): the listed letters of I R W F are fixed on the own strand (1), the others toggleable (2); e.g. `LOCK_TOGGLE IW` = `POINTERS 1212`, `-` = none locked (2222). Error with `POINTERS`, an unknown or repeated letter. Names `L_<letters>`, e.g. `L_IRWF` = I1R1W1F1 |
+| `POINTERS_WEND` | 0 | 1 = at binding, a fixed W starts at the end of the strand it is fixed on (one past the last symbol: position = its length, so the first write appends); no effect on a toggleable W. `smol-react --wend` |
+| `POINTERS_FEND` | 0 | 1 = at binding, a fixed F starts at the end of the strand it is fixed on (one past the last symbol), as `POINTERS_WEND` for W (Susan's suggestion, status notes 5.3); no effect on a toggleable F; independent of `POINTERS_WEND`. `smol-react --fend` |
 
 ## Environment
 
