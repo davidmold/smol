@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
 """Two to Tango T1 screen (docs/two_to_tango.md section 4): which replicators can work in which
-conditions. For each of the 81 POINTERS conditions, POINTERS_WEND 0 and 1, and each candidate
-seed (the classic seed, e57, e21, e32, e36 from designs/evolved.txt; the cross pair A/B from
-designs/cross.txt; optional extra molecules from a private file, never committed):
+conditions. For each of the 81 POINTERS conditions, each applicable start option, and each
+candidate seed (the classic seed, e57, e21, e32, e36 from designs/evolved.txt; the cross pair A/B
+from designs/cross.txt; optional extra molecules from a private file, never committed):
 
-  self-reaction (smol-react --self --pointers abcd [--wend], seeds 1-20, mutation off): P(bind);
-  per seed, a pass = the reaction ends (not the step cap) with an exact copy among the products
-  and net gain (Part B rule: more than 2 exact molecules among the products and the two final
-  reactants, i.e. more out than in); steps per copy over passing seeds; and the commonest outcome
+Start options: plain (both off); WEND (POINTERS_WEND 1) where W is fixed; FEND (POINTERS_FEND 1)
+where F is fixed; WEND+FEND where both are. WEND does nothing to a toggleable W and FEND nothing to
+a toggleable F, so the other combinations duplicate the plain run and are skipped.
+
+  self-reaction (smol-react --self --pointers abcd [--wend] [--fend], seeds 1-20, mutation off):
+  P(bind); per seed, a pass = the reaction ends (not the step cap) with an exact copy among the
+  products and net gain (Part B rule: more than 2 exact molecules among the products and the two
+  final reactants, i.e. more out than in); steps per copy over passing seeds; the commonest outcome
   of failing seeds (what it makes instead);
-  cross pair: A with B both ways (each initiating), the same rule over A's and B's sequences
-  (a pass: ends, an exact copy of the partner made, and more than 2 exact A or B molecules out).
+  cross pair: A with B both ways (each initiating), the same rule over A's and B's sequences (a
+  pass: ends, an exact copy of the partner made, more than 2 exact A or B molecules out).
 
-Viable = P(bind) > 0 and passes in >= 15 of 20 seeds.
+Viable (self-copies) = P(bind) > 0 and passes in >= 15 of 20 seeds.
 
-Writes OUT/screen.tsv (one row per condition x WEND x seed molecule) and OUT/summary.txt: the
-81-row table per seed molecule (viable, steps per copy, what it makes instead), conditions where
-no seed is viable, conditions where POINTERS_WEND changes the answer, and groups of conditions
-that behave identically on every seed (identical smol-react output for every molecule, seed and
-WEND value; candidates for symmetry, not claimed as equivalent).
+Writes OUT/screen.tsv (one row per condition x option x molecule) and OUT/summary.txt: per
+condition and molecule, viable with the plain start, else the start options that rescue it;
+counts per molecule and option; conditions with no viable seed (plain, and under any option);
+options that break a plain-viable molecule; groups of conditions that behave identically on every
+seed (identical smol-react output, plain start: candidates for symmetry, not claimed as
+equivalent). Conditions are named as in the spec (I1R2W1F3 = POINTERS 1213).
 
     screen.py REACT_BINARY DESIGNS_DIR OUT [EXTRA_PAIRS_FILE]   (ends with "done")
 """
@@ -36,10 +41,22 @@ SEEDS = range(1, 21)
 NEED = 15
 CONDS = [f"{i}{r}{w}{f}" for i in "123" for r in "123" for w in "123" for f in "123"]
 SELF = ["seed", "e57", "e21", "e32", "e36"]
+OPTS = {"plain": [], "WEND": ["--wend"], "FEND": ["--fend"], "WEND+FEND": ["--wend", "--fend"]}
 
 
 def name(c):
     return f"I{c[0]}R{c[1]}W{c[2]}F{c[3]}"
+
+
+def options(c):
+    o = ["plain"]
+    if c[2] != "3":
+        o.append("WEND")
+    if c[3] != "3":
+        o.append("FEND")
+    if c[2] != "3" and c[3] != "3":
+        o.append("WEND+FEND")
+    return o
 
 
 def read_pairs(path):
@@ -66,9 +83,8 @@ HEAD = re.compile(r"^(\S+)\s+initiates with (\S+)\s+P\(bind\)=([0-9.]+)\s+copier
 
 
 def parse(text):
-    """smol-react --final output -> list of (x, y, pbind, steps, end, products, final_act, final_pas)"""
-    out = []
-    cur = None
+    """smol-react --final output -> [x, y, pbind, steps, end, products, final_act, final_pas]"""
+    out, cur = [], None
     for l in text.splitlines():
         m = HEAD.match(l)
         if m:
@@ -86,17 +102,15 @@ def parse(text):
     return out
 
 
-def react(path, cond, wend, seed, self_only):
-    a = [EXE, path, "20000", "--final", "--seed", str(seed), "--pointers", cond]
-    if wend:
-        a.append("--wend")
+def react(path, cond, opt, seed, self_only):
+    a = [EXE, path, "20000", "--final", "--seed", str(seed), "--pointers", cond] + OPTS[opt]
     if self_only:
         a.append("--self")
     return subprocess.run(a, capture_output=True, text=True, check=True).stdout
 
 
 def outcome(r, seqs, copied):
-    """pass?, exact copies of `copied`, what it made (for failures)"""
+    """pass?, exact copies of `copied`, steps, what it made (failures)"""
     _, _, pb, steps, end, prods, fa, fp = r
     exact = sum(1 for q in prods if q == copied)
     total = sum(1 for q in prods + [fa, fp] if q in seqs)
@@ -104,6 +118,8 @@ def outcome(r, seqs, copied):
     ok = pb > 0 and ended and exact > 0 and total > 2
     if ok:
         what = "copy"
+    elif pb <= 0:
+        what = "no bind"
     elif not ended:
         what = "step cap"
     elif not prods:
@@ -117,65 +133,80 @@ def outcome(r, seqs, copied):
 
 
 def job(args):
-    cond, wend, seed = args
-    return (cond, wend, seed, react(selff, cond, wend, seed, True), react(crossf, cond, wend, seed, False))
+    cond, opt, seed = args
+    return (cond, opt, seed, react(selff, cond, opt, seed, True), react(crossf, cond, opt, seed, False))
 
 
-jobs = [(c, w, s) for c in CONDS for w in (0, 1) for s in SEEDS]
+jobs = [(c, o, s) for c in CONDS for o in options(c) for s in SEEDS]
 with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
     res = list(ex.map(job, jobs))
 seqs = dict(mols)
 rows = {}
 sig = collections.defaultdict(list)
-for cond, wend, seed, so, co in res:
-    sig[cond].append((wend, seed, re.sub(r"steps/s.*", "", so), co))
+for cond, opt, seed, so, co in res:
+    if opt == "plain":
+        sig[cond].append((seed, so, co))
     for r in parse(so):
-        n = r[0]
-        rows.setdefault((cond, wend, n), []).append((r[2],) + outcome(r, {seqs[n]}, seqs[n]))
+        rows.setdefault((cond, opt, r[0]), []).append((r[2],) + outcome(r, {seqs[r[0]]}, seqs[r[0]]))
     for r in parse(co):
         if r[0] != r[1]:
-            k = f"{r[0]}->{r[1]}"
-            rows.setdefault((cond, wend, k), []).append((r[2],) + outcome(r, {cross["A"], cross["B"]}, cross[r[1]]))
+            rows.setdefault((cond, opt, f"{r[0]}->{r[1]}"), []).append((r[2],) + outcome(r, {cross["A"], cross["B"]}, cross[r[1]]))
 names = [n for n, _ in mols] + ["A->B", "B->A"]
-viable = {}
+V = {}
 with open(os.path.join(OUT, "screen.tsv"), "w") as f:
-    f.write("condition\twend\tmolecule\tpbind\tpasses\tviable\tsteps_per_copy\tinstead\n")
-    for cond in CONDS:
-        for wend in (0, 1):
+    f.write("condition\tstart\tmolecule\tpbind\tpasses\tviable\tsteps_per_copy\tinstead\n")
+    for c in CONDS:
+        for o in options(c):
             for n in names:
-                rs = rows.get((cond, wend, n), [])
+                rs = rows.get((c, o, n), [])
                 pb = rs[0][0] if rs else 0.0
                 passes = sum(1 for x in rs if x[1])
                 cop = sum(x[2] for x in rs if x[1])
                 spc = sum(x[3] for x in rs if x[1]) / cop if cop else float("nan")
                 fails = collections.Counter(x[4] for x in rs if not x[1])
                 inst = "; ".join(f"{k} {v}" for k, v in fails.most_common(2))
-                v = pb > 0 and passes >= NEED
-                viable[(cond, wend, n)] = v
-                f.write(f"{name(cond)}\t{wend}\t{n}\t{pb:.3f}\t{passes}\t{int(v)}\t{spc:.1f}\t{inst}\n")
+                V[(c, o, n)] = pb > 0 and passes >= NEED
+                f.write(f"{name(c)}\t{o}\t{n}\t{pb:.3f}\t{passes}\t{int(V[(c, o, n)])}\t{spc:.1f}\t{inst}\n")
+
+
+def cell(c, n):
+    if V[(c, "plain", n)]:
+        return "V"
+    r = [o for o in options(c)[1:] if V[(c, o, n)]]
+    return "+" + ",".join(r) if r else "."
+
+
 with open(os.path.join(OUT, "summary.txt"), "w") as f:
-    f.write(f"T1 screen: 81 conditions x WEND 0/1 x {len(names)} seed molecules (cross pair both ways), seeds 1-20, "
-            f"viable = P(bind) > 0 and >= {NEED}/20 passes\n\n")
-    f.write("viable per condition (V = viable; WEND 0 / WEND 1):\n")
-    f.write("condition\t" + "\t".join(names) + "\tany\n")
-    for cond in CONDS:
-        cells = []
-        for n in names:
-            cells.append("".join("V" if viable[(cond, w, n)] else "." for w in (0, 1)))
-        anyv = "".join("V" if any(viable[(cond, w, n)] for n in names) else "." for w in (0, 1))
-        f.write(name(cond) + "\t" + "\t".join(cells) + "\t" + anyv + "\n")
-    for w in (0, 1):
-        none = [name(c) for c in CONDS if not any(viable[(c, w, n)] for n in names)]
-        f.write(f"\nno viable seed, WEND {w}: {len(none)}: {' '.join(none)}\n")
+    f.write(f"T1 screen: 81 conditions, start options plain / WEND (W fixed) / FEND (F fixed) / WEND+FEND (both "
+            f"fixed), {len(names)} seed molecules (cross pair both ways), seeds 1-20; viable = P(bind) > 0 and "
+            f">= {NEED}/20 passes\n\n")
+    f.write("per condition: V = self-copies with the plain start; +OPT = fails plain, rescued by these start "
+            "options; . = not viable under any applicable start\n")
+    f.write("condition\t" + "\t".join(names) + "\n")
+    for c in CONDS:
+        f.write(name(c) + "\t" + "\t".join(cell(c, n) for n in names) + "\n")
+    f.write("\nviable conditions per molecule (of 81): plain; rescued by WEND / FEND / WEND+FEND (counted where "
+            "plain fails); viable under some start\n")
     for n in names:
-        f.write(f"viable conditions, {n}: WEND 0 {sum(viable[(c, 0, n)] for c in CONDS)}, WEND 1 {sum(viable[(c, 1, n)] for c in CONDS)}\n")
-    ch = [(name(c), n) for c in CONDS for n in names if viable[(c, 0, n)] != viable[(c, 1, n)]]
-    f.write(f"\nPOINTERS_WEND changes the answer: {len(ch)} (condition, molecule): {' '.join(f'{a}/{b}' for a, b in ch)}\n")
+        pl = sum(V[(c, "plain", n)] for c in CONDS)
+        resc = {o: sum(1 for c in CONDS if o in options(c) and not V[(c, "plain", n)] and V[(c, o, n)]) for o in ("WEND", "FEND", "WEND+FEND")}
+        anyv = sum(1 for c in CONDS if any(V[(c, o, n)] for o in options(c)))
+        f.write(f"  {n}: plain {pl}; rescued: WEND {resc['WEND']}, FEND {resc['FEND']}, WEND+FEND {resc['WEND+FEND']}; any start {anyv}\n")
+    none_pl = [name(c) for c in CONDS if not any(V[(c, "plain", n)] for n in names)]
+    none_any = [name(c) for c in CONDS if not any(V[(c, o, n)] for o in options(c) for n in names)]
+    f.write(f"\nno viable seed with the plain start: {len(none_pl)}: {' '.join(none_pl)}\n")
+    f.write(f"no viable seed under any start option: {len(none_any)}: {' '.join(none_any)}\n")
+    resc_c = [(name(c), n, [o for o in options(c)[1:] if V[(c, o, n)]]) for c in CONDS for n in names if not V[(c, "plain", n)] and any(V[(c, o, n)] for o in options(c)[1:])]
+    f.write(f"\nrescues (condition, molecule: options): {len(resc_c)}\n")
+    for a, b, os_ in resc_c:
+        f.write(f"  {a} {b}: {','.join(os_)}\n")
+    brk = [(name(c), n, o) for c in CONDS for n in names for o in options(c)[1:] if V[(c, "plain", n)] and not V[(c, o, n)]]
+    f.write(f"\nstart options that break a plain-viable molecule: {len(brk)}: {' '.join(f'{a}/{b}/{o}' for a, b, o in brk)}\n")
     groups = collections.defaultdict(list)
     for c in CONDS:
         groups[repr(sorted(sig[c]))].append(name(c))
     multi = sorted((g for g in groups.values() if len(g) > 1), key=len, reverse=True)
-    f.write(f"\nconditions with identical smol-react output for every molecule, seed and WEND value: {len(multi)} groups "
+    f.write(f"\nconditions with identical smol-react output (plain start) for every molecule and seed: {len(multi)} groups "
             f"of 2+ ({sum(len(g) for g in multi)} conditions), {len(groups) - len(multi)} conditions unique\n")
     for g in multi:
         f.write("  " + " ".join(g) + "\n")
