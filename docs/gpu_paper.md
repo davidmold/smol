@@ -58,6 +58,28 @@ long-tailed (1-28% hit the 15,000-step cap, single probes 20-28 ms of CPU), and 
 each of the ~20 phases waits for its slowest probe; the simulated GPU batch reaches about 1.2x
 the whole 12-thread CPU at best, below the 2x bar. The pf controls stay on the CPU.
 
+**Closed (13 Dec).** Would a per-world sequence -> result cache cut the tail? Measured with a
+logging-only build (output byte-identical to the validated binary) on `runs/pfree` pf (PARASITEFREE 1)
+and pfq50 (PARASITEFREE 2, PFPROB 0.5), seeds 201-203, resumed 1M -> 1.2M, plus pf s201 from 0 to 200k:
+
+| world | calls | distinct (= misses) | repeat share | capped (% of distinct) | repeat share of calls to capped | misses/1k steps, first 10k | last 100k |
+|---|---|---|---|---|---|---|---|
+| pf s201 | 7.30M | 44,324 | 0.994 | 4,936 (11%) | 0.71 | 467 | 184 |
+| pf s202 | 7.51M | 56,961 | 0.992 | 6,126 (11%) | 0.64 | 500 | 262 |
+| pf s203 | 6.49M | 67,374 | 0.990 | 7,423 (11%) | 0.60 | 522 | 302 |
+| pfq50 s201 | 3.73M | 16,252 | 0.996 | 1,812 (11%) | 0.80 | 151 | 54 |
+| pfq50 s202 | 4.65M | 11,599 | 0.998 | 1,063 (9%) | 0.75 | 109 | 49 |
+| pfq50 s203 | 4.97M | 29,657 | 0.994 | 3,314 (11%) | 0.80 | 291 | 140 |
+| pf s201 from 0 | 4.26M | 67,976 | 0.984 | 5,484 (8%) | 0.45 | 33 | 375 |
+
+Repeats are 98-99.8% of calls, but the CPU already caches per world (`selfcopy`), and the 5 Dec
+cost counted misses only, so a cache was already assumed (without it, probe work over 200k steps
+would be ~1.34G interpreter steps per pf world instead of 82-126M). The tail is new sequences
+that hit the cap: ~1 in 9 distinct probes, ~90% of probe work (e.g. 74.0M of 82.5M steps in pf
+s201), and a cache cannot remove them. Late miss rates (0.18-0.30 per step in pf) are inside the
+5 Dec range, so its cold start did not bias it much. Worlds share 0-0.4% of probed sequences, so a
+batch-wide cache would not help either. Stage 2 stays closed; PF stays on the CPU.
+
 ## Stage 3: is phased close enough to the sequential update under the old rules?
 
 Findings section 40 compared the updates under the default rules only. Fixed before the runs:

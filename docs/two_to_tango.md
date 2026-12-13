@@ -101,7 +101,10 @@ argument). **Stop and report** (this table goes to Simon and Susan) before any e
 
 ## 5. Stage T2: evolution (GPU)
 
-- **Arena:** the parasite paper's settings, DECAY 0.0005, MUTATE 0.0002, 2M steps, `PHASED 1`.
+- **Arena:** the parasite paper's settings, DECAY 0.0005, MUTATE 0.0002, 2M steps, `PHASED 1`,
+  with the paper's rules on: `COMPAT_PARTNER 1`, `ENCOUNTER_TURN 1`, `COMPAT_DELETION 1` (as in
+  `docs/gpu_paper.md` and `~/smol/runs/observe/base/box.conf`; per world on smol-gpu, gated P0-P6).
+  No `PARASITEFREE`.
   Its archive has two layouts at this size: 125 x 100 with 121 copies of the seed in an 11 x 11
   block at the centre (runs 1-4; our baseline), and 100 x 125 with 51 copies in random pairs (runs
   5-6). The status document says 100 x 125: **which layout is confirmed with Susan and Simon before
