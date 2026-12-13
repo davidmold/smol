@@ -92,3 +92,40 @@ strand's length), so copies append to the strand. Please confirm that is what yo
   run; the checkpoints carry POINTERS and POINTERS_WEND.
 
 **T0 complete (13 Dec 2026).**
+
+## T1: the screen (13 Dec 2026; `screen.py`, build `~/smol-tango-fend`, output `experiments/tango/t1/`)
+
+Self-reaction of each seed (`smol-react --self`, seeds 1-20, mutation off) and the cross pair A/B
+both ways, in all 81 conditions under each applicable start option: plain; WEND where W is fixed;
+FEND where F is fixed; WEND+FEND where both are (the other combinations repeat the plain run).
+Viable = P(bind) > 0 and an exact copy with net gain in >= 15 of 20 seeds. Seeds: the classic seed,
+e57, e21, e32, e36, cross pair A/B. **Not yet screened:** Simon's self-inspecting self-copier and his
+Hogeweg-paper replicator (to be supplied; kept out of the repository).
+
+- **Plain start.** The classic seed, e21 and the cross pair (both ways) are viable in the same 16
+  conditions: I in {1,3}, R in {2,3}, W in {1,3}, F in {1,3}. e57, e32, e36 in 8 of them (R3 only).
+  The 3333 control is viable for every seed. Every cell is all or nothing (0 or 20 of 20 passes); the
+  failures are "no product" in 421 of 479 molecule x condition cells, another product in 57, the
+  step cap in 1.
+- **Same reaction where viable:** each seed's steps per copy is the same in every viable condition
+  (classic 231, e21 103, e57 172, e32 161, e36 126, A/B 145) and the smol-react output is identical:
+  these replicators already keep I and F on their own strand, R on the partner and W on their own
+  strand, so fixing those pointers changes nothing. Fixing any of them on the other strand breaks
+  copying.
+- **Behaviour groups** (identical output for every seed, plain start): 17 groups covering 58
+  conditions, 23 unique. Largest: I1 = I3 and F1 = F3 (and W1 = W3 within some), as above. Candidates
+  for symmetry only for these seeds, not general equivalences.
+- **Start options.** WEND rescues e57, e32 and e36 (97 steps per copy) in 7 conditions where they
+  fail plain: I1R2W1F1, I1R2W1F3, I3R2W1F1, I3R2W1F3 (R2) and I2R1W2F2, I2R1W2F3, I3R1W2F2 (R1). WEND+FEND
+  rescues only where WEND alone does. **FEND alone rescues nothing and breaks nothing.** WEND breaks
+  e57, e32, e36 in the R3 W1 conditions (I1R3W1F1, I1R3W1F3, I3R3W1F1, I3R3W1F3; also with FEND where
+  F is fixed). The classic seed, e21 and A/B are unaffected by either option.
+- **No viable seed:** 65 conditions with the plain start, 62 under any start; 19 conditions have a
+  viable seed under some start.
+- **R levels (primary hypothesis, R1 < R2 < R3):** with the plain start no seed is viable at R1 (no
+  self-copying, Tierra-like, replicator among these). Only e57, e32, e36 reach all three R levels, and
+  only with WEND at R1 and R2 (3 R1 conditions, all with I on the partner or toggleable and W fixed on
+  the partner). As the spec foresees, the R comparison is then confounded by seed (and start option).
+  Which seed(s) and start options T2 uses is for David, Simon and Susan (TANGO_PLAN fixes it before T2).
+
+**Stopped here for David (and the table for Simon and Susan) before any evolution.**
