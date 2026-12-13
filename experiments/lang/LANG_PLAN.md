@@ -569,3 +569,26 @@ either. Fine copy is below classic on (a) at matched steps (half the generations
 mostly replicator-dominated at 2M steps (2000 41/20, 2100 44/25, 2001 20/14) and mostly not at its
 generation-matched horizon (10/22, 14/24, 8/10), a shift towards exactly copied but not self-viable
 dominants with time (different survivor sets: the extra deaths after 2M are not separated from it).
+
+## Main comparison: replicator regime only, Holm across 7 (David, 13 Dec 2026; `holm.py l2r3 MODE`)
+
+Each language vs 1010 within the replicator regime, one-sided MW, Holm across the 7 comparisons of
+each readout; (a) against the point-mutation null, (b) against its own null; raw (a) also tested.
+Regime split reported separately; no-replicator worlds described, not ranked.
+
+Matched generations (primary): no language beats classic on any readout after Holm. Smallest:
+a_all 1021 0.033 -> 0.234 (n 7), 2100 0.089 -> 0.533; a_her 1021 0.101 -> 0.706; b_all and b_her
+every language below classic (raw p >= 0.94; classic b_all diff +9, b_her +66, others b_all -5 to
+-58, b_her +18 to +42). Matched steps: likewise none (smallest a_all 1021 0.068 -> 0.479, 1111
+0.136 -> 0.819; (b) raw p >= 0.97).
+
+Regime split (replicator / no-replicator among survivors), gen: 1010 21/7, 1111 14/8, 2010 3/23,
+1021 7/21, 1120 9/21, 2000 10/22, 2100 14/24, 2001 8/10; steps: 1010 21/7, 1111 14/6, 2010 5/22,
+1021 7/22, 1120 9/22, 2000 41/20, 2100 44/25, 2001 20/14.
+
+No-replicator worlds are of two kinds. Collapsed copying (1010 n 7: exact share 0.19, 49 late A_w
+species; 2010 n 23: 0.12, 17): little novelty, below the point null (a_all 7 vs 13; 1 vs 12).
+Exactly copied but not self-viable dominants (label 0/2 languages: exact 0.92-0.96 in 1021, 2000,
+2100; 0.66-0.73 in 1120, 2001; viable share 0; 200-460 late A_w species; 1111 n 8, viable 0.35):
+a_all 15-26 against null 2-4, i.e. high sequence turnover among species that cannot copy
+themselves (presumably partner-copied; not checked).
