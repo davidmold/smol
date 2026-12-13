@@ -25,6 +25,26 @@ impl Pointers {
     pub fn at_bind(own_start: usize, partner_start: usize) -> Self {
         Pointers { pos: [[partner_start as u32, own_start as u32]; 4], side: [1; 4] }
     }
+    /// Binding with POINTERS (docs/two_to_tango.md section 2, rule 1): as `at_bind`, then each
+    /// fixed pointer is put on its side (positions unchanged); with POINTERS_WEND a fixed W
+    /// starts at the end of its strand (its length: the next write appends). Default 3333 gives
+    /// exactly `at_bind`.
+    pub fn at_bind_with(own_start: usize, partner_start: usize, params: &ChemParams, own_len: usize, partner_len: usize) -> Self {
+        let mut p = Self::at_bind(own_start, partner_start);
+        if params.pinned {
+            for k in 0..4 {
+                if let Some(s) = params.pin[k] {
+                    p.side[k] = s;
+                }
+            }
+            if params.wend {
+                if let Some(s) = params.pin[W] {
+                    p.pos[W][s as usize] = if s == 1 { own_len } else { partner_len } as u32;
+                }
+            }
+        }
+        p
+    }
     #[inline]
     pub fn get(&self, p: usize) -> usize {
         self.pos[p][self.side[p] as usize] as usize
@@ -132,6 +152,21 @@ pub struct ChemParams {
     /// QSEARCH: a `?` label test (label of 2+ letters) looks for its label anywhere in the
     /// strand under the read pointer (best local match), not only at the read pointer.
     pub qsearch: bool,
+    /// POINTERS (docs/two_to_tango.md section 2): per pointer I R W F, the side it is fixed on
+    /// (1 = own strand, 0 = partner's), or None (toggleable). `pinned`: any is fixed.
+    pub pin: [Option<u8>; 4],
+    pub pinned: bool,
+    /// POINTERS_WEND: a fixed W starts at the end of its strand at binding
+    pub wend: bool,
+}
+
+/// POINTERS digits (1 own, 2 partner, 3 toggleable) -> ChemParams::pin
+pub fn pin_sides(pointers: [u8; 4]) -> [Option<u8>; 4] {
+    pointers.map(|d| match d {
+        1 => Some(1),
+        2 => Some(0),
+        _ => None,
+    })
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -203,9 +238,13 @@ pub fn exec_step<R: Rng + ?Sized>(
     match c {
         b'$' => {
             let len = label_len(s!(p.side[I]), ip);
+            // POINTERS rule 4: a fixed F is not moved to the other side (I advances as usual)
+            let held = matches!(ctx.params.pin[F], Some(s) if s != p.side[I]);
             if len == 0 {
-                p.side[F] = p.side[I];
-                p.set(F, ip);
+                if !held {
+                    p.side[F] = p.side[I];
+                    p.set(F, ip);
+                }
             } else {
                 ctx.label.clear();
                 let src = s!(p.side[I]);
@@ -218,7 +257,7 @@ pub fn exec_step<R: Rng + ?Sized>(
                 let rno = rng.next_f64() as f32;
                 if rno < prob {
                     p.set(F, al.e2);
-                } else {
+                } else if !held {
                     p.side[F] = p.side[I];
                     p.set(F, ip + len);
                 }
@@ -233,8 +272,11 @@ pub fn exec_step<R: Rng + ?Sized>(
                 _ => I,
             };
             let (fs, fp) = (p.side[F], p.get(F));
-            p.side[target] = fs;
-            p.set(target, fp);
+            // POINTERS rule 3: a fixed pointer moves to F only if F is on its side
+            if !matches!(ctx.params.pin[target], Some(s) if s != fs) {
+                p.side[target] = fs;
+                p.set(target, fp);
+            }
             p.bump(I, 1);
         }
         b'^' => {
@@ -245,7 +287,10 @@ pub fn exec_step<R: Rng + ?Sized>(
                 b'C' => W,
                 _ => F,
             };
-            p.side[target] ^= 1;
+            // POINTERS rule 2: `^` aimed at a fixed pointer does nothing
+            if ctx.params.pin[target].is_none() {
+                p.side[target] ^= 1;
+            }
             p.bump(I, 1);
         }
         b'?' => {
@@ -370,9 +415,12 @@ fn cleave(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, products: &m
                 }
             }
         } else {
+            // (the reaction ends here: PassiveDestroyed; POINTERS: fixed sides are kept)
             for k in 0..4 {
                 p.pos[k][0] = 0;
-                p.side[k] = 1;
+                if ctx.params.pin[k].is_none() {
+                    p.side[k] = 1;
+                }
             }
         }
         if alen > 0 {
@@ -386,7 +434,11 @@ fn cleave(p: &mut Pointers, own: &mut Strand, partner: &mut Strand, products: &m
                 p.pos[k][1] = 0;
             }
             if plen > 0 {
-                p.side = [0; 4];
+                for k in 0..4 {
+                    if ctx.params.pin[k].is_none() {
+                        p.side[k] = 0;
+                    }
+                }
             }
         }
         if alen == 0 {

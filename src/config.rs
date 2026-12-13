@@ -57,6 +57,12 @@ pub struct Config {
     pub encounter_turn: bool,
     /// COMPAT_DELETION: a copy-deletion also skips the next instruction, as the C++ code does
     pub compat_deletion: bool,
+    /// POINTERS abcd (docs/two_to_tango.md section 2): per pointer, in the order I R W F, 1 =
+    /// fixed on the executing molecule's own strand, 2 = fixed on the partner's strand, 3 =
+    /// toggleable. Default 3333 (the standard chemistry, exactly the old code path).
+    pub pointers: [u8; 4],
+    /// POINTERS_WEND 1: at binding, a fixed W starts at the end of its strand (default 0)
+    pub pointers_wend: bool,
     /// QSEARCH: `?` label tests search the whole partner strand
     pub qsearch: bool,
     /// PARASITEFREE: a product is placed only if it can copy itself (probe: bound to a copy of
@@ -269,6 +275,26 @@ impl Config {
                 return Err("CELL_ENERGY is not implemented with DEPTH > 1".into());
             }
         }
+        // POINTERS (docs/two_to_tango.md section 2): four digits, each 1, 2 or 3
+        let pointers = match get("POINTERS") {
+            None => [3u8; 4],
+            Some(v) => {
+                let b = v.as_bytes();
+                if b.len() != 4 || !b.iter().all(|c| (b'1'..=b'3').contains(c)) {
+                    return Err(format!("POINTERS is four digits 1-3 (pointers I R W F), not {v}"));
+                }
+                [b[0] - b'0', b[1] - b'0', b[2] - b'0', b[3] - b'0']
+            }
+        };
+        let pointers_wend = num("POINTERS_WEND", 0.0)? != 0.0;
+        if pointers != [3; 4] || pointers_wend {
+            // section 2: one experiment at a time
+            for k in ["VESICLES", "STRANDCOPY", "TRANSLATE", "TWOSIDED", "DISPLACE"] {
+                if num(k, 0.0)? != 0.0 {
+                    return Err(format!("POINTERS / POINTERS_WEND are not implemented with {k}"));
+                }
+            }
+        }
         let phased = num("PHASED", 0.0)? != 0.0;
         if phased {
             // TWOSIDED (products beside the passive) and DISPLACE (breaking into a neighbour's
@@ -403,6 +429,8 @@ impl Config {
             decay_independent: num("DECAY_INDEPENDENT", 0.0)? != 0.0,
             encounter_turn: num("ENCOUNTER_TURN", 0.0)? != 0.0,
             compat_deletion: num("COMPAT_DELETION", 0.0)? != 0.0,
+            pointers,
+            pointers_wend,
             qsearch: num("QSEARCH", 0.0)? != 0.0,
             parasite_free: num("PARASITEFREE", 0.0)? as u8,
             pf_prob: num("PFPROB", 1.0)?,

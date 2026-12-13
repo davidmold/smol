@@ -7,6 +7,7 @@
 //! PAIRS lines: "R name seq" or "P name seq". --compat uses the old generator (MT19937,
 //! default seed 4357) and the old deletion quirk, for draw-for-draw comparison; --skip N
 //! discards N draws first, to line up with draws the old code spent while loading.
+//! --pointers abcd [--wend]: POINTERS / POINTERS_WEND (docs/two_to_tango.md section 2).
 
 use smol::align::Aligner;
 use smol::reaction::{clamp_ptrs, exec_step, ChemParams, Ctx, Outcome, Pointers, Strand};
@@ -75,7 +76,34 @@ fn main() {
     });
     let translate_stop = args.iter().any(|a| a == "--stop");
     let qsearch = args.iter().any(|a| a == "--qsearch");
-    let params = ChemParams { maxl: 2000, mutate, compat_deletion_skip: compat, codon, translate_stop, qsearch };
+    // --pointers abcd [--wend]: POINTERS / POINTERS_WEND (docs/two_to_tango.md section 2)
+    let pointers: [u8; 4] = match args.iter().position(|a| a == "--pointers") {
+        None => [3; 4],
+        Some(i) => {
+            let v = args.get(i + 1).map(|v| v.as_bytes().to_vec()).unwrap_or_default();
+            if v.len() != 4 || !v.iter().all(|c| (b'1'..=b'3').contains(c)) {
+                eprintln!("--pointers takes four digits 1-3 (I R W F)");
+                std::process::exit(1);
+            }
+            [v[0] - b'0', v[1] - b'0', v[2] - b'0', v[3] - b'0']
+        }
+    };
+    let wend = args.iter().any(|a| a == "--wend");
+    if (pointers != [3; 4] || wend) && (twosided || strand || codon.is_some()) {
+        eprintln!("--pointers / --wend are not implemented with --twosided, --strand or --translate");
+        std::process::exit(1);
+    }
+    let params = ChemParams {
+        maxl: 2000,
+        mutate,
+        compat_deletion_skip: compat,
+        codon,
+        translate_stop,
+        qsearch,
+        pin: smol::reaction::pin_sides(pointers),
+        pinned: pointers != [3; 4],
+        wend,
+    };
     let mut ctx = Ctx { tab: &tab, al: &mut al, params: &params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
     let out = std::io::stdout();
     let mut out = out.lock();
@@ -101,7 +129,7 @@ fn main() {
             let (an, pn) = if act_is_x { (&x.0, &y.0) } else { (&y.0, &x.0) };
             let mut own = Strand::new(if act_is_x { &x.1 } else { &y.1 }, params.maxl);
             let mut partner = Strand::new(if act_is_x { &y.1 } else { &x.1 }, params.maxl);
-            let mut ptr = Pointers::at_bind(act_idx, pas_idx);
+            let mut ptr = Pointers::at_bind_with(act_idx, pas_idx, &params, own.len(), partner.len());
             let mut pptr = Pointers::at_bind(pas_idx, act_idx);
             let mut products = Vec::new();
             let mut pprods: Vec<Vec<u8>> = Vec::new();
