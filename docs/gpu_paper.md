@@ -79,6 +79,9 @@ that hit the cap: ~1 in 9 distinct probes, ~90% of probe work (e.g. 74.0M of 82.
 s201), and a cache cannot remove them. Late miss rates (0.18-0.30 per step in pf) are inside the
 5 Dec range, so its cold start did not bias it much. Worlds share 0-0.4% of probed sequences, so a
 batch-wide cache would not help either. Stage 2 stays closed; PF stays on the CPU.
+Loop detection was considered and not built: of 1,000 capped probes (pf s201-203 at 1M), 174 are
+deterministic loops (full state repeats, no `$`/`?` in the loop; 735 with no outcome-changing draw),
+but probes take only 1.2% of pf s201's wall time on the CPU (0.137 of 11.5 s, 1.0M -> 1.02M).
 
 ## Stage 3: is phased close enough to the sequential update under the old rules?
 
