@@ -8,7 +8,8 @@
 # Sampling: 100 per window (lang_readouts.sample_steps). All worlds of a language directory are
 # scored, extra seed batches (w60..) included; survival.py uses k = 0..59 only.
 # Usage on aida: [MODES="gen steps"] [JOBS=6] l2_readouts.sh L2DIR OUTDIR [CODES]. Needs ~/smenv
-# (numpy, rapidfuzz). Memory: 2010's `ab` peaks above 50 GB (aida has 60): run it with nothing else.
+# (numpy, rapidfuzz). NULLR=point: the (a) null mutates a copy of a length-L molecule with probability
+# 2 x MUTATE x L (neutral_null.py --rpoint; David, 13 Dec 2026) instead of the calibrated r (default).
 set -u
 L2=$(cd "$1" && pwd); O=$2; mkdir -p "$O"; O=$(cd "$O" && pwd)
 CODES=${3:-"1010 2010 2000 2100 2001 1111 1021 1120"}
@@ -20,9 +21,10 @@ for mode in ${MODES:-gen steps}; do
     d=$O/$mode/$code; mkdir -p $d/nulls
     $P $T/lang_readouts.py windows $L2/$code $L2/1010 $d/windows.tsv --mode $mode --horizon 2000000 --n 20 2> $d/windows.log
     dec=$(grep '^DECAY' $L2/$code/w0/run.conf | awk '{print $2}')
+    rp=""; [ "${NULLR:-}" = point ] && rp="--rpoint $(grep '^MUTATE' $L2/$code/w0/run.conf | awk '{print $2}')"
     # one null per scored world
     awk -F'\t' 'NR > 1 && $2 == "ok" { split($3, b, ","); print $1, b[15], b[21], b[15] - b[14], $3 }' $d/windows.tsv |
-      xargs -P $J -L 1 sh -c 'nice '"$P $T"'/neutral_null.py '"$L2/$code"'/$0 '"$d"'/nulls/$0 --start $1 --end $2 --calib $3 --bounds $4 --placed --lang '"$code"' --decay '"$dec"' > '"$d"'/nulls/$0.log 2>&1'
+      xargs -P $J -L 1 sh -c 'nice '"$P $T"'/neutral_null.py '"$L2/$code"'/$0 '"$d"'/nulls/$0 --start $1 --end $2 --calib $3 --bounds $4 --placed --lang '"$code"' --decay '"$dec $rp"' > '"$d"'/nulls/$0.log 2>&1'
     $P $T/lang_readouts.py ab $L2/$code $d/windows.tsv $d/ab --null $d/nulls --screen $S > $d/ab.log 2>&1
     echo "$mode $code: $(cut -f2 $d/windows.tsv | tail -n +2 | sort | uniq -c | tr -s ' ' | tr '\n' ' ')" >> $O/readouts.txt
   done

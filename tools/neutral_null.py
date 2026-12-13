@@ -30,6 +30,10 @@ ap.add_argument("--placed", action="store_true", help="calibrate r from new spec
 ap.add_argument("--lang", default=None, help="language code CAKO (docs/language_search.md): mutate with the language's own kernel "
                 "(substitution to a neighbour in its order, insertion of a uniform symbol of its alphabet, deletion; 2:1:1) "
                 "instead of Part A's (uniform substitution, insertion, deletion over the observed alphabet; 1:1:1)")
+ap.add_argument("--rpoint", type=float, default=None, metavar="MUTATE",
+                help="point-mutation null (David, 13 Dec 2026): a copy of a molecule of length L is a mutant with "
+                "probability 2 x MUTATE x L, instead of the calibrated r (which also counts reactants changed in "
+                "place and non-mutational products). r is still calibrated and printed, for comparison")
 a = ap.parse_args()
 rng = random.Random(a.seed)
 
@@ -54,6 +58,8 @@ else:
 r = born / (N * a.decay * a.calib)
 alphabet = sorted({ch for s in seq.values() for ch in s})
 print(f"N={N} new species in previous {a.calib}={born} r={r:.4f} alphabet={len(alphabet)}", flush=True)
+if a.rpoint is not None:
+    print(f"rpoint: mutant with probability 2 x {a.rpoint} x L per copy (calibrated r not used)", flush=True)
 
 pop = [s for s, c in counts.items() for _ in range(c)]
 seq_id = {}
@@ -142,7 +148,7 @@ for t in range(a.start, a.end + 1):
         k += 1; acc *= lam / k; cum += acc
     for _ in range(k):
         d = rng.randrange(N); par = pop[rng.randrange(N)]
-        if rng.random() < r:
+        if rng.random() < (r if a.rpoint is None else 2 * a.rpoint * len(seq[par])):
             ns = mutate(seq[par])
             sid = seq_id.get(ns)
             if sid is None:
