@@ -479,3 +479,41 @@ Share of r's count born in place (6 surviving worlds each; typical worlds, colla
 2001 8-21%, 2010 7-31%. Product-born new species are 1 edit from the nearer parent in 60-70% of
 cases in classic (5+ edits 23-36%) against 78-92% in the label 0/2 languages (5+ edits 6-19%).
 So classic's r is inflated twice over: in-place births, and more non-mutational products.
+
+## Null (a) recalibrated to point mutation (David, 13 Dec 2026)
+
+Decisions: the (a) null mutates a copy of a length-L molecule with probability 2 x MUTATE x L
+(`neutral_null.py --rpoint`, default byte-identical on 1010 w2; `l2_readouts.sh NULLR=point`), not
+the calibrated r; (a) reported raw and against this null. The (b) nulls already use point
+mutation (lambda_w = G_w x 2 x MUTATE x L_w) and do not read r: not rescored. Rescoring in
+`~/gpuruns/lang/l2r3` (both modes); `l2r2` kept.
+
+Check that the formula matches observed mutation (`mutcheck.py`, 10 surviving worlds per language,
+the null's calibration window): placed copy products 1-2 edits from the nearer parent, per placed
+product, against 2 x MUTATE x L of that parent:
+
+| lang | exact | 1-2 edits | 2 MUTATE L | ratio, median (range) | 3+ edits |
+|---|---|---|---|---|---|
+| 1010 | 0.936 | 0.0120 | 0.0116 | 1.19 (0.99-9.25) | 0.053 |
+| 1111 | 0.964 | 0.0092 | 0.0102 | 1.04 (0.64-6.09) | 0.022 |
+| 1021 | 0.956 | 0.0177 | 0.0166 | 1.08 (1.00-1.36) | 0.025 |
+| 1120 | 0.952 | 0.0178 | 0.0165 | 1.19 (1.04-7.80) | 0.028 |
+| 2000 | 0.947 | 0.0221 | 0.0204 | 1.05 (1.01-21.1) | 0.036 |
+| 2100 | 0.950 | 0.0208 | 0.0191 | 1.09 (0.80-3.09) | 0.030 |
+| 2001 | 0.934 | 0.0277 | 0.0178 | 1.55 (1.05-19.0) | 0.029 |
+| 2010 | 0.111 | 0.0363 | 0.0346 | 1.32 (0.10-18.1) | 0.494 |
+
+In typical worlds the formula matches within ~20%; the large ratios are worlds whose copying has
+collapsed (many short-edit products from inexact copying, not mutation).
+
+### Finding: reactants changed in place
+
+A reactant whose sequence the in-place chemistry changed (overwritten, truncated, or left with a
+copy attached) becomes a new species when its reaction ends (`World::release`), with the reacting
+pair recorded as parents and no product. Over the calibration window (10 worlds per language,
+medians): share of all new species born in place 1010 0.59, 1111 0.55, 1021 0.44, 1120 0.42,
+2000 0.49, 2100 0.43, 2001 0.46, 2010 0.65; of these, later placed as a product (copied) by the end
+of the run: 1010 0.18, 1111 0.21, 1021 0.15, 1120 0.14, 2000 0.14, 2100 0.13, 2001 0.13, 2010 0.09
+(product-born new species copied again: 0.21-0.27). Among the new species the calibrated r
+counted (first placed row in the window), 1010 32-45%, label 0/2 languages ~10-30% were born in
+place.
