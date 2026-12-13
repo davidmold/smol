@@ -56,9 +56,9 @@ toggleable F is unaffected. Independent of `POINTERS_WEND`: all four combination
 **W and F "at the end" = one past the last symbol** (position = the strand's length, so copies
 append): assumed from Susan's comment, not confirmed (see the question below).
 
-**Question for Simon and Susan (T0 summary):** with `POINTERS_WEND 1`, a fixed W starts "at the end"
-of its strand: we take that as one past the last symbol (position = the strand's length), so
-copies append to the strand. Please confirm that is what you meant.
+**Question for Simon and Susan (T0 summary):** with `POINTERS_WEND 1` / `POINTERS_FEND 1`, a fixed W
+/ F starts "at the end" of its strand: we take that as one past the last symbol (position = the
+strand's length), so copies append to the strand. Please confirm that is what you meant.
 
 ### Gates (`t0_gates.sh`; results in `~/gpuruns/tango/t0/t0_gates.txt`)
 
