@@ -607,3 +607,46 @@ decision of 13 Dec 2026. This departs from the spec, which runs the fallback whe
 qualifies. The L2 conclusion therefore rests on the matched-generation horizon (classic 2M steps,
 fine copy ~4.45-4.64M), not on 10M. Reason for deferring: not recorded yet (to be added by David).
 Which (b) would rank the fallback's top 2 also stays open (b_her: 1111, 1021; b_all: 1021, 1120).
+
+## Who copies whom in the label 0/2 no-replicator worlds (13 Dec 2026; `roles.py`, `xfam.py`)
+
+Late window at matched generations, placed copies (copies.tsv) of the abundant (late A_w) species,
+credited to the active species whose code made them (the copied species is the template in 96-99%
+of copies). Same family = copier within normalized edit distance 0.25 of the copied species. Copy
+graph: edge Y -> X if Y made >= 5% of X's copies; cycles = strongly connected components >= 2.
+The no-replicator worlds are of three kinds (medians):
+
+| lang | kind | n | self | same family | other family | rare copier | exact share | largest cycle | reciprocal pairs |
+|---|---|---|---|---|---|---|---|---|---|
+| 1021 | network | 12 | 0.00 | 0.00 | 0.91 | 0.09 | 0.96 | 44 | 58 |
+| 1021 | small | 9 | 0.07 | 0.01 | 0.01 | 0.52 | 0.10 | 2 | 1 |
+| 1120 | network | 9 | 0.01 | 0.00 | 0.90 | 0.09 | 0.96 | 28 | 56 |
+| 1120 | small | 9 | 0.33 | 0.13 | 0.06 | 0.20 | 0.15 | 0 | 0 |
+| 1120 | fragmented | 3 | - | - | - | - | 0.07 | - | - |
+| 2000 | network | 15 | 0.00 | 0.00 | 0.89 | 0.09 | 0.95 | 34 | 69 |
+| 2000 | small | 5 | 0.36 | 0.39 | 0.02 | 0.18 | 0.38 | 0 | 0 |
+| 2000 | fragmented | 2 | - | - | - | - | 0.09 | - | - |
+| 2100 | network | 13 | 0.00 | 0.00 | 0.86 | 0.10 | 0.95 | 47 | 70 |
+| 2100 | small | 8 | 0.35 | 0.20 | 0.02 | 0.42 | 0.28 | 1 | 3 |
+| 2100 | fragmented | 3 | - | - | - | - | 0.08 | - | - |
+| 2001 | network | 5 | 0.00 | 0.00 | 0.82 | 0.09 | 0.95 | 29 | 54 |
+| 2001 | small | 4 | 0.32 | 0.23 | 0.03 | 0.42 | 0.33 | 2 | 6 |
+| 2001 | fragmented | 1 | - | - | - | - | 0.08 | - | - |
+
+- Network worlds (>= 200 abundant species; 54 of the 98): no self-copying; 82-91% of copies made by
+  an abundant species of another family; every world but one has a copy cycle, the largest
+  28-47 species, with 54-70 reciprocal pairs. Copying is exact (0.95-0.96). These are cross-family
+  copying networks: the dominants are copied by partners, not by themselves.
+- Small worlds (< 200): inexact copying (exact 0.10-0.38), self and same-family copying and rare
+  copiers, few cycles: partial collapse, as in classic's and 2010's no-replicator worlds.
+- Fragmented worlds (9): no species reaches the A_w threshold in the late window (~3M placed
+  products, exact share 0.07-0.09): collapsed copying; regime "no-replicator" by default (no top
+  species). The earlier description of label 0/2 no-replicator worlds as "exactly copied, not
+  self-viable" holds for the network kind only.
+
+Example, 2100 w229 (network; 422 abundant species): two families copy each other. A long family
+(58-59 symbols, `HHSLZUEUW...J>P$=+J+P?W>$$...OYHOB`) and a short one (46-49 symbols,
+`UUEYPGRH...J>P$=+J+P?>$BLUBO%}POYHOB`); each top species gets 70-90% of its copies from members of
+the other family (edit distance 21-23), none from itself. The second most abundant species is
+`$OYHOB` (6 symbols), copied by both families (a parasite). Largest cycle 47 species, holding 46% of
+the copies; 55 reciprocal pairs.
