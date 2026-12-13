@@ -650,3 +650,78 @@ Example, 2100 w229 (network; 422 abundant species): two families copy each other
 the other family (edit distance 21-23), none from itself. The second most abundant species is
 `$OYHOB` (6 symbols), copied by both families (a parasite). Largest cycle 47 species, holding 46% of
 the copies; 55 reciprocal pairs.
+
+## Network as a third regime (David, 13 Dec 2026; `classify.py`, `track.py`, `regab.py`; `~/gpuruns/lang/{regime,track}`)
+
+Regimes of surviving worlds, matched generations, late window (thresholds mine, fixed before
+looking at (a)/(b)): **replicator** = top late species viable (as before); **network** = not
+replicator, exact-copy share >= 0.5 and >= 50% of the copies of abundant species made by an abundant
+species of another family; **collapsed** = the rest (including fragmented worlds). Same copy
+crediting as `roles.py` (all surviving worlds, 1010 and 1111 included).
+
+Regime split, replicator / network / collapsed:
+
+| 1010 | 1111 | 2010 | 1021 | 1120 | 2000 | 2100 | 2001 |
+|---|---|---|---|---|---|---|---|
+| 21/0/7 | 14/1/7 | 3/1/22 | 7/12/9 | 9/10/11 | 10/13/9 | 14/12/12 | 8/4/6 |
+
+- **Classic forms no networks** (0 of 28); 1111 and 2010 one each (1111 w30, 2010 w59). Networks are
+  a label-0/2 phenomenon: 51 of the 53 network worlds. Network medians: 320-390 abundant species,
+  self-copying 0.00-0.01, other-family copies 0.84-0.91, exact 0.95-0.97, largest cycle 27-48,
+  54-76 reciprocal pairs. (Network counts differ by 1-2 from the `roles.py` table above, which
+  used >= 200 abundant species instead of the copy-share rule.)
+- **Caveat on "collapsed":** it is not homogeneous. 11 worlds in it copy exactly (share >= 0.9) with
+  substantial self-copying (0.18-0.64) but a non-viable top species: 1010 w40, 1021 w91, 1111 w3, w5,
+  w27, w48, w50, 2000 w71, w182, 2001 w48, 2100 w243 (5 of 1111's 7). Another 11 have exact share
+  0.5-0.9. These are mixed self- and cross-copying worlds, not collapse; the label is kept as fixed
+  and flagged rather than redefined after seeing (a)/(b).
+
+**(a) and (b) by regime** (matched generations, point-mutation null for (a); median real / null /
+per-world diff, worlds above null; Wilcoxon real vs null where n >= 5):
+
+| lang | regime | n | a_all | a_her | b_all | b_her |
+|---|---|---|---|---|---|---|
+| 1021 | network | 12 | 47/1 +45, 12/12 | 39.5/1 +35.5, 12/12 | 29/11.5 +17, 11/12 | 24/0 +24, 12/12 |
+| 1120 | network | 10 | 34.5/1.5 +33, 9/10 | 25.5/1.5 +23, 9/10 | 25.5/9.5 +18, 9/10 | 22/0 +22, 9/10 |
+| 2000 | network | 13 | 28/2 +24, 13/13 | 20/2 +19, 13/13 | 12/12 +2, 9/13 (p 0.37) | 10/0 +10, 13/13 |
+| 2100 | network | 12 | 30.5/2 +27, 12/12 | 23.5/2 +22.5, 12/12 | 14.5/11 +4.5, 7/12 (p 0.23) | 11.5/0 +11, 12/12 |
+| 2001 | network | 4 | 29.5/1.5 +27.5, 4/4 | 22/1.5 +20.5, 4/4 | 7.5/6 +0, 2/4 | 6/0 +6, 4/4 |
+| 1111 | network | 1 | 28/8 +20 | 17/8 +9 | 8/13 -5 | 7/2 +5 |
+| 2010 | network | 1 | 45/9 +36 | 29/9 +20 | 2/14 -12 | 1/0 +1 |
+| 1010 | replicator | 21 | 24/3 +22, 21/21 | 21/3 +19, 21/21 | 73/69 +9, 12/21 (p 0.31) | 73/13 +66, 21/21 |
+| others | replicator | 3-14 | 21-36 / 0-3, all above | 16-27 / 0-3, all above | 24-45 / 53-98, -5 to -58 | 20-45 / 4-13, +18 to +42 |
+| all | collapsed | 6-22 | mostly below null (1111: 15/3 +9) | below | ~null | +0.5 to +18 |
+
+Network worlds score high on (a) (a_all 28-47, all above the point null; median diff above classic's
+replicator +22 in every label-0/2 language with n >= 10) and above their own null on b_her
+(+10 to +24, every world but one), with b_all above null in 1021 and 1120 (p <= 0.004) and near null
+in 2000 and 2100. Their (b) nulls are low (b_all null 6-12 against 53-98 for replicator worlds)
+because the (b) null scales with L_w and G_w. Not ranked against classic (described, not ranked, as
+decided for no-replicator worlds); a ranking would also face the heterogeneity of "collapsed" above.
+
+**Is it a hypercycle?** 2100 w229, `smol-react --lang 2100`, 10 seeds, mutation off: two long-family
+(s157166, s120143, 58 symbols) and three short-family species (s145228, s176470, s100739, 47-48),
+every ordered pair and each with itself. Every long x short pair copies its partner exactly, both
+ways, 10/10; every same-family pair and every self-pair unbinds after 6 steps with no product, 0/10.
+By Stepney & Hickinbotham (2021) each cross pair is a mutual pair, neither member self-replicating:
+a two-member hypercycle, and at the family level a two-family hypercycle. Part B's F2 removal test
+not done.
+
+**When it forms and whether it persists** (`track.py`, 50k bins; "two-family" bin = top two families
+hold >= 50% of abundant molecules and >= 50% of copies are cross-family; onset = first of 4
+consecutive two-family bins):
+
+| world | onset | two-family after onset | before onset |
+|---|---|---|---|
+| 1021 w34 | 400k | 33 of 35 bins | self-copying 0.4-0.5 until 300k, then 0 |
+| 1120 w163 | 500k | 32 of 35 bins | self-copying 0.3-0.7 until 500k |
+| 2000 w174 | 1.45M | 58 of 68 bins (to 4.8M) | self-copying 0.4-0.7 until 1.4M |
+| 2100 w229 | 1.95M | 51 of 58 bins (to 4.8M) | self-copying 0.4-0.7 until 2.05M |
+
+In all four the world starts with self-copying (the seed's lineage: leaders `WWGEWLHHHRLU...`, then
+`HHHRLUEUWJJ...`), and the network forms when self-copying drops to 0, abruptly (within 1-3 bins). It
+then persists with brief dips, while the families' leading sequences keep changing (turnover inside
+a stable two-family structure, consistent with the high (a)). One exception: 1120 w163 reverts at
+2.1M (just past its matched horizon, 2.07M): self-copying 0.46-0.55, cross 0.04-0.20, two families
+of one lineage (`EWLHHREWWKR...`, 27-30 and 82-83 symbols). So a network can be replaced by a
+self-copier; 1 of 4 within the tracked span.
