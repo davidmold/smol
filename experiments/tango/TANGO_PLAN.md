@@ -9,7 +9,7 @@ Spec: `docs/two_to_tango.md`. Branch `tango` (from main a66b488). aida: build `~
 
 - `POINTERS abcd` and `POINTERS_WEND` (`src/config.rs`), carried into the chemistry as
   `ChemParams::pin` (per pointer: the side it is fixed on, or none) and `wend`
-  (`src/reaction.rs`). Default 3333 / 0 takes the old code path: every rule is a guard that is
+  (`src/reaction.rs`). Default 2222 / 0 takes the old code path: every rule is a guard that is
   false when no pointer is fixed. Rejected with VESICLES, STRANDCOPY, TRANSLATE, TWOSIDED, DISPLACE.
 - Binding: `Pointers::at_bind_with`, used at every bind (sequential `World`, PHASED, the
   PARASITEFREE probe, `smol-react`).
@@ -37,11 +37,11 @@ Spec: `docs/two_to_tango.md`. Branch `tango` (from main a66b488). aida: build `~
    - TWOSIDED's passive pointers, STRANDCOPY/TRANSLATE's codon path: rejected with POINTERS.
    - `clamp_ptrs` and the World-level code change positions only, never sides.
 4. **Property (c), "positions stay within both strands"**: checked as every position <= maxl + 1
-   (within the strand buffers). Positions past a string's end are normal Stringmol under 3333 too
+   (within the strand buffers). Positions past a string's end are normal Stringmol under 2222 too
    (I reaching the end reads 0 and the reaction ends; W at the end appends); the test records the
    largest distance past the end (1 in 61M steps).
 5. **Property (b)** is checked by a shadow run, not a separate reference build: at every step the
-   unconstrained (3333) interpreter runs from a copy of the same state and generator, and the
+   unconstrained (2222) interpreter runs from a copy of the same state and generator, and the
    expected constrained result is derived from it with rules 2-5 as written in the spec (coded
    again in the test, independently of `reaction.rs`); the constrained step must match it exactly
    (pointers, strings, products, outcome, generator state).
@@ -50,15 +50,29 @@ David approved decisions 1-4 (13 Dec 2026).
 
 **POINTERS_FEND (added 13 Dec 2026, David):** a third start option, Susan's suggestion in the status
 notes section 5.3 ("What if we init the write and flow pointers to the end?"). `POINTERS_FEND 1`
-(default 0): at binding, a fixed F (digit 1 or 2) starts at the end of the strand it is fixed on; a
+(default 0): at binding, a fixed F (digit 0 or 1) starts at the end of the strand it is fixed on; a
 toggleable F is unaffected. Independent of `POINTERS_WEND`: all four combinations are valid. CPU
 (`at_bind_with`), `smol-react --fend`, smol-gpu (PC_FEND, bit 0x200 of the per-world word).
 **W and F "at the end" = one past the last symbol** (position = the strand's length, so copies
-append): assumed from Susan's comment, not confirmed (see the question below).
+append). Confirmed by David (13 Dec 2026): "We can safely assume at the end means one past the last
+symbol."
 
-**Question for Simon and Susan (T0 summary):** with `POINTERS_WEND 1` / `POINTERS_FEND 1`, a fixed W
-/ F starts "at the end" of its strand: we take that as one past the last symbol (position = the
-strand's length), so copies append to the strand. Please confirm that is what you meant.
+**LOCK_TOGGLE (13 Dec 2026, David; Simon's narrowed set, status document 3.3 item 2):**
+`LOCK_TOGGLE <letters>` is another way to write `POINTERS`: the listed letters of I R W F are locked
+on the own strand (1), the others toggleable (2); `-` = none locked. Error if `POINTERS` is also
+given, or on an unknown or repeated letter. Its 16 conditions are also named `L_<letters>`
+(`L_IRWF` = I1R1W1F1, `L_-` = I2R2W2F2). Parse test: `tests/lock_toggle.rs`.
+
+**Digit scheme changed (13 Dec 2026, Susan):** the digits now match the code's side numbers: 0 =
+fixed on side 0 (the partner's strand), 1 = fixed on side 1 (own), 2 = toggleable; default `2222`.
+It was 1 own, 2 partner, 3 toggleable (default 3333). A 3 is rejected with a message saying the
+scheme changed (config and `smol-react --pointers`). **Every condition name in this file uses the
+new scheme**, including the results below obtained under the old one (old to new: 1 stays 1, 2
+becomes 0, 3 becomes 2; e.g. old I1R2W1F3 = new I1R0W1F2). Changed: the parser, `smol-react`,
+smol-gpu `ptr_rules` (the PC_* bits and kernel are unchanged: they hold sides, which did not
+change), `tests/pointers.rs`, `t0_gates.sh`, `screen.py`, the docs and the T1 tables (names
+regenerated). Gates rerun with the new build (`~/smol-tango2`, output `~/gpuruns/tango/t0d`): see
+"Gates after the digit change" below.
 
 ### Gates (`t0_gates.sh`; results in `~/gpuruns/tango/t0/t0_gates.txt`)
 
@@ -75,9 +89,9 @@ strand's length), so copies append to the strand. Please confirm that is what yo
 - **G0 default unchanged**: PASS (both builds: before FEND, `~/gpuruns/tango/t0`; FEND,
   `~/gpuruns/tango/t0f`). Against main's build, every output file and stdout identical: base.conf
   seed 20020 to 100k on the CPU (PHASED 0, PHASED 1) and the GPU, a GPU batch of 4 arena box worlds
-  to 100k (18018 extinct at 80,674 in both); the same with `POINTERS 3333` / `POINTERS_WEND 0` /
+  to 100k (18018 extinct at 80,674 in both); the same with `POINTERS 2222` / `POINTERS_WEND 0` /
   `POINTERS_FEND 0` written out (checkpoints compared without the config lines); `smol-react` on
-  designs/*.txt x seeds 1-3, default and `--pointers 3333`: 30 of 30 identical.
+  designs/*.txt x seeds 1-3, default and `--pointers 2222`: 30 of 30 identical.
 - **G2 CPU = GPU, every condition**: PASS. Arena box world, seed 18018, 50k: a mixed GPU batch of all
   81 conditions (WEND 0) and one of the 54 W-fixed conditions with WEND 1: 81/81 and 54/54 worlds
   identical to their CPU PHASED 1 runs; `--check` 2,000 steps, both batches: identical every step.
@@ -87,24 +101,36 @@ strand's length), so copies append to the strand. Please confirm that is what yo
 - **G3 mixed vs single-condition batches**: PASS, 27/27 worlds identical (9 conditions x 3 seeds).
 - **G4 resume**: PASS after a script fix. First run: only `lives.tsv` differed, in all three arms at
   the same byte: OFFSPRINGLOG (on in the arena config) makes any resume inexact (findings 40), and
-  gpu-paper's P3 runs with it off; rerun with OFFSPRINGLOG 0: I3R2W1F3 (WEND 0) and I2R1W2F2 (WEND
+  gpu-paper's P3 runs with it off; rerun with OFFSPRINGLOG 0: I2R0W1F2 (WEND 0) and I0R1W0F0 (WEND
   1), CPU then GPU, GPU then GPU, GPU then CPU from 25k to 50k: all identical to the straight CPU
   run; the checkpoints carry POINTERS and POINTERS_WEND.
 
 **T0 complete (13 Dec 2026).**
 
-## T1: the screen (13 Dec 2026; `screen.py`, build `~/smol-tango-fend`, output `experiments/tango/t1/`)
+### Gates after the digit change (13 Dec 2026; build `~/smol-tango2`, output `~/gpuruns/tango/t0d`)
+
+- **G1**: PASS (100,000 reactions, 54.3M steps, 81 conditions x WEND x FEND, new digits). New
+  `tests/lock_toggle.rs` (POINTERS digits, the rejected 3, LOCK_TOGGLE parsing and errors): PASS.
+- **G0 default 2222 unchanged**: PASS, the same set as before (CPU PHASED 0/1, GPU, 4-world box
+  batch, the same with `POINTERS 2222` written out, smol-react 30/30), all identical to main.
+- **G2 sample**: PASS. 12 conditions (2222 0000 1111 1012 0102 2010 1201 0221 2100 1110 0012 2121) in one
+  mixed batch and their 9 W-fixed conditions with WEND 1 in another: 12/12 and 9/9 identical to CPU
+  PHASED 1; `--check` 2,000 steps identical every step. **G2F**: 12/12 identical, `--check` identical.
+- All 33 sample worlds have the same outcome (extinction step, or molecules at 50k) as the same
+  conditions under the old digits.
+
+## T1: the screen (13 Dec 2026; `screen.py`, build `~/smol-tango-fend`, rerun with `~/smol-tango2`; output `experiments/tango/t1/`)
 
 Self-reaction of each seed (`smol-react --self`, seeds 1-20, mutation off) and the cross pair A/B
 both ways, in all 81 conditions under each applicable start option: plain; WEND where W is fixed;
 FEND where F is fixed; WEND+FEND where both are (the other combinations repeat the plain run).
 Viable = P(bind) > 0 and an exact copy with net gain in >= 15 of 20 seeds. Seeds: the classic seed,
 e57, e21, e32, e36, cross pair A/B. **Not yet screened:** Simon's self-inspecting self-copier and his
-Hogeweg-paper replicator (to be supplied; kept out of the repository).
+Hogeweg-paper replicator (to be supplied; they go in `designs/`).
 
 - **Plain start.** The classic seed, e21 and the cross pair (both ways) are viable in the same 16
-  conditions: I in {1,3}, R in {2,3}, W in {1,3}, F in {1,3}. e57, e32, e36 in 8 of them (R3 only).
-  The 3333 control is viable for every seed. Every cell is all or nothing (0 or 20 of 20 passes); the
+  conditions: I in {1,2}, R in {0,2}, W in {1,2}, F in {1,2}. e57, e32, e36 in 8 of them (R2 only).
+  The 2222 control is viable for every seed. Every cell is all or nothing (0 or 20 of 20 passes); the
   failures are "no product" in 421 of 479 molecule x condition cells, another product in 57, the
   step cap in 1.
 - **Same reaction where viable:** each seed's steps per copy is the same in every viable condition
@@ -113,19 +139,29 @@ Hogeweg-paper replicator (to be supplied; kept out of the repository).
   strand, so fixing those pointers changes nothing. Fixing any of them on the other strand breaks
   copying.
 - **Behaviour groups** (identical output for every seed, plain start): 17 groups covering 58
-  conditions, 23 unique. Largest: I1 = I3 and F1 = F3 (and W1 = W3 within some), as above. Candidates
+  conditions, 23 unique. Largest: I1 = I2 and F1 = F2 (and W1 = W2 within some), as above. Candidates
   for symmetry only for these seeds, not general equivalences.
 - **Start options.** WEND rescues e57, e32 and e36 (97 steps per copy) in 7 conditions where they
-  fail plain: I1R2W1F1, I1R2W1F3, I3R2W1F1, I3R2W1F3 (R2) and I2R1W2F2, I2R1W2F3, I3R1W2F2 (R1). WEND+FEND
+  fail plain: I1R0W1F1, I1R0W1F2, I2R0W1F1, I2R0W1F2 (R0) and I0R1W0F0, I0R1W0F2, I2R1W0F0 (R1). WEND+FEND
   rescues only where WEND alone does. **FEND alone rescues nothing and breaks nothing.** WEND breaks
-  e57, e32, e36 in the R3 W1 conditions (I1R3W1F1, I1R3W1F3, I3R3W1F1, I3R3W1F3; also with FEND where
+  e57, e32, e36 in the R2 W1 conditions (I1R2W1F1, I1R2W1F2, I2R2W1F1, I2R2W1F2; also with FEND where
   F is fixed). The classic seed, e21 and A/B are unaffected by either option.
 - **No viable seed:** 65 conditions with the plain start, 62 under any start; 19 conditions have a
   viable seed under some start.
-- **R levels (primary hypothesis, R1 < R2 < R3):** with the plain start no seed is viable at R1 (no
+- **R levels (primary hypothesis, R1 < R0 < R2; old R1 < R2 < R3):** with the plain start no seed is viable at R1 (no
   self-copying, Tierra-like, replicator among these). Only e57, e32, e36 reach all three R levels, and
-  only with WEND at R1 and R2 (3 R1 conditions, all with I on the partner or toggleable and W fixed on
+  only with WEND at R1 and R0 (3 R1 conditions, all with I on the partner or toggleable and W fixed on
   the partner). As the spec foresees, the R comparison is then confounded by seed (and start option).
   Which seed(s) and start options T2 uses is for David, Simon and Susan (TANGO_PLAN fixes it before T2).
+
+- **Simon's 16 LOCK_TOGGLE conditions** (each pointer locked on the own strand or toggleable; table at
+  the end of `t1/summary.txt`): with the plain start, every seed (classic, e57, e21, e32, e36, A/B both
+  ways) is viable in the 8 conditions where R is toggleable (L_IWF, L_IW, L_IF, L_WF, L_I, L_W, L_F,
+  L_-) and none is viable in the 8 where R is locked (L_IRWF, L_IRW, L_IRF, L_RWF, L_IR, L_RW, L_RF,
+  L_R), under every start option. WEND in the 4 W-locked, R-toggleable conditions keeps the classic
+  seed, e21 and A/B but loses e57, e32, e36; FEND changes nothing.
+- **Regenerated with the new names:** the T1 tables were regenerated under the new digit scheme by
+  rerunning `screen.py` (10 s) with the new build `~/smol-tango2` (output `~/gpuruns/tango/t1d`): all
+  1,576 rows identical to the old run once the names are mapped.
 
 **Stopped here for David (and the table for Simon and Susan) before any evolution.**
