@@ -19,7 +19,7 @@
 #       FEND 1 (and WEND 1 too where W is fixed), each world identical to its CPU run, and
 #       --check for 2000 steps
 #   G4: resume with non-default POINTERS (the two non-3333 G2 worlds with most molecules at 50k,
-#       one WEND 0 and one WEND 1): CPU to 25k then GPU to 50k; GPU then GPU; GPU then CPU; each
+#       one WEND 0 and one WEND 1; OFFSPRINGLOG 0, as gpu-paper's P3): CPU to 25k then GPU to 50k; GPU then GPU; GPU then CPU; each
 #       identical to the straight CPU run; and the checkpoint carries POINTERS
 set -u
 NEW=${NEW:-~/smol-tango/target/release}; REF=${REF:-~/smol-tango-ref/target/release}
@@ -220,7 +220,8 @@ pick() {  # the non-3333 world of G2 arm $1 with most molecules at 50k
 for x in w0 w1; do
   c=$(pick $x); [ -n "$c" ] || { say "G4: no G2 output for $x (run g2 first)"; g4=FAIL; continue; }
   digits=$(echo $c | sed -E 's/I(.)R(.)W(.)F(.)/\1\2\3\4/'); we=${x#w}
-  for a in straight cg gg gc; do mkdir -p $d/$x/$a; aconf $digits $we 18018 50000 "CKPTEVERY 25000" "KEEPCKPT 10" > $d/$x/$a/run.conf; done
+  # OFFSPRINGLOG 0: it makes any resume inexact (lives.tsv), CPU included (findings 40; gpu-paper P3)
+  for a in straight cg gg gc; do mkdir -p $d/$x/$a; aconf $digits $we 18018 50000 "CKPTEVERY 25000" "KEEPCKPT 10" | sed 's/^OFFSPRINGLOG 1$/OFFSPRINGLOG 0/' > $d/$x/$a/run.conf; done
   for a in cg gg gc; do sed -i 's/^NSTEPS .*/NSTEPS 25000/' $d/$x/$a/run.conf; done
   (cd $d/$x/straight && $NEW/smol run run.conf > out.txt 2>&1; echo $? > status) &
   (cd $d/$x/cg && $NEW/smol run run.conf > out.txt 2>&1 && $NEW/smol-gpu resume checkpoint_25000.txt.gz --nsteps 50000 >> out.txt 2> err.txt; echo $? > status) &
