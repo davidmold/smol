@@ -72,7 +72,23 @@ strand's length), so copies append to the strand. Please confirm that is what yo
 - **G1 with FEND** (rerun after POINTERS_FEND): PASS. 100,000 reactions, 54.4M steps, 81 conditions x
   WEND 0/1 x FEND 0/1 (at least 258 reactions per cell), same checks; hand-made FEND cases (alone, with
   WEND, FEND on a toggleable F, a cut at an end-started F) PASS.
-- G0, G2, G3, G4: running (13 Dec) on the build before FEND; then G0 and a reduced G2 (G2F: 12
-  F-fixed conditions with FEND 1, plus WEND 1 where W is fixed) on the FEND build
-  (`~/smol-tango-fend`, output `~/gpuruns/tango/t0f`). FEND changes only the bind, so G3 and G4 are
-  not rerun.
+- **G0 default unchanged**: PASS (both builds: before FEND, `~/gpuruns/tango/t0`; FEND,
+  `~/gpuruns/tango/t0f`). Against main's build, every output file and stdout identical: base.conf
+  seed 20020 to 100k on the CPU (PHASED 0, PHASED 1) and the GPU, a GPU batch of 4 arena box worlds
+  to 100k (18018 extinct at 80,674 in both); the same with `POINTERS 3333` / `POINTERS_WEND 0` /
+  `POINTERS_FEND 0` written out (checkpoints compared without the config lines); `smol-react` on
+  designs/*.txt x seeds 1-3, default and `--pointers 3333`: 30 of 30 identical.
+- **G2 CPU = GPU, every condition**: PASS. Arena box world, seed 18018, 50k: a mixed GPU batch of all
+  81 conditions (WEND 0) and one of the 54 W-fixed conditions with WEND 1: 81/81 and 54/54 worlds
+  identical to their CPU PHASED 1 runs; `--check` 2,000 steps, both batches: identical every step.
+  (105 of the 135 worlds were extinct by 50k; the batches took 37 s.)
+- **G2F (FEND sample)**: PASS. 12 F-fixed conditions with FEND 1 (WEND 1 too where W is fixed), one
+  mixed batch: 12/12 identical to CPU; `--check` 2,000 steps identical every step. 4 of 12 alive at 50k.
+- **G3 mixed vs single-condition batches**: PASS, 27/27 worlds identical (9 conditions x 3 seeds).
+- **G4 resume**: PASS after a script fix. First run: only `lives.tsv` differed, in all three arms at
+  the same byte: OFFSPRINGLOG (on in the arena config) makes any resume inexact (findings 40), and
+  gpu-paper's P3 runs with it off; rerun with OFFSPRINGLOG 0: I3R2W1F3 (WEND 0) and I2R1W2F2 (WEND
+  1), CPU then GPU, GPU then GPU, GPU then CPU from 25k to 50k: all identical to the straight CPU
+  run; the checkpoints carry POINTERS and POINTERS_WEND.
+
+**T0 complete (13 Dec 2026).**
