@@ -542,3 +542,30 @@ in no-replicator worlds every label 0/2 language "beats" classic (MW 0.003-0.032
 7 such worlds (collapsed copying) sit below the point null (real 7, null 13), as do 2010's 23 (real
 1, null 12): in collapsed worlds the point null, which keeps exact copying, out-innovates the real
 run. 2010 is below its point null overall (5/26 above).
+
+### Step-matched pass (secondary; 13 Dec 2026; `l2r3/steps`, point-mutation null)
+
+All languages windowed on 0-2M steps (classic's windows: 1010 identical to the gen pass). Fine copy
+is then at about half classic's generations. Survival on steps to 2M (`l2r2/survival_steps`,
+rebuilt curves) equals the 11 Dec table exactly: 1010 28, 2010 27, 2001 24, 1111 20, 2000 19,
+2100 12, 1021 11, 1120 6; all 8 p 1.7e-7; vs 1010 only 1021 (0.035) and 1120 (0.0012) differ.
+Surviving worlds at 2M including extra seeds: 1111 20, 2010 27, 1021 29, 1120 31, 2000 61, 2100 69,
+2001 34. (b) identical to l2r2; one-sided MW vs 1010:
+
+| lang | n | repl/no | a_all raw (MW) | a_all - point null, >0 (MW) | a_her - point null (MW) | b_all diff (MW) | b_her diff (MW) |
+|---|---|---|---|---|---|---|---|
+| 1010 | 28 | 21/7 | 18.0 | 17.0, 23/28 | 15.0 | 5.0 | 57.5 |
+| 1111 | 20 | 14/6 | 25.0 (0.040) | 23.0, 17/20 (0.026) | 21.5 (0.026) | -10.5 (1) | 40.0 (0.92) |
+| 2010 | 27 | 5/22 | 4.0 (1.0) | -1.0, 12/27 (1.0) | -1.0 (1.0) | -4.0 (1) | 1.0 (1) |
+| 1021 | 29 | 7/22 | 32.0 (0.089) | 28.0, 22/29 (0.048) | 23.0 (0.060) | 4.0 (0.62) | 21.0 (1) |
+| 1120 | 31 | 9/22 | 17.0 (0.63) | 15.0, 21/31 (0.38) | 11.0 (0.67) | 1.0 (0.82) | 13.0 (1) |
+| 2000 | 61 | 41/20 | 13.0 (0.995) | 12.0, 59/61 (0.97) | 7.0 (1.0) | -5.0 (1) | 13.0 (1) |
+| 2100 | 69 | 44/25 | 13.0 (0.994) | 12.0, 61/69 (0.93) | 8.0 (0.99) | -2.0 (1) | 13.0 (1) |
+| 2001 | 34 | 20/14 | 17.0 (0.89) | 13.0, 32/34 (0.88) | 9.0 (0.98) | -10.0 (1) | 8.0 (1) |
+
+At matched steps 1111 beats classic on (a) (point null, a_all and a_her 0.026; raw 0.040) and 1021
+on a_all (0.048); no language beats classic on (b), so none qualifies under section 5 on this axis
+either. Fine copy is below classic on (a) at matched steps (half the generations). Its worlds are
+mostly replicator-dominated at 2M steps (2000 41/20, 2100 44/25, 2001 20/14) and mostly not at its
+generation-matched horizon (10/22, 14/24, 8/10), a shift towards exactly copied but not self-viable
+dominants with time (different survivor sets: the extra deaths after 2M are not separated from it).
