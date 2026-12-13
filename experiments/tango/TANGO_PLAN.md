@@ -48,6 +48,14 @@ Spec: `docs/two_to_tango.md`. Branch `tango` (from main a66b488). aida: build `~
 
 David approved decisions 1-4 (13 Dec 2026).
 
+**POINTERS_FEND (added 13 Dec 2026, David):** a third start option, Susan's suggestion in the status
+notes section 5.3 ("What if we init the write and flow pointers to the end?"). `POINTERS_FEND 1`
+(default 0): at binding, a fixed F (digit 1 or 2) starts at the end of the strand it is fixed on; a
+toggleable F is unaffected. Independent of `POINTERS_WEND`: all four combinations are valid. CPU
+(`at_bind_with`), `smol-react --fend`, smol-gpu (PC_FEND, bit 0x200 of the per-world word).
+**W and F "at the end" = one past the last symbol** (position = the strand's length, so copies
+append): assumed from Susan's comment, not confirmed (see the question below).
+
 **Question for Simon and Susan (T0 summary):** with `POINTERS_WEND 1`, a fixed W starts "at the end"
 of its strand: we take that as one past the last symbol (position = the strand's length), so
 copies append to the strand. Please confirm that is what you meant.
@@ -61,4 +69,10 @@ copies append to the strand. Please confirm that is what you meant.
   within the buffers; no panic. Rules fired: `^` held 396,702; `>` held 59,632; `>` on a fixed
   pointer allowed (F on its side) 13.8M; `$` held 34,178; destroyed-strand sides kept 2,936.
   Hand-made cases for rules 1-5 and WEND: PASS. Existing test suite: all pass.
-- G0, G2, G3, G4: running (13 Dec).
+- **G1 with FEND** (rerun after POINTERS_FEND): PASS. 100,000 reactions, 54.4M steps, 81 conditions x
+  WEND 0/1 x FEND 0/1 (at least 258 reactions per cell), same checks; hand-made FEND cases (alone, with
+  WEND, FEND on a toggleable F, a cut at an end-started F) PASS.
+- G0, G2, G3, G4: running (13 Dec) on the build before FEND; then G0 and a reduced G2 (G2F: 12
+  F-fixed conditions with FEND 1, plus WEND 1 where W is fixed) on the FEND build
+  (`~/smol-tango-fend`, output `~/gpuruns/tango/t0f`). FEND changes only the bind, so G3 and G4 are
+  not rerun.
