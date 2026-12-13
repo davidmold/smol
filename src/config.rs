@@ -64,6 +64,10 @@ pub struct Config {
     pub parasite_free: u8,
     /// PFPROB: with PARASITEFREE 2, the probability that a blocked exact copy is blocked (default 1)
     pub pf_prob: f64,
+    /// PFSTRICT: the self-copy probe counts net gain (more than 2 copies of the sequence among
+    /// the final active, final passive and released products), as Rstringmol's SelfReplicator
+    /// does; default 0 = any released exact copy passes (docs/switches.md).
+    pub pf_strict: bool,
     /// Strand displacement (design note): a free molecule may break into a reaction.
     pub displace: bool,
     /// Copy instructions after which a reaction can no longer be broken into.
@@ -402,6 +406,7 @@ impl Config {
             qsearch: num("QSEARCH", 0.0)? != 0.0,
             parasite_free: num("PARASITEFREE", 0.0)? as u8,
             pf_prob: num("PFPROB", 1.0)?,
+            pf_strict: num("PFSTRICT", 0.0)? != 0.0,
             displace: num("DISPLACE", 0.0)? != 0.0,
             displace_k: num("DISPLACE_K", 10.0)?,
             displace_rate: num("DISPLACE_RATE", 1.0)?,

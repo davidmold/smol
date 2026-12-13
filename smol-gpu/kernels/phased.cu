@@ -272,7 +272,14 @@ struct DevWorld {
     double* wtab;       // 256 symbol weights
     double* vw;         // per world, per vesicle: w at this step's death roll (-1: empty)
     u32* vlist;         // per world: 2 x nves, the occupied vesicles in index order, and each one's place
+    // the 2021 paper's rules (docs/gpu_paper.md), per world: OLD_* bits; null when no world uses them
+    u32* oldr;
 };
+
+// OLD_*: per-world bits of P.oldr
+#define OLD_PARTNER 1u   // COMPAT_PARTNER: the first free neighbour in scan order (World::scan_order)
+#define OLD_TURN 2u      // ENCOUNTER_TURN: a failed encounter also uses up the partner's turn
+#define OLD_DELETION 4u  // COMPAT_DELETION: a copy-deletion also skips the next instruction
 
 // the batch stopped before this step (an early drain): every kernel of the step does nothing
 __device__ __forceinline__ bool halted(const DevWorld& P, u32 sidx) {
@@ -938,6 +945,23 @@ struct Act {
     }
 
     // the 8 neighbours in World::neighbours_into order (dy outer, dx inner, each -1, 0, 1)
+    // COMPAT_PARTNER: World::scan_order (dx outer, dy inner, each -1, 0, 1)
+    __device__ void scan_order(u32 c, u32* out) {
+        u32 gx = P.gx, gy = P.gy, x = c % gx, y = c / gx;
+        u32 k = 0;
+        u32 dxs[3] = {gx - 1, 0, 1}, dys[3] = {gy - 1, 0, 1};
+        for (int a = 0; a < 3; a++) {
+            u32 nx = x + dxs[a];
+            if (nx >= gx) nx -= gx;
+            for (int b = 0; b < 3; b++) {
+                if (a == 1 && b == 1) continue;
+                u32 ny = y + dys[b];
+                if (ny >= gy) ny -= gy;
+                out[k++] = base + ny * gx + nx;
+            }
+        }
+    }
+
     __device__ void neighbours(u32 c, u32* out) {
         u32 gx = P.gx, gy = P.gy, x = c % gx, y = c / gx;
         u32 k = 0;
@@ -1319,6 +1343,8 @@ struct Act {
                     u32 k = (u32)((float)rng.f64() * (float)NSYM);
                     write(p, G, KEY[k < NSYM - 1 ? k : NSYM - 1]);
                     p.bump(PW, 1);
+                } else if (P.oldr && (P.oldr[w] & OLD_DELETION)) {
+                    p.bump(PI, 1);
                 }
                 p.bump(PR, 1);
             } else {
@@ -1376,6 +1402,7 @@ struct Act {
     }
 
     __device__ void act_free(u32 g) {
+        u32 old = P.oldr ? P.oldr[w] : 0u;
         if (rng.f64() < P.decay) {
             remove(g);
             return;
@@ -1395,13 +1422,19 @@ struct Act {
             b = vb + cand[rank];
         } else {
             u32 nb[8], cand[8];
-            neighbours(g - base, nb);
+            if (old & OLD_PARTNER) scan_order(g - base, nb);
+            else neighbours(g - base, nb);
             for (int k = 0; k < 8; k++) {
                 u32 j = nb[k];
                 if (P.st[j] == FREE && P.turn[j] < now) cand[n++] = j;
             }
             if (n == 0) return;
-            b = cand[rng.below(n)];
+            if (old & OLD_PARTNER) {
+                rng.f64();  // the old code drew a number it then ignored
+                b = cand[0];
+            } else {
+                b = cand[rng.below(n)];
+            }
         }
         stat(1, 1);
         count(C_ENC);
@@ -1418,6 +1451,8 @@ struct Act {
             s2 = a.s2;
             bc_put(P, a0, a1, b0, b1, p, s1, s2);
         }
+        // ENCOUNTER_TURN: here, after any stop for a large alignment (replay chooses again)
+        if (old & OLD_TURN) P.turn[b] = now;
         // V_DEBUG: the choice (once: an action that stops for a large alignment returned above)
         if (V && P.vdebug) atomicAdd(P.phist + ((u64)w * 64 + n) * 64 + rank, 1ull);
         float rno = (float)rng.f64();

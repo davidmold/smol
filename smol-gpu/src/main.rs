@@ -327,9 +327,7 @@ fn supported(c: &Config) -> Result<(), String> {
         (c.decay_chem > 0.0, "DECAY_CHEM"),
         (c.decay_independent, "DECAY_INDEPENDENT"),
         (!(c.rate_min >= 1.0 && c.rate_max >= 1.0), "RATE_MIN/RATE_MAX other than 1"),
-        (c.compat_partner, "COMPAT_PARTNER"),
-        (c.encounter_turn, "ENCOUNTER_TURN"),
-        (c.compat_deletion, "COMPAT_DELETION"),
+        (c.vesicles && old_rules(c) != 0, "COMPAT_PARTNER/ENCOUNTER_TURN/COMPAT_DELETION with VESICLES"),
         (c.qsearch, "QSEARCH"),
         (c.bindlen != 0, "BINDLEN"),
         (c.bind_t != 0.0, "BIND_T"),
@@ -513,8 +511,14 @@ struct DevWorld {
     wtab: u64,
     vw: u64,
     vlist: u64,
+    oldr: u64,
 }
 unsafe impl DeviceRepr for DevWorld {}
+
+/// The 2021 paper's rules as phased.cu's OLD_* bits (docs/gpu_paper.md).
+fn old_rules(c: &Config) -> u32 {
+    c.compat_partner as u32 | (c.encounter_turn as u32) << 1 | (c.compat_deletion as u32) << 2
+}
 
 /// The drain's small per-world values, in one device buffer (one download): offsets in u32
 /// words of each block of nw values (the binding cache count is one value, at H_BCOUNT * nw).
@@ -888,6 +892,9 @@ impl Dev {
         let wt = if vdchem { smol::symbols::decay_weights(c0.v_decay_chem, c0.v_decay_chem_seed) } else { [1.0f64; 256] };
         let w_seed = if vdchem { World::seq_weight(&wt, &c0.agent_seqs[0]) } else { 1.0 };
         let wtab = s.clone_htod(&wt[..]).unwrap();
+        // the old rules, per world (null when no world of the batch uses them)
+        let oldv: Vec<u32> = runs.iter().map(|r| old_rules(&r.cfg)).collect();
+        let oldr = if oldv.iter().any(|&o| o != 0) { Some(s.clone_htod(&oldv[..]).unwrap()) } else { None };
         let vw = s.alloc_zeros::<f64>(on(vdchem, nw * nves)).unwrap();
         let vlist = s.alloc_zeros::<u32>(on(vdchem, 2 * nw * nves)).unwrap();
         let strand1 = s.alloc_zeros::<u8>(on(vdchem && dbgon, nw * ncells * MAXB)).unwrap();
@@ -1024,6 +1031,7 @@ impl Dev {
             wtab: ptr(&wtab, s),
             vw: ptr(&vw, s),
             vlist: ptr(&vlist, s),
+            oldr: oldr.as_ref().map_or(0, |v| ptr(v, s)),
         };
         let keep: Vec<Box<dyn std::any::Any>> = vec![
             Box::new(turn), Box::new(ev), Box::new(evmask), Box::new(evsorted), Box::new(evoff), Box::new(ops), Box::new(scr),
@@ -1031,6 +1039,7 @@ impl Dev {
             Box::new(born), Box::new(ed), Box::new(ce2),
             Box::new(vmark), Box::new(vcnt), Box::new(vev), Box::new(vrank), Box::new(vperm), Box::new(vborn2), Box::new(vturn2),
             Box::new(vcell2), Box::new(vstrand2), Box::new(vskey2), Box::new(vmig), Box::new(wtab), Box::new(vlist),
+            Box::new(oldr),
         ];
         Dev {
             bcache, bcache_size, hdr, stream, st, cell, strand, freel, nfree, nslots, stream_buf, arena, ctr, kin, ids, idsoff, gat,

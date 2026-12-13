@@ -1,0 +1,151 @@
+PFSTRICT impact (Dec 11 2026). Strict self-copy probe = net gain: more than 2 copies of the sequence
+among {final active, final passive, released} (Rstringmol SelfReplicator). Code 33c1e7b; binary
+aida ~/smol-pfstrict. Outputs aida ~/smol/runs/pfstrict/ (sum_*.txt, out/<run>.tsv, census/).
+
+(a) PARASITEFREE runs: every species.tsv sequence probed lax and strict with the run's conf
+(pfstrict_impact.py). reclassified = lax 1, strict 0 (strict never passes what lax fails: strict_only 0
+everywhere). lax_fail > 0 even in PARASITEFREE 1: species.tsv also holds reactants altered by
+reactions, which are never probed. share_time = reclassified molecules / all molecules over all popdy
+rows; share_last = at the last row; peak_ge20 = reclassified species reaching >= 20 molecules.
+
+run                    species  seqs     lax_fail  strict_fail  reclassified  strict_only  share_time  share_last  reclass_peak_ge20  max_peak  max_peak_id
+pfree/pf/s201          267059   267059   9810      21142        11332         0            0.0005      0.0000      5                  61        196398
+pfree/pf/s202          315985   315985   16609     26257        9648          0            0.0006      0.0001      9                  114       165753
+pfree/pf/s203          318586   318586   23468     52668        29200         0            0.0408      0.3778      457                1409      305508
+pfree/pf/s204          337073   337073   29011     45430        16419         0            0.0059      0.0171      77                 404       87139
+pfree/pf/s205          288770   288770   10292     22749        12457         0            0.0025      0.0007      46                 327       139915
+pfree/pf/s206          311571   311571   31469     54337        22868         0            0.0167      0.0678      150                402       222970
+pfree/pf/s207          318700   318700   25101     34625        9524          0            0.0008      0.0005      11                 309       285813
+pfree/pf/s208          285591   285591   25832     36719        10887         0            0.0002      0.0008      1                  31        103177
+pfree/pf/s209          303596   303596   22778     34426        11648         0            0.0006      0.0000      8                  97        251655
+pfree/pf/s210          323720   323720   44505     59421        14916         0            0.0008      0.0000      12                 103       198049
+pfree/pf2/s201         445482   445482   325361    332358       6997          0            0.0007      0.0001      3                  176       172876
+pfree/pf2/s202         651832   651832   429539    554953       125414        0            0.0740      0.0000      1283               694       643075
+pfree/pf2/s203         289001   289001   196679    202813       6134          0            0.0036      0.0001      24                 803       219566
+pfree/pf2/s204         497149   497149   351598    359877       8279          0            0.0016      0.0001      17                 189       200466
+pfree/pf2/s205         390149   390149   271195    277976       6781          0            0.0002      0.0005      0                  16        37528
+pfree/pf2/s206         1033808  1033808  730946    754553       23607         0            0.0083      0.0035      129                420       635238
+pfree/pf2/s207         395124   395124   275793    289307       13514         0            0.0231      0.0008      135                4124      195231
+pfree/pf2/s208         303425   303425   196920    207597       10677         0            0.0030      0.0003      62                 311       246656
+pfree/pf2/s209         510313   510313   336860    357842       20982         0            0.0123      0.0002      188                550       386864
+pfree/pf2/s210         445653   445653   319287    329916       10629         0            0.0043      0.0015      129                314       350618
+observe/pf2/seed60060  231924   231924   6153      18070        11917         0            0.0026      0.0002      43                 385       98654
+observe/pf2/seed61061  299499   299499   38557     51580        13023         0            0.0040      0.0969      68                 313       292283
+observe/pf2/seed62062  271583   271583   19373     29687        10314         0            0.0007      0.0002      12                 104       238065
+observe/pf/seed18018   304257   304257   11147     26133        14986         0            0.0045      0.0002      71                 217       196861
+observe/pf/seed19019   284437   284437   38573     61152        22579         0            0.0140      0.0913      142                364       269732
+observe/pf/seed27027   297692   297692   17290     32599        15309         0            0.0004      0.0007      2                  64        258791
+
+Totals: 470,041 of 9,721,979 species reclassified (4.8%).
+Notable: pfree/pf s203 (findings 23): reclassified species are 37.8% of molecules at 2M (4.1% over the
+run; top species 305508 WR$JE$^%$B>C$=?>$LUCO%}Y peaks at 1409). pf s206 6.8%, observe/pf seed19019
+9.1%, observe/pf2 seed61061 9.7% at the end. pf2 s207: one species peaks at 4124 molecules; pf2 s202
+7.4% over the run.
+Mechanism of the top reclassified species (smol-react self-reaction, 5 checked: pf s203 305508,
+314961, pf s206 222970, observe/pf seed19019 269732, observe/pf2 seed61061 292283): each carries
+^%: F toggled to the partner, % cuts the whole partner off at once (5-10 steps, "passive destroyed",
+product == the sequence, no = executed). The lax probe sees an exact copy; nothing was copied.
+The same motif (^%B>C) appears in 4 independent runs.
+
+(b) Census candidate lists (pfstrict_census.sh), strict vs recorded:
+B2a 2M  (census_s1, --tmax 2000000; lax rerun reproduces the record exactly): M0/M03/M10 identical
+B2a 10M (census_s1_10M, w0-9):                                           M0/M03/M10 identical
+B2b 2M  (census_2M):  all 6 arms identical (candidates.tsv md5, (1)-(3) reference points, (4') counts)
+B2b 10M (census_10M): all 6 arms identical
+The strict probe does reclassify sequences in these worlds (B2a M10 w9: lax passes 673,638 of
+1,544,392 sequences, strict 21,600; the dominant copier WYJLW$B^B>C$==?>$B%O passes both), but none
+of them is a species that meets (2) and (3) in any window, so criterion (1)'s set, the (4') nulls
+and the candidates are unchanged.
+
+----- Dec 12: mechanism checks -----
+
+Host reactions (smol-react, mutation off, --compat --final; same results without --compat).
+pf s203 at 1,860,000 (pop 10,258): dominant replicator host 260656 WR$VRJE$LVCO^B>C$=?>$LU%}OY
+(3,824 molecules; lax and strict pass); strict-fail 305508 WR$JE$^%$B>C$=?>$LUCO%}Y (1,409).
+  host initiates, sf active:  sf "copies" host in 5 steps, passive destroyed: product = the host's
+                              sequence intact (the host cut off whole and released); nothing copied
+  sf initiates, host active:  host copies sf (88 steps), product sf, both reactants unchanged
+  sf with itself:             passive destroyed, product = itself (5 steps)
+-> Confirmed: hosts copy it, it copies nothing (it releases its partner whole). A parasite that the
+lax filter passes because releasing a whole partner looks like making an exact copy.
+
+pf2 s207 at 798,000 (pop 11,753): strict-fail 195231 ==?>CJ$BL=BOOW^B>C$=?>IBV$LB%}OY (4,124) and
+197420 ?=?>CJ$...(3,960) are the two commonest species; host 190101 $=?>BJ$BLUBOOW^B>C$=?>IV$BLB%}OY
+(276; strict pass) is the commonest strict-passing species.
+  host initiates, sf active:  binds (P 0.695), 50 steps, no product, both unchanged
+  sf initiates:               P(bind) 0 (no reaction)
+  sf with itself:             exact copy released, passive unchanged, but the ACTIVE's first symbol
+                              changes: 195231 -> 197420 and 197420 -> 195231 (122 steps)
+-> NOT a parasite of that host, and not partner-releasing: 195231 and 197420 are a 2-cycle that
+replicates as a pair (after a self-reaction 3 molecules of the pair where there were 2) but neither
+sequence gains on its own, so the per-sequence net-gain test fails both. A case where strict
+arguably misclassifies a replicator.
+
+Classification of every reclassified species with peak >= 20 molecules (pfstrict_classify.py:
+smol-react self-reaction, --compat, --final). Cells: species / summed peak molecules.
+run	pas_destroyed	pas_changed	act_changed	act_destroyed	both_changed	passes	no_copy	(species / summed peak molecules)
+pfree_pf_s201	5/215	0/0	0/0	0/0	0/0	0/0	0/0
+pfree_pf_s202	9/424	0/0	0/0	0/0	0/0	0/0	0/0
+pfree_pf_s203	456/50049	0/0	0/0	1/38	0/0	0/0	0/0
+pfree_pf_s204	64/4436	0/0	0/0	13/646	0/0	0/0	0/0
+pfree_pf_s205	3/99	0/0	0/0	43/2865	0/0	0/0	0/0
+pfree_pf_s206	150/7524	0/0	0/0	0/0	0/0	0/0	0/0
+pfree_pf_s207	11/821	0/0	0/0	0/0	0/0	0/0	0/0
+pfree_pf_s208	1/31	0/0	0/0	0/0	0/0	0/0	0/0
+pfree_pf_s209	8/274	0/0	0/0	0/0	0/0	0/0	0/0
+pfree_pf_s210	11/368	0/0	0/0	1/20	0/0	0/0	0/0
+TOTAL	718/64241	0/0	0/0	58/3569	0/0	0/0	0/0
+run	pas_destroyed	pas_changed	act_changed	act_destroyed	both_changed	passes	no_copy	(species / summed peak molecules)
+pfree_pf2_s201	0/0	0/0	0/0	3/234	0/0	0/0	0/0
+pfree_pf2_s202	1/24	1/21	0/0	1279/69728	2/53	0/0	0/0
+pfree_pf2_s203	18/2291	0/0	0/0	6/400	0/0	0/0	0/0
+pfree_pf2_s204	10/544	0/0	1/20	6/408	0/0	0/0	0/0
+pfree_pf2_s205	0/0	0/0	0/0	0/0	0/0	0/0	0/0
+pfree_pf2_s206	32/1534	0/0	0/0	97/5542	0/0	0/0	0/0
+pfree_pf2_s207	4/220	0/0	49/11447	82/3885	0/0	0/0	0/0
+pfree_pf2_s208	11/1064	0/0	0/0	51/2221	0/0	0/0	0/0
+pfree_pf2_s209	55/4084	0/0	0/0	133/8009	0/0	0/0	0/0
+pfree_pf2_s210	13/857	0/0	0/0	116/6937	0/0	0/0	0/0
+TOTAL	144/10618	1/21	50/11467	1773/97364	2/53	0/0	0/0
+run	pas_destroyed	pas_changed	act_changed	act_destroyed	both_changed	passes	no_copy	(species / summed peak molecules)
+observe_pf2_seed60060	43/2179	0/0	0/0	0/0	0/0	0/0	0/0
+observe_pf2_seed61061	68/3704	0/0	0/0	0/0	0/0	0/0	0/0
+observe_pf2_seed62062	12/506	0/0	0/0	0/0	0/0	0/0	0/0
+observe_pf_seed18018	71/3620	0/0	0/0	0/0	0/0	0/0	0/0
+observe_pf_seed19019	142/7774	0/0	0/0	0/0	0/0	0/0	0/0
+observe_pf_seed27027	2/107	0/0	0/0	0/0	0/0	0/0	0/0
+TOTAL	338/17890	0/0	0/0	0/0	0/0	0/0	0/0
+Classes: pas_destroyed = partner cut off whole and released (^% and relatives); act_destroyed =
+the active releases ITSELF whole (e.g. pf2 s202's top, 643075 %?%K$=?E$F>B^CY$=T?>N: a leading %
+cleaves at F = its own position 0 in step 1; product = itself, nothing copied); act_changed = exact
+copy made, but the copier's own string altered (pf2 s207's 2-cycle is all of that class's 11,447).
+pf (PARASITEFREE 1, section 23's arm): 95% of strict-fail molecules are partner-releasers, 5% self-releasers.
+pf2: mostly self-releasers (97,364 of 119,523), then the s207 2-cycle (11,467), then partner-releasers.
+Today's observe pf/pf2: all partner-releasers.
+
+B2a M10 w9 (low priority question): 20 random lax-pass/strict-fail sequences (of 652,038; seed
+1211), self-reacted (no --compat): none is partner-releasing. In all 20 the copy is exact and the
+passive unchanged; the active ends shorter (19, by 1-64 symbols) or destroyed (1, len 18). They are
+copier strands carrying partial copies (e.g. YJ$LW$B^B>C$==?>X$B%OYJ$LW$B^B>C$==?>X): the cut that
+releases the copy takes part of the copier's own string. Count 2 -> strict fail. Rare strings: none
+meets census criteria (2)-(3).
+
+----- Dec 12: section 23's pf arm rerun with PFSTRICT 1 (pfs) -----
+aida ~/smol/runs/pfree/pfs/s201-s210: pf's run.conf + PFSTRICT 1 (same seeds, old rules), 2M,
+binary ~/smol-pfstrict/target/release/smol (md5 7938a041). Measured with section 23's scripts
+(aida ~/smol/runs/complexity.py, expo_dir.py; pfs_measure.sh), ctl and pf measured again alongside:
+pfree_pfs_{complexity,expo,survival,blocked}.txt. Check: in pfs no lax-pass/strict-fail species
+ever has a molecule in popdy (all 10 runs), i.e. the filter removes them.
+
+Survival: pfs 10/10 (pf 10/10, ctl 5/10). Blocked products per run about 0.9-1.4M (pf 0.9-1.4M).
+Top replicator, medians over 10 runs:
+          len 200k/1M/2M   rt 200k/1M/2M   '?' (to 1.5M / 2M)   self-scan (300k, 1M, 2M snapshots)
+  pf      60 / 42 / 36     208/151/110     1 / 1                ~1.00 in 29 of 30 (s210 2M: 2.00)
+  pfs     59 / 44 / 38     214/154/126     1 / 1.5              1.00-1.03 in 30 of 30
+  ctl     31 / 28 / 24     203/197/165     2 / 2                2.00-2.07 in every survivor
+(The recomputed pf 2M row, n 10, len 36, q 1, rt 110, differs from section 23's table, n 7, len 38,
+q 2, rt 105, which was computed before all pf runs had reached 2M.)
+Per seed at 2M (pfs '?' 2: in all 5 such seeds the second '?' is in the non-coding head, before the engine): pfs_complexity.
+Reading (not yet in findings): section 23's pf results do not depend on the partner-releasing
+parasites the lax filter let through: with them removed, replicators stay long, keep one '?' test,
+never self-scan, and get steadily faster, as before. n = 10 seeds, descriptive only.

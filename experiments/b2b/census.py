@@ -155,10 +155,12 @@ def vrates(w, steps, every, tmax):
     nan = float("nan")
     return {t: (a[0] / a[2], a[1] / a[2], a[3]) if a[2] else (nan, nan, a[3]) for t, a in acc.items()}
 
+STRICT = []  # ["--strict"] with --strict: smol-selfcopy's net-gain probe (PFSTRICT)
+
 def selfcopy_probe(binary, conf, seqs, cache):
     todo = [q for q in seqs if q not in cache]
     if todo:
-        r = subprocess.run([binary, conf], input="\n".join(todo) + "\n", capture_output=True, text=True, check=True)
+        r = subprocess.run([binary] + STRICT + [conf], input="\n".join(todo) + "\n", capture_output=True, text=True, check=True)
         for l in r.stdout.splitlines():
             b, q = l.split("\t", 1)
             cache[q] = b == "1"
@@ -378,9 +380,12 @@ def main():
     ap.add_argument("worlds", nargs="+", help="the worlds of ONE arm (the (4') null is pooled over them)")
     ap.add_argument("--every", type=int, default=100000)
     ap.add_argument("--tmax", type=int, default=2000000)
+    ap.add_argument("--strict", action="store_true", help="criterion (1) by net gain (smol-selfcopy --strict)")
     ap.add_argument("--selfcopy", default=os.path.expanduser("~/smol-b2b/target/release/smol-selfcopy"))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    if a.strict:
+        STRICT.append("--strict")
     cache = {}
     Ws = [stage1(w, a.every, a.tmax, a.selfcopy, cache) for w in a.worlds]
     null = null_of(Ws)
