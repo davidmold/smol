@@ -46,6 +46,12 @@ Spec: `docs/two_to_tango.md`. Branch `tango` (from main a66b488). aida: build `~
    again in the test, independently of `reaction.rs`); the constrained step must match it exactly
    (pointers, strings, products, outcome, generator state).
 
+David approved decisions 1-4 (13 Dec 2026).
+
+**Question for Simon and Susan (T0 summary):** with `POINTERS_WEND 1`, a fixed W starts "at the end"
+of its strand: we take that as one past the last symbol (position = the strand's length), so
+copies append to the strand. Please confirm that is what you meant.
+
 ### Gates (`t0_gates.sh`; results in `~/gpuruns/tango/t0/t0_gates.txt`)
 
 - **G1 properties test** (`cargo test --release --test pointers`): PASS. 100,000 bindable
