@@ -28,7 +28,7 @@ impl Pointers {
     /// Binding with POINTERS (docs/two_to_tango.md section 2, rule 1): as `at_bind`, then each
     /// fixed pointer is put on its side (positions unchanged); with POINTERS_WEND a fixed W, and
     /// with POINTERS_FEND a fixed F, starts at the end of its strand (its length, one past the
-    /// last symbol: the next write appends). Default 3333 gives exactly `at_bind`.
+    /// last symbol: the next write appends). Default 2222 gives exactly `at_bind`.
     pub fn at_bind_with(own_start: usize, partner_start: usize, params: &ChemParams, own_len: usize, partner_len: usize) -> Self {
         let mut p = Self::at_bind(own_start, partner_start);
         if params.pinned {
@@ -162,13 +162,30 @@ pub struct ChemParams {
     pub fend: bool,
 }
 
-/// POINTERS digits (1 own, 2 partner, 3 toggleable) -> ChemParams::pin
+/// POINTERS digits -> ChemParams::pin. The digits are the code's side numbers (Susan, 13 Dec
+/// 2026): 0 = fixed on side 0 (the partner's strand), 1 = fixed on side 1 (the executing
+/// molecule's own strand), 2 = toggleable.
 pub fn pin_sides(pointers: [u8; 4]) -> [Option<u8>; 4] {
-    pointers.map(|d| match d {
-        1 => Some(1),
-        2 => Some(0),
-        _ => None,
-    })
+    pointers.map(|d| if d < 2 { Some(d) } else { None })
+}
+
+/// The default POINTERS: every pointer toggleable (the standard chemistry)
+pub const POINTERS_DEFAULT: [u8; 4] = [2; 4];
+
+/// Parse a POINTERS value (four digits 0-2, pointers I R W F). The old scheme (1 own, 2 partner,
+/// 3 toggleable) is refused with a message when a 3 appears.
+pub fn parse_pointers(v: &str) -> Result<[u8; 4], String> {
+    let b = v.as_bytes();
+    if b.contains(&b'3') {
+        return Err(format!(
+            "POINTERS {v}: the digit scheme changed (13 Dec 2026): 0 = fixed on the partner's strand (side 0), \
+             1 = fixed on the own strand (side 1), 2 = toggleable; the default is 2222 (was 1 own, 2 partner, 3 toggleable)"
+        ));
+    }
+    if b.len() != 4 || !b.iter().all(|c| (b'0'..=b'2').contains(c)) {
+        return Err(format!("POINTERS is four digits 0-2 (pointers I R W F: 0 partner, 1 own, 2 toggleable), not {v}"));
+    }
+    Ok([b[0] - b'0', b[1] - b'0', b[2] - b'0', b[3] - b'0'])
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

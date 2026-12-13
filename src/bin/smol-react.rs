@@ -7,7 +7,8 @@
 //! PAIRS lines: "R name seq" or "P name seq". --compat uses the old generator (MT19937,
 //! default seed 4357) and the old deletion quirk, for draw-for-draw comparison; --skip N
 //! discards N draws first, to line up with draws the old code spent while loading.
-//! --pointers abcd [--wend] [--fend]: POINTERS / POINTERS_WEND / POINTERS_FEND
+//! --pointers abcd [--wend] [--fend]: POINTERS (digits: 0 partner, 1 own, 2 toggleable; default
+//! 2222) / POINTERS_WEND / POINTERS_FEND
 //! (docs/two_to_tango.md section 2).
 
 use smol::align::Aligner;
@@ -77,21 +78,17 @@ fn main() {
     });
     let translate_stop = args.iter().any(|a| a == "--stop");
     let qsearch = args.iter().any(|a| a == "--qsearch");
-    // --pointers abcd [--wend]: POINTERS / POINTERS_WEND (docs/two_to_tango.md section 2)
+    // --pointers abcd [--wend] [--fend]: POINTERS (digits 0 partner, 1 own, 2 toggleable) / WEND / FEND
     let pointers: [u8; 4] = match args.iter().position(|a| a == "--pointers") {
-        None => [3; 4],
-        Some(i) => {
-            let v = args.get(i + 1).map(|v| v.as_bytes().to_vec()).unwrap_or_default();
-            if v.len() != 4 || !v.iter().all(|c| (b'1'..=b'3').contains(c)) {
-                eprintln!("--pointers takes four digits 1-3 (I R W F)");
-                std::process::exit(1);
-            }
-            [v[0] - b'0', v[1] - b'0', v[2] - b'0', v[3] - b'0']
-        }
+        None => smol::reaction::POINTERS_DEFAULT,
+        Some(i) => smol::reaction::parse_pointers(args.get(i + 1).map(|v| v.as_str()).unwrap_or("")).unwrap_or_else(|e| {
+            eprintln!("--pointers: {e}");
+            std::process::exit(1);
+        }),
     };
     let wend = args.iter().any(|a| a == "--wend");
     let fend = args.iter().any(|a| a == "--fend");
-    if (pointers != [3; 4] || wend || fend) && (twosided || strand || codon.is_some()) {
+    if (pointers != smol::reaction::POINTERS_DEFAULT || wend || fend) && (twosided || strand || codon.is_some()) {
         eprintln!("--pointers / --wend / --fend are not implemented with --twosided, --strand or --translate");
         std::process::exit(1);
     }
@@ -103,7 +100,7 @@ fn main() {
         translate_stop,
         qsearch,
         pin: smol::reaction::pin_sides(pointers),
-        pinned: pointers != [3; 4],
+        pinned: pointers != smol::reaction::POINTERS_DEFAULT,
         wend,
         fend,
     };

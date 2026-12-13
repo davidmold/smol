@@ -4,8 +4,8 @@
 #   G0: default unchanged: this build vs main's (REF*), every output file and stdout:
 #       base.conf seed 20020 to 100k on the CPU (PHASED 0, and PHASED 1 THREADS 1) and on the GPU
 #       (alone), a GPU batch of 4 arena box worlds (seeds 18018..21021) to 100k; each also with
-#       "POINTERS 3333 / POINTERS_WEND 0" written out (new build); smol-react on designs/*.txt
-#       (default, and --pointers 3333), seeds 1-3
+#       "POINTERS 2222 / POINTERS_WEND 0" written out (new build); smol-react on designs/*.txt
+#       (default, and --pointers 2222), seeds 1-3
 #   G1: the properties test and the hand-made rule cases (cargo test --test pointers), run by hand
 #       before this script (its result is copied in by the caller; see TANGO_PLAN.md)
 #   G2: CPU = GPU for every condition: the arena box world (paper rules, ~/smol/runs/observe/base
@@ -18,9 +18,11 @@
 #   G2F (POINTERS_FEND, added later): a mixed GPU batch of a sample of F-fixed conditions with
 #       FEND 1 (and WEND 1 too where W is fixed), each world identical to its CPU run, and
 #       --check for 2000 steps
-#   G4: resume with non-default POINTERS (the two non-3333 G2 worlds with most molecules at 50k,
+#   G4: resume with non-default POINTERS (the two non-2222 G2 worlds with most molecules at 50k,
 #       one WEND 0 and one WEND 1; OFFSPRINGLOG 0, as gpu-paper's P3): CPU to 25k then GPU to 50k; GPU then GPU; GPU then CPU; each
 #       identical to the straight CPU run; and the checkpoint carries POINTERS
+# POINTERS digits: 0 = fixed on the partner's strand, 1 = own strand, 2 = toggleable (default 2222;
+# the scheme changed on 13 Dec 2026, before that 1 own, 2 partner, 3 toggleable)
 set -u
 NEW=${NEW:-~/smol-tango/target/release}; REF=${REF:-~/smol-tango-ref/target/release}
 SRC=${SRC:-~/smol-tango}; PB=${PB:-~/smol/runs/observe/base}; P=${P:-10}
@@ -43,7 +45,7 @@ ckpt_ok() {
 mask() { sed -E 's/, [0-9]+ steps\/s \|/, X steps\/s |/' $1; }
 outfiles() { (cd $1 && ls | grep -v -E '^(status|out\.txt|err\.txt|log\.txt|run\.conf|start)$'); }
 # same A B STDOUT_A STDOUT_B [bytes|decompressed|noconf]: noconf compares checkpoints without
-# their CONFIG block (G0's explicit-3333 arm differs from the default only in those lines)
+# their CONFIG block (G0's explicit-2222 arm differs from the default only in those lines)
 same() {
   local a=$1 b=$2 sa=$3 sb=$4 mode=${5:-bytes} f n=0
   for d in $a $b; do [ "$(cat $d/status 2>/dev/null)" = 0 ] || { echo "RUN FAILED in $d"; return 1; }; done
@@ -71,9 +73,9 @@ same() {
   cmp -s <(mask $sa) <(mask $sb) || { echo "DIFF stdout ($sa, $sb)"; return 1; }
   echo "identical: $n files ($mode) and stdout ($(wc -l < $sb) lines)"; }
 ended() { local e; e=$(grep -h -m1 "^EXTINCT at step" $1 2>/dev/null | awk '{print $NF}'); echo ${e:+extinct at }${e:-${2:-end}}; }
-# the 81 conditions, I R W F digits; the names of docs/two_to_tango.md (I1R2W1F3 = 1213)
-CONDS=$(for i in 1 2 3; do for r in 1 2 3; do for w in 1 2 3; do for f in 1 2 3; do echo $i$r$w$f; done; done; done; done)
-WFIX=$(for c in $CONDS; do [ ${c:2:1} != 3 ] && echo $c; done)
+# the 81 conditions, I R W F digits (0 partner, 1 own, 2 toggleable); names as docs/two_to_tango.md (I1R0W1F2 = 1012)
+CONDS=${CONDS:-$(for i in 0 1 2; do for r in 0 1 2; do for w in 0 1 2; do for f in 0 1 2; do echo $i$r$w$f; done; done; done; done)}  # env CONDS: a G2 sample
+WFIX=$(for c in $CONDS; do [ ${c:2:1} != 2 ] && echo $c; done)
 name() { echo I${1:0:1}R${1:1:1}W${1:2:1}F${1:3:1}; }
 # aconf POINTERS WEND SEED NSTEPS [LINES...]: the arena (paper rules) box world
 aconf() {
@@ -97,7 +99,7 @@ for side in ref new new3; do
     grep -v -E "^(NSTEPS|CKPTEVERY|RANDSEED|PHASED|THREADS)[[:space:]]" $PB/box.conf > $d/$side/box$s/run.conf
     printf 'RANDSEED %s\nNSTEPS 100000\nCKPTEVERY 25000\nPHASED 1\nTHREADS 1\n' $s >> $d/$side/box$s/run.conf
   done
-  [ $side = new3 ] && for c in $d/$side/*/run.conf; do printf 'POINTERS 3333\nPOINTERS_WEND 0\nPOINTERS_FEND 0\n' >> $c; done
+  [ $side = new3 ] && for c in $d/$side/*/run.conf; do printf 'POINTERS 2222\nPOINTERS_WEND 0\nPOINTERS_FEND 0\n' >> $c; done
 done
 for side in ref new new3; do
   b=$NEW; [ $side = ref ] && b=$REF
@@ -110,17 +112,17 @@ for w in cpu0 cpu1 gpu box18018 box19019 box20020 box21021; do
   r=$(same $d/ref/$w $d/new/$w $d/ref/$w/out.txt $d/new/$w/out.txt) || g0=FAIL
   say "G0 $w, $(ended $d/new/$w/out.txt 100k): new build vs main: $r"
   r=$(same $d/ref/$w $d/new3/$w $d/ref/$w/out.txt $d/new3/$w/out.txt noconf) || g0=FAIL
-  say "G0 $w with POINTERS 3333 written out: vs main: $r"
+  say "G0 $w with POINTERS 2222 written out: vs main: $r"
 done
 mkdir -p $d/react; nr=0; rf=0
 for f in $SRC/designs/*.txt; do for s in 1 2 3; do
   b=$(basename $f .txt); nr=$((nr + 1))
   $REF/smol-react $f 20000 --seed $s > $d/react/$b.$s.ref 2>&1
   $NEW/smol-react $f 20000 --seed $s > $d/react/$b.$s.new 2>&1
-  $NEW/smol-react $f 20000 --seed $s --pointers 3333 > $d/react/$b.$s.new3 2>&1
+  $NEW/smol-react $f 20000 --seed $s --pointers 2222 > $d/react/$b.$s.new3 2>&1
   { cmp -s $d/react/$b.$s.ref $d/react/$b.$s.new && cmp -s $d/react/$b.$s.ref $d/react/$b.$s.new3; } || { rf=$((rf + 1)); g0=FAIL; say "G0 smol-react $b seed $s: DIFF"; }
 done; done
-say "G0 smol-react on designs/*.txt x seeds 1-3: $((nr - rf)) of $nr identical (default and --pointers 3333)"
+say "G0 smol-react on designs/*.txt x seeds 1-3: $((nr - rf)) of $nr identical (default and --pointers 2222)"
 say "G0 default unchanged: $g0"
 fi
 
@@ -165,9 +167,9 @@ fi
 # ---- G2F ----
 if run_gate g2f; then
 d=$O/g2f; rm -rf $d; g2f=PASS
-G2F=${G2F:-"3331 3332 1211 2122 3132 1312 2231 3311 3121 1112 2321 3222"}
+G2F=${G2F:-"2221 2220 1011 0100 2120 1210 0021 2211 2101 1110 0201 2000"}
 for c in $G2F; do
-  we=0; [ ${c:2:1} != 3 ] && we=1
+  we=0; [ ${c:2:1} != 2 ] && we=1
   for side in cpu gpu chk; do mkdir -p $d/$side/$(name $c); aconf $c $we 18018 50000 "CKPTEVERY 25000" "KEEPCKPT 5" "POINTERS_FEND 1" > $d/$side/$(name $c)/run.conf; done
   sed -i 's/^NSTEPS .*/NSTEPS 2000/' $d/chk/$(name $c)/run.conf
 done
@@ -193,7 +195,7 @@ fi
 # ---- G3 ----
 if run_gate g3; then
 d=$O/g3; rm -rf $d; g3=PASS; n=0; m=0
-G3C=${G3C:-"3333 1111 2222 1213 3132 2321 3312 2133 1323"}
+G3C=${G3C:-"2222 1111 0000 1012 2120 0201 2210 0122 1202"}
 for c in $G3C; do for s in 18018 19019 20020; do
   mkdir -p $d/mixed/$(name $c).$s $d/single/$(name $c)/$s
   aconf $c 0 $s 50000 "CKPTEVERY 25000" > $d/mixed/$(name $c).$s/run.conf
@@ -212,9 +214,9 @@ fi
 # ---- G4 ----
 if run_gate g4; then
 d=$O/g4; rm -rf $d; g4=PASS
-pick() {  # the non-3333 world of G2 arm $1 with most molecules at 50k
+pick() {  # the non-2222 world of G2 arm $1 with most molecules at 50k
   for w in $O/g2/cpu/$1/*/; do
-    c=$(basename $w); [ $c = I3R3W3F3 ] && continue
+    c=$(basename $w); [ $c = I2R2W2F2 ] && continue
     echo "$(awk -F, '$1 == 50000 {s += $3} END {print s + 0}' $w/popdy001.dat) $c"
   done | sort -n | tail -1 | awk '{print $2}'; }
 for x in w0 w1; do

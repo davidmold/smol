@@ -275,7 +275,7 @@ struct DevWorld {
     // the 2021 paper's rules (docs/gpu_paper.md), per world: OLD_* bits; null when no world uses them
     u32* oldr;
     // POINTERS / POINTERS_WEND (docs/two_to_tango.md section 2), per world: PC_* bits; null when
-    // every world of the batch has the default (3333, WEND 0)
+    // every world of the batch has the default (2222, WEND 0, FEND 0)
     u32* ptrc;
 };
 

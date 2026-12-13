@@ -382,7 +382,7 @@ impl World {
                 translate_stop: cfg.translate_stop,
                 qsearch: cfg.qsearch,
                 pin: crate::reaction::pin_sides(cfg.pointers),
-                pinned: cfg.pointers != [3; 4],
+                pinned: cfg.pointers != crate::reaction::POINTERS_DEFAULT,
                 wend: cfg.pointers_wend,
                 fend: cfg.pointers_fend,
             },

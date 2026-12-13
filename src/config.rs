@@ -57,9 +57,11 @@ pub struct Config {
     pub encounter_turn: bool,
     /// COMPAT_DELETION: a copy-deletion also skips the next instruction, as the C++ code does
     pub compat_deletion: bool,
-    /// POINTERS abcd (docs/two_to_tango.md section 2): per pointer, in the order I R W F, 1 =
-    /// fixed on the executing molecule's own strand, 2 = fixed on the partner's strand, 3 =
-    /// toggleable. Default 3333 (the standard chemistry, exactly the old code path).
+    /// POINTERS abcd (docs/two_to_tango.md section 2): per pointer, in the order I R W F, the
+    /// code's side numbers: 0 = fixed on the partner's strand (side 0), 1 = fixed on the executing
+    /// molecule's own strand (side 1), 2 = toggleable. Default 2222 (the standard chemistry,
+    /// exactly the old code path). `LOCK_TOGGLE letters` is another way of writing it: the listed
+    /// pointers 1, the others 2.
     pub pointers: [u8; 4],
     /// POINTERS_WEND 1: at binding, a fixed W starts at the end of its strand (default 0)
     pub pointers_wend: bool,
@@ -278,19 +280,42 @@ impl Config {
             }
         }
         // POINTERS (docs/two_to_tango.md section 2): four digits, each 1, 2 or 3
-        let pointers = match get("POINTERS") {
-            None => [3u8; 4],
+        // LOCK_TOGGLE letters (Simon's narrowing, status notes 3.3 item 2): another way of
+        // writing POINTERS with digits 1 and 2 only: each listed pointer (I R W F, any order) is
+        // locked on string 1 (the executing molecule's own strand, side 1), the others toggleable.
+        // `LOCK_TOGGLE -` (or no letters) = none locked.
+        let lock = match get("LOCK_TOGGLE") {
+            None => None,
             Some(v) => {
-                let b = v.as_bytes();
-                if b.len() != 4 || !b.iter().all(|c| (b'1'..=b'3').contains(c)) {
-                    return Err(format!("POINTERS is four digits 1-3 (pointers I R W F), not {v}"));
+                if get("POINTERS").is_some() {
+                    return Err("give POINTERS or LOCK_TOGGLE, not both".into());
                 }
-                [b[0] - b'0', b[1] - b'0', b[2] - b'0', b[3] - b'0']
+                let mut d = crate::reaction::POINTERS_DEFAULT;
+                if v != "-" {
+                    for c in v.bytes() {
+                        let k = match c {
+                            b'I' => 0,
+                            b'R' => 1,
+                            b'W' => 2,
+                            b'F' => 3,
+                            _ => return Err(format!("LOCK_TOGGLE takes letters from IRWF, not {v}")),
+                        };
+                        if d[k] == 1 {
+                            return Err(format!("LOCK_TOGGLE {v}: {} given twice", c as char));
+                        }
+                        d[k] = 1;
+                    }
+                }
+                Some(d)
             }
+        };
+        let pointers = match get("POINTERS") {
+            None => lock.unwrap_or(crate::reaction::POINTERS_DEFAULT),
+            Some(v) => crate::reaction::parse_pointers(&v)?,
         };
         let pointers_wend = num("POINTERS_WEND", 0.0)? != 0.0;
         let pointers_fend = num("POINTERS_FEND", 0.0)? != 0.0;
-        if pointers != [3; 4] || pointers_wend || pointers_fend {
+        if pointers != crate::reaction::POINTERS_DEFAULT || pointers_wend || pointers_fend {
             // section 2: one experiment at a time
             for k in ["VESICLES", "STRANDCOPY", "TRANSLATE", "TWOSIDED", "DISPLACE"] {
                 if num(k, 0.0)? != 0.0 {

@@ -3,11 +3,11 @@
 //! Random bindable pairs (random letters and instructions, lengths 10-80, and mutants of the
 //! designs), at least 100,000 reactions sampled over all 81 conditions and the four
 //! POINTERS_WEND x POINTERS_FEND combinations. Every step of every reaction is run twice: constrained (the condition), and
-//! unconstrained (3333) from a copy of the same state and generator. The unconstrained result
+//! unconstrained (2222) from a copy of the same state and generator. The unconstrained result
 //! plus the spec's rules (section 2), written out again here independently of reaction.rs, give
 //! the expected constrained result, which must match exactly: pointers, strings, products,
 //! outcome and generator state. That checks rules 1-5 and property (b) (a toggleable pointer
-//! behaves exactly as under 3333 for the same history). Also checked at every step: (a) a fixed
+//! behaves exactly as under 2222 for the same history). Also checked at every step: (a) a fixed
 //! pointer is always on its side; (c) every position stays within the strand buffers (<= maxl +
 //! 1; positions past a string's end are normal Stringmol: reads there give 0); (d) no panic.
 //! Plus hand-made cases for each rule.
@@ -35,19 +35,21 @@ fn params_f(pointers: [u8; 4], wend: bool, fend: bool, mutate: f32) -> ChemParam
         translate_stop: false,
         qsearch: false,
         pin: pin_sides(pointers),
-        pinned: pointers != [3; 4],
+        pinned: pointers != [2; 4],
         wend,
         fend,
     }
 }
 
-/// The spec's digits, read independently of pin_sides: 1 = the executing molecule's own strand
-/// (side 1), 2 = the partner's (side 0), 3 = toggleable.
+/// The spec's digits (the code's side numbers, Susan 13 Dec 2026), read independently of
+/// pin_sides: 0 = fixed on the partner's strand (side 0), 1 = fixed on the executing molecule's
+/// own strand (side 1), 2 = toggleable.
 fn fixed_side(pointers: [u8; 4], k: usize) -> Option<u8> {
     match pointers[k] {
+        0 => Some(0),
         1 => Some(1),
-        2 => Some(0),
-        _ => None,
+        2 => None,
+        d => panic!("POINTERS digit {d}"),
     }
 }
 
@@ -254,10 +256,10 @@ fn pointers_properties() {
     while fired.reactions < target {
         let ci = ((g.next_f64() * 324.0) as usize).min(323);
         let (cond, wend, fend) = (ci / 4, ci % 2 == 1, ci / 2 % 2 == 1);
-        let pointers = [(cond / 27 % 3 + 1) as u8, (cond / 9 % 3 + 1) as u8, (cond / 3 % 3 + 1) as u8, (cond % 3 + 1) as u8];
+        let pointers = [(cond / 27 % 3) as u8, (cond / 9 % 3) as u8, (cond / 3 % 3) as u8, (cond % 3) as u8];
         let mutate = if g.next_f64() < 0.5 { 0.0 } else { 0.01 };
         let pc = params_f(pointers, wend, fend, mutate);
-        let pu = params([3; 4], false, mutate);
+        let pu = params([2; 4], false, mutate);
         // a bindable pair: random, a mutant of a design, or a design; itself or another
         let pick = |g: &mut Xoshiro| -> Vec<u8> {
             let r = g.next_f64();
@@ -326,39 +328,39 @@ fn at(i: u32, own_side: [u32; 4], partner_side: [u32; 4], side: [u8; 4]) -> Poin
 
 #[test]
 fn rule1_binding_and_wend() {
-    let pc = params([1, 2, 2, 3], false, 0.0);
+    let pc = params([1, 0, 0, 2], false, 0.0);
     let p = Pointers::at_bind_with(3, 5, &pc, 10, 20);
     assert_eq!(p.side, [1, 0, 0, 1]);
     assert_eq!(p.pos, [[5, 3]; 4]);
-    let pc = params([3, 3, 2, 3], true, 0.0);
+    let pc = params([2, 2, 0, 2], true, 0.0);
     let p = Pointers::at_bind_with(3, 5, &pc, 10, 20);
     assert_eq!(p.side, [1, 1, 0, 1]);
     assert_eq!(p.pos[W], [20, 3], "WEND: W fixed on the partner starts at the partner's end");
-    let pc = params([3, 3, 1, 3], true, 0.0);
+    let pc = params([2, 2, 1, 2], true, 0.0);
     assert_eq!(Pointers::at_bind_with(3, 5, &pc, 10, 20).pos[W], [5, 10]);
-    let pc = params([3, 3, 3, 3], true, 0.0);
+    let pc = params([2, 2, 2, 2], true, 0.0);
     assert_eq!(Pointers::at_bind_with(3, 5, &pc, 10, 20), Pointers::at_bind(3, 5), "WEND acts on a fixed W only");
-    assert_eq!(Pointers::at_bind_with(3, 5, &params([3; 4], false, 0.0), 10, 20), Pointers::at_bind(3, 5));
+    assert_eq!(Pointers::at_bind_with(3, 5, &params([2; 4], false, 0.0), 10, 20), Pointers::at_bind(3, 5));
 }
 
 #[test]
 fn fend_alone_and_with_wend() {
     // F fixed on own, FEND: F at own's end; W toggleable, untouched
-    let p = Pointers::at_bind_with(3, 5, &params_f([3, 3, 3, 1], false, true, 0.0), 10, 20);
+    let p = Pointers::at_bind_with(3, 5, &params_f([2, 2, 2, 1], false, true, 0.0), 10, 20);
     assert_eq!((p.side, p.pos[F], p.pos[W]), ([1, 1, 1, 1], [5, 10], [5, 3]));
     // F fixed on the partner: the partner's end
-    let p = Pointers::at_bind_with(3, 5, &params_f([3, 3, 3, 2], false, true, 0.0), 10, 20);
+    let p = Pointers::at_bind_with(3, 5, &params_f([2, 2, 2, 0], false, true, 0.0), 10, 20);
     assert_eq!((p.side[F], p.pos[F]), (0, [20, 3]));
     // both: W fixed on the partner, F fixed on own, WEND and FEND
-    let p = Pointers::at_bind_with(3, 5, &params_f([3, 3, 2, 1], true, true, 0.0), 10, 20);
+    let p = Pointers::at_bind_with(3, 5, &params_f([2, 2, 0, 1], true, true, 0.0), 10, 20);
     assert_eq!((p.side, p.pos[W], p.pos[F]), ([1, 1, 0, 1], [20, 3], [5, 10]));
     // FEND acts on a fixed F only; WEND alone leaves F at the binding site
-    assert_eq!(Pointers::at_bind_with(3, 5, &params_f([3, 3, 1, 3], false, true, 0.0), 10, 20), Pointers { pos: [[5, 3]; 4], side: [1, 1, 1, 1] });
-    assert_eq!(Pointers::at_bind_with(3, 5, &params_f([3; 4], true, true, 0.0), 10, 20), Pointers::at_bind(3, 5));
-    assert_eq!(Pointers::at_bind_with(3, 5, &params_f([3, 3, 1, 1], true, false, 0.0), 10, 20).pos[F], [5, 3]);
+    assert_eq!(Pointers::at_bind_with(3, 5, &params_f([2, 2, 1, 2], false, true, 0.0), 10, 20), Pointers { pos: [[5, 3]; 4], side: [1, 1, 1, 1] });
+    assert_eq!(Pointers::at_bind_with(3, 5, &params_f([2; 4], true, true, 0.0), 10, 20), Pointers::at_bind(3, 5));
+    assert_eq!(Pointers::at_bind_with(3, 5, &params_f([2, 2, 1, 1], true, false, 0.0), 10, 20).pos[F], [5, 3]);
     // an end-started F used by `%`: a cut at one past the last symbol cuts nothing (I advances)
     let mut p = at(0, [0, 0, 0, 3], [0; 4], [1, 1, 1, 1]);
-    let (o, own, _) = one([3, 3, 3, 1], b"%XX", b"ABCD", &mut p);
+    let (o, own, _) = one([2, 2, 2, 1], b"%XX", b"ABCD", &mut p);
     assert_eq!((o, own.len(), p.pos[I]), (Outcome::Continue, 3, [0, 1]));
 }
 
@@ -366,19 +368,19 @@ fn fend_alone_and_with_wend() {
 fn rule2_caret() {
     // ^B with R fixed on the partner: R keeps its side, I advances
     let mut p = at(0, [0; 4], [0; 4], [1, 0, 1, 1]);
-    one([3, 2, 3, 3], b"^BXX", b"XXXX", &mut p);
+    one([2, 0, 2, 2], b"^BXX", b"XXXX", &mut p);
     assert_eq!((p.side, p.pos[I]), ([1, 0, 1, 1], [0, 1]));
-    // the same toggles R under 3333
+    // the same toggles R under 2222
     let mut p = at(0, [0; 4], [0; 4], [1, 0, 1, 1]);
-    one([3; 4], b"^BXX", b"XXXX", &mut p);
+    one([2; 4], b"^BXX", b"XXXX", &mut p);
     assert_eq!(p.side, [1, 1, 1, 1]);
     // ^A with I fixed on its own strand: no toggle, I advances on its own strand
     let mut p = at(0, [0; 4], [7; 4], [1, 1, 1, 1]);
-    one([1, 3, 3, 3], b"^AXX", b"XXXXXXXXXX", &mut p);
+    one([1, 2, 2, 2], b"^AXX", b"XXXXXXXXXX", &mut p);
     assert_eq!((p.side[I], p.pos[I]), (1, [7, 1]));
     // ^X (anything else) aimed at a fixed F
     let mut p = at(0, [0; 4], [0; 4], [1, 1, 1, 0]);
-    one([3, 3, 3, 2], b"^QXX", b"XXXX", &mut p);
+    one([2, 2, 2, 0], b"^QXX", b"XXXX", &mut p);
     assert_eq!(p.side[F], 0);
 }
 
@@ -386,20 +388,20 @@ fn rule2_caret() {
 fn rule3_jump() {
     // >B, R fixed on the partner, F on own: nothing to R
     let mut p = at(0, [0, 0, 0, 3], [0, 2, 0, 0], [1, 0, 1, 1]);
-    one([3, 2, 3, 3], b">BXX", b"XXXX", &mut p);
+    one([2, 0, 2, 2], b">BXX", b"XXXX", &mut p);
     assert_eq!((p.side[R], p.pos[R]), (0, [2, 0]));
     assert_eq!(p.pos[I], [0, 1]);
     // >B, R fixed on the partner, F on the partner: R moves to F
     let mut p = at(0, [0; 4], [0, 2, 0, 3], [1, 0, 1, 0]);
-    one([3, 2, 3, 3], b">BXX", b"XXXX", &mut p);
+    one([2, 0, 2, 2], b">BXX", b"XXXX", &mut p);
     assert_eq!((p.side[R], p.pos[R]), (0, [3, 0]));
     // >A (a jump), I fixed on own, F on the partner: I just advances
     let mut p = at(0, [0; 4], [0, 0, 0, 3], [1, 1, 1, 0]);
-    one([1, 3, 3, 3], b">AXX", b"XXXX", &mut p);
+    one([1, 2, 2, 2], b">AXX", b"XXXX", &mut p);
     assert_eq!((p.side[I], p.pos[I]), (1, [0, 1]));
-    // the same jump under 3333 goes to the partner (then advances there)
+    // the same jump under 2222 goes to the partner (then advances there)
     let mut p = at(0, [0; 4], [0, 0, 0, 3], [1, 1, 1, 0]);
-    one([3; 4], b">AXX", b"XXXX", &mut p);
+    one([2; 4], b">AXX", b"XXXX", &mut p);
     assert_eq!((p.side[I], p.pos[I][0]), (0, 4));
 }
 
@@ -407,16 +409,16 @@ fn rule3_jump() {
 fn rule4_dollar() {
     // `$` with no label: F fixed on the partner, I on own: F unchanged
     let mut p = at(2, [0, 0, 0, 0], [0, 0, 0, 5], [1, 1, 1, 0]);
-    one([3, 3, 3, 2], b"XX$=XX", b"XXXXXXXX", &mut p);
+    one([2, 2, 2, 0], b"XX$=XX", b"XXXXXXXX", &mut p);
     assert_eq!((p.side[F], p.pos[F]), (0, [5, 0]));
     assert_eq!(p.pos[I], [0, 3]);
     // F fixed on own, I on own: F goes to I as now
     let mut p = at(2, [0, 0, 0, 0], [0, 0, 0, 5], [1, 1, 1, 1]);
-    one([3, 3, 3, 1], b"XX$=XX", b"XXXXXXXX", &mut p);
+    one([2, 2, 2, 1], b"XX$=XX", b"XXXXXXXX", &mut p);
     assert_eq!((p.side[F], p.pos[F]), (1, [5, 2]));
     // toggleable F: moved to own as now
     let mut p = at(2, [0, 0, 0, 0], [0, 0, 0, 5], [1, 1, 1, 0]);
-    one([3; 4], b"XX$=XX", b"XXXXXXXX", &mut p);
+    one([2; 4], b"XX$=XX", b"XXXXXXXX", &mut p);
     assert_eq!((p.side[F], p.pos[F]), (1, [5, 2]));
 }
 
@@ -425,11 +427,11 @@ fn rule5_destroyed_keeps_fixed_sides() {
     // `%` with F at 0 on the partner cuts the whole partner: PassiveDestroyed; unfixed pointers
     // go to own as before, the fixed ones keep their side
     let mut p = at(0, [0; 4], [0; 4], [1, 0, 0, 0]);
-    let (o, _, q) = one([3, 2, 3, 2], b"%XX", b"ABCD", &mut p);
+    let (o, _, q) = one([2, 0, 2, 0], b"%XX", b"ABCD", &mut p);
     assert_eq!(o, Outcome::PassiveDestroyed);
     assert!(q.is_empty());
     assert_eq!(p.side, [1, 0, 1, 0]);
     let mut p = at(0, [0; 4], [0; 4], [1, 0, 0, 0]);
-    one([3; 4], b"%XX", b"ABCD", &mut p);
+    one([2; 4], b"%XX", b"ABCD", &mut p);
     assert_eq!(p.side, [1, 1, 1, 1]);
 }

@@ -527,8 +527,9 @@ fn old_rules(c: &Config) -> u32 {
 fn ptr_rules(c: &Config) -> u32 {
     let mut v = 0u32;
     for (k, &d) in c.pointers.iter().enumerate() {
-        if d != 3 {
-            v |= 1 << k | ((d == 1) as u32) << (4 + k);
+        if d != 2 {
+            // 0 partner (side 0), 1 own (side 1), 2 toggleable
+            v |= 1 << k | (d as u32) << (4 + k);
         }
     }
     v | (c.pointers_wend as u32) << 8 | (c.pointers_fend as u32) << 9

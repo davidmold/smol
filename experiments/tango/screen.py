@@ -2,7 +2,7 @@
 """Two to Tango T1 screen (docs/two_to_tango.md section 4): which replicators can work in which
 conditions. For each of the 81 POINTERS conditions, each applicable start option, and each
 candidate seed (the classic seed, e57, e21, e32, e36 from designs/evolved.txt; the cross pair A/B
-from designs/cross.txt; optional extra molecules from a private file, never committed):
+from designs/cross.txt; optional extra molecules from a file, e.g. Simon's, in designs/):
 
 Start options: plain (both off); WEND (POINTERS_WEND 1) where W is fixed; FEND (POINTERS_FEND 1)
 where F is fixed; WEND+FEND where both are. WEND does nothing to a toggleable W and FEND nothing to
@@ -23,7 +23,9 @@ condition and molecule, viable with the plain start, else the start options that
 counts per molecule and option; conditions with no viable seed (plain, and under any option);
 options that break a plain-viable molecule; groups of conditions that behave identically on every
 seed (identical smol-react output, plain start: candidates for symmetry, not claimed as
-equivalent). Conditions are named as in the spec (I1R2W1F3 = POINTERS 1213).
+equivalent); and Simon's 16 LOCK_TOGGLE conditions (digits 1 and 2 only), named L_<locked letters>
+as well. Conditions are named as in the spec: digit 0 = fixed on the partner's strand (side 0),
+1 = fixed on the own strand (side 1), 2 = toggleable (I1R0W1F2 = POINTERS 1012; default 2222).
 
     screen.py REACT_BINARY DESIGNS_DIR OUT [EXTRA_PAIRS_FILE]   (ends with "done")
 """
@@ -39,7 +41,7 @@ EXE, DES, OUT = sys.argv[1:4]
 EXTRA = sys.argv[4] if len(sys.argv) > 4 else None
 SEEDS = range(1, 21)
 NEED = 15
-CONDS = [f"{i}{r}{w}{f}" for i in "123" for r in "123" for w in "123" for f in "123"]
+CONDS = [f"{i}{r}{w}{f}" for i in "012" for r in "012" for w in "012" for f in "012"]
 SELF = ["seed", "e57", "e21", "e32", "e36"]
 OPTS = {"plain": [], "WEND": ["--wend"], "FEND": ["--fend"], "WEND+FEND": ["--wend", "--fend"]}
 
@@ -48,13 +50,18 @@ def name(c):
     return f"I{c[0]}R{c[1]}W{c[2]}F{c[3]}"
 
 
+def lname(c):
+    """LOCK_TOGGLE name of a condition with digits 1 and 2 only: L_ + the letters locked on the own strand"""
+    return "L_" + ("".join(x for x, d in zip("IRWF", c) if d == "1") or "-")
+
+
 def options(c):
     o = ["plain"]
-    if c[2] != "3":
+    if c[2] != "2":
         o.append("WEND")
-    if c[3] != "3":
+    if c[3] != "2":
         o.append("FEND")
-    if c[2] != "3" and c[3] != "3":
+    if c[2] != "2" and c[3] != "2":
         o.append("WEND+FEND")
     return o
 
@@ -210,5 +217,13 @@ with open(os.path.join(OUT, "summary.txt"), "w") as f:
             f"of 2+ ({sum(len(g) for g in multi)} conditions), {len(groups) - len(multi)} conditions unique\n")
     for g in multi:
         f.write("  " + " ".join(g) + "\n")
+    simon = [c for c in CONDS if set(c) <= {"1", "2"}]
+    simon.sort(key=lambda c: (-c.count("1"), [-int(d == "1") for d in c]))
+    f.write(f"\nSimon's {len(simon)} conditions (LOCK_TOGGLE: each pointer locked on the own strand, 1, or toggleable, 2): "
+            "the seeds viable in each, by start option (WEND / FEND apply where W / F is locked)\n")
+    f.write("LOCK_TOGGLE\tcondition\t" + "\t".join(OPTS) + "\n")
+    for c in simon:
+        cols = [" ".join(n for n in names if V[(c, o, n)]) or "none" if o in options(c) else "n/a" for o in OPTS]
+        f.write(f"{lname(c)}\t{name(c)}\t" + "\t".join(cols) + "\n")
 print(open(os.path.join(OUT, "summary.txt")).read())
 print("done")
