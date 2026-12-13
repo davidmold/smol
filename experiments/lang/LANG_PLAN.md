@@ -460,5 +460,22 @@ self-viable dominants (exact 0.92-0.96, viable share 0) in the other languages. 
   into one random edit, so it mutates classic lineages faster than mutation does.
 - Unexplained: classic stays ~5 above other languages at matched x (OLS classic term +6.7, R2 0.20);
   26 worlds with r > 0.1 (inexact-copying collapse) have null novelty 0 and were left out of the
-  fits; 30-40% of "new" placed species measure 0 edits from the template column of copies.tsv in
-  every language (not understood; counted in r).
+  fits.
+
+### What the "0-edit new species" are (12 Dec 2026, checked by hand in 1010 w2, then 6 worlds per language)
+
+Not copies: reactants changed in place. `World::release` (src/world.rs:788) re-reads a molecule's
+species from its sequence when a reaction ends; a reactant the in-place chemistry altered
+(overwritten, truncated, or with a copy left attached, e.g. 1010 w2 s309163 = its active + the
+passive) becomes a new species with the reacting pair as "parents" and no product row. Its first
+placed row is a later exact copy of itself, which my diagnostic read as "0 edits from the
+template" (a few percent were my script's artifacts: birth row in the block before the window, or
+sorted after a self-copy row in the same block). DAMAGE is off in L2, so none come from damage.
+`neutral_null.py` counts such species in r (born in the window, first placed product row in it),
+although they are not replacements.
+
+Share of r's count born in place (6 surviving worlds each; typical worlds, collapsed ones aside):
+1010 32-45%, 1111 11-48% (mostly 36-48%), 1021 13-31%, 1120 9-30%, 2000 13-24%, 2100 12-24%,
+2001 8-21%, 2010 7-31%. Product-born new species are 1 edit from the nearer parent in 60-70% of
+cases in classic (5+ edits 23-36%) against 78-92% in the label 0/2 languages (5+ edits 6-19%).
+So classic's r is inflated twice over: in-place births, and more non-mutational products.
