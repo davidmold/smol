@@ -7,7 +7,8 @@
 //! PAIRS lines: "R name seq" or "P name seq". --compat uses the old generator (MT19937,
 //! default seed 4357) and the old deletion quirk, for draw-for-draw comparison; --skip N
 //! discards N draws first, to line up with draws the old code spent while loading.
-//! --pointers abcd [--wend]: POINTERS / POINTERS_WEND (docs/two_to_tango.md section 2).
+//! --pointers abcd [--wend] [--fend]: POINTERS / POINTERS_WEND / POINTERS_FEND
+//! (docs/two_to_tango.md section 2).
 
 use smol::align::Aligner;
 use smol::reaction::{clamp_ptrs, exec_step, ChemParams, Ctx, Outcome, Pointers, Strand};
@@ -89,8 +90,9 @@ fn main() {
         }
     };
     let wend = args.iter().any(|a| a == "--wend");
-    if (pointers != [3; 4] || wend) && (twosided || strand || codon.is_some()) {
-        eprintln!("--pointers / --wend are not implemented with --twosided, --strand or --translate");
+    let fend = args.iter().any(|a| a == "--fend");
+    if (pointers != [3; 4] || wend || fend) && (twosided || strand || codon.is_some()) {
+        eprintln!("--pointers / --wend / --fend are not implemented with --twosided, --strand or --translate");
         std::process::exit(1);
     }
     let params = ChemParams {
@@ -103,6 +105,7 @@ fn main() {
         pin: smol::reaction::pin_sides(pointers),
         pinned: pointers != [3; 4],
         wend,
+        fend,
     };
     let mut ctx = Ctx { tab: &tab, al: &mut al, params: &params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
     let out = std::io::stdout();

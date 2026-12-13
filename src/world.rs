@@ -384,6 +384,7 @@ impl World {
                 pin: crate::reaction::pin_sides(cfg.pointers),
                 pinned: cfg.pointers != [3; 4],
                 wend: cfg.pointers_wend,
+                fend: cfg.pointers_fend,
             },
             stats: Stats::default(),
             tab: Table::new(),

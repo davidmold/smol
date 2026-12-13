@@ -522,7 +522,8 @@ fn old_rules(c: &Config) -> u32 {
 }
 
 /// POINTERS / POINTERS_WEND as phased.cu's PC_* bits (docs/two_to_tango.md section 2): bit k,
-/// pointer k (I R W F) is fixed; bit 4 + k, its side (1 own strand, 0 partner's); 0x100, WEND.
+/// pointer k (I R W F) is fixed; bit 4 + k, its side (1 own strand, 0 partner's); 0x100, WEND;
+/// 0x200, FEND.
 fn ptr_rules(c: &Config) -> u32 {
     let mut v = 0u32;
     for (k, &d) in c.pointers.iter().enumerate() {
@@ -530,7 +531,7 @@ fn ptr_rules(c: &Config) -> u32 {
             v |= 1 << k | ((d == 1) as u32) << (4 + k);
         }
     }
-    v | (c.pointers_wend as u32) << 8
+    v | (c.pointers_wend as u32) << 8 | (c.pointers_fend as u32) << 9
 }
 
 /// The drain's small per-world values, in one device buffer (one download): offsets in u32

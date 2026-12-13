@@ -285,8 +285,10 @@ struct DevWorld {
 #define OLD_DELETION 4u  // COMPAT_DELETION: a copy-deletion also skips the next instruction
 
 // PC_*: per-world bits of P.ptrc. Bit k (k = PI, PR, PW, PF): pointer k is fixed; bit 4 + k: the
-// side it is fixed on (1 = own strand, 0 = partner's, as Ptr::side); PC_WEND: POINTERS_WEND
+// side it is fixed on (1 = own strand, 0 = partner's, as Ptr::side); PC_WEND: POINTERS_WEND;
+// PC_FEND: POINTERS_FEND
 #define PC_WEND 0x100u
+#define PC_FEND 0x200u
 __device__ __forceinline__ bool pc_held(u32 pc, int k, u32 s) { return ((pc >> k) & 1u) && ((pc >> (4 + k)) & 1u) != s; }
 
 // the batch stopped before this step (an early drain): every kernel of the step does nothing
@@ -1499,13 +1501,17 @@ struct Act {
         }
         ca.side = 0xf;
         if (u32 q = pc()) {
-            // POINTERS rule 1: fixed pointers start on their side; POINTERS_WEND: a fixed W at the
-            // end of its strand
+            // POINTERS rule 1: fixed pointers start on their side; POINTERS_WEND / _FEND: a fixed
+            // W / F at the end of its strand
             u32 m = q & 0xfu;
             ca.side = (u8)((0xfu & ~m) | ((q >> 4) & m));
             if ((q & PC_WEND) && (m & (1u << PW))) {
                 u32 s = (q >> (4 + PW)) & 1u;
                 ca.pos[2 * PW + s] = (u16)(s ? ca.len : cp.len);
+            }
+            if ((q & PC_FEND) && (m & (1u << PF))) {
+                u32 s = (q >> (4 + PF)) & 1u;
+                ca.pos[2 * PF + s] = (u16)(s ? ca.len : cp.len);
             }
         }
         ca.sp_act = ca.sp;

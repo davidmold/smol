@@ -63,6 +63,8 @@ pub struct Config {
     pub pointers: [u8; 4],
     /// POINTERS_WEND 1: at binding, a fixed W starts at the end of its strand (default 0)
     pub pointers_wend: bool,
+    /// POINTERS_FEND 1: at binding, a fixed F starts at the end of its strand (default 0)
+    pub pointers_fend: bool,
     /// QSEARCH: `?` label tests search the whole partner strand
     pub qsearch: bool,
     /// PARASITEFREE: a product is placed only if it can copy itself (probe: bound to a copy of
@@ -287,11 +289,12 @@ impl Config {
             }
         };
         let pointers_wend = num("POINTERS_WEND", 0.0)? != 0.0;
-        if pointers != [3; 4] || pointers_wend {
+        let pointers_fend = num("POINTERS_FEND", 0.0)? != 0.0;
+        if pointers != [3; 4] || pointers_wend || pointers_fend {
             // section 2: one experiment at a time
             for k in ["VESICLES", "STRANDCOPY", "TRANSLATE", "TWOSIDED", "DISPLACE"] {
                 if num(k, 0.0)? != 0.0 {
-                    return Err(format!("POINTERS / POINTERS_WEND are not implemented with {k}"));
+                    return Err(format!("POINTERS / POINTERS_WEND / POINTERS_FEND are not implemented with {k}"));
                 }
             }
         }
@@ -431,6 +434,7 @@ impl Config {
             compat_deletion: num("COMPAT_DELETION", 0.0)? != 0.0,
             pointers,
             pointers_wend,
+            pointers_fend,
             qsearch: num("QSEARCH", 0.0)? != 0.0,
             parasite_free: num("PARASITEFREE", 0.0)? as u8,
             pf_prob: num("PFPROB", 1.0)?,

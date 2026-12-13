@@ -26,9 +26,9 @@ impl Pointers {
         Pointers { pos: [[partner_start as u32, own_start as u32]; 4], side: [1; 4] }
     }
     /// Binding with POINTERS (docs/two_to_tango.md section 2, rule 1): as `at_bind`, then each
-    /// fixed pointer is put on its side (positions unchanged); with POINTERS_WEND a fixed W
-    /// starts at the end of its strand (its length: the next write appends). Default 3333 gives
-    /// exactly `at_bind`.
+    /// fixed pointer is put on its side (positions unchanged); with POINTERS_WEND a fixed W, and
+    /// with POINTERS_FEND a fixed F, starts at the end of its strand (its length, one past the
+    /// last symbol: the next write appends). Default 3333 gives exactly `at_bind`.
     pub fn at_bind_with(own_start: usize, partner_start: usize, params: &ChemParams, own_len: usize, partner_len: usize) -> Self {
         let mut p = Self::at_bind(own_start, partner_start);
         if params.pinned {
@@ -37,9 +37,9 @@ impl Pointers {
                     p.side[k] = s;
                 }
             }
-            if params.wend {
-                if let Some(s) = params.pin[W] {
-                    p.pos[W][s as usize] = if s == 1 { own_len } else { partner_len } as u32;
+            for (k, on) in [(W, params.wend), (F, params.fend)] {
+                if let (true, Some(s)) = (on, params.pin[k]) {
+                    p.pos[k][s as usize] = if s == 1 { own_len } else { partner_len } as u32;
                 }
             }
         }
@@ -158,6 +158,8 @@ pub struct ChemParams {
     pub pinned: bool,
     /// POINTERS_WEND: a fixed W starts at the end of its strand at binding
     pub wend: bool,
+    /// POINTERS_FEND: a fixed F starts at the end of its strand at binding
+    pub fend: bool,
 }
 
 /// POINTERS digits (1 own, 2 partner, 3 toggleable) -> ChemParams::pin

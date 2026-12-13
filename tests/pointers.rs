@@ -1,8 +1,8 @@
 //! POINTERS properties test (docs/two_to_tango.md section 3, Stage T0).
 //!
 //! Random bindable pairs (random letters and instructions, lengths 10-80, and mutants of the
-//! designs), at least 100,000 reactions sampled over all 81 conditions and both POINTERS_WEND
-//! values. Every step of every reaction is run twice: constrained (the condition), and
+//! designs), at least 100,000 reactions sampled over all 81 conditions and the four
+//! POINTERS_WEND x POINTERS_FEND combinations. Every step of every reaction is run twice: constrained (the condition), and
 //! unconstrained (3333) from a copy of the same state and generator. The unconstrained result
 //! plus the spec's rules (section 2), written out again here independently of reaction.rs, give
 //! the expected constrained result, which must match exactly: pointers, strings, products,
@@ -23,6 +23,10 @@ const MAXL: usize = 2000;
 const STEPS: usize = 3000;
 
 fn params(pointers: [u8; 4], wend: bool, mutate: f32) -> ChemParams {
+    params_f(pointers, wend, false, mutate)
+}
+
+fn params_f(pointers: [u8; 4], wend: bool, fend: bool, mutate: f32) -> ChemParams {
     ChemParams {
         maxl: MAXL,
         mutate,
@@ -33,6 +37,7 @@ fn params(pointers: [u8; 4], wend: bool, mutate: f32) -> ChemParams {
         pin: pin_sides(pointers),
         pinned: pointers != [3; 4],
         wend,
+        fend,
     }
 }
 
@@ -50,10 +55,10 @@ fn sym_at(own: &Strand, partner: &Strand, side: u8, i: usize) -> u8 {
     if side == 1 { own.at(i) } else { partner.at(i) }
 }
 
-/// Rule 1 (and POINTERS_WEND), written from the spec: positions as at_bind (each pointer at the
-/// binding-site start on each strand), fixed pointers on their side, and with WEND a fixed W at
-/// the end of the strand it is fixed on.
-fn expected_bind(pointers: [u8; 4], wend: bool, act_idx: usize, pas_idx: usize, own_len: usize, partner_len: usize) -> Pointers {
+/// Rule 1 (and POINTERS_WEND / POINTERS_FEND), written from the spec: positions as at_bind (each
+/// pointer at the binding-site start on each strand), fixed pointers on their side, and with
+/// WEND a fixed W, with FEND a fixed F, one past the last symbol of the strand it is fixed on.
+fn expected_bind(pointers: [u8; 4], wend: bool, fend: bool, act_idx: usize, pas_idx: usize, own_len: usize, partner_len: usize) -> Pointers {
     let mut p = Pointers { pos: [[pas_idx as u32, act_idx as u32]; 4], side: [1; 4] };
     for k in 0..4 {
         if let Some(s) = fixed_side(pointers, k) {
@@ -63,6 +68,11 @@ fn expected_bind(pointers: [u8; 4], wend: bool, act_idx: usize, pas_idx: usize, 
     if wend {
         if let Some(s) = fixed_side(pointers, W) {
             p.pos[W][s as usize] = if s == 1 { own_len } else { partner_len } as u32;
+        }
+    }
+    if fend {
+        if let Some(s) = fixed_side(pointers, F) {
+            p.pos[F][s as usize] = if s == 1 { own_len } else { partner_len } as u32;
         }
     }
     p
@@ -238,15 +248,15 @@ fn pointers_properties() {
     let base = designs();
     let mut g = Xoshiro::new(20261213);
     let mut fired = Fired::default();
-    let mut per_cond = vec![0u64; 162];
+    let mut per_cond = vec![0u64; 324];
     let mut comp = Vec::new();
     let target: u64 = std::env::var("POINTERS_REACTIONS").ok().and_then(|v| v.parse().ok()).unwrap_or(100_000);
     while fired.reactions < target {
-        let ci = ((g.next_f64() * 162.0) as usize).min(161);
-        let (cond, wend) = (ci / 2, ci % 2 == 1);
+        let ci = ((g.next_f64() * 324.0) as usize).min(323);
+        let (cond, wend, fend) = (ci / 4, ci % 2 == 1, ci / 2 % 2 == 1);
         let pointers = [(cond / 27 % 3 + 1) as u8, (cond / 9 % 3 + 1) as u8, (cond / 3 % 3 + 1) as u8, (cond % 3 + 1) as u8];
         let mutate = if g.next_f64() < 0.5 { 0.0 } else { 0.01 };
-        let pc = params(pointers, wend, mutate);
+        let pc = params_f(pointers, wend, fend, mutate);
         let pu = params([3; 4], false, mutate);
         // a bindable pair: random, a mutant of a design, or a design; itself or another
         let pick = |g: &mut Xoshiro| -> Vec<u8> {
@@ -274,7 +284,7 @@ fn pointers_properties() {
         let mut own = Strand::new(if act_is_x { &x } else { &y }, MAXL);
         let mut partner = Strand::new(if act_is_x { &y } else { &x }, MAXL);
         let mut p = Pointers::at_bind_with(act_idx, pas_idx, &pc, own.len(), partner.len());
-        assert_eq!(p, expected_bind(pointers, wend, act_idx, pas_idx, own.len(), partner.len()), "binding (rule 1 / WEND)");
+        assert_eq!(p, expected_bind(pointers, wend, fend, act_idx, pas_idx, own.len(), partner.len()), "binding (rule 1 / WEND / FEND)");
         let mut rng = Xoshiro::new(1 + fired.reactions);
         for _ in 0..STEPS {
             let o = step(pointers, &pc, &pu, &tab, &mut al, &mut al2, &mut p, &mut own, &mut partner, &mut rng, &mut fired);
@@ -286,7 +296,7 @@ fn pointers_properties() {
         per_cond[ci] += 1;
     }
     let lo = per_cond.iter().min().unwrap();
-    println!("POINTERS properties: {} reactions, {} steps over 81 conditions x WEND 0/1 (min {lo} per cell); rules fired: {:?}", fired.reactions, fired.steps, fired);
+    println!("POINTERS properties: {} reactions, {} steps over 81 conditions x WEND 0/1 x FEND 0/1 (min {lo} per cell); rules fired: {:?}", fired.reactions, fired.steps, fired);
     assert!(*lo > 0, "a condition was never sampled");
     assert!(fired.caret_held > 0 && fired.jump_held > 0 && fired.jump_fixed_ok > 0 && fired.dollar_held > 0, "a rule never fired");
 }
@@ -329,6 +339,27 @@ fn rule1_binding_and_wend() {
     let pc = params([3, 3, 3, 3], true, 0.0);
     assert_eq!(Pointers::at_bind_with(3, 5, &pc, 10, 20), Pointers::at_bind(3, 5), "WEND acts on a fixed W only");
     assert_eq!(Pointers::at_bind_with(3, 5, &params([3; 4], false, 0.0), 10, 20), Pointers::at_bind(3, 5));
+}
+
+#[test]
+fn fend_alone_and_with_wend() {
+    // F fixed on own, FEND: F at own's end; W toggleable, untouched
+    let p = Pointers::at_bind_with(3, 5, &params_f([3, 3, 3, 1], false, true, 0.0), 10, 20);
+    assert_eq!((p.side, p.pos[F], p.pos[W]), ([1, 1, 1, 1], [5, 10], [5, 3]));
+    // F fixed on the partner: the partner's end
+    let p = Pointers::at_bind_with(3, 5, &params_f([3, 3, 3, 2], false, true, 0.0), 10, 20);
+    assert_eq!((p.side[F], p.pos[F]), (0, [20, 3]));
+    // both: W fixed on the partner, F fixed on own, WEND and FEND
+    let p = Pointers::at_bind_with(3, 5, &params_f([3, 3, 2, 1], true, true, 0.0), 10, 20);
+    assert_eq!((p.side, p.pos[W], p.pos[F]), ([1, 1, 0, 1], [20, 3], [5, 10]));
+    // FEND acts on a fixed F only; WEND alone leaves F at the binding site
+    assert_eq!(Pointers::at_bind_with(3, 5, &params_f([3, 3, 1, 3], false, true, 0.0), 10, 20), Pointers { pos: [[5, 3]; 4], side: [1, 1, 1, 1] });
+    assert_eq!(Pointers::at_bind_with(3, 5, &params_f([3; 4], true, true, 0.0), 10, 20), Pointers::at_bind(3, 5));
+    assert_eq!(Pointers::at_bind_with(3, 5, &params_f([3, 3, 1, 1], true, false, 0.0), 10, 20).pos[F], [5, 3]);
+    // an end-started F used by `%`: a cut at one past the last symbol cuts nothing (I advances)
+    let mut p = at(0, [0, 0, 0, 3], [0; 4], [1, 1, 1, 1]);
+    let (o, own, _) = one([3, 3, 3, 1], b"%XX", b"ABCD", &mut p);
+    assert_eq!((o, own.len(), p.pos[I]), (Outcome::Continue, 3, [0, 1]));
 }
 
 #[test]
