@@ -1,0 +1,58 @@
+# Two to Tango: plan and log
+
+Spec: `docs/two_to_tango.md`. Branch `tango` (from main a66b488). aida: build `~/smol-tango`
+(separate checkout), main's reference build `~/smol-tango-ref`, gate output `~/gpuruns/tango/t0`.
+
+## T0: the switch (13 Dec 2026)
+
+### What was built
+
+- `POINTERS abcd` and `POINTERS_WEND` (`src/config.rs`), carried into the chemistry as
+  `ChemParams::pin` (per pointer: the side it is fixed on, or none) and `wend`
+  (`src/reaction.rs`). Default 3333 / 0 takes the old code path: every rule is a guard that is
+  false when no pointer is fixed. Rejected with VESICLES, STRANDCOPY, TRANSLATE, TWOSIDED, DISPLACE.
+- Binding: `Pointers::at_bind_with`, used at every bind (sequential `World`, PHASED, the
+  PARASITEFREE probe, `smol-react`).
+- `smol-react --pointers abcd [--wend]` (for the T1 screen).
+- smol-gpu: a per-world word of PC_* bits (`ptr_rules` in `smol-gpu/src/main.rs`; null when every
+  world of a batch has the default), the same rules in `phased.cu` (`pc_held`, the bind in
+  `act_free`), so conditions mix in one batch.
+- Tests: `tests/pointers.rs` (properties test and hand-made cases); gates:
+  `experiments/tango/t0_gates.sh`.
+
+### Decisions and deviations (for David to check)
+
+1. **CPU and GPU both built**, as the spec says (the T1 screen needs `smol-react`), although
+   CLAUDE.md's policy is to build once where the runs happen. The spec's CPU = GPU gate is run.
+2. **POINTERS_WEND, "the end of its strand"**: position = the strand's length at binding (one past
+   its last symbol), so the first write appends. The spec doesn't say which end position.
+3. **Rule 5, every place that writes a side** (CPU `src/reaction.rs`, GPU `phased.cu` the same):
+   - `^` (rule 2), `>` (rule 3), `$` no label and failed search (rule 4): constrained.
+   - binding (`at_bind` -> `at_bind_with`): rule 1.
+   - `cleave` when a cut empties a strand: unfixed pointers move to the surviving strand as before;
+     fixed pointers now keep their side. The reaction ends at that instruction (ActiveDestroyed /
+     PassiveDestroyed), so this changes nothing observable; it keeps property (a) exact.
+   - checkpoint restore (`World::restore`): restores saved sides (sides only ever saved by the
+     constrained code).
+   - TWOSIDED's passive pointers, STRANDCOPY/TRANSLATE's codon path: rejected with POINTERS.
+   - `clamp_ptrs` and the World-level code change positions only, never sides.
+4. **Property (c), "positions stay within both strands"**: checked as every position <= maxl + 1
+   (within the strand buffers). Positions past a string's end are normal Stringmol under 3333 too
+   (I reaching the end reads 0 and the reaction ends; W at the end appends); the test records the
+   largest distance past the end (1 in 61M steps).
+5. **Property (b)** is checked by a shadow run, not a separate reference build: at every step the
+   unconstrained (3333) interpreter runs from a copy of the same state and generator, and the
+   expected constrained result is derived from it with rules 2-5 as written in the spec (coded
+   again in the test, independently of `reaction.rs`); the constrained step must match it exactly
+   (pointers, strings, products, outcome, generator state).
+
+### Gates (`t0_gates.sh`; results in `~/gpuruns/tango/t0/t0_gates.txt`)
+
+- **G1 properties test** (`cargo test --release --test pointers`): PASS. 100,000 bindable
+  reactions (random strings of 10-80 symbols, mutants of the designs, the designs; half with
+  mutation 0.01), 61.0M steps, all 81 conditions x WEND 0/1 (at least 540 reactions each);
+  every step matched the spec-derived expectation; fixed pointers always on their side; positions
+  within the buffers; no panic. Rules fired: `^` held 396,702; `>` held 59,632; `>` on a fixed
+  pointer allowed (F on its side) 13.8M; `$` held 34,178; destroyed-strand sides kept 2,936.
+  Hand-made cases for rules 1-5 and WEND: PASS. Existing test suite: all pass.
+- G0, G2, G3, G4: running (13 Dec).

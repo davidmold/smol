@@ -60,6 +60,8 @@ every checkpoint, so a resumed run keeps its switches.
 | `TRANSLATE` | 0 | With STRANDCOPY: when `^C` has toggled W to the partner side, `=` reads two letters and writes their codon-table symbol (opcodes pass through) |
 | `TRANSLATE_SEED` | 1 | Seed of the balanced 676 -> 33 codon table (`smol-codon table`) |
 | `TRANSLATE_STOP` | 0 | In translate mode a non-letter pair is a stop codon: the reaction ends |
+| `POINTERS` | 3333 | Two to Tango (`docs/two_to_tango.md`): four digits for the pointers I R W F; 1 = fixed on the executing molecule's own strand, 2 = fixed on the partner's, 3 = toggleable. A fixed pointer starts on its side at binding (positions as usual); `^` aimed at it does nothing; `>` moves it to F only if F is on its side; a `$` (no label, or a failed search) that would move a fixed F to the other side leaves F alone; I advances as usual in every case. When a cut destroys a strand (the reaction ends), fixed pointers keep their side. Per world on `smol-gpu`. Not with VESICLES, STRANDCOPY, TRANSLATE, TWOSIDED, DISPLACE. `smol-react --pointers abcd` |
+| `POINTERS_WEND` | 0 | 1 = at binding, a fixed W starts at the end of the strand it is fixed on (position = its length, so the first write appends); no effect on a toggleable W. `smol-react --wend` |
 
 ## Environment
 
