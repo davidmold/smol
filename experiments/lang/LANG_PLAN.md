@@ -592,3 +592,18 @@ Exactly copied but not self-viable dominants (label 0/2 languages: exact 0.92-0.
 2100; 0.66-0.73 in 1120, 2001; viable share 0; 200-460 late A_w species; 1111 n 8, viable 0.35):
 a_all 15-26 against null 2-4, i.e. high sequence turnover among species that cannot copy
 themselves (presumably partner-copied; not checked).
+
+## L3 deferred (David, 13 Dec 2026)
+
+No language qualified for L3 under section 5: none beats classic on both (a) and (b). In the main
+comparison (replicator regime, one-sided MW vs 1010, Holm across 7) none beats classic on any
+readout, at matched generations or matched steps; on (b) every language is below classic (raw
+p >= 0.94). Before the regime split and Holm, only 1021 beat classic on (a) (point null, a_all,
+p 0.036), never on (b).
+
+The fallback in section 5 (continue classic, the York point 2010 and the top 2 by (b) to 10M "so
+the conclusion rests on 10M as Part B's rule requires") was not run: L3 is deferred by David's
+decision of 13 Dec 2026. This departs from the spec, which runs the fallback whenever no language
+qualifies. The L2 conclusion therefore rests on the matched-generation horizon (classic 2M steps,
+fine copy ~4.45-4.64M), not on 10M. Reason for deferring: not recorded yet (to be added by David).
+Which (b) would rank the fallback's top 2 also stays open (b_her: 1111, 1021; b_all: 1021, 1120).
