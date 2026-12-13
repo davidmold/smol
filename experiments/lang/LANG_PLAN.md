@@ -689,7 +689,7 @@ per-world diff, worlds above null; Wilcoxon real vs null where n >= 5):
 | 1111 | network | 1 | 28/8 +20 | 17/8 +9 | 8/13 -5 | 7/2 +5 |
 | 2010 | network | 1 | 45/9 +36 | 29/9 +20 | 2/14 -12 | 1/0 +1 |
 | 1010 | replicator | 21 | 24/3 +22, 21/21 | 21/3 +19, 21/21 | 73/69 +9, 12/21 (p 0.31) | 73/13 +66, 21/21 |
-| others | replicator | 3-14 | 21-36 / 0-3, all above | 16-27 / 0-3, all above | 24-45 / 53-98, -5 to -58 | 20-45 / 4-13, +18 to +42 |
+| others | replicator | 3-14 | 21-36 / 0-3, all above but 1 (1111) | 16-27 / 0-3, likewise | 24-45 / 53-98, -5 to -58 | 20-45 / 4-13, +18 to +42 |
 | all | collapsed | 6-22 | mostly below null (1111: 15/3 +9) | below | ~null | +0.5 to +18 |
 
 Network worlds score high on (a) (a_all 28-47, all above the point null; median diff above classic's
