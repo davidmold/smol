@@ -15,6 +15,9 @@
 #       with the CPU every step) for 2000 steps, all 81 + 54 worlds
 #   G3: mixed vs single-condition batches: 9 conditions x seeds 18018 19019 20020 as one mixed
 #       batch (device 0) and as 9 single-condition batches (device 1), world by world identical
+#   G2F (POINTERS_FEND, added later): a mixed GPU batch of a sample of F-fixed conditions with
+#       FEND 1 (and WEND 1 too where W is fixed), each world identical to its CPU run, and
+#       --check for 2000 steps
 #   G4: resume with non-default POINTERS (the two non-3333 G2 worlds with most molecules at 50k,
 #       one WEND 0 and one WEND 1): CPU to 25k then GPU to 50k; GPU then GPU; GPU then CPU; each
 #       identical to the straight CPU run; and the checkpoint carries POINTERS
@@ -54,7 +57,7 @@ same() {
     case $mode in
       bytes) cmp -s $a/$f $b/$f || { echo "DIFF $f"; return 1; } ;;
       noconf) case $f in
-          checkpoint_*) cmp -s <(zcat $a/$f | grep -v -E '^(POINTERS|POINTERS_WEND|CONFIG) ') <(zcat $b/$f | grep -v -E '^(POINTERS|POINTERS_WEND|CONFIG) ') || { echo "DIFF $f"; return 1; } ;;
+          checkpoint_*) cmp -s <(zcat $a/$f | grep -v -E '^(POINTERS|POINTERS_WEND|POINTERS_FEND|CONFIG) ') <(zcat $b/$f | grep -v -E '^(POINTERS|POINTERS_WEND|POINTERS_FEND|CONFIG) ') || { echo "DIFF $f"; return 1; } ;;
           *) cmp -s $a/$f $b/$f || { echo "DIFF $f"; return 1; } ;;
         esac ;;
       *) case $f in
@@ -75,7 +78,7 @@ name() { echo I${1:0:1}R${1:1:1}W${1:2:1}F${1:3:1}; }
 # aconf POINTERS WEND SEED NSTEPS [LINES...]: the arena (paper rules) box world
 aconf() {
   local pt=$1 we=$2 s=$3 n=$4; shift 4
-  grep -v -E "^(NSTEPS|CKPTEVERY|KEEPCKPT|CKPTKEEPEVERY|RANDSEED|PHASED|THREADS|POINTERS|POINTERS_WEND)[[:space:]]" $PB/box.conf
+  grep -v -E "^(NSTEPS|CKPTEVERY|KEEPCKPT|CKPTKEEPEVERY|RANDSEED|PHASED|THREADS|POINTERS|POINTERS_WEND|POINTERS_FEND)[[:space:]]" $PB/box.conf
   printf 'RANDSEED %s\nNSTEPS %s\nPHASED 1\nTHREADS 1\nPOINTERS %s\nPOINTERS_WEND %s\n' $s $n $pt $we
   [ $# -gt 0 ] && printf '%s\n' "$@"; return 0; }
 
@@ -94,7 +97,7 @@ for side in ref new new3; do
     grep -v -E "^(NSTEPS|CKPTEVERY|RANDSEED|PHASED|THREADS)[[:space:]]" $PB/box.conf > $d/$side/box$s/run.conf
     printf 'RANDSEED %s\nNSTEPS 100000\nCKPTEVERY 25000\nPHASED 1\nTHREADS 1\n' $s >> $d/$side/box$s/run.conf
   done
-  [ $side = new3 ] && for c in $d/$side/*/run.conf; do printf 'POINTERS 3333\nPOINTERS_WEND 0\n' >> $c; done
+  [ $side = new3 ] && for c in $d/$side/*/run.conf; do printf 'POINTERS 3333\nPOINTERS_WEND 0\nPOINTERS_FEND 0\n' >> $c; done
 done
 for side in ref new new3; do
   b=$NEW; [ $side = ref ] && b=$REF
@@ -157,6 +160,34 @@ for x in w0 w1; do
   say "G2 mixed batch $x: $n of $m worlds identical to CPU PHASED 1"
 done
 say "G2 CPU = GPU, every condition: $g2"
+fi
+
+# ---- G2F ----
+if run_gate g2f; then
+d=$O/g2f; rm -rf $d; g2f=PASS
+G2F=${G2F:-"3331 3332 1211 2122 3132 1312 2231 3311 3121 1112 2321 3222"}
+for c in $G2F; do
+  we=0; [ ${c:2:1} != 3 ] && we=1
+  for side in cpu gpu chk; do mkdir -p $d/$side/$(name $c); aconf $c $we 18018 50000 "CKPTEVERY 25000" "KEEPCKPT 5" "POINTERS_FEND 1" > $d/$side/$(name $c)/run.conf; done
+  sed -i 's/^NSTEPS .*/NSTEPS 2000/' $d/chk/$(name $c)/run.conf
+done
+(ls -d $d/cpu/* | xargs -P $P -I{} sh -c 'cd {} && '"$NEW"'/smol run run.conf > out.txt 2>&1; echo $? > status') &
+cpupid=$!
+(cd $d/gpu && $NEW/smol-gpu run --device 0 */run.conf --log out.txt > batch.out 2> batch.err; st=$?; for w in */; do echo $st > $w/status; done) &
+(cd $d/chk && $NEW/smol-gpu run --device 1 */run.conf --check --log log.txt > out.txt 2>&1; echo $? > status)
+wait
+n=$(ls -d $d/chk/*/ | wc -l)
+if [ "$(cat $d/chk/status)" = 0 ] && grep -q "check: 2000 steps identical" $d/chk/out.txt; then
+  say "G2F --check: $n FEND worlds (one batch) x 2000 steps: identical every step"
+else g2f=FAIL; say "G2F --check: FAILED ($(grep -m1 -A2 'CHECK FAILED' $d/chk/out.txt | tr '\n' ' '))"; fi
+n=0; m=0
+for w in $d/cpu/*/; do
+  c=$(basename $w); m=$((m + 1))
+  r=$(same $d/cpu/$c $d/gpu/$c $d/cpu/$c/out.txt $d/gpu/$c/out.txt) && n=$((n + 1)) || g2f=FAIL
+  mol=$(awk -F, '$1 == 50000 {s += $3} END {print s + 0}' $d/cpu/$c/popdy001.dat)
+  say "G2F $c FEND 1 WEND $(grep -c '^POINTERS_WEND 1' $d/cpu/$c/run.conf) ($(ended $d/cpu/$c/out.txt 50k), $mol molecules at 50k): $r"
+done
+say "G2F mixed FEND batch: $n of $m worlds identical to CPU PHASED 1: $g2f"
 fi
 
 # ---- G3 ----
