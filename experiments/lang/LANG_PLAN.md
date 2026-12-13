@@ -755,7 +755,7 @@ another family). Change points read by eye.
 | 2100 w229 | 1.3k -> 2.6k at 1.83M, 5.6k at 1.91M | 7k -> 4.6k at 1.81M, 3.5k at 1.82M, 0 at 2.06M | together (self ~20k earlier) |
 
 No single order: 1 cross-first, 1 self-first, 2 within 1-2 bins. Common to all four: (i) cross-family
-copying is present well before onset (15-35% of copies for 100k+ steps; in 2000 w174 cross-copied
+copying is present well before onset (13-35% of copies for 100k+ steps; in 2000 w174 cross-copied
 molecules already match self-copied ones 300k before onset); (ii) the population never collapses
 (2.3-9k molecules per bin throughout): the cross-copied families replace the self-copier molecule
 for molecule, not by refilling an emptied world; (iii) after the switch, self-copying lingers at low
