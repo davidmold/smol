@@ -605,7 +605,10 @@ The fallback in section 5 (continue classic, the York point 2010 and the top 2 b
 the conclusion rests on 10M as Part B's rule requires") was not run: L3 is deferred by David's
 decision of 13 Dec 2026. This departs from the spec, which runs the fallback whenever no language
 qualifies. The L2 conclusion therefore rests on the matched-generation horizon (classic 2M steps,
-fine copy ~4.45-4.64M), not on 10M. Reason for deferring: not recorded yet (to be added by David).
+fine copy ~4.45-4.64M), not on 10M. Reason for deferring (David): No language met section 5's rule
+(beat classic on both (a) and (b) within the replicator regime, after Holm). The fallback run would
+only have confirmed that negative. The main new result, cross-family hypercycle networks in
+label-0/2 languages, isn't what L3 was designed to test, so a follow-up should target it directly.
 Which (b) would rank the fallback's top 2 also stays open (b_her: 1111, 1021; b_all: 1021, 1120).
 
 ## Who copies whom in the label 0/2 no-replicator worlds (13 Dec 2026; `roles.py`, `xfam.py`)
