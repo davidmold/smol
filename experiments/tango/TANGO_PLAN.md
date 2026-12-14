@@ -231,3 +231,43 @@ applicable start option (WEND and FEND change nothing), including all 8 with R l
 conditions overall: any R, with I, W and F not split across strands (I own or toggleable with W, F
 own or toggleable: 24; I on the partner with W, F partner or toggleable: 12). The existing seeds'
 T1 rows are unchanged.
+
+### Robustness checks and a position-independent design (14 Dec 2026; CPU, smol-react only)
+
+David agreed the real criterion is "an exact copy when bound to a copy of itself", not where binding
+lands. **Position-independent design (pi1, pi2):** a self-complementary letter site `w comp(w)` at
+the front (pairs with a copy at offset |w|: an exact letter match, P(bind) 1.0; two mirror-image
+alignments tie, with the same outcome for a copy of itself), then code that finds its own start: `$Z`
+searches for `M` (the complement of Z), which occurs nowhere in the molecule, and a search with no
+match succeeds with probability 1 and sets F to position 0 (the standard search on an empty
+alignment, `search_prob` with length 0); `>B` puts R there, `$BLU` / `>C` put W at the end, then the
+copy loop (stop test x4) copies the whole molecule, site and start included. Rival alignment: 3.0
+(the OYH tag); site 8.0 (pi1) or 6.0 (pi2). Weak point: a mutation that adds an `M` anywhere breaks
+the start search (1 of ~120 such mutants stays viable).
+
+**Single-point mutants** (`robust.py mutants`; every substitution, insertion and deletion, each
+reacted with a copy of itself, 20 seeds, viable = T1 rule; `selfrep/summary.*.tsv`,
+`selfrep/mutants.*.tsv.gz`). **Cross-reactions** (`robust.py cross`; `selfrep/cross.*.tsv`).
+T1 rows for the new molecules: `t1/selfrep2_screen.tsv`.
+
+| molecule | len | P(bind) self | exact copy (200 seeds, 1111) | steps/copy | viable: of 16 / of 81 | viable single mutants (1111) | front or site / code |
+|---|---|---|---|---|---|---|---|
+| sr1 | 76 | 0.57 | 198/200 | 252 | 16 / 36 | 37% | 59% / 33% |
+| sr2 | 74 | 0.54 | 198/200 | 250 | 16 / 36 | 37% | 61% / 33% |
+| sr4 (Simon's 3-letter body, fixed) | 51 | 0.56 | 199/200 | 173 | 16 / 36 | 35% | 48% / 33% |
+| Simon's 3-letter original | 34 | 0.62 | 119/200 | 117 | 0 / 0 | 4.5% | - |
+| **pi1** | 61 | **1.00** | **200/200** | 205 | 16 / 31 | **44%** | **93%** / 27% |
+| pi2 | 57 | 1.00 | 198/200 | 191 | 16 / 31 | 41% | 93% / 28% |
+| classic seed (2222; 1111: 0/200) | 64 | 0.72 | 200/200 (2222) | 231 | 8 / 16 | 69% (2222) | 83% / 52% |
+
+(Simon's original passes ~60% of seeds, below the 15/20 bar, so 0-8 of 16 depending on the draws.
+pi1/pi2 differ from the sr designs only in 5 conditions with I on the partner, outside Simon's 16.)
+
+**Who copies whom** (1111 and 2222 alike): pairs of *different* designs bind with P = 1.0 on their
+exact tags (BLU/OYH, BLUBO/OYHOB) and make nothing (the active pointer starts on the tag), except
+sr1 with sr4 (shared `$^$?` front: the initiator copies itself). The seed makes nothing with any of
+them. Within a family: sr molecules and their mutants: the initiator copies itself (symmetric). pi1
+and a code mutant: the partner copies itself, symmetric over both orders; but pi1 with a site
+variant (pi2, or a substitution in the site): the variant copies every time, either order (pi1
+never), because the variant's site alignment is the later-starting one. In an arena that favours
+site variants.
