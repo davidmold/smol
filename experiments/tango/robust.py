@@ -14,7 +14,8 @@
       and how many reactions produced an exact copy of the initiator, of the partner, or something
       else. Writes OUT/cross.<cond>.tsv.
 
-Both end with "done". One smol-react call per seed processes every molecule, so molecules share
+Both end with "done". Env SR_FLAGS: extra smol-react flags for every reaction (e.g. "--wend" or the
+pzero-scratch "--zero"); unset, nothing is added. One smol-react call per seed processes every molecule, so molecules share
 that seed's generator stream (the draws a molecule gets depend on the ones before it; each
 reaction still uses fresh draws, so per-molecule rates are unbiased).
 """
@@ -56,7 +57,7 @@ def parse(text):
 
 
 def run(exe, path, cond, seed, self_only):
-    a = [exe, path, "20000", "--final", "--align", "--seed", str(seed), "--pointers", cond]
+    a = [exe, path, "20000", "--final", "--align", "--seed", str(seed), "--pointers", cond] + os.environ.get("SR_FLAGS", "").split()
     if self_only:
         a.append("--self")
     return parse(subprocess.run(a, capture_output=True, text=True, check=True).stdout)

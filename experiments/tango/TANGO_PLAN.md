@@ -279,6 +279,102 @@ length-0 alignment; src/reaction.rs). This is how the standard chemistry behaves
 and the design relies on it. Consequence: any mutation that puts an `M` into the molecule gives the
 search a real target, and the start is lost (about 1 in 120 such mutants stays viable).
 
+## Minimal modifications of the original seed (14 Dec 2026; CPU, smol-react only, no arena runs)
+
+Task (David): the smallest change to the original seed replicator
+`WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB` that self-copies in as many
+POINTERS conditions as possible. The aim is all of Simon's 16 and as many as possible of the 63
+(the 81 minus the 18 with I and F fixed on opposite strands), still replicating under standard
+rules. Allowed changes:
+- edits to the string (Levenshtein distance from the original);
+- start options: WEND and FEND (existing), and a new one, marked as such: **ZERO**, where every
+  pointer starts at position 0 of its strand (both sides) at binding, before WEND / FEND.
+
+ZERO is prototyped only in the scratch worktree `~/projects/smol-pzero`, branch `pzero-scratch`
+(`ChemParams::zero`, `smol-react --zero`). Its default output matches main's smol-react: 24 of 24
+runs identical. It is not in main.
+
+Tools:
+- `minmod.py`: screens all 81 conditions (T1 rule, seeds 1-20) and gives exact-copy rates;
+- `minmod_gen.py`: 640 candidates built from modules;
+- `minmod_final.py`: exact-copy rate in every viable condition;
+- `robust.py mutants` with `SR_FLAGS=--zero`.
+
+Output is in `experiments/tango/minmod/`; the designs are in `designs/minmod.txt`.
+
+**What limits the 63 (any program that never toggles I):** call the strand holding I the code
+strand X, and the other Y.
+- A copy must be written at the end of some strand and cut from that same strand at its old end.
+  So W and F must be able to meet on one strand.
+- That fails when W is fixed on one strand and F on the other: I1W0F1, I2W0F1 and I0W1F0
+  (3 conditions each).
+- I2F0 (9 conditions): with I toggleable but never toggled, I stays on X, so these behave like
+  the excluded I/F-opposite conditions.
+- Total: 18 of the 63 are out of reach without a `^A` (I toggle) trick, so **45 is the maximum**.
+- With the plain start, two more are out of reach: I0R1W0F0 and I0R1W2F0. There R is fixed on
+  Y at the alignment start (16), and only F on Y could move it to 0, but F is fixed on X.
+  **Plain maximum: 43.**
+
+**Modules that reach these limits:**
+1. **Stop test `?UBO`, repeated k times, then `===`.** `UBO` is the complement of the tag's last 3
+   symbols, `HOB`. It is cheaper than `?BLUBO` + `=====` and just as reliable. A false stop one
+   symbol early has P = (2/3)^3 per test. The original `?` end test cannot work when R and W are
+   on the same strand.
+2. **R at 0.** ZERO does this. In plain-start (string-only) designs, `$Z>B` does it: an empty
+   search puts F at 0, then R moves to F. The seed has no `M`, as in pi1.
+3. **Both strands.**
+   - `^D$BLUBO>C` after the first search: F also finds the other strand's end, and W follows it
+     there if it may.
+   - `%^D%` at the end: cut the code strand, then the other strand. The cut on the strand that
+     did not grow does nothing.
+   - Together these cover W fixed on the strand opposite to the code, and a toggleable F
+     starting off the code strand.
+   - With ZERO, `^B` is unnecessary.
+
+**Results** (exact copies over 200 seeds in 1111 and 2222; the same in every viable condition,
+since there the conditions run the identical reaction; viable single mutants under 1111, with the
+split between the 36-symbol head and the code):
+
+| design | start | edit | len | P(bind) | of 16 | of 63 (= of 81) | exact 1111 / 2222 | steps/copy (1111) | viable mutants: all (head / code) |
+|---|---|---|---|---|---|---|---|---|---|
+| original seed | plain | 0 | 64 | 0.72 | 8 | 16 | 0 / 200 of 200 | 231 (2222) | 69% (2222) |
+| A1 (David's starting point) | ZERO | 10 | 74 | 0.72 | 0 | 0 | 13/20 (1111) | 267 | - |
+| A4 (A1 + stop test ×4) | ZERO | 31 | 95 | 0.72 | 16 | 30 | 199 / 199 | 333 | 51% (88 / 29) |
+| B4 (A4 + `$Z>B`) | plain | 35 | 99 | 0.72 | 16 | 26 | 197 / 197 | 334 | 51% (92 / 28) |
+| **Z16** | ZERO | **16** | 79 | 0.72 | **16** | 30 | 197 / 197 | 289 | 60% (88 / 37) |
+| Z16x4 | ZERO | 21 | 84 | 0.72 | 16 | 30 | 198 / 198 | 303 | 58% (88 / 35) |
+| Z36 | ZERO | 19 | 83 | 0.72 | 16 | 36 | 194 / 194 | 303 | 63% (88 / 44) |
+| **Z45** | ZERO | 27 | 91 | 0.72 | 16 | **45** | 195 / 195 | 338 | 65% (88 / 51) |
+| Z45x4 | ZERO | 32 | 96 | 0.72 | 16 | 45 | 199 / 199 | 352 | 63% (88 / 48) |
+| **P16** | plain | **20** | 83 | 0.72 | **16** | 26 | 199 / 199 | 288 | 59% (92 / 35) |
+| P16x4 | plain | 25 | 88 | 0.72 | 16 | 26 | 199 / 199 | 305 | 57% (92 / 33) |
+| **P43** | plain | 31 | 94 | 0.72 | 16 | **43** | 192 / 192 | 331 | 63% (92 / 46) |
+| P43x4 | plain | 36 | 99 | 0.72 | 16 | 43 | 197 / 197 | 349 | 61% (92 / 43) |
+
+Sequences (code after the unchanged 36-symbol head `WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE`):
+- Z16 `$BLUBO^B>C$=?UBO>?UBO>?UBO>$BLUBO===%}OYHOB`
+- Z36 `$BLUBO^B>C$=?UBO>?UBO>?UBO>$$BLUBO===%^D%}OYHOB`
+- Z45 `$BLUBO>C^D$BLUBO>C$=?UBO>?UBO>?UBO>$$BLUBO===%^D%}OYHOB`
+- P16 `$Z>B$BLUBO^B>C$=?UBO>?UBO>?UBO>$BLUBO===%}OYHOB`
+- P43 `$Z>B$BLUBO>C^D$BLUBO>C$=?UBO>?UBO>?UBO>$BLUBO===%^D%}OYHOB`
+- x4: a fourth `?UBO>`.
+
+**Notes:**
+- **WEND / FEND buy almost nothing.**
+  - ZERO+WEND reaches 45 at edit 26, against 27 with ZERO alone.
+  - Plain+WEND reaches 43, the same as plain alone.
+  - FEND never helps (as in T1).
+  - ZERO+WEND would let the 3-edit end fix `%^D%` alone reach 39.
+- **The binding is unchanged.** P(bind) and the alignment (own 16, partner 0) are the original's:
+  the head is untouched. Under ZERO the binding position is irrelevant.
+- **ZERO applies in every condition, including 2222.** I starts at 0 and runs the head letters
+  as no-ops. It is a chemistry change to discuss with Simon and Susan, not a seed property.
+- **Mutational robustness is lower than the original seed's.** Head mutants are mostly neutral,
+  and the original's 69% is measured in 2222. Code mutants are 35-51% viable: the extra machinery
+  is fragile.
+- **The search was over modules, not exhaustive**, so smaller edits may exist. The condition
+  limits above are structural, though: 45 (ZERO) and 43 (plain) cannot be beaten without toggling I.
+
 ## T2 batch 1: distinct worlds and survival recounted (14 Dec 2026; `t2_equiv.py`, output `~/gpuruns/tango/t2eq`)
 
 Worlds are the same if popdy001.dat, species.tsv and copies.tsv match (matched layout and seed only).
