@@ -129,6 +129,10 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .dia .mk{transition:transform 140ms ease-out}
 .dia .mk text{font:600 13px "IBM Plex Mono",ui-monospace,monospace}
 .dia .lab{font:14px "IBM Plex Sans",system-ui,sans-serif;fill:var(--mute)}
+.dia .pnew{animation:pin .5s ease-out}
+@keyframes pin{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.now .made{display:block;margin-top:2px}
+.now .made .mono{overflow-wrap:anywhere}
 .dia .ring{fill:none;stroke:var(--pI);stroke-width:2.5;opacity:0}
 .dia .mk.flash .ring{animation:ring .7s ease-out}
 @keyframes ring{from{opacity:1}to{opacity:0}}
@@ -155,7 +159,7 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
     <span>tinted: binding site</span>
     <span>amber box: written this step</span>
   </div>
-<svg id="dia" viewBox="0 0 1000 270" role="img" aria-label="Diagram of the two strands with the four pointers"></svg></div>
+<svg id="dia" viewBox="0 0 1000 350" role="img" aria-label="Diagram of the two strands with the four pointers"></svg></div>
 
 <style>
 .tapes{display:grid;gap:22px}
@@ -396,7 +400,7 @@ function heldText(s, nxt) {
 
 function describe(s, nxt) {
   const p = s.ptr[0], str = p[0] === 1 ? s.own : s.pas, i = p[1], c = s.op;
-  if (c === "") return "Reaction over: " + res.end + ".";
+  if (c === "") return "Reaction over: " + esc(res.end) + "." + (s.made.length ? s.made.map(m => `<span class="made">Just released: <span class="mono">${esc(m)}</span> (${esc(nameOf(m))}, ${m.length} symbols)</span>`).join("") : "");
   const where = p[0] === 1 ? "executing strand" : "partner strand";
   const arg = str[i + 1] || "";
   const nm = { A: "instruction", B: "read", C: "write" };
@@ -412,7 +416,9 @@ function describe(s, nxt) {
     case "0": d = "end of strand: the reaction ends"; break;
     default: d = `<b>${esc(c)}</b> a letter: no operation, I moves on`;
   }
-  return `Next: ${d} (on the ${where}, position ${i}).` + heldText(s, nxt);
+  const rel = (nxt && nxt.made.length) ? nxt.made.map(m => `<span class="made">This step releases: <span class="mono">${esc(m)}</span> (${esc(nameOf(m))}, ${m.length} symbols)</span>`).join("") : "";
+  const just = s.made.length ? s.made.map(m => `<span class="made">Just released: <span class="mono">${esc(m)}</span> (${esc(nameOf(m))}, ${m.length} symbols)</span>`).join("") : "";
+  return `Next: ${d} (on the ${where}, position ${i}).` + heldText(s, nxt) + rel + just;
 }
 
 function tape(str, side, s, prev, bind, title) {
@@ -471,7 +477,7 @@ function strandBars(g, str, prev, y, bind) {
     if (i >= bind[0] && i < bind[1]) fill = "var(--bindk)";
     if (prev !== null && prev[i] !== ch) fill = "var(--new)";
     h += `<rect x="${sx(i)}" y="${y}" width="${Math.max(w - (w > 4 ? 1 : 0), 0.6)}" height="${CH}" fill="${fill}"/>`;
-    if (w >= 11) h += `<text x="${sx(i) + w / 2 - 0.5}" y="${y + 11}" text-anchor="middle" style="font:11px 'IBM Plex Mono',monospace" fill="var(--ink)">${esc(ch)}</text>`;
+    if (w >= 7) h += `<text x="${sx(i) + w / 2 - 0.5}" y="${y + 11}" text-anchor="middle" style="font:${w >= 11 ? 11 : 8}px 'IBM Plex Mono',monospace" fill="var(--ink)">${esc(ch)}</text>`;
   }
   g.innerHTML = h;
 }
@@ -493,8 +499,22 @@ function drawDia(s, p, nxt) {
     g.classList.remove("flash");
     if (nxt && nxt.blk.includes(q)) { void g.getBoundingClientRect(); g.classList.add("flash"); }
   });
-  const made = []; for (let j = 0; j <= k; j++) made.push(...states[j].made);
-  dia.gP.innerHTML = made.length ? `<text x="${DX0}" y="264" class="lab">released so far: ${made.map(m => esc(nameOf(m)) + " (" + m.length + ")").join(", ")}</text>` : "";
+  const made = []; for (let j = 0; j <= k; j++) states[j].made.forEach(m => made.push([m, j]));
+  const shown = made.slice(-2);
+  let h = "";
+  shown.forEach(([m, j], n) => {
+    const y = 282 + n * 36, fresh = j === k;
+    h += `<g${fresh ? ' class="pnew"' : ""}><text x="4" y="${y + 11}" class="lab">product ${made.length - shown.length + n + 1}</text>`;
+    const wp = Math.min(16, (DW - 200) / Math.max(m.length, 1)), px = i => DX0 + i * wp;
+    for (let i = 0; i < m.length; i++) {
+      const ch = m[i];
+      h += `<rect x="${px(i)}" y="${y}" width="${Math.max(wp - (wp > 4 ? 1 : 0), 0.6)}" height="${CH}" fill="${"$>^?=%}".includes(ch) ? "var(--opc)" : "var(--let)"}" stroke="${fresh ? "var(--pW)" : "none"}"/>`;
+      if (wp >= 7) h += `<text x="${px(i) + wp / 2 - 0.5}" y="${y + 11}" text-anchor="middle" style="font:${wp >= 11 ? 11 : 8}px 'IBM Plex Mono',monospace" fill="var(--ink)">${esc(ch)}</text>`;
+    }
+    h += `<text x="${DX0}" y="${y - 4}" class="lab" style="font-size:12px">${esc(nameOf(m))}, ${m.length} symbols, released at step ${states[j].t}</text></g>`;
+  });
+  if (made.length > shown.length) h += `<text x="4" y="347" class="lab">${made.length - shown.length} earlier product(s) listed above</text>`;
+  dia.gP.innerHTML = h;
 }
 
 function show(i) {
