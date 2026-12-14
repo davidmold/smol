@@ -3,7 +3,7 @@
 1010 on (a) (real minus the point-mutation null, l2r3) and (b) (real minus its null), one-sided
 Mann-Whitney, Holm-corrected across the 7 comparisons of each readout. Raw (a) also tested. Then the
 regime split per language, and the no-replicator worlds described (not ranked).
-    holm.py ROOT MODE"""
+    holm.py ROOT MODE     (env RULE=vshare: replicator by viable share >= 0.5, as T2)"""
 import csv, os, sys, statistics as st
 from scipy.stats import mannwhitneyu
 
@@ -32,6 +32,14 @@ def holm(ps):
 
 
 D = {c: load(c) for c in CODES}
+# RULE=vshare (14 Dec 2026, same rule as T2): replicator if >= 50% of the late A_w molecules are
+# viable (ab.tsv viable_share); default (unset): the most abundant late species is viable
+RULE = os.environ.get("RULE", "top")
+if RULE == "vshare":
+    for c in CODES:
+        for r in D[c]:
+            r["regime"] = "replicator" if float(r["viable_share"]) >= 0.5 else "no-replicator"
+    print("regime rule: viable share of late A_w molecules >= 0.5")
 rep = {c: [r for r in D[c] if r["regime"] == "replicator"] for c in CODES}
 print(f"=== {MODE}: replicator regime only; one-sided MW vs 1010, Holm across 7 languages per readout ===")
 print("cells: median (n) | p raw -> p Holm")

@@ -582,6 +582,9 @@ every language below classic (raw p >= 0.94; classic b_all diff +9, b_her +66, o
 -58, b_her +18 to +42). Matched steps: likewise none (smallest a_all 1021 0.068 -> 0.479, 1111
 0.136 -> 0.819; (b) raw p >= 0.97).
 
+(14 Dec 2026: rerun with the viable-share regime rule, `RULE=vshare holm.py`: still no language
+beats classic, gen or steps; see "Regime by viable share" below.)
+
 Regime split (replicator / no-replicator among survivors), gen: 1010 21/7, 1111 14/8, 2010 3/23,
 1021 7/21, 1120 9/21, 2000 10/22, 2100 14/24, 2001 8/10; steps: 1010 21/7, 1111 14/6, 2010 5/22,
 1021 7/22, 1120 9/22, 2000 41/20, 2100 44/25, 2001 20/14.
@@ -636,9 +639,12 @@ The no-replicator worlds are of three kinds (medians):
 | 2001 | small | 4 | 0.32 | 0.23 | 0.03 | 0.42 | 0.33 | 2 | 6 |
 | 2001 | fragmented | 1 | - | - | - | - | 0.08 | - | - |
 
+The "largest cycle" and "reciprocal pairs" columns count species, from all placed copies pooled over
+the late window. (**Corrected 14 Dec 2026:** species-level; at the family level the cycle is two families: see "Networks at the family level" below.)
+
 - Network worlds (>= 200 abundant species; 54 of the 98): no self-copying; 82-91% of copies made by
   an abundant species of another family; every world but one has a copy cycle, the largest
-  28-47 species, with 54-70 reciprocal pairs. Copying is exact (0.95-0.96). These are cross-family
+  28-47 species, with 54-70 reciprocal pairs (**Corrected 14 Dec 2026:** species-level; at the family level the cycle is two families: see "Networks at the family level" below.) Copying is exact (0.95-0.96). These are cross-family
   copying networks: the dominants are copied by partners, not by themselves.
 - Small worlds (< 200): inexact copying (exact 0.10-0.38), self and same-family copying and rare
   copiers, few cycles: partial collapse, as in classic's and 2010's no-replicator worlds.
@@ -652,7 +658,9 @@ Example, 2100 w229 (network; 422 abundant species): two families copy each other
 `UUEYPGRH...J>P$=+J+P?>$BLUBO%}POYHOB`); each top species gets 70-90% of its copies from members of
 the other family (edit distance 21-23), none from itself. The second most abundant species is
 `$OYHOB` (6 symbols), copied by both families (a parasite). Largest cycle 47 species, holding 46% of
-the copies; 55 reciprocal pairs.
+the copies; 55 reciprocal pairs. At the family level (exact copies, late window at matched
+generations): one reciprocal pair of families, a 2-family cycle of 12 species holding 79% of the
+abundant molecules.
 
 ## Network as a third regime (David, 13 Dec 2026; `classify.py`, `track.py`, `regab.py`; `~/gpuruns/lang/{regime,track}`)
 
@@ -667,17 +675,19 @@ Regime split, replicator / network / collapsed:
 | 1010 | 1111 | 2010 | 1021 | 1120 | 2000 | 2100 | 2001 |
 |---|---|---|---|---|---|---|---|
 | 21/0/7 | 14/1/7 | 3/1/22 | 7/12/9 | 9/10/11 | 10/13/9 | 14/12/12 | 8/4/6 |
+| 22/0/6 | 16/1/5 | 3/1/22 | 7/13/8 | 7/11/12 | 10/13/9 | 12/12/14 | 6/4/8 | (viable-share rule, 14 Dec 2026; below)
 
 - **Classic forms no networks** (0 of 28); 1111 and 2010 one each (1111 w30, 2010 w59). Networks are
   a label-0/2 phenomenon: 51 of the 53 network worlds. Network medians: 320-390 abundant species,
   self-copying 0.00-0.01, other-family copies 0.84-0.91, exact 0.95-0.97, largest cycle 27-48,
-  54-76 reciprocal pairs. (Network counts differ by 1-2 from the `roles.py` table above, which
+  54-76 reciprocal pairs (**Corrected 14 Dec 2026:** species-level; at the family level the cycle is two families: see "Networks at the family level" below.) (Network counts differ by 1-2 from the `roles.py` table above, which
   used >= 200 abundant species instead of the copy-share rule.)
 - **Caveat on "collapsed":** it is not homogeneous. 11 worlds in it copy exactly (share >= 0.9) with
   substantial self-copying (0.18-0.64) but a non-viable top species: 1010 w40, 1021 w91, 1111 w3, w5,
   w27, w48, w50, 2000 w71, w182, 2001 w48, 2100 w243 (5 of 1111's 7). Another 11 have exact share
   0.5-0.9. These are mixed self- and cross-copying worlds, not collapse; the label is kept as fixed
-  and flagged rather than redefined after seeing (a)/(b).
+  and flagged rather than redefined after seeing (a)/(b). (14 Dec 2026: under the viable-share rule
+  below, 6 of the 11 become replicator worlds: 1010 w40, 1021 w91, 1111 w3, w48, 2000 w71, 2001 w48.)
 
 **(a) and (b) by regime** (matched generations, point-mutation null for (a); median real / null /
 per-world diff, worlds above null; Wilcoxon real vs null where n >= 5):
@@ -763,3 +773,75 @@ molecules already match self-copied ones 300k before onset); (ii) the population
 (2.3-9k molecules per bin throughout): the cross-copied families replace the self-copier molecule
 for molecule, not by refilling an emptied world; (iii) after the switch, self-copying lingers at low
 levels for 50-200k steps before reaching 0.
+
+## Regime by viable share, as T2 (David, 14 Dec 2026; `reclass.py`, `holm.py RULE=vshare`; `~/gpuruns/lang/regime2`)
+
+Both experiments now use one rule, adopted in T2 after Gemini's review of its batch-1 analysis:
+**replicator** if >= 50% of the late A_w molecules belong to viable species. That is `ab.tsv`'s
+`viable_share`, lang_readouts' abundance-weighted share, with smol-screen --viability in the world's
+language. It was "the single most abundant late species is viable". Network and collapsed are
+unchanged (classify.py's copy shares). No new reactions were needed.
+
+- **Gen pass:** 15 of 222 surviving worlds change regime. Replicator 86 -> 83, network 53 -> 55,
+  collapsed 83 -> 84. Per language (replicator/network/collapsed): 1010 22/0/6, 1111 16/1/5,
+  2010 3/1/22, 1021 7/13/8, 1120 7/11/12, 2000 10/13/9, 2100 12/12/14, 2001 6/4/8.
+  - Into replicator: 1010 w40, 1111 w3, w48, 1021 w91, 2000 w71, 2001 w48 (the exact-copying
+    "collapsed" worlds of the caveat above, viable share 0.52-0.63).
+  - Out of replicator: 1021 w118 and 1120 w63 become networks (viable share 0.33). 1120 w220,
+    2000 w130, 2100 w269, w317, 2001 w34, w44, w56 become collapsed (viable share 0.46-0.49:
+    tops viable, but most molecules not).
+- **Steps pass** (replicator or not only; classify.py's copy shares exist for gen only): 26 worlds
+  change. Replicators 161 -> 153.
+- **Main comparison unchanged:** within the replicator regime no language beats classic on any
+  readout after Holm, gen or steps.
+  - Smallest gen: a_all 2001 0.034 -> 0.239 (n 6), 2100 0.063 -> 0.376. Before: 1021 0.033 -> 0.234.
+  - Steps: 1111 a_her 0.094 -> 0.658.
+  - (b): every language below classic, as before.
+  - `regime2/holm_vshare_{gen,steps}.txt`.
+- **(a)/(b) by regime** (`regab.py regime2/gen l2r3` -> `regime2/regab_vshare.txt`): the network
+  rows barely move (1021 n 13: a_all 46/1 +44, 13/13; 1120 n 11: 34/2 +33, 10/11; others as above).
+  The "collapsed" group is now more uniformly collapsed. 1111's collapsed n is 5; 1010's 6 sit
+  below the point null (4.5 vs 22.5).
+
+## Networks at the family level (14 Dec 2026; `experiments/tango/net_family.py` and `net_track.py` on main; `~/gpuruns/tango/t2net`)
+
+This corrects the species-level cycle sizes above (28-47 species, 54-76 reciprocal pairs, and the
+w229 example).
+
+**Method** (fixed before looking; the same code as T2's R0 networks):
+- Copy graph between families (single linkage at 0.25) of the abundant species.
+- Exact copies only: product identical to a reactant. copies.tsv does not say which strand R read.
+- Measured at three single time points spanning the late window at matched generations: b[n-5],
+  the midpoint, and b[n]. The copy window is 2% of the late window (10k steps for classic-speed
+  languages, about 23k for fine copy).
+- Edge F -> G if F made >= 5% of G's exact copies; median over the three points.
+- A first pass measured every world at T2's 1.5M/1.75M/2M steps instead. That is before the late
+  window for the fine-copy languages, whose networks often form after 2M (2100 w229 at 1.95M), and
+  it reported only 36/53 worlds with a cycle. It is superseded.
+
+**The 55 network worlds** (viable-share rule; 53 under the old rule):
+
+| measure | L2 networks (55) | T2 R0 networks (42) | p (MW) |
+|---|---|---|---|
+| largest cycle, families | 2 [2, 2]; 53/55 >= 2, 1 >= 3 | 2 [2, 3]; 39/42 >= 2, 14 >= 3 | 0.0014 |
+| its species / molecule share | 10 [8, 13] / 0.64 | 12.5 [9, 17] / 0.55 | 0.024 / 0.013 |
+| reciprocal family pairs | 1 [1, 1] | 1 [1, 2] | 6e-5 |
+| families among abundant species | 7 | 6 | 0.92 |
+| exact share of copies / cross-family share of exact copies | 0.995 / 0.79 | 0.999 / 0.49 | 0.46 / 7e-10 |
+| abundant species | 359 | 180 | 8e-15 |
+| a_all - point null | 31 [23, 39] | 2.5 [0, 7] | 8e-16 |
+
+- **Every L2 network is a two-family hypercycle at the family level**, as found by hand for 2100
+  w229. Exceptions: 1021 w9 has 3 families; 2001 w63 has no family cycle at these points (cross
+  share 0.34); 2000 w211 forms its 2-family cycle between the first and second points (no popdy sample at its b[n]).
+- The species-level "cycles of 28-47" are the members of the two families copying each other.
+- **Formation** (`net_track.py`, L2's 50k-bin rules over the whole run; 55 worlds):
+  - Onset in all 55 (median 1.1M steps).
+  - Self-copying is high until the network appears: median 0.48 over the 4 bins before cross
+    copying passes 0.5. Cross copying then takes over within a bin: cross first 32, together 12,
+    self first 11.
+  - The population dips below half in 10.
+  - T2's R0 networks differ. Self-copying has usually gone before the network forms (median 0.04;
+    self first 18/42, Fisher p 0.024 against L2). Only 24/42 reach onset, and the population hardly
+    dips. Same two-family structure, a different route. Details in `experiments/tango/TANGO_PLAN.md`
+    on main.
