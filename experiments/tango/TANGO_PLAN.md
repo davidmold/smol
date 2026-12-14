@@ -454,20 +454,26 @@ Output: `~/gpuruns/tango/t2an2` (report.txt; the old `t2an` is kept), `t2eq2/equ
   - R0 networks: largest cycle 2 families [2, 3], 39/42 have >= 2, 14/42 have >= 3. It holds
     12.5 species and 55% of molecules; 1 reciprocal family pair [1, 2]; cross-family share of
     exact copies 0.49. Control: no family cycle (0 [0, 0]).
-  - L2 networks (L2's own regime call, not re-classified): cycle 2 [0, 2]; 36/53 have >= 2, none >= 3.
-    - Languages 2100 (n = 12) and 2010 have no family cycle at these points.
-    - Cross-family share of exact copies 0.72.
-  - So R0 cycles are as large as L2's or a little larger (p 3e-6). Their copying is less
-    cross-family (0.49 vs 0.72), with half the abundant species (180 vs 364).
+  - L2 networks: **corrected the same day.** The first pass measured L2 at T2's 1.5M-2M steps,
+    before the late window of the fine-copy languages. It gave "36/53 with a cycle, none >= 3, none
+    in 2100", which is superseded.
+    - At L2's own late window (matched generations, copy window scaled to 2% of it), with L2
+      re-classified by the same viable-share rule (55 networks): cycle 2 [2, 2].
+    - 53/55 have >= 2 families, 1 has 3 (1021 w9), 1 has none (2001 w63).
+    - Cross-family share of exact copies 0.79.
+    - Details in LANG_PLAN (branch lang), "Networks at the family level".
+  - So both are two-family cycles. R0 more often has a third family (14/42 vs 1/55; cycle size
+    p 0.0014). Its copying is less cross-family (0.49 vs 0.79, p 7e-10), with half the abundant
+    species (180 vs 359).
   - R0 has far less novelty: a_all - null 2.5 vs 31 (p 1e-15; same readout and point null).
 - **Formation** (`net_track.py`, L2's 50k-bin rules):
-  - L2: all 53 reach two-family onset (median 1.2M). Self-copying is high until the network appears
-    (median 0.48 in the 4 bins before cross_up), then cross takes over within a bin: cross first 32,
-    self first 11, together 10. The population dips below half in 9.
+  - L2 (55 networks, viable-share rule): all reach two-family onset (median 1.1M). Self-copying is
+    high until the network appears (median 0.48 in the 4 bins before cross_up), then cross takes over
+    within a bin: cross first 32, together 12, self first 11. The population dips below half in 10.
   - R0 networks: 24/42 reach onset (median 1.22M), and 13 never pass the 4-bin cross >= 0.5 run.
     Self-copying is usually already gone (median 0.04 before cross_up): self first 18, cross first
     7, together 4. The population hardly dips (1 below half).
-  - Self first: R0 18/42 vs L2 11/53, Fisher 0.026.
+  - Self first: R0 18/42 vs L2 11/55, Fisher 0.024.
   - Reading: L2 networks replace a self-copying population. R0 networks form in worlds where
     self-copying has already gone, as R locked on the partner makes self-copy rare. They are the
     same shape (two families) but a different route.

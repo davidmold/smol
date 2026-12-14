@@ -2609,6 +2609,56 @@ the fixed one.
 - Speed (V6 proper comes later): a batch of 30 20 x 20 worlds 830-850 steps/s at ~9,400
   molecules each; one world alone ~700 steps/s (400 threads; latency-bound).
 
+## 50. Language search L2: no language beats classic; label-0/2 languages make two-family networks (Dec 10-14)
+
+`docs/language_search.md`; branch `lang`. The detailed record, with every decision and table, is
+`experiments/lang/LANG_PLAN.md` on that branch. Eight languages were run: classic (1010) and seven
+variants picked from a 36-language screen of mutational robustness and executed variety. Each had
+60 worlds on smol-gpu, compared at matched generations (classic's 2M steps; about 4.5M for the
+fine-copy languages).
+
+- **Survival at the matched horizon** (of 60): 1010 28, 2010 26, 1111 22, 2001 13, 1021 10, 1120 6,
+  2000 6, 2100 4. Most variants survive worse than classic (log-rank, all 8: p 2e-8).
+- **No language beats classic** within the replicator regime on (a) late new families against a
+  neutral null, or on (b) new executed code, after Holm across the 7 comparisons. This holds at
+  matched generations and at matched steps. On (b) every language is below classic. L3 (10M runs)
+  was deferred by David. The fallback the spec prescribes was not run, so the conclusion rests on
+  the matched-generation horizon, not 10M.
+- **Null fix.** Classic's (a) null was about 3x every other language's. The cause was a
+  drift rate calibrated from all new species, which inflated it twice over: short molecules, and
+  new species that are not mutants.
+  - The null now mutates a copy with probability 2 x MUTATE x L (`neutral_null.py --rpoint`).
+  - Checked against observed 1-2-edit products, it matches within about 20% in typical worlds.
+  - (a) was rescored with it everywhere (`l2r3`).
+- **Finding: reactants changed in place become new species.** When a reaction ends, a reactant that
+  the chemistry altered (overwritten, truncated, or left with a copy attached) is re-registered as
+  a new species, with the pair as parents and no product (`World::release`).
+  - These are 42-65% of all new species (medians per language), and only 9-21% of them are ever
+    copied.
+  - The old null's rate counted them as replacements.
+  - Any count of "new species" from `species.tsv` includes them.
+- **Regime rule (14 Dec 2026, now shared with T2):** a surviving world is a replicator world if at
+  least 50% of its late abundant molecules belong to viable species. It was "the most abundant
+  species is viable". This moves 15 of 222 worlds and leaves the main comparison unchanged.
+- **Two-family copying networks.** In the label-0/2 languages (1021, 1120, 2000, 2100, 2001), many
+  surviving worlds have no viable dominant. Instead, abundant species are copied exactly by members
+  of another family (55 of 222 survivors; 0 in classic).
+  - At the family level (exact copies, late window), 53 of 55 have a cycle of exactly two families
+    copying each other (one has three, one none). The cycle holds about 10 species and 64% of the
+    abundant molecules.
+  - Earlier species-level counts ("cycles of 28-47 species, 54-76 reciprocal pairs") were these two
+    families' members.
+  - Reacted in vitro (2100 w229), every cross-family pair copies its partner exactly and no member
+    copies itself: a two-member hypercycle.
+  - These worlds score high on (a): new families 31 above the point null, against classic's
+    replicator worlds' +22. They are described, not ranked.
+  - The network replaces a self-copying population. Self-copying stays around 0.5 until cross copying
+    takes over within one 50k bin, at a median 1.1M steps.
+- **T2's R0 networks are the same shape by a different route.** In Two to Tango (pointer R fixed on
+  the partner's strand; `experiments/tango/TANGO_PLAN.md`), 42 surviving I2R0 worlds also form
+  two-family cycles, more often with a third family (14/42 vs 1/55). But self-copying has usually
+  died out before they form, and their novelty is near the null (+2.5 vs +31).
+
 ## Caveats on the measurements (review, 20 Oct; about sections 1-16)
 
 - **Copy attempts are not offspring.** Until `OFFSPRINGLOG`, `copies.tsv` counted a product

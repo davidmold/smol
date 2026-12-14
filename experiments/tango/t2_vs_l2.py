@@ -2,7 +2,7 @@
 """T2 R0 networks against L2's network worlds: copy-network shape, novelty and (if net_track.py
 has run) how the networks formed.
 
-    t2_vs_l2.py T2AN_DIR L2_DIR L2FAM_PREFIX [TRACK_PREFIX] > report.txt
+    [REGIME=regime2/gen] t2_vs_l2.py T2AN_DIR L2_DIR L2FAM_PREFIX[,PREFIX..] [TRACK_PREFIX[,PREFIX..]] > report.txt
 
 T2AN_DIR/alive_worlds.tsv (t2_analysis.py run; duplicates excluded), L2_DIR/regime/*.tsv and
 L2_DIR/l2r3/gen/<lang>/ab/ab.tsv (L2's classify.py and novelty tables; same definitions and null
@@ -53,9 +53,17 @@ def mw(a, b):
 def main():
     t2, l2 = sys.argv[1], sys.argv[2]
     fam = {}
-    for r in rd(sys.argv[3] + ".worlds.tsv"):
-        lang, _, w = r["label"].split(":")
-        fam[(lang[3:], w)] = r
+    for pre in sys.argv[3].split(","):          # several net_family outputs may be merged
+        for r in rd(pre + ".worlds.tsv"):
+            lang, _, w = r["label"].split(":")
+            fam[(lang[3:], w)] = r
+    # L2's regime: REGIME env names the regime directory (default regime/: L2's classify.py,
+    # top-species rule; regime2/gen: the viable-share rule, as T2, reclass.py 14 Dec 2026)
+    RG = os.environ.get("REGIME", "regime")
+    new = {}
+    for p in glob.glob(os.path.join(l2, RG, "*.tsv")):
+        for r in rd(p):
+            new[(r["lang"], r["world"])] = r["regime"]
     track = sys.argv[4] if len(sys.argv) > 4 else None
     G = collections.OrderedDict((k, []) for k in ("T2 R0 network", "T2 R0 all", "T2 control", "L2 network"))
     FK = ("families", "recip_fam", "scc_fam", "scc_species", "scc_mol_share", "exact_share", "cross_exact")
@@ -79,7 +87,7 @@ def main():
             ab[(lang, r["world"])] = r
     for p in sorted(glob.glob(os.path.join(l2, "regime/*.tsv"))):
         for r in rd(p):
-            if r["regime"] != "network":
+            if new.get((r["lang"], r["world"]), r["regime"]) != "network":
                 continue
             a = ab.get((r["lang"], r["world"]), {})
             fm = fam.get((r["lang"], r["world"]), {})
@@ -92,8 +100,9 @@ def main():
             ("exact share of copies", "exact_share"), ("cross-fam exact copies", "cross_exact"), ("abundant species", "abundant"),
             ("cross-family copying", "cross"), ("self-copying", "self"), ("exact-copy share", "exact"),
             ("novelty a_all", "a_all"), ("a_all - null", "a_diff")]
-    print("== Copy networks by family (net_family.py: exact copies only, families at 0.25, single time points 1.5M/1.75M/2M,")
-    print("   median over the three) and novelty: median [IQR] n; p = Mann-Whitney, T2 R0 networks vs L2 networks\n")
+    print("== Copy networks by family (net_family.py: exact copies only, families at 0.25, three single time points spanning")
+    print("   the late window -- T2 1.5M/1.75M/2M; L2 its own late window at matched generations, b[n-5]/mid/b[n], copy window")
+    print("   scaled to 2% of it -- median over the three) and novelty: median [IQR] n; p = Mann-Whitney, T2 R0 networks vs L2 networks\n")
     print(f"{'measure':24s}" + "".join(f"{g:>34s}" for g in G) + f"{'p R0 vs L2':>12s}")
     for lab, k in keys:
         print(f"{lab:24s}" + "".join(f"{q([r[k] for r in G[g]]):>34s}" for g in G)
@@ -115,12 +124,14 @@ def main():
         print(f"  {c}: n={len(rs)} cycle families {st.median([r['scc_fam'] for r in rs if r['scc_fam'] is not None] or [0]):.0f} recip {st.median([r['recip_fam'] for r in rs if r['recip_fam'] is not None] or [0]):.0f}"
               f" a_all {st.median([r['a_all'] for r in rs if r['a_all'] is not None] or [0]):.0f}")
 
-    if not track or not os.path.exists(track + ".worlds.tsv"):
+    print(f"\nL2 regime source: {RG}/ ({len(G['L2 network'])} network worlds)")
+    if not track or not os.path.exists(track.split(",")[0] + ".worlds.tsv"):
         return
     T = {}
-    for r in rd(track + ".worlds.tsv"):
-        c, reg, w = r["label"].split(":", 2)
-        T[(c, w)] = r
+    for pre in track.split(","):
+        for r in rd(pre + ".worlds.tsv"):
+            c, reg, w = r["label"].split(":", 2)
+            T[(c, w)] = r
     print("\n== Formation (net_track.py, 50k bins; rules in its docstring)\n")
     for g in G:
         rs = []

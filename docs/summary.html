@@ -1082,7 +1082,7 @@
       <h2>Recent Results, and a Much Faster Simulator</h2>
     </div>
     <p>
-      Results from the first week of December, several prompted by questions from the York group's
+      Results from December, several prompted by questions from the York group's
       published work and talks. Each test had its measures and pass rules fixed before it ran.
     </p>
 
@@ -1266,6 +1266,38 @@
         trade-off it cannot escape by swapping symbols. Neither variant supplied one, and that is the
         design requirement for any next attempt.
       </p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-num">9</span>
+        <h3>A different instruction set does not out-invent the original, but some make copying networks</h3>
+      </div>
+      <p>
+        This tests the &ldquo;language&rdquo; explanation for the ceiling (Hypothesis&nbsp;2). We ran the
+        original instruction set and seven variants, each changing how copying, labels or arguments
+        work, with 60 worlds each. Worlds were compared at the same number of generations, since some
+        variants copy at half the speed.
+      </p>
+      <ul>
+        <li><strong>No variant beat the original:</strong> among worlds run by a self-copier, no variant
+          invented more new families (beyond chance drift) or more new executed code than the original.
+          Most variants also survived worse. So far this is evidence against Hypothesis&nbsp;2. It is not
+          final, because the planned 10M-step runs were deferred.</li>
+        <li><strong>Two measurement fixes that matter beyond this test:</strong> the chance-drift
+          baseline had been overstated for the original instruction set, and is now set by the mutation
+          rate itself. And 42&ndash;65% of all &ldquo;new species&rdquo; are not copies at all: they
+          are molecules changed in place by a reaction. Counts of new species need to allow for that.</li>
+        <li><strong>A new kind of world:</strong> in the variants with stricter or graded labels, about
+          a third of surviving worlds are not run by a self-copier. Instead, two families copy each other
+          exactly: a two-member hypercycle at the level of whole families, in 53 of 55 such worlds.
+          These worlds keep inventing new families well above chance. They form when an established
+          self-copier gives way, within about 50k steps.</li>
+        <li><strong>The same structure by another route:</strong> in the Two to Tango experiment, where
+          the read head is fixed on the partner's strand, surviving worlds also settle into two
+          families copying each other. There, self-copying has mostly died out before the pair forms,
+          and the worlds invent almost nothing beyond chance.</li>
+      </ul>
     </div>
   </section>
 

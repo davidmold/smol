@@ -125,7 +125,10 @@ def main():
     units = sorted({(m[n].group(6), m[n].group(7)) for n in names})
     wn = lambda c, u: f"{c}_WORLD{u[0]}_RND{u[1]}"
     alive = lambda n: W[n]["ext"] is None
-    viable = lambda c: c[1] != "0" and c[3] != "1" and c[5] != "0" and c[7] != "0"
+    # VIABLE: file of digit codes in scope (batch 2 arms); unset = batch 1's classic T1-viable rule
+    VS = set(open(os.environ["VIABLE"]).read().split()) if os.environ.get("VIABLE") else None
+    viable = ((lambda c: c[1] != "0" and c[3] != "1" and c[5] != "0" and c[7] != "0") if VS is None
+              else (lambda c: c[1] + c[3] + c[5] + c[7] in VS))
     R = open(os.path.join(OUT, "equiv.txt"), "w")
 
     def P(*a):

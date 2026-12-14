@@ -89,6 +89,9 @@ NSEED = int(os.environ.get("NSEED", "5"))       # in-vitro seeds per pair / per 
 REGIME_VIABLE = 0.5                             # replicator: abundance-weighted late viable share >= this
 TRAJMIN = 0.8                                   # plot an offset only if >= this share of the group's booms has a value
 PSTRATA = (0, 4000, 6000, 8000, 10000, 10 ** 9)  # peak-size strata (molecules)
+# VIABLE: file of condition digit codes in scope (batch 2: the arm's viable_<arm>.txt, as given to
+# t2_launch.sh); unset = batch 1's classic T1-viable rule. Report groups then follow the R digit.
+VIABLE_SET = set(open(os.environ["VIABLE"]).read().split()) if os.environ.get("VIABLE") else None
 CLASSES = ["self", "parasitic", "mutual", "hypercycle", "otherrep", "nonrep"]
 GROUPS = [
     ("A: I1R0 (all extinct)", ["I1R0W1F1", "I1R0W1F2", "I1R0W2F1", "I1R0W2F2"]),
@@ -104,6 +107,8 @@ def digits(c):
 
 def t1_viable(c):
     d = digits(c)
+    if VIABLE_SET is not None:
+        return d in VIABLE_SET
     return d[0] != "0" and d[1] != "1" and d[2] != "0" and d[3] != "0"
 
 
@@ -285,6 +290,9 @@ def extract_death(root, n, t_ext):
     d = os.path.join(root, n)
     tot = pop_totals(d)
     ts = sorted(t for t in tot if t <= t_ext and t % 1000 == 0)
+    if not ts or max(tot[t] for t in ts) < BOOMMIN:
+        # died before ever reaching BOOMMIN molecules (no run-up to analyse; batch 1 has none)
+        return dict(world=n, kind="short", t_ext=t_ext, booms=[], at={})
     span = [t for t in ts if t >= t_ext - SPAN]
     P = max(tot[t] for t in span)
     tp = max(t for t in span if tot[t] == P)
@@ -724,8 +732,18 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
     def P(*a):
         print(*a); print(*a, file=R)
     name = lambda c: f"I{c[0]}R{c[1]}W{c[2]}F{c[3]}"
-    P(f"worlds in scope: {len(ws)} (16 T1-viable conditions x 2 layouts x 20 seeds); "
-      f"alive {sum(s[0] == 'alive' for s in stat.values())}, extinct {sum(s[0] == 'ext' for s in stat.values())}")
+    if VIABLE_SET is None:
+        P(f"worlds in scope: {len(ws)} (16 T1-viable conditions x 2 layouts x 20 seeds); "
+          f"alive {sum(s[0] == 'alive' for s in stat.values())}, extinct {sum(s[0] == 'ext' for s in stat.values())}")
+    else:
+        P(f"worlds in scope: {len(ws)} ({len({cond[n] for n in ws})} conditions from {os.environ['VIABLE']} x 2 layouts x seeds); "
+          f"alive {sum(s[0] == 'alive' for s in stat.values())}, extinct {sum(s[0] == 'ext' for s in stat.values())}; "
+          f"extinct before ever reaching {BOOMMIN} molecules (no run-up analysed): {sum(1 for x in X.values() if x['kind'] == 'short')}")
+    groups_d = GROUPS
+    if VIABLE_SET is not None:
+        cs_all = sorted({name(cond[n]) for n in ws})
+        groups_d = [(f"R{r}: all in-scope R{r} conditions", [c for c in cs_all if c[3] == r]) for r in "012"]
+        groups_d = [g for g in groups_d if g[1]]
     P(f"duplicates (popdy byte-identical to the matched world of another condition): {len(dup)}")
     dc = collections.Counter((NAME.match(n).group(1), NAME.match(dup[n]).group(1)) for n in dup)
     for (a, b), k in sorted(dc.items()):
@@ -776,10 +794,10 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
     P("parasitic reactions split by family (normalised edit distance between the pair > 0.25: cross-family, else same-family); "
       "neither side is 'real': a truncated host fragment can fall on either side of 0.25 depending on how much was cut")
     P(hdr)
-    for label, cs in GROUPS:
+    for label, cs in groups_d:
         P(death_line(label, [r for r in rows if r["cond"] in cs]))
     P("by condition (both layouts):")
-    for label, cs in GROUPS:
+    for label, cs in groups_d:
         for c in cs:
             P(death_line("  " + c, [r for r in rows if r["cond"] == c]))
     P("by layout:")
@@ -832,8 +850,15 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
     late = lambda r, cl: (lambda v: st.mean(v) if v else None)([r[f"{cl}_w{w}"] for w in range(NW - 5, NW) if r[f"{cl}_w{w}"] is not None])
     SG = [("R0: I2R0W*F*", ["I2R0W1F1", "I2R0W1F2", "I2R0W2F1", "I2R0W2F2"]), ("control I2R2W2F2", ["I2R2W2F2"]),
           ("I1R2W2F2", ["I1R2W2F2"])]
+    if VIABLE_SET is not None:
+        sv = sorted({r["cond"] for r in al})
+        SG = ([(f"R{d}: pooled", [c for c in sv if c[3] == d]) for d in "012" if any(c[3] == d for c in sv)]
+              + [("control I2R2W2F2", ["I2R2W2F2"])])
+        SG_each = [(c, [c]) for c in sv]
+    else:
+        SG_each = [(c, [c]) for c in SG[0][1]]
     P("\n=== Surviving worlds (2M): reaction-class shares of productive reactions (last 10k of each 100k window) ===")
-    for label, cs in SG + [(c, [c]) for c in SG[0][1]]:
+    for label, cs in SG + SG_each:
         rs = [r for r in al if r["cond"] in cs and not r["dup"]]
         P(f"{label}: {len(rs)} distinct worlds ({sum(1 for r in al if r['cond'] in cs)} incl. duplicates)")
         P("   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov")
@@ -858,7 +883,7 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
             ("  its molecule share", lambda r: r["fam_scc_mol_share"]), ("exact share of copies", lambda r: r["fam_exact_share"]),
             ("cross-fam exact copies", lambda r: r["fam_cross_exact"]),
             ("(old) recip. sp. pairs", lambda r: r["recip_pairs_sp"]), ("(old) largest SCC sp.", lambda r: r["largest_scc_sp"])]
-    groups = SG + [(c, [c]) for c in SG[0][1]]
+    groups = SG + SG_each
     P(f"{'measure':<24}" + "".join(f"{g[0]:>22}" for g in groups))
     for k, fn in keys:
         line = f"{k:<24}"
@@ -1078,7 +1103,7 @@ def plot_heat(heat, path):
     import numpy as np
     from matplotlib.colors import LogNorm
     order = ["I2R2W2F2", "I1R2W2F2", "I2R0W1F1", "I2R0W2F1", "I2R0W1F2", "I2R0W2F2"]
-    cs = [c for c in order if c in heat]
+    cs = [c for c in order if c in heat] + sorted(c for c in heat if c not in order)
     fig, axs = plt.subplots(len(cs), 1, figsize=(9, 2.1 * len(cs)), sharex=True, constrained_layout=True)
     for ax, c in zip(np.atleast_1d(axs), cs):
         ts, M, k = heat[c]

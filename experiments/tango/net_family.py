@@ -2,7 +2,11 @@
 """Copy networks between families at single time points, from exact copies only. The same code is
 used for T2's surviving worlds (via t2_analysis.py) and for L2's network worlds (CLI).
 
-    net_family.py OUT.tsv LABEL=WORLD_DIR [LABEL=WORLD_DIR ...]     (ends with "done")
+    net_family.py OUT.tsv LABEL=WORLD_DIR[@T1,T2,T3[@WIN]] ...     (ends with "done")
+
+@T1,T2,T3 and @WIN override the time points and the copy window for that world (L2: the late
+window at matched generations, b[n-5], its midpoint and b[n], with WIN = 2% of b[n] - b[n-5], the
+same fraction as T2's 10k of 1.5M-2M; added 14 Dec 2026 after the first L2 pass used T2's steps).
 
 Definitions (fixed 14 Dec 2026, after Gemini's review of the batch-1 analysis, before looking):
 - Time points T = 1.5M, 1.75M, 2.0M. At each point t:
@@ -159,7 +163,13 @@ def main():
         g.write("label\t" + "\t".join(MEASURES) + "\n")
         for a in sys.argv[2:]:
             lab, d = a.split("=", 1)
-            net = family_net(d)
+            times, win = TIMES, WIN
+            if "@" in d:
+                d, *opt = d.split("@")
+                times = tuple(int(x) for x in opt[0].split(","))
+                if len(opt) > 1:
+                    win = int(opt[1])
+            net = family_net(d, times, win)
             for t, r in net.items():
                 f.write(f"{lab}\t{t}\t" + "\t".join(fm(r[k]) if r else "" for k in MEASURES) + "\n")
             s = summary(net)
