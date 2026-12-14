@@ -38,6 +38,7 @@ fn params_f(pointers: [u8; 4], wend: bool, fend: bool, mutate: f32) -> ChemParam
         pinned: pointers != [2; 4],
         wend,
         fend,
+        lang: Default::default(),
     }
 }
 

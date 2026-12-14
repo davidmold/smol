@@ -33,7 +33,6 @@ typedef unsigned short u16;
 typedef unsigned char u8;
 
 #define MAXB 2048
-#define NSYM 33
 
 #define EMPTY 0
 #define FREE 1
@@ -196,7 +195,7 @@ struct DevWorld {
     u32* collen;
     u64* step0;     // per world: step at the start of the run
     u32* extinct;   // per world: first step that ended with no molecules
-    float* score;   // 34 x 33 (row 33: gap scores)
+    float* score;   // 35 x 34 (row 34: gap scores; 33-symbol languages leave column and row 33 unused)
     signed char* index;  // byte -> symbol index or -1
     u32* err;
     u64* stats;     // per world: NSTATS counters, or null
@@ -277,6 +276,11 @@ struct DevWorld {
     // POINTERS / POINTERS_WEND (docs/two_to_tango.md section 2), per world: PC_* bits; null when
     // every world of the batch has the default (2222, WEND 0, FEND 0)
     u32* ptrc;
+    // docs/language_search.md: the language (classic: lcopy 1, largs 0, llabel 1, the 33-symbol
+    // alphabet and classic neighbours); the score table above is the language's (35 x 34)
+    u8* lkey;           // the nsym symbols in table order (insertions)
+    u8* lnbr;           // per byte: its two mutation neighbours in the language's order
+    u32 nsym, lcopy, largs, llabel;
 };
 
 // OLD_*: per-world bits of P.oldr
@@ -303,7 +307,6 @@ __device__ __forceinline__ bool halted(const DevWorld& P, u32 sidx) {
 // 8 cycles in actions, 9 cycles in alignments, 10 max cycles of one action, 11 max cells of one alignment,
 // 12 `$` alignments, 13 `$` cells, 14 `?` alignments, 15 `?` cells, 16 binding cache hits
 
-__constant__ u8 KEY[NSYM + 1] = "ABC$DEF%GH^IJK?LMN}OPQ>RST=UVWXYZ";
 
 // ---- random numbers (rng.rs, phased.rs mix64) ----
 
@@ -370,11 +373,14 @@ struct Al {
     u32 s1, e1, s2, e2;
 };
 
+#define SST 34  // row stride of the score table (MAXSYM)
 struct Shared {
-    float sc[34 * 33];    // substitution scores; row 33: gap scores (all equal: `gap`)
+    float sc[35 * SST];   // substitution scores; row 34: gap scores (all equal: `gap`)
     signed char ix[256];  // byte -> symbol index or -1
     signed char cix[256]; // byte -> index of its complement (the rows of an alignment)
     float gap;            // the gap score (main.rs checks that the gap row is constant)
+    u8 nb[256][2];        // mutation neighbours (DevWorld::lnbr)
+    u8 key[SST];          // the alphabet (DevWorld::lkey)
 };
 
 // Smith-Waterman of complement(a[0..la]) against b[0..lb], as Aligner::align. Instead of the
@@ -440,7 +446,7 @@ __device__ Al align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& S, D
     u32 endi = 0, endj = 0, best_st = 0;
     const float g = S.gap;
     for (u32 i = 1; i <= la; i++) {
-        const float* srow = S.sc + S.cix[a[i - 1]] * 33;
+        const float* srow = S.sc + S.cix[a[i - 1]] * SST;
         float dh = 0.0f, lh = 0.0f;
         u32 dst = (i - 1) << 16, lst = i << 16;  // cells (i-1, 0) and (i, 0)
         for (u32 j = 1; j <= lb; j++) {
@@ -496,7 +502,7 @@ __device__ Al warp_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared&
                 lh = 0.0f;
                 lst = i << 16;
             }
-            const float* srow = S.sc + S.cix[a[i - 1]] * 33;
+            const float* srow = S.sc + S.cix[a[i - 1]] * SST;
             float dh = ph;
             u32 dst = pst;
             ph = lh;
@@ -544,7 +550,7 @@ __device__ Al coop_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared&
                 lh = 0.0f;
                 lst = i << 16;
             }
-            const float* srow = S.sc + S.cix[a[i - 1]] * 33;
+            const float* srow = S.sc + S.cix[a[i - 1]] * SST;
             float dh = ph;
             u32 dst = pst;
             ph = lh;
@@ -578,7 +584,7 @@ __device__ Al row_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared& 
     const float g = S.gap;
     u32 lane = threadIdx.x & 31, i = lane + 1;
     bool mine = i <= la;
-    const float* srow = S.sc + (mine ? S.cix[a[i - 1]] : 0) * 33;
+    const float* srow = S.sc + (mine ? S.cix[a[i - 1]] : 0) * SST;
     float lh = 0.0f, dh = 0.0f, oh = 0.0f;
     u32 lst = i << 16, dst = (i - 1) << 16, ost = 0;  // cells (i, 0) and (i-1, 0)
     float emax = 0.0f;
@@ -632,6 +638,38 @@ __device__ float search_prob(const Al& a) {
 __device__ float label_prob(const Al& a, u32 len) {
     float x = a.score / (float)len;
     return (float)pow((double)x, (double)len);
+}
+
+// docs/language_search.md 1.3 (reaction.rs label_x, ipow, lang_search_prob, lang_label_prob):
+// x = clamp(score / len, 0, 1); powers by repeated multiplication in double, as the CPU
+__device__ __forceinline__ double label_x(float score, u32 len) {
+    float x = score / (float)len;
+    return (double)(x > 1.0f ? 1.0f : x > 0.0f ? x : 0.0f);
+}
+__device__ __forceinline__ double ipow(double x, u32 k) {
+    double r = 1.0;
+    for (u32 i = 0; i < k; i++) r *= x;
+    return r;
+}
+__device__ float lang_search_prob(const Al& a, u32 len, u32 label) {
+    double x = label_x(a.score, len);
+    return (float)(label == 0 ? x * x * x : x);
+}
+__device__ float lang_label_prob(const Al& a, u32 len, u32 label) {
+    double x = label_x(a.score, len);
+    return (float)(label == 0 ? ipow(x, 2 * len) : len % 2 == 0 ? ipow(x, len / 2) : ipow(x, len / 2) * sqrt(x));
+}
+// L_ARGS 1: the block of an argument letter (A-F I, G-M R, N-S W, T-Z F), -1 for a non-letter
+__device__ __forceinline__ int lblock(u8 m) {
+    return m >= 'A' && m <= 'F' ? PI : m >= 'G' && m <= 'M' ? PR : m >= 'N' && m <= 'S' ? PW : m >= 'T' && m <= 'Z' ? PF : -1;
+}
+// the target of a `^X` or `+X` argument
+__device__ __forceinline__ int arg_target(u8 m, u32 largs) {
+    if (largs) {
+        int b = lblock(m);
+        return b < 0 ? PF : b;
+    }
+    return m == 'A' ? PI : m == 'B' ? PR : m == 'C' ? PW : PF;
 }
 
 // ---- queued large alignments (P.queue) ----
@@ -730,7 +768,7 @@ __device__ Al block_align(const u8* a, u32 la, const u8* b, u32 lb, const Shared
                 lh = bh[q][gbase + tid - 1];
                 lst = bs[q][gbase + tid - 1];
             }
-            const float* srow = S.sc + (BT > 32 ? rows[i - 1] : S.cix[a[i - 1]]) * 33;
+            const float* srow = S.sc + (BT > 32 ? rows[i - 1] : S.cix[a[i - 1]]) * SST;
             float dh = ph;
             u32 dst = pst;
             ph = lh;
@@ -1277,7 +1315,7 @@ struct Act {
                 if (need) return ABORT;
                 stat(12, 1);
                 stat(13, (u64)len * C(G[sF]).len);
-                float prob = search_prob(a);
+                float prob = P.llabel == 1 ? search_prob(a) : lang_search_prob(a, len, P.llabel);
                 float rno = (float)rng.f64();
                 if (rno < prob) {
                     p.set(PF, a.e2);
@@ -1291,7 +1329,13 @@ struct Act {
         }
         case '>': {
             u8 m = at(buf(G[sI]), ip + 1);
-            int tg = m == 'B' ? PR : m == 'C' ? PW : PI;
+            int tg;
+            if (P.largs) {
+                int b = lblock(m);
+                tg = b == PR ? PR : b == PW ? PW : PI;
+            } else {
+                tg = m == 'B' ? PR : m == 'C' ? PW : PI;
+            }
             u32 fs = p.sd(PF), fp = p.get(PF);
             // POINTERS rule 3: a fixed pointer moves to F only if F is on its side
             if (!pc_held(pc(), tg, fs)) {
@@ -1303,9 +1347,18 @@ struct Act {
         }
         case '^': {
             u8 m = at(buf(G[sI]), ip + 1);
-            int tg = m == 'A' ? PI : m == 'B' ? PR : m == 'C' ? PW : PF;
+            int tg = arg_target(m, P.largs);
             // POINTERS rule 2: `^` aimed at a fixed pointer does nothing
             p.side ^= (1u << tg) & ~pc();
+            p.bump(PI, 1);
+            break;
+        }
+        case '+': {
+            // L_COPY 2: advance one pointer by one (not past MAXLEN); otherwise not an instruction
+            if (P.lcopy == 2) {
+                int tg = arg_target(at(buf(G[sI]), ip + 1), P.largs);
+                if (p.get(tg) < P.maxl) p.bump(tg, 1);
+            }
             p.bump(PI, 1);
             break;
         }
@@ -1323,7 +1376,7 @@ struct Act {
                 if (need) return ABORT;
                 stat(14, 1);
                 stat(15, (u64)len * m);
-                float prob = label_prob(a, len);
+                float prob = P.llabel == 1 ? label_prob(a, len) : lang_label_prob(a, len, P.llabel);
                 float rno = (float)rng.f64();
                 newip = rno < prob ? next + len + 1 : next + len;
             }
@@ -1331,7 +1384,7 @@ struct Act {
             break;
         }
         case '=':
-            return copy(p, G);
+            return P.lcopy == 1 ? copy(p, G) : P.lcopy == 0 ? copy_coarse(p, G) : copy_fine(p, G);
         case '%':
             return cleave(p, G);
         case 0:
@@ -1345,7 +1398,76 @@ struct Act {
 
     __device__ void write(Ptr& p, u32* G, u8 ch) { put(G[p.sd(PW)], p.get(PW), ch); }
 
+    // an insertion's random symbol: uniform over the language's alphabet (classic: KEY, 33)
+    __device__ __forceinline__ u8 rand_sym() {
+        u32 n = P.nsym;
+        u32 k = (u32)((float)rng.f64() * (float)n);
+        return S.key[k < n - 1 ? k : n - 1];
+    }
+
+    // one symbol of classic copying (ch != 0 under R): mutation draws, writes, R and W.
+    // del_skip: classic `=` only (reaction.rs copy): COMPAT_DELETION's skip of the next
+    // instruction after a deletion; coarse copy (copy_coarse) has none, as on the CPU
+    __device__ __forceinline__ void copy_symbol(Ptr& p, u32* G, u8 ch, bool del_skip) {
+        float m = P.mutate;
+        float rno = (float)rng.f64();
+        if (rno < m) {
+            float r2 = (float)rng.f64();
+            if (r2 < 0.5f) {
+                write(p, G, ch);
+                p.bump(PW, 1);
+                write(p, G, rand_sym());
+                p.bump(PW, 1);
+            } else if (del_skip && P.oldr && (P.oldr[w] & OLD_DELETION)) {
+                p.bump(PI, 1);
+            }
+            p.bump(PR, 1);
+        } else {
+            u8 out = ch;
+            if (rno < m + m) {
+                float r3 = (float)rng.f64();
+                out = ceilf(2.0f * r3) <= 1.0f ? S.nb[ch][0] : S.nb[ch][1];
+            }
+            write(p, G, out);
+            p.bump(PW, 1);
+            p.bump(PR, 1);
+        }
+    }
+
     __device__ int copy(Ptr& p, u32* G) {
+        u32 maxl = P.maxl;
+        if (p.get(PW) >= maxl || p.get(PR) >= maxl) {
+            p.bump(PI, 1);
+            return ENDED;
+        }
+        u8 ch = at(buf(G[p.sd(PR)]), p.get(PR));
+        if (ch != 0) copy_symbol(p, G, ch, true);
+        p.bump(PI, 1);
+        return CONTINUE;
+    }
+
+    // L_COPY 0 (reaction.rs copy_coarse): copy symbol by symbol up to the template's length when
+    // the instruction started (I advances, the reaction goes on), or until W or R reaches MAXLEN
+    // (the reaction ends)
+    __device__ int copy_coarse(Ptr& p, u32* G) {
+        u32 maxl = P.maxl;
+        u32 end = C(G[p.sd(PR)]).len;
+        for (;;) {
+            if (p.get(PW) >= maxl || p.get(PR) >= maxl) {
+                p.bump(PI, 1);
+                return ENDED;
+            }
+            u8 ch = p.get(PR) >= end ? 0 : at(buf(G[p.sd(PR)]), p.get(PR));
+            if (ch == 0) {
+                p.bump(PI, 1);
+                return CONTINUE;
+            }
+            copy_symbol(p, G, ch, false);
+        }
+    }
+
+    // L_COPY 2 (reaction.rs copy_fine): write R's symbol at W, advance neither
+    __device__ int copy_fine(Ptr& p, u32* G) {
         u32 maxl = P.maxl;
         if (p.get(PW) >= maxl || p.get(PR) >= maxl) {
             p.bump(PI, 1);
@@ -1360,25 +1482,19 @@ struct Act {
                 if (r2 < 0.5f) {
                     write(p, G, ch);
                     p.bump(PW, 1);
-                    u32 k = (u32)((float)rng.f64() * (float)NSYM);
-                    write(p, G, KEY[k < NSYM - 1 ? k : NSYM - 1]);
-                    p.bump(PW, 1);
-                } else if (P.oldr && (P.oldr[w] & OLD_DELETION)) {
-                    p.bump(PI, 1);
+                    write(p, G, rand_sym());
+                } else {
+                    if (p.get(PR) < maxl) p.bump(PR, 1);
+                    u8 c2 = at(buf(G[p.sd(PR)]), p.get(PR));
+                    if (c2 != 0) write(p, G, c2);
                 }
-                p.bump(PR, 1);
             } else {
                 u8 out = ch;
                 if (rno < m + m) {
-                    int i = S.ix[ch];
-                    u8 a = KEY[(i + NSYM - 1) % NSYM], b = KEY[(i + 1) % NSYM];
-                    u8 n0 = S.ix[a] < S.ix[b] ? a : b, n1 = S.ix[a] < S.ix[b] ? b : a;
                     float r3 = (float)rng.f64();
-                    out = ceilf(2.0f * r3) <= 1.0f ? n0 : n1;
+                    out = ceilf(2.0f * r3) <= 1.0f ? S.nb[ch][0] : S.nb[ch][1];
                 }
                 write(p, G, out);
-                p.bump(PW, 1);
-                p.bump(PR, 1);
             }
         }
         p.bump(PI, 1);
@@ -1594,12 +1710,15 @@ struct Act {
 };
 
 __device__ void load_shared(const DevWorld& P, Shared& S) {
-    for (u32 i = threadIdx.x; i < 34 * 33; i += blockDim.x) S.sc[i] = P.score[i];
+    for (u32 i = threadIdx.x; i < 35 * SST; i += blockDim.x) S.sc[i] = P.score[i];
     for (u32 i = threadIdx.x; i < 256; i += blockDim.x) {
         S.ix[i] = P.index[i];
         S.cix[i] = P.index[complement((u8)i)];
+        S.nb[i][0] = P.lnbr[2 * i];
+        S.nb[i][1] = P.lnbr[2 * i + 1];
     }
-    if (threadIdx.x == 0) S.gap = P.score[33 * 33];
+    for (u32 i = threadIdx.x; i < SST; i += blockDim.x) S.key[i] = i < P.nsym ? P.lkey[i] : 0;
+    if (threadIdx.x == 0) S.gap = P.score[34 * SST];
     __syncthreads();
 }
 
@@ -2195,12 +2314,12 @@ extern "C" __global__ void spc_put_kernel(const __grid_constant__ DevWorld P, co
 extern "C" __global__ void __launch_bounds__(512, 1) bench_align_kernel(const float* score, const signed char* index, const u8* a, u32 la, const u8* b, u32 lb, u32 reps, u32 mode, Al* out, DP* scr) {
     __shared__ Shared S;
     __shared__ AlShared H;
-    for (u32 i = threadIdx.x; i < 34 * 33; i += blockDim.x) S.sc[i] = score[i];
+    for (u32 i = threadIdx.x; i < 35 * SST; i += blockDim.x) S.sc[i] = score[i];
     for (u32 i = threadIdx.x; i < 256; i += blockDim.x) {
         S.ix[i] = index[i];
         S.cix[i] = index[complement((u8)i)];
     }
-    if (threadIdx.x == 0) S.gap = score[33 * 33];
+    if (threadIdx.x == 0) S.gap = score[34 * SST];
     __syncthreads();
     Al r = {0.0f, 0, 0, 0, 0};
     for (u32 k = 0; k < reps; k++) {

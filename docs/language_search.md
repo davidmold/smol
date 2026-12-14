@@ -24,6 +24,13 @@ loop is `$=?>`, not `=?>$`; (5) the screen used uniform substitutions instead of
 kernel; (6) copy speed differs between languages, a confound for step-matched comparisons; plus
 several statistical and build details.
 
+**Decided after L1, before any evolution (9 Dec 2026; details in
+`experiments/lang/LANG_PLAN.md`):** (1) the stop rule and the L2 choice use the compiled seed's
+measures, the evolved references are secondary; (2) executed-code variety (the instructions actually
+executed in each viable variant's self-copy) replaces code-skeleton variety in section 3's stop rule
+and section 4's choice; (3) `L_COPY 0`'s `=` copies up to the template's length as it was when the
+instruction started (section 1.1 below is amended accordingly).
+
 ## 1. The language family (switches; each default byte-identical)
 
 Four axes, 3 x 2 x 3 x 2 = **36 languages**. Classic Stringmol is (C1, A0, K1, O0). The switches
@@ -33,6 +40,7 @@ with `VESICLES 1`, `STRANDCOPY`, `TRANSLATE`, `TWOSIDED`, `DISPLACE` and `QSEARC
 ### 1.1 Copy grain, `L_COPY`
 
 - **0 coarse:** `=` copies from R to W symbol by symbol, inside one instruction, until `at(R) == 0`
+  or R reaches the template's length as it was when the instruction started (amended after L1)
   (then I advances by one and the reaction continues) or `W >= MAXLEN` or `R >= MAXLEN` (the
   reaction ends, as classic). Mutation is rolled independently for each copied symbol with exactly
   classic `copy()`'s rules (substitution to a neighbour, insertion, deletion). R and W may be on the
@@ -60,6 +68,12 @@ with `VESICLES 1`, `STRANDCOPY`, `TRANSLATE`, `TWOSIDED`, `DISPLACE` and `QSEARC
   fitted and checked entry by entry, including how distance 17 (new with 34 symbols) is scored; `L_COPY` 0 and 1 use the classic
   table unchanged. Insertions draw from the 34 symbols only when `L_COPY 2`. (York's own matrix
   with `+` was not found locally; this placement is ours.)
+  **Open until discussed with the York group:** how `+` is scored is not settled; the v0.2 language
+  specification (YCS-2010-458) has a formula, but its status relative to the C++ code is unclear
+  (its alphabet order also differs from the code's). The implementation on this branch (the classic
+  step fitted to the table, applied on the 34-symbol circle, so pairs that straddle `+` and distance
+  17 get new scores) stands provisionally and is to be revisited after that discussion; only
+  `L_COPY 2` depends on it.
 
 ### 1.2 Argument redundancy, `L_ARGS`
 

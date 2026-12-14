@@ -180,6 +180,8 @@ pub struct Config {
     pub v_seed: usize,
     pub v_seed_n: usize,
     pub v_debug: bool,
+    /// The language (docs/language_search.md): L_COPY, L_ARGS, L_LABEL, L_ORDER. Classic by default.
+    pub lang: crate::symbols::Lang,
     /// the AGENT sequences, in file order (VESICLES seeds from these; GRIDPOS is not used)
     pub agent_seqs: Vec<Vec<u8>>,
     /// (sequence, x, y)
@@ -410,7 +412,40 @@ impl Config {
                 return Err("VESICLES: no AGENT sequence to seed with".into());
             }
         }
+        let lang = crate::symbols::Lang {
+            copy: num("L_COPY", 1.0)? as u8,
+            args: num("L_ARGS", 0.0)? as u8,
+            label: num("L_LABEL", 1.0)? as u8,
+            order: num("L_ORDER", 0.0)? as u8,
+        };
+        for (k, v, max) in [("L_COPY", num("L_COPY", 1.0)?, 2.0), ("L_ARGS", num("L_ARGS", 0.0)?, 1.0), ("L_LABEL", num("L_LABEL", 1.0)?, 2.0), ("L_ORDER", num("L_ORDER", 0.0)?, 1.0)] {
+            if v.fract() != 0.0 || !(0.0..=max).contains(&v) {
+                return Err(format!("{k} must be an integer from 0 to {max}"));
+            }
+        }
+        if !lang.is_classic() {
+            // docs/language_search.md section 1: the classic grid only (CPU default and PHASED)
+            let on = |k: &str| -> Result<bool, String> { Ok(num(k, 0.0)? != 0.0) };
+            let mut bad: Vec<&str> = Vec::new();
+            for k in ["VESICLES", "STRANDCOPY", "TRANSLATE", "TWOSIDED", "DISPLACE", "QSEARCH"] {
+                if on(k)? {
+                    bad.push(k);
+                }
+            }
+            // a coarse `=` copies a whole template in one instruction, which CELL_ENERGY's
+            // per-instruction charge (2 units on hand) does not cover
+            if lang.copy == 0 && on("CELL_ENERGY")? {
+                bad.push("CELL_ENERGY (with L_COPY 0)");
+            }
+            if !bad.is_empty() {
+                return Err(format!("L_COPY/L_ARGS/L_LABEL/L_ORDER other than classic do not go with {}", bad.join(", ")));
+            }
+        }
+        if lang.copy != 2 && agent_seqs.iter().any(|s| s.contains(&b'+')) {
+            return Err("AGENT: `+` is a symbol only with L_COPY 2".into());
+        }
         Ok(Config {
+            lang,
             vesicles,
             vgridx,
             vgridy,
@@ -497,5 +532,37 @@ impl Config {
             agents,
             raw,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const BASE: &str = "MUTATE 0.0002\nAGENT ABC$=?>\nGRIDPOS 1 1\n";
+
+    /// docs/language_search.md section 1 / gate "Rejections".
+    #[test]
+    fn language_switches_rejected_where_they_do_not_apply() {
+        for l in ["L_COPY 0", "L_COPY 2", "L_ARGS 1", "L_LABEL 0", "L_LABEL 2", "L_ORDER 1"] {
+            assert!(Config::parse(&format!("{BASE}{l}\n")).is_ok(), "{l}");
+            assert!(Config::parse(&format!("{BASE}{l}\nPHASED 1\n")).is_ok(), "{l} PHASED");
+            for other in ["VESICLES 1", "STRANDCOPY 1", "TRANSLATE 1\nSTRANDCOPY 1", "TWOSIDED 1", "DISPLACE 1", "QSEARCH 1"] {
+                let e = Config::parse(&format!("{BASE}{l}\n{other}\n"));
+                assert!(e.is_err(), "{l} with {other} accepted");
+            }
+            // the classic values of the switches are allowed with everything
+            assert!(Config::parse(&format!("{BASE}L_COPY 1\nL_ARGS 0\nL_LABEL 1\nL_ORDER 0\nQSEARCH 1\n")).is_ok());
+        }
+        assert!(Config::parse(&format!("{BASE}L_COPY 0\nCELL_ENERGY 1\n")).is_err());
+        assert!(Config::parse(&format!("{BASE}L_COPY 2\nCELL_ENERGY 1\n")).is_ok());
+        for bad in ["L_COPY 3", "L_ARGS 2", "L_LABEL 3", "L_ORDER 2", "L_COPY 1.5", "L_ARGS -1"] {
+            assert!(Config::parse(&format!("{BASE}{bad}\n")).is_err(), "{bad}");
+        }
+        // `+` is a symbol only in L_COPY 2
+        assert!(Config::parse("MUTATE 0\nAGENT A=+B+C\nGRIDPOS 1 1\n").is_err());
+        assert!(Config::parse("MUTATE 0\nL_COPY 2\nAGENT A=+B+C\nGRIDPOS 1 1\n").is_ok());
+        let c = Config::parse(&format!("{BASE}L_COPY 2\nL_ARGS 1\nL_LABEL 0\nL_ORDER 1\n")).unwrap();
+        assert_eq!(c.lang.code(), "2101");
+        assert!(Config::parse(BASE).unwrap().lang.is_classic());
     }
 }

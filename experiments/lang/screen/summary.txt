@@ -1,0 +1,110 @@
+L1 screen summary (docs/language_search.md section 3)
+
+Compiled references viable in their language (section 2):
+  seed  36 of 36
+  e57    8 of 36
+  e21   12 of 36
+  e32    8 of 36
+  e36   12 of 36
+  languages with no viable reference: 0
+
+Which axis makes an evolved reference non-viable: viable in how many languages at each level
+(and in the six one-axis departures from classic: 0010 2010 1110 1000 1020 1011):
+  seed  L_COPY 0:12/12 1:12/12 2:12/12; L_ARGS 0:18/18 1:18/18; L_LABEL 0:12/12 1:12/12 2:12/12; L_ORDER 0:18/18 1:18/18  | 1010+ 0010+ 2010+ 1110+ 1000+ 1020+ 1011+
+  e57   L_COPY 0:4/12 1:4/12 2:0/12; L_ARGS 0:4/18 1:4/18; L_LABEL 0:0/12 1:8/12 2:0/12; L_ORDER 0:4/18 1:4/18  | 1010+ 0010+ 2010- 1110+ 1000- 1020- 1011+
+  e21   L_COPY 0:4/12 1:4/12 2:4/12; L_ARGS 0:6/18 1:6/18; L_LABEL 0:0/12 1:12/12 2:0/12; L_ORDER 0:6/18 1:6/18  | 1010+ 0010+ 2010+ 1110+ 1000- 1020- 1011+
+  e32   L_COPY 0:0/12 1:8/12 2:0/12; L_ARGS 0:4/18 1:4/18; L_LABEL 0:0/12 1:4/12 2:4/12; L_ORDER 0:4/18 1:4/18  | 1010+ 0010- 2010- 1110+ 1000- 1020+ 1011+
+  e36   L_COPY 0:4/12 1:4/12 2:4/12; L_ARGS 0:6/18 1:6/18; L_LABEL 0:0/12 1:12/12 2:0/12; L_ORDER 0:6/18 1:6/18  | 1010+ 0010+ 2010+ 1110+ 1000- 1020- 1011+
+
+Per language, on the compiled seed (primary) | mean over viable references (secondary):
+lang  description                              refs single_w   code letter double accept dist200 skel200 exec200 phen200 st/copy | single_w  exec200
+0000  coarse copy, strict labels                  1    0.576  0.377  0.619  0.332  0.477    46.0    3829    1881     169      41 |    0.576     1881
+0001  coarse copy, strict labels, grouped order    1    0.597  0.354  0.649  0.361  0.483    46.5    2212    1279     159      41 |    0.597     1279
+0010  coarse copy                                 4    0.741  0.458  0.802  0.543  0.637    50.6    3910    1808     200      41 |    0.459     2087
+0011  coarse copy, grouped order                  4    0.773  0.412  0.851  0.588  0.651    49.6    1938    1054     159      41 |    0.476     1611
+0020  coarse copy, graded labels                  1    0.609  0.422  0.649  0.376  0.388    44.3    3687    1582     109      41 |    0.609     1582
+0021  coarse copy, graded labels, grouped order    1    0.633  0.377  0.688  0.399  0.419    45.2    1550     873     123      41 |    0.633      873
+0100  coarse copy, block args, strict labels      1    0.604  0.475  0.632  0.360  0.472    46.6    3993    2131     200      41 |    0.604     2131
+0101  coarse copy, block args, strict labels, grouped order    1    0.616  0.453  0.651  0.377  0.504    47.3    2301    1448     190      41 |    0.616     1448
+0110  coarse copy, block args                     4    0.768  0.556  0.814  0.580  0.645    51.3    3948    1897     243      41 |    0.497     2268
+0111  coarse copy, block args, grouped order      4    0.792  0.511  0.853  0.623  0.657    51.0    1970    1137     166      41 |    0.515     1716
+0120  coarse copy, block args, graded labels      1    0.636  0.521  0.661  0.404  0.399    45.4    3816    1693     131      41 |    0.636     1693
+0121  coarse copy, block args, graded labels, grouped order    1    0.652  0.475  0.690  0.426  0.436    46.6    1830    1150     149      41 |    0.652     1150
+1000  strict labels                               1    0.555  0.302  0.619  0.307  0.397    43.1    3345    1445     640     231 |    0.555     1445
+1001  strict labels, grouped order                1    0.575  0.283  0.649  0.334  0.427    43.6    2049    1074     538     231 |    0.575     1074
+1010  classic                                     5    0.701  0.325  0.797  0.500  0.575    49.3    3592    1318     584     231 |    0.408     2191
+1011  grouped order                               5    0.736  0.306  0.846  0.535  0.581    48.9    1619     715     438     231 |    0.428     1633
+1020  graded labels                               2    0.585  0.317  0.653  0.330  0.268    38.6    3191    1061     312     231 |    0.386     1860
+1021  graded labels, grouped order                2    0.612  0.298  0.692  0.366  0.272    37.7    1000     530     280     231 |    0.420     1130
+1100  block args, strict labels                   1    0.584  0.398  0.632  0.337  0.406    44.2    3941    1984     648     231 |    0.584     1984
+1101  block args, strict labels, grouped order    1    0.592  0.360  0.651  0.343  0.437    44.0    1957    1190     529     231 |    0.592     1190
+1110  block args                                  5    0.730  0.421  0.809  0.535  0.575    49.8    3823    1563     546     231 |    0.436     2451
+1111  block args, grouped order                   5    0.754  0.383  0.848  0.569  0.609    50.2    1705     825     468     231 |    0.456     1853
+1120  block args, graded labels                   2    0.614  0.413  0.665  0.366  0.296    40.5    3501    1316     383     231 |    0.411     1930
+1121  block args, graded labels, grouped order    2    0.629  0.375  0.694  0.387  0.306    40.9    1306     725     312     231 |    0.440     1241
+2000  fine copy, strict labels                    1    0.521  0.225  0.620  0.267  0.386    45.1    4502    2275    1186     515 |    0.521     2275
+2001  fine copy, strict labels, grouped order     1    0.543  0.225  0.649  0.297  0.406    44.9    2277    1327    1055     515 |    0.543     1327
+2010  fine copy                                   3    0.669  0.272  0.802  0.440  0.540    50.1    4327    1777     843     515 |    0.393     2296
+2011  fine copy, grouped order                    3    0.702  0.257  0.851  0.487  0.580    50.5    1899     973     973     515 |    0.419     1616
+2020  fine copy, graded labels                    1    0.560  0.266  0.658  0.305  0.283    42.3    4252    1825     790     515 |    0.560     1825
+2021  fine copy, graded labels, grouped order     1    0.586  0.251  0.698  0.333  0.342    43.1    1803    1013     711     515 |    0.586     1013
+2100  fine copy, block args, strict labels        1    0.565  0.362  0.632  0.317  0.420    46.8    4599    2653    1182     515 |    0.565     2653
+2101  fine copy, block args, strict labels, grouped order    1    0.576  0.348  0.651  0.329  0.443    47.6    2360    1549    1039     515 |    0.576     1549
+2110  fine copy, block args                       3    0.712  0.409  0.813  0.494  0.567    53.3    4533    2345     994     515 |    0.468     2324
+2111  fine copy, block args, grouped order        3    0.734  0.380  0.853  0.531  0.597    52.7    1851    1067     877     515 |    0.486     1612
+2120  fine copy, block args, graded labels        1    0.603  0.403  0.670  0.352  0.325    44.7    4479    2270     750     515 |    0.603     2270
+2121  fine copy, block args, graded labels, grouped order    1    0.618  0.374  0.700  0.369  0.356    44.4    1796    1029     653     515 |    0.618     1029
+
+Executed-code variety per executed instruction (seed):
+lang  exec200 sites per site steps/copy per step
+0000     1881     9    209.0         41    45.88
+0001     1279     9    142.1         41    31.20
+0010     1808     9    200.9         41    44.10
+0011     1054     9    117.1         41    25.71
+0020     1582     9    175.8         41    38.59
+0021      873     9     97.0         41    21.29
+0100     2131     9    236.8         41    51.98
+0101     1448     9    160.9         41    35.32
+0110     1897     9    210.8         41    46.27
+0111     1137     9    126.3         41    27.73
+0120     1693     9    188.1         41    41.29
+0121     1150     9    127.8         41    28.05
+1000     1445    11    131.4        231     6.26
+1001     1074    11     97.6        231     4.65
+1010     1318    11    119.8        231     5.71
+1011      715    11     65.0        231     3.10
+1020     1061    11     96.5        231     4.59
+1021      530    11     48.2        231     2.29
+1100     1984    11    180.4        231     8.59
+1101     1190    11    108.2        231     5.15
+1110     1563    11    142.1        231     6.77
+1111      825    11     75.0        231     3.57
+1120     1316    11    119.6        231     5.70
+1121      725    11     65.9        231     3.14
+2000     2275    13    175.0        515     4.42
+2001     1327    13    102.1        515     2.58
+2010     1777    13    136.7        515     3.45
+2011      973    13     74.8        515     1.89
+2020     1825    13    140.4        515     3.54
+2021     1013    13     77.9        515     1.97
+2100     2653    13    204.1        515     5.15
+2101     1549    13    119.2        515     3.01
+2110     2345    13    180.4        515     4.55
+2111     1067    13     82.1        515     2.07
+2120     2270    13    174.6        515     4.41
+2121     1029    13     79.2        515     2.00
+  range per site: 48.2-236.8 = 4.91x
+
+Stop rule (seed): robustness range 0.521-0.792 = 1.52x; executed-code variety 530-2653 = 5.01x; PROCEED to L2 (>= 3x)
+  (old measure, code-skeleton variety on the seed: 4.60x)
+  (secondary, mean over viable references: robustness 1.69x, variety 3.04x)
+
+Proposed 8 languages for L2 (section 4 rule, seed measures):
+  1010  classic                                  robustness 0.701  exec200  1318  per site  119.8  steps/copy   231  -- classic
+  2010  fine copy                                robustness 0.669  exec200  1777  per site  136.7  steps/copy   515  -- York point (fine copy, otherwise classic)
+  2000  fine copy, strict labels                 robustness 0.521  exec200  2275  per site  175.0  steps/copy   515  -- lowest robustness
+  0111  coarse copy, block args, grouped order   robustness 0.792  exec200  1137  per site  126.3  steps/copy    41  -- highest robustness
+  1021  graded labels, grouped order             robustness 0.612  exec200   530  per site   48.2  steps/copy   231  -- lowest executed-code variety
+  2100  fine copy, block args, strict labels     robustness 0.565  exec200  2653  per site  204.1  steps/copy   515  -- highest executed-code variety
+  0101  coarse copy, block args, strict labels, grouped order robustness 0.616  exec200  1448  per site  160.9  steps/copy    41  -- near the middle in robustness (median 0.615)
+  2001  fine copy, strict labels, grouped order  robustness 0.543  exec200  1327  per site  102.1  steps/copy   515  -- near the middle in executed-code variety (median 1322)

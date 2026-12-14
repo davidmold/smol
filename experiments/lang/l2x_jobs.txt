@@ -1,0 +1,15 @@
+# L2 additions (11 Dec 2026). Generation measure: all placed products / population. Classic's
+# median G at 2M = 1036.4. Horizons with margin over the observed rates: 1021 ~2.004M -> 2.1M,
+# 1120 ~2.094M -> 2.2M, 2000 ~4.61M / 2100 ~4.65M / 2001 ~4.55M -> 4.8M.
+# Extra seeds, 80% sizing (P(>= 19 survivors) >= 0.8 at the k = 0..59 survival fraction):
+# 2001 14/60 -> 95 total; 2000 6/60 -> 224; 2100 4/60 -> 336; 1021 11/60 -> 121; 1120 6/60 -> 224.
+ext 1021 2000000 2100000
+ext 1120 2000000 2200000
+ext 2001 4500000 4800000
+ext 2000 4500000 4800000
+ext 2100 4500000 4800000
+seeds 2100 60 276 4800000
+seeds 2000 60 164 4800000
+seeds 2001 60 35 4800000
+seeds 1120 60 164 2200000
+seeds 1021 60 61 2100000
