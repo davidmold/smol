@@ -144,7 +144,18 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
   <span class="stepno" id="stepno"></span>
 </div>
 <div class="now" id="now"></div>
-<div class="dia"><svg id="dia" viewBox="0 0 1000 270" role="img" aria-label="Diagram of the two strands with the four pointers"></svg></div>
+<div class="dia">
+  <div class="legend">
+    <span><i style="background:var(--pI)">I</i>instruction</span>
+    <span><i style="background:var(--pR)">R</i>read</span>
+    <span><i style="background:var(--pW)">W</i>write</span>
+    <span><i style="background:var(--pF)">F</i>flow</span>
+    <span><i style="background:var(--mute);border-radius:0;box-shadow:0 0 0 1.5px var(--ink)">X</i>square: locked to its strand</span>
+    <span>outlined: where a pointer would sit if toggled to this strand</span>
+    <span>tinted: binding site</span>
+    <span>amber box: written this step</span>
+  </div>
+<svg id="dia" viewBox="0 0 1000 270" role="img" aria-label="Diagram of the two strands with the four pointers"></svg></div>
 
 <style>
 .tapes{display:grid;gap:22px}
@@ -169,19 +180,17 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .ops td{padding:6px 10px 6px 0;border-top:1px solid var(--line);vertical-align:top}
 .ops td:first-child{font-family:"IBM Plex Mono",ui-monospace,monospace;white-space:nowrap;font-weight:600}
 .foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.tbox>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;list-style:none}
+.tbox>summary::-webkit-details-marker{display:none}
+.tbox>summary::before{content:"▸";color:var(--mute)}
+.tbox[open]>summary::before{content:"▾"}
+.tbox[open]>summary{margin-bottom:8px}
 </style>
 <section class="band">
-  <div class="legend">
-    <span><i style="background:var(--pI)">I</i>instruction</span>
-    <span><i style="background:var(--pR)">R</i>read</span>
-    <span><i style="background:var(--pW)">W</i>write</span>
-    <span><i style="background:var(--pF)">F</i>flow</span>
-    <span><i style="background:var(--mute);border-radius:0;box-shadow:0 0 0 1.5px var(--ink)">X</i>square: locked to its strand</span>
-    <span>outlined: where a pointer would sit if toggled to this strand</span>
-    <span>tinted: binding site</span>
-    <span>amber box: written this step</span>
-  </div>
+  <details class="tbox" id="tbox">
+  <summary>Show symbol tapes</summary>
   <div class="tapes" id="tapes" style="margin-top:16px"></div>
+  </details>
 </section>
 
 <style>
@@ -494,7 +503,7 @@ function show(i) {
   const s = states[k], p = k > 0 ? states[k - 1] : null, nxt = states[k + 1] || null;
   const actA = res.active === "A";
   const bA = [res.align[0], res.align[1]], bB = [res.align[2], res.align[3]];
-  $("tapes").innerHTML = tape(s.own, 1, s, p ? p.own : null, actA ? bA : bB, `Executing: molecule ${actA ? "A" : "B"}`)
+  if ($("tbox").open) $("tapes").innerHTML = tape(s.own, 1, s, p ? p.own : null, actA ? bA : bB, `Executing: molecule ${actA ? "A" : "B"}`)
     + tape(s.pas, 0, s, p ? p.pas : null, actA ? bB : bA, `Partner: molecule ${actA ? "B" : "A"}`);
   $("now").innerHTML = describe(s, nxt);
   drawDia(s, p, nxt);
@@ -565,6 +574,8 @@ $("link").onclick = async () => {
   try { await navigator.clipboard.writeText(u); $("status").textContent = "Link copied: it opens this reaction with these settings."; }
   catch (e) { $("status").innerHTML = `Copy this link: <span class="mono" style="overflow-wrap:anywhere">${esc(u)}</span>`; }
 };
+$("tbox").addEventListener("toggle", () => { try { localStorage.setItem("smol-applet-tapes", $("tbox").open ? "1" : "0"); } catch (e) {} if ($("tbox").open && states.length) show(k); });
+try { if (localStorage.getItem("smol-applet-tapes") === "1") $("tbox").open = true; } catch (e) {}
 $("scr16").onclick = () => screen(16);
 $("scr81").onclick = () => screen(81);
 $("grid").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; setSettings({ ...readSettings(), p: b.dataset.c }); run(true); window.scrollTo({ top: 0, behavior: "smooth" }); });
