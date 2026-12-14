@@ -400,6 +400,22 @@ extinct, D I2R2W2F2 + I1R2W2F2's extinct):
     "already done" skipped, 0 refused, 0 moved, all 3240 done, no stale claims.
   - Conf generation is unchanged. With the new env vars unset the launcher still regenerates every
     t2b1 run.conf.
+- 19:20 UTC: batch 0 finished on card 1, status 0 (wall 11480 s); batch 1 had finished on card 0 at
+  18:36 (8838 s). About 2.5 to 4 h per batch per card, so each 20-seed arm takes about 30 h.
+- ~19:40 UTC, **order changed to sr4 → simon3 → pi1** (David: pi1 may be dropped, depending on
+  Simon and Susan). The sr4 launcher was not touched. Both waiting scripts were replaced: the
+  old chain (pid 1366295) and old analysis (pid 2758421) were killed by pid; old copies were kept
+  as `*.pre-reorder`. The new `t2b2_chain.sh` does not relaunch an arm the log shows as started;
+  it waits for that arm's launcher and then logs the arm's end. The old chain's log fd is not
+  O_APPEND, so the new chain writes nothing until the old chain's `tail` (pid 2839354) has exited.
+  To drop pi1, `touch ~/gpuruns/tango/t2b2_skip_pi1` before simon3 ends; the chain then logs
+  "arm pi1 skipped", the analysis skips pi1, and the byte check runs after simon3. The analysis
+  logs "arm <arm> analysis complete" per arm. Cosmetic: the "arm end" line's world count also
+  counts the `batch_*_WORLD*` log files.
+- Watcher: `t2b2_events.sh` (on aida) prints FAIL, CLAIM, CHAIN, ANALYSIS and DEAD events.
+  `t2b2_watch.sh` (local) shows only new ones. Claude checks every 15 min and reports at once on a
+  failure or a completed arm analysis, plus a daily status. This only runs while the Claude session
+  is open.
 
 ## T2 batch 1 analysis, revised after Gemini's review (14 Dec 2026; David verified the main points)
 
