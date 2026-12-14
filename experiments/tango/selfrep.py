@@ -81,7 +81,7 @@ def sw(a, b, forbid_diag_start=False, anchored=False):
 
 
 def stop_profile(x, tag="BLUBO"):
-    """P(?BLUBO passes) at each read position before the tag (OYHOB) of the original"""
+    """P(?TAG passes) at each read position before the complementary tag (BLUBO: OYHOB) of the original"""
     lab = comp(tag)
     t = x.rfind(lab)
     ps = []
@@ -145,15 +145,16 @@ def main():
         cx = comp(x)
         anch = sw(cx, x, anchored=True)
         rival = sw(cx, x, forbid_diag_start=True)
-        t, ps = stop_profile(x)
-        mt = max(len(g) // 7 for g in re.findall(r"(?:\?BLUBO>)+", x))  # consecutive stop tests
+        tag = re.search(r"\?([A-Z]+)>", x).group(1)  # the stop test's label (BLUBO, BLU, ...)
+        t, ps = stop_profile(x, tag)
+        mt = max(len(g) // (len(tag) + 2) for g in re.findall(r"(?:\?" + tag + ">)+", x))  # consecutive tests
         ps = [(r, p ** mt) for r, p in ps]
         pnf = math.prod(1 - p for _, p in ps)
         worst = sorted(ps, key=lambda v: -v[1])[:3]
         print(f"{name} len {len(x)}: {x}")
         print(f"  anchored (0,0) {anch:.3f}; best off-diagonal rival {rival:.3f}; margin {anch - rival:.3f}")
-        print(f"  stop test x{mt}: P(no false stop over {len(ps)} body positions) = {pnf:.4f}; worst positions "
-              + ", ".join(f"r={r} {x[r:r+5]} p={p:.4f}" for r, p in worst))
+        print(f"  stop test ?{tag} x{mt}: P(no false stop over {len(ps)} body positions) = {pnf:.4f}; worst positions "
+              + ", ".join(f"r={r} {x[r:r+len(tag)]} p={p:.4f}" for r, p in worst))
         for c in conds:
             pb, n, spc, what, al = react(exe, name, x, c, range(1, nseed + 1))
             print(f"  POINTERS {c}: alignment s1={al[0]} s2={al[2]} score={al[4]:.3f}; P(bind) {pb:.3f}; "
