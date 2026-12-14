@@ -4,23 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stringmol reaction applet</title>
-<meta name="claude:search" content="An interactive Stringmol reaction applet: enter two molecule strings, run one reaction with the real smol reaction engine compiled to WebAssembly, and step through it instruction by instruction. The two strands are drawn as tapes with the instruction, read, write and flow pointers marked above each symbol, like a stepping debugger or a Turing-machine trace.">
+<meta name="claude:search" content="An interactive Stringmol reaction applet: enter two molecule strings, run one reaction with the real smol reaction engine compiled to WebAssembly, and step through it instruction by instruction, with an animated diagram of the four pointers moving between the two strands. Includes the Two to Tango pointer rules (each pointer locked on its own strand, locked on the partner's, or toggleable), a screen of a molecule across all 81 pointer conditions, and shareable links.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a precise lab tool for reading one reaction
    IDEA a stepping debugger / Turing-machine trace: two tapes with heads moving over them
-   PICTURE the two strands as tapes, the four pointer heads drawn in lanes above each symbol
+   PICTURE the two strands as tapes, the four pointer heads drawn in lanes above each symbol,
+           plus an overview diagram where the heads glide between the strands
    COLOUR white or near-black ground, ink, one colour per pointer (I red, R blue, W amber, F green)
    TYPE IBM Plex Mono for symbols, IBM Plex Sans for text
-   LAYOUT inputs in one band, then summary, step bar and the tapes at full width; stacks on phones */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14171c,#e8eaee);--mute:light-dark(#5b6470,#9aa3ae);--line:light-dark(#d9dde2,#2a3038);--panel:light-dark(#f4f6f8,#161a21);--hi:light-dark(#fff1b8,#4a3d06);--bind:light-dark(#e6f0ff,#16263d);--pI:light-dark(#c8283f,#ff6b7f);--pR:light-dark(#1f6fb2,#5fb0ff);--pW:light-dark(#a86b00,#f2b632);--pF:light-dark(#21804a,#4fd18a)}
+   LAYOUT inputs in one band, then binding, diagram, step bar and the tapes at full width; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14171c,#e8eaee);--mute:light-dark(#5b6470,#9aa3ae);--line:light-dark(#d9dde2,#2a3038);--panel:light-dark(#f4f6f8,#161a21);--hi:light-dark(#fff1b8,#4a3d06);--bind:light-dark(#e6f0ff,#16263d);--bindk:light-dark(#9cc0ef,#2f5a8f);--new:light-dark(#f6d58f,#7a5a10);--opc:light-dark(#c9cfd6,#3b434e);--let:light-dark(#e9ecef,#232933);--pI:light-dark(#c8283f,#ff6b7f);--pR:light-dark(#1f6fb2,#5fb0ff);--pW:light-dark(#a86b00,#f2b632);--pF:light-dark(#21804a,#4fd18a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+h2.sec{font-size:19px;margin:0 0 10px}
 p{margin:0}
 .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
 button,select,input{font:inherit;font-size:16px;color:var(--ink)}
@@ -30,12 +32,21 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 <body>
 <style>
 .top{border-bottom:1px solid var(--line)}
-.sub{color:var(--mute);max-width:70ch}
+.sub{color:var(--mute);max-width:75ch}
 .form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin-top:18px}
-.form label{display:block;font:14px/1.4 "IBM Plex Sans",system-ui,sans-serif;color:var(--mute);margin-bottom:4px}
+.form label,.lbl{display:block;font:14px/1.4 "IBM Plex Sans",system-ui,sans-serif;color:var(--mute);margin-bottom:4px}
 .form input[type=text],.form input[type=number],.form select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .form .mono input{font-family:"IBM Plex Mono",ui-monospace,monospace}
-.row3{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2.4fr) repeat(3,minmax(0,1fr)) auto;gap:12px 16px;align-items:end}
+.row3{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2.4fr) repeat(3,minmax(0,1fr));gap:12px 16px;align-items:end}
+.rules{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel)}
+.rules .ptrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.rules .ptrs label b{font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--bg);border-radius:3px;padding:0 5px;margin-right:6px}
+.rules .opts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:15px}
+.rules .opts label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
+.rules .opts input{width:18px;height:18px}
+.code{margin-top:8px;font-size:14px;color:var(--mute)}
+.code .mono{color:var(--ink)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
 .btn{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
 .btn:hover{border-color:var(--mute)}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pR);outline-offset:2px}
@@ -44,11 +55,12 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .status{color:var(--mute);font-size:14px;min-height:1.5em}
 .status.flash{animation:fl 1.2s ease-out}
 @keyframes fl{from{color:var(--ink);background:var(--hi)}to{color:var(--mute);background:transparent}}
-@media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}.row3{grid-template-columns:repeat(3,minmax(0,1fr))}.row3>:first-child{grid-column:1/-1}.row3>:last-child{grid-column:1/-1}.row3 .go{width:100%}}
+.prop{font-size:13px;padding:1px 7px;border-radius:99px;border:1px dashed var(--mute);color:var(--mute);white-space:nowrap}
+@media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}.row3{grid-template-columns:repeat(3,minmax(0,1fr))}.row3>:first-child{grid-column:1/-1}.rules .ptrs{grid-template-columns:repeat(2,minmax(0,1fr))}.acts .btn{flex:1 1 auto}}
 </style>
 <section class="band top">
   <h1>Stringmol reaction applet</h1>
-  <p class="sub">One reaction between two molecules, run by smol's own reaction engine compiled to WebAssembly, then stepped through instruction by instruction. Molecule A initiates; the molecule whose binding site starts later executes.</p>
+  <p class="sub">One reaction between two molecules, run by smol's own reaction engine compiled to WebAssembly, then stepped through instruction by instruction. Molecule A initiates; the molecule whose binding site starts later executes, from its binding site. The pointer rules are the Two to Tango switches (<span class="mono">POINTERS</span>, <span class="mono">LOCK_TOGGLE</span>).</p>
   <form class="form" id="f">
     <div class="mono"><label for="a">Molecule A</label><input id="a" type="text" spellcheck="false" autocomplete="off"></div>
     <div class="mono"><label for="b">Molecule B</label><input id="b" type="text" spellcheck="false" autocomplete="off"></div>
@@ -57,7 +69,23 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
       <div><label for="seed">Seed</label><input id="seed" type="number" min="0" step="1" value="1"></div>
       <div><label for="max">Max steps</label><input id="max" type="number" min="1" max="100000" step="1" value="5000"></div>
       <div><label for="mut">Mutation rate</label><input id="mut" type="number" min="0" max="1" step="0.001" value="0"></div>
-      <div><button class="btn go" id="run" type="submit">Run reaction</button></div>
+    </div>
+    <div class="rules">
+      <div class="lbl">Pointer rules: can each pointer change strand?</div>
+      <div class="ptrs" id="ptrs"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="wend"> W starts at the end of its strand (when W is locked)</label>
+        <label><input type="checkbox" id="fend"> F starts at the end of its strand (when F is locked)</label>
+        <label><input type="checkbox" id="compat"> Paper deletion rule (a copy-deletion also skips the next instruction)</label>
+        <label><input type="checkbox" id="start0"> Pointers start at the beginning of each strand, not the binding site <span class="prop">proposal, not in smol</span></label>
+      </div>
+      <div class="code" id="code"></div>
+    </div>
+    <div class="acts">
+      <button class="btn go" id="run" type="submit">Run reaction</button>
+      <button class="btn" id="selfb" type="button" title="Set molecule B to a copy of molecule A">B = copy of A</button>
+      <button class="btn" id="swap" type="button" title="Swap molecules A and B (who initiates)">Swap A and B</button>
+      <button class="btn" id="link" type="button">Copy link to this reaction</button>
     </div>
   </form>
   <div class="err" id="err" role="alert"></div>
@@ -65,17 +93,24 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 </section>
 
 <style>
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px 24px;padding-bottom:6px}
+.bindp{display:grid;gap:8px}
+.bindline{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:15px;overflow-wrap:anywhere;line-height:1.7}
+.bindline span.s{background:var(--bindk);border-radius:2px}
+.bindline .who{display:inline-block;min-width:2.2em;color:var(--mute);font-family:"IBM Plex Sans",system-ui,sans-serif}
+.why{color:var(--ink);max-width:90ch}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px 24px;padding:14px 0 6px}
 .k{font-size:14px;color:var(--mute)}
 .v{font-size:22px;font-weight:600;white-space:nowrap}
 .v.s{font-size:16px;white-space:normal}
-.prods{margin-top:14px;display:grid;gap:6px}
+.prods{margin-top:10px;display:grid;gap:6px}
 .prod{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
 .prod .mono{overflow-wrap:anywhere}
 .tag{font-size:13px;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
 .linkish{background:none;border:0;padding:0;color:var(--pR);cursor:pointer;text-decoration:underline;font-size:14px}
 </style>
 <section class="band" style="padding-bottom:8px">
+  <h2 class="sec">Binding</h2>
+  <div class="bindp" id="bindp"></div>
   <div class="sum" id="sum"></div>
   <div class="prods" id="prods"></div>
 </section>
@@ -88,6 +123,15 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .stepno{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9em}
 .now{padding:10px max(4vw,16px);font-size:16px;border-bottom:1px solid var(--line);background:var(--panel)}
 .now b{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.now .held{display:block;color:var(--pI);font-weight:600;margin-top:2px}
+.dia{padding:8px max(4vw,16px) 0}
+.dia svg{width:100%;height:auto;display:block}
+.dia .mk{transition:transform 140ms ease-out}
+.dia .mk text{font:600 13px "IBM Plex Mono",ui-monospace,monospace}
+.dia .lab{font:14px "IBM Plex Sans",system-ui,sans-serif;fill:var(--mute)}
+.dia .ring{fill:none;stroke:var(--pI);stroke-width:2.5;opacity:0}
+.dia .mk.flash .ring{animation:ring .7s ease-out}
+@keyframes ring{from{opacity:1}to{opacity:0}}
 </style>
 <div class="bar" id="bar">
   <button class="btn" id="first" title="First step" aria-label="First step">|◀</button>
@@ -100,6 +144,7 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
   <span class="stepno" id="stepno"></span>
 </div>
 <div class="now" id="now"></div>
+<div class="dia"><svg id="dia" viewBox="0 0 1000 270" role="img" aria-label="Diagram of the two strands with the four pointers"></svg></div>
 
 <style>
 .tapes{display:grid;gap:22px}
@@ -109,13 +154,13 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .c{width:20px;display:grid;grid-template-rows:repeat(4,14px) 28px;text-align:center}
 .c i{font-style:normal;font-size:13px;line-height:14px;font-weight:600;border-radius:3px;margin:0 1px}
 .c i.I{background:var(--pI);color:var(--bg)}.c i.R{background:var(--pR);color:var(--bg)}.c i.W{background:var(--pW);color:var(--bg)}.c i.F{background:var(--pF);color:var(--bg)}
+.c i.lk{border-radius:0;box-shadow:0 0 0 1.5px var(--ink)}
 .c i.g{background:none;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 .c b{font-weight:400;font-size:17px;line-height:28px;border-bottom:2px solid transparent}
 .c.bind b{background:var(--bind)}
 .c.op b{color:var(--pI);font-weight:600}
 .c.cur b{background:var(--hi);border-bottom-color:var(--pI)}
 .c.new b{box-shadow:inset 0 0 0 2px var(--pW)}
-.c.idx b{border-bottom-color:var(--line)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin-top:4px}
 .legend i{display:inline-block;font-style:normal;font-weight:600;font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--bg);border-radius:3px;padding:0 5px;margin-right:4px}
 .ops{margin-top:18px;font-size:15px}
@@ -131,45 +176,107 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
     <span><i style="background:var(--pR)">R</i>read</span>
     <span><i style="background:var(--pW)">W</i>write</span>
     <span><i style="background:var(--pF)">F</i>flow</span>
+    <span><i style="background:var(--mute);border-radius:0;box-shadow:0 0 0 1.5px var(--ink)">X</i>square: locked to its strand</span>
     <span>outlined: where a pointer would sit if toggled to this strand</span>
     <span>tinted: binding site</span>
+    <span>amber box: written this step</span>
   </div>
   <div class="tapes" id="tapes" style="margin-top:16px"></div>
+</section>
+
+<style>
+.scr{border-top:1px solid var(--line)}
+.scr .acts{margin:10px 0 14px}
+.grid{display:grid;gap:3px;font-size:13px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.grid .h{color:var(--mute);font-family:"IBM Plex Mono",ui-monospace,monospace;display:flex;align-items:center;justify-content:center;padding:2px 4px}
+.grid button{min-height:34px;border:1px solid var(--line);border-radius:4px;cursor:pointer;font:600 13px "IBM Plex Mono",ui-monospace,monospace;padding:0 2px}
+.grid button:hover{border-color:var(--ink)}
+.grid button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.scrnote{color:var(--mute);font-size:14px;margin-top:8px;max-width:90ch}
+</style>
+<section class="band scr">
+  <h2 class="sec">Screen: does this pair replicate under each pointer condition?</h2>
+  <p class="sub">Runs A with B for seeds 1–20 (mutation off) under each condition, with the start options ticked above. A seed passes if the reaction ends, makes an exact copy of A or B, and leaves more exact copies of A or B than went in. Click a cell to load that condition.</p>
+  <div class="acts">
+    <button class="btn" id="scr16" type="button">Screen Simon's 16 (each pointer locked on self or toggleable)</button>
+    <button class="btn" id="scr81" type="button">Screen all 81 conditions</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="scrnote" id="scrnote"></div>
+</section>
+
+<section class="band">
   <details class="ops">
-    <summary>Instructions</summary>
+    <summary>Instructions and pointer rules</summary>
     <div class="scroll"><table>
-      <tr><td>$L</td><td>Search: set F to a match for the complement of label L (letters after <code>$</code>), found with a probability from the alignment; with no label, set F to I.</td></tr>
-      <tr><td>&gt;X</td><td>Move pointer X to F, side and all (B = read, C = write, anything else = instruction: a jump).</td></tr>
+      <tr><td>$L</td><td>Search: set F to the end of a match for the complement of label L (letters after <code>$</code>) on F's strand, found with a probability from the alignment; with no label (or if the search fails), set F to I, on I's strand.</td></tr>
+      <tr><td>&gt;X</td><td>Move pointer X to F, strand and all (B = read, C = write, anything else = instruction: a jump).</td></tr>
       <tr><td>^X</td><td>Toggle pointer X to the other strand (A = instruction, B = read, C = write, anything else = flow).</td></tr>
-      <tr><td>?L</td><td>Test: if the strand at R matches the complement of label L, skip the next symbol; with no label, skip it if R is at the end.</td></tr>
+      <tr><td>?L</td><td>Test: if the strand at R matches the complement of label L (2+ letters: probabilistic), skip the next symbol; with 0–1 letters, skip it if R is at the end of its strand.</td></tr>
       <tr><td>=</td><td>Copy the symbol at R to W (with mutation, if set), then advance R and W.</td></tr>
       <tr><td>%</td><td>Cleave at F: the part after F is released as a product.</td></tr>
       <tr><td>}</td><td>End the reaction (so does running off the end of the strand).</td></tr>
       <tr><td>A–Z</td><td>Letters do nothing when executed; they are labels and binding sites. Complement: 13 letters on (A↔N); instructions are their own complements.</td></tr>
+      <tr><td>locked</td><td>A pointer locked to a strand starts there and never leaves it: <code>^</code> aimed at it does nothing; <code>&gt;</code> moves it to F only if F is on its strand; a <code>$</code> that would put a locked F on I's other strand does nothing to F. Digits as in the status notes: 0 = locked on the partner's strand, 1 = locked on its own strand, 2 = toggleable (standard Stringmol is 2222).</td></tr>
     </table></div>
   </details>
 </section>
 <section class="band foot">
-  Runs the reaction code of <a href="https://github.com/davidmold/smol">smol</a> (Rust) unchanged, compiled to WebAssembly: results match <code>smol-react</code> exactly for the same seed. Mutation is off by default; the reaction runs whatever P(bind) is, as in <code>smol-react</code>. Length limit 2,000 symbols.
+  Runs the reaction code of <a href="https://github.com/davidmold/smol">smol</a> (Rust) unchanged, compiled to WebAssembly: results match <code>smol-react</code> exactly for the same seed and settings, and the screen matches the Two to Tango T1 screen. The one exception is the option marked "proposal, not in smol". Mutation is off by default; the reaction runs whatever P(bind) is, as in <code>smol-react</code>. Length limit 2,000 symbols.
 </section>
 
 <script>
 {
 const WASM_B64 = "__WASM_B64__";
+const SEED = "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB";
+const SIMON = "$$$OX$BLUBO>C$=?BLUBO>$$BLUBO=====%}OYHOB";
+const SEEDQ = "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?BLUBO>$$BLUBO=====%}OYHOB";
+const D = { p: "2222", w: 0, f: 0, c: 0, z: 0 };
 const PRESETS = [
-  ["Seed replicator copies itself", "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB", "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"],
+  ["Seed replicator copies itself", SEED, SEED],
   ["Evolved replicator e21 copies itself", "RERE$IUBP^B>C$=?>$LUBP%}OYHO", "RERE$IUBP^B>C$=?>$LUBP%}OYHO"],
   ["Cross-replicating pair: A copies B", "WGEWLHHRJXQQ$LUB^B?WGEW}>C$=?>$CLUP%}YH", "JTRJYUUEWKQQ$LUB^B?JTRJ}>C$=?>$CLUP%}YH"],
   ["Cross-replicating pair: B copies A", "JTRJYUUEWKQQ$LUB^B?JTRJ}>C$=?>$CLUP%}YH", "WGEWLHHRJXQQ$LUB^B?WGEW}>C$=?>$CLUP%}YH"],
-  ["Seed meets evolved e57: no copy", "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB", "$=?>$$LUB^B>C$=?>$CLUP%}YH"],
-  ["Tiny loop that never ends", "RERE^B$=?>%}", "RERE^B$=?>%}"]
+  ["Seed meets evolved e57: no copy", SEED, "$=?>$$LUB^B>C$=?>$CLUP%}YH"],
+  ["Tiny loop that never ends", "RERE^B$=?>%}", "RERE^B$=?>%}"],
+  ["Tango: seed, R locked on self: chases its own end", SEED, SEED, { p: "2122" }],
+  ["Tango: seed, F locked on partner, W at end: loop breaks", SEED, SEED, { p: "2210", w: 1 }],
+  ["Tango: seed, R locked on partner, W and F on self: still copies", SEED, SEED, { p: "2011" }],
+  ["Simon's self-copier bound to $$$: copies itself", SIMON, "$$$"],
+  ["Simon's self-copier bound to a copy of itself: binds at its tail", SIMON, SIMON],
+  ["Simon's self-copier, all locked on self, start at string start (proposal)", SIMON, SIMON, { p: "1111", z: 1 }],
+  ["Seed with Simon's stop test, all locked on self, start at string start (proposal)", SEEDQ, SEEDQ, { p: "1111", z: 1 }]
 ];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
-const PN = ["I","R","W","F"];
-let wasm = null, res = null, states = [], k = 0, timer = null, last = "";
+const PN = ["I","R","W","F"], PCOL = ["var(--pI)","var(--pR)","var(--pW)","var(--pF)"];
+const PFULL = ["instruction","read","write","flow"];
+let wasm = null, res = null, states = [], k = 0, timer = null, last = "", cur = { ...D };
 
 $("preset").innerHTML = '<option value="">Choose an example…</option>' + PRESETS.map((p, i) => `<option value="${i}">${esc(p[0])}</option>`).join("");
+$("ptrs").innerHTML = PN.map((n, i) => `<div><label for="pt${i}"><b style="background:${PCOL[i]}">${n}</b>${PFULL[i]}</label><select id="pt${i}"><option value="2">2: toggleable</option><option value="1">1: locked on own strand</option><option value="0">0: locked on partner</option></select></div>`).join("");
+
+const condName = p => `I${p[0]}R${p[1]}W${p[2]}F${p[3]}`;
+function lockName(p) { if (![...p].every(d => d === "1" || d === "2")) return null; const l = PN.filter((n, i) => p[i] === "1").join(""); return l || "none"; }
+function readSettings() {
+  return { p: PN.map((n, i) => $("pt" + i).value).join(""), w: +$("wend").checked, f: +$("fend").checked, c: +$("compat").checked, z: +$("start0").checked };
+}
+function setSettings(s) {
+  const x = { ...D, ...s };
+  PN.forEach((n, i) => $("pt" + i).value = x.p[i]);
+  $("wend").checked = !!+x.w; $("fend").checked = !!+x.f; $("compat").checked = !!+x.c; $("start0").checked = !!+x.z;
+  codeLine();
+}
+function codeLine() {
+  const s = readSettings(), ln = lockName(s.p);
+  let t = `Condition <span class="mono">${condName(s.p)}</span> · config <span class="mono">POINTERS ${s.p}</span>` + (ln ? ` · same as <span class="mono">LOCK_TOGGLE ${ln === "none" ? "" : ln}</span>${ln === "none" ? " (nothing locked)" : ""}` : "");
+  if (s.w) t += s.p[2] === "2" ? ` · W-at-end has no effect while W is toggleable` : ` · <span class="mono">POINTERS_WEND 1</span>`;
+  if (s.f) t += s.p[3] === "2" ? ` · F-at-end has no effect while F is toggleable` : ` · <span class="mono">POINTERS_FEND 1</span>`;
+  if (s.c) t += ` · <span class="mono">COMPAT_DELETION 1</span>`;
+  $("code").innerHTML = t;
+}
+$("ptrs").addEventListener("change", codeLine);
+["wend", "fend", "compat", "start0"].forEach(id => $(id).addEventListener("change", codeLine));
 
 async function boot() {
   try {
@@ -177,18 +284,23 @@ async function boot() {
     const { instance } = await WebAssembly.instantiate(bin, {});
     wasm = instance.exports;
   } catch (e) { $("err").textContent = "Could not start the reaction engine: " + e; return; }
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem("smol-applet") || "null"); } catch (e) {}
-  const s = saved || { a: PRESETS[0][1], b: PRESETS[0][2], seed: 1, max: 5000, mut: 0 };
+  let s = null;
+  if (location.hash.length > 1) {
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (q.get("a")) s = { a: q.get("a"), b: q.get("b") || q.get("a"), seed: +q.get("seed") || 1, max: +q.get("max") || 5000, mut: +q.get("mut") || 0, p: /^[012]{4}$/.test(q.get("p") || "") ? q.get("p") : "2222", w: +q.get("w") || 0, f: +q.get("f") || 0, c: +q.get("c") || 0, z: +q.get("z") || 0 };
+  }
+  if (!s) { try { s = JSON.parse(localStorage.getItem("smol-applet") || "null"); } catch (e) {} }
+  s = s || { a: SEED, b: SEED, seed: 1, max: 5000, mut: 0 };
   $("a").value = s.a; $("b").value = s.b; $("seed").value = s.seed; $("max").value = s.max; $("mut").value = s.mut;
+  setSettings(s);
   run();
 }
 
-function react(text) {
+function call(fn, text) {
   const enc = new TextEncoder().encode(text);
   const p = wasm.sm_alloc(enc.length);
   new Uint8Array(wasm.memory.buffer, p, enc.length).set(enc);
-  const q = wasm.sm_react(p, enc.length);
+  const q = wasm[fn](p, enc.length);
   wasm.sm_free(p, enc.length);
   const n = new DataView(wasm.memory.buffer).getUint32(q, true);
   const json = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, q + 4, n));
@@ -196,39 +308,58 @@ function react(text) {
   return JSON.parse(json);
 }
 
-function run(fromUser) {
-  stop();
+function inputs() {
   const a = $("a").value.trim(), b = $("b").value.trim();
   const seed = Math.max(0, parseInt($("seed").value, 10) || 0);
   const max = Math.min(100000, Math.max(1, parseInt($("max").value, 10) || 5000));
   const mut = Math.min(1, Math.max(0, parseFloat($("mut").value) || 0));
-  try { localStorage.setItem("smol-applet", JSON.stringify({ a, b, seed, max, mut })); } catch (e) {}
+  return { a, b, seed, max, mut, ...readSettings() };
+}
+function linkFor(x) {
+  const q = new URLSearchParams({ a: x.a, b: x.b, seed: x.seed, max: x.max, mut: x.mut, p: x.p, w: x.w, f: x.f, c: x.c, z: x.z });
+  return location.href.split("#")[0] + "#" + q.toString();
+}
+
+function run(fromUser) {
+  stop();
+  const x = inputs();
+  try { localStorage.setItem("smol-applet", JSON.stringify(x)); } catch (e) {}
+  try { history.replaceState(null, "", linkFor(x)); } catch (e) {}
   let r;
-  try { r = react(`${a}\n${b}\n${seed}\n${max}\n${mut}\n`); } catch (e) { $("err").textContent = "The reaction failed: " + e; return; }
+  try { r = call("sm_react", `${x.a}\n${x.b}\n${x.seed}\n${x.max}\n${x.mut}\n${x.p}\n${x.w}\n${x.f}\n${x.c}\n${x.z}\n`); } catch (e) { $("err").textContent = "The reaction failed: " + e; return; }
   if (r.error) { $("err").textContent = r.error; return; }
   $("err").textContent = "";
-  res = r; res.A = a; res.B = b;
+  res = r; res.A = x.a; res.B = x.b; res.set = x;
   let own = "", pas = "";
-  states = r.trace.map(t => { if (t.own !== undefined) own = t.own; if (t.pas !== undefined) pas = t.pas; return { t: t.t, op: t.op, ptr: t.ptr, own, pas, made: t.made || [] }; });
+  states = r.trace.map(t => { if (t.own !== undefined) own = t.own; if (t.pas !== undefined) pas = t.pas; return { t: t.t, op: t.op, ptr: t.ptr, own, pas, made: t.made || [], blk: t.blk || [] }; });
+  res.maxLen = Math.max(...states.map(s => Math.max(s.own.length, s.pas.length)), 1);
   $("scrub").max = states.length - 1;
-  summary();
-  show(0);
-  const st = $("status"), same = last === JSON.stringify([a, b, seed, max, mut]);
-  last = JSON.stringify([a, b, seed, max, mut]);
-  st.textContent = `Ran at ${new Date().toLocaleTimeString()}: ${r.steps.toLocaleString()} steps, ${r.end}, seed ${seed}.` + (same ? " Same inputs give the same reaction: change the seed to see another run." : "");
+  binding(); summary(); buildDia(); show(0);
+  const st = $("status"), key = JSON.stringify(x), same = last === key;
+  last = key;
+  st.textContent = `Ran at ${new Date().toLocaleTimeString()}: ${r.steps.toLocaleString()} steps, ${r.end}, seed ${x.seed}, ${condName(x.p)}.` + (same ? " Same inputs give the same reaction: change the seed to see another run." : "");
   st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
+  markGrid();
   if (fromUser) play();
 }
 
 function nameOf(s) { return s === res.A && s === res.B ? "copy of A and B" : s === res.A ? "copy of A" : s === res.B ? "copy of B" : "new molecule"; }
 
+function binding() {
+  const [s1, e1, s2, e2] = res.align, A = res.A, B = res.B;
+  const seg = (str, s, e) => `${esc(str.slice(0, s))}<span class="s">${esc(str.slice(s, e))}</span>${esc(str.slice(e))}`;
+  let why;
+  if (res.pbind <= 0) why = "These molecules would not bind in the arena (P(bind) = 0); the applet runs the reaction anyway, from the best alignment.";
+  else if (s1 === s2) why = `Both binding sites start at position ${s1}, a tie, so the initiator, <b>A</b>, executes, starting at position ${s1} of its own strand.`;
+  else if (s1 > s2) why = `A's binding site starts at position ${s1} and B's at ${s2}. The later one executes, so <b>A</b> executes, starting at position ${s1} of its own strand.`;
+  else why = `A's binding site starts at position ${s1} and B's at ${s2}. The later one executes, so <b>B</b> executes, starting at position ${s2} of its own strand.`;
+  if (res.set.z) why += ` <span class="prop">proposal</span> With "start at the beginning", all pointers start at position 0 instead.`;
+  $("bindp").innerHTML = `<div class="bindline"><span class="who">A</span>${seg(A, s1, e1)}</div><div class="bindline"><span class="who">B</span>${seg(B, s2, e2)}</div><div class="why">Highlighted: the best-scoring alignment (score ${res.score.toFixed(2)}, P(bind) ${res.pbind.toFixed(3)}). ${why}</div>`;
+}
+
 function summary() {
-  const actName = res.active === "A" ? "A" : "B";
-  const items = [
-    ["P(bind)", res.pbind.toFixed(3)], ["Executes", "Molecule " + actName], ["Steps", res.steps.toLocaleString()],
-    ["Outcome", res.end], ["Products", String(res.products.length)]
-  ];
-  $("sum").innerHTML = items.map(([k, v], i) => `<div><div class="k">${k}</div><div class="v${i === 3 ? " s" : ""}">${esc(v)}</div></div>`).join("");
+  const items = [["Executes", "Molecule " + res.active], ["Steps", res.steps.toLocaleString()], ["Outcome", res.end], ["Products", String(res.products.length)]];
+  $("sum").innerHTML = items.map(([k, v], i) => `<div><div class="k">${k}</div><div class="v${i === 2 ? " s" : ""}">${esc(v)}</div></div>`).join("");
   const madeAt = [];
   states.forEach((s, i) => s.made.forEach(m => madeAt.push([m, i])));
   $("prods").innerHTML = (madeAt.length ? madeAt.map(([m, i]) => `<div class="prod"><span class="tag">${esc(nameOf(m))}</span><span class="mono">${esc(m)}</span><button class="linkish" data-k="${i}">step ${states[i].t}</button></div>`).join("") : '<div class="k">No product.</div>')
@@ -236,8 +367,22 @@ function summary() {
 }
 
 function labelAt(str, i) { let j = i + 1; while (j < str.length && /[A-Z]/.test(str[j])) j++; return str.slice(i + 1, j); }
+const sideName = d => d === "1" ? "its own strand" : "the partner's strand";
 
-function describe(s) {
+function heldText(s, nxt) {
+  if (!nxt || !nxt.blk.length) return "";
+  const p = res.set.p, c = s.op, str = s.ptr[0][0] === 1 ? s.own : s.pas, arg = str[s.ptr[0][1] + 1] || "";
+  return nxt.blk.map(q => {
+    const n = PN[q], where = sideName(p[q]);
+    if (c === "^") return `${n} is locked on ${where}: the toggle does nothing.`;
+    if (c === ">") return `${n} is locked on ${where} and F is on the other strand: ${n} stays where it is${q === 0 ? " (no jump; I moves on)" : ""}.`;
+    if (c === "$") return `F is locked on ${where}: the search ${labelAt(str, s.ptr[0][1]) ? "failed and " : ""}would have moved F to I's strand, so F stays where it is.`;
+    if (c === "%") return `${n} is locked on ${where}: it keeps its strand when the cut destroys a strand.`;
+    return `${n} is held by its lock.`;
+  }).map(t => `<span class="held">Lock: ${esc(t)}</span>`).join("");
+}
+
+function describe(s, nxt) {
   const p = s.ptr[0], str = p[0] === 1 ? s.own : s.pas, i = p[1], c = s.op;
   if (c === "") return "Reaction over: " + res.end + ".";
   const where = p[0] === 1 ? "executing strand" : "partner strand";
@@ -255,11 +400,11 @@ function describe(s) {
     case "0": d = "end of strand: the reaction ends"; break;
     default: d = `<b>${esc(c)}</b> a letter: no operation, I moves on`;
   }
-  return `Next: ${d} (on the ${where}, position ${i}).`;
+  return `Next: ${d} (on the ${where}, position ${i}).` + heldText(s, nxt);
 }
 
 function tape(str, side, s, prev, bind, title) {
-  const cells = [];
+  const cells = [], lk = res.set.p;
   const n = Math.max(str.length, ...s.ptr.map(p => (p[0] === side ? p[1] : p[2]) + 1));
   for (let i = 0; i < n; i++) {
     const ch = str[i] || "";
@@ -267,7 +412,7 @@ function tape(str, side, s, prev, bind, title) {
     for (let q = 0; q < 4; q++) {
       const p = s.ptr[q];
       const here = p[0] === side && p[1] === i, ghost = p[0] !== side && p[2] === i;
-      lanes += here ? `<i class="${PN[q]}">${PN[q]}</i>` : ghost ? `<i class="g">${PN[q]}</i>` : "<i></i>";
+      lanes += here ? `<i class="${PN[q]}${lk[q] !== "2" ? " lk" : ""}">${PN[q]}</i>` : ghost ? `<i class="g">${PN[q]}</i>` : "<i></i>";
     }
     let cls = "c";
     if (i >= bind[0] && i < bind[1]) cls += " bind";
@@ -279,15 +424,77 @@ function tape(str, side, s, prev, bind, title) {
   return `<div class="tape"><h2>${title} <span>· ${str.length} symbols</span></h2><div class="cells">${cells.join("")}</div></div>`;
 }
 
+// Diagram: the executing strand on top, the partner below; each pointer is a marker that glides
+// along its strand and across to the other one when it changes side.
+const SVGNS = "http://www.w3.org/2000/svg";
+const DX0 = 70, DW = 910, YT = 92, YB = 168, CH = 14;
+let dia = null;
+function sx(i) { return DX0 + i * Math.min(16, DW / Math.max(res.maxLen, 1)); }
+function el(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function buildDia() {
+  const svg = $("dia");
+  svg.innerHTML = "";
+  el("text", { x: 4, y: YT + 11, class: "lab" }, svg).textContent = "exec";
+  el("text", { x: 4, y: YB + 11, class: "lab" }, svg).textContent = "partner";
+  const gT = el("g", {}, svg), gB = el("g", {}, svg), gP = el("g", {}, svg);
+  const mks = PN.map((n, q) => {
+    const g = el("g", { class: "mk" }, svg);
+    const locked = res.set.p[q] !== "2";
+    el("circle", { class: "ring", cx: 0, cy: 0, r: 13 }, g);
+    if (locked) el("rect", { x: -9, y: -9, width: 18, height: 18, fill: PCOL[q], stroke: "var(--ink)", "stroke-width": 1.5 }, g);
+    else el("circle", { cx: 0, cy: 0, r: 9.5, fill: PCOL[q] }, g);
+    el("text", { x: 0, y: 4.5, "text-anchor": "middle", fill: "var(--bg)" }, g).textContent = n;
+    const gh = el("g", { class: "mk", opacity: 0.55 }, svg);
+    el("circle", { cx: 0, cy: 0, r: 7, fill: "none", stroke: PCOL[q], "stroke-width": 1.5, "stroke-dasharray": "2 2" }, gh);
+    return { g, gh };
+  });
+  dia = { svg, gT, gB, gP, mks };
+}
+function strandBars(g, str, prev, y, bind) {
+  const w = Math.min(16, DW / Math.max(res.maxLen, 1));
+  let h = "";
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    let fill = "$>^?=%}".includes(ch) ? "var(--opc)" : "var(--let)";
+    if (i >= bind[0] && i < bind[1]) fill = "var(--bindk)";
+    if (prev !== null && prev[i] !== ch) fill = "var(--new)";
+    h += `<rect x="${sx(i)}" y="${y}" width="${Math.max(w - (w > 4 ? 1 : 0), 0.6)}" height="${CH}" fill="${fill}"/>`;
+    if (w >= 11) h += `<text x="${sx(i) + w / 2 - 0.5}" y="${y + 11}" text-anchor="middle" style="font:11px 'IBM Plex Mono',monospace" fill="var(--ink)">${esc(ch)}</text>`;
+  }
+  g.innerHTML = h;
+}
+function drawDia(s, p, nxt) {
+  if (!dia) return;
+  const actA = res.active === "A";
+  const bA = [res.align[0], res.align[1]], bB = [res.align[2], res.align[3]];
+  strandBars(dia.gT, s.own, p ? p.own : null, YT, actA ? bA : bB);
+  strandBars(dia.gB, s.pas, p ? p.pas : null, YB, actA ? bB : bA);
+  const w = Math.min(16, DW / Math.max(res.maxLen, 1));
+  const lanesT = [YT - 60, YT - 44, YT - 28, YT - 12], lanesB = [YB + 26, YB + 42, YB + 58, YB + 74];
+  s.ptr.forEach((ptr, q) => {
+    const onTop = ptr[0] === 1;
+    const x = sx(ptr[1]) + w / 2, y = onTop ? lanesT[q] : lanesB[q];
+    const gx = sx(ptr[2]) + w / 2, gy = onTop ? lanesB[q] : lanesT[q];
+    dia.mks[q].g.style.transform = `translate(${x}px,${y}px)`;
+    dia.mks[q].gh.style.transform = `translate(${gx}px,${gy}px)`;
+    const g = dia.mks[q].g;
+    g.classList.remove("flash");
+    if (nxt && nxt.blk.includes(q)) { void g.getBoundingClientRect(); g.classList.add("flash"); }
+  });
+  const made = []; for (let j = 0; j <= k; j++) made.push(...states[j].made);
+  dia.gP.innerHTML = made.length ? `<text x="${DX0}" y="264" class="lab">released so far: ${made.map(m => esc(nameOf(m)) + " (" + m.length + ")").join(", ")}</text>` : "";
+}
+
 function show(i) {
   if (!states.length) return;
   k = Math.max(0, Math.min(states.length - 1, i));
-  const s = states[k], p = k > 0 ? states[k - 1] : null;
+  const s = states[k], p = k > 0 ? states[k - 1] : null, nxt = states[k + 1] || null;
   const actA = res.active === "A";
   const bA = [res.align[0], res.align[1]], bB = [res.align[2], res.align[3]];
   $("tapes").innerHTML = tape(s.own, 1, s, p ? p.own : null, actA ? bA : bB, `Executing: molecule ${actA ? "A" : "B"}`)
     + tape(s.pas, 0, s, p ? p.pas : null, actA ? bB : bA, `Partner: molecule ${actA ? "B" : "A"}`);
-  $("now").innerHTML = describe(s);
+  $("now").innerHTML = describe(s, nxt);
+  drawDia(s, p, nxt);
   $("scrub").value = k;
   $("stepno").textContent = `Step ${s.t.toLocaleString()} of ${res.steps.toLocaleString()}`;
 }
@@ -300,8 +507,64 @@ function play() {
   timer = setInterval(() => { if (k >= states.length - 1) stop(); else show(k + 1); }, 1000 / +$("speed").value);
 }
 
+// Screen
+let scr = null;
+async function screen(which) {
+  const x = inputs();
+  const conds = [];
+  for (const i of "012") for (const r of "012") for (const w of "012") for (const f of "012") conds.push(i + r + w + f);
+  const list = which === 16 ? conds.filter(c => [...c].every(d => d !== "0")) : conds;
+  const maxs = Math.min(x.max, 20000);
+  $("scrnote").textContent = "Screening…";
+  const out = {};
+  for (let j = 0; j < list.length; j++) {
+    const c = list[j];
+    const r = call("sm_screen", `${x.a}\n${x.b}\n${c}\n${x.w}\n${x.f}\n${x.c}\n${x.z}\n20\n${maxs}\n`);
+    if (r.error) { $("scrnote").textContent = r.error; return; }
+    out[c] = r;
+    if (j % 9 === 8) { $("scrnote").textContent = `Screening… ${j + 1} of ${list.length}`; await new Promise(z => setTimeout(z, 0)); }
+  }
+  scr = { which, out, x };
+  drawGrid();
+}
+function drawGrid() {
+  if (!scr) return;
+  const { which, out, x } = scr;
+  const dI = which === 16 ? "12" : "012", dW = dI;
+  const cols = []; for (const w of dW) for (const f of dW) cols.push(w + f);
+  const rows = []; for (const i of dI) for (const r of dI) rows.push(i + r);
+  let h = `<div class="h"></div>` + cols.map(c => `<div class="h">W${c[0]}F${c[1]}</div>`).join("");
+  for (const r of rows) {
+    h += `<div class="h">I${r[0]}R${r[1]}</div>`;
+    for (const c of cols) {
+      const cond = r + c, o = out[cond], frac = o.pass / o.n;
+      const bg = frac >= 0.75 ? "var(--pF)" : frac > 0 ? "var(--pW)" : "var(--panel)", fg = frac > 0 ? "var(--bg)" : "var(--mute)";
+      const tip = `${condName(cond)}${lockName(cond) ? " (LOCK_TOGGLE " + lockName(cond) + ")" : ""}: ${o.pass}/${o.n} seeds replicate; ${o.capped} ran out of steps, ${o.noprod} made no product`;
+      h += `<button type="button" data-c="${cond}" style="background:${bg};color:${fg}" title="${esc(tip)}" aria-label="${esc(tip)}">${o.pass}</button>`;
+    }
+  }
+  const g = $("grid");
+  g.style.gridTemplateColumns = `auto repeat(${cols.length}, minmax(34px,1fr))`;
+  g.innerHTML = h;
+  const nv = Object.values(out).filter(o => o.pass >= 15).length;
+  const opts = [x.w ? "W at end" : "", x.f ? "F at end" : "", x.c ? "paper deletion rule" : "", x.z ? "start at string start (proposal)" : ""].filter(Boolean);
+  $("scrnote").textContent = `Replicates (15+ of 20 seeds) in ${nv} of ${Object.keys(out).length} conditions. Numbers: seeds out of 20 that replicate. Start options: ${opts.length ? opts.join(", ") : "none"}. P(bind) ${Object.values(out)[0].pbind.toFixed(3)}.`;
+  markGrid();
+}
+function markGrid() { const p = readSettings().p; document.querySelectorAll("#grid button").forEach(b => b.classList.toggle("cur", b.dataset.c === p)); }
+
 $("f").addEventListener("submit", e => { e.preventDefault(); run(true); });
-$("preset").addEventListener("change", e => { const p = PRESETS[+e.target.value]; if (!p) return; $("a").value = p[1]; $("b").value = p[2]; run(true); });
+$("preset").addEventListener("change", e => { const p = PRESETS[+e.target.value]; if (!p) return; $("a").value = p[1]; $("b").value = p[2]; setSettings(p[3] || {}); run(true); });
+$("selfb").onclick = () => { $("b").value = $("a").value; run(true); };
+$("swap").onclick = () => { const t = $("a").value; $("a").value = $("b").value; $("b").value = t; run(true); };
+$("link").onclick = async () => {
+  const u = linkFor(inputs());
+  try { await navigator.clipboard.writeText(u); $("status").textContent = "Link copied: it opens this reaction with these settings."; }
+  catch (e) { $("status").innerHTML = `Copy this link: <span class="mono" style="overflow-wrap:anywhere">${esc(u)}</span>`; }
+};
+$("scr16").onclick = () => screen(16);
+$("scr81").onclick = () => screen(81);
+$("grid").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; setSettings({ ...readSettings(), p: b.dataset.c }); run(true); window.scrollTo({ top: 0, behavior: "smooth" }); });
 $("first").onclick = () => { stop(); show(0); };
 $("last").onclick = () => { stop(); show(states.length - 1); };
 $("prev").onclick = () => { stop(); show(k - 1); };
