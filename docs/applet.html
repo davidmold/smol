@@ -231,6 +231,7 @@ const WASM_B64 = "AGFzbQEAAAAB6gEgYAF/AXxgA39/fwBgAn9/AGADf39/AX9gAn9/AX9gAX8AYA
 const SEED = "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB";
 const SIMON = "$$$OX$BLUBO>C$=?BLUBO>$$BLUBO=====%}OYHOB";
 const SEEDQ = "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?BLUBO>$$BLUBO=====%}OYHOB";
+const SR1 = "$^$?$^$?RERERE$$$OX$BLUBO>C$=?BLUBO>?BLUBO>?BLUBO>?BLUBO>$$BLUBO=====%}OYHOB";
 const D = { p: "2222", w: 0, f: 0, c: 0, z: 0 };
 const PRESETS = [
   ["Seed replicator copies itself", SEED, SEED],
@@ -245,7 +246,9 @@ const PRESETS = [
   ["Simon's self-copier bound to $$$: copies itself", SIMON, "$$$"],
   ["Simon's self-copier bound to a copy of itself: binds at its tail", SIMON, SIMON],
   ["Simon's self-copier, all locked on self, start at string start (proposal)", SIMON, SIMON, { p: "1111", z: 1 }],
-  ["Seed with Simon's stop test, all locked on self, start at string start (proposal)", SEEDQ, SEEDQ, { p: "1111", z: 1 }]
+  ["Seed with Simon's stop test, all locked on self, start at string start (proposal)", SEEDQ, SEEDQ, { p: "1111", z: 1 }],
+  ["Self-replicator sr1 (from Simon's design), all locked on self: copies itself", SR1, SR1, { p: "1111" }],
+  ["Self-replicator sr1, standard rules", SR1, SR1]
 ];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
