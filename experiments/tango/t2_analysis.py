@@ -926,6 +926,25 @@ def boom_section(P, out, ws, dup, X, cond, name, VI, PC, SR):
                 p = fisher_exact([[sum(a), len(a) - sum(a)], [sum(b), len(b) - sum(b)]])[1]
                 P(f"  rose_{cl}: fatal {sum(a)}/{len(a)} vs matched survived {sum(b)}/{len(b)}, Fisher p = {p:.3g} "
                   "(booms of one world are not independent; matched with replacement)")
+    # first booms only (one per world, no reuse), by peak size: the cleanest control, since survived
+    # booms are otherwise mostly later booms of established worlds (higher, from ~65% of the peak)
+    ff = [r for r in fat if r["first"]]; sf = [r for r in sv if r["first"]]
+    P("first booms only (one per world), by peak size; Fisher exact two-sided:")
+    for lo_, hi_ in ((0, 4000), (4000, 6000), (6000, 8000), (8000, 10000), (10000, 10 ** 9), (4000, 10000)):
+        a = [r for r in ff if lo_ <= r["P"] < hi_]; b = [r for r in sf if lo_ <= r["P"] < hi_]
+        ln = f"  P [{lo_}, {hi_ if hi_ < 10 ** 9 else 'inf'}): fatal {len(a):>3}, survived {len(b):>3} |"
+        for cl in ("parasitic", "parasitic_xfam", "parasitic_same", "noncopier"):
+            x = [r[f"rose_{cl}"] for r in a if r.get(f"rose_{cl}") is not None]
+            y = [r[f"rose_{cl}"] for r in b if r.get(f"rose_{cl}") is not None]
+            p = fisher_exact([[sum(x), len(x) - sum(x)], [sum(y), len(y) - sum(y)]])[1] if x and y else float("nan")
+            ln += f" {cl} {sum(x)}/{len(x)} vs {sum(y)}/{len(y)} (p {p:.2g}) |"
+        P(ln)
+    try:
+        sel = lambda r: 4000 <= r["P"] < 10000
+        plot_booms([r for r in ff if sel(r)], [r for r in sf if sel(r)], (4000, 9999), os.path.join(out, "boom_trajectories_first.png"))
+        P(f"first-boom trajectories: {os.path.join(out, 'boom_trajectories_first.png')} (first booms, peak 4000-9999, both fates)")
+    except Exception as e:
+        P(f"first-boom plot failed: {e}")
     try:
         lo, hi = (qs[len(qs) // 10], qs[min(len(qs) - 1, len(qs) * 9 // 10)]) if qs else (0, 10 ** 9)
         plot_booms(fat, [r for r in sv if lo <= r["P"] <= hi], (lo, hi), os.path.join(out, "boom_trajectories.png"))

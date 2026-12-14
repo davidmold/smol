@@ -324,3 +324,55 @@ viable list, `t2b2/viable_*.txt`):
    the smaller arm: RND01-10 (extendable to 20 later, matched; the launcher skips finished worlds),
    `~/gpuruns/tango/t2b2_simon3`. T1: viable nowhere by the 15/20 rule (passes 9-13 of 20 where it
    binds), so all 81 batched as possibly alive (`viable_all.txt`, batches of 160).
+
+## T2 batch 1 analysis results (14 Dec 2026; `t2_analysis.py`, output `~/gpuruns/tango/t2an/report.txt`)
+
+Definitions in the script's docstring. Medians over distinct worlds (149 of the 640 duplicate another
+condition's matched world). Reaction classes are in-vitro 2021 classifications of observed productive
+pairs (one run each, seed 1, cap 1001), coverage 0.92-0.95 near deaths, 0.70-0.94 in survivors.
+
+**Death run-up** (569 extinct worlds, 421 distinct; groups A I1R0, B R2 with W or F fixed, C I2R0's
+extinct, D I2R2W2F2 + I1R2W2F2's extinct):
+- A-C alike: extinction at a median 75-78k steps, first-boom peak ~5,000 molecules, 12-14k steps from
+  peak to half. Non-copier share 0.09-0.10 at up50, 0.43-0.47 at the peak, 0.77-0.81 at t50,
+  0.93-0.94 at t20; parasitic share 0.16-0.18, 0.45-0.50, 0.72-0.76, 0.86-0.88. At t50 the parasitic
+  reactions are cross-family 0.69-0.74, same-family 0.02. Parasitic share rose by the peak in
+  116/122, 136/158, 79/85; by t50 in all but 1-2.
+- D dies later and slower (median 104k; 28k from peak to half) with lower shares at each point;
+  parasites rose by the peak in 35/54.
+- **Boom control** (first booms only, one per world, peak 4,000-10,000): parasitic share rose by the
+  peak in 222/242 fatal vs 34/54 survived first booms (p 6e-7); cross-family 228/242 vs 38/54;
+  non-copier 235/242 vs 47/54 (p 0.006). The median trajectories (`boom_trajectories_first.png`)
+  are nearly the same up to the peak (parasitic 0.18 -> 0.46 fatal, 0.24 -> 0.39 survived) and part
+  after it: at +20k parasitic 0.83 vs 0.55, population 0.23 vs 0.49 of the peak. **Reading:** a
+  parasite rise accompanies almost every first boom, fatal or not; it is somewhat more frequent and
+  steeper in the fatal ones, but the outcome separates after the peak. The post-peak rise is partly
+  the collapse itself (as copiers die, the share left is parasitic), so it is not shown to be the
+  cause. All booms (not only first): survived booms are mostly later booms of established worlds
+  (higher, starting from ~65% of the peak) and rarely show the rise (68/444).
+- Same-family parasitism peaks ~10k before the peak (~0.10-0.13) in fatal and survived first booms
+  alike, then falls.
+
+**Surviving worlds** (70 distinct): R0 (I2R0W*F*, 47) vs control I2R2W2F2 (12), late window
+1.5-2M, Mann-Whitney two-sided:
+- R0 worlds become **mutual-copying networks without self-copiers**: hypercycle share 0.55 vs 0.00
+  (p 1e-7), self-replication 0.01 vs 0.32 (p 0.004), late abundant molecules that can copy themselves
+  0.01 vs 0.63 (p 5e-4), cross-family copying of abundant species 0.66 vs 0.15, reciprocal copy pairs
+  71 vs 4.5, largest strongly connected copy component 28 vs 2. Regimes (L2 rules): R0 network 41,
+  replicator 2, collapsed 4; control replicator 6, collapsed 6. Time course: R0 self-replication
+  0.35 at 100k -> 0.16 at 500k -> 0 by 1M while hypercycle rises 0.03 -> 0.36 -> 0.55.
+- Parasitic share: R0 0.26 (cross-family 0.24, same-family 0.00) vs control 0.20 (0.12 / 0.02);
+  the control's falls from 0.50 at 100k to 0.15 at 2M.
+- Novelty (a_all, late window): R0 6 vs control 21 (p 0.053); point null 3 vs 6; real minus null 4
+  vs 15.5 (p 0.19); above null 34/47 vs 8/12. Median length at 2M 29 vs 24.5 (p 0.08).
+- I1R2W2F2 behaves like the control on every measure (11 worlds).
+- Length heat maps: `length_heat.png`.
+
+## T2 batch 2: launch log
+
+- 16:09 UTC: chain started sr4 after the analysis's ALLDONE. **Anomaly:** launch.txt has "batch of
+  144 (I0R0W0F0_WORLD1_RND01 ..) card 0 status 1 wall 1 s" at 16:09:35, while batch 0 runs normally
+  on card 1 and batch 1 on card 0 (queue: batches 0 and 1 claimed once each; one launcher, two
+  workers). The failed attempt's stderr was overwritten by the live run (same file name); cause not
+  found. File heads of batch-0 worlds are intact (no NUL holes from a truncating second writer).
+  Check after the arm: rerun two batch-0 worlds alone and compare byte-for-byte (deterministic).
