@@ -165,3 +165,21 @@ Hogeweg-paper replicator (to be supplied; they go in `designs/`).
   1,576 rows identical to the old run once the names are mapped.
 
 **Stopped here for David (and the table for Simon and Susan) before any evolution.**
+
+## T2 batch 1 (14 Dec 2026; `t2_launch.sh`, build `~/smol-main-6bfeaaf` = tag `tango-v1`, output `~/gpuruns/tango/t2b1`)
+
+The original seed replicator, plain start (no WEND/FEND), all 81 conditions x WORLD1 (box, 125 x 100)
+and WORLD3 (slot, 250 x 50) x RND01-20 (RANDSEED 18018 + 1001 (nn - 1)), 2M steps, the arena's paper
+rules, PHASED 1. 16 GPU batches, all status 0; 08:10-09:58 UTC (the viable batches of 160 took
+32-57 min each, the others under 30 s each). Survival: `t2/b1_survival.tsv` (`t2_survival.py`).
+To free space first, `~/gpuruns/lang` was archived to `/mnt/abackup` and released (David).
+
+- **The 65 conditions where T1 found no viable seed: 0 of 2,600 worlds alive**, all extinct by step
+  52,858 (WORLD1) / 35,672 (WORLD3).
+- **The 16 T1-viable conditions: 71 of 640 alive at 2M** (WORLD1 35/320, WORLD3 36/320), in only 6
+  conditions: I2R2W2F2 (control) 7+5, I1R2W2F2 6+5, I2R0W1F1 8+11, I2R0W2F1 7+11, I2R0W1F2 4+2,
+  I2R0W2F2 3+2 (WORLD1 + WORLD3, of 20 each). The other 10 viable conditions: 0 of 400 alive (all
+  extinct by 635k): every condition with I fixed and R on the partner (I1R0..), and every one with R
+  toggleable and W or F fixed.
+- Control I2R2W2F2 WORLD1 RND01 (seed 18018) goes extinct at 80,674, the same step as in the
+  paper runs (`paper_box_ph`): a consistency check.
