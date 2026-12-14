@@ -22,7 +22,13 @@
 #
 # Env: GPU (default ~/smol-main-6bfeaaf/target/release/smol-gpu, tag tango-v1), PB (layout configs,
 # ~/smol/runs/observe/base), DEVS (0,1), NSTEPS (2000000), NSEED (20), DRAIN (100), BV (160), BD (240)
+#
+# Batch 2 (14 Dec 2026): SEEDSEQ replaces the seed sequence on every AGENT line (the same 121-copy
+# block); VIABLE names a file of condition digit codes (e.g. 1111) batched as expected to live
+# (default: the classic seed's T1 rule above); LABEL names the batch in launch.txt. With none of
+# them set, every run.conf is as batch 1's.
 set -u
+SEEDSEQ=${SEEDSEQ:-}; VIABLE=${VIABLE:-}; LABEL=${LABEL:-T2 batch 1}
 GPU=${GPU:-~/smol-main-6bfeaaf/target/release/smol-gpu}; PB=${PB:-~/smol/runs/observe/base}
 DEVS=${DEVS:-0,1}; NS=${NSTEPS:-2000000}; NSEED=${NSEED:-20}; DRAIN=${DRAIN:-100}
 BV=${BV:-160}; BD=${BD:-240}
@@ -33,7 +39,13 @@ ROOT=$1; DRY=0; [ "${2:-}" = --dry ] && DRY=1
 mkdir -p $ROOT && ROOT=$(cd $ROOT && pwd) || die "cannot create $ROOT"
 R=$ROOT/launch.txt
 
-viable() { [[ ${1:0:1} != 0 && ${1:1:1} != 1 && ${1:2:1} != 0 && ${1:3:1} != 0 ]]; }
+if [ -n "$VIABLE" ]; then
+  [ -f "$VIABLE" ] || die "no VIABLE file $VIABLE"
+  viable() { grep -qx "$1" "$VIABLE"; }
+else
+  viable() { [[ ${1:0:1} != 0 && ${1:1:1} != 1 && ${1:2:1} != 0 && ${1:3:1} != 0 ]]; }
+fi
+[ -z "$SEEDSEQ" ] || [[ "$SEEDSEQ" =~ ^[A-Z\$%^?}\>=]+$ ]] || die "SEEDSEQ has symbols outside the alphabet"
 name() { echo "I${1:0:1}R${1:1:1}W${1:2:1}F${1:3:1}"; }
 declare -A LAYOUT=([1]=box [3]=slot)
 lv=(); ld=()   # "world batchsize name name ..." per group: viable groups run first
@@ -45,7 +57,8 @@ for wn in 1 3; do
     for k in $(seq 0 $((NSEED - 1))); do
       n=$(name $c)_WORLD${wn}_RND$(printf %02d $((k + 1))); s=$((18018 + 1001 * k))
       mkdir -p $ROOT/$n
-      cf=$( { grep -v -E "^(NSTEPS|RANDSEED|PHASED|THREADS|POINTERS[A-Z_]*|LOCK_TOGGLE)[[:space:]]" $PB/$L.conf
+      cf=$( { grep -v -E "^(NSTEPS|RANDSEED|PHASED|THREADS|POINTERS[A-Z_]*|LOCK_TOGGLE)[[:space:]]" $PB/$L.conf |
+                if [ -n "$SEEDSEQ" ]; then awk -v q="$SEEDSEQ" '$1 == "AGENT" { $2 = q } { print }'; else cat; fi
               printf 'RANDSEED %s\nNSTEPS %s\nPHASED 1\nPOINTERS %s\n' $s $NS $c; } )
       if [ -e $ROOT/$n/run.conf ]; then
         [ "$cf" = "$(cat $ROOT/$n/run.conf)" ] || die "$n/run.conf exists and differs"
@@ -63,7 +76,7 @@ for g in "${lv[@]}" "${ld[@]}"; do
   nb=$(( (t + b - 1) / b )); per=$(( (t + nb - 1) / nb )); ws=("$@")
   for i in $(seq 0 $((nb - 1))); do batches+=("${ws[*]:$((i * per)):$per}"); done
 done
-echo "$(date -u +%F' '%T) T2 batch 1: $(ls -d $ROOT/*_WORLD* | wc -l) worlds, ${#batches[@]} batch(es) to run on card(s) $DEVS; $GPU $(md5sum < $GPU | cut -c1-32)" | tee -a $R
+echo "$(date -u +%F' '%T) $LABEL: $(ls -d $ROOT/*_WORLD* | wc -l) worlds, ${#batches[@]} batch(es) to run on card(s) $DEVS; $GPU $(md5sum < $GPU | cut -c1-32)" | tee -a $R
 for i in "${!batches[@]}"; do set -- ${batches[$i]}; echo "  batch $i: $# worlds, $1 .. ${!#}" | tee -a $R; done
 [ $DRY = 1 ] && { echo done; exit 0; }
 [ ${#batches[@]} -gt 0 ] || { echo done; exit 0; }
@@ -96,5 +109,5 @@ IFS=, read -ra cards <<< "$DEVS"
 for c in "${cards[@]}"; do worker $c & done
 wait
 rm -rf $Q
-echo "$(date -u +%F' '%T) T2 batch 1 finished: $(ls $ROOT/*/done 2>/dev/null | wc -l) of $(ls -d $ROOT/*_WORLD* | wc -l) done" | tee -a $R
+echo "$(date -u +%F' '%T) $LABEL finished: $(ls $ROOT/*/done 2>/dev/null | wc -l) of $(ls -d $ROOT/*_WORLD* | wc -l) done" | tee -a $R
 echo done

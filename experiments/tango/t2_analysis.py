@@ -1,0 +1,1001 @@
+#!/usr/bin/env python3
+"""Two to Tango T2 batch 1: death analysis and surviving-world analysis (no new runs).
+
+    t2_analysis.py nulls ROOT OUT      neutral-drift nulls for the surviving worlds (point mutation)
+    t2_analysis.py run   ROOT OUT      extract, react, report (writes OUT/*.tsv, OUT/report.txt)
+
+ROOT is the batch directory (<I.R.W.F.>_WORLD<1|3>_RND<nn>/). Scope: the 16 conditions where T1
+found the seed viable (I in {1,2}, R in {0,2}, W in {1,2}, F in {1,2}); the 65 others die at once.
+Ends with "done". Env: REACT (smol-react, tag tango-v1 build), TOOLS (lang_readouts.py, families.py,
+neutral_null.py), JOBS (12), PY (python for the nulls).
+
+Definitions (fixed before looking at results; mine unless noted):
+- Self-copy (a species can copy itself): T1's viability rule (screen.py): smol-react --self
+  --pointers COND, seeds 1-20, MAXSTEPS 20000, mutation off; a seed passes if P(bind) > 0, the
+  reaction ends, an exact copy is made and >= 3 exact molecules come out; viable = >= 15 of 20.
+- Reaction classes (2021 definitions, as experiments/published/oe_classify.py, i.e. Stepney &
+  Hickinbotham's Rstringmol reaction_type.R): each observed (active species, passive species)
+  pair is reacted in vitro under the world's POINTERS (smol-react, seed 1, MAXSTEPS 1001 as their
+  runReactionFP, mutation off; not run if P(bind) = 0). Repl1/Repl2: copies of act/pas among
+  {act out, pas out, first product} exceed the inputs (1; 2 if act == pas). act == pas: "self"
+  if Repl1 or Repl2. act != pas, with the flip reaction (pas initiating): Parasite = (Repl2 and not
+  (Repl1 or flip.Repl2)) or (Repl1 and not (Repl2 or flip.Repl1)); Mutual = (Repl2 or flip.Repl1)
+  and (Repl1 or flip.Repl2); Hypercycle = Mutual and neither self-replicates. Classes: self,
+  parasitic, mutual (incl. hypercycle; hypercycle also separately), otherrep, nonrep.
+  Deviation: the 2021 papers weight every observed reaction at a record point; copies.tsv logs
+  only reactions that released a product, so shares are over productive reactions, weighted by
+  products. Per window, pairs are classified in descending product count until 95% of products
+  or 300 pairs (coverage reported).
+- Death windows: P = the world's population maximum over the last 200k steps before extinction
+  (whole life if shorter; popdy every 1000 steps); t_peak its last step; t_up50 the first sample
+  after the last sample below 0.5 P in the 200k before t_peak (None if there is none); t50 / t20
+  the last steps with population >= 0.5 P / 0.2 P. Reaction classes over the 5,000 steps up to each
+  point; the non-copier share over the commonest species at the point (to 90% of molecules or 500
+  species; coverage reported). "Rose by the peak": share at t_peak >= share at t_up50 + 0.10;
+  "rose by t50": the same at t50. Parasitic reactions are reported split by family (normalised
+  edit distance between the pair > 0.25: cross-family, else same-family), neither labelled as the
+  real one: a truncated host fragment can fall on either side of 0.25.
+- Boom control (David, 14 Dec 2026): a boom is a population maximum over +-50k steps, >= 500
+  molecules, confirmed (50k of data after it), risen from below half of it within 200k (so t_up50
+  exists). Fatal = the death analysis's peak; survived = every other boom, in surviving worlds and
+  before the fatal peak in extinct ones. The same rose-by-the-peak test on both, compared overall,
+  by quartiles of the fatal peak size, for first booms, and against the nearest-peak survived boom
+  of each fatal one; trajectories at -40k..+40k steps (10k apart) around the peak (shares over the
+  5k steps up to each point), fatal vs survived booms with peaks in the fatal 10-90% range.
+- Surviving worlds: 20 windows of 100k steps; reaction classes over the last 10k steps of each
+  window; length distribution of molecules every 20k steps; novelty = L2's readout (a) a_all
+  (lang_readouts.py: A_w species >= 1% and >= 20 molecules at a sample, new families at 0.25,
+  summed over windows 15-19) against the world's neutral null (neutral_null.py --placed --lang
+  1010 --rpoint 0.0002, start 1.4M, calibration 100k: the point-mutation null of 13 Dec 2026);
+  regime as L2's classify.py (replicator: most abundant late species self-copies; network: not,
+  exact-copy share of births >= 0.5 and >= 50% of copies of abundant species made by an abundant
+  species of another family; else collapsed), with T1's self-copy rule in place of
+  smol-screen --viability (the classic language under POINTERS), late window 1.5M-2M.
+- Duplicate worlds: a world whose popdy001.dat is byte-identical to the matched world (same layout
+  and seed) of another condition is flagged; pooled statistics use each distinct world once.
+"""
+import collections
+import hashlib
+import json
+import os
+import re
+import statistics as st
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
+
+TOOLS = os.environ.get("TOOLS", os.path.expanduser("~/smol-lang/tools"))
+sys.path.insert(0, TOOLS)
+REACT = os.environ.get("REACT", os.path.expanduser("~/smol-main-6bfeaaf/target/release/smol-react"))
+JOBS = int(os.environ.get("JOBS", "12"))
+NAME = re.compile(r"^(I(.)R(.)W(.)F(.))_WORLD(\d)_RND(\d\d)$")
+SPAN = 200000; RWIN = 5000; AWIN = 10000; COVER = 0.95; MAXPAIRS = 300
+NW = 20; WLEN = 100000; LBIN = 20000; MAXLEN = 150
+TRAJ = list(range(-40000, 40001, 10000))     # trajectory offsets around a boom's peak
+BCAP = 150                                    # pairs classified per boom window
+CCOVER = 0.90; CCAP = 500                     # species tested per composition (non-copier share)
+BOOMBACK = SPAN; BOOMHALF = 50000; BOOMMIN = 500
+CLASSES = ["self", "parasitic", "mutual", "hypercycle", "otherrep", "nonrep"]
+GROUPS = [
+    ("A: I1R0 (all extinct)", ["I1R0W1F1", "I1R0W1F2", "I1R0W2F1", "I1R0W2F2"]),
+    ("B: R2, W or F fixed (all extinct)", ["I1R2W1F1", "I1R2W1F2", "I1R2W2F1", "I2R2W1F1", "I2R2W1F2", "I2R2W2F1"]),
+    ("C: I2R0 (survivors' conds)", ["I2R0W1F1", "I2R0W1F2", "I2R0W2F1", "I2R0W2F2"]),
+    ("D: R2 W2F2 (control + I1)", ["I2R2W2F2", "I1R2W2F2"]),
+]
+
+
+def digits(c):
+    return c[1] + c[3] + c[5] + c[7]
+
+
+def t1_viable(c):
+    d = digits(c)
+    return d[0] != "0" and d[1] != "1" and d[2] != "0" and d[3] != "0"
+
+
+def op(d, f):
+    import gzip
+    p = os.path.join(d, f)
+    return gzip.open(p + ".gz", "rt") if os.path.exists(p + ".gz") else open(p)
+
+
+def worlds(root):
+    out = []
+    for n in sorted(os.listdir(root)):
+        m = NAME.match(n)
+        if m and t1_viable(m.group(1)):
+            out.append(n)
+    return out
+
+
+def status(root, n):
+    with open(os.path.join(root, n, "log.txt"), "rb") as f:
+        f.seek(0, 2); f.seek(max(0, f.tell() - 4000)); t = f.read().decode(errors="replace")
+    e = re.search(r"EXTINCT at step (\d+)", t)
+    return ("ext", int(e.group(1))) if e else ("alive", None)
+
+
+def md5(p):
+    h = hashlib.md5()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------ extraction (per world)
+def load_species(d, need=None):
+    seq = {}
+    for l in op(d, "species.tsv"):
+        f = l.rstrip("\n").split("\t")
+        if len(f) >= 5 and (need is None or int(f[0]) in need):
+            seq[int(f[0])] = f[4]
+    return seq
+
+
+def read_pop(d):
+    pop = collections.defaultdict(dict)
+    for l in op(d, "popdy001.dat"):
+        p = l.split(",")
+        if len(p) >= 3:
+            pop[int(p[0])][int(p[1])] = int(p[2])
+    return dict(sorted(pop.items()))
+
+
+def pair_windows(d, wins):
+    """wins: [(t0, t1)] -> per window Counter{(act, pas): products} over copies rows t0 < t <= t1
+    (copies rows are every COPYEVERY = 1000 steps)"""
+    out = [collections.Counter() for _ in wins]
+    if not wins:
+        return out
+    at = collections.defaultdict(list)
+    for i, (t0, t1) in enumerate(wins):
+        for t in range((t0 // 1000 + 1) * 1000, t1 + 1, 1000):
+            at[t].append(i)
+    hi = max(w[1] for w in wins)
+    for l in op(d, "copies.tsv"):
+        f = l.split("\t", 5)
+        if len(f) < 5 or not f[0].isdigit():
+            continue
+        t = int(f[0])
+        if t > hi:
+            break
+        for i in at.get(t, ()):
+            out[i][(int(f[1]), int(f[2]))] += int(f[4])
+    return out
+
+
+def cap(cnt, maxpairs=MAXPAIRS):
+    """pairs in descending count until COVER of products or maxpairs"""
+    tot = sum(cnt.values()); keep = []; s = 0
+    for k, v in cnt.most_common():
+        if s >= COVER * tot or len(keep) >= maxpairs:
+            break
+        keep.append((k, v)); s += v
+    return keep, tot
+
+
+def cap_comp(sp):
+    """species in descending count until CCOVER of molecules or CCAP species (non-copier share is
+    measured over these; coverage reported)"""
+    tot = sum(sp.values()); keep = []; s = 0
+    for k, v in sorted(sp.items(), key=lambda x: (-x[1], x[0])):
+        if s >= CCOVER * tot or len(keep) >= CCAP:
+            break
+        keep.append((k, v)); s += v
+    return keep, tot
+
+
+def pop_totals(d):
+    tot = collections.Counter()
+    for l in op(d, "popdy001.dat"):
+        p = l.split(",")
+        if len(p) >= 3:
+            tot[int(p[0])] += int(p[2])
+    return dict(sorted(tot.items()))
+
+
+def pop_at(d, times):
+    out = collections.defaultdict(dict)
+    for l in op(d, "popdy001.dat"):
+        p = l.split(",")
+        if len(p) >= 3:
+            t = int(p[0])
+            if t in times:
+                out[t][int(p[1])] = int(p[2])
+    return out
+
+
+def up50_of(tot, ts, tp):
+    """first sample after the last sample below half the peak in the BOOMBACK steps before tp"""
+    P = tot[tp]; below = [t for t in ts if tp - BOOMBACK <= t < tp and tot[t] < 0.5 * P]
+    if not below:
+        return None
+    nxt = [t for t in ts if t > below[-1]]
+    return nxt[0]
+
+
+def find_booms(tot, ts, t_last):
+    """peaks: the (last) maximum of population over [t - BOOMHALF, t + BOOMHALF], at least BOOMMIN
+    molecules, with t + BOOMHALF <= t_last (confirmed), risen from below half of the peak within
+    BOOMBACK steps before it"""
+    out = []
+    v = [tot[t] for t in ts]
+    for i, t in enumerate(ts):
+        P = v[i]
+        if P < BOOMMIN or t + BOOMHALF > t_last:
+            continue
+        lo = i; hi = i
+        while lo > 0 and ts[lo - 1] >= t - BOOMHALF:
+            lo -= 1
+        while hi + 1 < len(ts) and ts[hi + 1] <= t + BOOMHALF:
+            hi += 1
+        win = v[lo:hi + 1]
+        if P != max(win) or any(v[j] == P for j in range(i + 1, hi + 1)):
+            continue
+        if up50_of(tot, ts, t) is not None:
+            out.append(t)
+    return out
+
+
+def extract_booms(d, tot, ts, booms, extra=None):
+    """booms: [(fate, tp)]; per boom its points (up50, peak, offsets around the peak, and extra
+    {label: t} for the fatal one); per distinct time: capped composition and productive pairs over
+    the RWIN steps up to it"""
+    t_first, t_last = ts[0], ts[-1]
+    recs = []; times = set()
+    for fate, tp in booms:
+        pts = {"up50": up50_of(tot, ts, tp), "peak": tp}
+        for o in TRAJ:
+            if t_first <= tp + o <= t_last and o:
+                pts[f"o{o}"] = tp + o
+        if fate == "fatal" and extra:
+            pts.update(extra)
+        pts = {k: t for k, t in pts.items() if t is not None}
+        times |= set(pts.values())
+        recs.append(dict(fate=fate, P=tot[tp], tp=tp, pts=pts, pop={k: tot.get(t, 0) for k, t in pts.items()}))
+    times = sorted(times)
+    pw = pair_windows(d, [(t - RWIN, t) for t in times])
+    pa = pop_at(d, set(times))
+    need = set(); cp = {}; cc = {}
+    for t, c in zip(times, pw):
+        cp[t] = cap(c, BCAP); need |= {x for (a, b), _ in cp[t][0] for x in (a, b)}
+        cc[t] = cap_comp(pa.get(t, {})); need |= {s for s, _ in cc[t][0]}
+    seq = load_species(d, need)
+    at = {str(t): dict(pairs=dict(total=cp[t][1], pairs=[[seq[a], seq[b], v] for (a, b), v in cp[t][0]]),
+                       comp=dict(total=cc[t][1], species=[[seq[s], v] for s, v in cc[t][0]])) for t in times}
+    return recs, at
+
+
+def extract_death(root, n, t_ext):
+    d = os.path.join(root, n)
+    tot = pop_totals(d)
+    ts = sorted(t for t in tot if t <= t_ext and t % 1000 == 0)
+    span = [t for t in ts if t >= t_ext - SPAN]
+    P = max(tot[t] for t in span)
+    tp = max(t for t in span if tot[t] == P)
+    t50 = max(t for t in span if tot[t] >= 0.5 * P)
+    t20 = max(t for t in span if tot[t] >= 0.2 * P)
+    booms = [("fatal", tp)] + [("survived", t) for t in find_booms(tot, ts, ts[-1]) if t < tp]
+    recs, at = extract_booms(d, tot, ts, booms, extra=dict(t50=t50, t20=t20))
+    return dict(world=n, kind="death", t_ext=t_ext, P=P, booms=recs, at=at)
+
+
+def extract_alive(root, n, nullroot):
+    import lang_readouts as lr
+    d = os.path.join(root, n)
+    b = [w * WLEN for w in range(NW + 1)]
+    wins = [(b[w + 1] - AWIN, b[w + 1]) for w in range(NW)]
+    pw = pair_windows(d, wins)
+    capped = [cap(c) for c in pw]
+    need = {x for keep, _ in capped for (a, bb), _ in keep for x in (a, bb)}
+    # length distribution every LBIN steps
+    lens = {}
+    pop_rows = collections.defaultdict(dict)
+    for l in op(d, "popdy001.dat"):
+        p = l.split(",")
+        if len(p) >= 3 and int(p[0]) % LBIN == 0:
+            pop_rows[int(p[0])][int(p[1])] = int(p[2])
+    for sp in pop_rows.values():
+        need |= set(sp)
+    # (a) novelty, real and null (lang_readouts' Part A definitions)
+    A, live, seqa = lr.abundant_sets(d, b)
+    a_all = lr.late_sum(lr.new_families(A, live, seqa), NW)
+    nd = os.path.join(nullroot, n)
+    a_null = None
+    if os.path.exists(os.path.join(nd, "popdy001.dat")):
+        An, ln, sqn = lr.abundant_sets(nd, b)
+        a_null = lr.late_sum(lr.new_families(An, ln, sqn), NW)
+    late = list(range(NW - 5, NW))
+    abund = set().union(*[set(A[w]) for w in late])
+    summed = collections.Counter()
+    for w in late:
+        summed.update(A[w])
+    top = summed.most_common(1)[0][0] if summed else None
+    # exact-copy share of births over the late window; who copies the abundant species (classify.py)
+    cv = lr.gen_curve(d)
+    import bisect
+    st_ = [c[0] for c in cv]
+    i0 = bisect.bisect_right(st_, b[NW - 5]) - 1; i1 = bisect.bisect_right(st_, b[NW]) - 1
+    dG = cv[i1][1] - cv[i0][1]; dGe = cv[i1][3] - cv[i0][3]
+    eshare = dGe / dG if dG else 0.0
+    from rapidfuzz.distance import Levenshtein
+    cnt = collections.Counter(); by = collections.defaultdict(collections.Counter); dist = {}
+    t0, t1 = b[NW - 5], b[NW]
+    for l in op(d, "copies.tsv"):
+        f = l.rstrip("\n").split("\t")
+        if len(f) < 7 or not f[0].isdigit():
+            continue
+        t = int(f[0])
+        if t <= t0:
+            continue
+        if t > t1:
+            break
+        a, x, k_ = int(f[1]), int(f[3]), int(f[6])
+        if k_ <= 0 or x not in abund:
+            continue
+        by[x][a] += k_
+        if a == x:
+            cnt["self"] += k_
+        elif a not in abund:
+            cnt["rare"] += k_
+        else:
+            if (a, x) not in dist:
+                dist[(a, x)] = Levenshtein.normalized_distance(seqa[a], seqa[x])
+            cnt["same" if dist[(a, x)] <= 0.25 else "cross"] += k_
+    tc = sum(cnt.values())
+    sh = {k: (cnt[k] / tc if tc else 0.0) for k in ("self", "same", "cross", "rare")}
+    adj = collections.defaultdict(set)
+    for x, cc in by.items():
+        s = sum(cc.values())
+        for y, v in cc.items():
+            if y in abund and v >= 0.05 * s:
+                adj[y].add(x)
+    recip = sum(1 for y in adj for x in adj[y] if x != y and y in adj.get(x, ()) and y < x)
+    selfc = sum(1 for y in adj if y in adj[y])
+    sizes = [z for z in scc_sizes(sorted(abund), adj) if z >= 2]
+    seq = load_species(d, need)
+    for t, sp in pop_rows.items():
+        h = collections.Counter()
+        for s, c in sp.items():
+            h[min(len(seq[s]), MAXLEN)] += c
+        lens[t] = dict(h)
+    late_mols = collections.Counter()
+    for w in late:
+        late_mols.update(A[w])
+    tot = pop_totals(d)
+    ts = [t for t in tot if t % 1000 == 0]
+    recs, at = extract_booms(d, tot, ts, [("survived", t) for t in find_booms(tot, ts, ts[-1])])
+    return dict(world=n, kind="alive", booms=recs, at=at,
+                pairs=[dict(total=tt, pairs=[[seq[a], seq[bb], v] for (a, bb), v in keep]) for keep, tt in capped],
+                lens={str(t): h for t, h in lens.items()}, a_all=a_all, a_null=a_null,
+                top=seqa[top] if top is not None else None,
+                late_A=[[seqa[s], c] for s, c in late_mols.items()],
+                eshare=eshare, copiers=sh, recip=recip, selfcopiers=selfc, largest_scc=max(sizes) if sizes else 0,
+                nabund=len(abund))
+
+
+def scc_sizes(nodes, adj):
+    index = {}; low = {}; on = set(); stack = []; out = []; i = 0
+    for v in nodes:
+        if v in index:
+            continue
+        work = [(v, iter(sorted(adj.get(v, ()))))]; index[v] = low[v] = i; i += 1; stack.append(v); on.add(v)
+        while work:
+            u, it = work[-1]; nxt = next(it, None)
+            if nxt is not None:
+                if nxt not in index:
+                    index[nxt] = low[nxt] = i; i += 1; stack.append(nxt); on.add(nxt)
+                    work.append((nxt, iter(sorted(adj.get(nxt, ())))))
+                elif nxt in on:
+                    low[u] = min(low[u], index[nxt])
+            else:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[u])
+                if low[u] == index[u]:
+                    k = 0
+                    while True:
+                        w = stack.pop(); on.discard(w); k += 1
+                        if w == u:
+                            break
+                    out.append(k)
+    return out
+
+
+def extract(args):
+    root, out, n, st_, t_ext, nullroot = args
+    p = os.path.join(out, "extract", n + ".json")
+    if os.path.exists(p):
+        return n
+    r = extract_death(root, n, t_ext) if st_ == "ext" else extract_alive(root, n, nullroot)
+    with open(p + ".tmp", "w") as f:
+        json.dump(r, f)
+    os.replace(p + ".tmp", p)
+    print(f"extract {n}", flush=True)
+    return n
+
+
+# ------------------------------------------------------------------ in-vitro reactions (cached)
+HEAD = re.compile(r"^(\S+)\s+initiates with (\S+)\s+P\(bind\)=([0-9.]+)\s+copier=(\S+)\s+copied=\S+\s+steps=(\d+)\s+(.*)$")
+
+
+def parse(text):
+    out, cur = [], None
+    for l in text.splitlines():
+        m = HEAD.match(l)
+        if m:
+            cur = dict(x=m.group(1), y=m.group(2), pb=float(m.group(3)), copier=m.group(4), end=m.group(6).strip(),
+                       prods=[], fa="", fp="")
+            out.append(cur); continue
+        s = l.strip()
+        if cur is None:
+            continue
+        if s.startswith("-> product"):
+            cur["prods"].append(s.split()[-1])
+        elif s.startswith("final act="):
+            fm = re.match(r"final act=(\S+) pas=(\S+)", s)
+            cur["fa"], cur["fp"] = fm.group(1), fm.group(2)
+    return out
+
+
+def run_react(lines, extra):
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
+        f.write("".join(lines)); path = f.name
+    try:
+        return subprocess.run([REACT, path] + extra, capture_output=True, text=True, check=True).stdout
+    finally:
+        os.unlink(path)
+
+
+class Cache:
+    def __init__(self, path):
+        self.path = path; self.d = {}
+        if os.path.exists(path):
+            for l in open(path):
+                k, v = l.rstrip("\n").split("\t", 1)
+                self.d[k] = json.loads(v)
+        self.f = open(path, "a")
+
+    def __contains__(self, k):
+        return k in self.d
+
+    def __getitem__(self, k):
+        return self.d[k]
+
+    def put(self, k, v):
+        self.d[k] = v; self.f.write(f"{k}\t{json.dumps(v)}\n")
+
+    def flush(self):
+        self.f.flush()
+
+
+def viability_batch(args):
+    cond, seqs = args
+    lines = [f"R m{i} {s}\n" for i, s in enumerate(seqs)]
+    passes = [0] * len(seqs); pb = [0.0] * len(seqs)
+    for seed in range(1, 21):
+        for r in parse(run_react(lines, ["20000", "--final", "--seed", str(seed), "--self", "--pointers", cond])):
+            i = int(r["x"][1:]); s = seqs[i]
+            exact = sum(1 for q in r["prods"] if q == s)
+            total = sum(1 for q in r["prods"] + [r["fa"], r["fp"]] if q == s)
+            pb[i] = r["pb"]
+            if r["pb"] > 0 and not r["end"].startswith("ran out") and exact > 0 and total > 2:
+                passes[i] += 1
+    return cond, seqs, [p >= 15 and b > 0 for p, b in zip(passes, pb)]
+
+
+def outs_xy(r, x_is):
+    """(out of x, out of y, first product) for reaction r with x initiating; x_is = name of x"""
+    if r["copier"] == x_is:
+        return r["fa"], r["fp"]
+    return r["fp"], r["fa"]
+
+
+def selfrep_one(args):
+    cond, s = args
+    rs = parse(run_react([f"R a {s}\n"], ["1001", "--final", "--seed", "1", "--pointers", cond]))
+    r = rs[0]
+    if r["pb"] <= 0:
+        return cond, s, False
+    outs = [r["fa"], r["fp"], r["prods"][0] if r["prods"] else ""]
+    return cond, s, sum(x == s for x in outs) > 2
+
+
+def pair_one(args):
+    cond, a, b = args
+    rs = parse(run_react([f"R a {a}\n", f"R b {b}\n"], ["1001", "--final", "--seed", "1", "--pointers", cond]))
+    res = {}
+    for r in rs:
+        if r["x"] == r["y"]:
+            continue
+        if r["pb"] <= 0:
+            res[(r["x"], r["y"])] = (False, False); continue
+        sx, sy = (a, b) if r["x"] == "a" else (b, a)
+        ox, oy = outs_xy(r, r["x"])
+        outs = [ox, oy, r["prods"][0] if r["prods"] else ""]
+        res[(r["x"], r["y"])] = (sum(q == sx for q in outs) > 1, sum(q == sy for q in outs) > 1)
+    r1, r2 = res[("a", "b")]; f1, f2 = res[("b", "a")]   # flip: (b, a) order: f1 about b, f2 about a
+    return cond, a, b, [r1, r2, f1, f2]
+
+
+def pmap(fn, items, label):
+    out = []
+    with ProcessPoolExecutor(max_workers=JOBS) as ex:
+        for i, r in enumerate(ex.map(fn, items, chunksize=4)):
+            out.append(r)
+            if (i + 1) % 2000 == 0:
+                print(f"{label} {i + 1}/{len(items)}", flush=True)
+    return out
+
+
+def classify(cond, a, b, PC, SR):
+    if a == b:
+        return "self" if SR[f"{cond}|{a}"] else "nonrep"
+    r1, r2, f1, f2 = PC[f"{cond}|{a}|{b}"]
+    if (r2 and not (r1 or f2)) or (r1 and not (r2 or f1)):
+        return "parasitic"
+    if (r2 or f1) and (r1 or f2):
+        return "hypercycle" if not SR[f"{cond}|{a}"] and not SR[f"{cond}|{b}"] else "mutual"
+    return "otherrep" if (r1 or r2) else "nonrep"
+
+
+def shares(win, cond, PC, SR):
+    from rapidfuzz.distance import Levenshtein
+    c = collections.Counter(); xf = 0
+    for a, b, v in win["pairs"]:
+        k = classify(cond, a, b, PC, SR)
+        c[k] += v
+        # parasitic between families (normalised edit distance > 0.25, L2's family rule), as
+        # against a mutant asymmetry within one family
+        if k == "parasitic" and Levenshtein.normalized_distance(a, b) > 0.25:
+            xf += v
+    tot = win["total"]; cov = sum(c.values())
+    if not tot:
+        return None
+    r = {k: c[k] / tot for k in CLASSES}
+    r["parasitic_xfam"] = xf / tot
+    r["parasitic_same"] = r["parasitic"] - r["parasitic_xfam"]
+    r["mutual_all"] = r["mutual"] + r["hypercycle"]
+    r["coverage"] = cov / tot; r["products"] = tot
+    return r
+
+
+# ------------------------------------------------------------------ commands
+def cmd_nulls(root, out):
+    py = os.environ.get("PY", os.path.expanduser("~/smenv/bin/python"))
+    nr = os.path.join(out, "nulls"); os.makedirs(nr, exist_ok=True)
+    bounds = ",".join(str(w * WLEN) for w in range(NW + 1))
+    jobs = []
+    for n in worlds(root):
+        if status(root, n)[0] != "alive" or os.path.exists(os.path.join(nr, n, "done")):
+            continue
+        dec = "0.0005"
+        jobs.append([py, os.path.join(TOOLS, "neutral_null.py"), os.path.join(root, n), os.path.join(nr, n),
+                     "--start", str((NW - 6) * WLEN), "--end", str(NW * WLEN), "--calib", str(WLEN), "--bounds", bounds,
+                     "--placed", "--lang", "1010", "--decay", dec, "--rpoint", "0.0002"])
+
+    def one(j):
+        n = os.path.basename(j[3])
+        with open(os.path.join(nr, n + ".log"), "w") as lg:
+            rc = subprocess.run(["nice"] + j, stdout=lg, stderr=subprocess.STDOUT).returncode
+        if rc == 0:
+            open(os.path.join(nr, n, "done"), "w").close()
+        print(f"null {n} rc={rc}", flush=True)
+    with ThreadPoolExecutor(max_workers=JOBS) as ex:
+        list(ex.map(one, jobs))
+
+
+def med(v, f="{:.2f}"):
+    v = [x for x in v if x is not None]
+    return f.format(st.median(v)) if v else "-"
+
+
+def cmd_run(root, out):
+    os.makedirs(os.path.join(out, "extract"), exist_ok=True)
+    ws = worlds(root)
+    stat = {n: status(root, n) for n in ws}
+    # duplicate worlds: identical popdy to the matched world of an earlier condition
+    h = {n: md5(os.path.join(root, n, "popdy001.dat")) for n in ws}
+    dup = {}
+    seen = {}
+    for n in ws:
+        m = NAME.match(n); key = (m.group(6), m.group(7), h[n])
+        if key in seen:
+            dup[n] = seen[key]
+        else:
+            seen[key] = n
+    jobs = [(root, out, n, stat[n][0], stat[n][1], os.path.join(out, "nulls")) for n in ws]
+    jobs.sort(key=lambda j: j[3] != "alive")   # slow (alive) worlds first
+    with ProcessPoolExecutor(max_workers=min(JOBS, 8)) as ex:
+        list(ex.map(extract, jobs))
+    X = {n: json.load(open(os.path.join(out, "extract", n + ".json"))) for n in ws}
+    cond = {n: digits(NAME.match(n).group(1)) for n in ws}
+    # what to react
+    VI = Cache(os.path.join(out, "cache_viable.tsv")); SR = Cache(os.path.join(out, "cache_selfrep.tsv"))
+    PC = Cache(os.path.join(out, "cache_pairs.tsv"))
+    need_v = collections.defaultdict(set); need_p = set(); need_s = set()
+    for n, x in X.items():
+        c = cond[n]
+        wins = [v["pairs"] for v in x["at"].values()] + (x["pairs"] if x["kind"] == "alive" else [])
+        for w in wins:
+            for a, b, _ in w["pairs"]:
+                need_s.add((c, a)); need_s.add((c, b))
+                if a != b:
+                    need_p.add((c, a, b))
+        for v in x["at"].values():
+            need_v[c] |= {s for s, _ in v["comp"]["species"]}
+        if x["kind"] == "alive":
+            need_v[c] |= {s for s, _ in x["late_A"]}
+            if x["top"]:
+                need_v[c].add(x["top"])
+    vjobs = []
+    for c, ss in need_v.items():
+        todo = sorted(s for s in ss if f"{c}|{s}" not in VI)
+        for i in range(0, len(todo), 50):
+            vjobs.append((c, todo[i:i + 50]))
+    sjobs = sorted(k for k in need_s if f"{k[0]}|{k[1]}" not in SR)
+    pjobs = sorted(k for k in need_p if f"{k[0]}|{k[1]}|{k[2]}" not in PC)
+    print(f"to react: viability {sum(len(j[1]) for j in vjobs)} species in {len(vjobs)} batches; "
+          f"selfrep {len(sjobs)}; pairs {len(pjobs)}", flush=True)
+    for c, s, ok in pmap(selfrep_one, sjobs, "selfrep"):
+        SR.put(f"{c}|{s}", ok)
+    SR.flush()
+    for c, a, b, r in pmap(pair_one, pjobs, "pairs"):
+        PC.put(f"{c}|{a}|{b}", r)
+    PC.flush()
+    for c, seqs, oks in pmap(viability_batch, vjobs, "viability batches"):
+        for s, ok in zip(seqs, oks):
+            VI.put(f"{c}|{s}", ok)
+    VI.flush()
+    report(root, out, ws, stat, dup, X, cond, VI.d, PC.d, SR.d)
+
+
+def mw(x, y):
+    from scipy.stats import mannwhitneyu
+    x = [v for v in x if v is not None]; y = [v for v in y if v is not None]
+    if len(x) < 2 or len(y) < 2:
+        return "-"
+    return f"{mannwhitneyu(x, y, alternative='two-sided').pvalue:.3g}"
+
+
+def point(x, t, c, PC, SR, VI):
+    """measures at time t of world record x: reaction shares over the RWIN steps up to t and the
+    non-copier share of the tested (capped) molecules"""
+    if t is None or str(t) not in x["at"]:
+        return None
+    v = x["at"][str(t)]
+    m = shares(v["pairs"], c, PC, SR) or {}
+    sp = v["comp"]["species"]; tested = sum(k for _, k in sp)
+    m["noncopier"] = sum(k for q, k in sp if not VI[f"{c}|{q}"]) / tested if tested else None
+    m["comp_coverage"] = tested / v["comp"]["total"] if v["comp"]["total"] else None
+    return m
+
+
+def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
+    R = open(os.path.join(out, "report.txt"), "w")
+
+    def P(*a):
+        print(*a); print(*a, file=R)
+    name = lambda c: f"I{c[0]}R{c[1]}W{c[2]}F{c[3]}"
+    P(f"worlds in scope: {len(ws)} (16 T1-viable conditions x 2 layouts x 20 seeds); "
+      f"alive {sum(s[0] == 'alive' for s in stat.values())}, extinct {sum(s[0] == 'ext' for s in stat.values())}")
+    P(f"duplicates (popdy byte-identical to the matched world of another condition): {len(dup)}")
+    dc = collections.Counter((NAME.match(n).group(1), NAME.match(dup[n]).group(1)) for n in dup)
+    for (a, b), k in sorted(dc.items()):
+        P(f"  {a} = {b}: {k} worlds")
+    # ---------------- death
+    rows = []
+    for n in ws:
+        x = X[n]
+        if x["kind"] != "death":
+            continue
+        c = cond[n]
+        r = dict(world=n, cond=name(c), layout="W" + NAME.match(n).group(6), dup=dup.get(n, ""), t_ext=x["t_ext"], P=x["P"])
+        fb = [b for b in x["booms"] if b["fate"] == "fatal"][0]
+        for k in ("up50", "peak", "t50", "t20"):
+            t = fb["pts"].get(k)
+            r[f"t_{k}"] = t
+            m = point(x, t, c, PC, SR, VI)
+            for cl in ("noncopier", "comp_coverage", "self", "parasitic", "parasitic_xfam", "parasitic_same", "mutual_all",
+                       "hypercycle", "nonrep", "coverage", "products"):
+                r[f"{cl}_{k}"] = m.get(cl) if m else None
+        rose = lambda u, v: None if u is None or v is None else int(v >= u + 0.10)
+        r["para_rose_by_peak"] = rose(r["parasitic_up50"], r["parasitic_peak"])
+        r["para_rose_first"] = rose(r["parasitic_up50"], r["parasitic_t50"])
+        r["noncopier_rose_by_peak"] = rose(r["noncopier_up50"], r["noncopier_peak"])
+        r["noncopier_rose_first"] = rose(r["noncopier_up50"], r["noncopier_t50"])
+        rows.append(r)
+    cols = list(rows[0].keys())
+    with open(os.path.join(out, "death_worlds.tsv"), "w") as f:
+        f.write("\t".join(cols) + "\n")
+        for r in rows:
+            f.write("\t".join("" if r[k] is None else (f"{r[k]:.4f}" if isinstance(r[k], float) else str(r[k])) for k in cols) + "\n")
+
+    def death_line(label, rs):
+        u = [r for r in rs if not r["dup"]]
+        fr = lambda k: (f"{sum(r[k] for r in u if r[k] is not None)}/{sum(1 for r in u if r[k] is not None)}")
+        return (f"{label:<34} {len(rs):>3} {len(u):>3} {med([r['t_ext'] for r in u], '{:.0f}'):>7} {med([r['P'] for r in u], '{:.0f}'):>6} "
+                f"{med([r['t_t50'] - r['t_peak'] for r in u], '{:.0f}'):>6} | "
+                + " ".join(f"{med([r['noncopier_' + k] for r in u]):>5}" for k in ("up50", "peak", "t50", "t20")) + " | "
+                + " ".join(f"{med([r['parasitic_' + k] for r in u]):>5}" for k in ("up50", "peak", "t50", "t20")) + " | "
+                + " ".join(f"{med([r[cl + '_t50'] for r in u]):>5}" for cl in ("parasitic_xfam", "parasitic_same", "self", "mutual_all", "nonrep")) + " | "
+                + f"{fr('para_rose_by_peak'):>7} {fr('para_rose_first'):>7} {fr('noncopier_rose_by_peak'):>7} {fr('noncopier_rose_first'):>7} "
+                + f"{med([r['coverage_t50'] for r in u]):>5} {med([r['comp_coverage_t50'] for r in u]):>5}")
+    hdr = (f"{'condition / group':<34} {'n':>3} {'uniq':>3} {'t_ext':>7} {'peak':>6} {'pk->50':>6} | "
+           f"non-copier mol share: up50 peak t50 t20 | parasitic share: up50 peak t50 t20 | at t50: par-crossfam par-samefam self mutual nonrep | "
+           f"para rose: by-peak by-t50 | noncop rose: by-peak by-t50 | cov(react, mol)")
+    P("\n=== Death analysis: extinct worlds of the 16 T1-viable conditions (medians over distinct worlds) ===")
+    P("non-copier = molecules of species that fail T1's self-copy test (species tested: the commonest, to 90% of molecules or 500); "
+      "shares of productive reactions over the 5k steps before each point")
+    P("parasitic reactions split by family (normalised edit distance between the pair > 0.25: cross-family, else same-family); "
+      "neither side is 'real': a truncated host fragment can fall on either side of 0.25 depending on how much was cut")
+    P(hdr)
+    for label, cs in GROUPS:
+        P(death_line(label, [r for r in rows if r["cond"] in cs]))
+    P("by condition (both layouts):")
+    for label, cs in GROUPS:
+        for c in cs:
+            P(death_line("  " + c, [r for r in rows if r["cond"] == c]))
+    P("by layout:")
+    for lay in ("W1", "W3"):
+        P(death_line(f"  {lay} (all groups)", [r for r in rows if r["layout"] == lay]))
+    # ---------------- survivors
+    al = []
+    for n in ws:
+        x = X[n]
+        if x["kind"] != "alive":
+            continue
+        c = cond[n]
+        r = dict(world=n, cond=name(c), layout="W" + NAME.match(n).group(6), dup=dup.get(n, ""))
+        for w in range(NW):
+            sh = shares(x["pairs"][w], c, PC, SR)
+            for cl in ("self", "parasitic", "parasitic_xfam", "parasitic_same", "mutual_all", "hypercycle", "otherrep", "nonrep", "coverage"):
+                r[f"{cl}_w{w}"] = sh[cl] if sh else None
+        r["a_all"] = x["a_all"]; r["a_null"] = x["a_null"]
+        r["a_diff"] = None if x["a_all"] is None or x["a_null"] is None else x["a_all"] - x["a_null"]
+        top_v = VI.get(f"{c}|{x['top']}") if x["top"] else None
+        late_tot = sum(v for _, v in x["late_A"])
+        r["late_viable_share"] = sum(v for s, v in x["late_A"] if VI[f"{c}|{s}"]) / late_tot if late_tot else None
+        r["exact_share"] = x["eshare"]; r["cross_share"] = x["copiers"]["cross"]; r["selfcopy_share"] = x["copiers"]["self"]
+        r["regime"] = "replicator" if top_v else ("network" if x["eshare"] >= 0.5 and x["copiers"]["cross"] >= 0.5 else "collapsed")
+        r["recip_pairs"] = x["recip"]; r["largest_scc"] = x["largest_scc"]; r["abundant"] = x["nabund"]
+        h = x["lens"].get(str(NW * WLEN), {})
+        tot = sum(h.values()); acc = 0; ml = None
+        for L in sorted(h, key=int):
+            acc += h[L]
+            if acc >= tot / 2:
+                ml = int(L); break
+        r["median_len_2M"] = ml
+        r["top_len"] = len(x["top"]) if x["top"] else None
+        al.append(r)
+    cols = list(al[0].keys())
+    with open(os.path.join(out, "alive_worlds.tsv"), "w") as f:
+        f.write("\t".join(cols) + "\n")
+        for r in al:
+            f.write("\t".join("" if r[k] is None else (f"{r[k]:.4f}" if isinstance(r[k], float) else str(r[k])) for k in cols) + "\n")
+    late = lambda r, cl: (lambda v: st.mean(v) if v else None)([r[f"{cl}_w{w}"] for w in range(NW - 5, NW) if r[f"{cl}_w{w}"] is not None])
+    SG = [("R0: I2R0W*F*", ["I2R0W1F1", "I2R0W1F2", "I2R0W2F1", "I2R0W2F2"]), ("control I2R2W2F2", ["I2R2W2F2"]),
+          ("I1R2W2F2", ["I1R2W2F2"])]
+    P("\n=== Surviving worlds (2M): reaction-class shares of productive reactions (last 10k of each 100k window) ===")
+    for label, cs in SG + [(c, [c]) for c in SG[0][1]]:
+        rs = [r for r in al if r["cond"] in cs and not r["dup"]]
+        P(f"{label}: {len(rs)} distinct worlds ({sum(1 for r in al if r['cond'] in cs)} incl. duplicates)")
+        P("   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov")
+        for w in (0, 1, 2, 4, 9, 14, 19):
+            P(f"   {(w + 1) * WLEN:>9}  {med([r[f'self_w{w}'] for r in rs]):>5} {med([r[f'parasitic_w{w}'] for r in rs]):>5}"
+              f"({med([r[f'parasitic_xfam_w{w}'] for r in rs])}/{med([r[f'parasitic_same_w{w}'] for r in rs])})"
+              + f" {med([r[f'mutual_all_w{w}'] for r in rs]):>5}({med([r[f'hypercycle_w{w}'] for r in rs])})"
+              + f" {med([r[f'nonrep_w{w}'] for r in rs]):>5} {med([r[f'coverage_w{w}'] for r in rs]):>5}")
+    P("\n=== Surviving worlds: late window (1.5-2M) summary, medians over distinct worlds; MW = two-sided Mann-Whitney vs control ===")
+    ctl = [r for r in al if r["cond"] == "I2R2W2F2" and not r["dup"]]
+    keys = [("self (late)", lambda r: late(r, "self")), ("parasitic (late)", lambda r: late(r, "parasitic")),
+            ("  cross-family (late)", lambda r: late(r, "parasitic_xfam")),
+            ("  same-family (late)", lambda r: late(r, "parasitic_same")),
+            ("mutual+hyper (late)", lambda r: late(r, "mutual_all")), ("hypercycle (late)", lambda r: late(r, "hypercycle")),
+            ("nonrep (late)", lambda r: late(r, "nonrep")),
+            ("novelty a_all", lambda r: r["a_all"]), ("point null", lambda r: r["a_null"]), ("a_all - null", lambda r: r["a_diff"]),
+            ("median length 2M", lambda r: r["median_len_2M"]), ("top species length", lambda r: r["top_len"]),
+            ("late viable share", lambda r: r["late_viable_share"]), ("exact share of births", lambda r: r["exact_share"]),
+            ("cross-family copy share", lambda r: r["cross_share"]), ("reciprocal pairs", lambda r: r["recip_pairs"]),
+            ("largest SCC", lambda r: r["largest_scc"])]
+    groups = SG + [(c, [c]) for c in SG[0][1]]
+    P(f"{'measure':<24}" + "".join(f"{g[0]:>22}" for g in groups))
+    for k, fn in keys:
+        line = f"{k:<24}"
+        for label, cs in groups:
+            rs = [r for r in al if r["cond"] in cs and not r["dup"]]
+            v = [fn(r) for r in rs]
+            p = mw(v, [fn(r) for r in ctl]) if label != "control I2R2W2F2" else ""
+            line += f"{med(v) + (' (' + p + ')' if p else ''):>22}"
+        P(line)
+    P("above null: " + "  ".join(f"{g[0]} {sum(1 for r in al if r['cond'] in g[1] and not r['dup'] and r['a_diff'] is not None and r['a_diff'] > 0)}"
+                                  f"/{sum(1 for r in al if r['cond'] in g[1] and not r['dup'] and r['a_diff'] is not None)}" for g in groups))
+    P("regimes:    " + "  ".join(f"{g[0]} " + ",".join(f"{k} {v}" for k, v in sorted(collections.Counter(
+        r['regime'] for r in al if r['cond'] in g[1] and not r['dup']).items())) for g in groups))
+    boom_section(P, out, ws, dup, X, cond, name, VI, PC, SR)
+    # length heat maps (per condition, pooled over its distinct surviving worlds: mean of per-world shares)
+    heat = {}
+    for c in sorted({r["cond"] for r in al}):
+        rs = [r["world"] for r in al if r["cond"] == c and not r["dup"]]
+        ts = sorted({int(t) for n in rs for t in X[n]["lens"]})
+        M = []
+        for t in ts:
+            row = [0.0] * (MAXLEN + 1)
+            k = 0
+            for n in rs:
+                h = X[n]["lens"].get(str(t))
+                if not h:
+                    continue
+                tot = sum(h.values()); k += 1
+                for L, v in h.items():
+                    row[int(L)] += v / tot
+            M.append([v / k if k else 0.0 for v in row])
+        heat[c] = (ts, M, len(rs))
+    json.dump({c: dict(steps=v[0], share=v[1], worlds=v[2]) for c, v in heat.items()}, open(os.path.join(out, "length_heat.json"), "w"))
+    try:
+        plot_heat(heat, os.path.join(out, "length_heat.png"))
+        P(f"\nlength heat maps: {os.path.join(out, 'length_heat.png')}")
+    except Exception as e:
+        P(f"heat map plot failed: {e}")
+    R.close()
+
+
+BM = ("parasitic", "parasitic_xfam", "parasitic_same", "noncopier", "self", "mutual_all")
+
+
+def boom_section(P, out, ws, dup, X, cond, name, VI, PC, SR):
+    """the control for the death run-up: the same 'rose by the peak' test on booms that did not end
+    in extinction, matched by peak size; trajectories around the peak for both"""
+    from scipy.stats import fisher_exact
+    B = []
+    for n in ws:
+        if dup.get(n):
+            continue
+        x = X[n]; c = cond[n]
+        t0 = min(b["tp"] for b in x["booms"]) if x["booms"] else None
+        for b in x["booms"]:
+            row = dict(world=n, cond=name(c), world_fate="extinct" if x["kind"] == "death" else "alive", fate=b["fate"],
+                       P=b["P"], tp=b["tp"], first=int(b["tp"] == t0))
+            for k, t in b["pts"].items():
+                m = point(x, t, c, PC, SR, VI) or {}
+                for cl in BM:
+                    row[f"{cl}@{k}"] = m.get(cl)
+                row[f"pop@{k}"] = b["pop"][k] / b["P"]
+            for cl in BM[:4]:
+                u, v = row.get(f"{cl}@up50"), row.get(f"{cl}@peak")
+                row[f"rose_{cl}"] = None if u is None or v is None else int(v >= u + 0.10)
+                row[f"d_{cl}"] = None if u is None or v is None else v - u
+            B.append(row)
+    keys = sorted({k for r in B for k in r}, key=lambda k: (k not in ("world", "cond", "world_fate", "fate", "P", "tp", "first"), k))
+    with open(os.path.join(out, "booms.tsv"), "w") as f:
+        f.write("\t".join(keys) + "\n")
+        for r in B:
+            f.write("\t".join("" if r.get(k) is None else (f"{r[k]:.4f}" if isinstance(r[k], float) else str(r[k])) for k in keys) + "\n")
+    fat = [r for r in B if r["fate"] == "fatal"]
+    sv = [r for r in B if r["fate"] == "survived"]
+    sva = [r for r in sv if r["world_fate"] == "alive"]; sve = [r for r in sv if r["world_fate"] == "extinct"]
+
+    def frac(rs, k):
+        v = [r[k] for r in rs if r.get(k) is not None]
+        return f"{sum(v)}/{len(v)}"
+
+    def line(label, rs):
+        return (f"{label:<40} {len(rs):>5} {len({r['world'] for r in rs}):>5} {med([r['P'] for r in rs], '{:.0f}'):>6} | "
+                + " ".join(f"{frac(rs, 'rose_' + cl):>9}" for cl in BM[:4]) + " | "
+                + " ".join(f"{med([r.get('d_' + cl) for r in rs]):>6}" for cl in BM[:4]))
+    P("\n=== Boom control: does the parasite rise predict death or accompany every boom? (distinct worlds only) ===")
+    P(f"boom = a population maximum over +-{BOOMHALF // 1000}k steps, >= {BOOMMIN} molecules, risen from below half of it within "
+      f"{BOOMBACK // 1000}k; fatal = the last peak of an extinct world (the death analysis's peak); survived = every other boom "
+      "(surviving worlds, and earlier booms of extinct worlds). rose = share at the peak >= share at up50 + 0.10")
+    hd = (f"{'booms':<40} {'n':>5} {'worlds':>5} {'P med':>6} | rose by peak: parasitic  crossfam  samefam  noncop | "
+          f"median change up50->peak: para crossf samef noncop")
+    P(hd)
+    for label, rs in (("fatal", fat), ("survived, all", sv), ("survived, surviving worlds", sva), ("survived, extinct worlds", sve),
+                      ("fatal, world's first boom", [r for r in fat if r["first"]]),
+                      ("survived, world's first boom", [r for r in sv if r["first"]])):
+        P(line(label, rs))
+    # peak-size strata: quartiles of the fatal peaks
+    qs = sorted(r["P"] for r in fat)
+    if len(qs) >= 4:
+        cut = [qs[len(qs) * i // 4] for i in (1, 2, 3)]
+        edges = [0] + cut + [10 ** 9]
+        P("by peak size (fatal-peak quartiles):")
+        for i in range(4):
+            lo, hi = edges[i], edges[i + 1]
+            P(line(f"  fatal    P in [{lo}, {hi})", [r for r in fat if lo <= r["P"] < hi]))
+            P(line(f"  survived P in [{lo}, {hi})", [r for r in sv if lo <= r["P"] < hi]))
+    # nearest-peak matching (with replacement)
+    if fat and sv:
+        svs = sorted(sv, key=lambda r: r["P"])
+        import bisect
+        Ps = [r["P"] for r in svs]
+        match = []
+        for r in fat:
+            i = bisect.bisect_left(Ps, r["P"])
+            cand = [svs[j] for j in (i - 1, i) if 0 <= j < len(svs)]
+            match.append(min(cand, key=lambda q: abs(q["P"] - r["P"])))
+        P(line("survived, nearest-P match to each fatal", match)
+          + f"   ({len({id(m) for m in match})} distinct booms; median |dP|/P "
+          + f"{st.median(abs(m['P'] - r['P']) / r['P'] for m, r in zip(match, fat)):.2f})")
+        for cl in BM[:4]:
+            a = [r[f"rose_{cl}"] for r in fat if r.get(f"rose_{cl}") is not None]
+            b = [m[f"rose_{cl}"] for m in match if m.get(f"rose_{cl}") is not None]
+            if a and b:
+                p = fisher_exact([[sum(a), len(a) - sum(a)], [sum(b), len(b) - sum(b)]])[1]
+                P(f"  rose_{cl}: fatal {sum(a)}/{len(a)} vs matched survived {sum(b)}/{len(b)}, Fisher p = {p:.3g} "
+                  "(booms of one world are not independent; matched with replacement)")
+    try:
+        lo, hi = (qs[len(qs) // 10], qs[min(len(qs) - 1, len(qs) * 9 // 10)]) if qs else (0, 10 ** 9)
+        plot_booms(fat, [r for r in sv if lo <= r["P"] <= hi], (lo, hi), os.path.join(out, "boom_trajectories.png"))
+        P(f"trajectories: {os.path.join(out, 'boom_trajectories.png')} (survived booms with P in the fatal 10-90% range [{lo}, {hi}])")
+    except Exception as e:
+        P(f"boom plot failed: {e}")
+
+
+def plot_booms(fat, sv, rng, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+    panels = [("pop", "population / peak"), ("parasitic", "parasitic share"), ("parasitic_xfam", "parasitic, cross-family"),
+              ("parasitic_same", "parasitic, same-family"), ("noncopier", "non-copier molecule share")]
+    offs = [o for o in TRAJ]
+    lab = lambda o: "peak" if o == 0 else f"o{o}"
+    fig, axs = plt.subplots(1, len(panels), figsize=(3.1 * len(panels), 3.0), sharex=True, constrained_layout=True)
+    for ax, (k, title) in zip(axs, panels):
+        for rs, col, name in ((sv, "#257de0", f"survived boom (n={len(sv)})"), (fat, "#f47230", f"fatal boom (n={len(fat)})")):
+            xs, md, q1, q3 = [], [], [], []
+            for o in offs:
+                v = [r.get(f"{k}@{lab(o)}") for r in rs]
+                v = [z for z in v if z is not None]
+                if len(v) >= int(os.environ.get("MINPLOT", "5")):
+                    xs.append(o / 1000); md.append(np.median(v)); q1.append(np.percentile(v, 25)); q3.append(np.percentile(v, 75))
+            ax.fill_between(xs, q1, q3, color=col, alpha=0.18, linewidth=0)
+            ax.plot(xs, md, color=col, linewidth=2, label=name)
+        ax.axvline(0, color="#9c9c9c", linewidth=0.8)
+        ax.set_title(title, fontsize=9, loc="left"); ax.set_xlabel("steps from peak (thousands)", fontsize=8)
+        ax.tick_params(labelsize=8); ax.grid(alpha=0.25, linewidth=0.5)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    axs[0].legend(fontsize=7, frameon=False, loc="lower center")
+    fig.suptitle(f"Shares around population peaks (median, IQR band); survived booms with peak {rng[0]}-{rng[1]} molecules; "
+                 "shares of productive reactions over the 5k steps up to each point", fontsize=8)
+    fig.savefig(path, dpi=130)
+
+
+def plot_heat(heat, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.colors import LogNorm
+    order = ["I2R2W2F2", "I1R2W2F2", "I2R0W1F1", "I2R0W2F1", "I2R0W1F2", "I2R0W2F2"]
+    cs = [c for c in order if c in heat]
+    fig, axs = plt.subplots(len(cs), 1, figsize=(9, 2.1 * len(cs)), sharex=True, constrained_layout=True)
+    for ax, c in zip(np.atleast_1d(axs), cs):
+        ts, M, k = heat[c]
+        A = np.array(M).T[1:81]
+        im = ax.imshow(np.maximum(A, 1e-4), aspect="auto", origin="lower", cmap="viridis", norm=LogNorm(1e-4, 1),
+                       extent=[ts[0] / 1e6, ts[-1] / 1e6, 0.5, 80.5])
+        ax.set_ylabel("length"); ax.set_title(f"{c} ({k} distinct surviving worlds)", fontsize=9, loc="left")
+    np.atleast_1d(axs)[-1].set_xlabel("step (millions)")
+    fig.colorbar(im, ax=axs, label="share of molecules (mean over worlds)", shrink=0.6)
+    fig.savefig(path, dpi=130)
+
+
+def main():
+    cmd, root, out = sys.argv[1], sys.argv[2], sys.argv[3]
+    os.makedirs(out, exist_ok=True)
+    if cmd == "nulls":
+        cmd_nulls(root, out)
+    elif cmd == "run":
+        cmd_run(root, out)
+    else:
+        sys.exit("usage: t2_analysis.py nulls|run ROOT OUT")
+    print("done", flush=True)
+
+
+if __name__ == "__main__":
+    main()

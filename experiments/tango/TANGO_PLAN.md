@@ -271,3 +271,56 @@ and a code mutant: the partner copies itself, symmetric over both orders; but pi
 variant (pi2, or a substitution in the site): the variant copies every time, either order (pi1
 never), because the variant's site alignment is the later-starting one. In an arena that favours
 site variants.
+
+**Known property of the chemistry (David, 14 Dec 2026): the empty search.** pi1/pi2 find their own
+start with `$Z`, whose complement `M` occurs nowhere in the molecule. A `$` search whose alignment is
+empty succeeds with probability 1 and puts F at position 0 of the searched strand (`search_prob` of a
+length-0 alignment; src/reaction.rs). This is how the standard chemistry behaves, not a bug to fix,
+and the design relies on it. Consequence: any mutation that puts an `M` into the molecule gives the
+search a real target, and the start is lost (about 1 in 120 such mutants stays viable).
+
+## T2 batch 1: distinct worlds and survival recounted (14 Dec 2026; `t2_equiv.py`, output `~/gpuruns/tango/t2eq`)
+
+Worlds are the same if popdy001.dat, species.tsv and copies.tsv match (matched layout and seed only).
+- **3,240 worlds, 1,510 distinct; 52 condition classes** (all 40 matched worlds identical). T1-viable
+  conditions: 640 worlds, 491 distinct, 15 classes (only I1R2W1F1 = I1R2W2F1 merges completely);
+  survivors at 2M: 71 worlds, 70 distinct. Partly identical viable pairs: I2R2W1F1 ~ I2R2W2F1 39/40,
+  I1R0W1F1 ~ I1R0W2F1 36/40, I2R0W1F1 ~ I2R0W2F1 22/40 (diverging at a median 180k), and 1-3/40
+  between I1 and I2 versions of the same R, W, F.
+- **Why W1 = W2:** W leaves its strand under W2 by an executed `^C`, or by `>C` (move W to F) when F
+  is on the partner's strand (POINTERS rule 3); F gets there only if toggleable (F2) or by falling
+  back to I's strand after I has toggled. So with F1 only an executed `^C` separates W1 from W2, and
+  every identical W pair is F1. `^C`-carrying species appeared in every identical world (carried,
+  never executed with an effect); F2 pairs almost never match, and 14/40 of I1R2W1F2 ~ I1R2W2F2
+  diverge with no `^C` species born by the first difference (the `>C` route). Carrying is not executing: an
+  execution counter would need a rerun.
+- **Survival, each distinct world once (Fisher exact, two-sided):**
+
+| contrast | raw | distinct worlds | p (distinct) |
+|---|---|---|---|
+| I2R0 F1 vs F2 (W pooled) | 37/80 vs 11/80 | 36/58 (0.62) vs 11/80 (0.14) | 5.2e-9 |
+| I2R0 F1 vs control I2R2W2F2 | 37/80 vs 12/40 (raw p 0.12) | 36/58 vs 12/40 (0.30) | 0.0022 |
+| I2R0 F2 vs control | 11/80 vs 12/40 | 11/80 vs 12/40 | 0.048 |
+| I2R0 W1 vs W2 (F pooled) | 25/80 vs 23/80 | same | 0.86 |
+| I2R0 (4 conditions) vs control | 48/160 vs 12/40 | 47/138 vs 12/40 | 0.71 |
+
+  Pooling the R0 conditions hides opposite effects: F1 (F fixed on the own strand) survives about
+  twice as often as the control, F2 about half as often. Counting duplicates understated this.
+- Note: a `--dry` check of the extended launcher on `t2b1` (every run.conf regenerated identically,
+  0 batches) appended one line to `t2b1/launch.txt` (16:00:57 UTC).
+
+## T2 batch 2 (14 Dec 2026; David: no start rule needed, sr4 and pi1 work under standard binding)
+
+Separate arms, run in this order, each all 81 conditions x WORLD1 (box) + WORLD3 (slot), the same
+seeds as batch 1 (RANDSEED 18018 + 1001 (nn - 1)), 2M steps, the paper rules, PHASED 1, normal start
+(no WEND/FEND), the same build (`~/smol-main-6bfeaaf`, tag tango-v1), the same 121-copy block with
+the seed sequence replaced (`t2_launch.sh` with `SEEDSEQ`; batching by `VIABLE`, the T1 plain-start
+viable list, `t2b2/viable_*.txt`):
+1. **sr4** `$^$?$^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH` (51), RND01-20, `~/gpuruns/tango/t2b2_sr4`
+   (T1-viable in 36 conditions).
+2. **pi1** `RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH` (61), RND01-20,
+   `~/gpuruns/tango/t2b2_pi1` (T1-viable in 28 with the plain start).
+3. **simon3**, Simon's 3-letter original `$$??$$OX$BLU>C$=?BLU>$$BLU===%}OYH` (34; `designs/selfrep.txt`),
+   the smaller arm: RND01-10 (extendable to 20 later, matched; the launcher skips finished worlds),
+   `~/gpuruns/tango/t2b2_simon3`. T1: viable nowhere by the 15/20 rule (passes 9-13 of 20 where it
+   binds), so all 81 batched as possibly alive (`viable_all.txt`, batches of 160).
