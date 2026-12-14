@@ -10,6 +10,8 @@
 //! --pointers abcd [--wend] [--fend]: POINTERS (digits: 0 partner, 1 own, 2 toggleable; default
 //! 2222) / POINTERS_WEND / POINTERS_FEND
 //! (docs/two_to_tango.md section 2).
+//! --align: print the binding alignment; --at A,P: force the binding start positions (the first
+//! molecule active, its pointers at A on its own strand and P on the partner), for designing.
 
 use smol::align::Aligner;
 use smol::reaction::{clamp_ptrs, exec_step, ChemParams, Ctx, Outcome, Pointers, Strand};
@@ -86,6 +88,14 @@ fn main() {
             std::process::exit(1);
         }),
     };
+    // --at A,P (design probe): ignore the alignment's start positions; the first molecule of each
+    // pair is active, its pointers start at A on its own strand and P on the partner's
+    let force_at: Option<(usize, usize)> = args.iter().position(|a| a == "--at").map(|i| {
+        let v: Vec<usize> = args[i + 1].split(',').map(|t| t.parse().expect("--at A,P")).collect();
+        (v[0], v[1])
+    });
+    // --align: print each pair's binding alignment (DP indexes, as in src/align.rs)
+    let show_align = args.iter().any(|a| a == "--align");
     let wend = args.iter().any(|a| a == "--wend");
     let fend = args.iter().any(|a| a == "--fend");
     if (pointers != smol::reaction::POINTERS_DEFAULT || wend || fend) && (twosided || strand || codon.is_some()) {
@@ -125,7 +135,14 @@ fn main() {
             }
             let (p, sw) = smol::bind_probability_rule(&x.1, &y.1, 0, bind_t, ctx.al, &tab);
             // old set_exec: the molecule whose alignment starts later is active
-            let (act_is_x, act_idx, pas_idx) = if sw.s1 >= sw.s2 { (true, sw.s1, sw.s2) } else { (false, sw.s2, sw.s1) };
+            let (act_is_x, act_idx, pas_idx) = match force_at {
+                Some((a, b)) => (true, a, b),
+                None if sw.s1 >= sw.s2 => (true, sw.s1, sw.s2),
+                None => (false, sw.s2, sw.s1),
+            };
+            if show_align {
+                writeln!(out, "  align {} {}: s1={} e1={} s2={} e2={} score={:.3} matches={}", x.0, y.0, sw.s1, sw.e1, sw.s2, sw.e2, sw.score, sw.matches).unwrap();
+            }
             let (an, pn) = if act_is_x { (&x.0, &y.0) } else { (&y.0, &x.0) };
             let mut own = Strand::new(if act_is_x { &x.1 } else { &y.1 }, params.maxl);
             let mut partner = Strand::new(if act_is_x { &y.1 } else { &x.1 }, params.maxl);

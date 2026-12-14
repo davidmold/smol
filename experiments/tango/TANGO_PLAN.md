@@ -183,3 +183,51 @@ To free space first, `~/gpuruns/lang` was archived to `/mnt/abackup` and release
   toggleable and W or F fixed.
 - Control I2R2W2F2 WORLD1 RND01 (seed 18018) goes extinct at 80,674, the same step as in the
   paper runs (`paper_box_ph`): a consistency check.
+
+## Self-replicator for the R-locked-on-self conditions (14 Dec 2026; design only, no arena runs)
+
+Task (David): a self-replicator for the R-locked conditions under the standard chemistry, from
+Simon's `$$$OX$BLUBO>C$=?BLUBO>$$BLUBO=====%}OYHOB` (copies itself when bound at position 0 on both
+strands; against a copy of itself the best alignment is its BLUBO, complemented OYHOB, on the
+copy's OYHOB tag: s1 = 6, s2 = 36, score 5.0, and the reaction unbinds after 6 steps with nothing
+made). Tools: `experiments/tango/selfrep.py` (alignment margins, stop-test probabilities,
+reactions) and two analysis flags in `smol-react`: `--align` (print the binding alignment) and
+`--at A,P` (force the start positions); default output unchanged.
+
+**Two problems, two changes:**
+1. **Binding position (front).** Letters never match themselves under complement, so an
+   alignment starting at (0, 0) gets only non-letter self-matches (0.5 each) on the diagonal; it
+   can reach a self-complementary letter run (RERE..., matching at shift 1) through one gap
+   (-1.333). A run of `$` aligns with itself at every shift (the rival takes it at shift 1 with no
+   gap), so the prefix cycles `$^$?`, which mismatches at shifts 1 and 2. `$`, `^` and `?` are safe
+   to execute there (`$`: F to I; `^`: toggles F unless fixed, reset by the next `$`; `?` without a
+   label: nothing while R is not at the end). Margin = anchored score minus the best alignment not
+   starting on the main diagonal (an alignment starting at (k, k) is the anchored one with k pairs
+   trimmed, always strictly lower, and is never the one reported).
+2. **The stop test.** `?BLUBO` passes with P = (score/5)^5 of OYHOB against the 5 symbols at R;
+   one position before the tag the window is `}OYHO` (score 4, P = 0.33), two before 0.08. A false
+   stop gives a copy one or two short. Simon's original makes an exact copy in **133/200** seeds
+   (66.5%) even when forced to bind at 0,0 (`--at 0,0`); analytic P(no false stop) ~0.61. Fix: the
+   test four times in a row, `?BLUBO>?BLUBO>?BLUBO>?BLUBO>`; each failure jumps back into the copy
+   loop (`>` + non-B/C moves I to F = the loop start), so a false stop needs four passes: 0.33^4 =
+   0.012 one before the tag. Analytic P(no false stop) 0.988 (three tests: 0.964).
+
+**Candidates (`designs/selfrep.txt`)**, against a copy of itself: best alignment at (0, 0) on both
+(confirmed with `--align`, the real code); self-copy over 200 seeds under POINTERS 1111 (and 2222,
+identical: the program never touches the partner):
+
+| name | sequence | len | anchored / rival / margin | P(bind) | exact copy, 200 seeds | steps/copy |
+|---|---|---|---|---|---|---|
+| sr1 | `$^$?$^$?RERERE` + body | 76 | 8.42 / 5.76 / **2.67** | 0.566 | 198/200 | 251 |
+| sr2 | `$^$?$^$?$^$?` + body (no letter run) | 74 | 7.50 / 5.00 / **2.50** | 0.541 | 198/200 | 250 |
+| sr3 | `$^$?$^RERERE` + body | 74 | 7.42 / 5.76 / **1.67** | 0.577 | 198/200 | 249 |
+
+body = `$$$OX$BLUBO>C$=?BLUBO>?BLUBO>?BLUBO>?BLUBO>$$BLUBO=====%}OYHOB` (Simon's, stop test x4).
+The three-test version of sr1 (69 symbols) made 189/200 (94.5%): too close to 18/20.
+
+**T1 rows** (`screen.py` with `designs/selfrep.txt`; `t1/selfrep_screen.tsv`, `t1/selfrep_simon16.txt`):
+all three are viable in **all 16 of Simon's LOCK_TOGGLE conditions** (19-20/20 seeds), under every
+applicable start option (WEND and FEND change nothing), including all 8 with R locked; 36 of 81
+conditions overall: any R, with I, W and F not split across strands (I own or toggleable with W, F
+own or toggleable: 24; I on the partner with W, F partner or toggleable: 12). The existing seeds'
+T1 rows are unchanged.

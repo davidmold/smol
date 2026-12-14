@@ -1,0 +1,17 @@
+LOCK_TOGGLE	condition	plain	WEND	FEND	WEND+FEND
+L_IRWF	I1R1W1F1	sr1 sr2 sr3	sr1 sr2 sr3	sr1 sr2 sr3	sr1 sr2 sr3
+L_IRW	I1R1W1F2	sr1 sr2 sr3	sr1 sr2 sr3	n/a	n/a
+L_IRF	I1R1W2F1	sr1 sr2 sr3	n/a	sr1 sr2 sr3	n/a
+L_IWF	I1R2W1F1	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	seed e21 sr1 sr2 sr3 A->B B->A	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	seed e21 sr1 sr2 sr3 A->B B->A
+L_RWF	I2R1W1F1	sr1 sr2 sr3	sr1 sr2 sr3	sr1 sr2 sr3	sr1 sr2 sr3
+L_IR	I1R1W2F2	sr1 sr2 sr3	n/a	n/a	n/a
+L_IW	I1R2W1F2	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	seed e21 sr1 sr2 sr3 A->B B->A	n/a	n/a
+L_IF	I1R2W2F1	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	n/a	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	n/a
+L_RW	I2R1W1F2	sr1 sr2 sr3	sr1 sr2 sr3	n/a	n/a
+L_RF	I2R1W2F1	sr1 sr2 sr3	n/a	sr1 sr2 sr3	n/a
+L_WF	I2R2W1F1	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	seed e21 sr1 sr2 sr3 A->B B->A	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	seed e21 sr1 sr2 sr3 A->B B->A
+L_I	I1R2W2F2	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	n/a	n/a	n/a
+L_R	I2R1W2F2	sr1 sr2 sr3	n/a	n/a	n/a
+L_W	I2R2W1F2	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	seed e21 sr1 sr2 sr3 A->B B->A	n/a	n/a
+L_F	I2R2W2F1	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	n/a	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	n/a
+L_-	I2R2W2F2	seed e57 e21 e32 e36 sr1 sr2 sr3 A->B B->A	n/a	n/a	n/a
