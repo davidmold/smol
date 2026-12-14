@@ -376,3 +376,27 @@ extinct, D I2R2W2F2 + I1R2W2F2's extinct):
   workers). The failed attempt's stderr was overwritten by the live run (same file name); cause not
   found. File heads of batch-0 worlds are intact (no NUL holes from a truncating second writer).
   Check after the arm: rerun two batch-0 worlds alone and compare byte-for-byte (deterministic).
+- Investigation (14 Dec, afternoon). Was batch 0 launched more than once, and by the chain or by the
+  launcher? There was one chain and one launcher (ps, chain log). The queue directory held one claim
+  per slot: queue/1 was created at :34.652 and queue/2 at :35.134, so card 0 claimed slot 2 *after*
+  its failed attempt. The failed process found popdy001.dat already present and exited (status 1)
+  before opening any output, so it wrote nothing. I could not reproduce it: over 10 launches against a fake
+  GPU that refuses a world with output gave correct claims every time (ext4, same launcher, same
+  queue size). Cause still unknown; most likely the two workers' `mkdir` slot claims raced in a way
+  that this filesystem should not allow.
+- Hardening (`t2_launch.sh`, installed atomically by `mv` at about 16:55 UTC, so the running sr4
+  launcher kept the old file; pi1 and simon3 use the new one; old copy kept as
+  `t2_launch.sh.pre14dec`):
+  - slot claims are made under `flock` and logged to `claims.txt` (card, slot, pid);
+  - every world in a batch is claimed (`mkdir world/.claim`) before the GPU starts; if any is
+    already claimed, the batch is skipped ("DUPLICATE CLAIM");
+  - a claimed batch that has any world already `done` is skipped ("ALREADY DONE"). Without this, a
+    second launcher re-ran finished worlds and moved their output to `interrupted_*`. The first
+    collision test caught this: 16 batches were re-run;
+  - GPU stdout and stderr now go to `batch_<first>.card<dev>.out/.err`, so a failed attempt's
+    stderr is not overwritten.
+  - Fake-GPU tests: 4 normal launches gave 18 batches, 0 refused, 0 moved. Two launchers started
+    at once on the same root, twice: 18 batches between them, 16 duplicate claims and 2
+    "already done" skipped, 0 refused, 0 moved, all 3240 done, no stale claims.
+  - Conf generation is unchanged. With the new env vars unset the launcher still regenerates every
+    t2b1 run.conf.

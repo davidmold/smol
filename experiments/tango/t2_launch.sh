@@ -82,10 +82,26 @@ for i in "${!batches[@]}"; do set -- ${batches[$i]}; echo "  batch $i: $# worlds
 [ ${#batches[@]} -gt 0 ] || { echo done; exit 0; }
 
 run_batch() {  # card worlds...
-  local dev=$1 w f ins=() t0=$(date +%s) st ts=$(date -u +%Y%m%dT%H%M%S); shift
+  local dev=$1 w f ins=() got=() t0=$(date +%s) st ts=$(date -u +%Y%m%dT%H%M%S); shift
   cd $ROOT
+  # claim every world (atomic mkdir); if any is already claimed, release ours and skip the batch
   for w in "$@"; do
-    f=$(cd $w && ls | grep -v -E '^(run\.conf|interrupted_.*)$')
+    if mkdir $w/.claim 2>/dev/null; then got+=($w); else
+      for f in "${got[@]}"; do rmdir $f/.claim; done
+      echo "$(date -u +%F' '%T) DUPLICATE CLAIM: card $dev skipped the batch starting $1 ($w already claimed)" | tee -a $R
+      return 0
+    fi
+  done
+  # a world finished since the queue was built (e.g. by another launcher) is never rerun
+  local fin=()
+  for w in "$@"; do [ -e $w/done ] && fin+=($w); done
+  if [ ${#fin[@]} -gt 0 ]; then
+    for w in "$@"; do rmdir $w/.claim; done
+    echo "$(date -u +%F' '%T) ALREADY DONE: card $dev skipped the batch starting $1 (${#fin[@]} of $# worlds finished)" | tee -a $R
+    return 0
+  fi
+  for w in "$@"; do
+    f=$(cd $w && ls | grep -v -E '^(run\.conf|interrupted_.*)$')   # (.claim is hidden from ls)
     if [ -n "$f" ]; then
       mkdir $w/interrupted_$ts && (cd $w && mv $f interrupted_$ts/)
       echo "  $w: partial output moved to interrupted_$ts" >> $R
@@ -93,21 +109,29 @@ run_batch() {  # card worlds...
     ins+=($w/run.conf)
   done
   ulimit -n 65536
-  $GPU run --device $dev --drain $DRAIN "${ins[@]}" > batch_$1.out 2> batch_$1.err; st=$?
+  $GPU run --device $dev --drain $DRAIN "${ins[@]}" > batch_$1.card$dev.out 2> batch_$1.card$dev.err; st=$?
   [ $st = 0 ] && for w in "$@"; do date -u +%F' '%T > $w/done; done
+  for w in "$@"; do rmdir $w/.claim 2>/dev/null; done
   echo "$(date -u +%F' '%T) batch of $# ($1 ..) card $dev status $st wall $(( $(date +%s) - t0 )) s" | tee -a $R
 }
 Q=$ROOT/.queue.$$; mkdir -p $Q
+# Claims (changed 14 Dec 2026 after batch 2's sr4 arm launched batch 0 on both cards at once, cause
+# not found): each claim is made under an exclusive flock on the queue and written to a claim
+# ledger (card, slot, pid); run_batch also claims each world, so a batch is never run twice.
+L=$ROOT/claims.txt
 worker() {  # card
-  local i=0 b
+  local i=0 b ok
   for b in "${batches[@]}"; do
-    i=$((i + 1)); mkdir $Q/$i 2>/dev/null || continue
+    i=$((i + 1))
+    ok=$( { flock -x 9; if mkdir $Q/$i 2>/dev/null; then echo 1; else echo 0; fi; } 9> $Q.lock )
+    echo "$(date -u +%F' '%T.%N) card $1 slot $i $( [ "$ok" = 1 ] && echo claimed || echo taken ) pid $BASHPID" >> $L
+    [ "$ok" = 1 ] || continue
     run_batch $1 $b
   done
 }
 IFS=, read -ra cards <<< "$DEVS"
 for c in "${cards[@]}"; do worker $c & done
 wait
-rm -rf $Q
+rm -rf $Q $Q.lock
 echo "$(date -u +%F' '%T) $LABEL finished: $(ls $ROOT/*/done 2>/dev/null | wc -l) of $(ls -d $ROOT/*_WORLD* | wc -l) done" | tee -a $R
 echo done
