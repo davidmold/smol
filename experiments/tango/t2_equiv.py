@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Two to Tango T2 batch 1: byte-identical worlds across conditions, and survival counting each
-distinct world once.
+"""Two to Tango T2 batch 1: byte-identical worlds across conditions, and survival by condition
+(every world counted).
 
     t2_equiv.py ROOT OUT      (writes OUT/equiv.txt, OUT/world_hash.tsv, OUT/pairs.tsv; ends "done")
 
 - A world's identity: md5 of popdy001.dat, species.tsv and copies.tsv together. Two worlds are
   the same if these match; only matched worlds (same layout and RANDSEED) can match.
 - Condition equivalence classes: conditions whose 40 matched worlds are all identical.
-- Survival by condition and class; pooled contrasts counted over distinct worlds (each distinct
-  world once), raw counts alongside; Fisher exact.
+- Survival by condition, WORLD1 and WORLD3 separately, every world counted (14 Dec 2026: the
+  distinct-world count was dropped as biased); contrasts by Fisher exact and by exact McNemar on
+  seed-matched worlds.
 - Why identical: for every pair of conditions that differ in one pointer's digit, per matched
   world: identical or not; whether any species ever present in either world carries that pointer's
   toggle (`^A` I, `^B` R, `^C` W, `^` + any other symbol or end of string F: src/reaction.rs), and
@@ -159,40 +160,54 @@ def main():
             P(f"  {a} ~ {b}: {k}/{len(units)} identical")
     if not pid:
         P("  none")
-    # survival by class
-    P("\nsurvival at 2M by condition class (T1-viable conditions; W1 = box, W3 = slot; each distinct world once within a class):")
-    P(f"  {'class':<40} {'alive raw':>10} {'alive distinct':>15}")
-    for k in classes:
-        if not viable(k[0]):
+    # survival: every world counted (no dedup: identical W1/W2 pairs are mostly early deaths, and
+    # survivors diverge later, so counting distinct worlds once biases survival; Gemini review,
+    # David 14 Dec 2026). Per condition, WORLD1 and WORLD3 separately; contrasts by Fisher exact
+    # (unmatched) and exact McNemar on seed-matched worlds (same layout and RANDSEED).
+    from scipy.stats import binomtest
+    lays = sorted({u[0] for u in units})
+    P("\nsurvival at 2M by condition (T1-viable conditions; WORLD1 = box, WORLD3 = slot; every world counted):")
+    P(f"  {'condition':<10} " + " ".join(f"{'WORLD' + l:>9}" for l in lays) + f" {'all':>7}")
+    for c in conds:
+        if not viable(c):
             continue
-        raw = [wn(c, u) for c in k for u in units]
-        dv = {}
-        for c in k:
-            for u in units:
-                dv[(u, W[wn(c, u)]["hash"])] = alive(wn(c, u))
-        P(f"  {' = '.join(k):<40} {sum(alive(n) for n in raw):>4}/{len(raw):<5} {sum(dv.values()):>8}/{len(dv)}")
-
-    def pooled(label, cs):
-        raw = [wn(c, u) for c in cs for u in units]
-        dv = {}
-        for c in cs:
-            for u in units:
-                dv[(u, W[wn(c, u)]["hash"])] = alive(wn(c, u))
-        return label, sum(alive(n) for n in raw), len(raw), sum(dv.values()), len(dv)
+        cells = []
+        for l in lays:
+            us = [u for u in units if u[0] == l]
+            cells.append(f"{sum(alive(wn(c, u)) for u in us):>3}/{len(us):<5}")
+        P(f"  {c:<10} " + " ".join(f"{x:>9}" for x in cells) + f" {sum(alive(wn(c, u)) for u in units):>3}/{len(units)}")
 
     def contrast(title, A, B):
-        a = pooled(*A); b = pooled(*B)
-        pr = fisher_exact([[a[1], a[2] - a[1]], [b[1], b[2] - b[1]]])[1]
-        pd = fisher_exact([[a[3], a[4] - a[3]], [b[3], b[4] - b[3]]])[1]
+        """A, B: lists of conditions; matched McNemar only when both sides have the same number of
+        conditions (paired condition by condition, then by layout and seed)"""
         P(f"\n{title}")
-        for x in (a, b):
-            P(f"  {x[0]:<36} raw {x[1]}/{x[2]} ({x[1] / x[2]:.2f})   distinct {x[3]}/{x[4]} ({x[3] / x[4]:.2f})")
-        P(f"  Fisher exact (two-sided): raw p = {pr:.3g}; distinct worlds p = {pd:.3g}")
-    contrast("R0 contrast F1 vs F2 (I2R0, W1 and W2 pooled):", ("I2R0W*F1", ["I2R0W1F1", "I2R0W2F1"]), ("I2R0W*F2", ["I2R0W1F2", "I2R0W2F2"]))
-    contrast("R0 contrast W1 vs W2 (I2R0, F1 and F2 pooled):", ("I2R0W1F*", ["I2R0W1F1", "I2R0W1F2"]), ("I2R0W2F*", ["I2R0W2F1", "I2R0W2F2"]))
-    contrast("R0 vs R2 among I2 W2F2 (control):", ("I2R0W2F2", ["I2R0W2F2"]), ("I2R2W2F2", ["I2R2W2F2"]))
-    contrast("I2R0 (4 conditions) vs control I2R2W2F2:", ("I2R0W*F*", ["I2R0W1F1", "I2R0W1F2", "I2R0W2F1", "I2R0W2F2"]),
-             ("I2R2W2F2", ["I2R2W2F2"]))
+        P(f"  {'worlds':<8} {'A alive':>10} {'B alive':>10} {'Fisher p':>9} | matched: {'A only':>6} {'B only':>6} {'McNemar p':>9}")
+        for l in lays + ["all"]:
+            us = [u for u in units if l == "all" or u[0] == l]
+            # Fisher: each condition's worlds once (a condition repeated for matching is not recounted)
+            a = [alive(wn(c, u)) for c in dict.fromkeys(A) for u in us]; b = [alive(wn(c, u)) for c in dict.fromkeys(B) for u in us]
+            pf = fisher_exact([[sum(a), len(a) - sum(a)], [sum(b), len(b) - sum(b)]])[1]
+            line = f"  {('WORLD' + l) if l != 'all' else 'all':<8} {sum(a):>4}/{len(a):<5} {sum(b):>4}/{len(b):<5} {pf:>9.3g} |"
+            if len(A) == len(B):
+                ao = sum(1 for ca, cb in zip(A, B) for u in us if alive(wn(ca, u)) and not alive(wn(cb, u)))
+                bo = sum(1 for ca, cb in zip(A, B) for u in us if alive(wn(cb, u)) and not alive(wn(ca, u)))
+                pm = binomtest(ao, ao + bo, 0.5).pvalue if ao + bo else 1.0
+                line += f"          {ao:>6} {bo:>6} {pm:>9.3g}"
+            else:
+                line += "          (unequal condition counts: no matched test)"
+            P(line)
+    ctl = "I2R2W2F2"
+    contrast("I2R0W1: F1 vs F2 (A = I2R0W1F1, B = I2R0W1F2)", ["I2R0W1F1"], ["I2R0W1F2"])
+    contrast("I2R0W2: F1 vs F2 (A = I2R0W2F1, B = I2R0W2F2)", ["I2R0W2F1"], ["I2R0W2F2"])
+    contrast("I2R0 F1 vs F2, W1 and W2 pooled (matched within W)", ["I2R0W1F1", "I2R0W2F1"], ["I2R0W1F2", "I2R0W2F2"])
+    contrast("I2R0 W1 vs W2, F1 and F2 pooled (matched within F)", ["I2R0W1F1", "I2R0W1F2"], ["I2R0W2F1", "I2R0W2F2"])
+    for c in ("I2R0W1F1", "I2R0W2F1", "I2R0W1F2", "I2R0W2F2"):
+        contrast(f"{c} vs control {ctl}", [c], [ctl])
+    contrast(f"I2R0 F1 (W1 and W2) vs control {ctl} (each F1 condition matched to the control's same seed)",
+             ["I2R0W1F1", "I2R0W2F1"], [ctl, ctl])
+    contrast(f"I2R0 (4 conditions) vs control {ctl}", ["I2R0W1F1", "I2R0W1F2", "I2R0W2F1", "I2R0W2F2"], [ctl] * 4)
+    P("  (pooled matched tests reuse each control world once per condition it is matched to; the"
+      " pairs are not independent, so the pooled McNemar p is optimistic; per-condition tests are the clean ones)")
     # why identical: pairs differing in one digit
     rows = []
     for a in conds:
@@ -215,7 +230,8 @@ def main():
     with open(os.path.join(OUT, "pairs.tsv"), "w") as f:
         f.write("cond_a\tcond_b\tpointer\tlayout\tseed\tidentical\ttoggle_species_first_born\tfirst_popdy_difference\tfirst_species_difference\tparents_marks\n")
         for a, b, L, u, same, ft, fd, sd in rows:
-            f.write(f"{a}\t{b}\t{L}\t{u[0]}\t{u[1]}\t{int(same)}\t{'' if ft is None else ft}\t{'' if fd is None else fd}\n")
+            f.write(f"{a}\t{b}\t{L}\t{u[0]}\t{u[1]}\t{int(same)}\t{'' if ft is None else ft}\t{'' if fd is None else fd}"
+                    f"\t{'' if sd[0] is None else sd[0]}\t{','.join(sorted(sd[1]))}\n")
     P("\nWhy identical: condition pairs differing in one pointer's digit, both T1-viable (all 40 matched worlds each).")
     P("toggle = a species carrying that pointer's toggle ever appeared in either world (carrying is not executing).")
     P(f"  {'pair':<22} {'ptr':>3} {'identical':>9} | identical: with toggle species | divergent: with toggle species born by first difference, median first difference")

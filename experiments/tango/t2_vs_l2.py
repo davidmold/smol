@@ -2,13 +2,16 @@
 """T2 R0 networks against L2's network worlds: copy-network shape, novelty and (if net_track.py
 has run) how the networks formed.
 
-    t2_vs_l2.py T2AN_DIR L2_DIR [TRACK_PREFIX] > report.txt
+    t2_vs_l2.py T2AN_DIR L2_DIR L2FAM_PREFIX [TRACK_PREFIX] > report.txt
 
 T2AN_DIR/alive_worlds.tsv (t2_analysis.py run; duplicates excluded), L2_DIR/regime/*.tsv and
 L2_DIR/l2r3/gen/<lang>/ab/ab.tsv (L2's classify.py and novelty tables; same definitions and null
 settings as T2's), TRACK_PREFIX.worlds.tsv from net_track.py (labels cond:regime:world, L2 ones
 L2_<lang>:network:<world>).
-Groups: T2 R0 networks (R digit 0, regime network), T2 control (2222), L2 networks.
+L2FAM_PREFIX.worlds.tsv: net_family.py on L2's network worlds (T2's family measures are the fam_*
+columns of alive_worlds.tsv, computed by the same net_family.family_net).
+Groups: T2 R0 networks (R digit 0, regime network), all T2 R0 survivors, T2 control (2222), L2
+networks (L2's own regime call, by its classify.py: top species not viable).
 """
 import collections
 import csv
@@ -49,18 +52,24 @@ def mw(a, b):
 
 def main():
     t2, l2 = sys.argv[1], sys.argv[2]
-    track = sys.argv[3] if len(sys.argv) > 3 else None
-    G = collections.OrderedDict((k, []) for k in ("T2 R0 network", "T2 control", "L2 network"))
+    fam = {}
+    for r in rd(sys.argv[3] + ".worlds.tsv"):
+        lang, _, w = r["label"].split(":")
+        fam[(lang[3:], w)] = r
+    track = sys.argv[4] if len(sys.argv) > 4 else None
+    G = collections.OrderedDict((k, []) for k in ("T2 R0 network", "T2 R0 all", "T2 control", "L2 network"))
+    FK = ("families", "recip_fam", "scc_fam", "scc_species", "scc_mol_share", "exact_share", "cross_exact")
     for r in rd(os.path.join(t2, "alive_worlds.tsv")):
         if r["dup"]:
             continue
         c = r["cond"]
-        row = dict(world=r["world"], cond=c, regime=r["regime"], scc=num(r["largest_scc"]),
-                   recip=num(r["recip_pairs"]), abundant=num(r["abundant"]), cross=num(r["cross_share"]),
+        row = dict(world=r["world"], cond=c, regime=r["regime"], abundant=num(r["abundant"]), cross=num(r["cross_share"]),
                    self=num(r["selfcopy_share"]), a_all=num(r["a_all"]), a_diff=num(r["a_diff"]),
-                   exact=num(r["exact_share"]))
-        if c[3] == "0" and r["regime"] == "network":
-            G["T2 R0 network"].append(row)
+                   exact=num(r["exact_share"]), **{k: num(r["fam_" + k]) for k in FK})
+        if c[3] == "0":
+            G["T2 R0 all"].append(row)
+            if r["regime"] == "network":
+                G["T2 R0 network"].append(row)
         elif c == "I2R2W2F2":
             G["T2 control"].append(row)
     ab = {}
@@ -73,17 +82,21 @@ def main():
             if r["regime"] != "network":
                 continue
             a = ab.get((r["lang"], r["world"]), {})
+            fm = fam.get((r["lang"], r["world"]), {})
             G["L2 network"].append(dict(world=f"{r['lang']}/{r['world']}", cond="L2_" + r["lang"], regime="network",
-                                        scc=num(r["largest_scc"]), recip=num(r["recip"]), abundant=num(r["abundant"]),
+                                        **{k: num(fm.get(k)) for k in FK}, abundant=num(r["abundant"]),
                                         cross=num(r["cross"]), self=num(r["self"]), a_all=num(a.get("a_all")),
                                         a_diff=num(a.get("a_all_diff")), exact=num(r["exact_share"])))
-    keys = [("largest_scc", "scc"), ("reciprocal pairs", "recip"), ("abundant species", "abundant"),
+    keys = [("families (abundant)", "families"), ("recip. family pairs", "recip_fam"), ("largest cycle: families", "scc_fam"),
+            ("  its species", "scc_species"), ("  its molecule share", "scc_mol_share"),
+            ("exact share of copies", "exact_share"), ("cross-fam exact copies", "cross_exact"), ("abundant species", "abundant"),
             ("cross-family copying", "cross"), ("self-copying", "self"), ("exact-copy share", "exact"),
             ("novelty a_all", "a_all"), ("a_all - null", "a_diff")]
-    print("== Copy-network shape and novelty: median [IQR] n; p = Mann-Whitney, T2 R0 networks vs L2 networks\n")
-    print(f"{'measure':22s}" + "".join(f"{g:>34s}" for g in G) + f"{'p R0 vs L2':>12s}")
+    print("== Copy networks by family (net_family.py: exact copies only, families at 0.25, single time points 1.5M/1.75M/2M,")
+    print("   median over the three) and novelty: median [IQR] n; p = Mann-Whitney, T2 R0 networks vs L2 networks\n")
+    print(f"{'measure':24s}" + "".join(f"{g:>34s}" for g in G) + f"{'p R0 vs L2':>12s}")
     for lab, k in keys:
-        print(f"{lab:22s}" + "".join(f"{q([r[k] for r in G[g]]):>34s}" for g in G)
+        print(f"{lab:24s}" + "".join(f"{q([r[k] for r in G[g]]):>34s}" for g in G)
               + f"{mw([r[k] for r in G['T2 R0 network']], [r[k] for r in G['L2 network']]):>12s}")
     print("\nper L2 language (network worlds):")
     by = collections.defaultdict(list)
@@ -91,7 +104,7 @@ def main():
         by[r["cond"]].append(r)
     for c in sorted(by):
         rs = by[c]
-        print(f"  {c}: n={len(rs)} scc {st.median([r['scc'] for r in rs]):.0f} recip {st.median([r['recip'] for r in rs]):.0f}"
+        print(f"  {c}: n={len(rs)} cycle families {st.median([r['scc_fam'] for r in rs if r['scc_fam'] is not None] or [0]):.0f} recip {st.median([r['recip_fam'] for r in rs if r['recip_fam'] is not None] or [0]):.0f}"
               f" a_all {st.median([r['a_all'] for r in rs if r['a_all'] is not None] or [0]):.0f}")
     print("per T2 R0 condition (network worlds):")
     by = collections.defaultdict(list)
@@ -99,7 +112,7 @@ def main():
         by[r["cond"]].append(r)
     for c in sorted(by):
         rs = by[c]
-        print(f"  {c}: n={len(rs)} scc {st.median([r['scc'] for r in rs]):.0f} recip {st.median([r['recip'] for r in rs]):.0f}"
+        print(f"  {c}: n={len(rs)} cycle families {st.median([r['scc_fam'] for r in rs if r['scc_fam'] is not None] or [0]):.0f} recip {st.median([r['recip_fam'] for r in rs if r['recip_fam'] is not None] or [0]):.0f}"
               f" a_all {st.median([r['a_all'] for r in rs if r['a_all'] is not None] or [0]):.0f}")
 
     if not track or not os.path.exists(track + ".worlds.tsv"):

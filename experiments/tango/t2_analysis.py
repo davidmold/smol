@@ -15,13 +15,18 @@ Definitions (fixed before looking at results; mine unless noted):
   reaction ends, an exact copy is made and >= 3 exact molecules come out; viable = >= 15 of 20.
 - Reaction classes (2021 definitions, as experiments/published/oe_classify.py, i.e. Stepney &
   Hickinbotham's Rstringmol reaction_type.R): each observed (active species, passive species)
-  pair is reacted in vitro under the world's POINTERS (smol-react, seed 1, MAXSTEPS 1001 as their
-  runReactionFP, mutation off; not run if P(bind) = 0). Repl1/Repl2: copies of act/pas among
-  {act out, pas out, first product} exceed the inputs (1; 2 if act == pas). act == pas: "self"
-  if Repl1 or Repl2. act != pas, with the flip reaction (pas initiating): Parasite = (Repl2 and not
-  (Repl1 or flip.Repl2)) or (Repl1 and not (Repl2 or flip.Repl1)); Mutual = (Repl2 or flip.Repl1)
-  and (Repl1 or flip.Repl2); Hypercycle = Mutual and neither self-replicates. Classes: self,
+  pair is reacted in vitro under the world's POINTERS (smol-react, MAXSTEPS 1001 as their
+  runReactionFP, mutation off), seeds 1..NSEED (5), both directions per seed. Repl1/Repl2: copies of
+  act/pas among {final act, final pas, ALL products} exceed the inputs (1; 2 if act == pas); no
+  replication if P(bind) = 0. act == pas: "self" if it replicates. act != pas, with the flip
+  reaction (pas initiating): Parasite = (Repl2 and not (Repl1 or flip.Repl2)) or (Repl1 and not
+  (Repl2 or flip.Repl1)); Mutual = (Repl1 or Repl2) and (Repl2 or flip.Repl1) and (Repl1 or
+  flip.Repl2); Hypercycle = Mutual and neither self-replicates (same seed). Each seed classifies
+  the pair; the pair's products are split over classes by the share of seeds. Classes: self,
   parasitic, mutual (incl. hypercycle; hypercycle also separately), otherrep, nonrep.
+  Changed 14 Dec 2026 after Gemini's review: was seed 1 only, the first product only, and Mutual
+  did not require the observed reaction to replicate; shares were over all products (so they summed
+  to the coverage), now over the classified products (coverage reported).
   Deviation: the 2021 papers weight every observed reaction at a record point; copies.tsv logs
   only reactions that released a product, so shares are over productive reactions, weighted by
   products. Per window, pairs are classified in descending product count until 95% of products
@@ -35,22 +40,26 @@ Definitions (fixed before looking at results; mine unless noted):
   "rose by t50": the same at t50. Parasitic reactions are reported split by family (normalised
   edit distance between the pair > 0.25: cross-family, else same-family), neither labelled as the
   real one: a truncated host fragment can fall on either side of 0.25.
-- Boom control (David, 14 Dec 2026): a boom is a population maximum over +-50k steps, >= 500
-  molecules, confirmed (50k of data after it), risen from below half of it within 200k (so t_up50
-  exists). Fatal = the death analysis's peak; survived = every other boom, in surviving worlds and
-  before the fatal peak in extinct ones. The same rose-by-the-peak test on both, compared overall,
-  by quartiles of the fatal peak size, for first booms, and against the nearest-peak survived boom
-  of each fatal one; trajectories at -40k..+40k steps (10k apart) around the peak (shares over the
-  5k steps up to each point), fatal vs survived booms with peaks in the fatal 10-90% range.
+- Boom control (David, 14 Dec 2026; revised the same day after Gemini's review): a boom is a
+  population maximum over +-50k steps, >= 500 molecules, confirmed (50k of data after it; an
+  extinct world counts as 0 molecules for 50k after extinction), risen from below half of it within
+  200k (so t_up50 exists). One definition for both fates: fatal = an extinct world's last boom,
+  survived = every other boom. The same rose-by-the-peak test on both, overall, for first booms,
+  and stratified by condition x peak size (Cochran-Mantel-Haenszel); trajectories at -40k..+40k
+  steps around the peak, drawn only at offsets where >= 80% of the group's booms have a value.
+  The death analysis keeps its own peak (the maximum over the last 200k steps), which is usually
+  but not always the fatal boom.
 - Surviving worlds: 20 windows of 100k steps; reaction classes over the last 10k steps of each
   window; length distribution of molecules every 20k steps; novelty = L2's readout (a) a_all
   (lang_readouts.py: A_w species >= 1% and >= 20 molecules at a sample, new families at 0.25,
   summed over windows 15-19) against the world's neutral null (neutral_null.py --placed --lang
   1010 --rpoint 0.0002, start 1.4M, calibration 100k: the point-mutation null of 13 Dec 2026);
-  regime as L2's classify.py (replicator: most abundant late species self-copies; network: not,
-  exact-copy share of births >= 0.5 and >= 50% of copies of abundant species made by an abundant
-  species of another family; else collapsed), with T1's self-copy rule in place of
-  smol-screen --viability (the classic language under POINTERS), late window 1.5M-2M.
+  regime (changed 14 Dec 2026): replicator if >= 50% of the late abundant molecules belong to
+  species that self-copy (T1's rule; was: the single most abundant species self-copies, as L2's
+  classify.py); else network if the exact-copy share of births >= 0.5 and >= 50% of copies of
+  abundant species are made by an abundant species of another family; else collapsed; late window
+  1.5M-2M. Copy networks: net_family.py (families at 0.25, exact copies only, single time points
+  1.5M, 1.75M, 2M; median over the three).
 - Duplicate worlds: a world whose popdy001.dat is byte-identical to the matched world (same layout
   and seed) of another condition is flagged; pooled statistics use each distinct world once.
 """
@@ -76,6 +85,10 @@ TRAJ = list(range(-40000, 40001, 10000))     # trajectory offsets around a boom'
 BCAP = 150                                    # pairs classified per boom window
 CCOVER = 0.90; CCAP = 500                     # species tested per composition (non-copier share)
 BOOMBACK = SPAN; BOOMHALF = 50000; BOOMMIN = 500
+NSEED = int(os.environ.get("NSEED", "5"))       # in-vitro seeds per pair / per self reaction
+REGIME_VIABLE = 0.5                             # replicator: abundance-weighted late viable share >= this
+TRAJMIN = 0.8                                   # plot an offset only if >= this share of the group's booms has a value
+PSTRATA = (0, 4000, 6000, 8000, 10000, 10 ** 9)  # peak-size strata (molecules)
 CLASSES = ["self", "parasitic", "mutual", "hypercycle", "otherrep", "nonrep"]
 GROUPS = [
     ("A: I1R0 (all extinct)", ["I1R0W1F1", "I1R0W1F2", "I1R0W2F1", "I1R0W2F2"]),
@@ -250,11 +263,11 @@ def extract_booms(d, tot, ts, booms, extra=None):
         for o in TRAJ:
             if t_first <= tp + o <= t_last and o:
                 pts[f"o{o}"] = tp + o
-        if fate == "fatal" and extra:
-            pts.update(extra)
         pts = {k: t for k, t in pts.items() if t is not None}
         times |= set(pts.values())
         recs.append(dict(fate=fate, P=tot[tp], tp=tp, pts=pts, pop={k: tot.get(t, 0) for k, t in pts.items()}))
+    if extra:
+        times |= {t for t in extra.values() if t is not None}
     times = sorted(times)
     pw = pair_windows(d, [(t - RWIN, t) for t in times])
     pa = pop_at(d, set(times))
@@ -277,9 +290,18 @@ def extract_death(root, n, t_ext):
     tp = max(t for t in span if tot[t] == P)
     t50 = max(t for t in span if tot[t] >= 0.5 * P)
     t20 = max(t for t in span if tot[t] >= 0.2 * P)
-    booms = [("fatal", tp)] + [("survived", t) for t in find_booms(tot, ts, ts[-1]) if t < tp]
-    recs, at = extract_booms(d, tot, ts, booms, extra=dict(t50=t50, t20=t20))
-    return dict(world=n, kind="death", t_ext=t_ext, P=P, booms=recs, at=at)
+    # booms (one definition for fatal and survived, 14 Dec 2026): find_booms on the population
+    # padded with zeros for BOOMHALF steps after extinction (so the last boom can be confirmed);
+    # fatal = the last boom of the extinct world, survived = every earlier one
+    tp_ = dict(tot); tsp = list(ts)
+    for t in range(ts[-1] + 1000, ts[-1] + BOOMHALF + 1, 1000):
+        tp_[t] = 0; tsp.append(t)
+    bs = find_booms(tp_, tsp, tsp[-1])
+    booms = ([("fatal", bs[-1])] if bs else []) + [("survived", t) for t in bs[:-1]]
+    up50 = up50_of(tot, ts, tp)
+    death = dict(pts={k: v for k, v in dict(up50=up50, peak=tp, t50=t50, t20=t20).items() if v is not None})
+    recs, at = extract_booms(d, tp_, tsp, booms, extra=death["pts"])
+    return dict(world=n, kind="death", t_ext=t_ext, P=P, booms=recs, at=at, death=death)
 
 
 def extract_alive(root, n, nullroot):
@@ -355,6 +377,8 @@ def extract_alive(root, n, nullroot):
     recip = sum(1 for y in adj for x in adj[y] if x != y and y in adj.get(x, ()) and y < x)
     selfc = sum(1 for y in adj if y in adj[y])
     sizes = [z for z in scc_sizes(sorted(abund), adj) if z >= 2]
+    import net_family
+    fnet = {str(t): v for t, v in net_family.family_net(d).items()}
     seq = load_species(d, need)
     for t, sp in pop_rows.items():
         h = collections.Counter()
@@ -373,7 +397,7 @@ def extract_alive(root, n, nullroot):
                 top=seqa[top] if top is not None else None,
                 late_A=[[seqa[s], c] for s, c in late_mols.items()],
                 eshare=eshare, copiers=sh, recip=recip, selfcopiers=selfc, largest_scc=max(sizes) if sizes else 0,
-                nabund=len(abund))
+                nabund=len(abund), fnet=fnet)
 
 
 def scc_sizes(nodes, adj):
@@ -494,30 +518,36 @@ def outs_xy(r, x_is):
 
 
 def selfrep_one(args):
+    """per seed 1..NSEED: does the self reaction replicate (copies of s among the final active,
+    final passive and ALL products exceed the 2 inputs)"""
     cond, s = args
-    rs = parse(run_react([f"R a {s}\n"], ["1001", "--final", "--seed", "1", "--pointers", cond]))
-    r = rs[0]
-    if r["pb"] <= 0:
-        return cond, s, False
-    outs = [r["fa"], r["fp"], r["prods"][0] if r["prods"] else ""]
-    return cond, s, sum(x == s for x in outs) > 2
+    res = []
+    for seed in range(1, NSEED + 1):
+        r = parse(run_react([f"R a {s}\n"], ["1001", "--final", "--seed", str(seed), "--pointers", cond]))[0]
+        outs = [r["fa"], r["fp"]] + r["prods"]
+        res.append(r["pb"] > 0 and sum(x == s for x in outs) > 2)
+    return cond, s, res
 
 
 def pair_one(args):
+    """per seed 1..NSEED, both directions: [r1, r2, f1, f2] (Repl of a and b when a initiates; of b
+    and a when b initiates), counting copies among the final strands and ALL products"""
     cond, a, b = args
-    rs = parse(run_react([f"R a {a}\n", f"R b {b}\n"], ["1001", "--final", "--seed", "1", "--pointers", cond]))
-    res = {}
-    for r in rs:
-        if r["x"] == r["y"]:
-            continue
-        if r["pb"] <= 0:
-            res[(r["x"], r["y"])] = (False, False); continue
-        sx, sy = (a, b) if r["x"] == "a" else (b, a)
-        ox, oy = outs_xy(r, r["x"])
-        outs = [ox, oy, r["prods"][0] if r["prods"] else ""]
-        res[(r["x"], r["y"])] = (sum(q == sx for q in outs) > 1, sum(q == sy for q in outs) > 1)
-    r1, r2 = res[("a", "b")]; f1, f2 = res[("b", "a")]   # flip: (b, a) order: f1 about b, f2 about a
-    return cond, a, b, [r1, r2, f1, f2]
+    out = []
+    for seed in range(1, NSEED + 1):
+        rs = parse(run_react([f"R a {a}\n", f"R b {b}\n"], ["1001", "--final", "--seed", str(seed), "--pointers", cond]))
+        res = {}
+        for r in rs:
+            if r["x"] == r["y"]:
+                continue
+            if r["pb"] <= 0:
+                res[(r["x"], r["y"])] = (False, False); continue
+            sx, sy = (a, b) if r["x"] == "a" else (b, a)
+            outs = [r["fa"], r["fp"]] + r["prods"]
+            res[(r["x"], r["y"])] = (sum(q == sx for q in outs) > 1, sum(q == sy for q in outs) > 1)
+        r1, r2 = res[("a", "b")]; f1, f2 = res[("b", "a")]   # flip: (b, a) order: f1 about b, f2 about a
+        out.append([r1, r2, f1, f2])
+    return cond, a, b, out
 
 
 def pmap(fn, items, label):
@@ -530,32 +560,47 @@ def pmap(fn, items, label):
     return out
 
 
-def classify(cond, a, b, PC, SR):
-    if a == b:
-        return "self" if SR[f"{cond}|{a}"] else "nonrep"
-    r1, r2, f1, f2 = PC[f"{cond}|{a}|{b}"]
+def classify1(r1, r2, f1, f2, sa, sb):
+    """one seed. Parasite and Mutual as the 2021 definitions, except that Mutual (and so Hypercycle)
+    now requires the observed reaction itself to replicate (r1 or r2): before 14 Dec 2026 a pair
+    whose observed reaction copied nothing could be called mutual on the flip reaction alone"""
     if (r2 and not (r1 or f2)) or (r1 and not (r2 or f1)):
         return "parasitic"
-    if (r2 or f1) and (r1 or f2):
-        return "hypercycle" if not SR[f"{cond}|{a}"] and not SR[f"{cond}|{b}"] else "mutual"
+    if (r1 or r2) and (r2 or f1) and (r1 or f2):
+        return "hypercycle" if not sa and not sb else "mutual"
     return "otherrep" if (r1 or r2) else "nonrep"
+
+
+def classify(cond, a, b, PC, SR):
+    """{class: share of the NSEED seeds}"""
+    c = collections.Counter()
+    if a == b:
+        v = SR[f"{cond}|{a}"]
+        for x in v:
+            c["self" if x else "nonrep"] += 1 / len(v)
+        return c
+    pr = PC[f"{cond}|{a}|{b}"]; sa = SR[f"{cond}|{a}"]; sb = SR[f"{cond}|{b}"]
+    for i, (r1, r2, f1, f2) in enumerate(pr):
+        c[classify1(r1, r2, f1, f2, sa[i], sb[i])] += 1 / len(pr)
+    return c
 
 
 def shares(win, cond, PC, SR):
     from rapidfuzz.distance import Levenshtein
     c = collections.Counter(); xf = 0
     for a, b, v in win["pairs"]:
-        k = classify(cond, a, b, PC, SR)
-        c[k] += v
-        # parasitic between families (normalised edit distance > 0.25, L2's family rule), as
-        # against a mutant asymmetry within one family
-        if k == "parasitic" and Levenshtein.normalized_distance(a, b) > 0.25:
-            xf += v
+        for k, w in classify(cond, a, b, PC, SR).items():
+            c[k] += v * w
+            # parasitic between families (normalised edit distance > 0.25, L2's family rule), as
+            # against a mutant asymmetry within one family
+            if k == "parasitic" and Levenshtein.normalized_distance(a, b) > 0.25:
+                xf += v * w
     tot = win["total"]; cov = sum(c.values())
-    if not tot:
+    if not tot or not cov:
         return None
-    r = {k: c[k] / tot for k in CLASSES}
-    r["parasitic_xfam"] = xf / tot
+    # shares of the classified products (normalised by coverage, 14 Dec 2026); coverage reported
+    r = {k: c[k] / cov for k in CLASSES}
+    r["parasitic_xfam"] = xf / cov
     r["parasitic_same"] = r["parasitic"] - r["parasitic_xfam"]
     r["mutual_all"] = r["mutual"] + r["hypercycle"]
     r["coverage"] = cov / tot; r["products"] = tot
@@ -613,8 +658,8 @@ def cmd_run(root, out):
     X = {n: json.load(open(os.path.join(out, "extract", n + ".json"))) for n in ws}
     cond = {n: digits(NAME.match(n).group(1)) for n in ws}
     # what to react
-    VI = Cache(os.path.join(out, "cache_viable.tsv")); SR = Cache(os.path.join(out, "cache_selfrep.tsv"))
-    PC = Cache(os.path.join(out, "cache_pairs.tsv"))
+    VI = Cache(os.path.join(out, "cache_viable.tsv")); SR = Cache(os.path.join(out, f"cache_selfrep_s{NSEED}.tsv"))
+    PC = Cache(os.path.join(out, f"cache_pairs_s{NSEED}.tsv"))
     need_v = collections.defaultdict(set); need_p = set(); need_s = set()
     for n, x in X.items():
         c = cond[n]
@@ -693,9 +738,8 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
             continue
         c = cond[n]
         r = dict(world=n, cond=name(c), layout="W" + NAME.match(n).group(6), dup=dup.get(n, ""), t_ext=x["t_ext"], P=x["P"])
-        fb = [b for b in x["booms"] if b["fate"] == "fatal"][0]
         for k in ("up50", "peak", "t50", "t20"):
-            t = fb["pts"].get(k)
+            t = x["death"]["pts"].get(k)
             r[f"t_{k}"] = t
             m = point(x, t, c, PC, SR, VI)
             for cl in ("noncopier", "comp_coverage", "self", "parasitic", "parasitic_xfam", "parasitic_same", "mutual_all",
@@ -759,8 +803,18 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
         late_tot = sum(v for _, v in x["late_A"])
         r["late_viable_share"] = sum(v for s, v in x["late_A"] if VI[f"{c}|{s}"]) / late_tot if late_tot else None
         r["exact_share"] = x["eshare"]; r["cross_share"] = x["copiers"]["cross"]; r["selfcopy_share"] = x["copiers"]["self"]
-        r["regime"] = "replicator" if top_v else ("network" if x["eshare"] >= 0.5 and x["copiers"]["cross"] >= 0.5 else "collapsed")
-        r["recip_pairs"] = x["recip"]; r["largest_scc"] = x["largest_scc"]; r["abundant"] = x["nabund"]
+        r["top_viable"] = int(bool(top_v))
+        # regime on the abundance-weighted viable share of the late abundant species (14 Dec 2026;
+        # was: the single most abundant species self-copies)
+        lv = r["late_viable_share"]
+        r["regime"] = ("replicator" if lv is not None and lv >= REGIME_VIABLE else
+                       ("network" if x["eshare"] >= 0.5 and x["copiers"]["cross"] >= 0.5 else "collapsed"))
+        r["regime_old"] = "replicator" if top_v else ("network" if x["eshare"] >= 0.5 and x["copiers"]["cross"] >= 0.5 else "collapsed")
+        r["recip_pairs_sp"] = x["recip"]; r["largest_scc_sp"] = x["largest_scc"]; r["abundant"] = x["nabund"]
+        import net_family
+        fs = net_family.summary({int(t): v for t, v in x["fnet"].items()})
+        for k in net_family.MEASURES:
+            r[f"fam_{k}"] = fs[k]
         h = x["lens"].get(str(NW * WLEN), {})
         tot = sum(h.values()); acc = 0; ml = None
         for L in sorted(h, key=int):
@@ -798,8 +852,12 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
             ("novelty a_all", lambda r: r["a_all"]), ("point null", lambda r: r["a_null"]), ("a_all - null", lambda r: r["a_diff"]),
             ("median length 2M", lambda r: r["median_len_2M"]), ("top species length", lambda r: r["top_len"]),
             ("late viable share", lambda r: r["late_viable_share"]), ("exact share of births", lambda r: r["exact_share"]),
-            ("cross-family copy share", lambda r: r["cross_share"]), ("reciprocal pairs", lambda r: r["recip_pairs"]),
-            ("largest SCC", lambda r: r["largest_scc"])]
+            ("cross-family copy share", lambda r: r["cross_share"]),
+            ("families (abundant)", lambda r: r["fam_families"]), ("recip. family pairs", lambda r: r["fam_recip_fam"]),
+            ("largest cycle: families", lambda r: r["fam_scc_fam"]), ("  its species", lambda r: r["fam_scc_species"]),
+            ("  its molecule share", lambda r: r["fam_scc_mol_share"]), ("exact share of copies", lambda r: r["fam_exact_share"]),
+            ("cross-fam exact copies", lambda r: r["fam_cross_exact"]),
+            ("(old) recip. sp. pairs", lambda r: r["recip_pairs_sp"]), ("(old) largest SCC sp.", lambda r: r["largest_scc_sp"])]
     groups = SG + [(c, [c]) for c in SG[0][1]]
     P(f"{'measure':<24}" + "".join(f"{g[0]:>22}" for g in groups))
     for k, fn in keys:
@@ -814,6 +872,11 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
                                   f"/{sum(1 for r in al if r['cond'] in g[1] and not r['dup'] and r['a_diff'] is not None)}" for g in groups))
     P("regimes:    " + "  ".join(f"{g[0]} " + ",".join(f"{k} {v}" for k, v in sorted(collections.Counter(
         r['regime'] for r in al if r['cond'] in g[1] and not r['dup']).items())) for g in groups))
+    P("(old rule): " + "  ".join(f"{g[0]} " + ",".join(f"{k} {v}" for k, v in sorted(collections.Counter(
+        r['regime_old'] for r in al if r['cond'] in g[1] and not r['dup']).items())) for g in groups))
+    P(f"regime: replicator if the abundance-weighted viable share of the late abundant species >= {REGIME_VIABLE}; "
+      "else network if exact share of births >= 0.5 and cross-family copying >= 0.5; else collapsed. "
+      "Family networks (net_family.py): median over 1.5M, 1.75M, 2M of single-point measures, exact copies only, families at 0.25.")
     boom_section(P, out, ws, dup, X, cond, name, VI, PC, SR)
     # length heat maps (per condition, pooled over its distinct surviving worlds: mean of per-world shares)
     heat = {}
@@ -885,10 +948,12 @@ def boom_section(P, out, ws, dup, X, cond, name, VI, PC, SR):
         return (f"{label:<40} {len(rs):>5} {len({r['world'] for r in rs}):>5} {med([r['P'] for r in rs], '{:.0f}'):>6} | "
                 + " ".join(f"{frac(rs, 'rose_' + cl):>9}" for cl in BM[:4]) + " | "
                 + " ".join(f"{med([r.get('d_' + cl) for r in rs]):>6}" for cl in BM[:4]))
-    P("\n=== Boom control: does the parasite rise predict death or accompany every boom? (distinct worlds only) ===")
+    P("\n=== Boom control: does the parasite rise separate fatal from survived booms? (distinct worlds only) ===")
     P(f"boom = a population maximum over +-{BOOMHALF // 1000}k steps, >= {BOOMMIN} molecules, risen from below half of it within "
-      f"{BOOMBACK // 1000}k; fatal = the last peak of an extinct world (the death analysis's peak); survived = every other boom "
+      f"{BOOMBACK // 1000}k (one definition for both fates; an extinct world's population is taken as 0 for {BOOMHALF // 1000}k after "
+      "extinction so its last boom can be confirmed); fatal = the last boom of an extinct world; survived = every other boom "
       "(surviving worlds, and earlier booms of extinct worlds). rose = share at the peak >= share at up50 + 0.10")
+    P(f"extinct worlds without a qualifying fatal boom: {sum(1 for n in ws if not dup.get(n) and X[n]['kind'] == 'death' and not any(b['fate'] == 'fatal' for b in X[n]['booms']))}")
     hd = (f"{'booms':<40} {'n':>5} {'worlds':>5} {'P med':>6} | rose by peak: parasitic  crossfam  samefam  noncop | "
           f"median change up50->peak: para crossf samef noncop")
     P(hd)
@@ -896,40 +961,58 @@ def boom_section(P, out, ws, dup, X, cond, name, VI, PC, SR):
                       ("fatal, world's first boom", [r for r in fat if r["first"]]),
                       ("survived, world's first boom", [r for r in sv if r["first"]])):
         P(line(label, rs))
-    # peak-size strata: quartiles of the fatal peaks
-    qs = sorted(r["P"] for r in fat)
-    if len(qs) >= 4:
-        cut = [qs[len(qs) * i // 4] for i in (1, 2, 3)]
-        edges = [0] + cut + [10 ** 9]
-        P("by peak size (fatal-peak quartiles):")
-        for i in range(4):
-            lo, hi = edges[i], edges[i + 1]
-            P(line(f"  fatal    P in [{lo}, {hi})", [r for r in fat if lo <= r["P"] < hi]))
-            P(line(f"  survived P in [{lo}, {hi})", [r for r in sv if lo <= r["P"] < hi]))
-    # nearest-peak matching (with replacement)
-    if fat and sv:
-        svs = sorted(sv, key=lambda r: r["P"])
-        import bisect
-        Ps = [r["P"] for r in svs]
-        match = []
-        for r in fat:
-            i = bisect.bisect_left(Ps, r["P"])
-            cand = [svs[j] for j in (i - 1, i) if 0 <= j < len(svs)]
-            match.append(min(cand, key=lambda q: abs(q["P"] - r["P"])))
-        P(line("survived, nearest-P match to each fatal", match)
-          + f"   ({len({id(m) for m in match})} distinct booms; median |dP|/P "
-          + f"{st.median(abs(m['P'] - r['P']) / r['P'] for m, r in zip(match, fat)):.2f})")
-        for cl in BM[:4]:
-            a = [r[f"rose_{cl}"] for r in fat if r.get(f"rose_{cl}") is not None]
-            b = [m[f"rose_{cl}"] for m in match if m.get(f"rose_{cl}") is not None]
-            if a and b:
-                p = fisher_exact([[sum(a), len(a) - sum(a)], [sum(b), len(b) - sum(b)]])[1]
-                P(f"  rose_{cl}: fatal {sum(a)}/{len(a)} vs matched survived {sum(b)}/{len(b)}, Fisher p = {p:.3g} "
-                  "(booms of one world are not independent; matched with replacement)")
-    # first booms only (one per world, no reuse), by peak size: the cleanest control, since survived
-    # booms are otherwise mostly later booms of established worlds (higher, from ~65% of the peak)
+    xa = [r["rose_parasitic"] for r in fat if r["first"] and r.get("rose_parasitic") is not None]
+    xb = [r["rose_parasitic"] for r in sv if r["first"] and r.get("rose_parasitic") is not None]
+    if xa and xb:
+        P(f"first booms, parasitic share rose by the peak: fatal {sum(xa)}/{len(xa)} vs survived {sum(xb)}/{len(xb)}, Fisher p "
+          f"{fisher_exact([[sum(xa), len(xa) - sum(xa)], [sum(xb), len(xb) - sum(xb)]])[1]:.3g} (pooled over conditions and peak "
+          "sizes; the earlier reading 'the rise accompanies almost every first boom' did not follow from these counts). "
+          "Within condition and peak size: below.")
+    # stratified: condition x peak size, Cochran-Mantel-Haenszel
+    from scipy.stats import chi2
+
+    def cmh(rs, cl):
+        """rs: booms; strata (cond, peak bin); 2x2 per stratum: fatal/survived x rose/not"""
+        S = collections.defaultdict(lambda: [0, 0, 0, 0])
+        for r in rs:
+            v = r.get(f"rose_{cl}")
+            if v is None:
+                continue
+            k = (r["cond"], next(i for i in range(len(PSTRATA) - 1) if PSTRATA[i] <= r["P"] < PSTRATA[i + 1]))
+            S[k][(0 if r["fate"] == "fatal" else 2) + (0 if v else 1)] += 1
+        num = den = va = ea = sa = 0.0; inf = []
+        for k, (a_, b_, c_, d_) in sorted(S.items()):
+            n = a_ + b_ + c_ + d_
+            if a_ + b_ == 0 or c_ + d_ == 0 or n < 2:
+                continue
+            inf.append((k, a_, b_, c_, d_))
+            sa += a_; ea += (a_ + b_) * (a_ + c_) / n
+            va += (a_ + b_) * (c_ + d_) * (a_ + c_) * (b_ + d_) / (n * n * (n - 1))
+            num += a_ * d_ / n; den += b_ * c_ / n
+        if not inf or va == 0:
+            return inf, None, None
+        stat = (abs(sa - ea) - 0.5) ** 2 / va
+        return inf, (num / den if den else float("inf")), chi2.sf(stat, 1)
+
+    bins = lambda i: f"[{PSTRATA[i]}, {PSTRATA[i + 1] if PSTRATA[i + 1] < 10 ** 9 else 'inf'})"
+    for label, rs in (("first booms (one per world)", [r for r in B if r["first"]]), ("all booms", B)):
+        P(f"\nStratified by condition x peak size {list(PSTRATA[1:-1])} ({label}); Cochran-Mantel-Haenszel "
+          "(continuity-corrected), only strata holding both fatal and survived booms:")
+        for cl in ("parasitic", "parasitic_xfam", "noncopier"):
+            inf, orr, p = cmh(rs, cl)
+            fa = sum(x[1] for x in inf); fn = sum(x[1] + x[2] for x in inf)
+            sa_ = sum(x[3] for x in inf); sn = sum(x[3] + x[4] for x in inf)
+            P(f"  rose_{cl}: {len(inf)} informative strata; within them fatal {fa}/{fn} vs survived {sa_}/{sn}; "
+              f"MH odds ratio {'-' if orr is None else f'{orr:.3g}'}, p {'-' if p is None else f'{p:.3g}'}")
+        inf, _, _ = cmh(rs, "parasitic")
+        P("  strata (parasitic rose by the peak): condition, peak bin: fatal rose/n | survived rose/n")
+        for (c, i), a_, b_, c_, d_ in inf:
+            P(f"    {c} {bins(i):<16} {a_:>3}/{a_ + b_:<3} | {c_:>3}/{c_ + d_:<3}")
+        if label.startswith("all"):
+            P("  (booms of one world are not independent; the first-boom test is the clean one)")
+    # first booms only (one per world), by peak size alone (as before)
     ff = [r for r in fat if r["first"]]; sf = [r for r in sv if r["first"]]
-    P("first booms only (one per world), by peak size; Fisher exact two-sided:")
+    P("\nfirst booms only (one per world), by peak size (all conditions pooled); Fisher exact two-sided:")
     for lo_, hi_ in ((0, 4000), (4000, 6000), (6000, 8000), (8000, 10000), (10000, 10 ** 9), (4000, 10000)):
         a = [r for r in ff if lo_ <= r["P"] < hi_]; b = [r for r in sf if lo_ <= r["P"] < hi_]
         ln = f"  P [{lo_}, {hi_ if hi_ < 10 ** 9 else 'inf'}): fatal {len(a):>3}, survived {len(b):>3} |"
@@ -942,10 +1025,12 @@ def boom_section(P, out, ws, dup, X, cond, name, VI, PC, SR):
     try:
         sel = lambda r: 4000 <= r["P"] < 10000
         plot_booms([r for r in ff if sel(r)], [r for r in sf if sel(r)], (4000, 9999), os.path.join(out, "boom_trajectories_first.png"))
-        P(f"first-boom trajectories: {os.path.join(out, 'boom_trajectories_first.png')} (first booms, peak 4000-9999, both fates)")
+        P(f"first-boom trajectories: {os.path.join(out, 'boom_trajectories_first.png')} (first booms, peak 4000-9999, both fates; "
+          f"an offset is drawn only where >= {TRAJMIN:.0%} of the group's booms have a value)")
     except Exception as e:
         P(f"first-boom plot failed: {e}")
     try:
+        qs = sorted(r["P"] for r in fat)
         lo, hi = (qs[len(qs) // 10], qs[min(len(qs) - 1, len(qs) * 9 // 10)]) if qs else (0, 10 ** 9)
         plot_booms(fat, [r for r in sv if lo <= r["P"] <= hi], (lo, hi), os.path.join(out, "boom_trajectories.png"))
         P(f"trajectories: {os.path.join(out, 'boom_trajectories.png')} (survived booms with P in the fatal 10-90% range [{lo}, {hi}])")
@@ -969,7 +1054,9 @@ def plot_booms(fat, sv, rng, path):
             for o in offs:
                 v = [r.get(f"{k}@{lab(o)}") for r in rs]
                 v = [z for z in v if z is not None]
-                if len(v) >= int(os.environ.get("MINPLOT", "5")):
+                # censoring: an offset is drawn only if most of the group's booms have a value there
+                # (before the world's first sample, or after extinction for shares, there is none)
+                if len(v) >= int(os.environ.get("MINPLOT", "5")) and len(v) >= TRAJMIN * len(rs):
                     xs.append(o / 1000); md.append(np.median(v)); q1.append(np.percentile(v, 25)); q3.append(np.percentile(v, 75))
             ax.fill_between(xs, q1, q3, color=col, alpha=0.18, linewidth=0)
             ax.plot(xs, md, color=col, linewidth=2, label=name)

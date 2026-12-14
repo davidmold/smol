@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Copy networks between families at single time points, from exact copies only. The same code is
+used for T2's surviving worlds (via t2_analysis.py) and for L2's network worlds (CLI).
+
+    net_family.py OUT.tsv LABEL=WORLD_DIR [LABEL=WORLD_DIR ...]     (ends with "done")
+
+Definitions (fixed 14 Dec 2026, after Gemini's review of the batch-1 analysis, before looking):
+- Time points T = 1.5M, 1.75M, 2.0M. At each point t:
+  - nodes: the families (single-linkage at normalised edit distance 0.25, families.cluster) of the
+    abundant species at t (popdy sample at t: >= 1% of molecules and >= 20 molecules, as L2);
+  - events: copies.tsv rows with t - 10k < step <= t whose product is identical to one of the
+    reactants (an exact copy: product == passive or product == active; copies.tsv does not record
+    which strand R read, so the template is taken to be the reactant the product equals),
+    weighted by placed products; the copier is the active species, the copied species the product;
+  - copies of family G's abundant species: all exact copies of them, by any copier (abundant or
+    rare, any family); edge F -> G (F != G, F an abundant family) if F's copies of G are >= 5% of
+    them (L2's classify.py threshold, now between families);
+  - reciprocal pairs: unordered family pairs with edges both ways; largest cycle: the largest
+    strongly connected component of the family graph (number of families, and the abundant
+    species and molecules in it); also the number of families, the exact-copy share of all copies
+    of abundant species in the window, and the cross-family share of exact copies of abundant
+    species.
+- Per world, the median of each measure over the three points is reported (OUT.worlds.tsv).
+"""
+import collections
+import gzip
+import os
+import statistics as st
+import sys
+
+sys.path.insert(0, os.path.expanduser(os.environ.get("TOOLS", "~/smol-lang/tools")))
+from families import cluster  # noqa: E402
+
+TIMES = (1500000, 1750000, 2000000)
+WIN = 10000; THRESH = 0.25; EDGE = 0.05
+MEASURES = ("families", "recip_fam", "scc_fam", "scc_species", "scc_mol_share", "exact_share", "cross_exact")
+
+
+def op(d, f):
+    p = os.path.join(d, f)
+    return gzip.open(p + ".gz", "rt") if os.path.exists(p + ".gz") else open(p)
+
+
+def scc_list(nodes, adj):
+    """Tarjan (iterative): list of components (lists of nodes)"""
+    index = {}; low = {}; on = set(); stack = []; out = []; i = 0
+    for v in nodes:
+        if v in index:
+            continue
+        work = [(v, iter(sorted(adj.get(v, ()))))]; index[v] = low[v] = i; i += 1; stack.append(v); on.add(v)
+        while work:
+            u, it = work[-1]; nxt = next(it, None)
+            if nxt is not None:
+                if nxt not in index:
+                    index[nxt] = low[nxt] = i; i += 1; stack.append(nxt); on.add(nxt)
+                    work.append((nxt, iter(sorted(adj.get(nxt, ())))))
+                elif nxt in on:
+                    low[u] = min(low[u], index[nxt])
+            else:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[u])
+                if low[u] == index[u]:
+                    comp = []
+                    while True:
+                        w = stack.pop(); on.discard(w); comp.append(w)
+                        if w == u:
+                            break
+                    out.append(comp)
+    return out
+
+
+def family_net(d, times=TIMES, win=WIN):
+    """{t: measures} for world directory d"""
+    times = [t for t in times]
+    pop = {t: {} for t in times}
+    for l in op(d, "popdy001.dat"):
+        p = l.split(",")
+        if len(p) >= 3:
+            t = int(p[0])
+            if t in pop:
+                pop[t][int(p[1])] = int(p[2])
+    ab = {}
+    for t, sp in pop.items():
+        n = sum(sp.values()); lim = max(20, 0.01 * n)
+        ab[t] = {s: c for s, c in sp.items() if c >= lim}
+    need = set().union(*ab.values()) if ab else set()
+    seq = {}
+    for l in op(d, "species.tsv"):
+        f = l.rstrip("\n").split("\t")
+        if len(f) >= 5 and int(f[0]) in need:
+            seq[int(f[0])] = f[4]
+    fam = {t: (cluster(sorted(A), seq, THRESH) if A else {}) for t, A in ab.items()}
+    ex = {t: collections.Counter() for t in times}      # (copier, copied) -> exact placed copies
+    allc = collections.Counter()                          # t -> all placed copies of abundant species
+    hi = max(times); lo = min(times) - win
+    for l in op(d, "copies.tsv"):
+        f = l.rstrip("\n").split("\t")
+        if len(f) < 7 or not f[0].isdigit():
+            continue
+        s = int(f[0])
+        if s <= lo:
+            continue
+        if s > hi:
+            break
+        a, pz, x, k = int(f[1]), int(f[2]), int(f[3]), int(f[6])
+        if k <= 0:
+            continue
+        for t in times:
+            if t - win < s <= t and x in ab[t]:
+                allc[t] += k
+                if x == pz or x == a:
+                    ex[t][(a, x)] += k
+    out = {}
+    for t in times:
+        A = ab[t]; F = fam[t]
+        if not A:
+            out[t] = None; continue
+        recv = collections.Counter(); fe = collections.Counter(); exa = 0; cross = 0
+        for (a, x), k in ex[t].items():
+            g = F[x]; recv[g] += k; exa += k
+            if a in A:
+                fa = F[a]
+                if fa != g:
+                    fe[(fa, g)] += k; cross += k
+        adj = collections.defaultdict(set)
+        for (fa, g), k in fe.items():
+            if k >= EDGE * recv[g]:
+                adj[fa].add(g)
+        nodes = sorted(set(F.values()))
+        recip = sum(1 for fa in adj for g in adj[fa] if fa < g and fa in adj.get(g, ()))
+        comps = [c for c in scc_list(nodes, adj) if len(c) >= 2]
+        big = max(comps, key=len) if comps else []
+        bs = set(big)
+        spc = [s for s in A if F[s] in bs]
+        out[t] = dict(families=len(nodes), recip_fam=recip, scc_fam=len(big), scc_species=len(spc),
+                      scc_mol_share=sum(A[s] for s in spc) / sum(A.values()),
+                      exact_share=exa / allc[t] if allc[t] else None, cross_exact=cross / exa if exa else None)
+    return out
+
+
+def summary(net):
+    rows = [v for v in net.values() if v]
+    s = {}
+    for k in MEASURES:
+        v = [r[k] for r in rows if r[k] is not None]
+        s[k] = st.median(v) if v else None
+    return s
+
+
+def fm(v):
+    return "" if v is None else (f"{v:.3f}" if isinstance(v, float) else str(v))
+
+
+def main():
+    out = sys.argv[1]
+    with open(out, "w") as f, open(out.replace(".tsv", "") + ".worlds.tsv", "w") as g:
+        f.write("label\tt\t" + "\t".join(MEASURES) + "\n")
+        g.write("label\t" + "\t".join(MEASURES) + "\n")
+        for a in sys.argv[2:]:
+            lab, d = a.split("=", 1)
+            net = family_net(d)
+            for t, r in net.items():
+                f.write(f"{lab}\t{t}\t" + "\t".join(fm(r[k]) if r else "" for k in MEASURES) + "\n")
+            s = summary(net)
+            g.write(lab + "\t" + "\t".join(fm(s[k]) for k in MEASURES) + "\n")
+            f.flush(); g.flush()
+            print(f"{lab}: " + " ".join(f"{k} {fm(s[k])}" for k in MEASURES), flush=True)
+    print("done", flush=True)
+
+
+if __name__ == "__main__":
+    main()

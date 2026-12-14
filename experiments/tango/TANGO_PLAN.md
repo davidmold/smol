@@ -400,3 +400,74 @@ extinct, D I2R2W2F2 + I1R2W2F2's extinct):
     "already done" skipped, 0 refused, 0 moved, all 3240 done, no stale claims.
   - Conf generation is unchanged. With the new env vars unset the launcher still regenerates every
     t2b1 run.conf.
+
+## T2 batch 1 analysis, revised after Gemini's review (14 Dec 2026; David verified the main points)
+
+Output: `~/gpuruns/tango/t2an2` (report.txt; the old `t2an` is kept), `t2eq2/equiv.txt` (survival),
+`t2net/` (family networks, formation tracking, `t2_vs_l2.txt`). No new runs.
+
+- **Survival.** Every world is counted now; the distinct-world dedup was biased, because identical
+  W1/W2 pairs are mostly early deaths. Results are per condition and per layout, with Fisher and
+  exact McNemar on seed-matched worlds.
+  - I2R0 F1 > F2 holds within each condition:
+    - W1: 19/40 vs 6/40, Fisher 0.0033, McNemar 15:2, p 0.0024;
+    - W2: 18/40 vs 5/40, Fisher 0.0026, McNemar 16:3, p 0.0044.
+  - It comes from WORLD3 (11/20 vs 2/20 in both). WORLD1 gives 8/20 vs 4/20 and 7/20 vs 3/20, p ≈ 0.3.
+  - F1 vs control is not significant per condition: 19/40 and 18/40 vs 12/40, Fisher 0.17 and 0.25,
+    McNemar 0.21 and 0.29.
+  - Pooled F1 vs control: 37/80 vs 12/40, Fisher 0.12.
+  - **This withdraws the earlier "R0 F1 vs control 36/58 vs 12/40, p 0.002"; it was an artefact of the dedup.**
+- **Classifier.**
+  - 5 seeds, both directions per seed, counting all products.
+  - Mutual requires the observed reaction to replicate.
+  - A pair's products are split by the share of seeds giving each class.
+  - Shares are normalised by coverage.
+  - Regime: replicator if >= 50% of the late abundant molecules belong to self-copiers.
+  - Effects:
+    - Parasitic shares rise a little everywhere. Death run-up at the peak: 0.50 → 0.61 (A),
+      0.45 → 0.55 (B), 0.48 → 0.59 (C), 0.39 → 0.48 (D).
+    - Control survivors: self 0.32 → 0.45, parasitic 0.20 → 0.28, so the R0-vs-control parasitic
+      difference is gone (0.28 vs 0.28, p 0.35).
+    - R0 hypercycle 0.55 → 0.62 (control 0.00).
+    - Regimes move by one world each: R0 network 41 → 42, replicator 2 → 1; control replicator
+      6 → 7; I1R2W2F2 replicator 8 → 9.
+    - Death-analysis conclusions unchanged.
+- **Boom control.** One definition now applies to both fates: an extinct world counts as 0 for 50k
+  steps after extinction, so its last boom can be confirmed; that last boom is the fatal one.
+  - First booms: parasitic share rose by the peak in 367/384 fatal vs 60/107 survived, Fisher p 6e-22.
+    Under the old definition it was 362/392 vs 42/99.
+  - **The earlier reading ("the rise accompanies almost every first boom") was wrong. The rise
+    separates the two fates.**
+  - It survives stratification by condition x peak size (CMH):
+    - first booms: 34 informative strata, 195/206 vs 56/91, MH OR 3.5, p 0.008;
+      cross-family OR 2.8, p 0.05;
+    - all booms: OR 4.1, p 2e-7.
+  - Contrast is strongest for large peaks (>= 10k: 19/21 vs 5/37) and weakest at 6-8k (69/79 vs 15/19).
+  - The rise starts alike in both fates. The fates part after the peak: at +20k, 0.87 (fatal) vs 0.61 (survived).
+  - Trajectory plot: an offset is drawn only where >= 80% of the group's booms have a value
+    (this removes the early-boom censoring at -30k/-40k).
+- **Networks by family** (`net_family.py`):
+  - Method: exact copies only (product identical to a reactant), families at 0.25, single time
+    points 1.5M/1.75M/2M, median over the three.
+  - The old species-level "28-species SCC, 71 reciprocal pairs" in R0 is mostly the members of two
+    families copying each other.
+  - R0 networks: largest cycle 2 families [2, 3], 39/42 have >= 2, 14/42 have >= 3. It holds
+    12.5 species and 55% of molecules; 1 reciprocal family pair [1, 2]; cross-family share of
+    exact copies 0.49. Control: no family cycle (0 [0, 0]).
+  - L2 networks (L2's own regime call, not re-classified): cycle 2 [0, 2]; 36/53 have >= 2, none >= 3.
+    - Languages 2100 (n = 12) and 2010 have no family cycle at these points.
+    - Cross-family share of exact copies 0.72.
+  - So R0 cycles are as large as L2's or a little larger (p 3e-6). Their copying is less
+    cross-family (0.49 vs 0.72), with half the abundant species (180 vs 364).
+  - R0 has far less novelty: a_all - null 2.5 vs 31 (p 1e-15; same readout and point null).
+- **Formation** (`net_track.py`, L2's 50k-bin rules):
+  - L2: all 53 reach two-family onset (median 1.2M). Self-copying is high until the network appears
+    (median 0.48 in the 4 bins before cross_up), then cross takes over within a bin: cross first 32,
+    self first 11, together 10. The population dips below half in 9.
+  - R0 networks: 24/42 reach onset (median 1.22M), and 13 never pass the 4-bin cross >= 0.5 run.
+    Self-copying is usually already gone (median 0.04 before cross_up): self first 18, cross first
+    7, together 4. The population hardly dips (1 below half).
+  - Self first: R0 18/42 vs L2 11/53, Fisher 0.026.
+  - Reading: L2 networks replace a self-copying population. R0 networks form in worlds where
+    self-copying has already gone, as R locked on the partner makes self-copy rare. They are the
+    same shape (two families) but a different route.
