@@ -18,6 +18,7 @@
   never toggled; presence does not prove it was.
 """
 import collections
+import gzip
 import hashlib
 import itertools
 import os
@@ -31,6 +32,13 @@ from scipy.stats import fisher_exact
 ROOT, OUT = sys.argv[1], sys.argv[2]
 NAME = re.compile(r"^(I(.)R(.)W(.)F(.))_WORLD(\d)_RND(\d\d)$")
 FILES = ("popdy001.dat", "species.tsv", "copies.tsv")
+
+
+def op(d, f, mode="rt"):
+    """a world's log, gzipped (GZIPLOGS, or compressed in place) or not; hashes and comparisons
+    use the decompressed bytes, so they are the same either way"""
+    p = os.path.join(d, f)
+    return gzip.open(p + ".gz", mode) if os.path.exists(p + ".gz") else open(p, mode.replace("t", ""))
 PTR = "IRWF"
 
 
@@ -48,11 +56,11 @@ def scan(n):
     d = os.path.join(ROOT, n)
     h = hashlib.md5()
     for f in FILES:
-        with open(os.path.join(d, f), "rb") as fh:
+        with op(d, f, "rb") as fh:
             for b in iter(lambda: fh.read(1 << 20), b""):
                 h.update(b)
     born = {}   # pointer letter -> first birth step of a species able to toggle it
-    for l in open(os.path.join(d, "species.tsv")):
+    for l in op(d, "species.tsv"):
         p = l.rstrip("\n").split("\t")
         if len(p) < 5:
             continue
@@ -68,7 +76,7 @@ def scan(n):
 
 def first_diff(a, b):
     """first popdy step at which two worlds differ"""
-    with open(os.path.join(ROOT, a, "popdy001.dat")) as fa, open(os.path.join(ROOT, b, "popdy001.dat")) as fb:
+    with op(os.path.join(ROOT, a), "popdy001.dat") as fa, op(os.path.join(ROOT, b), "popdy001.dat") as fb:
         for la, lb in itertools.zip_longest(fa, fb):
             if la != lb:
                 return int((la or lb).split(",")[0])
@@ -90,7 +98,7 @@ def first_species_diff(a, b):
     """the first species.tsv line at which two worlds differ: (birth step, side-changing marks
     carried by the parents (active, passive) of the differing species in either world)"""
     seq = {}
-    with open(os.path.join(ROOT, a, "species.tsv")) as fa, open(os.path.join(ROOT, b, "species.tsv")) as fb:
+    with op(os.path.join(ROOT, a), "species.tsv") as fa, op(os.path.join(ROOT, b), "species.tsv") as fb:
         for la, lb in itertools.zip_longest(fa, fb):
             if la == lb:
                 p = la.rstrip("\n").split("\t")

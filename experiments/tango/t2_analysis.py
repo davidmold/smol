@@ -135,8 +135,11 @@ def status(root, n):
 
 
 def md5(p):
+    """md5 of a file's contents; a log stored gzipped (p + .gz) is hashed decompressed, so the
+    hash is the same either way"""
+    import gzip
     h = hashlib.md5()
-    with open(p, "rb") as f:
+    with (gzip.open(p + ".gz", "rb") if not os.path.exists(p) and os.path.exists(p + ".gz") else open(p, "rb")) as f:
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
@@ -334,7 +337,7 @@ def extract_alive(root, n, nullroot):
     a_all = lr.late_sum(lr.new_families(A, live, seqa), NW)
     nd = os.path.join(nullroot, n)
     a_null = None
-    if os.path.exists(os.path.join(nd, "popdy001.dat")):
+    if os.path.exists(os.path.join(nd, "popdy001.dat")) or os.path.exists(os.path.join(nd, "popdy001.dat.gz")):
         An, ln, sqn = lr.abundant_sets(nd, b)
         a_null = lr.late_sum(lr.new_families(An, ln, sqn), NW)
     late = list(range(NW - 5, NW))

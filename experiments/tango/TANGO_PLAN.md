@@ -279,6 +279,56 @@ length-0 alignment; src/reaction.rs). This is how the standard chemistry behaves
 and the design relies on it. Consequence: any mutation that puts an `M` into the molecule gives the
 search a real target, and the start is lost (about 1 in 120 such mutants stays viable).
 
+## T2 batch 2: disk full, recovery and second chain (15 Dec 2026)
+
+- **What happened.** At 06:44 UTC aida's root filled (0 bytes free). sr4's 3,240 worlds took 228 GB
+  uncompressed (batch 1: 25 GB), and its analysis directory 43 GB. Consequences:
+  - simon3's two running batches failed (135 of 1,620 worlds done);
+  - pi1 failed within 70 s (0 of 3,240; its 18 "duplicate claims" were the full disk, not a race);
+  - the sr4 analysis died in `run`, leaving a truncated last line in `cache_pairs_s5.tsv`;
+  - the old analysis script then logged "analysis complete" for every arm regardless, and a
+    byte check that never ran ("DIFFERENT" against missing files).
+  - sr4's raw data was complete (18 batches, status 0).
+- **David's recovery steps, in order:**
+  1. **Compress in place** (`t2_compress.sh`: pigz, smallest files first) copies.tsv, species.tsv,
+     lives.tsv and popdy001.dat in t2b2_sr4, t2b2_simon3 and t2b1.
+     - First checked that the tools read .gz identically. `t2_equiv.py` and `t2_analysis.py`
+       (duplicate md5, null check) were patched to read either form, hashing the decompressed
+       bytes. families.py, lang_readouts.py, neutral_null.py, net_family.py and net_track.py
+       already did.
+     - Test: all 81 sr4 WORLD1 RND01 worlds (6.4 GB, in /dev/shm), plain then gzipped at the same
+       paths: equiv, nulls, run, net_track (33 worlds), net_family; caches and figures. All
+       outputs identical; only the line order of two progress logs differs (parallel workers).
+     - Result: sr4 228 → 45 GB, simon3 25 → 5.0 GB, t2b1 25 → 5.2 GB; free 34 MB → 223 GB.
+  2. **GZIPLOGS 1 in `t2_launch.sh`** (env GZIPLOGS, default 1; 0 gives the old run.conf, checked
+     identical to sr4's).
+     - GPU check, tango-v1 build, 6 viable P16 worlds x 30k: the four logs decompressed and
+       grid.snap byte-identical to a GZIPLOGS 0 run.
+     - The only other differences: the checkpoint's config copy (the GZIPLOGS line) and log.txt's
+       steps/s timings.
+  3. **Free-space guard in `t2_launch.sh`.** Before each batch a card waits until free space ≥
+     max(MINFREE_GB 150, estimate). The estimate is worlds x max(EST_MB 300, the mean size of up
+     to 10 finished worlds of the arm). It logs "LOW SPACE" / "SPACE OK" in launch.txt and
+     rechecks every 5 min. The watcher reports these as SPACE events.
+  4. **sr4 analysis caches** (`t2b2_sr4_an`: nulls 41 GB, extract 1.1 GB, cache_*) are deleted once
+     sr4's reports are committed. The truncated last line of cache_pairs_s5.tsv (75 bytes) was
+     trimmed before the rerun.
+  5. **Second chain** (`t2b2_chain.sh`, log `t2b2_chain2.log`): **P16 → S16 → padsr4 → pi1**, 20
+     seeds each, plain start, batched by each arm's plain-start viable list
+     (`t2b2/viable_P16.txt` 26 conditions, `viable_S16.txt` 28).
+     - simon3 is not rerun (partial, compressed).
+     - The failed pi1 folder was renamed `t2b2_pi1.failed15dec` (nothing deleted).
+     - **padsr4 ("padded sr4") is not defined in the repo.** The chain waits at that arm until
+       `seq_padsr4.txt` and `viable_padsr4.txt` exist in ~/gpuruns/tango.
+     - S16 = P16 without its `^B`, screened first: viable in 16/16 of Simon's and 28/63 (adds
+       I0R2W0F0 and I0R2W2F0 to P16's 26), exact copies 193/200 (P16 196/200 in the same run),
+       edit 22 from the original.
+  6. **Analysis v2** (`t2b2_analysis.sh`, log `t2b2_analysis2.log`): sr4 first, then each arm of
+     the second chain. "analysis complete" only when every step exits 0, else "FAILED at <step>".
+  7. **The byte check** is its own script (`t2b2_bytecheck.sh`, card 1, beside the chain). It
+     compares decompressed contents, since sr4's logs are now gzipped.
+- Started 15:05 UTC: chain (P16 first), analysis (sr4), byte check.
+
 ## Minimal modifications of the original seed (14 Dec 2026; CPU, smol-react only, no arena runs)
 
 Task (David): the smallest change to the original seed replicator

@@ -27,11 +27,20 @@
 # block); VIABLE names a file of condition digit codes (e.g. 1111) batched as expected to live
 # (default: the classic seed's T1 rule above); LABEL names the batch in launch.txt. With none of
 # them set, every run.conf is as batch 1's.
+#
+# 15 Dec 2026 (David, after batch 2 filled aida's root): GZIPLOGS (default 1) adds `GZIPLOGS 1` to
+# every new run.conf, so popdy001.dat, species.tsv, copies.tsv and lives.tsv are written gzipped
+# (decompressed, byte-identical to a plain run; the analysis tools read either); GZIPLOGS=0 gives
+# the old run.conf. Free-space guard: before each batch a worker waits (logging "LOW SPACE" in
+# launch.txt, rechecking every 5 min) until the free space on ROOT's filesystem is at least
+# max(MINFREE_GB, the batch's estimated size); estimate = worlds x max(EST_MB, the mean size of up
+# to 10 finished worlds of ROOT) (MINFREE_GB 150, EST_MB 300).
 set -u
 SEEDSEQ=${SEEDSEQ:-}; VIABLE=${VIABLE:-}; LABEL=${LABEL:-T2 batch 1}
 GPU=${GPU:-~/smol-main-6bfeaaf/target/release/smol-gpu}; PB=${PB:-~/smol/runs/observe/base}
 DEVS=${DEVS:-0,1}; NS=${NSTEPS:-2000000}; NSEED=${NSEED:-20}; DRAIN=${DRAIN:-100}
 BV=${BV:-160}; BD=${BD:-240}
+GZ=${GZIPLOGS:-1}; MINFREE_GB=${MINFREE_GB:-150}; EST_MB=${EST_MB:-300}
 die() { echo "t2_launch: $*" >&2; exit 2; }
 [ $# -ge 1 ] || die "usage: t2_launch.sh ROOT [--dry]"
 ROOT=$1; DRY=0; [ "${2:-}" = --dry ] && DRY=1
@@ -59,7 +68,8 @@ for wn in 1 3; do
       mkdir -p $ROOT/$n
       cf=$( { grep -v -E "^(NSTEPS|RANDSEED|PHASED|THREADS|POINTERS[A-Z_]*|LOCK_TOGGLE)[[:space:]]" $PB/$L.conf |
                 if [ -n "$SEEDSEQ" ]; then awk -v q="$SEEDSEQ" '$1 == "AGENT" { $2 = q } { print }'; else cat; fi
-              printf 'RANDSEED %s\nNSTEPS %s\nPHASED 1\nPOINTERS %s\n' $s $NS $c; } )
+              printf 'RANDSEED %s\nNSTEPS %s\nPHASED 1\nPOINTERS %s\n' $s $NS $c
+              [ "$GZ" = 1 ] && printf 'GZIPLOGS 1\n'; } )
       if [ -e $ROOT/$n/run.conf ]; then
         [ "$cf" = "$(cat $ROOT/$n/run.conf)" ] || die "$n/run.conf exists and differs"
       else echo "$cf" > $ROOT/$n/run.conf; fi
@@ -81,9 +91,28 @@ for i in "${!batches[@]}"; do set -- ${batches[$i]}; echo "  batch $i: $# worlds
 [ $DRY = 1 ] && { echo done; exit 0; }
 [ ${#batches[@]} -gt 0 ] || { echo done; exit 0; }
 
+est_mb() {  # worlds: estimated MB for a batch of this many worlds
+  local per=$EST_MB m
+  m=$(ls -d $ROOT/*_WORLD*/done 2>/dev/null | head -n 10 | xargs -r -n1 dirname | xargs -r du -sm | awk '{s += $1; n++} END {if (n) printf "%d", s / n}')
+  [ -n "$m" ] && [ "$m" -gt "$per" ] && per=$m
+  echo $(( $1 * per ))
+}
+space_wait() {  # card nworlds first: wait until free space >= max(MINFREE_GB, estimate)
+  local need avail warned=0
+  need=$(est_mb $2); [ $need -lt $((MINFREE_GB * 1024)) ] && need=$((MINFREE_GB * 1024))
+  while avail=$(df -Pm $ROOT | awk 'NR == 2 {print $4}'); [ "$avail" -lt "$need" ]; do
+    if [ $warned = 0 ] || [ $((warned % 12)) = 0 ]; then
+      echo "$(date -u +%F' '%T) LOW SPACE: card $1 waits before the batch starting $3 ($2 worlds): $((avail / 1024)) GB free < $((need / 1024)) GB needed" | tee -a $R
+    fi
+    warned=$((warned + 1)); sleep ${SPACE_POLL:-300}
+  done
+  [ $warned -gt 0 ] && echo "$(date -u +%F' '%T) SPACE OK: card $1 resumes ($((avail / 1024)) GB free)" | tee -a $R
+  return 0
+}
 run_batch() {  # card worlds...
   local dev=$1 w f ins=() got=() t0=$(date +%s) st ts=$(date -u +%Y%m%dT%H%M%S); shift
   cd $ROOT
+  space_wait $dev $# $1
   # claim every world (atomic mkdir); if any is already claimed, release ours and skip the batch
   for w in "$@"; do
     if mkdir $w/.claim 2>/dev/null; then got+=($w); else

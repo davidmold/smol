@@ -10,7 +10,7 @@ while IFS= read -r l; do
   grep -qxF -- "$l" $S || { echo "$l"; echo "$l" >> $S; }
 done <<< "$ev"
 if [ "${1:-}" = status ]; then
-  timeout 60 ssh aida 'cd ~/gpuruns/tango; for d in t2b2_sr4 t2b2_simon3 t2b2_pi1; do
+  timeout 60 ssh aida 'cd ~/gpuruns/tango; for d in t2b2_sr4 t2b2_P16 t2b2_S16 t2b2_padsr4 t2b2_pi1; do
     [ -d $d ] || { echo "$d: not started"; continue; }
     n=$(ls -d $d/*_WORLD*/ | wc -l); k=$(ls $d/*/done 2>/dev/null | wc -l)
     echo "$d: $k of $n worlds done; last: $(grep "^20.*status" $d/launch.txt | tail -n 1)"; done
