@@ -447,6 +447,125 @@ How to read the table:
 - **Queued** as the chain's padsr4 arm (root `t2b2_padsr4`, after S16): `seq_padsr4.txt` and
   `viable_padsr4.txt` (= `viable_sr4.txt`'s 36 conditions).
 
+## T2 batch 2, arm sr4: analysis results (15 Dec 2026; analysis v2, complete 17:04 UTC)
+
+Source: the batch-1 analysis, run unchanged with scope = sr4's 36 viable conditions. Reports are in
+`experiments/tango/t2b2/sr4/`: report.txt, eq/equiv.txt, net/, pngs, and the tables gzipped.
+3240 worlds (81 conditions × WORLD1/WORLD3 × 20 seeds), 2M steps.
+
+**Survival.**
+- **All 45 non-viable conditions died, 1800 of 1800 worlds**, as T1 predicts.
+- **Viable conditions: 1345/1440 alive (93%).** Batch 1's seed had 71/640.
+- Every death is in an R0 condition (R fixed on the partner), except one: a single I0R1W0F2
+  world.
+- The R1 and R2 conditions are all 40/40 except I0R1W0F2 (39/40). This includes the control
+  I2R2W2F2.
+- The R0 conditions:
+
+  | group | alive | by condition |
+  |---|---|---|
+  | I0R0 | 153/160 | 39, 40, 37, 37 |
+  | I1R0 | 113/160 | 26, 33, 27, 27 |
+  | I2R0 | 120/160 | 29, 29, 31, 31 |
+
+- **What matters is I, not R0 by itself.** I0R0 is 153/160, against 233/320 for I1R0 and I2R0
+  together (Fisher 1.5e-10). I1R0 and I2R0 do not differ (p 0.45).
+- **Layout matters in R0.** For I1R0 and I2R0, WORLD3 (slot) beats WORLD1 (box): 131/160 vs
+  102/160, Fisher 0.0004.
+- **Versus the control** (I2R2W2F2, 40/40), every I2R0 condition is lower:
+  - per condition, pooled over both layouts: Fisher 0.0004–0.0024; McNemar 0:11 and 0:9,
+    p 0.001–0.004;
+  - in WORLD1 alone, significant in all four;
+  - in WORLD3, 15–18/20, and significant only for I2R0W1F1 (p 0.047).
+- **F1 vs F2: no difference.** I2R0 is 60/80 vs 60/80, and per condition 29 vs 29 and 31 vs 31
+  (McNemar 9:9 and 7:7).
+  - Batch 1's I2R0 F1 > F2 (p ≈ 0.003, from WORLD3) belonged to the seed. sr4 does not show it.
+- **sr4 vs the seed in the same conditions:** control 40/40 vs 12/40 (Fisher 4e-12); I2R0
+  120/160 vs 48/160 (6e-16).
+- **Distinct worlds** (equiv): 1894 of 3240; 53 condition classes; 96 byte-identical duplicates
+  in scope.
+  - In viable conditions, W1 = W2 only when F1, as in batch 1. Every identical pair has the
+    toggle species present.
+  - F, W and I flips diverge early (median first difference 6k–22k).
+  - An R flip diverges at once (1k) when it changes R between partner and own, and late
+    (60k–98k) for R1 vs R2.
+
+**Deaths** (95 worlds; median extinction 629k in R0).
+- At the midpoint of the fall to extinction, R0 deaths are parasitic: cross-family 0.56,
+  same-family 0.06, self 0.30.
+- The parasitic share rose by the peak in 9/63 worlds and by the midpoint in 58/63.
+
+**Boom control** (one definition for both fates).
+- Only 11 of the 95 extinct worlds died at their first boom; most deaths come after later
+  booms.
+- First booms, parasitic share rose by the peak: fatal 4/11 vs survived 247/1321, Fisher 0.14.
+  CMH over 4 informative strata: OR 1.6, p 0.70.
+- All booms: CMH over 28 strata, fatal 14/81 vs survived 198/1686, OR 1.44, p 0.31; noncopier
+  OR 1.37, p 0.26.
+- **Batch 1's result does not replicate with sr4:** the parasite rise does not separate fatal
+  from survived booms (batch 1: first booms 367/384 vs 60/107, CMH OR 3.5, p 0.008).
+- Power is low (11 fatal first booms). Most of sr4's fatal booms show no parasite rise by the
+  peak (67/81).
+
+**Survivors' late window (1.5–2M; medians over distinct worlds; Mann-Whitney vs control).**
+- **R0** (386 worlds) differs from the control:
+  - self 0.60 vs 0.74 (p 2e-4);
+  - parasitic 0.17 vs 0.02 (2e-10), of which cross-family 0.02 and same-family 0.10;
+  - mutual 0.08 vs 0.16 (0.005);
+  - viable share 0.79 vs 0.90 (0.08);
+  - cross-family copy share 0.03 (4e-10);
+  - abundant families 2 vs 1 (0.05).
+- **R1 and R2** (434 and 443 worlds) look like the control:
+  - self 0.73, parasitic about 0, mutual 0.12–0.13;
+  - viable share 0.97–1.00, higher than the control's 0.90 (p 0.02 and 0.008).
+- **Regimes** (viable-share rule):
+
+  | group | replicator | network | collapsed |
+  |---|---|---|---|
+  | R0 | 306 | 14 | 66 |
+  | R1 | 368 | 0 | 66 |
+  | R2 | 373 | 0 | 70 |
+  | control | 31 | 0 | 9 |
+
+  - Networks appear only in R0 with I1 or I2: 7 in I2R0W2F2, 2 each in I1R0W1F2 and I2R0W1F2,
+    1 each in the other three I1R0 conditions.
+  - Batch 1 was the reverse: its R0 survivors were almost all networks (42 of 43) and the
+    control had 7 replicators.
+- **Family networks:** in all three groups and the control, median reciprocal family pairs and
+  largest family cycle are both 0. **The two-family cycles of batch 1 R0 (39/42 worlds) do not
+  appear with sr4.** Only the R0 species-level counts are non-zero: median 3 reciprocal species
+  pairs, largest SCC 2 species.
+- **Novelty:**
+  - R0's a_all − null is median 0.5, above the null in 193/386 worlds (control 0.0, 16/40;
+    p 0.06).
+  - R1 and R2 are above the null in 115/434 and 116/443.
+  - In the R1/R2 conditions with W1 or F1, almost no world is above its null (0–1 of 17–40);
+    W2F2 conditions give 7–16/40.
+  - These are descriptive, not tested.
+- **Length:** median 43–44 (sr4 is 51). Copies are trimmed in every group (top species 43–45).
+
+**Formation** (`net_track`, 1263 distinct surviving worlds):
+- 22 reach two-family onset: 13 of the 14 R0 networks (median onset about 750k), plus 3
+  replicator and 6 collapsed worlds.
+- In the networks, self-copying has mostly not gone: self_gone appears in only 3 worlds, all
+  "cross first", in I2R0W2F2.
+
+**What is and is not significant.**
+- **Significant:**
+  - every non-viable condition dies;
+  - sr4 survives far better than the seed (control and I2R0);
+  - within R0, I0 survives better than I1/I2 (1.5e-10);
+  - WORLD3 survives better than WORLD1 in I1/I2 R0 (4e-4);
+  - each I2R0 condition is below the control;
+  - R0 survivors are more parasitic and less self-copying than the control (2e-10, 2e-4).
+- **Not significant:**
+  - F1 vs F2 (equal counts);
+  - I1R0 vs I2R0;
+  - the parasite rise as a marker of fatal booms (p 0.14 first booms, 0.31 all booms; low power);
+  - R0 novelty vs control (0.06).
+- **Not replicated from batch 1** (those were seed-specific): F1 > F2, the two-family R0
+  networks, and the boom-control separation.
+
 ## Minimal modifications of the original seed (14 Dec 2026; CPU, smol-react only, no arena runs)
 
 Task (David): the smallest change to the original seed replicator
