@@ -7,7 +7,11 @@
 ROOT is the batch directory (<I.R.W.F.>_WORLD<1|3>_RND<nn>/). Scope: the 16 conditions where T1
 found the seed viable (I in {1,2}, R in {0,2}, W in {1,2}, F in {1,2}); the 65 others die at once.
 Ends with "done". Env: REACT (smol-react, tag tango-v1 build), TOOLS (lang_readouts.py, families.py,
-neutral_null.py), JOBS (12), PY (python for the nulls).
+neutral_null.py), JOBS (12), PY (python for the nulls), NULLGZ (1: gzip each null's popdy001.dat and
+species.tsv once it is done; 0: leave them plain), MINFREE_GB (100) and SPACE_POLL (300 s): the
+free-space guard (15 Dec 2026, after aida's root filled): nulls and run wait, logging "LOW SPACE"
+and then "SPACE OK" with a time, until OUT's filesystem has MINFREE_GB plus the step's estimated
+need free.
 
 Definitions (fixed before looking at results; mine unless noted):
 - Self-copy (a species can copy itself): T1's viability rule (screen.py): smol-react --self
@@ -64,14 +68,18 @@ Definitions (fixed before looking at results; mine unless noted):
   and seed) of another condition is flagged; pooled statistics use each distinct world once.
 """
 import collections
+import gzip
 import hashlib
 import json
 import os
 import re
+import shutil
 import statistics as st
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 TOOLS = os.environ.get("TOOLS", os.path.expanduser("~/smol-lang/tools"))
@@ -87,6 +95,11 @@ CCOVER = 0.90; CCAP = 500                     # species tested per composition (
 BOOMBACK = SPAN; BOOMHALF = 50000; BOOMMIN = 500
 NSEED = int(os.environ.get("NSEED", "5"))       # in-vitro seeds per pair / per self reaction
 REGIME_VIABLE = 0.5                             # replicator: abundance-weighted late viable share >= this
+NULLGZ = os.environ.get("NULLGZ", "1") == "1"
+MINFREE_GB = float(os.environ.get("MINFREE_GB", "100"))
+SPACE_POLL = int(os.environ.get("SPACE_POLL", "300"))
+NULL_GB = 0.05                                  # per null, gzipped (about 7 MB), with margin
+RUN_GB = 5.0                                    # run step: extract/ (1.1 GB for sr4) and caches
 TRAJMIN = 0.8                                   # plot an offset only if >= this share of the group's booms has a value
 PSTRATA = (0, 4000, 6000, 8000, 10000, 10 ** 9)  # peak-size strata (molecules)
 # VIABLE: file of condition digit codes in scope (batch 2: the arm's viable_<arm>.txt, as given to
@@ -619,6 +632,36 @@ def shares(win, cond, PC, SR):
 
 
 # ------------------------------------------------------------------ commands
+def free_gb(path):
+    s = os.statvfs(path)
+    return s.f_bavail * s.f_frsize / 1e9
+
+
+_space_lock = threading.Lock()
+
+
+def space_wait(path, need_gb, what):
+    """Free-space guard: wait until path's filesystem has MINFREE_GB + need_gb free."""
+    with _space_lock:
+        want = MINFREE_GB + need_gb
+        if free_gb(path) >= want:
+            return
+        stamp = lambda: time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())
+        print(f"{stamp()} LOW SPACE {what}: {free_gb(path):.0f} GB free, need {want:.0f}; waiting", flush=True)
+        while free_gb(path) < want:
+            time.sleep(SPACE_POLL)
+        print(f"{stamp()} SPACE OK {what}: {free_gb(path):.0f} GB free", flush=True)
+
+
+def gzip_in_place(p):
+    """p -> p.gz (fixed header time, so identical content gives identical bytes), p removed."""
+    with open(p, "rb") as i, open(p + ".gz.tmp", "wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=6, mtime=0) as o:
+            shutil.copyfileobj(i, o, 1 << 20)
+    os.replace(p + ".gz.tmp", p + ".gz")
+    os.remove(p)
+
+
 def cmd_nulls(root, out):
     py = os.environ.get("PY", os.path.expanduser("~/smenv/bin/python"))
     nr = os.path.join(out, "nulls"); os.makedirs(nr, exist_ok=True)
@@ -632,11 +675,17 @@ def cmd_nulls(root, out):
                      "--start", str((NW - 6) * WLEN), "--end", str(NW * WLEN), "--calib", str(WLEN), "--bounds", bounds,
                      "--placed", "--lang", "1010", "--decay", dec, "--rpoint", "0.0002"])
 
+    space_wait(nr, len(jobs) * NULL_GB + JOBS * 0.05, f"nulls ({len(jobs)} to make)")
+
     def one(j):
         n = os.path.basename(j[3])
+        space_wait(nr, JOBS * 0.05, "nulls")      # a null is about 34 MB before it is gzipped
         with open(os.path.join(nr, n + ".log"), "w") as lg:
             rc = subprocess.run(["nice"] + j, stdout=lg, stderr=subprocess.STDOUT).returncode
         if rc == 0:
+            if NULLGZ:   # readers (lang_readouts) open .gz; exact.tsv is read plain, so it stays
+                for f in ("popdy001.dat", "species.tsv"):
+                    gzip_in_place(os.path.join(nr, n, f))
             open(os.path.join(nr, n, "done"), "w").close()
         print(f"null {n} rc={rc}", flush=True)
     with ThreadPoolExecutor(max_workers=JOBS) as ex:
@@ -650,6 +699,7 @@ def med(v, f="{:.2f}"):
 
 def cmd_run(root, out):
     os.makedirs(os.path.join(out, "extract"), exist_ok=True)
+    space_wait(out, RUN_GB, "run")
     ws = worlds(root)
     stat = {n: status(root, n) for n in ws}
     # duplicate worlds: identical popdy to the matched world of an earlier condition

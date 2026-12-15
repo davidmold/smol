@@ -330,6 +330,64 @@ search a real target, and the start is lost (about 1 in 120 such mutants stays v
      compares decompressed contents, since sr4's logs are now gzipped.
 - Started 15:05 UTC: chain (P16 first), analysis (sr4), byte check.
 
+### Keeping the disk from filling again (15 Dec 2026, David approved steps 1-4)
+
+**Projection at 16:00 UTC.**
+- About 180 GB is still to come from runs: four arms at roughly sr4's 45 GB each, compressed.
+- About 170 GB is still to come from analysis, which the chain's guard does not cover: about
+  43 GB per arm, 41 GB of it the neutral-drift nulls, which `neutral_null.py` writes uncompressed
+  (about 34 MB per surviving world).
+- The archive job had brought root's free space to 500 GB by 16:00 (228 GB at 15:10), but that
+  would still have left little margin.
+
+**The four steps.**
+1. **Nulls gzipped** (`t2_analysis.py nulls`, env `NULLGZ`, default 1).
+   - Once a null is made, its popdy001.dat and species.tsv are gzipped in place (fixed gzip
+     header time); exact.tsv stays plain because `lang_readouts` reads it plain.
+   - `neutral_null.py` is unchanged; its readers already open `.gz`.
+   - This takes about 41 GB down to about 7 GB per arm.
+2. **Per-arm cleanup.** After an arm's analysis reports are committed, delete that arm's
+   `t2b2_<arm>_an/nulls/`, `extract/` and `cache_*` (regenerable), as David's step 4 does for
+   sr4. The watcher prompts carry this rule.
+3. **Analysis free-space guard** (`t2_analysis.py`, env `MINFREE_GB` 100, `SPACE_POLL` 300 s).
+   - `nulls` waits for 100 GB plus 0.05 GB per null to make; it checks once overall and again
+     before each null.
+   - `run` waits for 100 GB plus 5 GB.
+   - Both log "LOW SPACE" and then "SPACE OK" to their step log.
+4. **Early warning.** `t2b2_events.sh` emits:
+   - DISK when root falls below 250 GB free, once per crossing (state in `.t2b2_disk_low`,
+     history in `.t2b2_disk_low.history`), and again when it is back at 270 GB or more;
+   - SPACE lines from each arm's analysis logs.
+
+**Deployment.**
+- aida's Python 3.14 starts ProcessPool workers with forkserver, which re-imports the script, so
+  `t2_analysis.py` must not change while sr4's analysis is running.
+- The new file waits as `t2_analysis.py.new`. `t2_analysis_swap.sh DIR sr4 P16` (log
+  `t2_analysis_swap.log`) moves it into place once sr4's analysis has ended, unless P16's has
+  started.
+- The old file is kept as `t2_analysis.py.pre15dec-nullgz`.
+- sr4's own nulls stay plain; it is cleaned up under step 2.
+
+**Check** (`t2_nulltest.sh`; 8 sr4 worlds spread over the alive list; the new file in a scratch
+directory):
+- The new `nulls` step remade the 8 nulls; the nulls are seeded, so they can be compared directly.
+- Decompressed popdy001.dat and species.tsv, and the plain exact.tsv, are byte-identical to
+  sr4's existing plain nulls.
+- The gzipped files are about 6 times smaller overall: popdy 4.8–5.3 times, species 4.9–12.3
+  times (34 MB becomes 4.6 MB for the first world).
+- `extract_alive` gives the same JSON for each world with the plain and the gzipped nulls, so
+  the analysis reads both identically. Null novelty is 0, 0, 3, 13, 1, 0, 0 and 3, so non-zero
+  values were checked too.
+- Guard (`free_gb` stubbed):
+  - it waits and logs LOW SPACE while free space is below the need;
+  - it logs SPACE OK and returns once space is raised;
+  - it does not wait when there is enough.
+- On aida, `free_gb` agreed with df.
+- A first guard test was wrong: it lowered MINFREE_GB, which `space_wait` reads only once, and
+  left a test process waiting. That process (pid 2704986) was killed.
+
+The waiter started at 16:37 UTC.
+
 ### Padded sr4: sr4pad (15 Dec 2026; CPU, smol-react only; `padsr4.py`, `padsr4/`)
 
 David's spec: sr4 plus inert junk letters, so its copy time matches the original seed's
