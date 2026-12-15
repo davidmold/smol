@@ -491,7 +491,73 @@ Each condition's I-R level is measured per seed molecule from a reaction with a 
 - **S16 and pi1:** in their two viable I0R2 conditions (I0R2W0F0, I0R2W2F0), R reads the passive's
   own strand, the strand whose code is executing.
 
-## T2 batch 2, arm sr4: analysis results, v2 (15 Dec 2026; complete 17:04 UTC; corrected after Gemini's review)
+## T2 batch 2, arm sr4: analysis results, v3 (15 Dec 2026; complete 22:47 UTC)
+
+Code: commit 79a3eea (Gemini fix list + in-vitro I-R map `irmap_sr4`; for sr4 the map equals the
+starting-side rule). Reports: `experiments/tango/t2b2/sr4/` (v2's moved to `t2b2/sr4/v2/`).
+Same 1440 in-scope worlds (36 viable conditions × 40), 1345 alive, 95 extinct. Batch 1 is compared
+with its post-fix t2an2 numbers below; batch 1's own v3 rerun (t2an3) is next in the driver.
+
+**Survival by I-R level** (CMH over layout-seed units; every world):
+
+| level | conds | WORLD1 | WORLD3 | all |
+|---|---|---|---|---|
+| same/act (self-copiers) | 16 | 320/320 | 320/320 | 640/640 |
+| same/pas (I0R0) | 4 | 76/80 | 77/80 | 153/160 |
+| other/act (I1/I2 R0) | 8 | 102/160 | 131/160 | 233/320 |
+| other/pas (I0 R1/R2) | 8 | 159/160 | 160/160 | 319/320 |
+
+- other/act is below every other level: vs same/act p 1e-43, vs other/pas p 3e-23, vs same/pas
+  p 2e-9 (OR 8.9).
+- Orientation matters, not only the strand: when the passive's code copies the active (other/pas),
+  survival is 319/320.
+- same/pas loses a few worlds: below same/act (p 1e-6) and other/pas (p 0.004).
+- Same vs other strand pooled: 793/800 vs 552/640 (OR 19, p 2e-22), all of it from other/act.
+- Within other/act: I1 = I2 (113/160 vs 120/160, p 0.42). WORLD3 > WORLD1 (131 vs 102 of 160,
+  p 0.0004), in I1 (p 0.015) and I2 (p 0.017) separately.
+
+**What changed from v2 (and why):**
+- **Copier under I0.** Reaction-class shares (self, parasitic) are almost unchanged: the classes
+  count copies of each molecule. The copy graph changes: cross-family copy share in I0R1/I0R2
+  survivors was about 0 in v2 and is 0.02–0.37 in v3 (median per condition; I0R1W0F2 0.37). In
+  net_track, cross_up rises 22 → 86 worlds, the 64 new ones all in other/pas. v2's "self_gone" in
+  6 same/pas (I0R0) worlds was an attribution artefact; v3 has 0.
+- **Network rule (family cycle).** R0 networks 14 → 2 (I2R0W1F2_WORLD1_RND14,
+  I2R0W2F2_WORLD3_RND11; each 2 families, 1 reciprocal pair). The other 12 become collapsed.
+  Under v2's rule the copier fix would also have made 73 other/pas worlds "networks"; none has a
+  family cycle, so all are collapsed (other/pas: 215 replicator, 104 collapsed). Two-family onset
+  (net_track) 22 → 2 worlds (I2R0W1F2_WORLD1_RND14 at 1.70M, I2R0W2F2_WORLD1_RND11 at 1.80M).
+- **No dedup.** Late-window medians and survivor counts now use every world (R1 479, R2 480
+  instead of 434/443). Medians barely move.
+- **Per-condition tests vs control** (seed-matched Wilcoxon) replace the pooled Mann–Whitney.
+  Group cells give how many conditions differ significantly. Late parasitic share: higher than
+  control in all 8 other/act and all 8 other/pas conditions, in 10 of 12 R0 conditions; lower in
+  12 of 15 same/act. Self share: higher than control in 12/15 same/act, lower in 3/8 other/act.
+  Cross-family copy share higher in all 16 other-strand conditions. Novelty above the null
+  (a_all − null) higher than control in 5/8 other/act and 3/8 other/pas, in no same-strand condition.
+- **Fatal booms** (peak within 200k of extinction and no recovery above 50%): 55 fatal booms (v2:
+  81, one per extinct world). 40 of 95 extinct worlds have no fatal boom. Excluded booms: 31
+  unresolved (never recovered but peaked > 200k before extinction), 12 later booms inside a fatal
+  fall. Only 16 fatal booms are the world's first boom (v2: 11).
+  - First booms, CMH by condition × arm quartile (edges 10489, 11918, 12201): 10 informative strata,
+    parasitic rose 4/16 fatal vs 53/187 survived, MH OR 0.98, p 1 (v2: OR 1.63, p 0.70).
+    Non-copier rose OR 3.0, p 0.45.
+  - All booms: OR 1.42, p 0.45 (v2: 1.44, p 0.31).
+  - **Still no boom control separation in sr4.** Batch 1 (t2an2) separated strongly (first booms
+    CMH OR 3.5, p 0.008; all booms p 2e-7) with 384 fatal first booms against sr4's 16, so low
+    power remains part of the reading.
+- **Coverage < 0.5:** 74 of 26900 survivor windows, 4 of 7676 boom windows, 0 death windows
+  excluded.
+- **^A bound** (toggleable-I conditions, 440 worlds): share of late copies whose active carries ^A,
+  median 0, max 0.20, 3 worlds > 0.05. The copier assumption for I2 (I starts on the active) is
+  wrong for at most a small share of copies.
+
+**Not significant / not supported:** boom-control separation (sr4); I1 vs I2; same/act vs
+other/pas survival (640/640 vs 319/320). **Significant:** other/act deaths, WORLD3 > WORLD1 within
+other/act, same/pas < same/act, higher parasitism and cross-family copying in every other-strand
+condition. **Networks:** essentially absent in sr4 (2 of 1345 survivors; batch 1 R0 had 42).
+
+## T2 batch 2, arm sr4: analysis results, v2 (15 Dec 2026; complete 17:04 UTC; corrected after Gemini's review; superseded by v3 above)
 
 Source: the batch-1 analysis, run unchanged with scope = sr4's 36 viable conditions (script.md5:
 t2_analysis.py 376360e5, the file before the NULLGZ swap; the swap at 17:05 changed only the nulls

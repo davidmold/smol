@@ -191,6 +191,46 @@ I2R0 (4 conditions) vs control I2R2W2F2
   all       120/160     40/40     8.29e-05 |               0     40  1.82e-12
   (pooled matched tests reuse each control world once per condition it is matched to; the pairs are not independent, so the pooled McNemar p is optimistic; per-condition tests are the clean ones)
 
+I-R level per condition (measured in vitro: /home/davidmold/gpuruns/tango/irmap/irmap_sr4.tsv): I0R0W0F0:same/pas I0R0W0F2:same/pas I0R0W2F0:same/pas I0R0W2F2:same/pas I0R1W0F0:other/pas I0R1W0F2:other/pas I0R1W2F0:other/pas I0R1W2F2:other/pas I0R2W0F0:other/pas I0R2W0F2:other/pas I0R2W2F0:other/pas I0R2W2F2:other/pas I1R0W1F1:other/act I1R0W1F2:other/act I1R0W2F1:other/act I1R0W2F2:other/act I1R1W1F1:same/act I1R1W1F2:same/act I1R1W2F1:same/act I1R1W2F2:same/act I1R2W1F1:same/act I1R2W1F2:same/act I1R2W2F1:same/act I1R2W2F2:same/act I2R0W1F1:other/act I2R0W1F2:other/act I2R0W2F1:other/act I2R0W2F2:other/act I2R1W1F1:same/act I2R1W1F2:same/act I2R1W2F1:same/act I2R1W2F2:same/act I2R2W1F1:same/act I2R2W1F2:same/act I2R2W2F1:same/act I2R2W2F2:same/act
+survival by I-R relation (T1-viable conditions; every world counted): same/act = same strand, the active's code copies the active; same/pas = same strand, the passive's code copies the passive; other/act = other strand, the active's code copies the passive; other/pas = other strand, the passive's code copies the active
+  level      conds      WORLD1      WORLD3         all
+  same/act      16     320/320     320/320     640/640
+  same/pas       4       76/80       77/80     153/160
+  other/act      8     102/160     131/160     233/320
+  other/pas      8     159/160     160/160     319/320
+  by condition: I0R0W0F0 same/pas 39/40  I0R0W0F2 same/pas 40/40  I0R0W2F0 same/pas 37/40  I0R0W2F2 same/pas 37/40  I0R1W0F0 other/pas 40/40  I0R1W0F2 other/pas 39/40  I0R1W2F0 other/pas 40/40  I0R1W2F2 other/pas 40/40  I0R2W0F0 other/pas 40/40  I0R2W0F2 other/pas 40/40  I0R2W2F0 other/pas 40/40  I0R2W2F2 other/pas 40/40  I1R0W1F1 other/act 26/40  I1R0W1F2 other/act 33/40  I1R0W2F1 other/act 27/40  I1R0W2F2 other/act 27/40  I1R1W1F1 same/act 40/40  I1R1W1F2 same/act 40/40  I1R1W2F1 same/act 40/40  I1R1W2F2 same/act 40/40  I1R2W1F1 same/act 40/40  I1R2W1F2 same/act 40/40  I1R2W2F1 same/act 40/40  I1R2W2F2 same/act 40/40  I2R0W1F1 other/act 29/40  I2R0W1F2 other/act 29/40  I2R0W2F1 other/act 31/40  I2R0W2F2 other/act 31/40  I2R1W1F1 same/act 40/40  I2R1W1F2 same/act 40/40  I2R1W2F1 same/act 40/40  I2R1W2F2 same/act 40/40  I2R2W1F1 same/act 40/40  I2R2W1F2 same/act 40/40  I2R2W2F1 same/act 40/40  I2R2W2F2 same/act 40/40
+  contrasts (CMH over layout-seed units; OR = odds of survival, first level vs second):
+    same/act vs same/pas WORLD1 : 320/320 vs 76/80; 4 informative units; OR inf, p 0.000738
+    same/act vs same/pas WORLD3 : 320/320 vs 77/80; 3 informative units; OR inf, p 0.0061
+    same/act vs same/pas all    : 640/640 vs 153/160; 7 informative units; OR inf, p 1.44e-06
+    same/act vs other/act WORLD1 : 320/320 vs 102/160; 20 informative units; OR inf, p 8.12e-30
+    same/act vs other/act WORLD3 : 320/320 vs 131/160; 14 informative units; OR inf, p 1e-14
+    same/act vs other/act all    : 640/640 vs 233/320; 34 informative units; OR inf, p 1.35e-43
+    same/act vs other/pas WORLD1 : 320/320 vs 159/160; 1 informative units; OR inf, p 0.724
+    same/act vs other/pas WORLD3 : 320/320 vs 160/160; 0 informative units; OR -, p -
+    same/act vs other/pas all    : 640/640 vs 319/320; 1 informative units; OR inf, p 0.724
+    same/pas vs other/act WORLD1 : 76/80 vs 102/160; 20 informative units; OR 11, p 3.27e-07
+    same/pas vs other/act WORLD3 : 77/80 vs 131/160; 14 informative units; OR 6.41, p 0.00277
+    same/pas vs other/act all    : 153/160 vs 233/320; 34 informative units; OR 8.89, p 1.93e-09
+    same/pas vs other/pas WORLD1 : 76/80 vs 159/160; 4 informative units; OR 0.0968, p 0.0764
+    same/pas vs other/pas WORLD3 : 77/80 vs 160/160; 3 informative units; OR 0, p 0.0662
+    same/pas vs other/pas all    : 153/160 vs 319/320; 7 informative units; OR 0.0545, p 0.00363
+    other/act vs other/pas WORLD1 : 102/160 vs 159/160; 20 informative units; OR 0.0108, p 5.51e-16
+    other/act vs other/pas WORLD3 : 131/160 vs 160/160; 14 informative units; OR 0, p 2.76e-08
+    other/act vs other/pas all    : 233/320 vs 319/320; 34 informative units; OR 0.00722, p 2.93e-23
+    other/act: I1 vs I2: 113/160 vs 120/160; OR 0.789, p 0.423
+    same/act: I1 vs I2: 320/320 vs 320/320; OR -, p -
+  layout, WORLD3 vs WORLD1 (Fisher exact; worlds of different layouts are independent):
+    same/act         320/320 vs 320/320, p 1
+    same/pas         77/80 vs 76/80, p 1
+    other/act        131/160 vs 102/160, p 0.0004
+    other/pas        160/160 vs 159/160, p 1
+    same/act I1      160/160 vs 160/160, p 1
+    same/act I2      160/160 vs 160/160, p 1
+    other/act I1     64/80 vs 49/80, p 0.0146
+    other/act I2     67/80 vs 53/80, p 0.017
+    same vs other strand (both orientations): 793/800 vs 552/640; OR 18.9, p 2.03e-22
+
 Why identical: condition pairs differing in one pointer's digit, both T1-viable (all 40 matched worlds each).
 toggle = a species carrying that pointer's toggle ever appeared in either world (carrying is not executing).
   pair                   ptr identical | identical: with toggle species | divergent: with toggle species born by first difference, median first difference
