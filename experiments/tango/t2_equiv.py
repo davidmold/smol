@@ -190,7 +190,10 @@ def main():
 
     def contrast(title, A, B):
         """A, B: lists of conditions; matched McNemar only when both sides have the same number of
-        conditions (paired condition by condition, then by layout and seed)"""
+        conditions (paired condition by condition, then by layout and seed); skipped if a condition
+        is absent (e.g. a test subset)"""
+        if any(c not in conds for c in list(A) + list(B)):
+            return
         P(f"\n{title}")
         P(f"  {'worlds':<8} {'A alive':>10} {'B alive':>10} {'Fisher p':>9} | matched: {'A only':>6} {'B only':>6} {'McNemar p':>9}")
         for l in lays + ["all"]:
@@ -219,6 +222,91 @@ def main():
     contrast(f"I2R0 (4 conditions) vs control {ctl}", ["I2R0W1F1", "I2R0W1F2", "I2R0W2F1", "I2R0W2F2"], [ctl] * 4)
     P("  (pooled matched tests reuse each control world once per condition it is matched to; the"
       " pairs are not independent, so the pooled McNemar p is optimistic; per-condition tests are the clean ones)")
+    # survival by the I-R relation (15 Dec 2026, David after Gemini's review): same or other strand
+    # for I and R, and whose code runs (the active's or the partner's), per condition as measured
+    # in vitro (IRMAP below). Contrasts between levels: Cochran-Mantel-Haenszel stratified by layout-seed unit
+    # (every condition shares the units' RANDSEEDs, so a pooled Fisher would treat correlated worlds
+    # as independent).
+    from scipy.stats import chi2
+    # the level of each condition is measured in vitro for the arm's seed (IRMAP = irmap.py's
+    # irmap_<seed>.tsv: the strand R reads at = and whose code I executes; David, 15 Dec 2026);
+    # unset: the starting-side rule (a toggleable pointer on its own strand)
+    side = lambda x: "0" if x == "0" else "1"
+    IM = ({l.split("\t")[0]: l.split("\t")[2] for l in list(open(os.environ["IRMAP"]))[1:]}
+          if os.environ.get("IRMAP") else None)
+
+    def irrel(c):
+        if IM is not None:
+            return IM[c]
+        i, r = side(c[1]), side(c[3])
+        return ("same/" if i == r else "other/") + ("act" if i == "1" else "pas")
+    LV = {"same/act": "same strand, the active's code copies the active", "same/pas": "same strand, the passive's code copies the passive",
+          "other/act": "other strand, the active's code copies the passive", "other/pas": "other strand, the passive's code copies the active"}
+    P("\nI-R level per condition (" + (f"measured in vitro: {os.environ['IRMAP']}" if IM is not None else "starting-side rule") + "): "
+      + " ".join(f"{c}:{irrel(c)}" for c in conds if viable(c)))
+    vc = [c for c in conds if viable(c)]
+    lev = {k: [c for c in vc if irrel(c) == k] for k in LV}
+    P("survival by I-R relation (T1-viable conditions; every world counted): "
+      + "; ".join(f"{k} = {d}" for k, d in LV.items()))
+    P(f"  {'level':<10} {'conds':>5} " + " ".join(f"{'WORLD' + l:>11}" for l in lays) + f" {'all':>11}")
+    for k, d in LV.items():
+        cs = lev[k]
+        if not cs:
+            continue
+        cells = [f"{sum(alive(wn(c, u)) for c in cs for u in units if u[0] == l)}/{len(cs) * sum(1 for u in units if u[0] == l)}" for l in lays]
+        tot = f"{sum(alive(wn(c, u)) for c in cs for u in units)}/{len(cs) * len(units)}"
+        P(f"  {k:<10} {len(cs):>5} " + " ".join(f"{x:>11}" for x in cells) + f" {tot:>11}")
+    P("  by condition: " + "  ".join(f"{c} {irrel(c)} {sum(alive(wn(c, u)) for u in units)}/{len(units)}" for c in vc))
+
+    def cmh_units(A, B, us):
+        """A, B: condition lists; strata = units; per stratum 2x2: level (A, B) x (alive, dead)"""
+        num = den = va = ea = sa = 0.0; k = 0
+        for u in us:
+            a1 = sum(alive(wn(c, u)) for c in A); a0 = len(A) - a1
+            b1 = sum(alive(wn(c, u)) for c in B); b0 = len(B) - b1
+            n = a1 + a0 + b1 + b0
+            if n < 2 or (a1 + b1) == 0 or (a0 + b0) == 0:
+                continue
+            k += 1
+            sa += a1; ea += (a1 + a0) * (a1 + b1) / n
+            va += (a1 + a0) * (b1 + b0) * (a1 + b1) * (a0 + b0) / (n * n * (n - 1))
+            num += a1 * b0 / n; den += a0 * b1 / n
+        if not k or va == 0:
+            return k, None, None
+        return k, (num / den if den else float("inf")), chi2.sf(max(0.0, abs(sa - ea) - 0.5) ** 2 / va, 1)
+    P("  contrasts (CMH over layout-seed units; OR = odds of survival, first level vs second):")
+    for x, y in itertools.combinations(list(LV), 2):
+        if not lev[x] or not lev[y]:
+            continue
+        for l in lays + ["all"]:
+            us = [u for u in units if l == "all" or u[0] == l]
+            k, orr, p = cmh_units(lev[x], lev[y], us)
+            ax = sum(alive(wn(c, u)) for c in lev[x] for u in us); ay = sum(alive(wn(c, u)) for c in lev[y] for u in us)
+            P(f"    {x} vs {y} {('WORLD' + l) if l != 'all' else 'all':<7}: {ax}/{len(lev[x]) * len(us)} vs {ay}/{len(lev[y]) * len(us)}; "
+              f"{k} informative units; OR {'-' if orr is None else f'{orr:.3g}'}, p {'-' if p is None else f'{p:.3g}'}")
+    # within a level: I1 vs I2 (other/act: I1R0 vs I2R0; same/act), conditions matched by their R, W, F digits
+    for k in ("other/act", "same/act"):
+        i1 = [c for c in lev[k] if c[1] == "1"]; i2 = [c for c in lev[k] if c[1] == "2"]
+        if i1 and i2:
+            kk, orr, p = cmh_units(i1, i2, units)
+            P(f"    {k}: I1 vs I2: {sum(alive(wn(c, u)) for c in i1 for u in units)}/{len(i1) * len(units)} vs "
+              f"{sum(alive(wn(c, u)) for c in i2 for u in units)}/{len(i2) * len(units)}; OR {'-' if orr is None else f'{orr:.3g}'}, "
+              f"p {'-' if p is None else f'{p:.3g}'}")
+    # layout: WORLD3 vs WORLD1 per level and per I-R level x I digit (different layouts: independent worlds, Fisher)
+    if len(lays) == 2:
+        P(f"  layout, WORLD{lays[1]} vs WORLD{lays[0]} (Fisher exact; worlds of different layouts are independent):")
+        sub = [(k, lev[k]) for k in LV if lev[k]] + [(f"{k} I{d}", [c for c in lev[k] if c[1] == d]) for k in LV for d in "012"
+                                                     if len([c for c in lev[k] if c[1] == d]) not in (0, len(lev[k]))]
+        for k, cs in sub:
+            a3 = sum(alive(wn(c, u)) for c in cs for u in units if u[0] == lays[1]); n3 = len(cs) * sum(1 for u in units if u[0] == lays[1])
+            a1 = sum(alive(wn(c, u)) for c in cs for u in units if u[0] == lays[0]); n1 = len(cs) * sum(1 for u in units if u[0] == lays[0])
+            P(f"    {k:<16} {a3}/{n3} vs {a1}/{n1}, p {fisher_exact([[a3, n3 - a3], [a1, n1 - a1]])[1]:.3g}")
+    sm = [c for c in vc if irrel(c).startswith("same")]; ot = [c for c in vc if irrel(c).startswith("other")]
+    if sm and ot:
+        k, orr, p = cmh_units(sm, ot, units)
+        P(f"    same vs other strand (both orientations): {sum(alive(wn(c, u)) for c in sm for u in units)}/{len(sm) * len(units)} vs "
+          f"{sum(alive(wn(c, u)) for c in ot for u in units)}/{len(ot) * len(units)}; OR {'-' if orr is None else f'{orr:.3g}'}, "
+          f"p {'-' if p is None else f'{p:.3g}'}")
     # why identical: pairs differing in one digit
     rows = []
     for a in conds:
@@ -229,6 +317,8 @@ def main():
                     continue
                 db = list(da); db[pos] = v
                 b = f"I{db[0]}R{db[1]}W{db[2]}F{db[3]}"
+                if b not in conds:      # a test subset
+                    continue
                 L = PTR[pos]
                 for u in units:
                     x, y = wn(a, u), wn(b, u)

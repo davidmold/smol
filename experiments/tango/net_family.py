@@ -15,7 +15,11 @@ Definitions (fixed 14 Dec 2026, after Gemini's review of the batch-1 analysis, b
   - events: copies.tsv rows with t - 10k < step <= t whose product is identical to one of the
     reactants (an exact copy: product == passive or product == active; copies.tsv does not record
     which strand R read, so the template is taken to be the reactant the product equals),
-    weighted by placed products; the copier is the active species, the copied species the product;
+    weighted by placed products; the copier is the executing species (copier_of: the passive
+    when I is fixed on the partner's strand, I0, else the active; for a toggleable I, which starts
+    on the active's strand, the active: copies.tsv cannot show an executed ^A; changed 15 Dec
+    2026 after Gemini's review of the sr4 analysis, which found every copy credited to the active),
+    the copied species the product;
   - copies of family G's abundant species: all exact copies of them, by any copier (abundant or
     rare, any family); edge F -> G (F != G, F an abundant family) if F's copies of G are >= 5% of
     them (L2's classify.py threshold, now between families);
@@ -24,11 +28,17 @@ Definitions (fixed 14 Dec 2026, after Gemini's review of the batch-1 analysis, b
     species and molecules in it); also the number of families, the exact-copy share of all copies
     of abundant species in the window, and the cross-family share of exact copies of abundant
     species.
+  - cycle: 1 if the family graph has a cycle, i.e. its largest strongly connected component has
+    >= 2 families AND there is >= 1 reciprocal family pair (15 Dec 2026, David after Gemini's
+    review: "network" and two-family onset require it).
 - Per world, the median of each measure over the three points is reported (OUT.worlds.tsv).
+- The world's POINTERS I digit is read from its directory name (<I.R.W.F.>_WORLD<n>_RND<nn>); a
+  directory without one (L2 worlds) is taken as toggleable I (the standard chemistry).
 """
 import collections
 import gzip
 import os
+import re
 import statistics as st
 import sys
 
@@ -37,7 +47,46 @@ from families import cluster  # noqa: E402
 
 TIMES = (1500000, 1750000, 2000000)
 WIN = 10000; THRESH = 0.25; EDGE = 0.05
-MEASURES = ("families", "recip_fam", "scc_fam", "scc_species", "scc_mol_share", "exact_share", "cross_exact")
+MEASURES = ("families", "recip_fam", "scc_fam", "scc_species", "scc_mol_share", "exact_share", "cross_exact", "cycle")
+WNAME = re.compile(r"(I(.)R(.)W(.)F(.))_WORLD\d+_RND\d+$")
+
+
+def i_digit(d):
+    """the world's POINTERS I digit from its directory name; '2' (toggleable) if there is none"""
+    m = WNAME.search(os.path.basename(os.path.normpath(d)))
+    return m.group(2) if m else "2"
+
+
+def copier_of(idig, act, pas):
+    """the executing molecule of a reaction logged as (active, passive): the passive when I is
+    fixed on the partner's strand (I0), else the active (I1; toggleable I starts on the active)"""
+    return pas if idig == "0" else act
+
+
+def fam_graph(A, F, ex):
+    """A: abundant species -> molecules; F: species -> family; ex: Counter{(copier, copied): exact
+    placed copies} with copied in A. Family graph measures (edge F -> G if F's copies of G >= EDGE
+    of all exact copies of G's abundant species)."""
+    recv = collections.Counter(); fe = collections.Counter(); exa = 0; cross = 0
+    for (a, x), k in ex.items():
+        g = F[x]; recv[g] += k; exa += k
+        if a in A:
+            fa = F[a]
+            if fa != g:
+                fe[(fa, g)] += k; cross += k
+    adj = collections.defaultdict(set)
+    for (fa, g), k in fe.items():
+        if k >= EDGE * recv[g]:
+            adj[fa].add(g)
+    nodes = sorted(set(F.values()))
+    recip = sum(1 for fa in adj for g in adj[fa] if fa < g and fa in adj.get(g, ()))
+    comps = [c for c in scc_list(nodes, adj) if len(c) >= 2]
+    big = max(comps, key=len) if comps else []
+    bs = set(big)
+    spc = [s for s in A if F[s] in bs]
+    return dict(families=len(nodes), recip_fam=recip, scc_fam=len(big), scc_species=len(spc),
+                scc_mol_share=sum(A[s] for s in spc) / sum(A.values()), exa=exa, cross=cross,
+                cycle=int(len(big) >= 2 and recip >= 1))
 
 
 def op(d, f):
@@ -74,8 +123,9 @@ def scc_list(nodes, adj):
     return out
 
 
-def family_net(d, times=TIMES, win=WIN):
-    """{t: measures} for world directory d"""
+def family_net(d, times=TIMES, win=WIN, idig=None):
+    """{t: measures} for world directory d (idig: its POINTERS I digit; None = from the name)"""
+    idig = i_digit(d) if idig is None else idig
     times = [t for t in times]
     pop = {t: {} for t in times}
     for l in op(d, "popdy001.dat"):
@@ -114,32 +164,15 @@ def family_net(d, times=TIMES, win=WIN):
             if t - win < s <= t and x in ab[t]:
                 allc[t] += k
                 if x == pz or x == a:
-                    ex[t][(a, x)] += k
+                    ex[t][(copier_of(idig, a, pz), x)] += k
     out = {}
     for t in times:
         A = ab[t]; F = fam[t]
         if not A:
             out[t] = None; continue
-        recv = collections.Counter(); fe = collections.Counter(); exa = 0; cross = 0
-        for (a, x), k in ex[t].items():
-            g = F[x]; recv[g] += k; exa += k
-            if a in A:
-                fa = F[a]
-                if fa != g:
-                    fe[(fa, g)] += k; cross += k
-        adj = collections.defaultdict(set)
-        for (fa, g), k in fe.items():
-            if k >= EDGE * recv[g]:
-                adj[fa].add(g)
-        nodes = sorted(set(F.values()))
-        recip = sum(1 for fa in adj for g in adj[fa] if fa < g and fa in adj.get(g, ()))
-        comps = [c for c in scc_list(nodes, adj) if len(c) >= 2]
-        big = max(comps, key=len) if comps else []
-        bs = set(big)
-        spc = [s for s in A if F[s] in bs]
-        out[t] = dict(families=len(nodes), recip_fam=recip, scc_fam=len(big), scc_species=len(spc),
-                      scc_mol_share=sum(A[s] for s in spc) / sum(A.values()),
-                      exact_share=exa / allc[t] if allc[t] else None, cross_exact=cross / exa if exa else None)
+        g = fam_graph(A, F, ex[t])
+        exa, cross = g.pop("exa"), g.pop("cross")
+        out[t] = dict(g, exact_share=exa / allc[t] if allc[t] else None, cross_exact=cross / exa if exa else None)
     return out
 
 

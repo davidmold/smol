@@ -9,7 +9,7 @@
 #             recovered to >= 270 GB
 #   CHAIN     a line of the second chain's log, t2b2_chain2.log (arm start / end / skipped / waits,
 #             done); the first chain (t2b2_chain.log) is finished
-#   ANALYSIS  an arm's analysis completed, FAILED or was skipped; done
+#   ANALYSIS  an arm's (or batch 1's) analysis completed, FAILED or was skipped; done (t2b2_analysis3.log, v3)
 #   BYTECHECK the sr4 batch-0 rerun's lines (t2b2_bytecheck.log)
 #   DEAD      the chain or the analysis script is not running and its log does not end in "done"
 # 15 Dec 2026: second chain (P16 -> S16 -> padsr4 -> pi1), SPACE, FAILED, BYTECHECK added; the
@@ -37,11 +37,11 @@ fi
 [ -e .t2b2_disk_low ] && sed "s/^/DISK /" .t2b2_disk_low
 [ -e .t2b2_disk_low.history ] && sed "s/^/DISK /" .t2b2_disk_low.history
 [ -e t2b2_chain2.log ] && sed "s/^/CHAIN /" t2b2_chain2.log
-[ -e t2b2_analysis2.log ] && grep -E "analysis complete|analysis FAILED|skipped|^done$" t2b2_analysis2.log | sed "s/^/ANALYSIS /"
+[ -e t2b2_analysis3.log ] && grep -E "analysis complete|analysis FAILED|skipped|^done$" t2b2_analysis3.log | sed "s/^/ANALYSIS /"
 [ -e t2b2_bytecheck.log ] && sed "s/^/BYTECHECK /" t2b2_bytecheck.log
 chk() {  # name log
   [ -e $2 ] || return 0
   pgrep -f "^bash $1 " > /dev/null || [ "$(tail -n 1 $2)" = done ] || echo "DEAD $1 is not running and $2 does not end in done"
 }
 chk t2b2_chain.sh t2b2_chain2.log
-chk t2b2_analysis.sh t2b2_analysis2.log
+chk t2b2_analysis.sh t2b2_analysis3.log

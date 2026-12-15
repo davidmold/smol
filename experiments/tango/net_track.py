@@ -9,8 +9,13 @@ Per 50k bin (as track.py): abundant species at the bin's end (>= 1% and >= 20 mo
 sample), families among them (single-linkage at 0.25), the top two families' share of abundant
 molecules, and the placed copies of abundant species made during the bin, credited to the copier:
 self / same family / other family ("cross") / rare (non-abundant copier). Two-family bin: top two
-families >= 50% of abundant molecules and cross >= 50% of copies. Also the population at the bin's
-end.
+families >= 50% of abundant molecules and cross >= 50% of copies, and (15 Dec 2026, David after
+Gemini's review) the bin's family graph has a cycle: net_family's rule on the bin's exact copies
+(edge F -> G if F's exact copies of G's abundant species are >= 5% of them; cycle = largest
+strongly connected component >= 2 families and >= 1 reciprocal family pair). Also the population
+at the bin's end.
+Copier (15 Dec 2026): the executing species, net_family.copier_of (the passive under POINTERS I0,
+else the active; the I digit from the world directory's name, toggleable if there is none).
 
 Per world (rules fixed here, before looking):
 - onset: the first of 4 consecutive two-family bins (as L2);
@@ -32,6 +37,8 @@ import sys
 sys.path.insert(0, os.path.expanduser(os.environ.get("TOOLS", "~/smol-lang/tools")))
 from families import cluster
 from rapidfuzz.distance import Levenshtein
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from net_family import copier_of, fam_graph, i_digit  # noqa: E402
 
 BIN = 50000; THRESH = 0.25; RUN = 4
 
@@ -42,6 +49,7 @@ def op(d, f):
 
 
 def track(d):
+    idig = i_digit(d)
     pop = collections.defaultdict(dict)
     for l in op(d, "popdy001.dat"):
         p = l.split(",")
@@ -58,15 +66,19 @@ def track(d):
         if len(f) >= 5 and int(f[0]) in need:
             seq[int(f[0])] = f[4]
     cnt = collections.defaultdict(collections.Counter); dist = {}
+    exb = collections.defaultdict(collections.Counter)     # bin end -> (copier, copied): exact copies
     for l in op(d, "copies.tsv"):
         f = l.rstrip("\n").split("\t")
         if len(f) < 7 or not f[0].isdigit():
             continue
-        t = int(f[0]); a, x, k = int(f[1]), int(f[3]), int(f[6])
+        t = int(f[0]); act, pas, x, k = int(f[1]), int(f[2]), int(f[3]), int(f[6])
+        a = copier_of(idig, act, pas)
         be = -(-t // BIN) * BIN
         A = ab.get(be)
         if k <= 0 or not A or x not in A:
             continue
+        if x == act or x == pas:
+            exb[be][(a, x)] += k
         if a == x:
             cnt[be]["self"] += k
         elif a not in A:
@@ -79,7 +91,7 @@ def track(d):
     for t in sorted(ab):
         A = ab[t]; cc = cnt[t]; ct = sum(cc.values())
         if not A or not ct:
-            rows.append(dict(t=t, pop=tot[t], abundant=len(A), top2=0.0, self=None, same=None, cross=None, rare=None, two=0))
+            rows.append(dict(t=t, pop=tot[t], abundant=len(A), top2=0.0, self=None, same=None, cross=None, rare=None, cycle=0, two=0))
             continue
         fam = cluster(sorted(A), seq, THRESH)
         fs = collections.Counter()
@@ -87,7 +99,8 @@ def track(d):
             fs[g] += A[s]
         t2 = sum(v for _, v in fs.most_common(2)) / sum(A.values())
         r = dict(t=t, pop=tot[t], abundant=len(A), top2=t2, **{k: cc[k] / ct for k in ("self", "same", "cross", "rare")})
-        r["two"] = int(t2 >= 0.5 and r["cross"] >= 0.5)
+        r["cycle"] = fam_graph(A, fam, exb[t])["cycle"] if exb[t] else 0
+        r["two"] = int(t2 >= 0.5 and r["cross"] >= 0.5 and r["cycle"] == 1)
         rows.append(r)
     return rows
 
@@ -125,14 +138,14 @@ def summarise(rows):
 def main():
     out = sys.argv[1]
     with open(out, "w") as f, open(out.replace(".tsv", "") + ".worlds.tsv", "w") as g:
-        f.write("label\tbin_end\tpop\tabundant\ttop2_share\tself\tsame\tcross\trare\ttwo_family\n")
+        f.write("label\tbin_end\tpop\tabundant\ttop2_share\tself\tsame\tcross\trare\tfamily_cycle\ttwo_family\n")
         g.write("label\tonset\tself_gone\tcross_up\torder\tself_before\tpop_dip\tpersists\tbins\n")
         for a in sys.argv[2:]:
             lab, d = a.split("=", 1)
             rows = track(d)
             fm = lambda v: "" if v is None else (f"{v:.3f}" if isinstance(v, float) else str(v))
             for r in rows:
-                f.write("\t".join([lab] + [fm(r[k]) for k in ("t", "pop", "abundant", "top2", "self", "same", "cross", "rare", "two")]) + "\n")
+                f.write("\t".join([lab] + [fm(r[k]) for k in ("t", "pop", "abundant", "top2", "self", "same", "cross", "rare", "cycle", "two")]) + "\n")
             s = summarise(rows)
             g.write("\t".join([lab] + [fm(s[k]) for k in ("onset", "self_gone", "cross_up", "order", "self_before", "pop_dip", "persists", "bins")]) + "\n")
             f.flush(); g.flush()
