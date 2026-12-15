@@ -318,8 +318,9 @@ search a real target, and the start is lost (about 1 in 120 such mutants stays v
      (`t2b2/viable_P16.txt` 26 conditions, `viable_S16.txt` 28).
      - simon3 is not rerun (partial, compressed).
      - The failed pi1 folder was renamed `t2b2_pi1.failed15dec` (nothing deleted).
-     - **padsr4 ("padded sr4") is not defined in the repo.** The chain waits at that arm until
-       `seq_padsr4.txt` and `viable_padsr4.txt` exist in ~/gpuruns/tango.
+     - padsr4 = **sr4pad** (designed below, "Padded sr4"). The chain waits at that arm until
+       `seq_padsr4.txt` and `viable_padsr4.txt` exist in ~/gpuruns/tango; both were written there
+       on 15 Dec (copies in `t2b2/`).
      - S16 = P16 without its `^B`, screened first: viable in 16/16 of Simon's and 28/63 (adds
        I0R2W0F0 and I0R2W2F0 to P16's 26), exact copies 193/200 (P16 196/200 in the same run),
        edit 22 from the original.
@@ -328,6 +329,65 @@ search a real target, and the start is lost (about 1 in 120 such mutants stays v
   7. **The byte check** is its own script (`t2b2_bytecheck.sh`, card 1, beside the chain). It
      compares decompressed contents, since sr4's logs are now gzipped.
 - Started 15:05 UTC: chain (P16 first), analysis (sr4), byte check.
+
+### Padded sr4: sr4pad (15 Dec 2026; CPU, smol-react only; `padsr4.py`, `padsr4/`)
+
+David's spec: sr4 plus inert junk letters, so its copy time matches the original seed's
+(231 steps per copy; sr4's is 173).
+- **Placement:** inside the copied part, between `%}` and `OYH`.
+- **Letters:** random, excluding B L U O Y H (the tag letters and their complements).
+- **Binding:** unchanged.
+- **Screen:** 5 random draws, each checked for alignment, 200-seed exact copies (≥ 98%), the same
+  viable set as sr4, and single-mutant robustness. Keep the closest to sr4.
+
+**The draws.**
+- Draw k uses `random.Random(15122026 + k)` over the 20 allowed letters.
+- Steps per copy depend only on junk length, and are the same for every draw: about 3 per
+  letter, 204 at 10 letters, 264 at 30. 19 letters give 230.4 (1111 and 2222, 20 seeds), so
+  every candidate is 70 symbols.
+
+| draw | junk (19) | anchored / rival / margin | exact 200 (1111, 2222) | viable plain (36 = sr4's set) | viable mutants: all / core / junk / tag |
+|---|---|---|---|---|---|
+| sr4 | (none) | 5.5 / 3.0 / 2.5 | 199, 199 | 36 | 34.7% / 36.2% / - / 14.1% |
+| d1 | SPGCQFMWEPIQQFPQVZP | 5.5 / 3.0 / 2.5 | 198, 198 | same 36 | 52.6% / 36.6% / 100% / 0% |
+| d2 | VNJSVEFCPFNZJQMKCZF | 5.5 / 3.0 / 2.5 | 198, 198 | same 36 | 52.6% / 36.6% / 100% / 0% |
+| d3 | TMDPWPXVIFNTQQFPFGE | 5.5 / 3.0 / 2.5 | 198, 198 | same 36 | 52.6% / 36.7% / 100% / 0% |
+| d4 | FSKCXIAKIEZGGKFPSEX | 5.5 / **3.151** / **2.349** | 198, 198 | same 36 | 51.3% / 34.8% / 100% / 0% |
+| **d5** | **KMDSDXCJDACRZCADTPW** | 5.5 / 3.0 / 2.5 | 198, 198 | same 36 | 52.5% / 36.5% / 100% / 0% |
+
+How to read the table:
+- **Alignment.** Every candidate binds front to front at (0,0), score 5.5, P(bind) 0.557, as sr4
+  does. The ?BLU×4 stop test has P(no false stop) 0.9923, as for sr4: the only near-match is
+  the real tag. **d4 fails**, because its junk makes a rival site of 3.151.
+- **Exact copies.** Each molecule was run alone (`padsr4/run.sh`), so no RNG stream was shared.
+  All five are at 99%, which passes the 98% bar.
+- **Mutant regions.**
+  - Core = sr4's first 48 symbols.
+  - Junk = substitutions or deletions in the junk, plus insertions anywhere from the junk's first
+    letter up to the tag.
+  - Tag = OYH.
+  - Every junk mutant stays viable, so the junk is inert.
+  - The 33 sr4 "tag" mutants that are viable are its insertions between `}` and `O`; for the
+    padded molecules these count as junk.
+  - Core robustness matches sr4 to within noise. The padded molecules' higher overall figure
+    comes only from the neutral junk.
+
+**Choice: d5 = sr4pad**, `$^$?$^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}KMDSDXCJDACRZCADTPWOYH`.
+- d1, d2, d3 and d5 tie on every measure. d5's core robustness (36.5%) is the closest to sr4's
+  36.2%; the differences are well within noise.
+- Length 70, edit distance 19 from sr4.
+- **Junk positions (0-based) are 48–66**: `KMDSDXCJDACRZCADTPW`, after `%}` (46–47) and before
+  `OYH` (67–69). Later analysis can track trimming as loss of these letters.
+- **T1 row:** `t1/sr4pad_screen.tsv`, from `screen.py` with sr4 in the same file.
+  - sr4pad's viability matches sr4's in every condition × start option, and P(bind) is 0.557
+    everywhere.
+  - Steps per copy in its plain-viable conditions are 230.2–230.7.
+  - sr4's rows reproduce `t1/selfrep2_screen.tsv`'s P(bind) and viability exactly. Only the
+    per-seed counts and steps differ (±1 seed, up to 0.6 steps), because that file shared each seed's
+    stream across four molecules.
+- In `designs/selfrep.txt` as `R sr4pad`.
+- **Queued** as the chain's padsr4 arm (root `t2b2_padsr4`, after S16): `seq_padsr4.txt` and
+  `viable_padsr4.txt` (= `viable_sr4.txt`'s 36 conditions).
 
 ## Minimal modifications of the original seed (14 Dec 2026; CPU, smol-react only, no arena runs)
 

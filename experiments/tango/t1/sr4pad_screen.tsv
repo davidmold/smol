@@ -1,0 +1,226 @@
+condition	start	molecule	pbind	passes	viable	steps_per_copy	instead
+I0R0W0F0	plain	sr4pad	0.557	20	1	230.3	
+I0R0W0F0	WEND	sr4pad	0.557	20	1	230.3	
+I0R0W0F0	FEND	sr4pad	0.557	20	1	230.3	
+I0R0W0F0	WEND+FEND	sr4pad	0.557	20	1	230.3	
+I0R0W0F1	plain	sr4pad	0.557	0	0	nan	no product 20
+I0R0W0F1	WEND	sr4pad	0.557	0	0	nan	no product 20
+I0R0W0F1	FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R0W0F1	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R0W0F2	plain	sr4pad	0.557	20	1	230.6	
+I0R0W0F2	WEND	sr4pad	0.557	20	1	230.3	
+I0R0W1F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I0R0W1F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I0R0W1F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R0W1F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R0W1F1	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R0W1F1	WEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R0W1F1	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R0W1F1	WEND+FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R0W1F2	plain	sr4pad	0.557	0	0	nan	no product 20
+I0R0W1F2	WEND	sr4pad	0.557	0	0	nan	no product 20
+I0R0W2F0	plain	sr4pad	0.557	20	1	230.3	
+I0R0W2F0	FEND	sr4pad	0.557	20	1	230.3	
+I0R0W2F1	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R0W2F1	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R0W2F2	plain	sr4pad	0.557	20	1	230.6	
+I0R1W0F0	plain	sr4pad	0.557	20	1	230.5	
+I0R1W0F0	WEND	sr4pad	0.557	20	1	230.5	
+I0R1W0F0	FEND	sr4pad	0.557	20	1	230.5	
+I0R1W0F0	WEND+FEND	sr4pad	0.557	20	1	230.5	
+I0R1W0F1	plain	sr4pad	0.557	0	0	nan	no product 20
+I0R1W0F1	WEND	sr4pad	0.557	0	0	nan	no product 20
+I0R1W0F1	FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R1W0F1	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R1W0F2	plain	sr4pad	0.557	20	1	230.2	
+I0R1W0F2	WEND	sr4pad	0.557	20	1	230.5	
+I0R1W1F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I0R1W1F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I0R1W1F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R1W1F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R1W1F1	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R1W1F1	WEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R1W1F1	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R1W1F1	WEND+FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R1W1F2	plain	sr4pad	0.557	0	0	nan	no product 20
+I0R1W1F2	WEND	sr4pad	0.557	0	0	nan	no product 20
+I0R1W2F0	plain	sr4pad	0.557	20	1	230.5	
+I0R1W2F0	FEND	sr4pad	0.557	20	1	230.5	
+I0R1W2F1	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R1W2F1	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R1W2F2	plain	sr4pad	0.557	20	1	230.3	
+I0R2W0F0	plain	sr4pad	0.557	20	1	230.5	
+I0R2W0F0	WEND	sr4pad	0.557	20	1	230.6	
+I0R2W0F0	FEND	sr4pad	0.557	20	1	230.5	
+I0R2W0F0	WEND+FEND	sr4pad	0.557	20	1	230.6	
+I0R2W0F1	plain	sr4pad	0.557	0	0	nan	no product 20
+I0R2W0F1	WEND	sr4pad	0.557	0	0	nan	no product 20
+I0R2W0F1	FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R2W0F1	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R2W0F2	plain	sr4pad	0.557	20	1	230.7	
+I0R2W0F2	WEND	sr4pad	0.557	20	1	230.6	
+I0R2W1F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I0R2W1F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I0R2W1F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R2W1F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I0R2W1F1	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R2W1F1	WEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R2W1F1	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R2W1F1	WEND+FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R2W1F2	plain	sr4pad	0.557	0	0	nan	no product 20
+I0R2W1F2	WEND	sr4pad	0.557	0	0	nan	no product 20
+I0R2W2F0	plain	sr4pad	0.557	20	1	230.2	
+I0R2W2F0	FEND	sr4pad	0.557	20	1	230.2	
+I0R2W2F1	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R2W2F1	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I0R2W2F2	plain	sr4pad	0.557	19	1	230.7	other product (len 69) 1
+I1R0W0F0	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R0W0F0	WEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R0W0F0	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R0W0F0	WEND+FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R0W0F1	plain	sr4pad	0.557	0	0	nan	no product 20
+I1R0W0F1	WEND	sr4pad	0.557	0	0	nan	no product 20
+I1R0W0F1	FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R0W0F1	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R0W0F2	plain	sr4pad	0.557	0	0	nan	no product 20
+I1R0W0F2	WEND	sr4pad	0.557	0	0	nan	no product 20
+I1R0W1F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I1R0W1F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I1R0W1F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R0W1F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R0W1F1	plain	sr4pad	0.557	20	1	230.6	
+I1R0W1F1	WEND	sr4pad	0.557	20	1	230.6	
+I1R0W1F1	FEND	sr4pad	0.557	20	1	230.6	
+I1R0W1F1	WEND+FEND	sr4pad	0.557	20	1	230.6	
+I1R0W1F2	plain	sr4pad	0.557	20	1	230.6	
+I1R0W1F2	WEND	sr4pad	0.557	20	1	230.6	
+I1R0W2F0	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R0W2F0	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R0W2F1	plain	sr4pad	0.557	20	1	230.6	
+I1R0W2F1	FEND	sr4pad	0.557	20	1	230.6	
+I1R0W2F2	plain	sr4pad	0.557	20	1	230.6	
+I1R1W0F0	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R1W0F0	WEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R1W0F0	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R1W0F0	WEND+FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R1W0F1	plain	sr4pad	0.557	0	0	nan	no product 20
+I1R1W0F1	WEND	sr4pad	0.557	0	0	nan	no product 20
+I1R1W0F1	FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R1W0F1	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R1W0F2	plain	sr4pad	0.557	0	0	nan	no product 20
+I1R1W0F2	WEND	sr4pad	0.557	0	0	nan	no product 20
+I1R1W1F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I1R1W1F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I1R1W1F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R1W1F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R1W1F1	plain	sr4pad	0.557	20	1	230.3	
+I1R1W1F1	WEND	sr4pad	0.557	20	1	230.3	
+I1R1W1F1	FEND	sr4pad	0.557	20	1	230.3	
+I1R1W1F1	WEND+FEND	sr4pad	0.557	20	1	230.3	
+I1R1W1F2	plain	sr4pad	0.557	20	1	230.3	
+I1R1W1F2	WEND	sr4pad	0.557	20	1	230.3	
+I1R1W2F0	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R1W2F0	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R1W2F1	plain	sr4pad	0.557	20	1	230.3	
+I1R1W2F1	FEND	sr4pad	0.557	20	1	230.3	
+I1R1W2F2	plain	sr4pad	0.557	20	1	230.3	
+I1R2W0F0	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R2W0F0	WEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R2W0F0	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R2W0F0	WEND+FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R2W0F1	plain	sr4pad	0.557	0	0	nan	no product 20
+I1R2W0F1	WEND	sr4pad	0.557	0	0	nan	no product 20
+I1R2W0F1	FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R2W0F1	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R2W0F2	plain	sr4pad	0.557	0	0	nan	no product 20
+I1R2W0F2	WEND	sr4pad	0.557	0	0	nan	no product 20
+I1R2W1F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I1R2W1F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I1R2W1F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R2W1F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I1R2W1F1	plain	sr4pad	0.557	20	1	230.3	
+I1R2W1F1	WEND	sr4pad	0.557	19	1	230.7	other product (len 69) 1
+I1R2W1F1	FEND	sr4pad	0.557	20	1	230.3	
+I1R2W1F1	WEND+FEND	sr4pad	0.557	19	1	230.7	other product (len 69) 1
+I1R2W1F2	plain	sr4pad	0.557	20	1	230.3	
+I1R2W1F2	WEND	sr4pad	0.557	19	1	230.7	other product (len 69) 1
+I1R2W2F0	plain	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R2W2F0	FEND	sr4pad	0.557	0	0	nan	other product (len 4) 20
+I1R2W2F1	plain	sr4pad	0.557	20	1	230.3	
+I1R2W2F1	FEND	sr4pad	0.557	20	1	230.3	
+I1R2W2F2	plain	sr4pad	0.557	20	1	230.3	
+I2R0W0F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R0W0F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W0F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W0F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W0F1	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R0W0F1	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W0F1	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W0F1	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W0F2	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R0W0F2	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W1F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R0W1F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W1F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W1F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W1F1	plain	sr4pad	0.557	20	1	230.6	
+I2R0W1F1	WEND	sr4pad	0.557	20	1	230.6	
+I2R0W1F1	FEND	sr4pad	0.557	20	1	230.6	
+I2R0W1F1	WEND+FEND	sr4pad	0.557	20	1	230.6	
+I2R0W1F2	plain	sr4pad	0.557	20	1	230.6	
+I2R0W1F2	WEND	sr4pad	0.557	20	1	230.6	
+I2R0W2F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R0W2F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R0W2F1	plain	sr4pad	0.557	20	1	230.6	
+I2R0W2F1	FEND	sr4pad	0.557	20	1	230.6	
+I2R0W2F2	plain	sr4pad	0.557	20	1	230.6	
+I2R1W0F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R1W0F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W0F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W0F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W0F1	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R1W0F1	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W0F1	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W0F1	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W0F2	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R1W0F2	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W1F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R1W1F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W1F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W1F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W1F1	plain	sr4pad	0.557	20	1	230.3	
+I2R1W1F1	WEND	sr4pad	0.557	20	1	230.3	
+I2R1W1F1	FEND	sr4pad	0.557	20	1	230.3	
+I2R1W1F1	WEND+FEND	sr4pad	0.557	20	1	230.3	
+I2R1W1F2	plain	sr4pad	0.557	20	1	230.3	
+I2R1W1F2	WEND	sr4pad	0.557	20	1	230.3	
+I2R1W2F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R1W2F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R1W2F1	plain	sr4pad	0.557	20	1	230.3	
+I2R1W2F1	FEND	sr4pad	0.557	20	1	230.3	
+I2R1W2F2	plain	sr4pad	0.557	20	1	230.3	
+I2R2W0F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R2W0F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W0F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W0F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W0F1	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R2W0F1	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W0F1	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W0F1	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W0F2	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R2W0F2	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W1F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R2W1F0	WEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W1F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W1F0	WEND+FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W1F1	plain	sr4pad	0.557	20	1	230.3	
+I2R2W1F1	WEND	sr4pad	0.557	19	1	230.7	other product (len 69) 1
+I2R2W1F1	FEND	sr4pad	0.557	20	1	230.3	
+I2R2W1F1	WEND+FEND	sr4pad	0.557	19	1	230.7	other product (len 69) 1
+I2R2W1F2	plain	sr4pad	0.557	20	1	230.3	
+I2R2W1F2	WEND	sr4pad	0.557	19	1	230.7	other product (len 69) 1
+I2R2W2F0	plain	sr4pad	0.557	0	0	nan	no product 20
+I2R2W2F0	FEND	sr4pad	0.557	0	0	nan	no product 20
+I2R2W2F1	plain	sr4pad	0.557	20	1	230.3	
+I2R2W2F1	FEND	sr4pad	0.557	20	1	230.3	
+I2R2W2F2	plain	sr4pad	0.557	20	1	230.3	
