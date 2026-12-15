@@ -1031,7 +1031,9 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
     P("tests (15 Dec 2026; replaces the pooled Mann-Whitney): each condition against the control I2R2W2F2 on seed-matched worlds "
       "(same layout and RANDSEED, both alive), two-sided Wilcoxon signed-rank (zsplit); one condition: 'median (p)'; a group: "
       "'median [h+/l-/n]' = of its n testable conditions, h significantly higher and l lower than the control at p < 0.05 "
-      "(uncorrected; per-condition p values in late_tests.tsv)")
+      "(uncorrected; per-condition p values in late_tests.tsv). With < 5 seed units where both are alive (e.g. a "
+      "control with few survivors), the condition's survivors against the control's by a two-sided Mann-Whitney, one "
+      "condition at a time, marked 'U' (worlds of one seed in the two conditions are not independent)")
     ctl = {unit(r["world"]): r for r in al if r["cond"] == "I2R2W2F2"}
     keys = [("self (late)", lambda r: late(r, "self")), ("parasitic (late)", lambda r: late(r, "parasitic")),
             ("  cross-family (late)", lambda r: late(r, "parasitic_xfam")),
@@ -1050,21 +1052,33 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
             ("(old) recip. sp. pairs", lambda r: r["recip_pairs_sp"]), ("(old) largest SCC sp.", lambda r: r["largest_scc_sp"])]
 
     def ptest(c, fn):
-        """(p, sign of median difference, n pairs) for condition c vs the control, seed-matched"""
-        from scipy.stats import wilcoxon
+        """(p, sign, n, test) for condition c vs the control: seed-matched Wilcoxon signed-rank ('W')
+        when >= 5 seed units have both worlds alive; else (few control survivors, e.g. batch 1's
+        12/40) a two-sided Mann-Whitney of this one condition's survivors against the control's
+        ('U'; one condition at a time, never pooled; worlds of one seed in the two conditions are
+        not independent, so read U as descriptive-plus)"""
+        from scipy.stats import mannwhitneyu, wilcoxon
         xs = [(fn(r), fn(ctl[unit(r["world"])])) for r in al if r["cond"] == c and unit(r["world"]) in ctl]
         xs = [(a_, b_) for a_, b_ in xs if a_ is not None and b_ is not None]
-        if len(xs) < 5:
+        if len(xs) >= 5:
+            dd = [a_ - b_ for a_, b_ in xs]
+            if all(v == 0 for v in dd):
+                return 1.0, 0, len(xs), "W"
+            p = wilcoxon([a_ for a_, _ in xs], [b_ for _, b_ in xs], zero_method="zsplit").pvalue
+            md = st.median(dd)
+            return p, (1 if md > 0 else -1 if md < 0 else (1 if sum(dd) > 0 else -1)), len(xs), "W"
+        a = [v for v in (fn(r) for r in al if r["cond"] == c) if v is not None]
+        b = [v for v in (fn(r) for r in ctl.values()) if v is not None]
+        if len(a) < 5 or len(b) < 5:
             return None
-        dd = [a_ - b_ for a_, b_ in xs]
-        if all(v == 0 for v in dd):
-            return 1.0, 0, len(xs)
-        p = wilcoxon([a_ for a_, _ in xs], [b_ for _, b_ in xs], zero_method="zsplit").pvalue
-        md = st.median(dd)
-        return p, (1 if md > 0 else -1 if md < 0 else (1 if sum(dd) > 0 else -1)), len(xs)
+        if len(set(a + b)) == 1:
+            return 1.0, 0, len(a), "U"
+        p = mannwhitneyu(a, b, alternative="two-sided").pvalue
+        md = st.median(a) - st.median(b)
+        return p, (1 if md > 0 else -1 if md < 0 else (1 if st.mean(a) > st.mean(b) else -1)), len(a), "U"
     groups = SG + SGF + SG_each
     TT = open(os.path.join(out, "late_tests.tsv"), "w")
-    TT.write("measure\tcondition\tirrel\tn_pairs\tmedian_cond\tmedian_control\tsign\tp\n")
+    TT.write("measure\tcondition\tirrel\ttest\tn\tmedian_cond\tmedian_control\tsign\tp\n")
     P(f"{'measure':<24}" + "".join(f"{g[0]:>24}" for g in groups))
     for k, fn in keys:
         line = f"{k:<24}"
@@ -1074,7 +1088,7 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
                 tests[c] = ptest(c, fn)
                 t_ = tests[c]
                 if t_:
-                    TT.write(f"{k.strip()}\t{c}\t{ir_rel(digits(c))}\t{t_[2]}\t{med([fn(r) for r in al if r['cond'] == c], '{:.4f}')}\t"
+                    TT.write(f"{k.strip()}\t{c}\t{ir_rel(digits(c))}\t{t_[3]}\t{t_[2]}\t{med([fn(r) for r in al if r['cond'] == c], '{:.4f}')}\t"
                              f"{med([fn(r) for r in ctl.values()], '{:.4f}')}\t{t_[1]}\t{t_[0]:.4g}\n")
         for label, cs in groups:
             v = [fn(r) for r in al if r["cond"] in cs]
@@ -1082,10 +1096,10 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
                 cell = med(v)
             elif len(cs) == 1:
                 t_ = tests.get(cs[0])
-                cell = med(v) + (f" ({t_[0]:.3g})" if t_ else "")
+                cell = med(v) + (f" ({t_[0]:.3g}{'' if t_[3] == 'W' else ' U'})" if t_ else "")
             else:
                 ts_ = [tests.get(c) for c in cs if tests.get(c)]
-                cell = med(v) + f" [{sum(1 for t_ in ts_ if t_[0] < 0.05 and t_[1] > 0)}+/{sum(1 for t_ in ts_ if t_[0] < 0.05 and t_[1] < 0)}-/{len(ts_)}]"
+                cell = med(v) + f" [{sum(1 for t_ in ts_ if t_[0] < 0.05 and t_[1] > 0)}+/{sum(1 for t_ in ts_ if t_[0] < 0.05 and t_[1] < 0)}-/{len(ts_)}{'' if all(t_[3] == 'W' for t_ in ts_) else ' U'}]"
             line += f"{cell:>24}"
         P(line)
     TT.close()

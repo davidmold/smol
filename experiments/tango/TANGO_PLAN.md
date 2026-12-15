@@ -491,6 +491,44 @@ Each condition's I-R level is measured per seed molecule from a reaction with a 
 - **S16 and pi1:** in their two viable I0R2 conditions (I0R2W0F0, I0R2W2F0), R reads the passive's
   own strand, the strand whose code is executing.
 
+## T2 batch 1 through the v3 code (15 Dec 2026; complete 23:01 UTC, report step rerun 23:08 UTC)
+
+Same code as sr4 v3 plus one fix found here: batch 1's control has only 12/40 survivors, so no
+condition had the 5 seed-matched pairs the Wilcoxon needs (every test cell was empty). The tests now
+fall back to a two-sided Mann–Whitney of one condition's survivors against the control's (never
+pooled), marked "U". sr4 is unaffected (all its 35 tests had >= 5 pairs). Output `~/gpuruns/tango/
+t2an3`, `t2eq3`; reports in `experiments/tango/t2/b1v3/`. In-vitro map irmap_orig: all 16
+conditions are other/act, so the I-R factor has one level in batch 1.
+
+Compared with the post-fix v2 (t2an2/t2eq2):
+- **Survival:** unchanged (I2R0 F1 > F2: W1 19/40 vs 6/40, McNemar p 0.0024; W2 18/40 vs 5/40,
+  p 0.0044; from WORLD3; F1 vs control not significant).
+- **Boom control:** still separates the fates, a little weaker with the new fatal rule and quartile
+  strata. Fatal booms 509 (60 of 569 extinct worlds without one; 6 "fall", 1 "unresolved" excluded).
+  - First booms, CMH by condition × quartile (edges 4489, 7077, 9245): 48 informative strata,
+    parasitic rose 377/391 vs 102/152, MH OR 2.57, **p 0.021** (v2: OR 3.5, p 0.008). Cross-family
+    rise OR 2.06, p 0.14; non-copier rise OR 3.7, p 0.07.
+  - All booms: OR 3.87, p 4e-7 (v2: 4.1, p 2e-7); cross-family OR 3.65, p 5e-6.
+  - The contrast sits in the top quartile (peak >= 9245): parasitic rose 40/41 fatal vs 10/49
+    survived (descriptive Fisher p 8e-15). Lower quartiles: most survived first booms also rose.
+- **Regimes:** R0 network 40, collapsed 7, replicator 1 (v2: 42 network); under the v2 rule 43, so
+  3 R0 "networks" lack a family cycle. Control: replicator 7, collapsed 5.
+- **Late survivors vs control (per-condition U tests):** each of the 4 testable R0 conditions has
+  higher hypercycle/mutual share, cross-family copying, reciprocal family pairs and family cycles,
+  and lower self and viable share (all 4/4). Parasitic share differs in only 1/4; novelty above
+  the null in 0/4 (R0 a_all − null 4 vs control 15.5, not significant per condition).
+- **Formation (net_track, cycle required):** 22/40 networks reach two-family onset (v2: 24/42),
+  median 1.05M (v2: 1.22M). Order unchanged: self first 18, cross first 7, together 4.
+- **^A bound** is uninformative for batch 1: the seed carries ^A, so the share of late copies with
+  ^A on the active is ~1 (median 0.9995). In vitro (irmap_orig) I is on the active at every `=` in
+  every condition, so the copier assumption holds for the seed; for evolved species it is not
+  checked.
+- **Coverage < 0.5:** 80 of 1420 survivor windows, 5 of 2050 boom windows, 0 death windows.
+
+**sr4 vs batch 1 (both v3):** batch 1's fatal booms show the parasite rise (first-boom CMH
+p 0.021); sr4's do not (p 1, 16 fatal first booms). Batch 1's R0 survivors are family networks
+(40/48); sr4's R0 survivors are replicators (306/386, 2 networks).
+
 ## T2 batch 2, arm sr4: analysis results, v3 (15 Dec 2026; complete 22:47 UTC)
 
 Code: commit 79a3eea (Gemini fix list + in-vitro I-R map `irmap_sr4`; for sr4 the map equals the

@@ -1,0 +1,411 @@
+to react: viability 0 species in 0 batches; selfrep 0; pairs 0
+worlds in scope: 640 (16 T1-viable conditions x 2 layouts x 20 seeds); alive 71, extinct 569
+duplicates (popdy byte-identical to the matched world of another condition): 149; flagged only: every world is counted everywhere (no dedup, 15 Dec 2026)
+  I1R0W1F2 = I1R0W1F1: 1 worlds
+  I1R0W2F1 = I1R0W1F1: 36 worlds
+  I1R0W2F2 = I1R0W1F1: 1 worlds
+  I1R2W2F1 = I1R2W1F1: 40 worlds
+  I2R0W1F1 = I1R0W1F1: 3 worlds
+  I2R0W1F2 = I1R0W1F2: 1 worlds
+  I2R0W2F1 = I1R0W1F1: 3 worlds
+  I2R0W2F1 = I2R0W1F1: 19 worlds
+  I2R0W2F2 = I1R0W2F2: 1 worlds
+  I2R2W1F1 = I1R2W1F1: 2 worlds
+  I2R2W1F2 = I1R2W1F2: 1 worlds
+  I2R2W2F1 = I1R2W1F1: 2 worlds
+  I2R2W2F1 = I2R2W1F1: 37 worlds
+  I2R2W2F2 = I1R2W2F2: 1 worlds
+  I2R2W2F2 = I2R2W1F2: 1 worlds
+I-R relation (measured in vitro per condition for this seed: /home/davidmold/gpuruns/tango/irmap/irmap_orig.tsv): same/act = same strand, the active's code copies the active; same/pas = same strand, the passive's code copies the passive; other/act = other strand, the active's code copies the passive; other/pas = other strand, the passive's code copies the active; none = no copy instruction runs in vitro; per condition: I1R0W1F1:other/act I1R0W1F2:other/act I1R0W2F1:other/act I1R0W2F2:other/act I1R2W1F1:other/act I1R2W1F2:other/act I1R2W2F1:other/act I1R2W2F2:other/act I2R0W1F1:other/act I2R0W1F2:other/act I2R0W2F1:other/act I2R0W2F2:other/act I2R2W1F1:other/act I2R2W1F2:other/act I2R2W2F1:other/act I2R2W2F2:other/act
+copier = the executing molecule: the passive under I0, else the active (a toggleable I starts on the active; an executed ^A cannot be seen in copies.tsv; see the ^A bound below)
+
+=== Death analysis: extinct worlds of the in-scope conditions (medians over every world) ===
+non-copier = molecules of species that fail T1's self-copy test (species tested: the commonest, to 90% of molecules or 500); shares of productive reactions over the 5k steps before each point; a point whose reaction or molecule coverage is < 0.5 is excluded (counts at the end)
+parasitic reactions split by family (normalised edit distance between the pair > 0.25: cross-family, else same-family); neither side is 'real': a truncated host fragment can fall on either side of 0.25 depending on how much was cut
+condition / group                                n   t_ext   peak pk->50 | non-copier mol share: up50 peak t50 t20 | parasitic share: up50 peak t50 t20 | at t50: par-crossfam par-samefam self mutual nonrep | para rose: by-peak by-t50 | noncop rose: by-peak by-t50 | cov(react, mol)
+A: I1R0 (all extinct)                          160   76188   4887  12000 |  0.10  0.47  0.79  0.94 |  0.18  0.62  0.84  0.93 |  0.82  0.02  0.12  0.01  0.02 | 153/160 159/160 152/160 159/160  0.94  0.90
+B: R2, W or F fixed (all extinct)              240   76277   4975  14000 |  0.09  0.43  0.77  0.94 |  0.18  0.55  0.81  0.91 |  0.79  0.03  0.13  0.01  0.03 | 228/240 239/240 234/240 240/240  0.94  0.90
+C: I2R0 (survivors' conds)                     112   76483   4970  12500 |  0.10  0.47  0.81  0.94 |  0.19  0.60  0.86  0.93 |  0.84  0.02  0.11  0.01  0.02 | 103/110 109/110 108/110 110/110  0.94  0.90
+D: R2 W2F2 (control + I1)                       57  101976   5424  25000 |  0.14  0.43  0.75  0.85 |  0.18  0.49  0.75  0.81 |  0.70  0.02  0.15  0.02  0.04 |   41/56   52/56   45/56   54/56  0.94  0.90
+other/act: other strand, the active's code copies the passive 569   77368   4934  13000 |  0.10  0.45  0.78  0.94 |  0.18  0.57  0.83  0.91 |  0.80  0.02  0.13  0.01  0.03 | 525/566 559/566 539/566 563/566  0.94  0.90
+by condition (both layouts):
+  I1R0W1F1                                      40   79251   4781  12000 |  0.10  0.47  0.77  0.92 |  0.18  0.62  0.84  0.92 |  0.82  0.02  0.12  0.01  0.02 |   38/40   40/40   37/40   40/40  0.95  0.90
+  I1R0W1F2                                      40   72740   5098  12000 |  0.09  0.47  0.82  0.95 |  0.18  0.61  0.85  0.94 |  0.83  0.02  0.11  0.01  0.02 |   38/40   40/40   39/40   40/40  0.95  0.90
+  I1R0W2F1                                      40   79251   4781  12500 |  0.10  0.47  0.78  0.92 |  0.18  0.63  0.84  0.92 |  0.82  0.02  0.12  0.01  0.02 |   38/40   40/40   37/40   40/40  0.95  0.90
+  I1R0W2F2                                      40   74406   4489  12000 |  0.10  0.45  0.79  0.95 |  0.18  0.60  0.84  0.94 |  0.83  0.02  0.12  0.01  0.03 |   39/40   39/40   39/40   39/40  0.94  0.90
+  I1R2W1F1                                      40   75225   4880  14000 |  0.10  0.43  0.76  0.94 |  0.18  0.55  0.81  0.90 |  0.78  0.03  0.14  0.02  0.04 |   38/40   40/40   39/40   40/40  0.94  0.90
+  I1R2W1F2                                      40   78610   4712  13000 |  0.08  0.43  0.77  0.96 |  0.18  0.54  0.84  0.92 |  0.80  0.03  0.13  0.01  0.03 |   38/40   39/40   39/40   40/40  0.93  0.90
+  I1R2W2F1                                      40   75225   4880  14000 |  0.10  0.43  0.76  0.94 |  0.18  0.55  0.81  0.90 |  0.78  0.03  0.14  0.02  0.04 |   38/40   40/40   39/40   40/40  0.94  0.90
+  I1R2W2F2                                      29  101976   5424  18000 |  0.16  0.43  0.73  0.83 |  0.20  0.49  0.72  0.85 |  0.67  0.02  0.15  0.02  0.04 |   18/28   26/28   20/28   26/28  0.92  0.90
+  I2R0W1F1                                      21   73850   5385  12000 |  0.10  0.46  0.80  0.95 |  0.19  0.60  0.86  0.93 |  0.84  0.02  0.11  0.01  0.03 |   19/20   20/20   20/20   20/20  0.94  0.90
+  I2R0W1F2                                      34   79048   4750  13000 |  0.11  0.47  0.81  0.93 |  0.18  0.59  0.85  0.93 |  0.82  0.02  0.11  0.01  0.02 |   32/34   34/34   34/34   34/34  0.93  0.90
+  I2R0W2F1                                      22   73010   5118  12500 |  0.09  0.47  0.80  0.95 |  0.20  0.60  0.86  0.93 |  0.84  0.02  0.11  0.01  0.03 |   20/21   21/21   21/21   21/21  0.94  0.90
+  I2R0W2F2                                      35   80899   5070  13000 |  0.10  0.47  0.82  0.94 |  0.21  0.62  0.86  0.93 |  0.83  0.02  0.11  0.01  0.02 |   32/35   34/35   33/35   35/35  0.94  0.90
+  I2R2W1F1                                      40   76596   5060  15000 |  0.10  0.43  0.80  0.94 |  0.19  0.55  0.84  0.91 |  0.81  0.02  0.13  0.01  0.03 |   39/40   40/40   39/40   40/40  0.94  0.90
+  I2R2W1F2                                      40   80682   5320  15500 |  0.08  0.44  0.77  0.93 |  0.19  0.56  0.80  0.90 |  0.77  0.03  0.15  0.01  0.03 |   36/40   40/40   39/40   40/40  0.93  0.90
+  I2R2W2F1                                      40   75926   5060  15000 |  0.10  0.43  0.80  0.94 |  0.19  0.55  0.84  0.91 |  0.81  0.02  0.13  0.01  0.03 |   39/40   40/40   39/40   40/40  0.94  0.90
+  I2R2W2F2                                      28   95050   5188  42000 |  0.11  0.43  0.76  0.86 |  0.17  0.49  0.77  0.79 |  0.71  0.03  0.15  0.02  0.04 |   23/28   26/28   25/28   28/28  0.94  0.90
+by layout:
+  W1 (all groups)                              285   75950   7058  12000 |  0.13  0.45  0.81  0.94 |  0.22  0.58  0.84  0.91 |  0.81  0.02  0.12  0.01  0.03 | 254/282 279/282 264/282 281/282  0.89  0.90
+  W3 (all groups)                              284   78808   4056  17000 |  0.07  0.44  0.74  0.93 |  0.14  0.57  0.81  0.91 |  0.78  0.03  0.14  0.01  0.03 | 271/284 280/284 275/284 282/284  0.95  0.90
+
+=== Surviving worlds (2M): reaction-class shares of productive reactions (last 10k of each 100k window; every world) ===
+R0: I2R0W*F*: 48 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.41  0.30(0.16/0.11)  0.13(0.04)  0.07  0.78
+      200000   0.32  0.29(0.20/0.08)  0.23(0.17)  0.06  0.79
+      300000   0.31  0.31(0.22/0.07)  0.31(0.25)  0.06  0.83
+      500000   0.16  0.32(0.28/0.05)  0.45(0.43)  0.06  0.88
+     1000000   0.01  0.31(0.28/0.01)  0.59(0.59)  0.02  0.91
+     1500000   0.00  0.29(0.29/0.00)  0.62(0.62)  0.02  0.90
+     2000000   0.00  0.29(0.27/0.00)  0.64(0.64)  0.02  0.90
+control I2R2W2F2: 12 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.34  0.54(0.48/0.06)  0.06(0.00)  0.05  0.94
+      200000   0.41  0.50(0.47/0.03)  0.07(0.00)  0.04  0.90
+      300000   0.38  0.47(0.44/0.02)  0.06(0.00)  0.03  0.91
+      500000   0.48  0.41(0.33/0.02)  0.06(0.00)  0.04  0.94
+     1000000   0.44  0.42(0.37/0.02)  0.07(0.00)  0.07  0.86
+     1500000   0.50  0.35(0.31/0.02)  0.07(0.00)  0.08  0.83
+     2000000   0.54  0.31(0.21/0.04)  0.06(0.00)  0.04  0.82
+I1R2W2F2: 11 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.36  0.46(0.43/0.04)  0.06(0.00)  0.08  0.93
+      200000   0.31  0.49(0.45/0.04)  0.06(0.00)  0.05  0.92
+      300000   0.39  0.51(0.50/0.02)  0.05(0.00)  0.08  0.89
+      500000   0.45  0.43(0.41/0.03)  0.08(0.00)  0.03  0.91
+     1000000   0.50  0.38(0.33/0.02)  0.08(0.00)  0.04  0.91
+     1500000   0.42  0.29(0.27/0.02)  0.06(0.00)  0.03  0.93
+     2000000   0.51  0.27(0.26/0.04)  0.09(0.00)  0.03  0.93
+other/act: 71 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.40  0.37(0.26/0.09)  0.10(0.00)  0.07  0.82
+      200000   0.37  0.32(0.24/0.07)  0.16(0.12)  0.06  0.82
+      300000   0.34  0.32(0.25/0.04)  0.21(0.14)  0.06  0.86
+      500000   0.33  0.35(0.31/0.04)  0.29(0.25)  0.05  0.89
+     1000000   0.10  0.32(0.31/0.02)  0.51(0.49)  0.03  0.91
+     1500000   0.03  0.30(0.29/0.01)  0.56(0.55)  0.02  0.90
+     2000000   0.00  0.29(0.27/0.01)  0.61(0.61)  0.03  0.89
+I1R0W1F1: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I1R0W1F2: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I1R0W2F1: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I1R0W2F2: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I1R2W1F1: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I1R2W1F2: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I1R2W2F1: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I1R2W2F2: 11 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.36  0.46(0.43/0.04)  0.06(0.00)  0.08  0.93
+      200000   0.31  0.49(0.45/0.04)  0.06(0.00)  0.05  0.92
+      300000   0.39  0.51(0.50/0.02)  0.05(0.00)  0.08  0.89
+      500000   0.45  0.43(0.41/0.03)  0.08(0.00)  0.03  0.91
+     1000000   0.50  0.38(0.33/0.02)  0.08(0.00)  0.04  0.91
+     1500000   0.42  0.29(0.27/0.02)  0.06(0.00)  0.03  0.93
+     2000000   0.51  0.27(0.26/0.04)  0.09(0.00)  0.03  0.93
+I2R0W1F1: 19 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.41  0.27(0.15/0.12)  0.13(0.04)  0.07  0.78
+      200000   0.37  0.29(0.22/0.09)  0.23(0.14)  0.06  0.80
+      300000   0.31  0.29(0.21/0.07)  0.29(0.23)  0.07  0.82
+      500000   0.11  0.34(0.30/0.05)  0.51(0.50)  0.06  0.89
+     1000000   0.02  0.31(0.30/0.02)  0.58(0.56)  0.02  0.91
+     1500000   0.01  0.29(0.28/0.01)  0.62(0.62)  0.03  0.90
+     2000000   0.00  0.27(0.27/0.00)  0.64(0.64)  0.02  0.89
+I2R0W1F2: 6 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.50  0.31(0.17/0.13)  0.12(0.01)  0.05  0.82
+      200000   0.28  0.26(0.17/0.09)  0.37(0.31)  0.07  0.81
+      300000   0.36  0.30(0.23/0.07)  0.27(0.21)  0.05  0.86
+      500000   0.31  0.25(0.17/0.04)  0.25(0.21)  0.07  0.85
+     1000000   0.20  0.25(0.17/0.07)  0.39(0.37)  0.06  0.89
+     1500000   0.01  0.30(0.29/0.01)  0.65(0.65)  0.01  0.91
+     2000000   0.04  0.29(0.28/0.00)  0.63(0.63)  0.01  0.89
+I2R0W2F1: 18 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.41  0.29(0.15/0.11)  0.13(0.04)  0.07  0.78
+      200000   0.32  0.31(0.20/0.09)  0.23(0.16)  0.06  0.78
+      300000   0.31  0.31(0.22/0.07)  0.31(0.25)  0.06  0.83
+      500000   0.21  0.31(0.25/0.06)  0.40(0.37)  0.05  0.88
+     1000000   0.00  0.29(0.26/0.01)  0.62(0.61)  0.02  0.91
+     1500000   0.00  0.29(0.28/0.00)  0.61(0.61)  0.02  0.90
+     2000000   0.00  0.29(0.27/0.00)  0.67(0.67)  0.03  0.90
+I2R0W2F2: 5 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.40  0.37(0.19/0.11)  0.13(0.04)  0.07  0.78
+      200000   0.35  0.33(0.17/0.04)  0.24(0.17)  0.06  0.79
+      300000   0.24  0.31(0.22/0.05)  0.48(0.46)  0.03  0.86
+      500000   0.13  0.32(0.30/0.01)  0.47(0.46)  0.05  0.89
+     1000000   0.00  0.42(0.41/0.00)  0.56(0.56)  0.03  0.84
+     1500000   0.01  0.62(0.60/0.00)  0.35(0.35)  0.02  0.80
+     2000000   0.00  0.35(0.35/0.01)  0.51(0.50)  0.04  0.82
+I2R2W1F1: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I2R2W1F2: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I2R2W2F1: 0 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000      -     -(-/-)     -(-)     -     -
+      200000      -     -(-/-)     -(-)     -     -
+      300000      -     -(-/-)     -(-)     -     -
+      500000      -     -(-/-)     -(-)     -     -
+     1000000      -     -(-/-)     -(-)     -     -
+     1500000      -     -(-/-)     -(-)     -     -
+     2000000      -     -(-/-)     -(-)     -     -
+I2R2W2F2: 12 worlds
+   window end   self  paras(cross-fam/same-fam) mutual(hyper) nonrep  cov
+      100000   0.34  0.54(0.48/0.06)  0.06(0.00)  0.05  0.94
+      200000   0.41  0.50(0.47/0.03)  0.07(0.00)  0.04  0.90
+      300000   0.38  0.47(0.44/0.02)  0.06(0.00)  0.03  0.91
+      500000   0.48  0.41(0.33/0.02)  0.06(0.00)  0.04  0.94
+     1000000   0.44  0.42(0.37/0.02)  0.07(0.00)  0.07  0.86
+     1500000   0.50  0.35(0.31/0.02)  0.07(0.00)  0.08  0.83
+     2000000   0.54  0.31(0.21/0.04)  0.06(0.00)  0.04  0.82
+
+=== Surviving worlds: late window (1.5-2M) summary, medians over every world ===
+tests (15 Dec 2026; replaces the pooled Mann-Whitney): each condition against the control I2R2W2F2 on seed-matched worlds (same layout and RANDSEED, both alive), two-sided Wilcoxon signed-rank (zsplit); one condition: 'median (p)'; a group: 'median [h+/l-/n]' = of its n testable conditions, h significantly higher and l lower than the control at p < 0.05 (uncorrected; per-condition p values in late_tests.tsv). With < 5 seed units where both are alive (e.g. a control with few survivors), the condition's survivors against the control's by a two-sided Mann-Whitney, one condition at a time, marked 'U' (worlds of one seed in the two conditions are not independent)
+measure                             R0: I2R0W*F*        control I2R2W2F2                I1R2W2F2               other/act                I1R0W1F1                I1R0W1F2                I1R0W2F1                I1R0W2F2                I1R2W1F1                I1R2W1F2                I1R2W2F1                I1R2W2F2                I2R0W1F1                I2R0W1F2                I2R0W2F1                I2R0W2F2                I2R2W1F1                I2R2W1F2                I2R2W2F1                I2R2W2F2
+self (late)                     0.01 [0+/4-/4 U]                    0.51          0.52 (0.423 U)        0.04 [0+/4-/5 U]                       -                       -                       -                       -                       -                       -                       -          0.52 (0.423 U)       0.01 (5.56e-05 U)          0.02 (0.033 U)       0.00 (0.000129 U)        0.01 (0.00426 U)                       -                       -                       -                    0.51
+parasitic (late)                0.29 [1+/0-/4 U]                    0.34          0.31 (0.673 U)        0.31 [1+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -          0.31 (0.673 U)          0.28 (0.238 U)          0.28 (0.573 U)          0.27 (0.261 U)         0.51 (0.0451 U)                       -                       -                       -                    0.34
+  cross-family (late)           0.27 [1+/0-/4 U]                    0.26          0.27 (0.673 U)        0.27 [1+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -          0.27 (0.673 U)          0.27 (0.979 U)          0.28 (0.852 U)          0.26 (0.807 U)         0.50 (0.0186 U)                       -                       -                       -                    0.26
+  same-family (late)            0.00 [0+/4-/4 U]                    0.04          0.03 (0.277 U)        0.01 [0+/4-/5 U]                       -                       -                       -                       -                       -                       -                       -          0.03 (0.277 U)        0.00 (0.00186 U)        0.00 (0.00133 U)         0.00 (0.0371 U)         0.00 (0.0295 U)                       -                       -                       -                    0.04
+mutual+hyper (late)             0.62 [4+/0-/4 U]                    0.06          0.08 (0.541 U)        0.54 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -          0.08 (0.541 U)       0.62 (9.01e-07 U)       0.66 (0.000666 U)       0.63 (2.56e-06 U)        0.42 (0.00155 U)                       -                       -                       -                    0.06
+hypercycle (late)               0.62 [4+/0-/4 U]                    0.00          0.00 (0.952 U)        0.53 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -          0.00 (0.952 U)       0.62 (5.56e-05 U)         0.66 (0.0108 U)       0.63 (6.44e-05 U)        0.42 (0.00268 U)                       -                       -                       -                    0.00
+nonrep (late)                   0.03 [0+/0-/4 U]                    0.07          0.06 (0.888 U)        0.03 [0+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -          0.06 (0.888 U)         0.02 (0.0662 U)          0.02 (0.142 U)           0.02 (0.08 U)          0.04 (0.724 U)                       -                       -                       -                    0.07
+novelty a_all                   7.00 [0+/0-/4 U]                   21.00         22.00 (0.422 U)       10.00 [0+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -         22.00 (0.422 U)         6.00 (0.0585 U)          5.50 (0.223 U)          8.50 (0.122 U)          14.00 (0.46 U)                       -                       -                       -                   21.00
+point null                      3.00 [0+/2-/4 U]                    6.00          4.00 (0.228 U)        4.00 [0+/2-/5 U]                       -                       -                       -                       -                       -                       -                       -          4.00 (0.228 U)         3.00 (0.0386 U)          2.00 (0.324 U)         3.00 (0.0407 U)          4.00 (0.672 U)                       -                       -                       -                    6.00
+a_all - null                    4.00 [0+/0-/4 U]                   15.50         22.00 (0.255 U)        6.00 [0+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -         22.00 (0.255 U)          1.00 (0.247 U)          2.50 (0.281 U)          6.00 (0.309 U)          9.00 (0.574 U)                       -                       -                       -                   15.50
+median length 2M               29.00 [0+/0-/4 U]                   24.50         22.00 (0.578 U)       29.00 [0+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -         22.00 (0.578 U)         30.00 (0.123 U)         26.00 (0.742 U)        29.50 (0.0679 U)         29.00 (0.245 U)                       -                       -                       -                   24.50
+top species length             24.00 [0+/0-/4 U]                   22.00         23.00 (0.944 U)       24.00 [0+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -         23.00 (0.944 U)         26.00 (0.332 U)         11.50 (0.267 U)         27.50 (0.224 U)         12.00 (0.955 U)                       -                       -                       -                   22.00
+late viable share               0.01 [0+/4-/4 U]                    0.63           0.62 (0.86 U)        0.02 [0+/4-/5 U]                       -                       -                       -                       -                       -                       -                       -           0.62 (0.86 U)        0.01 (0.00211 U)         0.00 (0.0229 U)        0.01 (0.00241 U)         0.00 (0.0408 U)                       -                       -                       -                    0.63
+exact share of births           0.97 [0+/0-/4 U]                    0.94           0.96 (0.31 U)        0.97 [0+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -           0.96 (0.31 U)         0.97 (0.0711 U)          0.97 (0.125 U)          0.97 (0.144 U)          0.85 (0.799 U)                       -                       -                       -                    0.94
+cross-family copy share         0.66 [4+/0-/4 U]                    0.15          0.23 (0.309 U)        0.57 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -          0.23 (0.309 U)       0.71 (4.15e-06 U)          0.62 (0.013 U)       0.66 (1.18e-05 U)        0.47 (0.00373 U)                       -                       -                       -                    0.15
+families (abundant)             6.00 [0+/0-/4 U]                    6.00          7.00 (0.421 U)        6.00 [0+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -          7.00 (0.421 U)          6.00 (0.483 U)          6.00 (0.959 U)          6.00 (0.585 U)          8.00 (0.204 U)                       -                       -                       -                    6.00
+recip. family pairs             1.00 [4+/0-/4 U]                    0.00              0.00 (1 U)        1.00 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -              0.00 (1 U)       1.00 (2.21e-06 U)       1.00 (0.000676 U)       1.50 (0.000196 U)        1.00 (0.00774 U)                       -                       -                       -                    0.00
+largest cycle: families         2.00 [4+/0-/4 U]                    0.00              0.00 (1 U)        2.00 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -              0.00 (1 U)       2.00 (1.16e-06 U)       2.00 (0.000676 U)        2.50 (0.00017 U)        2.00 (0.00745 U)                       -                       -                       -                    0.00
+  its species                  12.00 [4+/0-/4 U]                    0.00              0.00 (1 U)        8.50 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -              0.00 (1 U)      12.00 (4.39e-06 U)       12.00 (0.00076 U)      14.00 (0.000209 U)        8.00 (0.00784 U)                       -                       -                       -                    0.00
+  its molecule share            0.53 [4+/0-/4 U]                    0.00              0.00 (1 U)        0.32 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -              0.00 (1 U)       0.49 (4.44e-06 U)        0.46 (0.00076 U)       0.56 (0.000213 U)        0.31 (0.00784 U)                       -                       -                       -                    0.00
+family cycle (share)            1.00 [4+/0-/4 U]                    0.00              0.00 (1 U)        1.00 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -              0.00 (1 U)       1.00 (4.95e-08 U)       1.00 (0.000377 U)       1.00 (4.34e-05 U)        1.00 (0.00529 U)                       -                       -                       -                    0.00
+exact share of copies           0.99 [3+/0-/4 U]                    0.97         0.99 (0.0276 U)        0.99 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -         0.99 (0.0276 U)         1.00 (0.0252 U)         1.00 (0.0477 U)         0.99 (0.0206 U)              0.88 (1 U)                       -                       -                       -                    0.97
+cross-fam exact copies          0.46 [4+/0-/4 U]                    0.07         0.21 (0.0275 U)        0.35 [5+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -         0.21 (0.0275 U)       0.58 (1.38e-05 U)         0.34 (0.0306 U)        0.49 (3.9e-05 U)        0.34 (0.00912 U)                       -                       -                       -                    0.07
+(old) recip. sp. pairs         72.50 [4+/0-/4 U]                    4.50          3.00 (0.826 U)       55.00 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -          3.00 (0.826 U)      75.00 (4.04e-06 U)      68.00 (0.000821 U)      72.00 (6.32e-06 U)        35.00 (0.0035 U)                       -                       -                       -                    4.50
+(old) largest SCC sp.          29.00 [4+/0-/4 U]                    2.00           2.00 (0.87 U)       21.00 [4+/0-/5 U]                       -                       -                       -                       -                       -                       -                       -           2.00 (0.87 U)      30.00 (3.88e-06 U)       21.50 (0.00107 U)      30.50 (5.04e-06 U)       17.00 (0.00326 U)                       -                       -                       -                    2.00
+above null: R0: I2R0W*F* 35/48  control I2R2W2F2 8/12  I1R2W2F2 9/11  other/act 52/71  I1R0W1F1 0/0  I1R0W1F2 0/0  I1R0W2F1 0/0  I1R0W2F2 0/0  I1R2W1F1 0/0  I1R2W1F2 0/0  I1R2W2F1 0/0  I1R2W2F2 9/11  I2R0W1F1 12/19  I2R0W1F2 4/6  I2R0W2F1 14/18  I2R0W2F2 5/5  I2R2W1F1 0/0  I2R2W1F2 0/0  I2R2W2F1 0/0  I2R2W2F2 8/12
+regimes:    R0: I2R0W*F* collapsed 7,network 40,replicator 1  control I2R2W2F2 collapsed 5,replicator 7  I1R2W2F2 collapsed 2,replicator 9  other/act collapsed 14,network 40,replicator 17  I1R0W1F1   I1R0W1F2   I1R0W2F1   I1R0W2F2   I1R2W1F1   I1R2W1F2   I1R2W2F1   I1R2W2F2 collapsed 2,replicator 9  I2R0W1F1 network 19  I2R0W1F2 collapsed 1,network 5  I2R0W2F1 collapsed 3,network 14,replicator 1  I2R0W2F2 collapsed 3,network 2  I2R2W1F1   I2R2W1F2   I2R2W2F1   I2R2W2F2 collapsed 5,replicator 7
+(v2 rule, no cycle required): R0: I2R0W*F* collapsed 4,network 43,replicator 1  control I2R2W2F2 collapsed 5,replicator 7  I1R2W2F2 collapsed 2,replicator 9  other/act collapsed 11,network 43,replicator 17  I1R0W1F1   I1R0W1F2   I1R0W2F1   I1R0W2F2   I1R2W1F1   I1R2W1F2   I1R2W2F1   I1R2W2F2 collapsed 2,replicator 9  I2R0W1F1 network 19  I2R0W1F2 collapsed 1,network 5  I2R0W2F1 network 17,replicator 1  I2R0W2F2 collapsed 3,network 2  I2R2W1F1   I2R2W1F2   I2R2W2F1   I2R2W2F2 collapsed 5,replicator 7
+regime: replicator if the abundance-weighted viable share of the late abundant species >= 0.5; else network if exact share of births >= 0.5, cross-family copying >= 0.5 and the family graph has a cycle (median largest SCC >= 2 families and median reciprocal family pairs >= 1); else collapsed. Family networks (net_family.py): median over 1.5M, 1.75M, 2M of single-point measures, exact copies only, families at 0.25.
+^A bound (toggleable-I conditions, 59 worlds): share of late copies of abundant species whose active carries ^A (so might have run with I moved to the partner): median 0.9995, max 0.9999, worlds > 0.05: 56
+
+=== Boom control: does the parasite rise separate fatal from survived booms? (every world) ===
+boom = a population maximum over +-50k steps, >= 500 molecules, risen from below half of it within 200k (an extinct world's population is taken as 0 for 50k after extinction so a late boom can be confirmed). fatal = the boom whose fall ends in extinction: its peak within 200k of extinction, and after it the population falls below half the peak and never rises above half again (the earliest such boom of the world); survived = a boom after which the population recovers above half its peak, and every boom of a surviving world. rose = share at the peak >= share at up50 + 0.10
+excluded booms: {'fall': 6, 'unresolved': 1} (fall = a later boom inside a fatal fall; unresolved = an extinct world's boom that never recovered but peaked more than 200k before extinction)
+extinct worlds without a fatal boom: 60 of 569
+booms                                        n worlds  P med | rose by peak: parasitic  crossfam  samefam  noncop | median change up50->peak: para crossf samef noncop
+fatal                                      509   509   4923 |   476/509   477/509     8/509   491/509 |   0.37   0.41  -0.05   0.34
+survived, all                              516   152   8636 |   157/511   174/511     1/511   255/515 |   0.01   0.02  -0.01   0.10
+survived, surviving worlds                 342    71   9384 |    63/337    77/337     1/337   151/341 |  -0.02  -0.00  -0.00   0.08
+survived, extinct worlds                   174    81   6890 |    94/174    97/174     0/174   104/174 |   0.13   0.16  -0.01   0.15
+fatal, world's first boom                  488   488   4876 |   467/488   469/488     7/488   477/488 |   0.37   0.42  -0.05   0.34
+survived, world's first boom               152   152   6778 |   102/152   112/152     0/152   136/152 |   0.27   0.30  -0.05   0.29
+first booms, parasitic share rose by the peak: fatal 467/488 vs survived 102/152, Fisher p 4.94e-19 (pooled over conditions and peak sizes, which share seeds: descriptive; the stratified CMH below is the test)
+
+peak-size strata (this arm's boom-peak quartiles): ['[0, 4489)', '[4489, 7077)', '[7077, 9245)', '[9245, inf)']
+
+Stratified by condition x peak quartile (first booms (one per world)); Cochran-Mantel-Haenszel (continuity-corrected), only strata holding both fatal and survived booms:
+  rose_parasitic: 48 informative strata; within them fatal 377/391 vs survived 102/152; MH odds ratio 2.57, p 0.0211
+  rose_parasitic_xfam: 48 informative strata; within them fatal 378/391 vs survived 112/152; MH odds ratio 2.06, p 0.143
+  rose_noncopier: 48 informative strata; within them fatal 385/391 vs survived 136/152; MH odds ratio 3.7, p 0.0724
+  strata (parasitic rose by the peak): condition, peak bin: fatal rose/n | survived rose/n
+    I1R0W1F1 [0, 4489)           15/15  |   1/1  
+    I1R0W1F1 [4489, 7077)        12/13  |   3/3  
+    I1R0W1F1 [7077, 9245)         4/5   |   1/1  
+    I1R0W1F2 [4489, 7077)        12/13  |   1/1  
+    I1R0W1F2 [7077, 9245)         5/5   |   1/1  
+    I1R0W2F1 [0, 4489)           15/15  |   1/1  
+    I1R0W2F1 [4489, 7077)        12/13  |   3/3  
+    I1R0W2F1 [7077, 9245)         4/5   |   1/1  
+    I1R0W2F2 [0, 4489)           18/18  |   1/2  
+    I1R0W2F2 [4489, 7077)         9/9   |   1/1  
+    I1R0W2F2 [7077, 9245)         7/7   |   1/1  
+    I1R0W2F2 [9245, inf)          1/1   |   1/1  
+    I1R2W1F1 [0, 4489)           13/13  |   3/3  
+    I1R2W1F1 [4489, 7077)        11/11  |   3/3  
+    I1R2W1F2 [0, 4489)           15/16  |   2/2  
+    I1R2W1F2 [4489, 7077)        11/11  |   2/2  
+    I1R2W1F2 [9245, inf)          3/3   |   1/1  
+    I1R2W2F1 [0, 4489)           13/13  |   3/3  
+    I1R2W2F1 [4489, 7077)        11/11  |   3/3  
+    I1R2W2F2 [0, 4489)           10/10  |   6/6  
+    I1R2W2F2 [4489, 7077)         3/4   |   4/6  
+    I1R2W2F2 [7077, 9245)         1/2   |   6/7  
+    I1R2W2F2 [9245, inf)          1/1   |   2/4  
+    I2R0W1F1 [0, 4489)            6/7   |   2/2  
+    I2R0W1F1 [4489, 7077)         8/8   |   3/3  
+    I2R0W1F1 [7077, 9245)         2/2   |   1/1  
+    I2R0W1F1 [9245, inf)          1/1   |   2/16 
+    I2R0W1F2 [4489, 7077)        10/10  |   1/1  
+    I2R0W1F2 [7077, 9245)         5/6   |   1/1  
+    I2R0W1F2 [9245, inf)          2/2   |   0/5  
+    I2R0W2F1 [0, 4489)            6/7   |   2/2  
+    I2R0W2F1 [4489, 7077)         9/9   |   2/2  
+    I2R0W2F1 [7077, 9245)         2/2   |   1/1  
+    I2R0W2F1 [9245, inf)          1/1   |   2/16 
+    I2R0W2F2 [0, 4489)           13/13  |   2/3  
+    I2R0W2F2 [7077, 9245)         8/8   |   2/2  
+    I2R0W2F2 [9245, inf)          2/2   |   0/4  
+    I2R2W1F1 [0, 4489)           15/15  |   1/1  
+    I2R2W1F1 [4489, 7077)        12/12  |   1/1  
+    I2R2W1F2 [0, 4489)           15/15  |   2/3  
+    I2R2W1F2 [4489, 7077)         8/9   |   2/2  
+    I2R2W1F2 [7077, 9245)         6/7   |   1/1  
+    I2R2W2F1 [0, 4489)           15/15  |   1/1  
+    I2R2W2F1 [4489, 7077)        12/12  |   1/1  
+    I2R2W2F2 [0, 4489)            8/8   |   6/6  
+    I2R2W2F2 [4489, 7077)         1/2   |   8/10 
+    I2R2W2F2 [7077, 9245)         3/3   |   5/8  
+    I2R2W2F2 [9245, inf)          1/1   |   2/2  
+
+Stratified by condition x peak quartile (all booms); Cochran-Mantel-Haenszel (continuity-corrected), only strata holding both fatal and survived booms:
+  rose_parasitic: 50 informative strata; within them fatal 397/423 vs survived 157/511; MH odds ratio 3.87, p 4.14e-07
+  rose_parasitic_xfam: 50 informative strata; within them fatal 397/423 vs survived 174/511; MH odds ratio 3.65, p 4.51e-06
+  rose_noncopier: 50 informative strata; within them fatal 410/423 vs survived 255/515; MH odds ratio 6.85, p 2.51e-08
+  strata (parasitic rose by the peak): condition, peak bin: fatal rose/n | survived rose/n
+    I1R0W1F1 [0, 4489)           15/15  |   1/1  
+    I1R0W1F1 [4489, 7077)        12/13  |   4/4  
+    I1R0W1F1 [7077, 9245)         4/5   |   2/2  
+    I1R0W1F2 [4489, 7077)        12/13  |   1/1  
+    I1R0W1F2 [7077, 9245)         6/6   |   1/1  
+    I1R0W2F1 [0, 4489)           15/15  |   1/1  
+    I1R0W2F1 [4489, 7077)        12/13  |   3/3  
+    I1R0W2F1 [7077, 9245)         4/5   |   2/2  
+    I1R0W2F2 [0, 4489)           18/19  |   1/2  
+    I1R0W2F2 [4489, 7077)        10/10  |   1/1  
+    I1R0W2F2 [7077, 9245)         7/7   |   1/1  
+    I1R0W2F2 [9245, inf)          1/1   |   1/1  
+    I1R2W1F1 [0, 4489)           14/14  |   3/3  
+    I1R2W1F1 [4489, 7077)        12/12  |   3/3  
+    I1R2W1F2 [0, 4489)           16/17  |   2/2  
+    I1R2W1F2 [4489, 7077)        11/11  |   2/5  
+    I1R2W1F2 [9245, inf)          4/4   |   1/1  
+    I1R2W2F1 [0, 4489)           14/14  |   3/3  
+    I1R2W2F1 [4489, 7077)        12/12  |   3/3  
+    I1R2W2F2 [0, 4489)           10/10  |   7/8  
+    I1R2W2F2 [4489, 7077)         3/7   |  13/31 
+    I1R2W2F2 [7077, 9245)         1/3   |  16/76 
+    I1R2W2F2 [9245, inf)          1/1   |   4/43 
+    I2R0W1F1 [0, 4489)            6/7   |   2/2  
+    I2R0W1F1 [4489, 7077)         8/8   |   3/3  
+    I2R0W1F1 [7077, 9245)         2/2   |   3/8  
+    I2R0W1F1 [9245, inf)          1/1   |   4/47 
+    I2R0W1F2 [4489, 7077)        10/11  |   1/1  
+    I2R0W1F2 [7077, 9245)         5/6   |   1/1  
+    I2R0W1F2 [9245, inf)          2/2   |   0/12 
+    I2R0W2F1 [0, 4489)            6/7   |   2/2  
+    I2R0W2F1 [4489, 7077)         9/9   |   2/2  
+    I2R0W2F1 [7077, 9245)         2/2   |   1/4  
+    I2R0W2F1 [9245, inf)          1/1   |   3/46 
+    I2R0W2F2 [0, 4489)           13/13  |   2/3  
+    I2R0W2F2 [4489, 7077)         8/9   |   1/2  
+    I2R0W2F2 [7077, 9245)         8/8   |   3/4  
+    I2R0W2F2 [9245, inf)          2/3   |   0/16 
+    I2R2W1F1 [0, 4489)           15/15  |   1/1  
+    I2R2W1F1 [4489, 7077)        12/12  |   1/1  
+    I2R2W1F2 [0, 4489)           15/15  |   2/3  
+    I2R2W1F2 [4489, 7077)         8/9   |   2/2  
+    I2R2W1F2 [7077, 9245)         6/7   |   2/2  
+    I2R2W1F2 [9245, inf)          3/4   |   0/1  
+    I2R2W2F1 [0, 4489)           15/15  |   1/1  
+    I2R2W2F1 [4489, 7077)        12/12  |   1/1  
+    I2R2W2F2 [0, 4489)            8/8   |   8/8  
+    I2R2W2F2 [4489, 7077)         2/5   |  13/28 
+    I2R2W2F2 [7077, 9245)         3/3   |  14/70 
+    I2R2W2F2 [9245, inf)          1/2   |   8/42 
+  (booms of one world are not independent; the first-boom test is the clean one)
+
+first booms only (one per world), by peak quartile (conditions pooled: descriptive); Fisher exact two-sided:
+  P [0, 4489): fatal 211, survived  36 | parasitic 207/211 vs 33/36 (p 0.066) | parasitic_xfam 207/211 vs 34/36 (p 0.21) | parasitic_same 5/211 vs 0/36 (p 1) | noncopier 210/211 vs 34/36 (p 0.056) |
+  P [4489, 7077): fatal 155, survived  42 | parasitic 149/155 vs 38/42 (p 0.23) | parasitic_xfam 149/155 vs 38/42 (p 0.23) | parasitic_same 2/155 vs 0/42 (p 1) | noncopier 152/155 vs 37/42 (p 0.012) |
+  P [7077, 9245): fatal  81, survived  25 | parasitic 71/81 vs 21/25 (p 0.74) | parasitic_xfam 72/81 vs 22/25 (p 1) | parasitic_same 0/81 vs 0/25 (p 1) | noncopier 75/81 vs 24/25 (p 1) |
+  P [9245, inf): fatal  41, survived  49 | parasitic 40/41 vs 10/49 (p 8.3e-15) | parasitic_xfam 41/41 vs 18/49 (p 1.6e-11) | parasitic_same 0/41 vs 0/49 (p 1) | noncopier 40/41 vs 41/49 (p 0.036) |
+trajectories (first booms, one row per peak quartile, both fates): /home/davidmold/gpuruns/tango/t2an3/boom_trajectories_first.png (an offset is drawn only where >= 80% of the group's booms in that quartile have a value)
+trajectories (all booms, one row per peak quartile, both fates): /home/davidmold/gpuruns/tango/t2an3/boom_trajectories.png (an offset is drawn only where >= 80% of the group's booms in that quartile have a value)
+
+length heat maps: /home/davidmold/gpuruns/tango/t2an3/length_heat.png
+
+windows excluded for coverage < 0.5 (classified products / products, or tested molecules / molecules):
+  boom: 5 of 2050
+  boom composition: 1 of 2050
+  death: 0 of 2273
+  death composition: 0 of 2273
+  survivor windows: 80 of 1420
+done
+rc 0
