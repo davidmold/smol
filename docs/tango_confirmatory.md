@@ -187,6 +187,11 @@ tested on the earlier arms' data (exploratory only), committed, and its md5 reco
 the confirmatory runs finish. Its output: one row per test with n (blocks or survivors per arm), effect, 95% interval,
 raw p, Holm p and confirmed (yes/no).
 
+Written and tested 16 Dec 2026: `t2_confirm.py` md5 ac787951a946280bddb37cd4b5f2e545 (commit below). The test on the
+earlier arms (batch 1 as the original, sr4 and P16, without exec.tsv, so starting-side executors;
+exploratory only) is in `experiments/tango/t2c_test/`. On that data the code reproduces the known
+survival counts and reports "not testable" and "no data" as specified.
+
 ## Expected size and cost (planning only; from the earlier arms, which are not used in the tests)
 
 - **Earlier survival in these conditions:**

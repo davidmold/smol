@@ -1,0 +1,19 @@
+id	A	B	n	effect	ci_lo	ci_hi	p	p_holm	confirmed	note
+C1-sr4-a	I2R0W2F2	I2R1W2F2	40 blocks (A 31 alive, B 40; discordant 0/9)	-0.2250	-0.3500	-0.1000	0.00391	0.0469	yes	
+C1-sr4-b	I2R0W2F2	I0R1W2F2	40 blocks (A 31 alive, B 40; discordant 0/9)	-0.2250	-0.3500	-0.1000	0.00391	0.0469	yes	
+C1-P16-a	I2R0W2F2	I2R1W2F2	40 blocks (A 18 alive, B 40; discordant 0/22)	-0.5500	-0.7000	-0.4000	4.77e-07	8.58e-06	yes	
+C1-S16-a	I2R0W2F2	I2R1W2F2	no data				1	1	no	no data
+C2-sr4-a	I2R0W2F2	I2R1W2F2	survivors with a value: A 31, B 40	0.3518	0.2836	0.4226	1e-05	0.00017	yes	
+C2-sr4-b	I2R0W2F2	I0R1W2F2	survivors with a value: A 31, B 40	0.0772	-0.0107	0.1628	0.128	1	no	
+C2-P16-a	I2R0W2F2	I2R1W2F2	survivors with a value: A 18, B 40	-0.0189	-0.0539	0.0170	0.208	1	no	
+C2-S16-a	I2R0W2F2	I2R1W2F2	no data				1	1	no	no data
+C3-orig-self	I2R0W2F2	I2R2W2F2	survivors with a value: A 5, B 11	-0.5562			1	1	no	not testable (< 10 survivors in an arm)
+C3-orig-hyper	I2R0W2F2	I2R2W2F2	survivors with a value: A 5, B 11	0.1441			1	1	no	not testable (< 10 survivors in an arm)
+C3-sr4-self	I2R0W2F2+I0R1W2F2	I2R2W2F2	survivors with a value: A 71, B 40	-0.3595	-0.4336	-0.2888	1e-05	0.00017	yes	
+C3-sr4-hyper	I2R0W2F2+I0R1W2F2	I2R2W2F2	survivors with a value: A 71, B 40	0.0056	0.0004	0.0125	0.292	1	no	
+C3-P16-self	I2R0W2F2	I2R2W2F2	survivors with a value: A 18, B 40	-0.9632	-0.9862	-0.9312	1e-05	0.00017	yes	
+C3-P16-hyper	I2R0W2F2	I2R2W2F2	survivors with a value: A 18, B 40	0.2322	0.1477	0.3257	1e-05	0.00017	yes	
+C3-S16-self	I2R0W2F2	I2R2W2F2	no data				1	1	no	no data
+C3-S16-hyper	I2R0W2F2	I2R2W2F2	no data				1	1	no	no data
+C4-orig-sr4	orig - sr4	I2R0W2F2+I2R2W2F2	I2R0W2F2 W1: 3/20 vs 13/20; I2R0W2F2 W3: 2/20 vs 18/20; I2R2W2F2 W1: 7/20 vs 20/20; I2R2W2F2 W3: 5/20 vs 20/20	-0.6750	-0.7750	-0.5750	1e-05	0.00017	yes	
+C4-P16-S16	P16 - S16	I2R0W2F2+I2R1W2F2+I2R2W2F2	no data				1	1	no	no data
