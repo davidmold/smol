@@ -47,7 +47,8 @@ use std::time::Instant;
 mod ves;
 
 const MAXB: usize = 2048;
-/// u32 words per Cell (see phased.cu): 0 slot, 1 species, 2 len | hi << 16, 3 dirty | side << 8,
+/// u32 words per Cell (see phased.cu): 0 slot, 1 species, 2 len | hi << 16, 3 dirty | side << 8
+/// | xm << 16 (EXECLOG),
 /// 4 partner, 5..9 pointer positions (word 5 + k: pointer k, side 0 | side 1 << 16), 9 sp_act,
 /// 10 sp_pas, 11 p0, 12 copied, 13 orig (active's | passive's << 16), 14 made, 15 copied
 /// (OFFSPRINGLOG's, the molecule's)
@@ -251,6 +252,9 @@ fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Op
         map.insert(gpu_key(seq), *id);
     }
     let mut out = out;
+    if cfg.exec_log {
+        out.enable_exec(&dir).unwrap_or_else(|e| bail(path, e));
+    }
     if cfg.offspring_log {
         out.enable_offspring(&dir).unwrap_or_else(|e| bail(path, e));
     }
@@ -472,7 +476,7 @@ struct DevWorld {
     dcap: u32,
     halt: u64,
     halt_test: u32,
-    pad2: u32,
+    execlog: u32,
     // VESICLES (vesicles.cu; zeros when off)
     vcap: u32,
     nves: u32,
@@ -718,12 +722,12 @@ fn image(runs: &[Run], ncells: usize, fcap: usize) -> Image {
                     im.st[g] = PASSIVE;
                     c[4] = cell_of(*partner) as u32;
                 }
-                Bond::Active { partner, ptr, sp_act, sp_pas, p0, copied, orig, .. } => {
+                Bond::Active { partner, ptr, sp_act, sp_pas, p0, copied, orig, xm, .. } => {
                     assert!(orig[0] <= 0xffff && orig[1] <= 0xffff, "orig too large");
                     c[13] = orig[0] | orig[1] << 16;
                     im.st[g] = ACTIVE;
                     let side = (0..4).fold(0u32, |a, k| a | (ptr.side[k] as u32) << k);
-                    c[3] = 1 | side << 8;
+                    c[3] = 1 | side << 8 | (*xm as u32) << 16;
                     c[4] = cell_of(*partner) as u32;
                     for k in 0..4 {
                         assert!(ptr.pos[k][0] <= 0xffff && ptr.pos[k][1] <= 0xffff, "pointer position too large");
@@ -1022,7 +1026,7 @@ impl Dev {
             dcap: dcap as u32,
             halt: ptr(&hdr, s) + (4 * (H_BCOUNT * nw + 1)) as u64,
             halt_test,
-            pad2: 0,
+            execlog: c0.exec_log as u32,
             vcap: if ves { c0.v_cap as u32 } else { 0 },
             nves: if ves { nves as u32 } else { 0 },
             vgx: c0.vgridx as u32,
@@ -1200,6 +1204,12 @@ impl Dev {
                 let kind = kind & !SK_ID;
                 if kind == SK_PLACED || kind == SK_LOST {
                     r.out.product(pa, pp, id, kind == SK_PLACED);
+                    if r.cfg.exec_log {
+                        // EXECLOG: the product's code, in the record's spare byte
+                        let xc = (e[3] >> 56) as u8;
+                        assert!(xc & 0x80 != 0, "world {w}: a product without its EXECLOG code");
+                        r.out.exec_product(pa, pp, id, kind == SK_PLACED, xc);
+                    }
                 }
                 ids.push(id);
             }
@@ -1413,7 +1423,7 @@ impl Dev {
                             slot_of(cw[4]), sp(cw[9]), sp(cw[10]),
                             lo(0), hi(0), lo(1), hi(1), lo(2), hi(2), lo(3), hi(3),
                             side & 1, (side >> 1) & 1, (side >> 2) & 1, (side >> 3) & 1, cw[12]
-                        )
+                        ) + &if r.cfg.exec_log { format!(" x={:02x}", (cw[3] >> 16) & 0xff) } else { String::new() }
                     }
                     x => panic!("bad cell state {x}"),
                 };
@@ -2117,10 +2127,10 @@ fn main() {
             }
             let chem = |c: &Config| {
                 let e = [c.e_max, c.e_influx, c.e_diffuse, c.e_return, c.e_mol_max, c.e_lysis, c.e_step].map(f64::to_bits);
-                (c.cell_energy, c.lysis_mode, c.offspring_log, e)
+                (c.cell_energy, c.lysis_mode, c.offspring_log, c.exec_log, e)
             };
             if chem(c) != chem(c0) {
-                die(&format!("{}: a batch needs the same CELL_ENERGY, LYSIS, E_* and OFFSPRINGLOG", p.display()));
+                die(&format!("{}: a batch needs the same CELL_ENERGY, LYSIS, E_*, OFFSPRINGLOG and EXECLOG", p.display()));
             }
             let vp = |c: &Config| (c.vesicles, c.vgridx, c.vgridy, c.v_cap, c.v_decay.to_bits(), c.v_shuffle, c.v_debug, (c.v_break, c.v_migrate, c.v_migrate_frac.to_bits(), c.v_divlog), (c.v_decay_chem.to_bits(), c.v_decay_chem_seed, c.v_decay_chem_decouple, c.agent_seqs.first().cloned()));
             if vp(c) != vp(c0) {

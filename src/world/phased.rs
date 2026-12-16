@@ -30,7 +30,7 @@
 //!   the active builds one when reactions are one-sided).
 
 use super::*;
-use crate::reaction::{Ctx, Outcome, Pointers, Strand};
+use crate::reaction::{exec_bits, exec_code, Ctx, Outcome, Pointers, Strand};
 use rayon::prelude::*;
 
 /// Chebyshev radius of every action's footprint.
@@ -106,7 +106,8 @@ impl Phased {
 enum Ev {
     /// A product: its species is looked up (or created) and reported; if it was placed (on the
     /// cell `at`, already reserved in the grid), it is materialised.
-    Product { key: u128, seq: Vec<u8>, sp_act: u32, sp_pas: u32, at: Option<(usize, usize)> },
+    /// xc: its EXECLOG code (0 when EXECLOG is off).
+    Product { key: u128, seq: Vec<u8>, sp_act: u32, sp_pas: u32, at: Option<(usize, usize)>, xc: u8 },
     /// A released molecule whose new sequence had no species id at the start of the phase.
     Species { idx: usize, key: u128, sp_act: u32, sp_pas: u32 },
     /// A molecule was removed: OFFSPRINGLOG totals, and its slot goes back on the free list.
@@ -346,6 +347,8 @@ struct Local {
     label: Vec<u8>,
     other: Vec<u8>,
     products: Vec<Vec<u8>>,
+    /// EXECLOG: the code of the product being placed
+    xcode: u8,
     /// cache entries found during the phase (added to the world's caches after it)
     bind_new: FastMap<(u32, u32), (f32, usize, usize)>,
     selfcopy_new: HashMap<Vec<u8>, bool>,
@@ -365,6 +368,7 @@ impl Local {
             label: Vec::new(),
             other: Vec::new(),
             products: Vec::new(),
+            xcode: 0,
             bind_new: FastMap::default(),
             selfcopy_new: HashMap::new(),
             #[cfg(test)]
@@ -518,7 +522,7 @@ impl Local {
         let key = seq_key(&seq);
         if n == 0 {
             let len = seq.len();
-            self.log.push(Ev::Product { key, seq, sp_act, sp_pas, at: None });
+            self.log.push(Ev::Product { key, seq, sp_act, sp_pas, at: None, xc: self.xcode });
             self.dissolve_lost(sh, near, len);
             return; // no room: the product is lost
         }
@@ -532,7 +536,7 @@ impl Local {
         }
         let at = empty[self.rng.below(n)];
         sh.set_grid(w.cell(at.0, at.1), RESERVED);
-        self.log.push(Ev::Product { key, seq, sp_act, sp_pas, at: Some(at) });
+        self.log.push(Ev::Product { key, seq, sp_act, sp_pas, at: Some(at), xc: self.xcode });
     }
 
     fn flush_nascent(&mut self, sh: &Sh, act: usize, pas: usize, sp_act: u32, sp_pas: u32) {
@@ -650,7 +654,7 @@ impl Local {
         let ext = if w.strandcopy { Some(Box::new(crate::world::BondExt::default())) } else { None };
         let (la, lp) = (sh.m(act).strand.len(), sh.m(pas).strand.len());
         let ma = sh.mm(act);
-        ma.bond = Bond::Active { partner: pas, ptr: Pointers::at_bind_with(act_idx, pas_idx, &w.chem, la, lp), sp_act, sp_pas, p0: p, copied: 0, orig, ext };
+        ma.bond = Bond::Active { partner: pas, ptr: Pointers::at_bind_with(act_idx, pas_idx, &w.chem, la, lp), sp_act, sp_pas, p0: p, copied: 0, orig, ext, xm: 0 };
         ma.bound_at = now;
         ma.strand.dirty = false;
         let mp = sh.mm(pas);
@@ -703,6 +707,9 @@ impl Local {
         }
         assert_ne!(act, pas);
         let (own, partner) = (sh.mm(act), sh.mm(pas));
+        // EXECLOG: as World::act_pair
+        let xb = if w.exec_log { exec_bits(&ptr, &own.strand, &partner.strand) } else { 0 };
+        let xptr = if w.exec_log { Some(ptr.clone()) } else { None };
         let mut ctx = Ctx {
             tab: &w.tab,
             al: &mut self.al,
@@ -734,8 +741,15 @@ impl Local {
                 orig[1] = orig[1].min(lp);
             }
         }
-        if let Bond::Active { ptr: p, ext, .. } = &mut sh.mm(act).bond {
+        if let Bond::Active { ptr: p, ext, xm, .. } = &mut sh.mm(act).bond {
             *p = ptr;
+            if let Some(q) = &xptr {
+                *xm |= xb;
+                if !self.products.is_empty() {
+                    self.xcode = exec_code(*xm, q);
+                    *xm = 0;
+                }
+            }
             if let Some(n) = nascent {
                 ext.as_mut().expect("STRANDCOPY state").nas = n;
             }
@@ -936,9 +950,12 @@ impl World {
     fn commit(&mut self, l: &mut Local, turn: &mut [u64], now: u64, obs: &mut dyn Observer) {
         for ev in l.log.drain(..) {
             match ev {
-                Ev::Product { key, seq, sp_act, sp_pas, at } => {
+                Ev::Product { key, seq, sp_act, sp_pas, at, xc } => {
                     let sp = self.species_of_keyed(key, &seq, sp_act as i64, sp_pas as i64, obs);
                     obs.product(sp_act, sp_pas, sp, at.is_some());
+                    if self.exec_log {
+                        obs.exec_product(sp_act, sp_pas, sp, at.is_some(), xc);
+                    }
                     if let Some((x, y)) = at {
                         let maxl = self.chem.maxl;
                         self.add(Strand::new(&seq, maxl), x, y, sp);

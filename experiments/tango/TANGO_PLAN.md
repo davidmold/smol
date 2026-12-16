@@ -519,10 +519,12 @@ Compared with the post-fix v2 (t2an2/t2eq2):
   the null in 0/4 (R0 a_all − null 4 vs control 15.5, not significant per condition).
 - **Formation (net_track, cycle required):** 22/40 networks reach two-family onset (v2: 24/42),
   median 1.05M (v2: 1.22M). Order unchanged: self first 18, cross first 7, together 4.
-- **^A bound** is uninformative for batch 1: the seed carries ^A, so the share of late copies with
-  ^A on the active is ~1 (median 0.9995). In vitro (irmap_orig) I is on the active at every `=` in
-  every condition, so the copier assumption holds for the seed; for evolved species it is not
-  checked.
+- **^A bound** is uninformative for batch 1: the late abundant species carry ^A (the seed does not;
+  corrected 16 Dec, the first version of this line said the seed did), so the share of late copies
+  with ^A on the active is ~1 (median 0.9995; 56/59 toggleable-I worlds > 0.05; all 40 networks
+  >= 0.41). In vitro (irmap_orig) I is on the active at every `=` in every condition for the seed;
+  whether the evolved species execute with I moved is not known, so the copier attribution of the
+  batch-1 networks is unverified (EXECLOG, 16 Dec, is built to measure it).
 - **Coverage < 0.5:** 80 of 1420 survivor windows, 5 of 2050 boom windows, 0 death windows.
 
 **sr4 vs batch 1 (both v3):** batch 1's fatal booms show the parasite rise (first-boom CMH
@@ -1092,3 +1094,26 @@ Output: `~/gpuruns/tango/t2an2` (report.txt; the old `t2an` is kept), `t2eq2/equ
   - Reading: L2 networks replace a self-copying population. R0 networks form in worlds where
     self-copying has already gone, as R locked on the partner makes self-copy rare. They are the
     same shape (two families) but a different route.
+
+## EXECLOG: execution logging (16 Dec 2026; step 1 after the independent v3 review)
+
+David: record, for every product, whose code I was executing, which strand R read and which W wrote
+during the copy instructions that built it, with a "mixed" value. Built as switch `EXECLOG 1`
+(docs/switches.md) on the CPU (default and PHASED) and smol-gpu: `exec.tsv`, per (active, passive,
+product, code): I R W cut as a/p/m/-, products, placed. "The copy instructions that built it" = the
+`=` that read a symbol since the reaction's binding or its previous product; cut = the strand `%`
+cut. Rejected with TWOSIDED, STRANDCOPY, LYSIS, VESICLES. The analysis is not changed yet.
+
+Gates (`experiments/tango/execlog/`, logs gate_cpu.log, gate_gpu.log; sr4 in the box layout,
+RANDSEED 18018, 200k steps, POINTERS 2222, 2022, 0122, 0022):
+- default byte-identical to main 6431777: CPU PHASED 0 and 1 (8 runs), GPU (4), smol-react (5
+  invocations incl. --steptrace): all SAME; unit tests pass.
+- EXECLOG on changes no other output (checkpoints compared without the x= tokens and the config
+  block's EXECLOG / CONFIG-count lines): all 12 SAME. exec.tsv's product total equals copies.tsv's.
+- CPU = GPU with it on: every file, exec.tsv and checkpoints included, 4/4 SAME (also the local
+  CPU's exec.tsv against aida's GPU).
+- resume from the 100k checkpoint: exec.tsv and copies.tsv rows identical (CPU 8/8, GPU 4/4).
+- hand-made bound pairs (`mk.py`, pointer state written into a checkpoint): toggled I (^A) ->
+  I m R p W a cut a; jump to F after ^D toggles F -> I m R p W a; I0 (0122) -> I p R a W p cut p;
+  R toggled mid-copy (^B) -> R m. All PASS on CPU PHASED 0/1 and GPU, CPU = GPU.
+- sr4 sanity: 2222 aaaa 99.9%; 2022 apaa 99.99%; 0122 papp 99.7% (the in-vitro levels).

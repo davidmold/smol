@@ -1,0 +1,46 @@
+2222 GPU default=main SAME
+2222 GPU on-vs-off DIFFERENT
+1,2c1,2
+< 36a2a950fb3f42b249de5cab6ed35327  checkpoint_100000.txt.gz
+< 0aceae4436e94152e9d5822c14736248  checkpoint_200000.txt.gz
+---
+2222 CPU=GPU with EXECLOG SAME (8 files, exec.tsv 287472 rows)
+2222 GPU resume exec.tsv SAME (165409 rows)
+2222 GPU resume copies.tsv SAME (165408 rows)
+2022 GPU default=main SAME
+2022 GPU on-vs-off DIFFERENT
+1,2c1,2
+< f4b9b76c41446f37a678a44135057963  checkpoint_100000.txt.gz
+< b50cd172d8863fa2b0ff344eba6556d7  checkpoint_200000.txt.gz
+---
+2022 CPU=GPU with EXECLOG SAME (8 files, exec.tsv 224711 rows)
+2022 GPU resume exec.tsv SAME (119305 rows)
+2022 GPU resume copies.tsv SAME (119305 rows)
+0122 GPU default=main SAME
+0122 GPU on-vs-off DIFFERENT
+1,2c1,2
+< cad2ebb9f1f23cbf49ef258b234f47c3  checkpoint_100000.txt.gz
+< c86265776bb1a37c629b4cb2d998f5fa  checkpoint_200000.txt.gz
+---
+0122 CPU=GPU with EXECLOG SAME (8 files, exec.tsv 236420 rows)
+0122 GPU resume exec.tsv SAME (113399 rows)
+0122 GPU resume copies.tsv SAME (113399 rows)
+0022 GPU default=main SAME
+0022 GPU on-vs-off DIFFERENT
+1,2c1,2
+< d2081ba0ba29e87712f7e33e945ce09f  checkpoint_100000.txt.gz
+< d345d232fe0bba588a68d13b2a1e6787  checkpoint_200000.txt.gz
+---
+0022 CPU=GPU with EXECLOG SAME (8 files, exec.tsv 286317 rows)
+0022 GPU resume exec.tsv SAME (167742 rows)
+0022 GPU resume copies.tsv SAME (167741 rows)
+c1_toggleI PHASED 1: PASS want ('KL', 'm', 'p', 'a', 'a') got [('KL', 'm', 'p', 'a', 'a')]
+c2_jumpF PHASED 1: PASS want ('KL', 'm', 'p', 'a', 'a') got [('KL', 'm', 'p', 'a', 'a')]
+c3_I0 PHASED 1: PASS want ('KL', 'p', 'a', 'p', 'p') got [('KL', 'p', 'a', 'p', 'p')]
+c4_toggleR PHASED 1: PASS want ('KX', 'a', 'm', 'a', 'a') got [('KX', 'a', 'm', 'a', 'a')]
+hand c1_toggleI_ph1 CPU=GPU SAME
+hand c2_jumpF_ph1 CPU=GPU SAME
+hand c3_I0_ph1 CPU=GPU SAME
+hand c4_toggleR_ph1 CPU=GPU SAME
+fail=1
+done

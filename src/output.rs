@@ -63,6 +63,17 @@ pub struct Output {
     gz: bool,
     /// OFFSPRINGLOG: write the placed column and lives.tsv
     pub offspring: Option<Box<dyn Sink + Send>>,
+    /// EXECLOG: exec.tsv, and its rows since the last flush
+    pub exec: Option<Box<dyn Sink + Send>>,
+    execlog: crate::FastMap<(u32, u32, u32, u8), (u32, u32)>,
+}
+
+/// EXECLOG: exec.tsv's letters for a product's code (reaction::exec_code): for I, R and W the
+/// strands the `=` used, a (active), p (passive), m (both: changed during the copy) or - (no `=`
+/// read a symbol since the reaction's last product); then the strand `%` cut, a or p.
+pub fn exec_letters(code: u8) -> [char; 4] {
+    let l = |k: u32| ['-', 'p', 'a', 'm'][((code >> (2 * k)) & 3) as usize];
+    [l(0), l(1), l(2), if code & 0x40 != 0 { 'a' } else { 'p' }]
 }
 
 fn open(dir: &Path, name: &str) -> std::io::Result<BufWriter<File>> {
@@ -84,6 +95,8 @@ impl Output {
             copylog: crate::FastMap::default(),
             gz,
             offspring: None,
+            exec: None,
+            execlog: crate::FastMap::default(),
         })
     }
 
@@ -93,6 +106,9 @@ impl Output {
         self.species.rotate()?;
         self.copies.rotate()?;
         if let Some(f) = &mut self.offspring {
+            f.rotate()?;
+        }
+        if let Some(f) = &mut self.exec {
             f.rotate()?;
         }
         Ok(())
@@ -195,6 +211,14 @@ impl Output {
         std::fs::rename(dir.join("live.json.tmp"), dir.join("live.json"))
     }
 
+    /// Turn on EXECLOG output (exec.tsv in dir): rows step, active species, passive species,
+    /// product species, I, R, W, cut (exec_letters), products, placed products; one row per
+    /// distinct (reactants, product, code) since the last flush, as copies.tsv.
+    pub fn enable_exec(&mut self, dir: &Path) -> std::io::Result<()> {
+        self.exec = Some(sink(dir, "exec.tsv", self.gz)?);
+        Ok(())
+    }
+
     /// Turn on OFFSPRINGLOG output (lives.tsv in dir).
     pub fn enable_offspring(&mut self, dir: &Path) -> std::io::Result<()> {
         self.offspring = Some(sink(dir, "lives.tsv", self.gz)?);
@@ -233,6 +257,15 @@ impl Output {
             }
         }
         self.copies.flush()?;
+        if let Some(f) = &mut self.exec {
+            let mut v: Vec<_> = self.execlog.drain().collect();
+            v.sort_unstable();
+            for ((a, p, c, x), (n, k)) in v {
+                let [i, r, w, cut] = exec_letters(x);
+                writeln!(f, "{step}\t{a}\t{p}\t{c}\t{i}\t{r}\t{w}\t{cut}\t{n}\t{k}")?;
+            }
+            f.flush()?;
+        }
         self.species.flush()
     }
 }
@@ -245,6 +278,13 @@ impl Observer for Output {
         let e = self.copylog.entry((sp_act, sp_pas, sp_prod)).or_default();
         e.0 += 1;
         e.1 += placed as u32;
+    }
+    fn exec_product(&mut self, sp_act: u32, sp_pas: u32, sp_prod: u32, placed: bool, code: u8) {
+        if self.exec.is_some() {
+            let e = self.execlog.entry((sp_act, sp_pas, sp_prod, code)).or_default();
+            e.0 += 1;
+            e.1 += placed as u32;
+        }
     }
 }
 
@@ -444,6 +484,10 @@ fn write_checkpoint_text(z: &mut impl Write, w: &World, config_text: &str) -> st
                 format!(" n={} pn={}", t(&e.nas), t(&e.pnas))
             } else {
                 String::new()
+            } + &match &m.bond {
+                // EXECLOG: the side bits gathered since the reaction's last product
+                Bond::Active { xm, .. } if w.exec_log => format!(" x={xm:02x}"),
+                _ => String::new(),
             },
         };
         if w.energy_on {

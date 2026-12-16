@@ -2,7 +2,7 @@
 
 use crate::align::{bind_prob_rule, Aligner};
 use crate::config::Config;
-use crate::reaction::{clamp_ptrs, exec_step, ChemParams, Ctx, Outcome, Pointers, Strand};
+use crate::reaction::{clamp_ptrs, exec_bits, exec_code, exec_step, ChemParams, Ctx, Outcome, Pointers, Strand};
 use crate::rng::{Rng, Xoshiro};
 use crate::symbols::{complement, Table};
 use crate::FastMap;
@@ -112,7 +112,9 @@ pub enum Bond {
     /// formed (LYSIS 2; kept, and checkpointed, only when CELL_ENERGY is on).
     /// ext: TWOSIDED / STRANDCOPY state, present exactly when either is on (kept out of line so
     /// that a molecule stays small).
-    Active { partner: usize, ptr: Pointers, sp_act: u32, sp_pas: u32, p0: f32, copied: u32, orig: [u32; 2], ext: Option<Box<BondExt>> },
+    /// xm: EXECLOG, the side bits (reaction::exec_bits) of the `=` run since binding or since the
+    /// reaction's last product (always 0 when EXECLOG is off; checkpointed when it is on).
+    Active { partner: usize, ptr: Pointers, sp_act: u32, sp_pas: u32, p0: f32, copied: u32, orig: [u32; 2], ext: Option<Box<BondExt>>, xm: u8 },
     Passive { partner: usize },
 }
 
@@ -213,6 +215,9 @@ pub trait Observer {
     fn new_species(&mut self, id: u32, born: u64, pa: i64, pp: i64, seq: &[u8]);
     /// placed: false when there was no room and the product was lost
     fn product(&mut self, sp_act: u32, sp_pas: u32, sp_prod: u32, placed: bool);
+    /// EXECLOG: the same product with its execution code (reaction::exec_code); called right
+    /// after `product`, only when EXECLOG is on
+    fn exec_product(&mut self, _sp_act: u32, _sp_pas: u32, _sp_prod: u32, _placed: bool, _code: u8) {}
 }
 
 pub struct World {
@@ -259,6 +264,9 @@ pub struct World {
     pub(crate) twosided: bool,
     pub(crate) strandcopy: bool,
     pub(crate) offspring_log: bool,
+    /// EXECLOG: report each product's execution code (`xcode`: that of the product being placed)
+    pub(crate) exec_log: bool,
+    pub(crate) xcode: u8,
     /// DISTURB (see config.rs): every, until, size, mode, seed
     pub(crate) disturb: (u64, u64, usize, u32, u64),
     /// OFFSPRINGLOG: deaths in the current window, by species; drained by the output layer
@@ -370,6 +378,8 @@ impl World {
             twosided: cfg.twosided,
             strandcopy: cfg.strandcopy,
             offspring_log: cfg.offspring_log,
+            exec_log: cfg.exec_log,
+            xcode: 0,
             disturb: (cfg.disturb_every, cfg.disturb_until, cfg.disturb_size, cfg.disturb_mode, cfg.disturb_seed),
             lives: FastMap::default(),
             trace: None,
@@ -508,7 +518,7 @@ impl World {
             let (partner, back) = match m.bond {
                 Bond::Free => continue,
                 Bond::Active { partner, .. } => (partner, Bond::Passive { partner: i }),
-                Bond::Passive { partner } => (partner, Bond::Active { partner: i, ptr: Pointers::default(), sp_act: 0, sp_pas: 0, p0: 0.0, copied: 0, orig: [0, 0], ext: None }),
+                Bond::Passive { partner } => (partner, Bond::Active { partner: i, ptr: Pointers::default(), sp_act: 0, sp_pas: 0, p0: 0.0, copied: 0, orig: [0, 0], ext: None, xm: 0 }),
             };
             if partner >= n || partner == i || !self.mols[partner].alive {
                 return Err(format!("molecule {i} is bound to {partner}, which is not a live molecule"));
@@ -875,6 +885,9 @@ impl World {
         }
         let sp = self.species_of(&seq, sp_act as i64, sp_pas as i64, obs);
         obs.product(sp_act, sp_pas, sp, n > 0);
+        if self.exec_log {
+            obs.exec_product(sp_act, sp_pas, sp, n > 0, self.xcode);
+        }
         if n == 0 {
             if self.trace.is_some() && (self.mols[near].tag || (other != near && self.mols[other].tag)) {
                 let (m, o) = (&self.mols[near], &self.mols[other]);
@@ -1324,7 +1337,7 @@ impl World {
         let pptr = if self.twosided { Some(Pointers::at_bind(pas_idx, act_idx)) } else { None };
         let orig = if self.energy_on { [self.mols[act].strand.len() as u32, self.mols[pas].strand.len() as u32] } else { [0, 0] };
         let ext = if self.twosided || self.strandcopy { Some(Box::new(BondExt { pptr, ..Default::default() })) } else { None };
-        self.mols[act].bond = Bond::Active { partner: pas, ptr: Pointers::at_bind_with(act_idx, pas_idx, &self.chem, self.mols[act].strand.len(), self.mols[pas].strand.len()), sp_act, sp_pas, p0: p, copied: 0, orig, ext };
+        self.mols[act].bond = Bond::Active { partner: pas, ptr: Pointers::at_bind_with(act_idx, pas_idx, &self.chem, self.mols[act].strand.len(), self.mols[pas].strand.len()), sp_act, sp_pas, p0: p, copied: 0, orig, ext, xm: 0 };
         self.mols[pas].bond = Bond::Passive { partner: act };
         self.slot[act] = BOUND;
         self.slot[pas] = BOUND;
@@ -1408,6 +1421,9 @@ impl World {
             return;
         }
         let (own, partner) = two_mut(&mut self.mols, act, pas);
+        // EXECLOG: this instruction's side bits, and a product's code from the pointers before it
+        let xb = if self.exec_log { exec_bits(&ptr, &own.strand, &partner.strand) } else { 0 };
+        let xptr = if self.exec_log { Some(ptr.clone()) } else { None };
         let mut ctx = Ctx {
             tab: &self.tab,
             al: &mut self.al,
@@ -1435,8 +1451,15 @@ impl World {
         if self.energy_on {
             self.clamp_orig(act, pas);
         }
-        if let Bond::Active { ptr: p, .. } = &mut self.mols[act].bond {
+        if let Bond::Active { ptr: p, xm, .. } = &mut self.mols[act].bond {
             *p = ptr;
+            if let Some(q) = &xptr {
+                *xm |= xb;
+                if !self.products.is_empty() {
+                    self.xcode = exec_code(*xm, q);
+                    *xm = 0;
+                }
+            }
         }
         if let Some(n) = nascent {
             self.mols[act].bond.ext_mut().nas = n;
@@ -1949,7 +1972,9 @@ impl World {
                 [it.next().unwrap(), it.next().unwrap()]
             }).unwrap_or([0, 0]);
             let wover = p.iter().find_map(|t| t.strip_prefix("w=")).map(|v| f32::from_bits(u32::from_str_radix(v, 16).unwrap()));
-            let p: Vec<&str> = p.iter().copied().filter(|t| !t.starts_with("e=") && !t.starts_with("o=") && !t.starts_with("w=")).collect();
+            // EXECLOG: an active's side bits since its last product
+            let xm = p.iter().find_map(|t| t.strip_prefix("x=")).map(|v| u8::from_str_radix(v, 16).unwrap()).unwrap_or(0);
+            let p: Vec<&str> = p.iter().copied().filter(|t| !t.starts_with("e=") && !t.starts_with("o=") && !t.starts_with("w=") && !t.starts_with("x=")).collect();
             let strand = Strand::from_raw(&seq, maxl);
             let bond = match p[5] {
                 "F" => Bond::Free,
@@ -1967,7 +1992,7 @@ impl World {
                     } else {
                         None
                     };
-                    Bond::Active { partner: n[0], ptr, sp_act: n[1] as u32, sp_pas: n[2] as u32, p0, copied, orig, ext }
+                    Bond::Active { partner: n[0], ptr, sp_act: n[1] as u32, sp_pas: n[2] as u32, p0, copied, orig, ext, xm }
                 }
                 b => return Err(format!("bad bond {b}")),
             };

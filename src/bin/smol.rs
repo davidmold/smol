@@ -96,6 +96,9 @@ fn main() {
         }
         _ => die("usage: smol run CONF | smol resume CKPT [--reseed S] [--nsteps N] [--set KEY=VALUE ...]"),
     };
+    if cfg.exec_log {
+        out.enable_exec(dir).unwrap_or_else(|e| die(&e.to_string()));
+    }
     if cfg.offspring_log {
         out.enable_offspring(dir).unwrap_or_else(|e| die(&e.to_string()));
     }

@@ -120,7 +120,8 @@ struct __align__(64) Cell {
     u16 hi;       // bytes at or past hi are zero
     u8 dirty;
     u8 side;      // pointer sides, bit k = side of pointer k (active only)
-    u16 pad;
+    u8 xm;        // EXECLOG, active only: side bits of the `=` since binding or the last product
+    u8 pad;
     u32 partner;  // global cell of the partner (bound only)
     u16 pos[8];   // pos[2k + s]: pointer k on side s (active only; below MAXB + a few)
     u32 sp_act, sp_pas;
@@ -234,7 +235,8 @@ struct DevWorld {
     // per-drain log could not take another step; halt_test N (--test-early-drain): also after
     // every N steps of a batch, to exercise the path
     u32* halt;
-    u32 halt_test, pad2;
+    u32 halt_test;
+    u32 execlog;  // EXECLOG: products carry their execution code (Rec.pad)
     // VESICLES (docs/b2_vesicles.md; vesicles.cu): vesicle v of world w holds the cells
     // w * ncells + v * vcap + k, k < vcap (sub-slots); vcap 0: off
     u32 vcap, nves;
@@ -952,6 +954,8 @@ struct Act {
     u32 prod_site, prod_at, prod_len;
     // symbols cut from the partner this instruction (Ctx::cut_partner)
     u32 cutp;
+    // EXECLOG: the code of the product cut this instruction (reaction::exec_code)
+    u32 xcode;
     // CELL_ENERGY: the action's f64 flows; set: any of them (World pushes Ev::Energy)
     ED ed;
     // a large alignment: PROBE records it (need) and the action stops; the warp computes it;
@@ -1229,6 +1233,7 @@ struct Act {
         bool known = spc_get(P, w, lo, hi, id);
         u32 kind = known ? EV_PRODUCT_ID : EV_PRODUCT;
         u32 off = known ? id : save_seq(src, prod_len), plen = known ? 0 : prod_len;
+        if (P.execlog) plen |= xcode << 16;  // EXECLOG: to Rec.pad (merge_kernel)
         if (n == 0) {
             push_ev(kind, NO_CELL, lo, hi, off, plen);
             dissolve_lost(near, prod_len);
@@ -1292,6 +1297,15 @@ struct Act {
             while (L < MAXB && b[L] != 0) L++;
             c.len = (u16)L;
         }
+    }
+
+    // EXECLOG (reaction::exec_bits): the side bits of the instruction at I if it is a `=` that
+    // reads a symbol, else 0; bit 2k: pointer k (I, R, W) on side 0, bit 2k + 1: on side 1
+    __device__ u32 exec_bits(const Ptr& p, u32 own, u32 par) {
+        u32 G[2] = {par, own};
+        u32 sI = p.sd(PI), sR = p.sd(PR), sW = p.sd(PW);
+        if (at(buf(G[sI]), p.get(PI)) != '=' || at(buf(G[sR]), p.get(PR)) == 0) return 0;
+        return (1u << sI) | (1u << (2 + sR)) | (1u << (4 + sW));
     }
 
     // exec_step for the active `own` bound to `par`
@@ -1634,6 +1648,7 @@ struct Act {
         ca.sp_pas = cp.sp;
         ca.p0 = __float_as_uint(p);
         ca.copied = 0;
+        ca.xm = 0;
         ca.orig = en() ? (u32)ca.len | (u32)cp.len << 16 : 0;
         ca.dirty = 0;
         cp.partner = act;
@@ -1670,8 +1685,20 @@ struct Act {
                 return;
             }
         }
+        u32 xb = 0, xf = 0;
+        if (P.execlog) {
+            xb = exec_bits(p, act, pas);
+            xf = p.sd(PF);
+        }
         int out = exec_step(p, act, pas);
         if (out == ABORT) return;  // nothing has changed but turn markers (set again on replay)
+        if (P.execlog) {
+            ca.xm |= (u8)xb;
+            if (prod) {
+                xcode = 0x80u | xf << 6 | ca.xm;
+                ca.xm = 0;
+            }
+        }
         for (int k = 0; k < 8; k++) {
             if (p.pos[k] > 0xffffu) atomicOr(P.err + w, ERR_POS);
             ca.pos[k] = (u16)p.pos[k];
@@ -2105,7 +2132,7 @@ extern "C" __global__ void merge_kernel(const __grid_constant__ DevWorld P, u32 
                     r.now = now;
                     r.len = (u16)e.len[j];
                     r.kind = (e.kind[j] == EV_SPECIES ? SK_RELEASE : a == NO_CELL ? SK_LOST : SK_PLACED) | (e.kind[j] == EV_PRODUCT_ID ? SK_ID : 0);
-                    r.pad = 0;
+                    r.pad = (u8)(e.len[j] >> 16);  // EXECLOG: a product's code (0 when off)
                     r.off = e.off[j];
                     stream[idx] = r;
                 } else {

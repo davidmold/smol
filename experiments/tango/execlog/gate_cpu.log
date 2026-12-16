@@ -1,0 +1,82 @@
+ph0_2222 default=main SAME
+ph0_2222 on-vs-off DIFFERENT
+1,2c1,2
+< 93c035d248bb75c38f2d7d5d866c445b  checkpoint_100000.txt.gz
+< 220e685ab0cc2352e10256b47299ab48  checkpoint_200000.txt.gz
+---
+> 32bc6427c0bb555cf90ac0197b1885b4  checkpoint_100000.txt.gz
+ph0_2222 exec.tsv rows 272645; products 5473625 vs copies.tsv 5473625
+ph0_2222 resume exec.tsv SAME (140215 rows)
+ph0_2222 resume copies.tsv SAME (140215 rows)
+ph0_2022 default=main SAME
+ph0_2022 on-vs-off DIFFERENT
+1,2c1,2
+< 8200d9a0e01ef9a484a3179596cbe88e  checkpoint_100000.txt.gz
+< 58893dd0f07ce24d8f0cf880467e3c8e  checkpoint_200000.txt.gz
+---
+> cd4e08b1a54a3a99e92f0a72355fd466  checkpoint_100000.txt.gz
+ph0_2022 exec.tsv rows 201621; products 4845604 vs copies.tsv 4845604
+ph0_2022 resume exec.tsv SAME (106571 rows)
+ph0_2022 resume copies.tsv SAME (106571 rows)
+ph0_0122 default=main SAME
+ph0_0122 on-vs-off DIFFERENT
+1,2c1,2
+< 01f611ca6b7beb8d83c096b62b04b8a5  checkpoint_100000.txt.gz
+< 46a6631abeaf594bf9bd33d12d81bf7a  checkpoint_200000.txt.gz
+---
+> dd977aa321c7cf7812baf57ee51044ad  checkpoint_100000.txt.gz
+ph0_0122 exec.tsv rows 215516; products 4419440 vs copies.tsv 4419440
+ph0_0122 resume exec.tsv SAME (111950 rows)
+ph0_0122 resume copies.tsv SAME (111950 rows)
+ph0_0022 default=main SAME
+ph0_0022 on-vs-off DIFFERENT
+1,2c1,2
+< 74e33c908da162f5521fb5999628e67f  checkpoint_100000.txt.gz
+< 8121b63d14ab4e1114f01a0c75799669  checkpoint_200000.txt.gz
+---
+> e2d8c855f4235e7ec72b22b1ebec1f7a  checkpoint_100000.txt.gz
+ph0_0022 exec.tsv rows 271676; products 3953712 vs copies.tsv 3953712
+ph0_0022 resume exec.tsv SAME (155372 rows)
+ph0_0022 resume copies.tsv SAME (155371 rows)
+ph1_2222 default=main SAME
+ph1_2222 on-vs-off DIFFERENT
+1,2c1,2
+< 36a2a950fb3f42b249de5cab6ed35327  checkpoint_100000.txt.gz
+< 0aceae4436e94152e9d5822c14736248  checkpoint_200000.txt.gz
+---
+> f659097d7994fb9923ef39be16e869b4  checkpoint_100000.txt.gz
+ph1_2222 exec.tsv rows 287472; products 6061733 vs copies.tsv 6061733
+ph1_2222 resume exec.tsv SAME (165409 rows)
+ph1_2222 resume copies.tsv SAME (165408 rows)
+ph1_2022 default=main SAME
+ph1_2022 on-vs-off DIFFERENT
+1,2c1,2
+< f4b9b76c41446f37a678a44135057963  checkpoint_100000.txt.gz
+< b50cd172d8863fa2b0ff344eba6556d7  checkpoint_200000.txt.gz
+---
+> fb131eae501520215f7966e5cc3a5016  checkpoint_100000.txt.gz
+ph1_2022 exec.tsv rows 224711; products 4784747 vs copies.tsv 4784747
+ph1_2022 resume exec.tsv SAME (119305 rows)
+ph1_2022 resume copies.tsv SAME (119305 rows)
+ph1_0122 default=main SAME
+ph1_0122 on-vs-off DIFFERENT
+1,2c1,2
+< cad2ebb9f1f23cbf49ef258b234f47c3  checkpoint_100000.txt.gz
+< c86265776bb1a37c629b4cb2d998f5fa  checkpoint_200000.txt.gz
+---
+> 4f95fb15a409e9d3f364054b85063db8  checkpoint_100000.txt.gz
+ph1_0122 exec.tsv rows 236420; products 4145910 vs copies.tsv 4145910
+ph1_0122 resume exec.tsv SAME (113399 rows)
+ph1_0122 resume copies.tsv SAME (113399 rows)
+ph1_0022 default=main SAME
+ph1_0022 on-vs-off DIFFERENT
+1,2c1,2
+< d2081ba0ba29e87712f7e33e945ce09f  checkpoint_100000.txt.gz
+< d345d232fe0bba588a68d13b2a1e6787  checkpoint_200000.txt.gz
+---
+> 192172e73f8dd4cb8219271ef5e88879  checkpoint_100000.txt.gz
+ph1_0022 exec.tsv rows 286317; products 4031703 vs copies.tsv 4031703
+ph1_0022 resume exec.tsv SAME (167742 rows)
+ph1_0022 resume copies.tsv SAME (167741 rows)
+fail=1
+done

@@ -232,6 +232,24 @@ pub fn clamp_ptrs(p: &mut Pointers, own_len: usize, partner_len: usize) {
     }
 }
 
+/// EXECLOG: the side bits of the instruction about to run at I, if it is a `=` that reads a
+/// symbol (the symbol under R is not 0); else 0. Bit 2k is pointer k (I, R, W) on side 0 (the
+/// partner, i.e. the passive), bit 2k + 1 on side 1 (the active's own strand).
+pub fn exec_bits(p: &Pointers, own: &Strand, partner: &Strand) -> u8 {
+    let s = |side: u8| if side == 1 { own } else { partner };
+    if s(p.side[I]).at(p.get(I)) != b'=' || s(p.side[R]).at(p.get(R)) == 0 {
+        return 0;
+    }
+    (1 << p.side[I]) | (1 << (2 + p.side[R])) | (1 << (4 + p.side[W]))
+}
+
+/// EXECLOG: a product's code from the bits gathered since the reaction's last product (or its
+/// binding) and the pointers before the `%` that cut it: bits 0-5 as `exec_bits`, bit 6 the
+/// side `%` cut (F's), bit 7 set.
+pub fn exec_code(bits: u8, p: &Pointers) -> u8 {
+    0x80 | (p.side[F] << 6) | (bits & 0x3f)
+}
+
 fn label_len(s: &Strand, at: usize) -> usize {
     let mut n = 0;
     while is_letter(s.at(at + 1 + n)) {

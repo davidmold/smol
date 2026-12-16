@@ -96,6 +96,11 @@ pub struct Config {
     /// died: how long they lived, how many placed products they made, and how many placed exact
     /// copies of them were made (their successful offspring).
     pub offspring_log: bool,
+    /// EXECLOG 1 (docs: TANGO_PLAN, after the v3 review): exec.tsv records, per product, the
+    /// strands that the `=` instructions building it used: whose code I was executing, which
+    /// strand R read and which W wrote (active, passive or mixed), and which strand `%` cut.
+    /// Off by default; on, it changes no other output.
+    pub exec_log: bool,
     /// SPECIESFORGET 1: at each checkpoint forget species absent from the world (memory)
     pub species_forget: bool,
     /// DISTURB_*: every DISTURB_EVERY steps (0 = off) up to DISTURB_UNTIL (0 = no end), remove
@@ -441,6 +446,16 @@ impl Config {
                 return Err(format!("L_COPY/L_ARGS/L_LABEL/L_ORDER other than classic do not go with {}", bad.join(", ")));
             }
         }
+        let exec_log = num("EXECLOG", 0.0)? != 0.0;
+        if exec_log {
+            // products made outside the active's `%` (the passive's program, a nascent strand,
+            // a lysed partner) or in vesicles are not logged
+            for k in ["TWOSIDED", "STRANDCOPY", "LYSIS", "VESICLES"] {
+                if num(k, 0.0)? != 0.0 {
+                    return Err(format!("EXECLOG is not implemented with {k}"));
+                }
+            }
+        }
         if lang.copy != 2 && agent_seqs.iter().any(|s| s.contains(&b'+')) {
             return Err("AGENT: `+` is a symbol only with L_COPY 2".into());
         }
@@ -506,6 +521,7 @@ impl Config {
             twosided: num("TWOSIDED", 0.0)? != 0.0,
             strandcopy: num("STRANDCOPY", 0.0)? != 0.0,
             offspring_log: num("OFFSPRINGLOG", 0.0)? != 0.0,
+            exec_log,
             species_forget: num("SPECIESFORGET", 0.0)? != 0.0,
             disturb_every: num("DISTURB_EVERY", 0.0)? as u64,
             disturb_until: num("DISTURB_UNTIL", 0.0)? as u64,
