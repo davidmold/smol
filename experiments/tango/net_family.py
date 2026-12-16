@@ -31,6 +31,14 @@ Definitions (fixed 14 Dec 2026, after Gemini's review of the batch-1 analysis, b
   - cycle: 1 if the family graph has a cycle, i.e. its largest strongly connected component has
     >= 2 families AND there is >= 1 reciprocal family pair (15 Dec 2026, David after Gemini's
     review: "network" and two-family onset require it).
+- Measured executors (16 Dec 2026, David): when the world directory has exec.tsv (EXECLOG 1, see
+  docs/switches.md), the copier and template come from it instead: the copier is the molecule on
+  I's strand during the copy instructions that built the product (a = active, p = passive), and
+  an exact copy is a product equal to the molecule on R's strand (when R was mixed, a product equal
+  to either reactant, as before). Copies whose I strand was mixed (m) or had no copy instruction
+  (-) have no copier: they count in the exact-copy share but give no edge, and their share is
+  reported separately (OUT.exec.tsv: per world and point, placed copies of abundant species by
+  I R W code). Without exec.tsv the rule above (copier_of) is used unchanged.
 - Per world, the median of each measure over the three points is reported (OUT.worlds.tsv).
 - The world's POINTERS I digit is read from its directory name (<I.R.W.F.>_WORLD<n>_RND<nn>); a
   directory without one (L2 worlds) is taken as toggleable I (the standard chemistry).
@@ -61,6 +69,38 @@ def copier_of(idig, act, pas):
     """the executing molecule of a reaction logged as (active, passive): the passive when I is
     fixed on the partner's strand (I0), else the active (I1; toggleable I starts on the active)"""
     return pas if idig == "0" else act
+
+
+def has_exec(d):
+    return any(os.path.exists(os.path.join(d, "exec.tsv" + z)) for z in ("", ".gz"))
+
+
+def copy_rows(d, idig, lo=-1, hi=None):
+    """placed products logged at lo < step <= hi, as (step, act, pas, prod, placed, copier, exact,
+    code). From exec.tsv when the world has one: copier = the molecule on I's strand (None if I was
+    mixed or never copied), exact = product equals the molecule on R's strand (either reactant if R
+    was mixed), code = the I R W letters. Otherwise from copies.tsv: copier = copier_of, exact =
+    product equals either reactant, code = ''."""
+    xe = has_exec(d)
+    for l in op(d, "exec.tsv" if xe else "copies.tsv"):
+        f = l.rstrip("\n").split("\t")
+        if len(f) < (10 if xe else 7) or not f[0].isdigit():
+            continue
+        s = int(f[0])
+        if s <= lo:
+            continue
+        if hi is not None and s > hi:
+            break
+        a, pz, x, k = int(f[1]), int(f[2]), int(f[3]), int(f[9] if xe else f[6])
+        if k <= 0:
+            continue
+        if xe:
+            I, R = f[4], f[5]
+            c = a if I == "a" else (pz if I == "p" else None)
+            tp = a if R == "a" else (pz if R == "p" else None)
+            yield s, a, pz, x, k, c, (x == tp if tp is not None else (x == a or x == pz)), I + R + f[6]
+        else:
+            yield s, a, pz, x, k, copier_of(idig, a, pz), (x == pz or x == a), ""
 
 
 def fam_graph(A, F, ex):
@@ -123,8 +163,10 @@ def scc_list(nodes, adj):
     return out
 
 
-def family_net(d, times=TIMES, win=WIN, idig=None):
-    """{t: measures} for world directory d (idig: its POINTERS I digit; None = from the name)"""
+def family_net(d, times=TIMES, win=WIN, idig=None, codes=None):
+    """{t: measures} for world directory d (idig: its POINTERS I digit; None = from the name);
+    codes: if a dict, filled with {t: Counter{I R W code: placed copies of abundant species}}
+    (left empty without exec.tsv)"""
     idig = i_digit(d) if idig is None else idig
     times = [t for t in times]
     pop = {t: {} for t in times}
@@ -148,23 +190,14 @@ def family_net(d, times=TIMES, win=WIN, idig=None):
     ex = {t: collections.Counter() for t in times}      # (copier, copied) -> exact placed copies
     allc = collections.Counter()                          # t -> all placed copies of abundant species
     hi = max(times); lo = min(times) - win
-    for l in op(d, "copies.tsv"):
-        f = l.rstrip("\n").split("\t")
-        if len(f) < 7 or not f[0].isdigit():
-            continue
-        s = int(f[0])
-        if s <= lo:
-            continue
-        if s > hi:
-            break
-        a, pz, x, k = int(f[1]), int(f[2]), int(f[3]), int(f[6])
-        if k <= 0:
-            continue
+    for s, a, pz, x, k, c, exact, code in copy_rows(d, idig, lo, hi):
         for t in times:
             if t - win < s <= t and x in ab[t]:
                 allc[t] += k
-                if x == pz or x == a:
-                    ex[t][(copier_of(idig, a, pz), x)] += k
+                if code and codes is not None:
+                    codes.setdefault(t, collections.Counter())[code] += k
+                if exact and c is not None:
+                    ex[t][(c, x)] += k
     out = {}
     for t in times:
         A = ab[t]; F = fam[t]
@@ -191,6 +224,7 @@ def fm(v):
 
 def main():
     out = sys.argv[1]
+    xrows = []
     with open(out, "w") as f, open(out.replace(".tsv", "") + ".worlds.tsv", "w") as g:
         f.write("label\tt\t" + "\t".join(MEASURES) + "\n")
         g.write("label\t" + "\t".join(MEASURES) + "\n")
@@ -202,13 +236,21 @@ def main():
                 times = tuple(int(x) for x in opt[0].split(","))
                 if len(opt) > 1:
                     win = int(opt[1])
-            net = family_net(d, times, win)
+            codes = {}
+            net = family_net(d, times, win, codes=codes)
+            for t in sorted(codes):
+                xrows += [(lab, t, c, k) for c, k in sorted(codes[t].items())]
             for t, r in net.items():
                 f.write(f"{lab}\t{t}\t" + "\t".join(fm(r[k]) if r else "" for k in MEASURES) + "\n")
             s = summary(net)
             g.write(lab + "\t" + "\t".join(fm(s[k]) for k in MEASURES) + "\n")
             f.flush(); g.flush()
             print(f"{lab}: " + " ".join(f"{k} {fm(s[k])}" for k in MEASURES), flush=True)
+    if xrows:
+        with open(out.replace(".tsv", "") + ".exec.tsv", "w") as h:
+            h.write("label\tt\tIRW\tplaced\n")
+            for r in xrows:
+                h.write("\t".join(map(str, r)) + "\n")
     print("done", flush=True)
 
 

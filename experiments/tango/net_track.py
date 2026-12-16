@@ -16,6 +16,12 @@ strongly connected component >= 2 families and >= 1 reciprocal family pair). Als
 at the bin's end.
 Copier (15 Dec 2026): the executing species, net_family.copier_of (the passive under POINTERS I0,
 else the active; the I digit from the world directory's name, toggleable if there is none).
+Measured executors (16 Dec 2026, David): when the world has exec.tsv (EXECLOG 1), the copier is
+the molecule on I's strand and an exact copy one equal to the molecule on R's strand
+(net_family.copy_rows); copies with I mixed or without a copy instruction have no copier and are
+left out of the self/same/cross/rare shares and the family graph; OUT.exec.tsv gives, per world,
+placed copies of abundant species by I R W code over all bins (only written when some world has
+exec.tsv). Without exec.tsv nothing changes.
 
 Per world (rules fixed here, before looking):
 - onset: the first of 4 consecutive two-family bins (as L2);
@@ -38,7 +44,7 @@ sys.path.insert(0, os.path.expanduser(os.environ.get("TOOLS", "~/smol-lang/tools
 from families import cluster
 from rapidfuzz.distance import Levenshtein
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from net_family import copier_of, fam_graph, i_digit  # noqa: E402
+from net_family import copy_rows, fam_graph, i_digit  # noqa: E402
 
 BIN = 50000; THRESH = 0.25; RUN = 4
 
@@ -48,7 +54,9 @@ def op(d, f):
     return gzip.open(p + ".gz", "rt") if os.path.exists(p + ".gz") else open(p)
 
 
-def track(d):
+def track(d, codes=None):
+    """per-bin rows; codes: if a Counter, filled with {I R W code: placed copies of abundant
+    species} (left empty without exec.tsv)"""
     idig = i_digit(d)
     pop = collections.defaultdict(dict)
     for l in op(d, "popdy001.dat"):
@@ -67,17 +75,16 @@ def track(d):
             seq[int(f[0])] = f[4]
     cnt = collections.defaultdict(collections.Counter); dist = {}
     exb = collections.defaultdict(collections.Counter)     # bin end -> (copier, copied): exact copies
-    for l in op(d, "copies.tsv"):
-        f = l.rstrip("\n").split("\t")
-        if len(f) < 7 or not f[0].isdigit():
-            continue
-        t = int(f[0]); act, pas, x, k = int(f[1]), int(f[2]), int(f[3]), int(f[6])
-        a = copier_of(idig, act, pas)
+    for t, act, pas, x, k, a, exact, code in copy_rows(d, idig):
         be = -(-t // BIN) * BIN
         A = ab.get(be)
-        if k <= 0 or not A or x not in A:
+        if not A or x not in A:
             continue
-        if x == act or x == pas:
+        if code and codes is not None:
+            codes[code] += k
+        if a is None:
+            continue
+        if exact:
             exb[be][(a, x)] += k
         if a == x:
             cnt[be]["self"] += k
@@ -137,12 +144,15 @@ def summarise(rows):
 
 def main():
     out = sys.argv[1]
+    xrows = []
     with open(out, "w") as f, open(out.replace(".tsv", "") + ".worlds.tsv", "w") as g:
         f.write("label\tbin_end\tpop\tabundant\ttop2_share\tself\tsame\tcross\trare\tfamily_cycle\ttwo_family\n")
         g.write("label\tonset\tself_gone\tcross_up\torder\tself_before\tpop_dip\tpersists\tbins\n")
         for a in sys.argv[2:]:
             lab, d = a.split("=", 1)
-            rows = track(d)
+            codes = collections.Counter()
+            rows = track(d, codes)
+            xrows += [(lab, c, k) for c, k in sorted(codes.items())]
             fm = lambda v: "" if v is None else (f"{v:.3f}" if isinstance(v, float) else str(v))
             for r in rows:
                 f.write("\t".join([lab] + [fm(r[k]) for k in ("t", "pop", "abundant", "top2", "self", "same", "cross", "rare", "cycle", "two")]) + "\n")
@@ -150,6 +160,11 @@ def main():
             g.write("\t".join([lab] + [fm(s[k]) for k in ("onset", "self_gone", "cross_up", "order", "self_before", "pop_dip", "persists", "bins")]) + "\n")
             f.flush(); g.flush()
             print(f"{lab}: onset {s['onset']} self_gone {s['self_gone']} cross_up {s['cross_up']} {s['order']}", flush=True)
+    if xrows:
+        with open(out.replace(".tsv", "") + ".exec.tsv", "w") as h:
+            h.write("label\tIRW\tplaced\n")
+            for r in xrows:
+                h.write("\t".join(map(str, r)) + "\n")
     print("done", flush=True)
 
 

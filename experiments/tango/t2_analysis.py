@@ -73,6 +73,11 @@ Changes of 15 Dec 2026 (David, after Gemini's review of the sr4 analysis; v3):
   copies are credited to the active, with the share of copies whose active carries ^A reported as
   an upper bound). Applies to the copier shares, the species graph and net_family / net_track.
   The in-vitro classes do not depend on it (they count copies of each molecule).
+  Measured executors (16 Dec 2026, David): a world with exec.tsv (EXECLOG 1) takes the copier from
+  it instead (the molecule on I's strand; net_family.copy_rows); copies with I mixed or without a
+  copy instruction have no copier and are left out of the copier shares and the species graph;
+  their share and the I R W codes are reported per world (alive_worlds.tsv columns exec_*, only
+  when some world has exec.tsv). Without exec.tsv nothing changes.
 - I-R relation factor (ir_rel): same or other strand for I and R, and whose code runs (the
   active's or the partner's), per condition as measured in vitro for the arm's seed (IRMAP =
   irmap.py's irmap_<seed>.tsv; a toggleable pointer goes by what the reaction does, not its
@@ -443,21 +448,17 @@ def extract_alive(root, n, nullroot):
     cnt = collections.Counter(); by = collections.defaultdict(collections.Counter); dist = {}
     acts = collections.Counter()      # active species -> placed copies of abundant species (^A bound)
     t0, t1 = b[NW - 5], b[NW]
-    for l in op(d, "copies.tsv"):
-        f = l.rstrip("\n").split("\t")
-        if len(f) < 7 or not f[0].isdigit():
+    xcodes = collections.Counter()    # I R W code -> placed copies of abundant species (exec.tsv only)
+    for t, act, pas, x, k_, a, _, code in net_family.copy_rows(d, idig, t0, t1):
+        if x not in abund:
             continue
-        t = int(f[0])
-        if t <= t0:
-            continue
-        if t > t1:
-            break
-        act, pas, x, k_ = int(f[1]), int(f[2]), int(f[3]), int(f[6])
-        if k_ <= 0 or x not in abund:
-            continue
-        # the copier is the executing molecule: the passive under I0 (15 Dec 2026)
-        a = net_family.copier_of(idig, act, pas)
+        # the copier is the executing molecule: the passive under I0 (15 Dec 2026); measured from
+        # exec.tsv when the world has one (16 Dec 2026), None if I was mixed or never copied
+        if code:
+            xcodes[code] += k_
         acts[act] += k_
+        if a is None:
+            continue
         by[x][a] += k_
         if a == x:
             cnt["self"] += k_
@@ -503,7 +504,8 @@ def extract_alive(root, n, nullroot):
                 top=seqa[top] if top is not None else None,
                 late_A=[[seqa[s], c] for s, c in late_mols.items()],
                 eshare=eshare, copiers=sh, recip=recip, selfcopiers=selfc, largest_scc=max(sizes) if sizes else 0,
-                nabund=len(abund), fnet=fnet, toggle_a=toggle_a)
+                nabund=len(abund), fnet=fnet, toggle_a=toggle_a,
+                **({"xcodes": dict(xcodes)} if net_family.has_exec(d) else {}))
 
 
 def scc_sizes(nodes, adj):
@@ -961,6 +963,7 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
     # ---------------- survivors
     import net_family
     al = []
+    anyx = any("xcodes" in X[n] for n in ws if X[n]["kind"] == "alive")
     for n in ws:
         x = X[n]
         if x["kind"] != "alive":
@@ -980,6 +983,12 @@ def report(root, out, ws, stat, dup, X, cond, VI, PC, SR):
         r["top_viable"] = int(bool(top_v))
         r["recip_pairs_sp"] = x["recip"]; r["largest_scc_sp"] = x["largest_scc"]; r["abundant"] = x["nabund"]
         r["toggle_a_share"] = x.get("toggle_a")
+        if anyx:
+            xc = x.get("xcodes"); xt = sum(xc.values()) if xc else 0
+            r["exec_I_mixed"] = sum(v for k, v in xc.items() if k[0] == "m") / xt if xt else None
+            r["exec_I_none"] = sum(v for k, v in xc.items() if k[0] == "-") / xt if xt else None
+            r["exec_R_mixed"] = sum(v for k, v in xc.items() if k[1] == "m") / xt if xt else None
+            r["exec_codes"] = ",".join(f"{k}:{v / xt:.4f}" for k, v in sorted(xc.items(), key=lambda kv: -kv[1])) if xt else None
         fs = net_family.summary({int(t): v for t, v in x["fnet"].items()})
         for k in net_family.MEASURES:
             r[f"fam_{k}"] = fs[k]
