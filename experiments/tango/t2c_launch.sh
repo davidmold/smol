@@ -12,8 +12,10 @@
 #
 # Starts only when (1) the pre-run gate log GATE (default ~/gpuruns/execlog/gate_gz.log) ends with
 # "fail=0" / "done" (stops, logging "GATE FAILED", if it ends otherwise) and (2) the chain log
-# CHAIN (default ~/gpuruns/tango/t2b2_chain2.log) has "arm P16 end". Batches: one layout each, at
-# most 80 worlds (about 4 GB), so one fits on a card beside an arm's batch. One worker per card
+# CHAIN (default ~/gpuruns/tango/t2b2_chain2.log) has "arm P16 end". Batches: one founder and one
+# layout each (smol-gpu needs one grid and the same first AGENT per batch; 16 Dec: the first
+# version mixed founders and those batches failed at once), at most 80 worlds (about 4 GB), so one
+# fits on a card beside an arm's batch. One worker per card
 # takes batches from a shared queue and starts a batch only when its card has >= MINMEM_MB
 # (6000) free and ROOT's filesystem >= MINFREE_GB (150) free, else waits 5 min (logged once).
 # A world with `done` is skipped; an interrupted world's partial output goes to
@@ -37,7 +39,7 @@ declare -A NSEED=([orig]=40 [sr4]=20 [P16]=20 [S16]=20)
 declare -A CONDS=([orig]="2022 2222" [sr4]="2022 2122 0122 2222" [P16]="2022 2122 2222" [S16]="2022 2122 2222")
 declare -A LAYOUT=([1]=box [3]=slot)
 name() { echo "I${1:0:1}R${1:1:1}W${1:2:1}F${1:3:1}"; }
-declare -A Q=([1]="" [3]="")
+declare -A Q=()
 for f in orig sr4 P16 S16; do
   for wn in 1 3; do
     L=${LAYOUT[$wn]}; [ -f $PB/$L.conf ] || die "no $PB/$L.conf"
@@ -51,14 +53,14 @@ for f in orig sr4 P16 S16; do
         if [ -e $ROOT/$n/run.conf ]; then
           [ "$cf" = "$(cat $ROOT/$n/run.conf)" ] || die "$n/run.conf exists and differs"
         else echo "$cf" > $ROOT/$n/run.conf; fi
-        [ -e $ROOT/$n/done ] || Q[$wn]="${Q[$wn]} $n"
+        [ -e $ROOT/$n/done ] || Q["$f $wn"]="${Q["$f $wn"]:-} $n"
       done
     done
   done
 done
 batches=()
-for wn in 1 3; do
-  set -- ${Q[$wn]}; t=$#; [ $t = 0 ] && continue
+for fw in "orig 1" "orig 3" "sr4 1" "sr4 3" "P16 1" "P16 3" "S16 1" "S16 3"; do
+  set -- ${Q[$fw]:-}; t=$#; [ $t = 0 ] && continue
   nb=$(( (t + BMAX - 1) / BMAX )); per=$(( (t + nb - 1) / nb )); ws=("$@")
   for i in $(seq 0 $((nb - 1))); do batches+=("${ws[*]:$((i * per)):$per}"); done
 done
