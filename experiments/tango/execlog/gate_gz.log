@@ -1,0 +1,24 @@
+checkpoint_100000.txt.gz checkpoint_200000.txt.gz copies.tsv.gz exec.tsv.gz grid.snap lives.tsv.gz log popdy001.dat.gz run.conf species.tsv.gz 
+2022 copies.tsv SAME (224711 lines)
+2022 exec.tsv SAME (224711 lines)
+2022 grid.snap SAME (207 lines)
+2022 lives.tsv SAME (63633 lines)
+2022 popdy001.dat SAME (91075 lines)
+2022 species.tsv SAME (44238 lines)
+2022 checkpoint_100000.txt.gz SAME
+2022 checkpoint_200000.txt.gz SAME
+2022 resume exec.tsv SAME
+2022 resume copies.tsv SAME
+checkpoint_100000.txt.gz checkpoint_200000.txt.gz copies.tsv.gz exec.tsv.gz grid.snap lives.tsv.gz log popdy001.dat.gz run.conf species.tsv.gz 
+0122 copies.tsv SAME (236420 lines)
+0122 exec.tsv SAME (236420 lines)
+0122 grid.snap SAME (236 lines)
+0122 lives.tsv SAME (72953 lines)
+0122 popdy001.dat SAME (101231 lines)
+0122 species.tsv SAME (37385 lines)
+0122 checkpoint_100000.txt.gz SAME
+0122 checkpoint_200000.txt.gz SAME
+0122 resume exec.tsv SAME
+0122 resume copies.tsv SAME
+fail=0
+done

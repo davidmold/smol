@@ -71,7 +71,8 @@ condition that fixes only the pointer that sets the level:
     I2R1W2F2, I2R2W2F2). That is 12 conditions.
   - Each condition runs in both T2 layouts, WORLD1 (box 125 x 100) and WORLD3 (slot 250 x 50),
     with 20 seeds per layout (40 for the original; amendment 1): 40 worlds per condition (80 for
-    the original's two) and 520 worlds in all.
+    the original's two) and 560 worlds in all (corrected from 520 on 16 Dec,
+    an arithmetic slip, before any run).
   - Settings: 2M steps, PHASED 1, the T2 base configs and plain start, **EXECLOG 1, GZIPLOGS 1**.
 - **Seeds: fresh, and distinct per founder.**
   - RANDSEED = B + 1001·k for k = 0..19 (k = 0..39 for the original), with B = 100003
@@ -203,8 +204,8 @@ raw p, Holm p and confirmed (yes/no).
   - The original's 160 worlds mostly die early: 63 of batch 1's 80 in these two conditions
     died, and a dead world costs almost nothing. Count its survivors as full worlds: about 34 at
     batch-1 rates.
-  - The other founders contribute 360 worlds.
-  - About 400 full-length worlds is therefore 2–9 card-hours: about 1–5 h on aida's two cards, and
+  - The other founders contribute 400 worlds (sr4 160, P16 120, S16 120).
+  - About 435 full-length worlds is therefore 2.5–10 card-hours: about 1.5–5 h on aida's two cards, and
     more if they share the cards with the chain.
   - Launch (amendment 1): after the chain's P16 arm ends, in batches of at most 80 worlds (one
     layout per batch, about 4 GB at --drain 100). They fit on a card beside an arm's batch, so
@@ -213,7 +214,7 @@ raw p, Holm p and confirmed (yes/no).
   - About 45 MB per surviving world: sr4 survivors with gzipped logs are 31–37 MB, and exec.tsv
     is about the size of copies.tsv (10.8 MB plain per 500k steps; gzipped a few MB per 2M).
     Dead worlds are small.
-  - So at most about 23 GB for 520 worlds, plus about 3 GB of analysis cache (no novelty nulls:
+  - So at most about 25 GB for 560 worlds, plus about 3 GB of analysis cache (no novelty nulls:
     they are not part of C1–C4). Aida had 571 GB free on 16 Dec.
 - **CPU:** the in-vitro classification for C2 (smol-react on the survivors' late pairs), about
   1–2 h.
