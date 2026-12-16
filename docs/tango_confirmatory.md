@@ -28,6 +28,23 @@ data are looked at. After that, deviations are reported as deviations.
 
 The text below incorporates this amendment.
 
+## Amendment 2 (16 Dec 2026, David, before any confirmatory run had started)
+
+- **A test's decision rests on its Holm-adjusted p alone.** That p is the permutation p for C2, C3
+  and C4, and the exact McNemar p for C1. A test is "confirmed" if and only if that adjusted p is
+  < 0.05.
+- **The block-bootstrap 95% interval is the effect size's uncertainty only.** It is always reported
+  but never decides a test. An interval that excludes 0 does not confirm a contrast, and one that
+  includes 0 does not overturn a confirmed one.
+- **Reason:** on the earlier arms' data (`experiments/tango/t2c_test/`, exploratory), C3-sr4-hyper
+  had permutation p 0.29 (Holm 1) but a bootstrap interval of [0.0004, 0.0125], which excludes 0.
+  The two methods answer different questions:
+  - the permutation test asks whether the survivors' labels are exchangeable within layouts;
+  - the interval resamples seed blocks.
+
+  They can disagree on a small, skewed effect, so only one of them may decide.
+- t2_confirm.py already decides this way (column `confirmed` = Holm p < 0.05). The code is unchanged.
+
 ## Founders and their I–R levels
 
 The four founders are original, sr4, P16 and S16, with the sequences and plain start of the T2 arms
