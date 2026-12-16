@@ -1253,7 +1253,7 @@ alive and are out of scope.
   p 0.021, P16 p 0.015); R0 survivors form family networks with a cycle (batch 1 40/48, P16
   38/170).
 - **Different:**
-  - P16 R0 survival is much higher (I2R0: P16 81/160; batch 1 46/160).
+  - P16 R0 survival is much higher (I2R0: P16 81/160; batch 1 48/160).
   - P16's R1 and R2 conditions are viable and survive at 40/40. Batch 1's control survived 12/40.
   - Most P16 R0 survivors are replicators (77) or collapsed (55), not networks.
   - Network onset is later (1.35M vs 1.05M).
