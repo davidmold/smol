@@ -12,6 +12,22 @@ The earlier data may guide the design (below) but are not pooled with the new ru
 here changes before the runs finish, the change is dated in this file and committed before the
 data are looked at. After that, deviations are reported as deviations.
 
+## Amendment 1 (16 Dec 2026, David, before any run)
+
+- **Representatives:** W2F2 is kept for every founder. The original's other/act representative is
+  not swapped to I2R0W1F1: that would change W and F as well, and would be chosen from batch-1
+  results.
+- **C2 and C3** use an unpaired permutation test stratified by layout: the survivors of each
+  condition are compared directly. The 95% intervals still come from resampling whole seed blocks.
+  Pairing is not needed for survivor composition, and requiring it makes low-survival founders
+  untestable. C1 keeps the exact McNemar test on seed blocks.
+- **The original gets 40 seeds per layout** for its two conditions (RANDSEED = 100003 + 1001·k,
+  k = 0..39). Its worlds die early, so the cost is small.
+- **"Not testable" for C2/C3** now means fewer than 10 survivors in either arm. Such a contrast
+  enters Holm with p = 1.
+
+The text below incorporates this amendment.
+
 ## Founders and their I–R levels
 
 The four founders are original, sr4, P16 and S16, with the sequences and plain start of the T2 arms
@@ -54,16 +70,19 @@ condition that fixes only the pointer that sets the level:
   - Conditions: original 2 (I2R0W2F2, I2R2W2F2); sr4 4 (all four); P16 3 and S16 3 (I2R0W2F2,
     I2R1W2F2, I2R2W2F2). That is 12 conditions.
   - Each condition runs in both T2 layouts, WORLD1 (box 125 x 100) and WORLD3 (slot 250 x 50),
-    with 20 seeds per layout: 40 worlds per condition and 480 worlds in all.
+    with 20 seeds per layout (40 for the original; amendment 1): 40 worlds per condition (80 for
+    the original's two) and 520 worlds in all.
   - Settings: 2M steps, PHASED 1, the T2 base configs and plain start, **EXECLOG 1, GZIPLOGS 1**.
 - **Seeds: fresh, and distinct per founder.**
-  - RANDSEED = B + 1001·k for k = 0..19, with B = 100003 (original), 200003 (sr4), 300003 (P16)
-    and 400003 (S16).
+  - RANDSEED = B + 1001·k for k = 0..19 (k = 0..39 for the original), with B = 100003
+    (original), 200003 (sr4), 300003 (P16) and 400003 (S16). The original's 40 seeds end at 139042,
+    below sr4's list.
   - None of these seeds has been used before; T2 used 18018 + 1001·k.
-  - Within a founder, every condition and both layouts use the same 20 seeds.
+  - Within a founder, every condition and both layouts use the same seeds.
 - **Seed block:** (founder, layout, seed), i.e. the founder's 2–4 conditions run with that seed in
-  that layout. Each founder has 40 blocks. Conditions within a founder are compared within blocks
-  (matched). Founders are independent samples.
+  that layout. Each founder has 40 blocks (the original 80). C1 compares conditions within blocks
+  (matched). C2/C3 compare survivors unpaired, with blocks resampled for the intervals. Founders
+  are independent samples.
 - **Build:** smol-gpu from the EXECLOG commit adeec4b (`~/smol-execlog` on aida; its md5 is recorded
   in the launch log). Pre-run gate: EXECLOG 1 + GZIPLOGS 1 for 200k steps on 2 conditions. The
   decompressed exec.tsv and copies.tsv must equal those of the same runs with GZIPLOGS 0, and
@@ -96,17 +115,20 @@ condition that fixes only the pointer that sets the level:
 
 Common rules:
 
-- **Bootstrap intervals:** resample whole seed blocks with replacement within each founder (40
-  blocks), 10,000 resamples, 95% percentile interval, numpy default_rng(20261216).
-- **Paired survivor endpoints (C2, C3)** use the blocks where both arms have a survivor.
-  - Test: a two-sided sign-flip permutation test of the mean paired difference (100,000 random
-    flips, seed 20261216). Effect: that mean difference.
-  - With fewer than 10 such blocks, the contrast is "not testable". It enters the Holm family with
-    p = 1 and is reported as such.
+- **Bootstrap intervals:** resample whole seed blocks with replacement within each founder and
+  layout (20 blocks per layout, the original 40), 10,000 resamples, 95% percentile interval, numpy
+  default_rng(20261216). A resample in which an arm has no survivor in a layout is redrawn.
+- **Survivor endpoints (C2, C3; amendment 1):** unpaired, stratified by layout.
+  - Statistic: the difference in survivor means, A − B, in each layout. These are averaged over
+    the two layouts, weighted by the layout's total survivors in A and B.
+  - Test: two-sided, permuting the A/B labels among the survivors within each layout (100,000
+    permutations, seed 20261216). Effect: that statistic, in share points.
+  - With fewer than 10 survivors in either arm (both layouts together), the contrast is "not
+    testable". It enters the Holm family with p = 1 and is reported as such.
 
 **C1: survival by I–R level** (4 tests). Endpoint: survival. Test: exact McNemar on the seed
 blocks (two-sided binomial on the discordant blocks). Effect: survival difference, A − B (paired,
-over the 40 blocks).
+over the founder's 40 blocks).
 
 | id | founder | A | B |
 |---|---|---|---|
@@ -119,8 +141,7 @@ The original has neither a same/act nor an other/pas viable condition, so no C1 
 P16 and S16 have no viable other/pas condition.
 
 **C2: late parasitic share by I–R level** (4 tests). The same four contrasts on the late
-parasitic share of survivors (paired rule above). Effect: mean paired difference A − B, in share
-points.
+parasitic share of survivors (survivor rule above).
 
 **C3: self-replication and hypercycle shares, other-strand vs the founder's standard** (8 tests: 4
 founders x 2 endpoints). A = the founder's other-strand representatives, B = I2R2W2F2.
@@ -130,8 +151,8 @@ founders x 2 endpoints). A = the founder's other-strand representatives, B = I2R
 - P16: A = I2R0W2F2;
 - S16: A = I2R0W2F2.
 
-For sr4, a block's A value is the mean over its surviving A worlds. Endpoints are the measured self
-share (C3-<founder>-self) and the measured hypercycle share (C3-<founder>-hyper), with the paired
+For sr4, A's survivors are those of both representatives, pooled. Endpoints are the measured self
+share (C3-<founder>-self) and the measured hypercycle share (C3-<founder>-hyper), with the survivor
 rule above.
 
 Note: for the original and P16 the standard is itself other/act, so there C3 contrasts fixing R on
@@ -147,7 +168,9 @@ contrasts other strand with same strand.
 
 - Test: a stratified permutation test. Strata = condition x layout. Founder labels are permuted
   within each stratum (100,000 permutations, seed 20261216). The statistic is the pooled survival
-  difference: first founder minus second, the mean of the stratum differences (equal sizes).
+  difference: first founder minus second, the unweighted mean of the stratum differences in survival
+  rate. Each stratum's difference is a rate difference, so the original's 40 seeds per layout and
+  sr4's 20 count equally.
 - Effect: that difference, with a bootstrap interval from resampling seed blocks independently
   within each founder.
 
@@ -160,7 +183,7 @@ raw and Holm-adjusted p are reported. A contrast is "confirmed" only if its Holm
 `experiments/tango/t2_confirm.py` will be written from this file. It reuses t2_analysis.py (v3,
 8e94df6) for the parasitic share and net_family.py (3d696e0) for families and edges. It will be
 tested on the earlier arms' data (exploratory only), committed, and its md5 recorded here before
-the confirmatory runs finish. Its output: one row per test with n blocks, effect, 95% interval,
+the confirmatory runs finish. Its output: one row per test with n (blocks or survivors per arm), effect, 95% interval,
 raw p, Holm p and confirmed (yes/no).
 
 ## Expected size and cost (planning only; from the earlier arms, which are not used in the tests)
@@ -170,21 +193,27 @@ raw p, Holm p and confirmed (yes/no).
   - sr4: I2R0W2F2 31/40, I2R1W2F2 40/40, I0R1W2F2 40/40, I2R2W2F2 40/40;
   - P16 and S16: not yet analysed.
 
-  If the original repeats this, few blocks will have survivors in both its arms, so **its C3 tests
-  will probably be "not testable"**. Swapping its other/act representative (e.g. I2R0W1F1, 19/40
-  in batch 1) would have to be decided and dated here before the runs.
+  With 40 seeds per layout (amendment 1) and these rates, the original would have about 10
+  I2R0W2F2 survivors and 24 I2R2W2F2 survivors, so its C3 tests sit at the edge of the
+  10-survivor rule.
 - **GPU time:**
   - Earlier arms needed about 19 s (P16: 220 worlds in ~4,200 s) to 80 s (sr4: 144 worlds in
     8,800–11,500 s) of card time per 2M-step world. EXECLOG adds a little; this is not yet
     measured at scale.
-  - 480 worlds is therefore 2.5–11 card-hours: about 1.5–6 h on aida's two cards.
-  - The runs go as one batch per layout (240 worlds, about 11 GB at --drain 100), so they need a
-    free card each, after the running chain (P16 → S16 → padsr4 → pi1) or between its arms.
+  - The original's 160 worlds mostly die early: 63 of batch 1's 80 in these two conditions
+    died, and a dead world costs almost nothing. Count its survivors as full worlds: about 34 at
+    batch-1 rates.
+  - The other founders contribute 360 worlds.
+  - About 400 full-length worlds is therefore 2–9 card-hours: about 1–5 h on aida's two cards, and
+    more if they share the cards with the chain.
+  - Launch (amendment 1): after the chain's P16 arm ends, in batches of at most 80 worlds (one
+    layout per batch, about 4 GB at --drain 100). They fit on a card beside an arm's batch, so
+    they run alongside S16.
 - **Disk:**
   - About 45 MB per surviving world: sr4 survivors with gzipped logs are 31–37 MB, and exec.tsv
     is about the size of copies.tsv (10.8 MB plain per 500k steps; gzipped a few MB per 2M).
     Dead worlds are small.
-  - So at most about 22 GB for 480 worlds, plus about 3 GB of analysis cache (no novelty nulls:
+  - So at most about 23 GB for 520 worlds, plus about 3 GB of analysis cache (no novelty nulls:
     they are not part of C1–C4). Aida had 571 GB free on 16 Dec.
 - **CPU:** the in-vitro classification for C2 (smol-react on the survivors' late pairs), about
   1–2 h.
