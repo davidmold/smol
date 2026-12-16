@@ -1187,3 +1187,74 @@ Two-family cycles, b1 (old 3-point analysis: family_cycle 41 worlds, network reg
 sr4 comparison (20 other-strand survivors): no family cycle at any point or bin under either
 attribution (0/200 bins), as in the sr4 v3 report. The old rule's executor matches the measured
 one (cross share changes by at most .008).
+
+## T2 batch 2, arm P16: analysis results, v3 (16 Dec 2026; complete 10:52 UTC)
+
+Same v3 code as sr4 and batch 1 (exploratory, like every T2 arm; docs/tango_confirmatory.md);
+in-vitro map irmap_P16. Reports: `experiments/tango/t2b2/P16/`. The arm ran 3240 worlds; 1040 are
+in scope (26 viable conditions × 40), 810 alive at 2M. 80 of the 2200 non-viable worlds are also
+alive and are out of scope.
+
+- **Survival by I–R level** (measured in vitro):
+  - same/act 320/320, same/pas 79/80, other/act 411/640.
+  - Every death is in R0 (I1R0 and I2R0, other/act). Every R1 and R2 condition is 40/40,
+    including the 8 I1/I2 R2 conditions, which are other/act for P16.
+  - same/act vs other/act: CMH p 3e-33. same/pas vs other/act: OR 45, p 2e-9.
+  - Within other/act, I1 vs I2: 170/320 vs 241/320, OR 0.37, p 2e-8.
+  - Layout: WORLD3 vs WORLD1 no difference (other/act 202/320 vs 209/320, Fisher p 0.62).
+- **Per R0 condition** (40 each):
+
+  | condition | survivors |
+  |---|---|
+  | I1R0W1F1 | 4 |
+  | I1R0W1F2 | 0 |
+  | I1R0W2F1 | 3 |
+  | I1R0W2F2 | 3 |
+  | I2R0W1F1 | 26 |
+  | I2R0W1F2 | 11 |
+  | I2R0W2F1 | 26 |
+  | I2R0W2F2 | 18 |
+
+  - Each I2R0 condition is below the control I2R2W2F2 (40/40): McNemar p 1e-4 to 4e-9.
+  - I2R0 F1 > F2: W1 26 vs 11 (McNemar p 0.006); W2 26 vs 18 (p 0.13); pooled 52/80 vs 29/80
+    (p 0.0014).
+  - W1 vs W2: no difference (p 0.34).
+- **Death:** 230 extinct, all R0, median at 82k steps. At t50 the parasitic share is 0.93,
+  cross-family 0.92. Parasitic share rose by the peak in 223/228.
+- **Boom control:** 225 fatal booms (5 of 230 extinct worlds without one).
+  - First booms, CMH by condition × peak quartile: 9 informative strata; parasitic rose 211/212
+    fatal vs 88/95 survived; MH OR inf, **p 0.015**. Cross-family rose: p 0.029. Non-copier rose:
+    p 1.
+  - All booms: OR 88, p 6e-24.
+  - Every fatal boom lies in the lowest peak quartile (< 10,195 molecules), so the contrast comes
+    from low peaks only.
+- **Regimes:**
+  - R0: network 38, replicator 77, collapsed 55. Under the v2 rule (no cycle required): network 45.
+  - R1 and R2 replicators, 297/320 and 298/320. Control: replicator 40/40.
+  - Networks by condition: I2R0W1F1 12, I2R0W1F2 4, I2R0W2F1 9, I2R0W2F2 11, I1R0W2F2 2.
+  - Family cycle: 58 worlds, all R0.
+- **Late survivors vs control** (Wilcoxon on seed-matched worlds; R0, 6 testable conditions):
+  - self share lower in 6/6 (median 0.06 vs 0.76);
+  - mutual + hypercycle higher in 6/6 (0.57 vs 0.05);
+  - parasitic lower in 4/6 (0.09 vs 0.17);
+  - cross-family copying higher in 4/6;
+  - families fewer (1 vs 3);
+  - novelty above the null in 16/170 R0 worlds vs 2/40 control.
+- **Formation** (net_track, cycle required): 22/170 R0 worlds reach two-family onset, 19 of them
+  among the 38 networks. Median onset 1.35M. Order: self first 14, cross first 8, together 8. Self
+  share before cross_up: median 0.06.
+- **^A bound:** 81 of 401 toggleable-I worlds > 0.05 (median 0, max 0.9999). In batch 1 nearly
+  every world carried ^A. P16's seed carries `^B`, not `^A`.
+- **Coverage < 0.5:** 1108 of 16200 survivor windows, 175 of 3332 boom windows, 1 of 918 death
+  windows.
+
+**P16 vs batch 1 (original seed):**
+- **Same:** deaths only in R0; I2R0 F1 > F2; first-boom parasite rise separates fates (batch 1
+  p 0.021, P16 p 0.015); R0 survivors form family networks with a cycle (batch 1 40/48, P16
+  38/170).
+- **Different:**
+  - P16 R0 survival is much higher (I2R0: P16 81/160; batch 1 46/160).
+  - P16's R1 and R2 conditions are viable and survive at 40/40. Batch 1's control survived 12/40.
+  - Most P16 R0 survivors are replicators (77) or collapsed (55), not networks.
+  - Network onset is later (1.35M vs 1.05M).
+- **sr4** remains the outlier: its fatal booms show no parasite rise (p 1), and it has 2 networks.
