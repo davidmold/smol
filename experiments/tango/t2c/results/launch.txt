@@ -1,0 +1,144 @@
+2026-12-16 04:09:15 T2 confirmatory: 560 worlds, 8 batch(es) to run on card(s) 0,1; /home/davidmold/smol-execlog/target/release/smol-gpu 465b85fc96ddb6ad313102b2cf7a6328
+2026-12-16 04:09:15   batch 0: 70 worlds, orig/I2R0W2F2_WORLD1_RND01 .. orig/I2R2W2F2_WORLD1_RND30
+2026-12-16 04:09:15   batch 1: 70 worlds, orig/I2R2W2F2_WORLD1_RND31 .. sr4/I0R1W2F2_WORLD1_RND20
+2026-12-16 04:09:15   batch 2: 70 worlds, sr4/I2R2W2F2_WORLD1_RND01 .. P16/I2R2W2F2_WORLD1_RND10
+2026-12-16 04:09:15   batch 3: 70 worlds, P16/I2R2W2F2_WORLD1_RND11 .. S16/I2R2W2F2_WORLD1_RND20
+2026-12-16 04:09:15   batch 4: 70 worlds, orig/I2R0W2F2_WORLD3_RND01 .. orig/I2R2W2F2_WORLD3_RND30
+2026-12-16 04:09:15   batch 5: 70 worlds, orig/I2R2W2F2_WORLD3_RND31 .. sr4/I0R1W2F2_WORLD3_RND20
+2026-12-16 04:09:15   batch 6: 70 worlds, sr4/I2R2W2F2_WORLD3_RND01 .. P16/I2R2W2F2_WORLD3_RND10
+2026-12-16 04:09:15   batch 7: 70 worlds, P16/I2R2W2F2_WORLD3_RND11 .. S16/I2R2W2F2_WORLD3_RND20
+2026-12-16 04:09:15 gate passed: 20 SAME lines, fail=0
+2026-12-16 04:09:15 waiting for the chain's P16 arm to end (/home/davidmold/gpuruns/tango/t2b2_chain2.log)
+2026-12-16 04:19:15 P16 arm ended; starting
+2026-12-16 04:19:16 batch of 70 (orig/I2R2W2F2_WORLD1_RND31 ..) card 0 start
+2026-12-16 04:19:16 batch of 70 (orig/I2R2W2F2_WORLD1_RND31 ..) card 0 status 1 wall 0 s
+2026-12-16 04:19:16 batch of 70 (orig/I2R0W2F2_WORLD1_RND01 ..) card 1 start
+2026-12-16 04:19:17 batch of 70 (sr4/I2R2W2F2_WORLD1_RND01 ..) card 0 start
+2026-12-16 04:19:17 batch of 70 (sr4/I2R2W2F2_WORLD1_RND01 ..) card 0 status 1 wall 0 s
+2026-12-16 04:19:17 batch of 70 (P16/I2R2W2F2_WORLD1_RND11 ..) card 0 start
+2026-12-16 04:19:17 batch of 70 (P16/I2R2W2F2_WORLD1_RND11 ..) card 0 status 1 wall 0 s
+2026-12-16 04:19:18 batch of 70 (orig/I2R0W2F2_WORLD3_RND01 ..) card 0 start
+2026-12-16 05:28:45 batch of 70 (orig/I2R0W2F2_WORLD3_RND01 ..) card 0 status 0 wall 4167 s
+2026-12-16 05:28:45 batch of 70 (orig/I2R2W2F2_WORLD3_RND31 ..) card 0 start
+2026-12-16 05:28:45 batch of 70 (orig/I2R2W2F2_WORLD3_RND31 ..) card 0 status 1 wall 0 s
+2026-12-16 05:28:46 batch of 70 (sr4/I2R2W2F2_WORLD3_RND01 ..) card 0 start
+2026-12-16 05:28:46 batch of 70 (sr4/I2R2W2F2_WORLD3_RND01 ..) card 0 status 1 wall 0 s
+2026-12-16 05:28:47 batch of 70 (P16/I2R2W2F2_WORLD3_RND11 ..) card 0 start
+2026-12-16 05:28:47 batch of 70 (P16/I2R2W2F2_WORLD3_RND11 ..) card 0 status 1 wall 0 s
+2026-12-16 05:46:59 batch of 70 (orig/I2R0W2F2_WORLD1_RND01 ..) card 1 status 0 wall 5263 s
+2026-12-16 05:46:59 140 of 560 worlds done
+2026-12-16 05:47:55 relaunch with founder x layout batches
+2026-12-16 05:48:07 T2 confirmatory: 560 worlds, 8 batch(es) to run on card(s) 0,1; /home/davidmold/smol-execlog/target/release/smol-gpu 465b85fc96ddb6ad313102b2cf7a6328
+2026-12-16 05:48:07   batch 0: 10 worlds, orig/I2R2W2F2_WORLD1_RND31 .. orig/I2R2W2F2_WORLD1_RND40
+2026-12-16 05:48:07   batch 1: 10 worlds, orig/I2R2W2F2_WORLD3_RND31 .. orig/I2R2W2F2_WORLD3_RND40
+2026-12-16 05:48:07   batch 2: 80 worlds, sr4/I2R0W2F2_WORLD1_RND01 .. sr4/I2R2W2F2_WORLD1_RND20
+2026-12-16 05:48:07   batch 3: 80 worlds, sr4/I2R0W2F2_WORLD3_RND01 .. sr4/I2R2W2F2_WORLD3_RND20
+2026-12-16 05:48:07   batch 4: 60 worlds, P16/I2R0W2F2_WORLD1_RND01 .. P16/I2R2W2F2_WORLD1_RND20
+2026-12-16 05:48:07   batch 5: 60 worlds, P16/I2R0W2F2_WORLD3_RND01 .. P16/I2R2W2F2_WORLD3_RND20
+2026-12-16 05:48:07   batch 6: 60 worlds, S16/I2R0W2F2_WORLD1_RND01 .. S16/I2R2W2F2_WORLD1_RND20
+2026-12-16 05:48:07   batch 7: 60 worlds, S16/I2R0W2F2_WORLD3_RND01 .. S16/I2R2W2F2_WORLD3_RND20
+2026-12-16 05:48:07 gate passed: 20 SAME lines, fail=0
+2026-12-16 05:48:07 P16 arm ended; starting
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND31: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND31: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND32: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND32: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND33: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND33: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND34: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND34: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND35: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND35: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND36: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND36: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND37: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND37: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND38: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND38: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND39: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND39: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD1_RND40: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 batch of 10 (orig/I2R2W2F2_WORLD1_RND31 ..) card 1 start
+2026-12-16 05:48:07 orig/I2R2W2F2_WORLD3_RND40: partial output moved to interrupted_20261216054807
+2026-12-16 05:48:07 batch of 10 (orig/I2R2W2F2_WORLD3_RND31 ..) card 0 start
+2026-12-16 06:41:28 batch of 10 (orig/I2R2W2F2_WORLD1_RND31 ..) card 1 status 0 wall 3201 s
+2026-12-16 06:41:28 sr4/I2R0W2F2_WORLD1_RND01: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:28 sr4/I2R2W2F2_WORLD1_RND01: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:28 sr4/I2R2W2F2_WORLD1_RND02: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:28 sr4/I2R2W2F2_WORLD1_RND03: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:28 sr4/I2R2W2F2_WORLD1_RND04: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:28 sr4/I2R2W2F2_WORLD1_RND05: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:28 sr4/I2R2W2F2_WORLD1_RND06: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:28 sr4/I2R2W2F2_WORLD1_RND07: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:28 sr4/I2R2W2F2_WORLD1_RND08: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:28 sr4/I2R2W2F2_WORLD1_RND09: partial output moved to interrupted_20261216064128
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND10: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND11: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND12: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND13: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND14: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND15: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND16: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND17: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND18: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND19: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 sr4/I2R2W2F2_WORLD1_RND20: partial output moved to interrupted_20261216064129
+2026-12-16 06:41:29 batch of 80 (sr4/I2R0W2F2_WORLD1_RND01 ..) card 1 start
+2026-12-16 07:25:55 batch of 10 (orig/I2R2W2F2_WORLD3_RND31 ..) card 0 status 0 wall 5868 s
+2026-12-16 07:25:55 sr4/I2R0W2F2_WORLD3_RND01: partial output moved to interrupted_20261216072555
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND01: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND02: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND03: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND04: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND05: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND06: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND07: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND08: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND09: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND10: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND11: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND12: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND13: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND14: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND15: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND16: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND17: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND18: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND19: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 sr4/I2R2W2F2_WORLD3_RND20: partial output moved to interrupted_20261216072556
+2026-12-16 07:25:56 batch of 80 (sr4/I2R0W2F2_WORLD3_RND01 ..) card 0 start
+2026-12-16 09:31:29 batch of 80 (sr4/I2R0W2F2_WORLD1_RND01 ..) card 1 status 0 wall 10200 s
+2026-12-16 09:31:29 P16/I2R0W2F2_WORLD1_RND01: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND11: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND12: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND13: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND14: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND15: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND16: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND17: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND18: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND19: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 P16/I2R2W2F2_WORLD1_RND20: partial output moved to interrupted_20261216093129
+2026-12-16 09:31:29 batch of 60 (P16/I2R0W2F2_WORLD1_RND01 ..) card 1 start
+2026-12-16 10:21:35 batch of 80 (sr4/I2R0W2F2_WORLD3_RND01 ..) card 0 status 0 wall 10539 s
+2026-12-16 10:21:35 P16/I2R0W2F2_WORLD3_RND01: partial output moved to interrupted_20261216102135
+2026-12-16 10:21:35 P16/I2R2W2F2_WORLD3_RND11: partial output moved to interrupted_20261216102135
+2026-12-16 10:21:35 P16/I2R2W2F2_WORLD3_RND12: partial output moved to interrupted_20261216102135
+2026-12-16 10:21:35 P16/I2R2W2F2_WORLD3_RND13: partial output moved to interrupted_20261216102135
+2026-12-16 10:21:35 P16/I2R2W2F2_WORLD3_RND14: partial output moved to interrupted_20261216102135
+2026-12-16 10:21:35 P16/I2R2W2F2_WORLD3_RND15: partial output moved to interrupted_20261216102135
+2026-12-16 10:21:35 P16/I2R2W2F2_WORLD3_RND16: partial output moved to interrupted_20261216102135
+2026-12-16 10:21:35 P16/I2R2W2F2_WORLD3_RND17: partial output moved to interrupted_20261216102135
+2026-12-16 10:21:35 P16/I2R2W2F2_WORLD3_RND18: partial output moved to interrupted_20261216102135
+2026-12-16 10:21:36 P16/I2R2W2F2_WORLD3_RND19: partial output moved to interrupted_20261216102136
+2026-12-16 10:21:36 P16/I2R2W2F2_WORLD3_RND20: partial output moved to interrupted_20261216102136
+2026-12-16 10:21:36 batch of 60 (P16/I2R0W2F2_WORLD3_RND01 ..) card 0 start
+2026-12-16 12:14:29 batch of 60 (P16/I2R0W2F2_WORLD1_RND01 ..) card 1 status 0 wall 9780 s
+2026-12-16 12:14:29 S16/I2R0W2F2_WORLD1_RND01: partial output moved to interrupted_20261216121429
+2026-12-16 12:14:29 batch of 60 (S16/I2R0W2F2_WORLD1_RND01 ..) card 1 start
+2026-12-16 13:07:12 batch of 60 (P16/I2R0W2F2_WORLD3_RND01 ..) card 0 status 0 wall 9936 s
+2026-12-16 13:07:12 S16/I2R0W2F2_WORLD3_RND01: partial output moved to interrupted_20261216130712
+2026-12-16 13:07:13 batch of 60 (S16/I2R0W2F2_WORLD3_RND01 ..) card 0 start
+2026-12-16 14:55:57 batch of 60 (S16/I2R0W2F2_WORLD1_RND01 ..) card 1 status 0 wall 9688 s
+2026-12-16 15:51:00 batch of 60 (S16/I2R0W2F2_WORLD3_RND01 ..) card 0 status 0 wall 9827 s
+2026-12-16 15:51:00 560 of 560 worlds done

@@ -1258,3 +1258,40 @@ alive and are out of scope.
   - Most P16 R0 survivors are replicators (77) or collapsed (55), not networks.
   - Network onset is later (1.35M vs 1.05M).
 - **sr4** remains the outlier: its fatal booms show no parasite rise (p 1), and it has 2 networks.
+
+## Confirmatory results (16 Dec 2026; docs/tango_confirmatory.md with amendments 1–2)
+
+The analysis ran unchanged from frozen copies, 21:35–22:16 UTC:
+- t2_confirm.py md5 ac787951…, as recorded in the doc;
+- t2_analysis.py 8e94df6 and net_family.py 3d696e0, both checked by md5;
+- `~/gpuruns/tango/t2c_frozen/`: scripts and outputs read-only, md5 lists in `scripts.md5` and
+  `outputs.md5`.
+
+All 560 worlds ran with status 0 (`t2c/results/launch.txt`; three mixed-founder batches failed at
+load and were rerun by founder). Every survivor's executor is measured from exec.tsv. Outputs are in
+`t2c/results/`. A test is decided by its Holm p alone (amendment 2).
+
+| test | A vs B | effect [95% block bootstrap] | p | Holm p | decision |
+|---|---|---|---|---|---|
+| C1-sr4-a | I2R0W2F2 vs I2R1W2F2, survival 25/40 vs 40/40 | −0.375 [−0.500, −0.250] | 6.1e-5 | 6.1e-4 | confirmed |
+| C1-sr4-b | I2R0W2F2 vs I0R1W2F2, 25/40 vs 40/40 | −0.375 [−0.500, −0.250] | 6.1e-5 | 6.1e-4 | confirmed |
+| C1-P16-a | I2R0W2F2 vs I2R1W2F2, 13/40 vs 40/40 | −0.675 [−0.825, −0.525] | 1.5e-8 | 2.5e-7 | confirmed |
+| C1-S16-a | I2R0W2F2 vs I2R1W2F2, 4/40 vs 40/40 | −0.900 [−0.975, −0.800] | 2.9e-11 | 5.2e-10 | confirmed |
+| C2-sr4-a | late parasitic share, 25 vs 40 survivors | +0.324 [0.231, 0.419] | 1e-5 | 1.6e-4 | confirmed |
+| C2-sr4-b | late parasitic share, 25 vs 40 | +0.046 [−0.062, 0.155] | 0.38 | 1 | not confirmed |
+| C2-P16-a | late parasitic share, 13 vs 38 | +0.002 [−0.049, 0.085] | 0.94 | 1 | not confirmed |
+| C2-S16-a | late parasitic share, 4 vs 36 | +0.109 [–] | – | 1 | not testable (4 survivors) |
+| C3-orig-self | measured self share, 10 vs 34 | −0.516 [−0.635, −0.394] | 1e-5 | 1.6e-4 | confirmed |
+| C3-orig-hyper | measured hypercycle share, 10 vs 34 | +0.230 [0.152, 0.311] | 1e-5 | 1.6e-4 | confirmed |
+| C3-sr4-self | 65 vs 40 | −0.319 [−0.376, −0.265] | 1e-5 | 1.6e-4 | confirmed |
+| C3-sr4-hyper | 65 vs 40 (every sr4 survivor 0) | 0.000 [0, 0] | 1 | 1 | not confirmed |
+| C3-P16-self | 13 vs 40 | −0.888 [−0.987, −0.762] | 1e-5 | 1.6e-4 | confirmed |
+| C3-P16-hyper | 13 vs 40 | +0.128 [0.017, 0.258] | 1.4e-4 | 1.1e-3 | confirmed |
+| C3-S16-self | 4 vs 40 | −0.645 [–] | – | 1 | not testable (4 survivors) |
+| C3-S16-hyper | 4 vs 40 | +0.122 [–] | – | 1 | not testable (4 survivors) |
+| C4-orig-sr4 | survival, orig − sr4 (I2R0W2F2, I2R2W2F2) | −0.531 [−0.625, −0.438] | 1e-5 | 1.6e-4 | confirmed |
+| C4-P16-S16 | survival, P16 − S16 (I2R0W2F2, I2R1W2F2, I2R2W2F2) | +0.075 [0.017, 0.133] | 0.027 | 0.19 | not confirmed |
+
+Confirmed: 11 of 18. Not testable: 3, all S16 survivor endpoints (S16 I2R0W2F2 had 4/40
+survivors). C4-P16-S16's interval excludes 0 but its Holm p is 0.19, so it is not confirmed
+(amendment 2).
