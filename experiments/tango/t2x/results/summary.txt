@@ -1,0 +1,85 @@
+
+===== b1: 71 worlds
+cond irrel n | codes (pooled placed copies of late abundant species) | I_mixed med/max | I_none med | R_mixed med
+I1R2W2F2 other/act 11 | ama:0.741 aaa:0.101 apa:0.090 ---:0.057 | 0.0000/0.0000 | 0.0016 | 0.8816
+I2R0W1F1 other/act 19 | apa:0.981 ---:0.016 mpa:0.002 | 0.0001/0.0340 | 0.0006 | 0.0000
+I2R0W1F2 other/act 6 | apa:0.814 ppa:0.131 ---:0.031 mpa:0.024 | 0.0000/0.1388 | 0.0029 | 0.0000
+I2R0W2F1 other/act 18 | apa:0.974 ---:0.026 | 0.0001/0.0005 | 0.0040 | 0.0000
+I2R0W2F2 other/act 5 | apa:0.714 ---:0.286 | 0.0000/0.0000 | 0.2154 | 0.0000
+I2R2W2F2 other/act 12 | ama:0.651 mmm:0.106 aaa:0.087 mma:0.082 | 0.0053/0.9941 | 0.0001 | 0.8799
+worlds with no placed copies of late abundant species: ['I1R2W2F2_WORLD3_RND17', 'I2R2W2F2_WORLD3_RND17']
+I_mixed over worlds: median 0.0000, worlds > 0.01: 6, > 0.5: 2: I2R0W1F1_WORLD3_RND12 0.034, I2R0W1F2_WORLD3_RND05 0.139, I2R2W2F2_WORLD1_RND04 0.395, I2R2W2F2_WORLD1_RND08 0.994, I2R2W2F2_WORLD1_RND14 0.585, I2R2W2F2_WORLD3_RND07 0.023
+original analysis (rule, 1.5/1.75/2M median) family_cycle=1: 41 worlds; regime network: 40
+rule: cycle at both 1.75M and 2M: 38; at either: 44; net_track bins 1.55-2M with a family cycle 407, two-family 177 (of 710)
+meas: cycle at both 1.75M and 2M: 38; at either: 42; net_track bins 1.55-2M with a family cycle 403, two-family 190 (of 710)
+points where rule and measured cycle differ: [('I2R0W2F2_WORLD1_RND05', 'cycle_2000k'), ('I2R0W2F2_WORLD1_RND09', 'cycle_2000k')]
+worlds where net_track bins differ (rule cyc, meas cyc, rule two, meas two): [('I2R0W1F1_WORLD3_RND14', '9', '9', '4', '6'), ('I2R0W2F1_WORLD1_RND03', '10', '10', '5', '6'), ('I2R0W2F1_WORLD1_RND07', '9', '9', '4', '9'), ('I2R0W2F1_WORLD3_RND14', '9', '9', '4', '6'), ('I2R0W2F2_WORLD1_RND05', '4', '0', '1', '0'), ('I2R0W2F2_WORLD1_RND09', '2', '0', '0', '0'), ('I2R0W2F2_WORLD1_RND15', '8', '10', '0', '1'), ('I2R0W2F2_WORLD3_RND01', '10', '10', '0', '3')]
+  orig-cycle world I2R0W1F1_WORLD1_RND03: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.796 meas 0.821 I_mixed 0.0000 bins cyc 10->10 two 9->9
+  orig-cycle world I2R0W1F1_WORLD1_RND07: rule 1/1 meas 1/1 sccfam meas 2/2 recip 2/2 cross rule 0.706 meas 0.707 I_mixed 0.0001 bins cyc 10->10 two 0->0
+  orig-cycle world I2R0W1F1_WORLD1_RND08: rule 1/1 meas 1/1 sccfam meas 3/3 recip 3/2 cross rule 0.598 meas 0.598 I_mixed 0.0000 bins cyc 10->10 two 1->1
+  orig-cycle world I2R0W1F1_WORLD1_RND11: rule 1/1 meas 1/1 sccfam meas 2/2 recip 2/2 cross rule 0.783 meas 0.783 I_mixed 0.0000 bins cyc 10->10 two 4->4
+  orig-cycle world I2R0W1F1_WORLD1_RND15: rule 1/1 meas 1/1 sccfam meas 2/3 recip 1/2 cross rule 0.721 meas 0.735 I_mixed 0.0000 bins cyc 9->9 two 7->7
+  orig-cycle world I2R0W1F1_WORLD1_RND16: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.695 meas 0.732 I_mixed 0.0002 bins cyc 10->10 two 5->5
+  orig-cycle world I2R0W1F1_WORLD1_RND18: rule 1/1 meas 1/1 sccfam meas 4/3 recip 3/3 cross rule 0.668 meas 0.668 I_mixed 0.0001 bins cyc 10->10 two 2->2
+  orig-cycle world I2R0W1F1_WORLD1_RND20: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.917 meas 0.918 I_mixed 0.0000 bins cyc 10->10 two 10->10
+  orig-cycle world I2R0W1F1_WORLD3_RND01: rule 1/1 meas 1/1 sccfam meas 2/3 recip 1/2 cross rule 0.842 meas 0.842 I_mixed 0.0000 bins cyc 9->9 two 9->9
+  orig-cycle world I2R0W1F1_WORLD3_RND04: rule 1/1 meas 1/1 sccfam meas 4/2 recip 3/3 cross rule 0.818 meas 0.818 I_mixed 0.0001 bins cyc 10->10 two 5->5
+  orig-cycle world I2R0W1F1_WORLD3_RND05: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.626 meas 0.633 I_mixed 0.0000 bins cyc 10->10 two 2->2
+  orig-cycle world I2R0W1F1_WORLD3_RND07: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.817 meas 0.891 I_mixed 0.0004 bins cyc 10->10 two 9->9
+  orig-cycle world I2R0W1F1_WORLD3_RND08: rule 1/1 meas 1/1 sccfam meas 3/2 recip 3/2 cross rule 0.615 meas 0.616 I_mixed 0.0011 bins cyc 10->10 two 1->1
+  orig-cycle world I2R0W1F1_WORLD3_RND09: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.554 meas 0.554 I_mixed 0.0006 bins cyc 10->10 two 3->3
+  orig-cycle world I2R0W1F1_WORLD3_RND11: rule 1/1 meas 1/1 sccfam meas 2/3 recip 1/3 cross rule 0.538 meas 0.538 I_mixed 0.0003 bins cyc 10->10 two 0->0
+  orig-cycle world I2R0W1F1_WORLD3_RND12: rule 1/1 meas 1/1 sccfam meas 2/3 recip 2/2 cross rule 0.774 meas 0.775 I_mixed 0.0340 bins cyc 10->10 two 6->6
+  orig-cycle world I2R0W1F1_WORLD3_RND14: rule 1/1 meas 1/1 sccfam meas 3/3 recip 2/2 cross rule 0.763 meas 0.795 I_mixed 0.0000 bins cyc 9->9 two 4->6
+  orig-cycle world I2R0W1F1_WORLD3_RND16: rule 0/1 meas 0/1 sccfam meas 0/2 recip 0/1 cross rule 0.653 meas 0.654 I_mixed 0.0001 bins cyc 7->7 two 4->4
+  orig-cycle world I2R0W1F1_WORLD3_RND18: rule 1/1 meas 1/1 sccfam meas 3/2 recip 2/1 cross rule 0.547 meas 0.547 I_mixed 0.0003 bins cyc 5->5 two 1->1
+  orig-cycle world I2R0W1F2_WORLD1_RND09: rule 1/1 meas 1/1 sccfam meas 2/2 recip 2/1 cross rule 0.526 meas 0.638 I_mixed 0.0000 bins cyc 10->10 two 0->0
+  orig-cycle world I2R0W1F2_WORLD1_RND12: rule 1/1 meas 1/1 sccfam meas 3/2 recip 2/1 cross rule 0.778 meas 0.778 I_mixed 0.0000 bins cyc 9->9 two 7->7
+  orig-cycle world I2R0W1F2_WORLD1_RND15: rule 0/1 meas 0/1 sccfam meas 0/2 recip 0/1 cross rule 0.661 meas 0.664 I_mixed 0.0000 bins cyc 6->6 two 3->3
+  orig-cycle world I2R0W1F2_WORLD1_RND16: rule 1/1 meas 1/1 sccfam meas 2/3 recip 1/2 cross rule 0.807 meas 0.814 I_mixed 0.0000 bins cyc 10->10 two 10->10
+  orig-cycle world I2R0W1F2_WORLD3_RND12: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.583 meas 0.584 I_mixed 0.0001 bins cyc 10->10 two 3->3
+  orig-cycle world I2R0W2F1_WORLD1_RND03: rule 1/1 meas 1/1 sccfam meas 3/4 recip 4/5 cross rule 0.751 meas 0.772 I_mixed 0.0001 bins cyc 10->10 two 5->6
+  orig-cycle world I2R0W2F1_WORLD1_RND07: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.669 meas 0.879 I_mixed 0.0000 bins cyc 9->9 two 4->9
+  orig-cycle world I2R0W2F1_WORLD1_RND11: rule 1/1 meas 1/1 sccfam meas 2/3 recip 3/3 cross rule 0.762 meas 0.765 I_mixed 0.0001 bins cyc 10->10 two 3->3
+  orig-cycle world I2R0W2F1_WORLD1_RND16: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.740 meas 0.740 I_mixed 0.0000 bins cyc 10->10 two 3->3
+  orig-cycle world I2R0W2F1_WORLD3_RND01: rule 1/1 meas 1/1 sccfam meas 2/4 recip 2/3 cross rule 0.654 meas 0.656 I_mixed 0.0000 bins cyc 10->10 two 5->5
+  orig-cycle world I2R0W2F1_WORLD3_RND04: rule 1/1 meas 1/1 sccfam meas 3/3 recip 3/3 cross rule 0.788 meas 0.792 I_mixed 0.0002 bins cyc 10->10 two 6->6
+  orig-cycle world I2R0W2F1_WORLD3_RND05: rule 0/1 meas 0/1 sccfam meas 0/2 recip 0/1 cross rule 0.856 meas 0.870 I_mixed 0.0000 bins cyc 7->7 two 6->6
+  orig-cycle world I2R0W2F1_WORLD3_RND07: rule 1/1 meas 1/1 sccfam meas 3/3 recip 2/2 cross rule 0.706 meas 0.709 I_mixed 0.0000 bins cyc 10->10 two 4->4
+  orig-cycle world I2R0W2F1_WORLD3_RND08: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.566 meas 0.568 I_mixed 0.0000 bins cyc 9->9 two 2->2
+  orig-cycle world I2R0W2F1_WORLD3_RND09: rule 1/1 meas 1/1 sccfam meas 3/2 recip 3/3 cross rule 0.648 meas 0.664 I_mixed 0.0001 bins cyc 10->10 two 3->3
+  orig-cycle world I2R0W2F1_WORLD3_RND11: rule 1/1 meas 1/1 sccfam meas 4/5 recip 3/4 cross rule 0.836 meas 0.838 I_mixed 0.0005 bins cyc 10->10 two 8->8
+  orig-cycle world I2R0W2F1_WORLD3_RND12: rule 1/1 meas 1/1 sccfam meas 3/2 recip 2/1 cross rule 0.535 meas 0.535 I_mixed 0.0002 bins cyc 10->10 two 3->3
+  orig-cycle world I2R0W2F1_WORLD3_RND14: rule 1/1 meas 1/1 sccfam meas 3/3 recip 2/2 cross rule 0.763 meas 0.795 I_mixed 0.0000 bins cyc 9->9 two 4->6
+  orig-cycle world I2R0W2F1_WORLD3_RND18: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.527 meas 0.528 I_mixed 0.0001 bins cyc 9->9 two 1->1
+  orig-cycle world I2R0W2F2_WORLD1_RND15: rule 1/1 meas 1/1 sccfam meas 2/3 recip 1/2 cross rule 0.468 meas 0.568 I_mixed 0.0000 bins cyc 8->10 two 0->1
+  orig-cycle world I2R0W2F2_WORLD3_RND01: rule 1/1 meas 1/1 sccfam meas 2/2 recip 1/1 cross rule 0.505 meas 0.633 I_mixed 0.0000 bins cyc 10->10 two 0->3
+  orig-cycle world I2R0W2F2_WORLD3_RND10: rule 1/1 meas 1/1 sccfam meas 2/3 recip 1/2 cross rule 0.780 meas 0.780 I_mixed 0.0000 bins cyc 10->10 two 5->5
+|cross share meas - rule|: median 0.0017, max 0.3645
+
+===== sr4: 20 worlds
+cond irrel n | codes (pooled placed copies of late abundant species) | I_mixed med/max | I_none med | R_mixed med
+I0R1W0F0 other/pas 2 | pap:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I0R1W0F2 other/pas 2 | pap:0.990 ---:0.010 | 0.0000/0.0000 | 0.0090 | 0.0000
+I0R1W2F0 other/pas 1 | pap:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I0R1W2F2 other/pas 1 | pap:0.970 paa:0.030 | 0.0000/0.0000 | 0.0000 | 0.0000
+I0R2W0F0 other/pas 1 | ppp:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I0R2W0F2 other/pas 1 | pap:0.849 pmp:0.144 ---:0.003 ppp:0.003 | 0.0000/0.0000 | 0.0035 | 0.1443
+I0R2W2F0 other/pas 1 | pap:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I0R2W2F2 other/pas 1 | pap:0.957 paa:0.043 | 0.0000/0.0000 | 0.0001 | 0.0000
+I1R0W1F1 other/act 2 | apa:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I1R0W1F2 other/act 2 | apa:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I1R0W2F1 other/act 1 | apa:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I1R0W2F2 other/act 1 | apa:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I2R0W1F1 other/act 1 | apa:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I2R0W1F2 other/act 1 | mpa:0.999 | 0.9994/0.9994 | 0.0000 | 0.0000
+I2R0W2F1 other/act 1 | apa:1.000 | 0.0000/0.0000 | 0.0000 | 0.0000
+I2R0W2F2 other/act 1 | apa:0.999 | 0.0000/0.0000 | 0.0005 | 0.0000
+worlds with no placed copies of late abundant species: none
+I_mixed over worlds: median 0.0000, worlds > 0.01: 1, > 0.5: 1: I2R0W1F2_WORLD1_RND01 0.999
+original analysis (rule, 1.5/1.75/2M median) family_cycle=1: 0 worlds; regime network: 0
+rule: cycle at both 1.75M and 2M: 0; at either: 0; net_track bins 1.55-2M with a family cycle 0, two-family 0 (of 200)
+meas: cycle at both 1.75M and 2M: 0; at either: 0; net_track bins 1.55-2M with a family cycle 0, two-family 0 (of 200)
+points where rule and measured cycle differ: none
+worlds where net_track bins differ (rule cyc, meas cyc, rule two, meas two): none
+|cross share meas - rule|: median 0.0000, max 0.0084

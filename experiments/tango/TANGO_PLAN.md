@@ -1117,3 +1117,73 @@ RANDSEED 18018, 200k steps, POINTERS 2222, 2022, 0122, 0022):
   I m R p W a cut a; jump to F after ^D toggles F -> I m R p W a; I0 (0122) -> I p R a W p cut p;
   R toggled mid-copy (^B) -> R m. All PASS on CPU PHASED 0/1 and GPU, CPU = GPU.
 - sr4 sanity: 2222 aaaa 99.9%; 2022 apaa 99.99%; 0122 papp 99.7% (the in-vitro levels).
+
+## Measured executors: analysis from exec.tsv, and batch 1 / sr4 survivors remeasured (16 Dec 2026)
+
+David: use the log in the analysis, then measure batch 1's networks retroactively (all 71
+survivors resumed 1.5M -> 2M with EXECLOG 1), and 20 sr4 other-strand survivors as a comparison.
+
+Analysis (commit 3d696e0): `net_family.copy_rows` reads exec.tsv when a world has one. The copier
+is the molecule on I's strand (a active, p passive). An exact copy is a product equal to the
+molecule on R's strand; when R is mixed, it is a product equal to either reactant. Copies with I
+mixed (m) or with no copy instruction (-) get no copier: they are left out of the copier shares
+and graph edges, and reported as shares. net_family, net_track and t2_analysis.extract_alive use
+it, and otherwise fall back to the old rule. Without exec.tsv the outputs are byte-identical to
+before (6 worlds, b1 and sr4, I0/I1/I2; `t2x/cmp_noexec.log`).
+
+Resumes (`t2x/t2x_launch.sh`, `t2x_b1.sh`; execlog build, `--set EXECLOG=1`, new directories
+`~/gpuruns/tango/t2x/{b1,sr4}`):
+- Confirmed first on 3 worlds (2 b1, 1 sr4): copies.tsv and popdy rows after 1.5M are identical to
+  the originals; the 2M checkpoint matches, normalised; placed totals in exec.tsv equal those in
+  copies.tsv (`t2x/t2x_confirm.log`).
+- All 91 worlds: popdy rows after 1.5M are identical to the originals.
+- The sr4 set: 10 other/act + 10 other/pas, round-robin over each level's conditions in name order.
+
+Analysis (`t2x_analysis.py`, `t2x/t2x_summary.py`; results in `t2x/results/`): late window
+(1.5M, 2M], placed copies of the late abundant species. Family networks are measured at 1.75M and
+2M only, because the 1.5M point's 10k window is before the resume. Each measure is computed under
+the old rule and measured, from the same rows.
+
+Execution codes (I R W, pooled placed copies, by condition):
+| set | cond | I-R | n | main codes | I mixed med / max | I none med | R mixed med |
+|---|---|---|---|---|---|---|---|
+| b1 | I2R0W1F1 | other/act | 19 | apa .981, --- .016, mpa .002 | .0001 / .034 | .0006 | 0 |
+| b1 | I2R0W1F2 | other/act | 6 | apa .814, ppa .131, --- .031, mpa .024 | 0 / .139 | .003 | 0 |
+| b1 | I2R0W2F1 | other/act | 18 | apa .974, --- .026 | .0001 / .0005 | .004 | 0 |
+| b1 | I2R0W2F2 | other/act | 5 | apa .714, --- .286 | 0 / 0 | .215 | 0 |
+| b1 | I1R2W2F2 | other/act | 11 | ama .741, aaa .101, apa .090, --- .057 | 0 / 0 | .002 | .88 |
+| b1 | I2R2W2F2 | other/act | 12 | ama .651, mmm .106, aaa .087, mma .082 | .005 / .994 | .0001 | .88 |
+| sr4 | I1R0 x4, I2R0 x4 | other/act | 10 | apa ~1.000 (one I2R0W1F2 world: mpa .999) | 0 / .999 | 0 | 0 |
+| sr4 | I0R1/I0R2 x8 | other/pas | 10 | pap .85-1.00 (I0R2W0F0: ppp 1.00; I0R2W0F2: pmp .14) | 0 / 0 | 0-.009 | 0 (.14 one) |
+
+- I mixed: b1 median 0; 6/69 worlds above 1% (3 controls I2R2W2F2 at .39, .59, .99; I2R0 worlds
+  at .034, .139, .023). sr4: one world, I2R0W1F2_WORLD1_RND01, at .999 (an executed ^A in
+  practically every copy). Two b1 worlds (WORLD3_RND17 of I1R2W2F2 and I2R2W2F2) placed no copies
+  of their late abundant species.
+- So the old rule (the active for toggleable I, the passive under I0) gives the right executor for
+  the R0 conditions and for sr4 other/pas: I is on the active's strand in >= 97% of copies in
+  every R0 condition except I2R0W1F2 (.81 active, .13 passive).
+- New: `---` products, placed products of abundant species with no copy instruction since the
+  bind or the previous product. Up to 61% of them in I2R0W2F2 (WORLD1 RND05 .61, RND09 .57, RND15
+  .22, WORLD3 RND01 .20). Checked in RND05 (>1.95M): most are product = passive, cut on the
+  active's strand, with the active's sequence ending in the passive's whole sequence (569354 =
+  ...PYH + 569452 LVW$VT^A>C$=?B>$EBLU>ONYH). The active cuts off a copy carried on its tail,
+  written in an earlier reaction. The old rule counted these as copies by the active; measured,
+  they have no copier.
+
+Two-family cycles, b1 (old 3-point analysis: family_cycle 41 worlds, network regime 40):
+- Cycle at both 1.75M and 2M: 38 rule, 38 measured; at either point: 44 rule, 42 measured.
+- The rule and measured results differ at only 2 points: I2R0W2F2_WORLD1_RND05 and RND09 at 2M, a
+  cycle under the rule and none measured. Both are `---`-heavy worlds, and neither is one of the 41.
+- All 41 original cycle worlds keep the same cycle at both points when measured; the cross share
+  changes by a median of .0017.
+- net_track bins 1.55M-2M (710): family-cycle bins 407 -> 403, two-family bins 177 -> 190.
+  Removing `---` copies raises the cross share in 6 R0 worlds, e.g. I2R0W2F1_WORLD1_RND07: two-family
+  bins 4 -> 9.
+- So the batch-1 two-family cycles hold with measured executors. The ^A caveat in the batch-1 v3
+  section is settled for the late window: ^A is carried but rarely executed (I mixed <= .14 in R0
+  worlds).
+
+sr4 comparison (20 other-strand survivors): no family cycle at any point or bin under either
+attribution (0/200 bins), as in the sr4 v3 report. The old rule's executor matches the measured
+one (cross share changes by at most .008).
