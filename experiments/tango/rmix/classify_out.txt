@@ -1,0 +1,536 @@
+== I2R2W2F2_WORLD1_RND01: 16 executors cover 0.519 of 48670 exact copies (0.115 with I mixed or none, attributed to the active)
+    1 $=^?>$=BO^BE$=?>$CUYO%H k=3716 cum=0.0764 I=m3716 R=m3716 self: pas (R switches 1); arena diff-partner pas/act 753/0
+    2 ==?>$=B^A==?$=O^BD$=?>$UO%H k=2343 cum=0.1245 I=a2343 R=m2343 self: pas (R switches 1); arena diff-partner pas/act 1057/0
+    3 ==?>$=BO^A==?$=O^B$$=?>$UO%H k=2040 cum=0.1664 I=a2040 R=m2040 self: pas (R switches 1); arena diff-partner pas/act 557/0
+    4 ==?>$=B^A==L$=O^BD$=?>$CUO%H k=1917 cum=0.2058 I=a1915,m2 R=m1917 self: pas (R switches 1); arena diff-partner pas/act 1086/2
+    5 ==?>$=BO^A==?$=O^BD$=?>$UO%H k=1631 cum=0.2393 I=a1630,m1 R=m1631 self: pas (R switches 1); arena diff-partner pas/act 756/1
+    6 ==?>$=BO^A==?$=O^BD$=?>$CUO%H k=1618 cum=0.2725 I=a1618 R=m1618 self: pas (R switches 1); arena diff-partner pas/act 897/0
+    7 ==?>=^BC$=?>$U%H k=1617 cum=0.3058 I=a1617 R=m1617 self: pas (R switches 1); arena diff-partner pas/act 841/0
+    8 ==?>$=B^A==?$=^BD$=?>$UO%H k=1490 cum=0.3364 I=a1489,m1 R=m1490 self: pas (R switches 1); arena diff-partner pas/act 380/1
+    9 ==?>$=AO^A=L>=BO^BD$=?>$CUO%H k=1439 cum=0.3660 I=a1439 R=m1439 self: pas (R switches 1); arena diff-partner pas/act 792/0
+   10 ==?>$=BO==?=O^BD$=?>$U%H k=1407 cum=0.3949 I=a1407 R=m1407 self: pas (R switches 1); arena diff-partner pas/act 958/0
+   11 ==?>$=B^A==?C=O^BD$=?>$UO%H k=1151 cum=0.4185 I=a1151 R=m1151 self: pas (R switches 1); arena diff-partner pas/act 590/0
+   12 ==?>$=AO^ATL>=B^BD$=?>$CUO%H k=1108 cum=0.4413 I=a1108 R=m1108 self: pas (R switches 1); arena diff-partner pas/act 568/0
+   13 ==?>$=B^A=U?$=O^BD$=?>$UO%H k=967 cum=0.4611 I=a967 R=m967 self: pas (R switches 1); arena diff-partner pas/act 284/0
+   14 ==?>$=O^A=?>=BO^BD$=?>$CUO%H k=945 cum=0.4806 I=a945 R=m945 self: pas (R switches 1); arena diff-partner pas/act 408/0
+   15 ==?>$=VO^Z=D=?$=O^BD$=?>$UO%H k=930 cum=0.4997 I=a930 R=m930 self: pas (R switches 1); arena diff-partner pas/act 316/0
+   16 ==?>$=BO^==?$=O^BD$=?>$UO%H k=926 cum=0.5187 I=a926 R=m926 self: pas (R switches 1); arena diff-partner pas/act 744/0; with partner ==?B (231/926, active E): copy of partner read from pas
+   world: of the executors' 25245 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND01	16	0.519	0.115	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND02: 1 executors cover 0.656 of 29576 exact copies (0.001 with I mixed or none, attributed to the active)
+    1 $=?>$O^BC=?>$RMA%}N k=19408 cum=0.6562 I=a19405,m3 R=m19408 self: pas (R switches 1); arena diff-partner pas/act 2486/0
+   world: of the executors' 19408 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND02	1	0.656	0.001	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND03: 2 executors cover 0.600 of 43535 exact copies (0.088 with I mixed or none, attributed to the active)
+    1 $=?>$ZO^BB=?>$LQ%Y k=15183 cum=0.3488 I=a15183 R=m15183 self: pas (R switches 1); arena diff-partner pas/act 6243/1
+    2 ?=?>$AA^BBB$=?>$L%Y k=10927 cum=0.5997 I=a10927 R=m10927 self: pas (R switches 1); arena diff-partner pas/act 4205/0
+   world: of the executors' 26110 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND03	2	0.600	0.088	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND04: 8 executors cover 0.532 of 43397 exact copies (0.007 with I mixed or none, attributed to the active)
+    1 $=?>ZMM^ANM^AZO^B$=?>D$CNO%P k=5242 cum=0.1208 I=a5240,m2 R=a8,m5234 self: pas (R switches 1); arena diff-partner pas/act 1807/9
+    2 $=?>$$CP^BA$=?>$$BO%}Z^OB k=4910 cum=0.2339 I=a4910 R=m4910 self: pas (R switches 1); arena diff-partner pas/act 2955/0
+    3 $=?>$$BP^BB$=?>$$BO%}Z^OB k=2758 cum=0.2975 I=a2758 R=m2758 self: pas (R switches 1); arena diff-partner pas/act 1881/0
+    4 $=?>$^AMNM^AZO^B$=?>$CNO%P k=2609 cum=0.3576 I=a2609 R=m2609 self: pas (R switches 1); arena diff-partner pas/act 1396/0
+    5 $=?>$$CP^BA$=?>$$BO%}Z^YOB k=2349 cum=0.4117 I=a2349 R=m2349 self: pas (R switches 1); arena diff-partner pas/act 1556/0
+    6 $=?>ZNM^AMMM^AZO^B$=?>D$CNO%P k=2022 cum=0.4583 I=a2022 R=a1,m2021 self: pas (R switches 1); arena diff-partner pas/act 789/2
+    7 $=?>$YBP^BA$=?>R$$NBO%}Z^OB k=1601 cum=0.4952 I=a1601 R=m1601 self: pas (R switches 1); arena diff-partner pas/act 768/0
+    8 $=?>$^AMNL^AZO^B$=?>$CNO%P k=1596 cum=0.5320 I=a1596 R=m1596 self: pas (R switches 1); arena diff-partner pas/act 518/0
+   world: of the executors' 23087 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND04	8	0.532	0.007	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND07: 18 executors cover 0.501 of 51521 exact copies (0.151 with I mixed or none, attributed to the active)
+    1 ?=?>$LUUO^B>C$=?>$XU%}PYH k=4114 cum=0.0799 I=a4114 R=m4114 self: pas (R switches 1); arena diff-partner pas/act 1351/1
+    2 ?=?Q$UPUA^ARCQ?=?RLUPUA^B>C$=?T>$U=T%QH k=3936 cum=0.1562 I=m3936 R=m3936 self: pas (R switches 1); arena diff-partner pas/act 1682/0
+    3 ?=?$UPUA^ARCQ?=?RLUPUA^B>C$=?T>$U=T%QH k=1812 cum=0.1914 I=m1812 R=m1812 self: pas (R switches 1); arena diff-partner pas/act 1043/0
+    4 $=?>$?$=^BD$=?>$WUOT%}PYH k=1654 cum=0.2235 I=a1654 R=m1654 self: pas (R switches 1); arena diff-partner pas/act 440/0
+    5 >$=?>$LUQAO^BC$=?>$XUUT%PYH k=1626 cum=0.2551 I=a1626 R=m1626 self: pas (R switches 1); arena diff-partner pas/act 777/0
+    6 ?=?>$LUQO^ARC=?>$LUPUAO^BC$=?>$XUT%PYH k=1587 cum=0.2859 I=a1587 R=m1587 self: pas (R switches 1); arena diff-partner pas/act 990/0
+    7 $=?>$?$UO^B$=?>$WUOS%}ZH k=1349 cum=0.3121 I=a1349 R=m1349 self: pas (R switches 1); arena diff-partner pas/act 859/0
+    8 $=?>$?UUA^A>Q$LUPA^BC$=?>$UO%}PYH k=1342 cum=0.3381 I=a1341,m1 R=m1342 self: pas (R switches 1); arena diff-partner pas/act 476/1
+    9 $=?>$?$=^B$$=?>$WUOT%}PYH k=1285 cum=0.3631 I=a1285 R=m1285 self: pas (R switches 1); arena diff-partner pas/act 661/0
+   10 ?=?>$Q^BQB$=?>$XUT%NPWH k=1165 cum=0.3857 I=a1165 R=m1165 self: pas (R switches 1); arena diff-partner pas/act 228/0
+   11 ?=?Q$UPUA^ARCQ?=RLUPUA^B>C$=?T>$U=T%QH k=1146 cum=0.4079 I=m1146 R=m1146 self: pas (R switches 1); arena diff-partner pas/act 416/0
+   12 ?=?>$?UPUAO^BC$=?>$XU%}ZH k=818 cum=0.4238 I=a818 R=m818 self: pas (R switches 1); arena diff-partner pas/act 543/0
+   13 $=?>CXUUT%PYH> k=766 cum=0.4387 I=a766 R=a766 self: cut (R switches 0); arena diff-partner pas/act 0/164
+   14 $=?>$?$U^B$=?>$XUOT%PYH k=703 cum=0.4523 I=a703 R=m703 self: pas (R switches 1); arena diff-partner pas/act 462/0
+   15 $=?>$?$=^B$=?>$WUO%}YH k=643 cum=0.4648 I=a643 R=m643 self: pas (R switches 1); arena diff-partner pas/act 488/0
+   16 ?=?>$UU^ARC?=?>$LUPUP^B>C$=?>$XU%}ZH k=643 cum=0.4773 I=a643 R=m643 self: pas (R switches 1); arena diff-partner pas/act 345/0
+   17 ?=?>$LUQUO^A>C=?>$LUPUAO^BC$=?>$XUUT%PYH k=627 cum=0.4894 I=a627 R=m627 self: pas (R switches 1); arena diff-partner pas/act 220/0
+   18 $=?>$?UVB^A$?>$UPUBO^BVRC$=?>$UO=%}PYH k=622 cum=0.5015 I=a622 R=m622 self: pas (R switches 1); arena diff-partner pas/act 99/0
+   world: of the executors' 25838 exact copies: partner-copiers 0.970, self-copiers 0.000, cut releases 0.030, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND07	18	0.501	0.151	0.970	0.000	0.030	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND08: 6 executors cover 0.505 of 36791 exact copies (0.639 with I mixed or none, attributed to the active)
+    1 $=?U$LBP^A$=?W>$LBP^B$=I?>OQ$LSIOO%Y k=5579 cum=0.1516 I=a203,m5376 R=m5579 self: pas (R switches 1); arena diff-partner pas/act 2722/0
+    2 $=?$=?W>$NBP^B$=I?>O$LSIOO%Y k=3309 cum=0.2416 I=a3309 R=m3309 self: pas (R switches 1); arena diff-partner pas/act 1434/0
+    3 $=?UQ$LBP^A$=?W>$LBP^B$=I?>OQ$LSIOO%Y k=2765 cum=0.3167 I=a578,m2187 R=m2765 self: pas (R switches 1); arena diff-partner pas/act 1373/0
+    4 $=?UQ$LBP^A$=?W>LBP^B$=I?>OQ$LSIOO%Y k=2710 cum=0.3904 I=m2710 R=m2710 self: pas (R switches 1); arena diff-partner pas/act 899/0
+    5 $=?U$LLBP^A$=?W>LBP^B$=I?>OQ$LSIOO%Y k=2686 cum=0.4634 I=m2686 R=m2686 self: pas (R switches 1); arena diff-partner pas/act 941/0
+    6 $=?U$LLBP^A$=?W>$LBP^B$=I?>OQ$LSIOO%Y k=1550 cum=0.5055 I=a151,m1399 R=m1550 self: pas (R switches 1); arena diff-partner pas/act 962/0
+   world: of the executors' 18599 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND08	6	0.505	0.639	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND11: 1 executors cover 0.718 of 15726 exact copies (0.062 with I mixed or none, attributed to the active)
+    1 ==?>$NN^BQ$=?>$L%Y k=11290 cum=0.7179 I=a11290 R=m11290 self: pas (R switches 1); arena diff-partner pas/act 2837/0
+   world: of the executors' 11290 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND11	1	0.718	0.062	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND14: 1 executors cover 0.505 of 12647 exact copies (0.001 with I mixed or none, attributed to the active)
+    1 $=?>$P^BCE=?>$UO%}H k=6383 cum=0.5047 I=a6383 R=m6383 self: pas (R switches 1); arena diff-partner pas/act 3230/0
+   world: of the executors' 6383 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND14	1	0.505	0.001	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND15: 3 executors cover 0.527 of 49008 exact copies (0.001 with I mixed or none, attributed to the active)
+    1 ??$VTBBLTA^B>C$=?U>$$L%Y k=14724 cum=0.3004 I=a14724 R=p14724 self: pas (R switches 1); arena diff-partner pas/act 4264/0
+    2 $=?>A$CAMSO^BB=?>$LU%OY k=6477 cum=0.4326 I=a6477 R=m6477 self: pas (R switches 1); arena diff-partner pas/act 3957/0
+    3 =?$VTBBLTA^B>C$=?U>$L%QY k=4613 cum=0.5267 I=a4613 R=m4613 self: pas (R switches 1); arena diff-partner pas/act 2421/0
+   world: of the executors' 25814 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND15	3	0.527	0.001	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND17: 5 executors cover 0.566 of 51069 exact copies (0.006 with I mixed or none, attributed to the active)
+    1 ?=?>K$O^BC=?F>$UQ%}HD k=8092 cum=0.1585 I=a8092 R=m8092 self: pas (R switches 1); arena diff-partner pas/act 3547/0
+    2 PP=?>?PP^ACB=?>MC^BC$=?>$BM%O k=7032 cum=0.2961 I=a7032 R=a5,m7027 self: pas (R switches 1); arena diff-partner pas/act 2792/8
+    3 PL=?>?PP^CB=?>LCP^B$=?>$B%O k=5282 cum=0.3996 I=a5282 R=m5282 self: pas (R switches 1); arena diff-partner pas/act 1974/0
+    4 PL=?>?PP^CB=?>MCP^B$=?>$B%O k=4566 cum=0.4890 I=a4566 R=m4566 self: pas (R switches 1); arena diff-partner pas/act 2424/0
+    5 $=?>MO^AA$T?>M^B$=?E>$UQ%OH k=3926 cum=0.5659 I=a3926 R=m3926 self: pas (R switches 1); arena diff-partner pas/act 1249/0
+   world: of the executors' 28898 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND17	5	0.566	0.006	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND19: 6 executors cover 0.526 of 51371 exact copies (0.038 with I mixed or none, attributed to the active)
+    1 $=?>B$ZBUCO^B>C$=?>A$ABO%}XYHOB k=6328 cum=0.1232 I=a6328 R=m6328 self: pas (R switches 1); arena diff-partner pas/act 1159/0
+    2 $=?>B$BUCO^B>C$=?>A$BBO%}XYHOB k=5463 cum=0.2295 I=a5463 R=m5411,p52 self: pas (R switches 1); arena diff-partner pas/act 559/0
+    3 $=?>B$BUCO^B>C$=?>A$ABO%}XYHOB k=4946 cum=0.3258 I=a4946 R=m4946 self: pas (R switches 1); arena diff-partner pas/act 901/0
+    4 EUWZ%IJSUDX>GRHJWWRE$LUCO^B>CK$=?>$$BUBOPYHOB k=3859 cum=0.4009 I=-4,a3855 R=-4,p3855 self: pas (R switches 1); arena diff-partner pas/act 905/0
+    5 EUWZ%IJSUDX>GRHJWWRE$LUCO^B>CK$=?>$$BUBOOYHOB k=3285 cum=0.4649 I=-231,a3054 R=-231,p3054 self: pas (R switches 1); arena diff-partner pas/act 899/0
+    6 EUWZ%IJSUDX>GRHJWGWRE$LUCO^B>C$=?>$$BUBOPYHOB k=3138 cum=0.5260 I=a3138 R=p3138 self: pas (R switches 1); arena diff-partner pas/act 1003/0
+   world: of the executors' 27019 exact copies: partner-copiers 0.991, self-copiers 0.000, cut releases 0.009, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND19	6	0.526	0.038	0.991	0.000	0.009	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND20: 19 executors cover 0.510 of 52154 exact copies (0.242 with I mixed or none, attributed to the active)
+    1 ==?>$^ARTTL>DCT^BR$=?>$AL=OE%Y k=2967 cum=0.0569 I=a2966,m1 R=m2967 self: pas (R switches 1); arena diff-partner pas/act 1391/1
+    2 $=?>$LU^ACCRU^BC$=?C>$ZL=OD%OY k=2240 cum=0.0998 I=a2240 R=m2240 self: pas (R switches 1); arena diff-partner pas/act 480/0
+    3 ??=^ZR=T?>E$^BRC$=?K>$L=OE%}Y k=2115 cum=0.1404 I=m2115 R=m2115 self: pas (R switches 1); arena diff-partner pas/act 499/0
+    4 ??=^ZR=T?>D$^BRC$=?K>$L=OE%}Y k=1974 cum=0.1782 I=m1974 R=m1974 self: pas (R switches 1); arena diff-partner pas/act 777/0
+    5 ==?>$KL=IZR=T?RE^BRC$=?>$L=OE%}Y k=1835 cum=0.2134 I=a1835 R=m1835 self: pas (R switches 1); arena diff-partner pas/act 900/0
+    6 =^?=^?=^ZS=T?>D$^BRC$=?K>$NL=OE%NY k=1820 cum=0.2483 I=a535,m1285 R=m1820 self: pas (R switches 1); arena diff-partner pas/act 757/0
+    7 ==?>$^AR?>CU^BRC$=?>$L=O%}PY k=1627 cum=0.2795 I=a1627 R=m1627 self: pas (R switches 1); arena diff-partner pas/act 768/0
+    8 ==?>$$K=HAR=T?>=^BR$=?>$L=O%}OY k=1621 cum=0.3106 I=a1621 R=m1621 self: pas (R switches 1); arena diff-partner pas/act 460/0
+    9 ==?>$^AR=?CU^BRC$=?>$L=OD%}OY k=1423 cum=0.3379 I=a1423 R=m1423 self: pas (R switches 1); arena diff-partner pas/act 858/0
+   10 ==?>$=^ARTSEC^BRC$=?>$L=OE%}}Y k=1236 cum=0.3616 I=a1236 R=m1236 self: pas (R switches 1); arena diff-partner pas/act 432/0
+   11 ??=^ZS=T?>D$^BRC$=?K>$L=OE%}Y k=1095 cum=0.3826 I=m1095 R=m1095 self: pas (R switches 1); arena diff-partner pas/act 462/0
+   12 ?=^?=^ZS=T?>D$^BRC$=?K>$NL=OE%NY k=1032 cum=0.4024 I=a1032 R=m1032 self: pas (R switches 1); arena diff-partner pas/act 234/0
+   13 ==?>$=^AR=?>CU^BRC$=?>$JL=OE%OPY k=997 cum=0.4215 I=a996,m1 R=m997 self: pas (R switches 1); arena diff-partner pas/act 330/0
+   14 ?=^?=^?=^ZS=T?>D$^BRC$=?K>$NL=OE%NY k=914 cum=0.4390 I=m914 R=m914 self: pas (R switches 1); arena diff-partner pas/act 320/0
+   15 $=?>$L^A>B$T=^BR$=?>G$CLUOD%OY k=794 cum=0.4542 I=a794 R=m794 self: pas (R switches 1); arena diff-partner pas/act 311/0
+   16 $=?>$L^A>BDT=^BRC$=?>G$CLUOD%OY k=777 cum=0.4691 I=a777 R=m777 self: pas (R switches 1); arena diff-partner pas/act 402/0
+   17 ??=^ZS=T?C>ED^BRC$=?K>$L=OE%}Y k=757 cum=0.4836 I=m757 R=m757 self: pas (R switches 1); arena diff-partner pas/act 196/0
+   18 $=?>$L^A>B$T=^BRC$=?>G$CLUOD%OY k=699 cum=0.4970 I=a699 R=m699 self: pas (R switches 1); arena diff-partner pas/act 233/0
+   19 $=?>$L=^ACR=^BC$=?>$ZL=OD%Y k=692 cum=0.5103 I=a692 R=m692 self: pas (R switches 1); arena diff-partner pas/act 160/0
+   world: of the executors' 26615 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND20	19	0.510	0.242	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND21: 8 executors cover 0.521 of 50266 exact copies (0.168 with I mixed or none, attributed to the active)
+    1 $=?>^B$=?>X$L%}Y k=8422 cum=0.1675 I=a8422 R=m8422 self: pas (R switches 1); arena diff-partner pas/act 4662/0
+    2 $=?>$BO^^A$TG>B^B$=?>$L%OY k=3985 cum=0.2468 I=a3984,m1 R=m3985 self: pas (R switches 1); arena diff-partner pas/act 1240/0
+    3 $=?>^B$=R?>$L%}Y k=3761 cum=0.3216 I=a3761 R=m3761 self: pas (R switches 1); arena diff-partner pas/act 2666/0
+    4 $=?>$O^A$TG>EO^B$=?>$L%OY k=2743 cum=0.3762 I=a2737,m6 R=m2741,p2 self: pas (R switches 1); arena diff-partner pas/act 797/6
+    5 $=?>$BO^^A$TGQ$BO^B$=?>$LP%OY k=2037 cum=0.4167 I=a2035,m2 R=m2037 self: pas (R switches 1); arena diff-partner pas/act 340/0
+    6 $=?>$BO^^A$TG>BO^B$=?>$L%}Y k=1819 cum=0.4529 I=a1818,m1 R=m1819 self: pas (R switches 1); arena diff-partner pas/act 366/0
+    7 $=?>$O^^ATG>B^B$=?>$L%PY k=1743 cum=0.4876 I=a1743 R=m1743 self: pas (R switches 1); arena diff-partner pas/act 820/0
+    8 $=^?>$BP^^BO$=?>X$LO%}Y k=1679 cum=0.5210 I=m1679 R=m1679 self: pas (R switches 1); arena diff-partner pas/act 905/0
+   world: of the executors' 26189 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND21	8	0.521	0.168	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND22: 40 executors cover 0.383 of 58963 exact copies (0.978 with I mixed or none, attributed to the active)
+    1 ^=?>LA^A^=I?>A^B$TJ?>$BLVA%}OY k=2130 cum=0.0361 I=m2130 R=a1,m2129 self: pas (R switches 1); arena diff-partner pas/act 801/1
+    2 ^=^?>LUA^B$=J?>$BLVBO%=}OY k=1904 cum=0.0684 I=m1904 R=m1904 self: pas (R switches 1); arena diff-partner pas/act 475/0
+    3 ^=?>UA^A^I?>LUA^B=K?>$BLUA%=}OY k=1298 cum=0.0904 I=m1298 R=m1298 self: pas (R switches 1); arena diff-partner pas/act 321/0
+    4 ^=?>LU^A^=?>LUA^BCTJ?>$BLVA%=}OY k=1140 cum=0.1098 I=m1140 R=a3,m1137 self: pas (R switches 1); arena diff-partner pas/act 587/3
+    5 %^=}OY k=1094 cum=0.1283 I=-1094 R=-1094 self: cut (R switches 0); arena diff-partner pas/act 0/0
+    6 ^=?>LU^A^I?>LUA^B$TJ?>$BLVA%}OY k=958 cum=0.1446 I=m958 R=m958 self: pas (R switches 1); arena diff-partner pas/act 425/0
+    7 ^=?>?UA^A^=I?>L^BTJ?>$BLVAO%=}OY k=801 cum=0.1582 I=m801 R=m801 self: pas (R switches 1); arena diff-partner pas/act 423/0
+    8 ^=?>LU^A^=I?>LA^B$TJ?>$BLVAO%=}OY k=760 cum=0.1710 I=m760 R=a2,m758 self: pas (R switches 1); arena diff-partner pas/act 372/2
+    9 ^=?>LUA^A^=I?>L^BTJK>$BLVA%}OY k=756 cum=0.1839 I=m756 R=m756 self: pas (R switches 1); arena diff-partner pas/act 319/0
+   10 ^=?>MUA^A^?RUA^B$TJ?>$BLVAO%=}OY k=643 cum=0.1948 I=m643 R=m643 self: pas (R switches 1); arena diff-partner pas/act 368/0
+   11 ^=?>LUA^A^?>U^BTJ?>$BLVA%=}OY k=631 cum=0.2055 I=m631 R=m631 self: pas (R switches 1); arena diff-partner pas/act 337/0
+   12 ^=?>LUA^A^=I?>LU^B$TJ?>$BLV%}OY k=586 cum=0.2154 I=m586 R=m586 self: pas (R switches 1); arena diff-partner pas/act 307/0
+   13 ^=?>LU^A^=?>LUA^BCTJ?>$BLV%=}OY k=559 cum=0.2249 I=m559 R=m559 self: pas (R switches 1); arena diff-partner pas/act 297/0
+   14 ^=?>UA^A^=?>MU^B$TJ?>$BLVAO%=}OY k=551 cum=0.2342 I=m551 R=m551 self: pas (R switches 1); arena diff-partner pas/act 315/0
+   15 ^=?>LU^A^I?>LUA^BCTJ?>$BLVO%}OY k=473 cum=0.2423 I=m473 R=m473 self: pas (R switches 1); arena diff-partner pas/act 265/0
+   16 ^=?>?UA^A^=I?>LA^BTJ?>$BLVAO%=}OY k=452 cum=0.2499 I=m452 R=m452 self: pas (R switches 1); arena diff-partner pas/act 262/0
+   17 ==?>U^B$=J?>$BLVZP%=}OOY k=443 cum=0.2574 I=a443 R=m443 self: pas (R switches 1); arena diff-partner pas/act 263/0
+   18 ^=?>?UA^A^=I?LA^BTJK>$BLVAO%=}OY k=431 cum=0.2647 I=m431 R=m431 self: pas (R switches 1); arena diff-partner pas/act 224/0
+   19 ^=?>LUA^A^=?>LU^B$TJ?>$BLVAO%=}OY k=428 cum=0.2720 I=m428 R=m428 self: pas (R switches 1); arena diff-partner pas/act 219/0
+   20 ^=?>LU^A^=I?LA^B$TJ?>$ALVA%=OY k=424 cum=0.2792 I=m424 R=m424 self: pas (R switches 1); arena diff-partner pas/act 172/0
+   21 ^=?>LA^A^=I?LUA^B$TJ?>$BLV%}OY k=412 cum=0.2862 I=m412 R=m412 self: pas (R switches 1); arena diff-partner pas/act 239/0
+   22 ^=?>=A^A^I?>LVA^B$SJ?>$BLVA%}OY k=408 cum=0.2931 I=m408 R=m408 self: pas (R switches 1); arena diff-partner pas/act 197/0
+   23 ^=?>L^A^=I?>LUA^B$TJ?>$BLVAO%}OY k=391 cum=0.2997 I=m391 R=m391 self: pas (R switches 1); arena diff-partner pas/act 293/0
+   24 ^=?>?UA^A^=I?LA^BTJ?>$BLVAO%=}OY k=379 cum=0.3062 I=m379 R=m379 self: pas (R switches 1); arena diff-partner pas/act 243/0
+   25 ^=?>UA^A^=I?>LUA^BJK>$BLVAO%=}OY k=379 cum=0.3126 I=m379 R=m379 self: pas (R switches 1); arena diff-partner pas/act 246/0
+   26 ^=^?>LUA^B$=J?>$ALVBO%=}OY k=371 cum=0.3189 I=m371 R=m371 self: pas (R switches 1); arena diff-partner pas/act 197/0
+   27 ^=?>UA^A^=I?>UA^BTJ?>$BLVAO%=}OY k=361 cum=0.3250 I=m361 R=m361 self: pas (R switches 1); arena diff-partner pas/act 145/0
+   28 ^=?>?UA^A^=I?>LA^B=JK>$BLVO%=}OY k=297 cum=0.3300 I=m297 R=m297 self: pas (R switches 1); arena diff-partner pas/act 150/0
+   29 ^=?>LU^A^I?>LUA^BCTJ?>$BLV%}OY k=277 cum=0.3347 I=m277 R=a1,m276 self: pas (R switches 1); arena diff-partner pas/act 193/1
+   30 ^=?>LU^A^?>LUA^BCTJ?>$BLVA%=}OY k=274 cum=0.3394 I=m274 R=m274 self: pas (R switches 1); arena diff-partner pas/act 151/0
+   31 ^=?>LUA^A^=?>LU^B$J?>$BLV%}OY k=274 cum=0.3440 I=m274 R=a1,m273 self: pas (R switches 1); arena diff-partner pas/act 145/1
+   32 ^=?>UA^A^I?>LUA^B=J?>$BLVA%^}OY k=274 cum=0.3487 I=m274 R=m274 self: pas (R switches 1); arena diff-partner pas/act 162/0
+   33 ^=?>LUA^A^=I?>LUA^B$TJ?>$BLA%}OY k=266 cum=0.3532 I=m266 R=a1,m265 self: pas (R switches 1); arena diff-partner pas/act 150/1
+   34 ^=?>?UA^A^=?>U^B$TJ?>$BLVAO%T}OY k=265 cum=0.3577 I=m265 R=m265 self: pas (R switches 1); arena diff-partner pas/act 123/0
+   35 ^=?>?UA^A^=I?LA^BUJ?>$BLVO%=}OY k=259 cum=0.3621 I=m259 R=m259 self: pas (R switches 1); arena diff-partner pas/act 145/0
+   36 ^=?>LUA^A^=I?>A^B$TJ?>$BLVA%}OY k=245 cum=0.3662 I=m245 R=m245 self: pas (R switches 1); arena diff-partner pas/act 157/0
+   37 ^=?>LUA^A^=I?>MUA^B$T>$LVAO%TOY k=245 cum=0.3704 I=m245 R=m245 self: pas (R switches 1); arena diff-partner pas/act 146/0
+   38 ^=?>LUA^A^=I?>LU^B$TJ?>$BLVA%}OY k=244 cum=0.3745 I=m244 R=m244 self: pas (R switches 1); arena diff-partner pas/act 123/0
+   39 ^=?>UA^A^=I?>MUA^B$TJ?>$BL%}OY k=241 cum=0.3786 I=m241 R=m241 self: pas (R switches 1); arena diff-partner pas/act 124/0
+   40 ^=?>=A^A^=I?>LVA^B$TJ?>$BLVA%}OY k=240 cum=0.3827 I=m240 R=m240 self: pas (R switches 1); arena diff-partner pas/act 159/0
+   world: of the executors' 22564 exact copies: partner-copiers 0.952, self-copiers 0.000, cut releases 0.048, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND22	40	0.383	0.978	0.952	0.000	0.048	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND23: 40 executors cover 0.376 of 15757 exact copies (0.538 with I mixed or none, attributed to the active)
+    1 $UL^$B%>C$=?>$ABLVO k=551 cum=0.0350 I=-551 R=-551 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $HYH$KUM^$B%>C$=?>$ABLVO$UL^$B%>C$=?>$ABLVO (90/551, active E): copy of E read from cut
+    2 LT^VP$C%>C$=?>$ k=503 cum=0.0669 I=-503 R=-503 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner YG^>C$=?>}Q$A??L?$L$L^MPLT^VP$C%>C$=?>$ (163/503, active E): copy of E read from cut
+    3 $HYH$U^$B%>C$=?>$BBLVO k=356 cum=0.0895 I=-356 R=-356 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$BBLVO (174/356, active E): copy of E read from cut
+    4 $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO k=304 cum=0.1088 I=-3,a301 R=-3,a301 self: act(pair) (R switches 0); arena diff-partner pas/act 0/301; with partner $HYO (249/304, active E): copy of E read from act
+    5 $HYH$KUM^$B%>C$=?>$ABLVO k=233 cum=0.1236 I=-233 R=-233 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>$ABLVO$HYH$KUM^$B%>C$=?>$ABLVO (127/233, active E): copy of E read from cut
+    6 $UL^W$B%>C$=?>$ABLO$HYO$UL^W$B%>C$=?>$ABLO k=212 cum=0.1370 I=a212 R=a212 self: act(pair) (R switches 0); arena diff-partner pas/act 0/212; with partner $HYO (166/212, active E): copy of E read from act
+    7 $UL^$B%>C$=?>$ABLVO$HYGO$UL^$B%>C$=?>$ABLVO k=190 cum=0.1491 I=-6,a184 R=-6,a184 self: act(pair) (R switches 0); arena diff-partner pas/act 0/184; with partner $HYGO (112/190, active E): copy of E read from act
+    8 $UL^$B%>C$=?>$ABLVO$HYO$UL^$B%>C$=?>$ABLVO k=189 cum=0.1611 I=-4,a185 R=-4,a185 self: act(pair) (R switches 0); arena diff-partner pas/act 0/185; with partner $HYO (103/189, active E): copy of E read from act
+    9 $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$BBLVO k=171 cum=0.1719 I=a171 R=a171 self: act(pair) (R switches 0); arena diff-partner pas/act 0/171; with partner $HYH$U^$B%>C$=?>$BBLVO (112/171, active E): copy of E read from act
+   10 $UL^W$B%>C$=?>$ALVO$HYO$UL^W$B%>C$=?>$ALVO k=164 cum=0.1823 I=a164 R=a164 self: act(pair) (R switches 0); arena diff-partner pas/act 0/164; with partner $HYO (140/164, active E): copy of E read from act
+   11 $HYH$KUM^$B%>C$=?>$ABLVO$UL^$B%>C$=?>$ABLVO k=160 cum=0.1925 I=a160 R=a160 self: act(pair) (R switches 0); arena diff-partner pas/act 0/160; with partner $UL^$B%>C$=?>$ABLVO (134/160, active E): copy of E read from act
+   12 $HYH$U^$B%>C$=?>$BBVO k=151 cum=0.2021 I=-151 R=-151 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$BBVO (139/151, active E): copy of E read from cut
+   13 $UL^$B%>C$=?>$ALVO k=141 cum=0.2110 I=-141 R=-141 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $HYH$U^$B%>C$=?>$BBLVO$UL^$B%>C$=?>$ALVO (56/141, active E): copy of E read from cut
+   14 $HYH$U^$B%>C$=?>$ABLVO k=140 cum=0.2199 I=-140 R=-140 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$ABLVO (92/140, active E): copy of E read from cut
+   15 $YHP$LU^WP$UC%>C$=?>$ k=137 cum=0.2286 I=-137 R=-137 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $LU^WP$YHP$YHP$LU^WP$UC%>C$=?>$ (108/137, active E): copy of E read from cut
+   16 $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$BBVO k=133 cum=0.2370 I=-14,a119 R=-14,a119 self: act(pair) (R switches 0); arena diff-partner pas/act 0/119; with partner $HYH$U^$B%>C$=?>$BBVO (95/133, active E): copy of E read from act
+   17 $UL^$B%>C$=?>$ABLVO$HYH$KUM^$B%>C$=?>$ABLVO k=131 cum=0.2454 I=a131 R=a131 self: act(pair) (R switches 0); arena diff-partner pas/act 0/131; with partner $HYH$KUM^$B%>C$=?>$ABLVO (87/131, active E): copy of E read from act
+   18 $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$ABLVO k=129 cum=0.2535 I=-1,a128 R=-1,a128 self: act(pair) (R switches 0); arena diff-partner pas/act 0/128; with partner $HYH$U^$B%>C$=?>$ABLVO (65/129, active E): copy of E read from act
+   19 $HYH$U^$B%>C$=?>$TBB?VO k=128 cum=0.2617 I=-128 R=-128 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>DCZVFYPO$HYH$U^$B%>C$=?>$TBB?VO (44/128, active E): copy of E read from cut
+   20 $HYH$U^$B%>C$=?>$BBLVO$UL^$B%>C$=?>$ABLVO k=116 cum=0.2690 I=a116 R=a116 self: act(pair) (R switches 0); arena diff-partner pas/act 0/116; with partner $UL^$B%>C$=?>$ABLVO (93/116, active E): copy of E read from act
+   21 $HYH$KUM^$B%>C$=?>ABLVO k=115 cum=0.2763 I=-115 R=-115 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$BU%>C$=?>$AB?VO$HYH$KUM^$B%>C$=?>ABLVO (48/115, active E): copy of E read from cut
+   22 YHWGPLUJ^W$MC%>C$=?P>$ k=101 cum=0.2827 I=-101 R=-101 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner LUJ^W$MC%>C$=?PYHWGPLUJ^W$MC%>C$=?P>$ (87/101, active E): copy of E read from cut
+   23 $HYH$U^$B%>C$=?>$BB?VO k=100 cum=0.2891 I=-100 R=-100 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$BB?VO (35/100, active E): copy of E read from cut
+   24 $UL^W$B%>C$=?>$ABLVO$HYO$UL^W$B%>C$=?>$ABLVO k=97 cum=0.2952 I=-1,a96 R=-1,a96 self: act(pair) (R switches 0); arena diff-partner pas/act 0/96; with partner $HYO (71/97, active E): copy of E read from act
+   25 $HYH$U^$B%>C$=?>$BBVO$UL^$B%>C$=?>$ABLVO k=94 cum=0.3012 I=a94 R=a94 self: act(pair) (R switches 0); arena diff-partner pas/act 0/94; with partner $UL^$B%>C$=?>$ABLVO (86/94, active E): copy of E read from act
+   26 $HYH$U^$B%>C$=?>$ABVO k=91 cum=0.3070 I=-91 R=-91 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$ABVO (77/91, active E): copy of E read from cut
+   27 $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$ABVO k=88 cum=0.3126 I=-6,a82 R=-6,a82 self: act(pair) (R switches 0); arena diff-partner pas/act 0/82; with partner $HYH$U^$B%>C$=?>$ABVO (67/88, active E): copy of E read from act
+   28 $HYH$USL^$B%>C$=?>$ABLVO k=87 cum=0.3181 I=-87 R=-87 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>$ABLVO$HYH$USL^$B%>C$=?>$ABLVO (32/87, active E): copy of E read from cut
+   29 $HYO$UL^W$B%>C$=?>ABLO k=85 cum=0.3235 I=-85 R=-85 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (60/85, active E): copy of E read from cut
+   30 $LU^WP$UC%>C$=?>$ k=84 cum=0.3288 I=-84 R=-84 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $YHP$LU^WP$UC%>C$=?>$ (48/84, active E): copy of E read from cut
+   31 $LU^WP$YHP$YHP$LU^WP$UC%>C$=?>$ k=83 cum=0.3341 I=-83 R=-83 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $YHP$LU^WP$UC%>C$=?>$ (83/83, active E): copy of partner read from cut
+   32 $YH$LU^WP$UC%>C$=?>$ k=82 cum=0.3393 I=-82 R=-82 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $LU^WP$YH$YH$LU^WP$UC%>C$=?>$ (66/82, active E): copy of E read from cut
+   33 $HYG$UJL^$B%>C$=?>$CAWFYPPO k=82 cum=0.3445 I=-82 R=-82 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>$CAVFYPPO$HYG$UJL^$B%>C$=?>$CAWFYPPO (31/82, active E): copy of E read from cut
+   34 $HYH$U^$B%>C$=?>$BBLVO$UL^$B%>C$=?>$ALVO k=81 cum=0.3496 I=a81 R=a81 self: act(pair) (R switches 0); arena diff-partner pas/act 0/81; with partner $UL^$B%>C$=?>$ALVO (70/81, active E): copy of E read from act
+   35 $HYH$U^$B%>C$=?>$ABLVO$UL^$B%>C$=?>$ABLVO k=79 cum=0.3546 I=-1,a78 R=-1,a78 self: act(pair) (R switches 0); arena diff-partner pas/act 0/78; with partner $UL^$B%>C$=?>$ABLVO (62/79, active E): copy of E read from act
+   36 UL^$B%>C$=?>$CAVFYJPOHYG$O$UL^$B%>C$=?>$CAVFYJPO k=71 cum=0.3591 I=-5,a66 R=-5,a66 self: act(pair) (R switches 0); arena diff-partner pas/act 0/66; with partner HYG$O (53/71, active E): copy of E read from act
+   37 $LU^WP$YH$YH$LU^WP$UC%>C$=?>$ k=67 cum=0.3634 I=-67 R=-67 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $YH$LU^WP$UC%>C$=?>$ (67/67, active E): copy of partner read from cut
+   38 LT^WP$C%>C$=?>$ k=67 cum=0.3676 I=-67 R=-67 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner YG^>C$=?>}Q$A??L$L$L^MPLT^WP$C%>C$=?>$ (52/67, active E): copy of E read from cut
+   39 $HYH$U^$B%>C$=?>$BLVO k=63 cum=0.3716 I=-63 R=-63 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $UL^$B%>C$=?>$ABLVO$HYH$U^$B%>C$=?>$BLVO (35/63, active E): copy of E read from cut
+   40 $UL^$B%>C$=?>DCZVFYPO$HYH$U^$B%>C$=?>$TBB?VO k=62 cum=0.3756 I=a62 R=a62 self: act(pair) (R switches 0); arena diff-partner pas/act 0/62; with partner $HYH$U^$B%>C$=?>$TBB?VO (39/62, active E): copy of E read from act
+   world: of the executors' 5918 exact copies: partner-copiers 0.000, self-copiers 0.411, cut releases 0.589, unclassified 0.000; partner share of copiers 0.000 -> self-copying
+WORLD	I2R2W2F2_WORLD1_RND23	40	0.376	0.538	0.000	0.411	0.589	0.000	0.000	self-copying
+== I2R2W2F2_WORLD1_RND29: 7 executors cover 0.523 of 53354 exact copies (0.002 with I mixed or none, attributed to the active)
+    1 ?$^CBAT^$AB>CM$=C?D>D^D%O k=7413 cum=0.1389 I=-70,a7343 R=-70,a7343 self: act (R switches 0); arena diff-partner pas/act 0/804
+    2 ?$$CBB^$B>CWLN$=?T>D^$ZB%O k=5703 cum=0.2458 I=a5703 R=a5703 self: act (R switches 0); arena diff-partner pas/act 0/722
+    3 $$?CAUA^$TB>CM$=?S>NPPAE^$EWLB%}HO k=4756 cum=0.3350 I=a4756 R=a4756 self: act (R switches 0); arena diff-partner pas/act 0/722
+    4 $$?CAUA^$WB>CM$=?S>PQZD^$VLB%}O k=3735 cum=0.4050 I=a3735 R=a3735 self: act (R switches 0); arena diff-partner pas/act 0/483
+    5 $$?CAUA^$B>C$=?S>NPPZD^$VLB%}O k=2392 cum=0.4498 I=-9,a2383 R=-9,a2383 self: act (R switches 0); arena diff-partner pas/act 0/466
+    6 $$^CAU^$BZ>CM$=U?E>E^$B%O k=2101 cum=0.4892 I=a2101 R=a2101 self: act (R switches 0); arena diff-partner pas/act 0/240
+    7 ?$$CCB^$B>CWLN$=?T>D^$ZB%O k=1818 cum=0.5233 I=a1818 R=a1818 self: act (R switches 0); arena diff-partner pas/act 0/265
+   world: of the executors' 27918 exact copies: partner-copiers 0.000, self-copiers 0.997, cut releases 0.003, unclassified 0.000; partner share of copiers 0.000 -> self-copying
+WORLD	I2R2W2F2_WORLD1_RND29	7	0.523	0.002	0.000	0.997	0.003	0.000	0.000	self-copying
+== I2R2W2F2_WORLD1_RND30: 4 executors cover 0.546 of 38138 exact copies (0.000 with I mixed or none, attributed to the active)
+    1 $=?>$CUC^B>C$=?>$ALUCO%}OZH k=9498 cum=0.2490 I=a9498 R=m9498 self: pas (R switches 1); arena diff-partner pas/act 5696/0
+    2 $=?>CBLUAO%}OZH$ k=4989 cum=0.3799 I=a4989 R=a4989 self: cut (R switches 0); arena diff-partner pas/act 0/1464
+    3 $=?>$CUC^B>C$=?>$LUAO%}OH k=3699 cum=0.4768 I=a3699 R=m3699 self: pas (R switches 1); arena diff-partner pas/act 2436/0
+    4 $=?>$CUC^B>C$=?>$LUAO%}ZH k=2647 cum=0.5463 I=a2647 R=m2647 self: pas (R switches 1); arena diff-partner pas/act 1213/0
+   world: of the executors' 20833 exact copies: partner-copiers 0.761, self-copiers 0.000, cut releases 0.239, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND30	4	0.546	0.000	0.761	0.000	0.239	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND33: 40 executors cover 0.273 of 7586 exact copies (0.808 with I mixed or none, attributed to the active)
+    1 $^$QTRB>C%S$=?>G$^$DGEO$^$DGEO$^$QTRB>C%S$=?>G k=297 cum=0.0392 I=-3,a294 R=-3,a294 self: act(pair) (R switches 0); arena diff-partner pas/act 0/294; with partner $^$DGEO (218/297, active E): copy of E read from act
+    2 $^$DGEO$^$QTRB>C%S$=?>G k=137 cum=0.0572 I=-137 R=-137 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $^$QTRB>C%S$=?>G$^$DGEO$^$DGEO$^$QTRB>C%S$=?>G (80/137, active E): copy of E read from cut
+    3 $^$QTRB>C%S$=?>G$^$DGEO$^$QTRB>C%S$=?>G k=120 cum=0.0730 I=-1,a119 R=-1,a119 self: act(pair) (R switches 0); arena diff-partner pas/act 0/119; with partner $^$DGEO (84/120, active E): copy of E read from act
+    4 TRBGEO^$^TRB>C%S$=?>G k=105 cum=0.0869 I=-105 R=-105 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner ^$^ (28/105, active E): copy of partner read from cut
+    5 $^$QTRB>C%S$=?>G k=98 cum=0.0998 I=-98 R=-98 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $^$DGEO$^$QTRB>C%S$=?>G (96/98, active E): copy of E read from cut
+    6 $^$QTRB>C%S$=?>G$^$DGEO$^$DGEO$^$DGEO$^$QTRB>C%S$=?>G k=84 cum=0.1109 I=a84 R=a84 self: act(pair) (R switches 0); arena diff-partner pas/act 0/84; with partner $^$DGEO (70/84, active E): copy of E read from act
+    7 TRB>C%S$=?>G k=80 cum=0.1214 I=-80 R=-80 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner GEOEOB^$ (15/80, active E): copy of E read from cut
+    8 OTPFOB^$SBU>C%S$=?O>HP} k=79 cum=0.1318 I=-79 R=-79 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner B^$SBU>C%S$=?OOTPFOOTPFOB^$SBU>C%S$=?O>HP} (61/79, active E): copy of E read from cut
+    9 TRB^$GEO^$^TRB>C%S$=?>G k=77 cum=0.1420 I=-77 R=-77 self: cut (R switches 0); arena diff-partner pas/act 0/0
+   10 OTPFOOTPFOOTPFOB^$SBU>C%S$=?O>HP} k=63 cum=0.1503 I=-63 R=-63 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner B^$SBU>C%S$=?OOTPFOOTPFOOTPFOOTPFOB^$SBU>C%S$=?O>HP} (60/63, active E): copy of E read from cut
+   11 $^$QTRB>C%S$=?>G$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$QTRB>C%S$=?>G k=49 cum=0.1567 I=a49 R=a49 self: act(pair) (R switches 0); arena diff-partner pas/act 0/49; with partner $^$DGEO (35/49, active E): copy of E read from act
+   12 OTPFOOTPFOOTPFOB^$SBU>C%S$=?O>HQ} k=49 cum=0.1632 I=-49 R=-49 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner B^$SBU>C%S$=?OOTPFOOTPFOOTPFOOTPFOB^$SBU>C%S$=?O>HQ} (46/49, active E): copy of E read from cut
+   13 ^$^$QTRB>C%S$=?>G$$GE^$^$DGEO^$^$DGEO^$^$QTRB>C%S$=?>G$$GE k=47 cum=0.1694 I=-2,a45 R=-2,a45 self: act(pair) (R switches 0); arena diff-partner pas/act 0/45; with partner ^$^$DGEO (35/47, active E): copy of E read from act
+   14 $^$QTRB>C%S$=?>G$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$QTRB>C%S$=?>G k=42 cum=0.1749 I=-1,a41 R=-1,a41 self: act(pair) (R switches 0); arena diff-partner pas/act 0/41; with partner $^$DGEO (30/42, active E): copy of E read from act
+   15 $^$QTRB>C%S$=?>G$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$QTRB>C%S$=?>G k=42 cum=0.1805 I=a42 R=a42 self: act(pair) (R switches 0); arena diff-partner pas/act 0/42; with partner $^$DGEO (29/42, active E): copy of E read from act
+   16 GGCOT$GETTPBG^$TRA>C%S$=?>G k=38 cum=0.1855 I=-38 R=-38 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner TTPBGGGCOT$GEGGCOT$GETTPBG^$TRA>C%S$=?>G (26/38, active E): copy of E read from cut
+   17 TRBTRBGEO^U$GEO^$^TRB>C%SQ$=?>G k=37 cum=0.1904 I=-37 R=-37 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner ^$^GEO^$^TRB>C%SQ$=?>G (16/37, active E): copy of partner read from cut
+   18 TRBGEO^$^TRB>C%SB$=?>G k=37 cum=0.1952 I=-37 R=-37 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner TRB>C%SB$=?>G (20/37, active E): copy of partner read from cut
+   19 RB^$GEO^$^TRB>C%S$=?>G k=34 cum=0.1997 I=-34 R=-34 self: cut (R switches 0); arena diff-partner pas/act 0/0
+   20 $^$QTRB>C%S$=?>G$^$DGEO$^$DGEO$^$EGEO$^$QTRB>C%S$=?>G k=32 cum=0.2039 I=a32 R=a32 self: act(pair) (R switches 0); arena diff-partner pas/act 0/32; with partner $^$DGEO (27/32, active E): copy of E read from act
+   21 GEOGEO^$TRBTRBTRB^$GEOGEOGEOGEOGEOGEOGEOGEO^$TRBTRBTRBTRBTRB^$GEOD^$^TRB>C%S$=?>G k=30 cum=0.2079 I=-30 R=-30 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner ^$^GEOD^$^TRB>C%S$=?>G (30/30, active E): copy of partner read from cut
+   22 RBTRBGEO^$^TRB>C%S$=?>G k=30 cum=0.2118 I=-30 R=-30 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner TRB^$GEO^$^TRB>C%S$=?>G (12/30, active E): copy of partner read from cut
+   23 $^$QGEO^$^TRB>C%S$=?>G k=30 cum=0.2158 I=-30 R=-30 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner TRB^$GEO^$^TRB>C%S$=?>G (16/30, active E): copy of partner read from cut
+   24 TTPBG^$TRA>C%S$=?>G k=29 cum=0.2196 I=-29 R=-29 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner GGCOT$GETTPBG^$TRA>C%S$=?>G (20/29, active E): copy of E read from cut
+   25 GEO$^$QTRB>C%S$=?>G k=29 cum=0.2234 I=-29 R=-29 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $^$Q (29/29, active E): copy of partner read from cut
+   26 OTPFOOTPFOB^$SBU>C%S$=?O>HP} k=28 cum=0.2271 I=-28 R=-28 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner B^$SBU>C%S$=?OOTPFOOTPFOOTPFOB^$SBU>C%S$=?O>HP} (16/28, active E): copy of E read from cut
+   27 OTPFOOTPFOOTPFOOTPFOOTPFOB^$SBU>C%S$=?O>HP} k=28 cum=0.2308 I=-28 R=-28 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner B^$SBU>C%S$=?OOTPFOOTPFOOTPFOOTPFOOTPFOOTPFOB^$SBU>C%S$=?O>HP} (27/28, active E): copy of E read from cut
+   28 $^$DGEO$^$DGEO$^$QTRB>C%S$=?>G k=28 cum=0.2345 I=-28 R=-28 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner $^$QTRB>C%S$=?>G$^$DGEO$^$DGEO$^$DGEO$^$QTRB>C%S$=?>G (15/28, active E): copy of E read from cut
+   29 ^$^$QTRB>C%S$=?>G$$GE^$^$DGEO^$^$QTRB>C%S$=?>G$$GE k=28 cum=0.2382 I=a28 R=a28 self: act(pair) (R switches 0); arena diff-partner pas/act 0/28; with partner ^$^$DGEO (22/28, active E): copy of E read from act
+   30 GGCOT$GEGGGCOT$GEGGGCOT$GEGTTPB^$TRTA>C%S$=?>G k=27 cum=0.2418 I=-27 R=-27 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner TTPB^$TRTA>C%S$=?>GGGCOT$GEGGGCOT$GEGGGCOT$GEGGGCOT$GEGTTPB^$TRTA>C%S$=?>G (21/27, active E): copy of E read from cut
+   31 TRBGEO^U$GEO^$^TRB>C%SQ$=?>G k=26 cum=0.2452 I=-26 R=-26 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner GEO^U$GEO^$^TRBTRBGEO^U$GEO^$^TRB>C%SQ$=?>G (7/26, active E): copy of E read from cut
+   32 D^$^TRB>C%S$=?>G k=25 cum=0.2485 I=-25 R=-25 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner ^$^ (16/25, active E): copy of partner read from cut
+   33 TRBGEO^$^TRB>C%R$=?>IG k=25 cum=0.2518 I=-25 R=-25 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner TRB^$GEOD^$^TRBX>C%S$=?>G (11/25, active E): copy of partner read from cut
+   34 OTPFOOTPFOOTPFOOTPFOB^$SBU>C%S$=?O>HP} k=24 cum=0.2549 I=-24 R=-24 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner B^$SBU>C%S$=?OOTPFOOTPFOOTPFOOTPFOOTPFOB^$SBU>C%S$=?O>HP} (23/24, active E): copy of E read from cut
+   35 OTPFOB^$SBU>C%S$=?O>HQ} k=24 cum=0.2581 I=-24 R=-24 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner B^$SBU>C%S$=?OOTPFOOTPFOB^$SBU>C%S$=?O>HQ} (19/24, active E): copy of E read from cut
+   36 TTPB^$TRTA>C%S$=?>G k=24 cum=0.2613 I=-24 R=-24 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner GGCOT$GEGTTPB^$TRTA>C%S$=?>G (20/24, active E): copy of E read from cut
+   37 $^$QTRB>C%S$=?>G$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$DGEO$^$QTRB>C%S$=?>G k=23 cum=0.2643 I=-3,a20 R=-3,a20 self: act(pair) (R switches 0); arena diff-partner pas/act 0/20; with partner $^$DGEO (13/23, active E): copy of E read from act
+   38 TRBTRBGEO^$^TRB>C%S$=?>G k=23 cum=0.2673 I=-23 R=-23 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner GEOGEOGEO^$T (5/23, active E): copy of partner read from cut
+   39 ^$^$DGEO^$^$QTRB>C%S$=?>G$$GE k=23 cum=0.2704 I=-23 R=-23 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner ^$^$QTRB>C%S$=?>G$$GE^$^$DGEO^$^$DGEO^$^$QTRB>C%S$=?>G$$GE (13/23, active E): copy of E read from cut
+   40 OTPFOB^$SBU>C%S$=?O>H} k=22 cum=0.2733 I=-22 R=-22 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner B^$SBU>C%S$=?OOTPFOOTPFOB^$SBU>C%S$=?O>H} (18/22, active E): copy of E read from cut
+   world: of the executors' 2073 exact copies: partner-copiers 0.000, self-copiers 0.364, cut releases 0.636, unclassified 0.000; partner share of copiers 0.000 -> self-copying
+WORLD	I2R2W2F2_WORLD1_RND33	40	0.273	0.808	0.000	0.364	0.636	0.000	0.000	self-copying
+== I2R2W2F2_WORLD1_RND35: 2 executors cover 0.523 of 49183 exact copies (0.273 with I mixed or none, attributed to the active)
+    1 FUWXV%%SH=KR$LAO^B>C$=?>Z$LTPA%}OY k=13712 cum=0.2788 I=-4037,a9675 R=-4037,m9675 self: pas (R switches 1); arena diff-partner pas/act 1737/3
+    2 FUXWU%%SHKR$LAO^B>C$=?>Z$LTPA%}OY k=12022 cum=0.5232 I=-4157,a7865 R=-4157,p7865 self: pas (R switches 1); arena diff-partner pas/act 210/0
+   world: of the executors' 25734 exact copies: partner-copiers 0.682, self-copiers 0.000, cut releases 0.318, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND35	2	0.523	0.273	0.682	0.000	0.318	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND39: 12 executors cover 0.515 of 47293 exact copies (0.656 with I mixed or none, attributed to the active)
+    1 >=?>AE$HO^B$=?>E$L%Y k=3129 cum=0.0662 I=a3129 R=m3129 self: pas (R switches 1); arena diff-partner pas/act 1341/0
+    2 $=?>^=^A=?$^^B=>$L%Y k=3126 cum=0.1323 I=m3126 R=m3126 self: pas (R switches 1); arena diff-partner pas/act 1379/0
+    3 $=?>^P^=?>A$$GO^B$=?>E$L%Y k=3124 cum=0.1983 I=a3121,m3 R=m3124 self: pas (R switches 1); arena diff-partner pas/act 941/0
+    4 ^=?>A$CGO^B$=?>$LC%Y k=2623 cum=0.2538 I=m2623 R=m2623 self: pas(pair) (R switches 0); arena diff-partner pas/act 2623/0; with partner ^=?>A$CGO^A$=?>F$LC%Y (538/2623, active E): copy of partner read from pas
+    5 >=?>GAD$HO^B$=?>E$L%Y k=2181 cum=0.2999 I=a2181 R=m2181 self: pas (R switches 1); arena diff-partner pas/act 924/0
+    6 $=?>^U^A=?$^^B>E$L%Y k=2097 cum=0.3442 I=m2097 R=m2097 self: pas (R switches 1); arena diff-partner pas/act 690/2
+    7 $=?>^O^=?>AGO^B$=?>F$L%Y k=1826 cum=0.3828 I=a1567,m259 R=m1826 self: pas (R switches 1); arena diff-partner pas/act 864/0
+    8 $=?>^=^A=?AE^O^B>$L%Y k=1616 cum=0.4170 I=m1616 R=m1616 self: pas (R switches 1); arena diff-partner pas/act 494/0
+    9 $=?>^U^A=?A$^^B?>$L%Y k=1348 cum=0.4455 I=a21,m1327 R=a1,m1347 self: pas (R switches 1); arena diff-partner pas/act 602/0
+   10 ^=?>A$CGO^B$=?>$L%Y k=1306 cum=0.4731 I=m1306 R=m1306 self: pas(pair) (R switches 0); arena diff-partner pas/act 1306/0; with partner ^=?>A$CGO^A$=?>F$LC%Y (340/1306, active E): copy of partner read from pas
+   11 $=?>^O^=?>A$$GO^B$=?>E$L%Y k=1084 cum=0.4961 I=a1084 R=m1084 self: pas (R switches 1); arena diff-partner pas/act 710/0; with partner $=?>Y (401/1084, active E): copy of partner read from pas
+   12 $=?>^=^A=?A$^^B=?>$$L%Y k=902 cum=0.5151 I=a1,m901 R=m902 self: pas (R switches 1); arena diff-partner pas/act 588/0
+   world: of the executors' 24362 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND39	12	0.515	0.656	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD1_RND40: 17 executors cover 0.508 of 50386 exact copies (0.001 with I mixed or none, attributed to the active)
+    1 $=?>^^ACC?Q$^A^BC$=?>$BLP%}OY k=3084 cum=0.0612 I=a3082,m2 R=m3084 self: pas (R switches 1); arena diff-partner pas/act 868/0
+    2 $=?>$^^BC$=?>$BL%}OY k=2248 cum=0.1058 I=a2248 R=m2248 self: pas (R switches 1); arena diff-partner pas/act 1625/0
+    3 $=?>^^ACC$?Q$HA^BC$=?>$LP%NOY k=1733 cum=0.1402 I=a1733 R=m1733 self: pas (R switches 1); arena diff-partner pas/act 405/0
+    4 D=?>$Y^B^ACC$Q=?>DYHA^AC$=?>$BE%}O k=1674 cum=0.1734 I=a1673,m1 R=m1674 self: pas (R switches 1); arena diff-partner pas/act 762/0
+    5 $=?>$Y^A^A$$?$HA^BC$=?>$BLEP%}OY k=1600 cum=0.2052 I=a1600 R=m1600 self: pas (R switches 1); arena diff-partner pas/act 616/0
+    6 $=?>$Y^A^A$?>$HA^BC$=?>$BLEP%}OY k=1554 cum=0.2360 I=a1554 R=m1554 self: pas (R switches 1); arena diff-partner pas/act 686/0
+    7 $=?>$^^B$$=?>$BLO%}OY k=1551 cum=0.2668 I=a1551 R=m1551 self: pas (R switches 1); arena diff-partner pas/act 541/0
+    8 $=?>^^ACC?Q$^A^B$=?>$BLP%}OY k=1535 cum=0.2973 I=a1535 R=m1535 self: pas (R switches 1); arena diff-partner pas/act 546/0
+    9 $=?>$^A^A$$?>$HA^BB$=?>$BLQ%}OY k=1401 cum=0.3251 I=a1401 R=m1401 self: pas (R switches 1); arena diff-partner pas/act 752/0
+   10 $=?>$^^BC$=?>$BLO%}OY k=1324 cum=0.3514 I=a1324 R=m1324 self: pas (R switches 1); arena diff-partner pas/act 882/0; with partner $U?Q$^A^JBC (476/1324, active E): copy of partner read from pas
+   11 $=?>$^BC$=?>$BLO%}OY k=1306 cum=0.3773 I=a1306 R=m1306 self: pas (R switches 1); arena diff-partner pas/act 645/0
+   12 $=?>^^ACC?QD^A^BC$=?>$BLP%}OY k=1302 cum=0.4031 I=a1302 R=m1302 self: pas (R switches 1); arena diff-partner pas/act 361/0
+   13 $=?>$Y^A^A$$?R$HA^BC$=?>$BLEP%}OY k=1192 cum=0.4268 I=a1192 R=m1192 self: pas (R switches 1); arena diff-partner pas/act 660/0
+   14 $=?>^^A$LQ$HA^B$=?>$BLP%}OY k=1156 cum=0.4497 I=a1156 R=m1156 self: pas (R switches 1); arena diff-partner pas/act 473/0
+   15 $=?>$^A^AC$=?>$YN^A^B$=?>$BLEO%OY k=1144 cum=0.4724 I=a1144 R=m1144 self: pas (R switches 1); arena diff-partner pas/act 464/0
+   16 $=?>$Y^A^A$$?Q$HA^BC$=?>$BEP%}O k=918 cum=0.4907 I=a916,m2 R=m918 self: pas (R switches 1); arena diff-partner pas/act 268/1
+   17 $=?>$Y^A^A$$?>$HA^BC$=?>$BLEP%}OY k=896 cum=0.5084 I=a896 R=m896 self: pas (R switches 1); arena diff-partner pas/act 560/0
+   world: of the executors' 25618 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD1_RND40	17	0.508	0.001	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND07: 40 executors cover 0.380 of 57976 exact copies (0.908 with I mixed or none, attributed to the active)
+    1 ^=?>DZUB^A^=>DZUB^BC=L>$ALU%}YH k=1492 cum=0.0257 I=m1492 R=m1492 self: pas (R switches 1); arena diff-partner pas/act 521/0
+    2 ^=?>DZUB^A^=?>DZU^BCU?>$LU%}YH k=1012 cum=0.0432 I=m1012 R=a1,m1011 self: pas (R switches 1); arena diff-partner pas/act 362/1
+    3 ^=?>ZUA^A^=?QDYUC^BC=K>$ALUO%}YH k=999 cum=0.0604 I=m999 R=m999 self: pas (R switches 1); arena diff-partner pas/act 560/0
+    4 ^=?>UB^A^=?QZUB^BC=?>$ALU%YH k=979 cum=0.0773 I=m979 R=m979 self: pas (R switches 1); arena diff-partner pas/act 510/0
+    5 ^=?>DZ^A^=?ZUB^BC=?>$UO%YH k=894 cum=0.0927 I=m894 R=m894 self: pas (R switches 1); arena diff-partner pas/act 482/0
+    6 ^=?>DZV^A^=?ZUB^BC=?>$UO%YH k=812 cum=0.1067 I=m812 R=m812 self: pas (R switches 1); arena diff-partner pas/act 434/0
+    7 ^=?>DZUBW^A^=RDZUB^BC=L>$AUO%}YH k=784 cum=0.1203 I=m784 R=a7,m777 self: pas (R switches 1); arena diff-partner pas/act 334/7
+    8 ^=?>DZUB^A^=?ZUB^BC=?>$UO%YH k=723 cum=0.1327 I=m723 R=m723 self: pas (R switches 1); arena diff-partner pas/act 416/0
+    9 $=?>$FAVP^A?$C^BC$=?>$LU%YH k=694 cum=0.1447 I=a694 R=m694 self: pas (R switches 1); arena diff-partner pas/act 107/0
+   10 $=?>$EAVH^A$?$C^BC$=?>$LU%YH k=649 cum=0.1559 I=a649 R=m649 self: pas (R switches 1); arena diff-partner pas/act 235/0
+   11 ^=?>^A^=?RDZU^BC=?>$LUO%}YH k=643 cum=0.1670 I=m643 R=m643 self: pas (R switches 1); arena diff-partner pas/act 287/0
+   12 ^=?>DZUB^A^=QDZB^BC=L>$ALUO%}YH k=629 cum=0.1778 I=m629 R=m629 self: pas (R switches 1); arena diff-partner pas/act 233/0
+   13 ^=?>DZUB^A^=?>DZU^BCV?>$LUO%YH k=605 cum=0.1883 I=m605 R=a1,m604 self: pas (R switches 1); arena diff-partner pas/act 184/1
+   14 ^=?>ZUB^A^=?DU^BCU?>$UO%}YH k=582 cum=0.1983 I=m582 R=m582 self: pas (R switches 1); arena diff-partner pas/act 305/1
+   15 ^=?>DZB^A^=?RDZU^BCUL>$LUO%YH k=543 cum=0.2077 I=m543 R=m543 self: pas (R switches 1); arena diff-partner pas/act 214/0
+   16 ^=?>D^A^=?RUC^BC=?>$LU%}YH k=528 cum=0.2168 I=m528 R=m528 self: pas (R switches 1); arena diff-partner pas/act 201/0
+   17 $=?>$EAVP^^A$?$CP^BC$=?>$LU%YH k=522 cum=0.2258 I=a522 R=m522 self: pas (R switches 1); arena diff-partner pas/act 124/0
+   18 $=?>$EAV^^A$KC^BC$=?>$LU%YH k=518 cum=0.2347 I=a518 R=m518 self: pas (R switches 1); arena diff-partner pas/act 166/0
+   19 ^=?>D^A^=?RDYUC^BC=>$ALU%}YH k=512 cum=0.2435 I=m512 R=m512 self: pas (R switches 1); arena diff-partner pas/act 278/0
+   20 ^=?>DUA^A^U?QZU^BCB=K>$ZUO%}YH k=503 cum=0.2522 I=m503 R=m503 self: pas (R switches 1); arena diff-partner pas/act 352/0
+   21 ^=?>DZB^A^?>DZU^BC=?>$ALUO%YH k=500 cum=0.2608 I=m500 R=m500 self: pas (R switches 1); arena diff-partner pas/act 339/0
+   22 ^=?>DB^A^T?>UB^BC=>$LUO%}YH k=481 cum=0.2691 I=m481 R=m481 self: pas (R switches 1); arena diff-partner pas/act 260/0
+   23 ^=?>DZUBW^A^=RDZUB^BC=L>$LUO%}YH k=432 cum=0.2766 I=m432 R=m432 self: pas (R switches 1); arena diff-partner pas/act 268/0
+   24 ^=?>DZU^A^=?>ZU^BC=?>$LU%}YH k=425 cum=0.2839 I=m425 R=m425 self: pas (R switches 1); arena diff-partner pas/act 263/0
+   25 ^=?>DZ^A^=?>DZU^BCU?>$LUO%YH k=419 cum=0.2912 I=m419 R=m419 self: pas (R switches 1); arena diff-partner pas/act 243/0
+   26 ^=?>^A^=?RDYVC^BC=>$ALU%}YH k=411 cum=0.2982 I=m411 R=m411 self: pas (R switches 1); arena diff-partner pas/act 258/0
+   27 ^=?>D^A^=?RU^BC=?>$ALU%}YH k=405 cum=0.3052 I=m405 R=m405 self: pas (R switches 1); arena diff-partner pas/act 239/0
+   28 ^=?>DZUBW^A^=>DZUB^BCL>$ALUO%}YH k=399 cum=0.3121 I=m399 R=m399 self: pas (R switches 1); arena diff-partner pas/act 217/0
+   29 ^=?>^A^=?RDZC^BC=?>$CLU%}YH k=399 cum=0.3190 I=m399 R=m399 self: pas (R switches 1); arena diff-partner pas/act 209/0
+   30 ^=?>DZUB^A^?DZU^BCU?>$LUO%}YH k=376 cum=0.3255 I=m376 R=m376 self: pas (R switches 1); arena diff-partner pas/act 208/0
+   31 ^=?>ZUA^A^=?DU^BCU?>$LU%}YH k=359 cum=0.3317 I=m359 R=m359 self: pas (R switches 1); arena diff-partner pas/act 117/0
+   32 ^=?>^A^=?RDZC^BC=?>$BLU%}YH k=350 cum=0.3377 I=m350 R=m350 self: pas (R switches 1); arena diff-partner pas/act 193/0
+   33 ^=?>U^A^=?QZUB^BC=?>$ALU%}YH k=326 cum=0.3433 I=m326 R=m326 self: pas (R switches 1); arena diff-partner pas/act 163/0
+   34 ^=?>DZU^A^=?REZU^BC=>$LUO%}YH k=323 cum=0.3489 I=m323 R=m323 self: pas (R switches 1); arena diff-partner pas/act 221/0
+   35 ^=?>D^A^=?RDZC^BC=?>$ALU%}YH k=315 cum=0.3543 I=m315 R=m315 self: pas (R switches 1); arena diff-partner pas/act 200/0
+   36 ^=?>DZV^A^=?ZUC^BC=?>$UO%H k=313 cum=0.3597 I=m313 R=m313 self: pas (R switches 1); arena diff-partner pas/act 204/0
+   37 ^=?>DZU^A^=?>DZU^BCU?>$LU%}YH k=307 cum=0.3650 I=m307 R=m307 self: pas (R switches 1); arena diff-partner pas/act 175/0
+   38 ^=?>DU^A^=?RDZU^BCU?>$LUO%YH k=300 cum=0.3702 I=m300 R=m300 self: pas (R switches 1); arena diff-partner pas/act 159/0
+   39 ^=?>U^A^=?>U^BC?>$ZLUO%}YH k=296 cum=0.3753 I=m296 R=m296 self: pas (R switches 1); arena diff-partner pas/act 183/0
+   40 ^=?>DZUB^A^=QDZB^BC=L>$ALUO%YH k=285 cum=0.3802 I=m285 R=m285 self: pas (R switches 1); arena diff-partner pas/act 63/0
+   world: of the executors' 22044 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND07	40	0.380	0.908	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND08: 8 executors cover 0.528 of 52524 exact copies (0.393 with I mixed or none, attributed to the active)
+    1 $=?>$$O^BA=?>$U%}YH k=4954 cum=0.0943 I=a4954 R=m4954 self: pas (R switches 1); arena diff-partner pas/act 1784/0
+    2 $=?>$MZBUO^A$?$DAV^BQB$=?>$LUO%}YH k=4369 cum=0.1775 I=a4368,m1 R=m4369 self: pas (R switches 1); arena diff-partner pas/act 1584/1
+    3 $=?>$$P^BBB$=?Z>$U%O}YH k=3917 cum=0.2521 I=a3917 R=m3917 self: pas (R switches 1); arena diff-partner pas/act 2038/0
+    4 $=^?>DDZAMV^BOC$=?>$LP%NO}Y k=3508 cum=0.3189 I=m3508 R=m3508 self: pas (R switches 1); arena diff-partner pas/act 361/1
+    5 $=^?>DP$ZV^BOC$=?>$LP%}}Y k=3366 cum=0.3829 I=-160,m3206 R=-160,m3206 self: pas (R switches 1); arena diff-partner pas/act 240/0
+    6 $=^?>$$ZANV^BOC$=?>$LP%O}}Y k=3285 cum=0.4455 I=a1,m3284 R=m3285 self: pas (R switches 1); arena diff-partner pas/act 1167/1
+    7 $=?>$$O^BBB$=?Z>$U%O}YH k=2450 cum=0.4921 I=a2450 R=m2450 self: pas (R switches 1); arena diff-partner pas/act 1176/0
+    8 $=?>$MABLUO^A$?>$DZV^BQ$=?>$LUO%}PYH k=1867 cum=0.5277 I=a1867 R=m1867 self: pas (R switches 1); arena diff-partner pas/act 659/0
+   world: of the executors' 27716 exact copies: partner-copiers 0.994, self-copiers 0.000, cut releases 0.006, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND08	8	0.528	0.393	0.994	0.000	0.006	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND09: 3 executors cover 0.584 of 49927 exact copies (0.000 with I mixed or none, attributed to the active)
+    1 $=?>$^W=AKB^BY$=?>$C%MP k=12402 cum=0.2484 I=a12402 R=m12402 self: pas (R switches 1); arena diff-partner pas/act 6190/0
+    2 $=?>$^AW=AB^BYB$=?>$C%MP k=10390 cum=0.4565 I=a10389,m1 R=m10390 self: pas (R switches 1); arena diff-partner pas/act 4017/1
+    3 $=?>$^W=AB^BY$=?>$C%MP k=6360 cum=0.5839 I=a6360 R=m6360 self: pas (R switches 1); arena diff-partner pas/act 3079/0
+   world: of the executors' 29152 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND09	3	0.584	0.000	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND19: 8 executors cover 0.504 of 50296 exact copies (0.000 with I mixed or none, attributed to the active)
+    1 ==?>$VBO^BR$=?>$BO%}OB k=4617 cum=0.0918 I=a4617 R=m4617 self: pas (R switches 1); arena diff-partner pas/act 1970/0
+    2 $=?>$^BRB$=?>$BO%NOB k=3791 cum=0.1672 I=a3791 R=m3791 self: pas (R switches 1); arena diff-partner pas/act 1340/0
+    3 CPC=?>$^BRB$=?>$BO%NOB k=3659 cum=0.2399 I=a3659 R=m3659 self: pas (R switches 1); arena diff-partner pas/act 1095/0
+    4 $=?>$BO^B$=?>$BBO%}OB k=2954 cum=0.2987 I=a2954 R=m2954 self: pas (R switches 1); arena diff-partner pas/act 1341/0
+    5 CPC=?>$^BRC$=?>$BO%NOB k=2818 cum=0.3547 I=a2818 R=m2818 self: pas (R switches 1); arena diff-partner pas/act 1629/0
+    6 $=?>$=VBP^BR$=?>S$BO%}}OB k=2649 cum=0.4073 I=a2649 R=m2649 self: pas (R switches 1); arena diff-partner pas/act 815/0
+    7 CPC=?>$BO^BR$=?>$BBO%}OB k=2593 cum=0.4589 I=a2593 R=m2593 self: pas (R switches 1); arena diff-partner pas/act 1144/0
+    8 PC=?>$^BRC$=?>$AO%N k=2288 cum=0.5044 I=a2288 R=m2288 self: pas(pair) (R switches 0); arena diff-partner pas/act 2288/0; with partner CPB=?>$^BRC$=?>$AO%N (1073/2288, active E): copy of partner read from pas
+   world: of the executors' 25369 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND19	8	0.504	0.000	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND24: 23 executors cover 0.505 of 46394 exact copies (0.848 with I mixed or none, attributed to the active)
+    1 ==?>^A=>EBB^BD=?>$X%O=K k=7389 cum=0.1593 I=a1803,m5586 R=m7389 self: pas (R switches 1); arena diff-partner pas/act 3788/0
+    2 ==?>=^A=>DB=B^BD==?>$XB%}UTK k=2571 cum=0.2147 I=a66,m2505 R=m2571 self: pas (R switches 1); arena diff-partner pas/act 903/3
+    3 ==?>=B^A>DB=B^B==?>$B%O k=1549 cum=0.2481 I=a2,m1547 R=m1549 self: pas (R switches 1); arena diff-partner pas/act 765/0
+    4 ==?>^A=>EB=B^BDU?>$X%O=K k=1219 cum=0.2743 I=a727,m492 R=m1219 self: pas (R switches 1); arena diff-partner pas/act 868/0
+    5 ==?>=^A=>D=^BD==?>$XB%O==?}=K k=1061 cum=0.2972 I=a2,m1059 R=m1061 self: pas (R switches 1); arena diff-partner pas/act 571/0
+    6 ==?>=^A>DB=B^BD=?>$XB%O==?}=^A=>DB=B^BDT=?>$XB%O=TK k=934 cum=0.3173 I=a8,m926 R=a1,m933 self: pas (R switches 1); arena diff-partner pas/act 466/1
+    7 ==?>=^A>DB=B^BD?>$XB%O==?}=^A=>DB=B^A$T=?>$XB%O=TK k=844 cum=0.3355 I=a699,m145 R=m844 self: pas (R switches 1); arena diff-partner pas/act 272/0
+    8 ==?>^A=>EBB^BD=?>$X%OTK k=807 cum=0.3529 I=a332,m475 R=m807 self: pas (R switches 1); arena diff-partner pas/act 536/0; with partner ==?}=^A=>DB=B^BDT?>$XB%O=TK (330/807, active E): copy of partner read from pas
+    9 ==?>=^A=>DB=B^BD==?>$XB%O==?}=^B=>DB=B^BDT=?>$XB%O=TK k=694 cum=0.3679 I=a46,m648 R=a1,m693 self: pas (R switches 2); arena diff-partner pas/act 324/1
+   10 ==?>=^AU>DB=B^BD==?>$XB%OUTK k=690 cum=0.3828 I=a3,m687 R=m690 self: pas (R switches 1); arena diff-partner pas/act 397/0
+   11 ==?>=^A=>DB=B^BD==L>$B%O k=650 cum=0.3968 I=m650 R=m650 self: pas (R switches 1); arena diff-partner pas/act 277/1
+   12 ==?>=^A>DB=B^BD=?>$XB%O k=594 cum=0.4096 I=a1,m593 R=m594 self: pas (R switches 1); arena diff-partner pas/act 229/0
+   13 ==?>=^A=>DC=B^BD==?>$XB%O==?}=^A=>DB=B^BDT=L>$XB%=TK k=583 cum=0.4221 I=m583 R=m583 self: pas (R switches 1); arena diff-partner pas/act 303/0
+   14 ==?>=^A>DB=B^BD==?I>$X%==K k=521 cum=0.4334 I=m521 R=m521 self: pas (R switches 1); arena diff-partner pas/act 196/0
+   15 ==?>=^A=>DB=B^BD==L>$XB%O k=463 cum=0.4434 I=-1,m462 R=-1,m462 self: pas (R switches 1); arena diff-partner pas/act 275/0
+   16 ==?>=^A>DB=B^BD=?>$XB%O==?}=^A=>DB=B^BDT=?>$XB%=TK k=447 cum=0.4530 I=a42,m405 R=m447 self: pas (R switches 1); arena diff-partner pas/act 252/0
+   17 ==?>^A=>EB=B^BDU?>$X%OK k=442 cum=0.4625 I=a380,m62 R=m442 self: pas (R switches 1); arena diff-partner pas/act 257/0
+   18 ==?>^A=>EB=B^BDU?>$X%=K k=385 cum=0.4708 I=a241,m144 R=m385 self: pas (R switches 1); arena diff-partner pas/act 307/0
+   19 ==?>^A=>EB=B^BDUL>$X%=K k=362 cum=0.4786 I=a356,m6 R=a1,m361 self: pas (R switches 1); arena diff-partner pas/act 217/1
+   20 ==?>^ATX>DB=B^B$U=?>$XB%OTK k=337 cum=0.4859 I=m337 R=m337 self: pas (R switches 1); arena diff-partner pas/act 259/0; with partner ==?I}=^A=>DB=^BDT=L>$XB%=^TK (128/337, active E): copy of partner read from pas
+   21 ==?>=^A>DB=B^BD=?>$XB%O==?}=^A=>DB=BIADT=?>$XB%O=TK k=326 cum=0.4929 I=a35,m291 R=m326 self: pas (R switches 1); arena diff-partner pas/act 183/0
+   22 ==?>=^A=>DUB^BD==?>$XB%O=?}=^A=>DB=B^BDT=?>$XB%O=TK k=300 cum=0.4994 I=m300 R=m300 self: pas (R switches 1); arena diff-partner pas/act 169/0
+   23 ==?>=^A=>DUB^BD==?>$XB%O=K k=286 cum=0.5055 I=m286 R=m286 self: pas (R switches 1); arena diff-partner pas/act 148/0
+   world: of the executors' 23454 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND24	23	0.505	0.848	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND25: 12 executors cover 0.502 of 45499 exact copies (0.004 with I mixed or none, attributed to the active)
+    1 $=?>=NA^ADE=?>O?YA^BO$=?>U$UBP%}HO k=7560 cum=0.1662 I=a7560 R=a2,m7558 self: pas (R switches 1); arena diff-partner pas/act 3164/2
+    2 $=?>=NA^ADE=?>PLYA^BO$=?>U$UBP%}HO k=2783 cum=0.2273 I=a2783 R=a4,m2779 self: pas (R switches 1); arena diff-partner pas/act 490/4
+    3 D=?>LY^BP$$=?>$UQ%O}H k=2313 cum=0.2782 I=a2313 R=m2313 self: pas(pair) (R switches 0); arena diff-partner pas/act 2313/0; with partner Q=?>IDPYB^BJPC$=?>=$UP%H (1313/2313, active E): copy of partner read from pas
+    4 Q=?>IDPYB^BJPC$=?>=$UP%H k=2171 cum=0.3259 I=a2171 R=m2171 self: pas(pair) (R switches 0); arena diff-partner pas/act 2171/0; with partner D=?>LY^BP$$=?>$UQ%O}H (1270/2171, active E): copy of partner read from pas
+    5 $=?>=NA^ADEU?O?YA^BO$=?>U$UBO%}HO k=1550 cum=0.3599 I=a1550 R=m1550 self: pas (R switches 1); arena diff-partner pas/act 570/0
+    6 Q=?>IDOA^BP$$=?>$UB%O}$HO k=1149 cum=0.3852 I=a1149 R=m1149 self: pas(pair) (R switches 0); arena diff-partner pas/act 1149/0; with partner D=?>DP?YA^AQ$T?>V$UBP%O}HO (467/1149, active E): copy of partner read from pas
+    7 $=?>=$?XA^AD=>$OY^BQ$=?>U$CVB%P k=1000 cum=0.4072 I=a1000 R=m1000 self: pas (R switches 1); arena diff-partner pas/act 19/0
+    8 D=?R>E?YA^BQC$=?>$UAO%}H k=971 cum=0.4285 I=a971 R=m971 self: pas(pair) (R switches 0); arena diff-partner pas/act 971/0; with partner Q=?>DPXB^BQC$=?>U$UB%QHD=?>BRB^>C$=F?>U$BP?JOOOWBBFR=B^}}^HO (165/971, active E): copy of partner read from pas
+    9 Q=?>DPXB^BQC$=?>U$UBP%QH k=925 cum=0.4488 I=a925 R=m925 self: pas(pair) (R switches 0); arena diff-partner pas/act 925/0; with partner D=?>DYA^B$$=?>$UAO%}H (119/925, active E): copy of partner read from pas
+   10 Q=?>JDOA^BP$$=?>=$UBP%O}$HO k=915 cum=0.4690 I=a915 R=m915 self: pas(pair) (R switches 0); arena diff-partner pas/act 915/0; with partner D=?>DPLYT^BPD$=?>$UBP%}HQ=?>BRB^>C$=?>UBP?JOOOWBBER=A^>CO}^HO (162/915, active E): copy of partner read from pas
+   11 $=?>$?YA^A=>DOA^BP$=?>UZ$UBP%HO k=856 cum=0.4878 I=a856 R=m856 self: pas (R switches 1); arena diff-partner pas/act 291/0
+   12 $=?>=$?YA^A=>DOXA^BP$$=?>U$UBP%}HO k=671 cum=0.5025 I=a671 R=m671 self: pas (R switches 1); arena diff-partner pas/act 46/0
+   world: of the executors' 22864 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND25	12	0.502	0.004	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND28: 6 executors cover 0.535 of 60221 exact copies (0.002 with I mixed or none, attributed to the active)
+    1 $=?$=Q?>$AO^BC$=?>$L%ROY k=6744 cum=0.1120 I=a6744 R=m6744 self: pas (R switches 1); arena diff-partner pas/act 2350/0
+    2 ?$$LA^B>C$=?I>$LIG%OPY k=6575 cum=0.2212 I=a6575 R=p6575 self: pas (R switches 1); arena diff-partner pas/act 927/0
+    3 $=?>$IG%OPY k=5456 cum=0.3118 I=a5456 R=a5456 self: act (R switches 0); arena diff-partner pas/act 0/1623
+    4 $=?>$A^AO^BC$=?>IO$L%>}Y k=4830 cum=0.3920 I=-16,a4814 R=-16,a159,m4655 self: pas (R switches 1); arena diff-partner pas/act 1569/159
+    5 $=?>$B^A^BC$=?>G$L%OY k=4541 cum=0.4674 I=a4541 R=m4541 self: pas (R switches 1); arena diff-partner pas/act 806/0
+    6 $=?>$HA^BC$=?>$L%Y k=4083 cum=0.5352 I=a4083 R=m4083 self: pas (R switches 1); arena diff-partner pas/act 1736/0
+   world: of the executors' 32229 exact copies: partner-copiers 0.830, self-copiers 0.169, cut releases 0.000, unclassified 0.000; partner share of copiers 0.831 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND28	6	0.535	0.002	0.830	0.169	0.000	0.000	0.831	partner-copying
+== I2R2W2F2_WORLD3_RND29: 6 executors cover 0.519 of 46125 exact copies (0.001 with I mixed or none, attributed to the active)
+    1 $=?>CLUQ%OX$ULBO^BSBJ$=?>ECMHB^PGNYH k=7698 cum=0.1669 I=a7698 R=a7698 self: cut (R switches 0); arena diff-partner pas/act 0/759
+    2 B=?>V$LUJQ%NO=?>$BBRO^BC$=?>OY k=4622 cum=0.2671 I=a4622 R=m4622 self: pas (R switches 1); arena diff-partner pas/act 1801/0
+    3 B=?>V$LUJQ%NO=?>$BBRO^BC$=?>Y k=4434 cum=0.3632 I=a4434 R=m4434 self: pas (R switches 1); arena diff-partner pas/act 1560/0
+    4 $=?>$LUQ%X$=B^BSC$=?>DLU$IPGNYH k=2587 cum=0.4193 I=a2587 R=m2586,p1 self: pas (R switches 1); arena diff-partner pas/act 979/0
+    5 $=?>$LUQ%X$TB^BSC$=?>DLU$IPGNYH k=2402 cum=0.4714 I=a2402 R=m2397,p5 self: pas (R switches 1); arena diff-partner pas/act 451/0
+    6 B=?>V$LUJQ%NO=?>$BBRO^BC$=?>PY k=2211 cum=0.5193 I=a2211 R=m2211 self: pas (R switches 1); arena diff-partner pas/act 1094/0
+   world: of the executors' 23954 exact copies: partner-copiers 0.679, self-copiers 0.000, cut releases 0.321, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND29	6	0.519	0.001	0.679	0.000	0.321	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND31: 40 executors cover 0.339 of 1153 exact copies (0.997 with I mixed or none, attributed to the active)
+    1 LUBOZHOYUBOZHOYYUBOZHOYUBOYHOLUBOZHOYUBOYHOXLUBOYHO?UBOZHOYHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXMUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXLUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXLUBOYHOLU>BOZHOYHO?UBOYHOXLUBOYHO?UUBOZHOYHOYUBOYGOKUBPZHOBOYHO?VIBOYHOXLUBOYHOLUBOZHOYYHOBLUBORJXUVR^WREBMUBL%OI>C$===?N>$ k=24 cum=0.0208 I=-24 R=-24 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner YHOBLUBORJXUVR^WRE$BMUBL%OI>C$===?N>$ (11/24, active E): copy of partner read from cut
+    2 YHO?HO?UBOYHOYLUBOYHOLVBOZHOYUBOYHOH?UBOYHOYLUBOYHOBOZHOYYHO?UBOYHOYLUBOYHOLVBOZHOYUBOYHOH?UBOYHOYLUBOYHOBOZHOYUBOYHOBOZHOUBOYHOYLUBOYHOBOHOYUBOYHOLUBJZHOYHOYLUBOYHOH?UBOYHOYLUBOYHOBOHOYLUBOYHOH?UBPYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOLVBOZHOYHOBLWBPOYHOYLUOYHO?UBOJYHOXLUBOYHOBOZHOOXHOBLUBOJRXVUD^LRWWRECMUBL%OI>C$===?N>$ k=18 cum=0.0364 I=-18 R=-18 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner UBOYHOYLUBOYHOBOHOYLUBOYHOH?UBOYHOYLUBOYHOBOZHOYUBOYHOBOZHOYYHOYLUBOYHOBOHOYLUBOYHOH?UBOYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOLVBOZHOYHOBLWBPOYHOYLUOXHO?UBOJYHOXLUBOYHOBOZHOOXHOBLUBOJRXVUD^LRWWRE$MUBL%OI>C$===?N>$ (16/18, active E): copy of partner read from cut
+    3 HOUBOYHOHOYLUBOYHOW?UBOZHOLUBOYHP?UBOZHOLUBIZHOLVBOYHOXUBPYHYLUBOYHO?UBOZHOUBOYHO?UBOYHOYLUBOZHOLVBOZHOYBOYHO?UBOYHOXRLUBOYHOLUBOZHOYOYLUBOZHOLVAOZHOYUBOZHOLUBOYHO?UBOZHOLUBIZHOYLVBOYHOXUBPYHOYMUBOYHO?UBOZHOUBOHO?UBOYHOYLUBOZHOLVAOZHOYUBOYHOXRLUBOYHOLUBOHOYYHOYLUBYGO?UBPZHOBOYHO?UBOYHOXRLUBOYHOLUBOAHOYUBOYHOXRLUBOYHOLUBOZHOYYHO?CUBOYHOLQBOYHOYLUBOYHOYVUBPYHOYLUBYGO?UBPZHOBOYHO?UBOYHOXSLUBOYHOLUBOZHOYYHOBLUORJXUVUR^RWRE$BMUBL%OI>C$===?>$ k=15 cum=0.0494 I=-15 R=-15 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner JRJXUVUXR^RWWRE$ (15/15, active E): copy of partner read from cut
+    4 HO?UBOYHOYLUBOZHOUBPYHOYLUBOYHO?UBOZHOUBOYHO?UBOYHOYLUBOZHOMVBOZHOHPBLUBOJRJXUVUX^RWWRE$BMUBL%I>C$===?N>$ k=13 cum=0.0607 I=-13 R=-13 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner JRJXUVUXR^RWWRE$ (13/13, active E): copy of partner read from cut
+    5 HO?UBOYHOLUBJYHOLUBPOZHLUOYHODLUBOYHOLUBJYHOLUBOOZHYHOLUBPZHHOLUBOYGPHOLUBYHOUB?YHOLUOYHODLUBOYHOLUBJYHOLUBPOZHHOALUBUDYS^LRWRME$BMUV%BOI>C$===?>=BJK k=13 cum=0.0720 I=-13 R=-13 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner UB? (13/13, active E): copy of partner read from cut
+    6 UBL%PI>C$===?N>D k=12 cum=0.0824 I=-12 R=-12 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner HOY (11/12, active E): copy of E read from cut
+    7 UBOYHOZLUBYHOLVBOZHOYHOZLUBOZHOLUBOZHOYUBOYGOZZLUBYHOLVBOZHOHOYLBOYHOH?UBOQZHOOUOYHO?UBOYHOZLUBYHOLVBOZHOYHYKOTBLUBOJRIYQUVUEXS^LRWVSE$BMUBL%OI>C$===?N>UX$ k=12 cum=0.0928 I=-12 R=-12 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner UBL%PI>C$===?N>D (8/12, active E): copy of partner read from cut
+    8 OOBLWBOOYHOYLUBOYHO?UBOYHOYLUBOYHOBOZHLUBOYHO?UBOYHOYLUBOYHOBOZHLUBOYHOLUBJYHOLUBPOZHYHODLUBYHOLUBJXHOLUBPOZHUAYHOUB?YHOLVOYHOLUBOYHOLUBJYHOLUBPOZHUBYHOLUOYHODLOYHOLUBJYHOLUBPOZHHOLUCYDHOUBYHOLUOYHODLUCOYHOLUBJYHOLUBPOZHOHOYLUBOYHO?UBOYHOYLUBOYHOBOZHLUBOYHOLUBJYHOLUBPOZHYHODLUBYHOLUBJXHOLUBPOZHUAYHOUB?YHOLVOYHOLUBOYHOLUBJYHOLUBPOZHUBYHOLUOYHODLOYHOLUBJYHOLUBPOZHHOLUCYDHOUBYHOLUOYHODLUCOYHOLUBJYHOLUBPOZHOUBOYHO?UBOYHOYLUBOYHOBOZHOOYHOYLUBOYHOBOZHOYHOLUBJYHOLUBPOZHYUBOYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOBOZHOOYHOYLUBOYHOBOZHOYYHOBLWBOOYHOYLUBOYHO?UBOYHOYLUBOYHOBOZHOYHOYLUBOYHO?UBOYHOYLVBOYHOBOZHBOYHOLUBJYHOLUBPOZHOYBLWBOYHOYLUBOYHO?UBOYHOYLVBOYHOBOZHBOYHOLUBJYHOLUBPOZHOYUGBOYHOYLUBOYHOLBOZHOYHOBLWBPOYHOYLUOYHO?UBOJYHOXLUBOYHOBOZHOOXHOBLUBOJRXVUD^LRWWREMUBL%OI>C$===?N>$ k=11 cum=0.1023 I=-11 R=-11 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner HOLUBOYHOLUBJYHOLUBPOZHUBYHOUB?HOLUOYHOUBOYHOLUBJYHOLUCPOZHHOLUBPOZHUBJYHOLUCPOZHHOYLUBOYHO?UBOYHOYLUBOYHOBOZHLUBOYHOLUBJYHOLUBPOZHYHODLUBYHOLUBJXHOLUBPOZHUAYHOUB?YHOLVOYHOLUBOYHOLUBJYHOLUBPOZHUBYHOLUOYHODLOYHOLUBJYHOLUBPOZHHOLUCYDHOUBYHOLUOYHODLUCOYHOLUBJYHOLUBPOZHOUBOYHO?UBOYHOYLUBOYHOBOZHOOYHOYLUBOYHOBOZHOYHOLUBJYHOLUBPOZHYUBOYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOBOZHOOYHOYLUBOYHOBOZHOYYHOBLWBOOYHOYLUBOYHO?UBOYHOYLUBOYHOBOZHOYHOYLUBOYHO?UBOYHOYLVBOYHOBOZHBOYHOLUBJYHOLUBPOZHOYBLWBOYHOYLUBOYHO?UBOYHOYLVBOYHOBOZHBOYHOLUBJYHOLUBPOZHOYUGBOYHOYLUBOYHOLBOZHOYHOBLWBPOYHOYLUOYHO?UBOJYHOXLUBOYHOBOZHOOXHOBLUBOJRXVUD^LRWWRE$MUBL%OI>C$===?N>$ (10/11, active E): copy of partner read from cut
+    9 LUBOZYHOLUBOZHHOLUB?YHOLUBPYHOLUBOZYHOLUBOZHHOLOYHODLUBOYHPLUBKYHOLUBPOZHHOLBYHOUBYHOLUOYHODLUBOYHOLUBJXHOLUBPOZHHOZLUBVDYS^LRWRME$BMU%BOI>C$===?X>=BK? k=11 cum=0.1119 I=-11 R=-11 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner LUBUDYSW^LRWME$ (11/11, active E): copy of partner read from cut
+   10 UBOYHOYLUBOYHOBOZHOYYHO?UBOYHOYLUBOYHOLVBOZHOYUBOYHOH?UBOYHOYLUBOYHOBOZHOYYHO?UBOYHOYLUBOYHOLVBOZHOYUBOYHOH?UBOYHOYLUBOYHOBOZHOYUBOYHOBOZHOUBOYHOYLUBOYHOBOHOYUBOYHOLUBJZHOYHOYLUBOYHOH?UBOYHOYLUBOYHOBOHOYLUBOYHOH?UBPYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOLVBOZHOYHOBLWBPOYHOYLUOYHO?UBOJYHOXLUBOYHOBOZHOOXHOBLUBOJRXVUD^LRWWRECMUBL%OI>C$===?N>$ k=11 cum=0.1214 I=-11 R=-11 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner OZLUAUDZS^LRWSJME$BMU%BOI>C$===?>=BJK (10/11, active E): copy of partner read from cut
+   11 LUBOYHOHOLUBYHONUB?YHOLUBOYHOLFUBOHHOLUBOYHOHOLUBYHOUB?XHO?UOYHOLUBOYHQOLUBYGOLUBPOZHYHOA?UBUCYS^?RXRE$BMU%OI>C$====?>$=JKK k=11 cum=0.1310 I=-11 R=-11 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner VUR^RVWRE$BMUBL%PI>C$===?N>$ (11/11, active E): copy of partner read from cut
+   12 OYHOYVUBPYHOYLUBYGO?UBPZHOBOYHO?UBOYHOXSLUBOYHOLUBOZHOYYHOBLUORJXUVUR^RWRE$BMUBL%OI>C$===?>$ k=11 cum=0.1405 I=-11 R=-11 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner BMUBL%PIQ>C$===?N>D (7/11, active E): copy of partner read from cut
+   13 LUBOYHOYYHOYLBOYHOYLUBOYHOYVUCPYHOYLUBOYHOW?UBOZHOLUBIZHOYLVBOYHOXUBPYHOYMUBOYHO?UBOZHOUBOHO?UBOYHOYLUBOZHOLVAOZHOYHLUBOJRJXUVUXS^JRWWRE$BMUBL%I>C$===?N>$ k=11 cum=0.1500 I=-11 R=-11 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner BMUBL%I>C$==?N>$ (11/11, active E): copy of partner read from cut
+   14 LUBOYHOLUBOZHOYYHOYLUBYGO?UBOZHOBOZHO?UBOYHGOYRLUBOYHOLUBOZHOYLUBOYHOYVUBPYHOYLUBOYHOW?UBOZHOHOYLUBYHOLVBOHOZYGOYLUBOYHOZVUBPYHOYLUBOYHOV?UBOZHOHOYLUBYHOLVBOHOZYGOYLUBOYHOZVUBPYHOYLUBOYHOW?UBOZHOBOYHO?UBOYHOXLUNBOYHOLUBOZHYYHOBLUBOJRJYVUR^RWWRE$BMUBL%PI>C$===?N>D k=11 cum=0.1596 I=-11 R=-11 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner RKXUVUR^RWRE$ (11/11, active E): copy of partner read from cut
+   15 HOLUBZHHOMUBYHOLUB?YHOLOYHOLUBOZHLUB?YHOLUOYHOLUBOZHHOLUB?YHOLUOYHOLUBOZHUZHOLUB?YHOLUBOYHOLUBZHHOMUBYHOLUB?YHOLOYHOLUBOZHYGOZMZUBOYHOLUBOZHYHOZLUCDYR^LRWXRF$BMU%BOI>CD===?>E$=BKA k=10 cum=0.1683 I=-10 R=-10 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner LUB (10/10, active E): copy of partner read from cut
+   16 HOYLUBYGOLUBOZHOBOZHO?UBOYHOXRLUBOYHOLUBOZHOYHOBOYHO?UBOYHOXRLUBOYHOLUBOZHOYHOLUBOYHOLUBOZHOYUBOYHOXRLUBOYHOLUBOZHOYHO$YLUBYGO?UBPZHOBOYO?UBOYHOXRLUBOYHOLUBOZHOYLVBOZHOLUBOZHOYLUBOYHOLUBGOLUBPOZGUBOYHOLCUOBOYHOLQBOYHOYLUBOYHOYVUBPYHOYLUBYGOLUBOZHOBOZHO?UBOYHOXRLUBOYHOLUBOZHOYYHOBLUORJXUVUR^RCWRE$BMUBL%OI>C$===?>$ k=10 cum=0.1769 I=-10 R=-10 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner BMUBL%PIQ>C$===?N>D (10/10, active E): copy of partner read from cut
+   17 UBL%I>C$===?N>$ k=10 cum=0.1856 I=-10 R=-10 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner HOY (5/10, active E): copy of E read from cut
+   18 HOLUBZHHOMUBYHOLUB?YHOLOYHOLUBOZHLUB?YHOLUOYHOLUBOZHHOLUB?YHOLUOYHOLUBOZHUZHOLUB?YHOLUBOYHOLUBZHHOMUBYHOLUB?YHOLOYHOLUBOZHYGOZMZUBOYHOLUBOZHYHOZLUCDYR^LRWXRF$BMU%BOI>C$===?>E$=BKA k=10 cum=0.1943 I=-10 R=-10 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner LUB (10/10, active E): copy of partner read from cut
+   19 UBOYHOYLUBOYHOBOZHOYYHO?UBOYHOYLUBOYHOLVBOZHOYUBOYHOH?UBOYHOYLUBOYHOBOZHOYUBOYHOBOZHOUBOYHOYLUBOYHOBOHOYUBOYHOLUBJZHOYHOYLUBOYHOH?UBOYHOYLUBOYHOBOHOYLUBOYHOH?UBPYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOLVBOZHOYHOBLWBPOYHOYLUOYHO?UBOJYHOXLUBOYHOBOZHOOXHOBLUBOJRXVUD^LRWWRECMUBL%OI>C$===?N>$ k=10 cum=0.2029 I=-10 R=-10 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner LUBUDZS^LRWSJME$BMU%BOI>C$===?>=BJK (10/10, active E): copy of partner read from cut
+   20 HOLUB?YHOUBOYHOHUBOYHOHLUBOYHO?UCOZHHOLUB?YHOLUBOYHOLUBOYHOLUBOYHHOLUB?YHOLUBOAHOZLUBOYHOLUBOZHHOLUB?YHOLUBOZHOLUB?YHOUBYHOHHOZMVBEY^LWREBBU%BOI>C$===?>D$=BK k=9 cum=0.2108 I=-9 R=-9 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner UBOYHOLUBOYHOLUBOYHHOLUB?YHOLUBOAHOZLUBOYHOLUBOZHHOLUB?YHOLUBOZHOLUB?YHOUBYHOHHOZMVBEY^LWREB$BU%BOI>C$===?>D$=BK (9/9, active E): copy of partner read from cut
+   21 UB?YHOLUBOYHOHOLUAYHOLNU?YHOLUBOYHOMUBOZHOUBOYHOXLUBOYHOLUBOZHOYYHPYLUBOYHOW?UBOZHOLUBOYHOMUBOZHOUBOYHOXLUBOYHOLUBOZHOYUB?YHOLUBOYHOHOLUAYHOLNU?YHOLUBOYHOMUBOZHOLUFBOYHO?BOZHOXYHOBLUBOJRJXVUR^RVWRE$BMUBL%PI>C$===?N>$ k=9 cum=0.2186 I=-9 R=-9 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner JRJXUVUR^RWW$ (9/9, active E): copy of partner read from cut
+   22 UBPYHOYLUBOYHO?UBOZHOHOLVBOYOYLUBOYHO?UBOZHOLUBIZHOYLVBOYHOXUBPYHOYMUBOYHO?UBOZHOUBOHO?UBOYHOYLUBOZHOLVAOZHOYHOYLUBOYHOLVBOYOYLUBOYHO?UBOZHOLUBIZHOYLVBOYHOXUBPYHOYMUBOYHO?UBOZHOUBOHO?UBOYHOYLUBOZHOLVAOZHOYHLUBOJRJXUVUXS^JRWWRE$BMUB%I>C$===?N>$ k=9 cum=0.2264 I=-9 R=-9 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner BMUBL%I>C$===?N>$ (8/9, active E): copy of partner read from cut
+   23 UBL%OI>C$===?>$ k=9 cum=0.2342 I=-9 R=-9 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner HOY (8/9, active E): copy of E read from cut
+   24 UBOYHOYLUBOYHOBOZHOYYHOYLUBOYHO?UBOYHOYLUBOYHOBOZHOUBOXHOYLUBOYHOLVBOYHOYHOBLWBOOYHOYLUBOYHO?UBOYHOYLUBOYHOBOZHOBOZHOYLUBOYHOBOAHOHOKUBOXHOYLUBOYHOLVBOYHOYHOBLWBOOYHOYLUBOYHO?UBOYHOYLUBOYHOBOZHOXHOBLUBOJRXVUD^LRWWRE$BMUBL%OI>C$===?N>$ k=9 cum=0.2420 I=-9 R=-9 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner JRXVUD^LRWWRE$ (9/9, active E): copy of partner read from cut
+   25 YHOZLUBOYHOBOZHLUOYHODLUBOYHOMUBIXHOLUBPPZHUBYHOUB?YHOLUOYHOLBOYHOLUBJYHOLUBPOZHLUOYHODLUBOYHOMUBIXHOLUBPPZHUBYHOUB?YHOLUOYHOLBOYHOLUBJYHOLUBPOZHLUBPOAHUB?YHOLUOYHODLUBOYHOMUBIXHOLUBPPZHUBYHOUB?YHOLUOYHOLBOYHOLUBJYHOLUBPOZHYHOZLUBUYS^LRWRE$BMU%BPLI>C$===?>UBK k=8 cum=0.2489 I=-8 R=-8 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner LUBUYS^LRWRE$BMU%BPLI>C$===?>=BK (8/8, active E): copy of partner read from cut
+   26 UBOYHOXLUBOYHO?UBOZHOYHOYLUBOYHO?UBPZHOBOYHO?UBOYHOXLUAOYHO?UBOZHOYUBOYHOXLUSNBOYHOLUBOZZHUBOYHOXLUNBOYHOLUBOZHYYHBLUBOJRJXUVUR^RWW$BMUBL%I>C$===?N>D k=8 cum=0.2559 I=-8 R=-8 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner VUR^RVWRE$BMUBL%PI>C$===?N>$ (8/8, active E): copy of partner read from cut
+   27 UBOYGOXYHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXMUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXLUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXLUBOYHOLU>BOZHOYHO?UBOYHOXLUBOYHO?UUBOZHOYHOYUBOYGOKUBPZHOBOYHO?VIBOYHOXLUBOYHOLUBOZHOYYHOBLUBORJXUVR^WREBMUBL%OI>C$===?N>$ k=8 cum=0.2628 I=-8 R=-8 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner HO?UBOYHOXLUBOYHO?UUBOZHOYUBOYHOXLUBOYHOLUBOZHOYHOYUBOYGOKUBPZHOBOYHO?VBOYHOXLUBOYHOLUBOZHOYYHOBLUBORJXUVR^WRE$BMUBL%OI>C$===?N>$ (5/8, active E): copy of partner read from cut
+   28 HOYUBOYHOLUBOZHOYUBOYHOXLUBOYHO?UBOZHOYHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXMUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXLUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXLUBOYHOLU>BOZHOYHO?UBOYHOXLUBOYHO?UUBOZHOYHOYUBOYGOKUBPZHOBOYHO?VIBOYHOXLUBOYHOLUBOZHOYYHOBLUBORJXUVR^WREBMUBL%OI>C$===?N>$ k=8 cum=0.2697 I=-8 R=-8 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner HOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXMUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFULBOZHHO?UBOYHOXLUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXLUBOYHOLU>BOZHOYHO?UBOYHOXLUBOYHO?UUBOZHOYHOYUBOYGOKUBPZHOBOYHO?VBOYHOXLUBOYHOLUBOZHOYYHOBLUBYORJXUVR^WRE$BMUBL%OI>C$===?N>$ (8/8, active E): copy of partner read from cut
+   29 HOBLBOOYHOYLUBOYHO?UBOYHOYLUBOYHOBOZHOYHOLUBJYHOLUBPOZHYHOBLWBOOYHOYLUBOYHO?UBOYHOYLUNBOYHOAOZHOOXHOBLUBOJRXVUD^LRWWREDBMUBL%OI>C$===?N>$ k=8 cum=0.2767 I=-8 R=-8 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner BOYHOYLUBOYHOBOYHOYHOBLWBOOYHOYLUBOYHO?UBOYHOYLUAOYHOBOZHOYOYHOBOZHOUBOYHO?UBOYHOYLVBOYHOBOYHOYHPBLWBOOYHOYLUBOYHO?UBOYHOYLUBOYHOBOZHOYHOBLUBOJRXVUD^LRXWRPE$BMUBL%CPI>CD===?N>$ (8/8, active E): copy of partner read from cut
+   30 HOH?UBOYHOYLUBOYHOBOZHOYUBOYHOBOZHOUBOYHOYLUBOYHOBOHOYUBOYHOLUBJZHOYHOYLUBOYHOH?UBOYHOYLUBOYHOBOHOYLUBOYHOH?UBPYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOLVBOZHOYHOBLWBPOYHOYLUOYHO?UBOJYHOXLUBOYHOBOZHOOXHOBLUBOJRXVUD^LRWWRECMUBL%OI>C$===?N>$ k=7 cum=0.2827 I=-7 R=-7 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner LUBOYHOBOZHOYYHODLUBOYHOLUBJYHOLUBPOZHLUBOYO?TUBOYHOYLUBOYHOBOZHOYBLWBOYHOYLUBOYHO?UBOYHOYLUBOYHOBOZOOXHOBLUDBOJRXVUD^LSWWREL$AMUBL%OI>C$===?N>$ (7/7, active E): copy of partner read from cut
+   31 LHOYUBOYHOH?UBOYHOYLUBOYHOBOZHOYUBOYHOBOZHOUBOYHOYLUBOYHOBOHOYUBOYHOLUBJZHOYHOYLUBOYHOH?UBOYHOYLUBOYHOBOHOYLUBOYHOH?UBPYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOLVBOZHOYHOBLWBPOYHOYLUOYHO?UBOJYHOXLUBOYHOBOZHOOXHOBLUBOJRXVUD^LRWWRECMUBL%OI>C$===?N>$ k=7 cum=0.2888 I=-7 R=-7 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner YHODLUBOYHOLUBJYHOLUBPOZHLUBOYO?TUBOYHOYLUBOYHOBOZHOYBLWBOYHOYLUBOYHO?UBOYHOYLUBOYHOBOZOOXHOBLUDBOJRXVUD^LSWWREL$AMUBL%OI>C$===?N>$ (5/7, active E): copy of partner read from cut
+   32 HOYLUBOYHOBOZHOYYHO?UBOYHOYLUBOYHOLVBOZHOYUBOYHOH?UBOYHOYLUBOYHOBOZHOYYHO?UBOYHOYLUBOYHOLVBOZHOYUBOYHOH?UBOYHOYLUBOYHOBOZHOYUBOYHOBOZHOUBOYHOYLUBOYHOBOHOYUBOYHOLUBJZHOYHOYLUBOYHOH?UBOYHOYLUBOYHOBOHOYLUBOYHOH?UBPYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOLVBOZHOYHOBLWBPOYHOYLUOYHO?UBOJYHOXLUBOYHOBOZHOOXHOBLUBOJRXVUD^LRWWRECMUBL%OI>C$===?N>$ k=7 cum=0.2949 I=-7 R=-7 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner HODLUCOYHOLUBJYHOLUBPOZHHOUBYHOLUOYHODLUCOYHOLUBJYHOWLUBPOZHOYHOH?UXBOYHOYLUBOYHOBOZHOYUBOYHOYLUBOYHOBOZHOYHO?UBOYHOYLUBOYHOLVBOZHOYHOBLWBPTOYHOYLUOYHO?UBOJYHOXLUBOYHOCOZHOOXHOBLUBOJRXVUD^LRWWRE$MUBL%OI>C$===?N>$ (3/7, active E): copy of partner read from cut
+   33 HOLUBOZHOYUBOYHOXLUBOYHO?UBOZHOYHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXMUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXLUBOYHOLUBOZHOYLUBYHOLNUB?YHOLUBOYHOLFUBOZHHO?UBOYHOXLUBOYHOLU>BOZHOYHO?UBOYHOXLUBOYHO?UUBOZHOYHOYUBOYGOKUBPZHOBOYHO?VIBOYHOXLUBOYHOLUBOZHOYYHOBLUBORJXUVR^WREBMUBL%OI>C$===?N>$ k=7 cum=0.3010 I=-7 R=-7 self: cut (R switches 0); arena diff-partner pas/act 0/0; with partner HOYLUBOYHO?UBOZHOBOYHO?UBOYHOXLUBOYHO?UBOZHOYHOZLUBOYGO?UBOZHOBOYHO?UBOYHOXLUBOYHOLUBOZHOYYHOBLUBORKXUVR^RWRE$BMUBL%OI>C$===?N>$ (5/7, active E): copy of partner read from cut
+   34 LUBYHOLMUA?YHOLUBOYHPLAUBPZHUBYHOLUB?YHOLVBOYHOLUBOZHYHOLUBOZHLUB?YHOLVBOYHOLUBOZHYHOLVUB?YHOLUBOYHOHOLUBYHONUB?YHOLUBOYHOLFUBOHHOLUBOYHOHOLUBYHOUB?XHO?UOYHOLUBOYHQOLUBYGOLUBPOZHYHOA?UBUCYS^?RXRE$BMU%OI>C$====?>$=JKK k=7 cum=0.3070 I=-7 R=-7 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner UVUR^RWW$KBMUL%I>C$===?N>D (5/7, active E): copy of partner read from cut
+   35 UBYHOLUB?YHOLUOYHOLUAYHO?UBZHLUBYHOLUBLYHOLUOHLUOYHEOUBOZHLUBYHOLUBLYHOLUOHYHOLUOYHO?UBOZHLUBYHOLUB?YHOLUOHYHOZLVBEY^LWVREB$NCU%BOI>C$===?>$$K=BK k=7 cum=0.3131 I=-7 R=-7 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner LUB (7/7, active E): copy of partner read from cut
+   36 YOYLUBOYHOLVBOZHOYUBPYHOYLUBOYHO?UBOZHOUBOYHO?UBOYHOYLUBOZHOLVBOZHOYHOLUBIZHOLVBOYHOXUBPYHOYLUBOYHO?UBOZHOUBOYHO?UBOYHOYLUBOZHOLVBOZHOYHOYLUBOYHOLUBOZHOYUBOZHOYLUBOYHOLUBOZHOYYHOZLUBOYHOLUBOZHOYHO?UBOYHOYLUBTOZHOLVBOZHOYUBOZHOZLUBOYHOLUBOZHOYHOBLUBOJCRJXUVUDR^LRWXSF$BMUBL%PI>C$===?N> k=6 cum=0.3183 I=-6 R=-6 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner BMUBL%I>C$===?N>$ (6/6, active E): copy of partner read from cut
+   37 HOYBIZHOYLVBOYHOXUBOYHOYLUBOYHO?UBOZHOUBOYHO?UAOYHOYLUBOYHOLWBOZHOYHOYUBIZHOYLVBOYHOXUBOYHOYLUBOYHO?UBOZHOUBOYHO?UAOYHOYLUBOYHOLWBOZHOYYHOLUBIZHOYLVBOYHOXUBOYHOYLUBOYHO?UBOZHOUBOYHO?UBOYHOYLUBOYHOLVBOZHOYHPBLUBOJRJXUVUX^RWWRE$BMUBL%I>C$===?N>$ k=6 cum=0.3235 I=-6 R=-6 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner BMUBL%I>C$===?N>$ (6/6, active E): copy of partner read from cut
+   38 LUBOYHOLBOYHOYLUBOYHOYVUCPYHOYLBOYHOV?UBOZHOBUOYHO?UBOHOXLUNBOYHOLUBOZHYYHOBLUAOJRJXUVUR^RWW$BMUBL%PI>C$===?N>D k=6 cum=0.3287 I=-6 R=-6 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner BLUBL%PI>C$===?N>D (5/6, active E): copy of partner read from cut
+   39 LUBOYHO?UBOZHOUBOYHOZLUBYHOLVBOZHOYYHO?UBOZHOLVBOZHOYLUBOZHOLVBOZHOYYHOLUBOYHOYLUBOYHOLUBOZHOYUBOYHOYLUBOZHOLVBOZHOYUBOYHOLVBOZHOYLUBOZHOYUBOYHOZLUBYHOLVBOZHOYUBZHOYUAOYHOZLUBYHOLVBOZHOYUBCOYHO?UBPYHOZLUBYHOLVAOAHOYUBOYHOYLUBPYHOLVCOAHOYHO?UBOYHOYLUBOYHOLVBOZHOYHOBLUBOJRIXUVUKXR^RWWRE$BMUBL%OI>C$===?N> k=6 cum=0.3339 I=-6 R=-6 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner JRJXUVUXR^RWWRE$BMUBL%I>C$===?N>$ (6/6, active E): copy of partner read from cut
+   40 UCPYHOYLUBOYHOW?UBOZHOHOYMUBOYHOLUBOZHOUBOHO?UBOYHOYLUBOZHOLVAOZHOYUB?YHOLUBOYHOHOLUAYHOLNU?YHOLUBOYHOMUBOZHOYYHOYLUBOYHOW?UBOZHOLUBOYHOYOYLUAOYHOW?UBOZHOU?YHOLUBOYHOMUBOZHOYYHOYLUBOYHOW?UBOZHOLUBOYHOYOYLUAOYHOW?UBOZHOU?YHOLUBOYHOMUBOZHOYLUBOYHOMUBOZHOYYHOYLUBOYHOW?UBOZHOLUBOYHOYOYLUAOYHOW?UBOZHOU?YHOLUBOYHOMUBOZHOYHOLUBOYHOHOLUAYHOLNU?YHOLUBOYHOMUBOZHOLUFBOYHO?OZHOXYHOBLUBOJRJXVUR^RVWRE$BMUBL%PI>C$===?N>$ k=6 cum=0.3391 I=-6 R=-6 self: cut(pair) (R switches 0); arena diff-partner pas/act 0/0; with partner UVUR^RWV$ (6/6, active E): copy of partner read from cut
+   world: of the executors' 391 exact copies: partner-copiers 0.000, self-copiers 0.000, cut releases 1.000, unclassified 0.000; partner share of copiers nan -> no copiers
+WORLD	I2R2W2F2_WORLD3_RND31	40	0.339	0.997	0.000	0.000	1.000	0.000	nan	no copiers
+== I2R2W2F2_WORLD3_RND32: 9 executors cover 0.523 of 37471 exact copies (0.045 with I mixed or none, attributed to the active)
+    1 $=?>$=^BB$=?>$ZUO%}OXNH k=4623 cum=0.1234 I=a4623 R=m4623 self: pas (R switches 1); arena diff-partner pas/act 1792/0
+    2 $=?>$=^BB$=?>$ZUO%}OYNH k=4236 cum=0.2364 I=a4236 R=m4236 self: pas (R switches 1); arena diff-partner pas/act 1763/0
+    3 $=?>$?=^BC$=?>$AO%}OYN k=1936 cum=0.2881 I=a1936 R=m1936 self: pas (R switches 1); arena diff-partner pas/act 650/0
+    4 $=?>$=^BB$=?>$ZUO%}ONH k=1836 cum=0.3371 I=a1836 R=m1836 self: pas (R switches 1); arena diff-partner pas/act 219/0
+    5 $=?>$T^BC$=?>$ZUO%}ONH k=1757 cum=0.3840 I=a1757 R=m1757 self: pas (R switches 1); arena diff-partner pas/act 615/0
+    6 $=?>$AU^A?>$Z=^A$=?>$AU^A?>$Z=^BRC$=?>$CUO%}OW}H k=1545 cum=0.4252 I=a1545 R=m1545 self: pas (R switches 1); arena diff-partner pas/act 280/0
+    7 $=?>$=^BB$=?>$ZUO%NOXNH k=1275 cum=0.4592 I=a1275 R=m1275 self: pas (R switches 1); arena diff-partner pas/act 298/0
+    8 $=?R$=?C=?>AAT?R$AU^BRC$=?>$UP%OMH k=1212 cum=0.4916 I=a1212 R=m1212 self: pas(pair) (R switches 0); arena diff-partner pas/act 1212/0; with partner $=?RDA^AUT?$$UZH (702/1212, active E): copy of partner read from pas
+    9 $=?>$=^BB$=?>$ZUO%}OXMH k=1182 cum=0.5231 I=a1182 R=m1182 self: pas (R switches 1); arena diff-partner pas/act 224/0
+   world: of the executors' 19602 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND32	9	0.523	0.045	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND33: 3 executors cover 0.502 of 46553 exact copies (0.000 with I mixed or none, attributed to the active)
+    1 ==?>?$LCQ^B$=?>$LO%OOY k=9275 cum=0.1992 I=a9275 R=m9275 self: pas (R switches 1); arena diff-partner pas/act 3694/0
+    2 $=?>$=O^B$=?>$AL%N k=9019 cum=0.3930 I=a9019 R=m9019 self: pas (R switches 1); arena diff-partner pas/act 4366/0
+    3 $=?>$=O^B$=?>$A%N k=5087 cum=0.5022 I=a5087 R=m5087 self: pas (R switches 1); arena diff-partner pas/act 3216/0
+   world: of the executors' 23381 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND33	3	0.502	0.000	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND35: 3 executors cover 0.517 of 50905 exact copies (0.000 with I mixed or none, attributed to the active)
+    1 $=?D>^BR$=?J>E$FZL%Y k=10195 cum=0.2003 I=a10195 R=m10195 self: pas (R switches 1); arena diff-partner pas/act 4483/0
+    2 $=$E=?D>$U^B$=D?J>E$AL%Y k=9329 cum=0.3835 I=a9329 R=m9329 self: pas (R switches 1); arena diff-partner pas/act 3614/1
+    3 =$=DD=?D>U^BR$=D?J>E$L%Y k=6785 cum=0.5168 I=a6785 R=m6785 self: pas (R switches 1); arena diff-partner pas/act 3006/0
+   world: of the executors' 26309 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND35	3	0.517	0.000	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND39: 4 executors cover 0.518 of 26033 exact copies (0.002 with I mixed or none, attributed to the active)
+    1 $=?L>$CCMO^B>CA$=?>$CL%P k=6996 cum=0.2687 I=a6996 R=m6584,p412 self: pas(pair) (R switches 0); arena diff-partner pas/act 6996/0; with partner $=?JDBL^AP (3455/6996, active E): copy of partner read from pas
+    2 $=?LQ$XCCLO^B>CA$=?>$$CM%P k=3011 cum=0.3844 I=a3011 R=m2990,p21 self: pas(pair) (R switches 0); arena diff-partner pas/act 3011/0; with partner $=?Q (747/3011, active E): copy of partner read from pas
+    3 $=?$=?L>$XCCLO^BCZ$=?>D$CL%O$=?}DBLAP k=2332 cum=0.4740 I=a2332 R=m2332 self: pas (R switches 1); arena diff-partner pas/act 1683/0
+    4 $=?LQ$XCCMO^B>CA$=?>$CL%P k=1138 cum=0.5177 I=a1138 R=m1005,p133 self: pas(pair) (R switches 0); arena diff-partner pas/act 1138/0; with partner $=?U}$CLHCC (359/1138, active E): copy of partner read from pas
+   world: of the executors' 13477 exact copies: partner-copiers 1.000, self-copiers 0.000, cut releases 0.000, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND39	4	0.518	0.002	1.000	0.000	0.000	0.000	1.000	partner-copying
+== I2R2W2F2_WORLD3_RND40: 9 executors cover 0.516 of 47274 exact copies (0.001 with I mixed or none, attributed to the active)
+    1 $=?>$YUJB^ACDEQ$$K=BO^B$=?>$COCA%}OHP k=5084 cum=0.1075 I=a5084 R=m5084 self: pas (R switches 1); arena diff-partner pas/act 2894/0
+    2 $=?>$$==BO^BC$=?>$UCOA%}OYHPB k=3821 cum=0.1884 I=-30,a3791 R=-30,m3791 self: pas (R switches 1); arena diff-partner pas/act 1541/0
+    3 O?=?>$=$YBO^%AB?=?>$U$YCO^BB$=?>$COA%OYHP k=3430 cum=0.2609 I=a3430 R=m3430 self: pas (R switches 1); arena diff-partner pas/act 1241/0
+    4 ?=?>$=$YBO^BB$=?>$UCO%OYHP k=2751 cum=0.3191 I=a2751 R=m2751 self: pas (R switches 1); arena diff-partner pas/act 1220/0
+    5 $=?>$YUB^ACDEQ$$J=BO^B$=?>$COCZ%OHP k=2612 cum=0.3744 I=a2612 R=m2612 self: pas (R switches 1); arena diff-partner pas/act 901/0
+    6 $=?>D$$?>$YUO^BKB$=?>$CNUC%}OOH k=2019 cum=0.4171 I=a2019 R=m2019 self: pas (R switches 1); arena diff-partner pas/act 1395/0
+    7 $=?>$$?>$UO^BKB$=?>$CNUC%}OOH k=1628 cum=0.4515 I=a1628 R=m1628 self: pas (R switches 1); arena diff-partner pas/act 414/0
+    8 $=?>$YUJB^ACDEQ$$K=BO^B$=?>$COCZ%}OHP k=1615 cum=0.4857 I=a1615 R=m1615 self: pas (R switches 1); arena diff-partner pas/act 992/0
+    9 O?=?>$=$YBO^%AB?=?>$UYCO^BB$=?>$COA%OYHP k=1427 cum=0.5159 I=a1427 R=m1427 self: pas (R switches 1); arena diff-partner pas/act 406/0
+   world: of the executors' 24387 exact copies: partner-copiers 0.999, self-copiers 0.000, cut releases 0.001, unclassified 0.000; partner share of copiers 1.000 -> partner-copying
+WORLD	I2R2W2F2_WORLD3_RND40	9	0.516	0.001	0.999	0.000	0.001	0.000	1.000	partner-copying
+SUMMARY {'partner-copying': 31, 'self-copying': 3, 'no copiers': 1}

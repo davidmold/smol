@@ -55,3 +55,110 @@ the active", not a mixture of templates.
 
 Hypothesis (founder not traced here): this is the founder's scheme (`^B` R to partner, write on own
 tail, cut) with `>C` lost, and the first pass replaced `>C` as the way to put W at the end.
+
+## All 35 survivors (extension, 16 Dec 2026)
+
+The original founder's 35 I2R2W2F2 survivors (`worlds35.txt`, alive in `t2c/results/worlds.tsv`).
+The window ends at 2M, as above. Read-only on aida. In vitro: local `smol-react`, POINTERS 2222,
+mutation off.
+
+- `survey.py` (aida) lists executors in order of exact copies made, until they cover ≥ 50% of the
+  world's exact copies, with at most 40 per world. Each row gives the executor's I and R codes, its
+  most frequent partner and the arena check.
+  - **Deviation from net_family:** where I was mixed or no copy instruction ran (I `-`), net_family
+    gives no executor. Here the copy goes to the active, on whose strand execution starts. Without
+    this, 9 worlds could not reach 50%, because most of their exact copies have I mixed. The column
+    "I mixed/none" gives that share.
+- `classify.py` traces each executor with itself (seeds 1–3, via `trace.py`). The class comes from
+  the exact copy of the executor:
+  - **pas** (partner-copier): every product symbol was read from the passive;
+  - **act** (self-copier): every product symbol was read from the active;
+  - **cut:** some or all of the product was never written. It is a piece of a reactant cut loose: a
+    dimer's half, or the whole active cut at 0 after one in-place `=`. It is not a copy.
+- Where the executor's most frequent arena partner is another species, `classify.py` traces that
+  pair too, and the class comes from the pair if the self trace gives no exact copy.
+- An executor's copies with I `-` count as cut releases whatever its class. The arena check counts
+  only rows where a copy instruction ran.
+- Every executor got the same class on all three seeds.
+- World call, among the pas and act copies: partner-copying if pas ≥ 0.8, self-copying if
+  pas ≤ 0.2, else mixed.
+- Outputs: `survey_out.tsv`, `classify_out.txt` (per executor) and `summary_out.txt` (`summary.py`).
+
+Shares are of the listed executors' exact copies. "cover" is their share of the world's exact copies.
+| world | executors | cover | I mixed/none | partner-copiers | self-copiers | cut releases | arena diff-partner: = passive / = active | call |
+|---|---|---|---|---|---|---|---|---|
+| WORLD1 RND01 | 16 | 0.519 | 0.115 | 1.000 | 0.000 | 0.000 | 10987 / 4 | partner-copying |
+| WORLD1 RND02 | 1 | 0.656 | 0.001 | 1.000 | 0.000 | 0.000 | 2486 / 0 | partner-copying |
+| WORLD1 RND03 | 2 | 0.600 | 0.088 | 1.000 | 0.000 | 0.000 | 10448 / 1 | partner-copying |
+| WORLD1 RND04 | 8 | 0.532 | 0.007 | 1.000 | 0.000 | 0.000 | 11670 / 11 | partner-copying |
+| WORLD1 RND07 | 18 | 0.501 | 0.151 | 0.970 | 0.000 | 0.030 | 11080 / 166 | partner-copying |
+| WORLD1 RND08 | 6 | 0.505 | 0.639 | 1.000 | 0.000 | 0.000 | 8331 / 0 | partner-copying |
+| WORLD1 RND11 | 1 | 0.718 | 0.062 | 1.000 | 0.000 | 0.000 | 2837 / 0 | partner-copying |
+| WORLD1 RND14 | 1 | 0.505 | 0.001 | 1.000 | 0.000 | 0.000 | 3230 / 0 | partner-copying |
+| WORLD1 RND15 | 3 | 0.527 | 0.001 | 1.000 | 0.000 | 0.000 | 10642 / 0 | partner-copying |
+| WORLD1 RND17 | 5 | 0.566 | 0.006 | 1.000 | 0.000 | 0.000 | 11986 / 8 | partner-copying |
+| WORLD1 RND19 | 6 | 0.526 | 0.038 | 0.991 | 0.000 | 0.009 | 5426 / 0 | partner-copying |
+| WORLD1 RND20 | 19 | 0.510 | 0.242 | 1.000 | 0.000 | 0.000 | 9970 / 1 | partner-copying |
+| WORLD1 RND21 | 8 | 0.521 | 0.168 | 1.000 | 0.000 | 0.000 | 11796 / 6 | partner-copying |
+| WORLD1 RND22 | 40 | 0.383 | 0.978 | 0.952 | 0.000 | 0.048 | 10240 / 9 | partner-copying |
+| WORLD1 RND23 | 40 | 0.376 | 0.538 | 0.000 | 0.411 | 0.589 | 0 / 2430 | self-copying |
+| WORLD1 RND29 | 7 | 0.523 | 0.002 | 0.000 | 0.997 | 0.003 | 0 / 3702 | self-copying |
+| WORLD1 RND30 | 4 | 0.546 | 0.000 | 0.761 | 0.000 | 0.239 | 9345 / 1464 | partner-copying |
+| WORLD1 RND33 | 40 | 0.273 | 0.808 | 0.000 | 0.364 | 0.636 | 0 / 754 | self-copying |
+| WORLD1 RND35 | 2 | 0.523 | 0.273 | 0.682 | 0.000 | 0.318 | 1947 / 3 | partner-copying |
+| WORLD1 RND39 | 12 | 0.515 | 0.656 | 1.000 | 0.000 | 0.000 | 12462 / 2 | partner-copying |
+| WORLD1 RND40 | 17 | 0.508 | 0.001 | 1.000 | 0.000 | 0.000 | 11114 / 1 | partner-copying |
+| WORLD3 RND07 | 40 | 0.380 | 0.908 | 1.000 | 0.000 | 0.000 | 10487 / 10 | partner-copying |
+| WORLD3 RND08 | 8 | 0.528 | 0.393 | 0.994 | 0.000 | 0.006 | 9009 / 3 | partner-copying |
+| WORLD3 RND09 | 3 | 0.584 | 0.000 | 1.000 | 0.000 | 0.000 | 13286 / 1 | partner-copying |
+| WORLD3 RND19 | 8 | 0.504 | 0.000 | 1.000 | 0.000 | 0.000 | 11622 / 0 | partner-copying |
+| WORLD3 RND24 | 23 | 0.505 | 0.848 | 1.000 | 0.000 | 0.000 | 11962 / 7 | partner-copying |
+| WORLD3 RND25 | 12 | 0.502 | 0.004 | 1.000 | 0.000 | 0.000 | 13024 / 6 | partner-copying |
+| WORLD3 RND28 | 6 | 0.535 | 0.002 | 0.830 | 0.169 | 0.000 | 7388 / 1782 | partner-copying |
+| WORLD3 RND29 | 6 | 0.519 | 0.001 | 0.679 | 0.000 | 0.321 | 5885 / 759 | partner-copying |
+| WORLD3 RND31 | 40 | 0.339 | 0.997 | 0.000 | 0.000 | 1.000 | 0 / 0 | no copiers |
+| WORLD3 RND32 | 9 | 0.523 | 0.045 | 1.000 | 0.000 | 0.000 | 7053 / 0 | partner-copying |
+| WORLD3 RND33 | 3 | 0.502 | 0.000 | 1.000 | 0.000 | 0.000 | 11276 / 0 | partner-copying |
+| WORLD3 RND35 | 3 | 0.517 | 0.000 | 1.000 | 0.000 | 0.000 | 11103 / 1 | partner-copying |
+| WORLD3 RND39 | 4 | 0.518 | 0.002 | 1.000 | 0.000 | 0.000 | 12828 / 0 | partner-copying |
+| WORLD3 RND40 | 9 | 0.516 | 0.001 | 0.999 | 0.000 | 0.001 | 11004 / 0 | partner-copying |
+
+Summary: **31 of 35 worlds mainly partner-copying, 3 mainly self-copying (WORLD1 RND23, RND29,
+RND33), none mixed, and 1 with no copiers (WORLD3 RND31).**
+
+Executor classes: 298 partner-copiers, 36 self-copiers, 96 cut. The arena check, by in-vitro class,
+counts copies with a different-species partner that equal the passive or the active:
+
+| class | = passive | = active |
+|---|---|---|
+| partner-copiers | 291,924 | 235 |
+| self-copiers | 0 | 8,509 |
+| cut | 0 | 2,387 |
+
+So the in-vitro class matches the arena for all but 235 copies, under 0.1%.
+
+Notes:
+- **Lowest partner share:** among the partner-copying worlds it is 0.830, in WORLD3 RND28. That
+  world has one self-copying executor, `$=?>$IG%OPY`.
+- **Cut releases:** they are a quarter to a third of the listed executors' exact copies in WORLD1
+  RND30 (0.239), WORLD1 RND35 (0.318) and WORLD3 RND29 (0.321).
+  - In WORLD1 RND30 they come from one executor, `$=?>CBLUAO%}OZH$`. With itself it runs one `=`
+    (an in-place rewrite of position 0), then `%` at position 0 releases the whole active ("active
+    destroyed").
+  - In WORLD1 RND35 they are the executors' copies with I `-`, where no copy instruction ran.
+- **WORLD1 RND23 and RND33:**
+  - Their self-copiers are long molecules, dimer-like with two copies of a code block. Each copies
+    itself onto the tail of a short passive, usually a 4-symbol `$HYO`, `$HYGO` or `$HYH…` piece.
+  - Their cut executors are those molecules' halves, released by cuts. That is why these are the
+    two worlds where "cover" stops at the 40-executor cap.
+  - For WORLD1 RND23 these self-copiers carry most of the world's I `a`, R `a` (other/act) copies
+    in the C3 windows.
+- **WORLD3 RND31:** 1153 exact copies in the window, and every listed one is a cut release (I `-`)
+  from very long molecules. This is the world with no eligible C3 copies.
+- **Worlds with I mixed in most copies** (e.g. WORLD1 RND22 0.978, WORLD3 RND07 0.908): their
+  executors, traced, are partner-copiers like the rest. Copies with I mixed are attributed to the
+  active, as above.
+
+Reading (observed): in 31 of the 35 survivors, the main executors copy their passive partner (the
+other/act route of the founder's level), and the arena agrees. Self-copying (same/act) dominates
+only in WORLD1 RND29 and in the two dimer-like worlds, WORLD1 RND23 and RND33.
