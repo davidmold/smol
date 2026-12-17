@@ -45,6 +45,43 @@ The text below incorporates this amendment.
   They can disagree on a small, skewed effect, so only one of them may decide.
 - t2_confirm.py already decides this way (column `confirmed` = Holm p < 0.05). The code is unchanged.
 
+## Post-hoc note (16 Dec 2026, written after the confirmatory results; not an amendment)
+
+**This note was written after the results were known.** It changes no test, endpoint or decision.
+
+The C3 note below calls the standard condition I2R2W2F2 other/act for the original and P16. That
+label comes from the in-vitro map of the founder molecules (`irmap_<founder>.tsv`). It was measured
+in the arena: placed exact copies of each point's abundant species in the three C3 windows (10k
+steps ending at 1.5M, 1.75M and 2M), from exec.tsv, read-only from `~/gpuruns/tango/t2c` with the
+frozen scripts. Copies with I mixed or none are kept.
+
+- **P16:** the standard survivors copy **same/act**: 0.999 of exact copies, and every world ≥ 0.989.
+- **Original:** the standard survivors mostly copy with **R changing strand mid-copy**: R mixed
+  0.846; pure other/act 0.072.
+
+The C3 tests use measured self and hypercycle shares, so their results are unchanged. Only the
+description of what C3 compares for these two founders is corrected:
+- for P16, C3 compares an other/act arm with a standard whose survivors copy same/act;
+- for the original, it compares an other/act arm with a standard whose survivors mostly copy with R
+  mixed.
+
+| I2R2W2F2 survivors | exact copies | R a / p / m | I a / p / m / – | main I–R levels |
+|---|---|---|---|---|
+| P16, 40 worlds | 2,917,399 | 0.999 / 0.001 / 0.000 | 0.999 / 0.001 / 0.000 / 0.000 | same/act 0.999 |
+| original, 35 worlds | 2,530,742 | 0.054 / 0.072 / 0.846 | 0.855 / 0.000 / 0.117 / 0.029 | I a + R mixed 0.729; I and R mixed 0.116; other/act 0.072 |
+| S16 (reference), 40 worlds | 2,610,980 | 0.999 / 0.000 / 0.001 | 0.999 / 0.000 / 0.001 / 0.000 | same/act 0.999 |
+
+Codes: a = the active's strand, p = the passive's, m = changed mid-copy, – = no copy instruction
+ran. Shares are weighted by copies.
+
+Per world:
+- **P16:** all 40 worlds ≥ 0.989 same/act. The largest departures are same/pas 0.011 (WORLD3
+  RND06) and no copy instruction 0.010 (WORLD3 RND15).
+- **Original:** R is mixed in most copies in 30 of the 35 survivors (≥ 0.99 in 17). I is also
+  mixed in some, up to 0.86 (WORLD1 RND22). Mostly other/act only in WORLD1 RND23 (0.88), partly in
+  RND35 (0.44) and RND19 (0.35). Same/act in WORLD1 RND29 (1.00). WORLD3 RND31 has no eligible
+  copies (its missing C3 value).
+
 ## Founders and their I–R levels
 
 The four founders are original, sr4, P16 and S16, with the sequences and plain start of the T2 arms
