@@ -1337,6 +1337,97 @@ conditions × 40), 829 alive at 2M. 33 of the 2120 non-viable worlds are also al
     minority (38/170).
 - **sr4** remains the outlier: its fatal booms show no parasite rise (p 1).
 
+## T2 batch 2, arm padsr4 (sr4pad): analysis results, v3 (17 Dec 2026; complete 20:16 UTC)
+
+Same v3 code as the other arms (exploratory; docs/tango_confirmatory.md); in-vitro map
+irmap_sr4pad. It gives the same I-R level per condition as sr4. Reports:
+`experiments/tango/t2b2/padsr4/`. The arm is sr4 with 19 inert junk letters, so a copy takes about
+231 steps, as for the original seed (sr4: 173). There are 1440 worlds in scope (36 viable
+conditions × 40): 1388 alive at 2M and 52 extinct. No non-viable world is alive. 85 worlds are
+byte-identical to the matched world of another condition (mostly F1 pairs differing only in W);
+they are flagged, not removed.
+
+**Survival by I-R level** (CMH over layout-seed units; every world):
+
+| level | conds | WORLD1 | WORLD3 | all | sr4 (all) |
+|---|---|---|---|---|---|
+| same/act (self-copiers) | 16 | 320/320 | 320/320 | 640/640 | 640/640 |
+| same/pas (I0R0) | 4 | 79/80 | 74/80 | 153/160 | 153/160 |
+| other/act (I1/I2 R0) | 8 | 134/160 | 142/160 | 276/320 | 233/320 |
+| other/pas (I0 R1/R2) | 8 | 160/160 | 159/160 | 319/320 | 319/320 |
+
+- other/act is still the lowest level: vs same/act p 9e-22, vs other/pas p 2e-11 (OR 0.009),
+  vs same/pas p 0.002 (OR 3.4). Same vs other strand pooled: 793/800 vs 595/640 (OR 8.4, p 8e-10).
+- same/pas is below same/act (p 1e-6) and below other/pas (p 0.004), as in sr4.
+- Within other/act: I1 = I2 (137/160 vs 139/160, p 0.86).
+- **Layout: no significant difference.** In other/act, WORLD3 vs WORLD1 is 142 vs 134 of 160
+  (p 0.26); I1 p 0.65, I2 p 0.35. sr4's WORLD3 > WORLD1 (p 0.0004) is not repeated.
+- **More other/act worlds survive than in sr4:** 276/320 vs 233/320 (Fisher p 3e-5, OR 2.3). The
+  rise is in WORLD1 (134 vs 102 of 160, p 7e-5; WORLD3 142 vs 131, p 0.11). The two arms share
+  layout-seed units, so the Fisher test, which treats them as independent, is descriptive only.
+  Padding the copy time (the only difference) goes with fewer R0 deaths. Why is untested.
+- **Per R0 condition** (40 each): I1R0W1F1 34, I1R0W1F2 36, I1R0W2F1 37, I1R0W2F2 30,
+  I2R0W1F1 37, I2R0W1F2 35, I2R0W2F1 34, I2R0W2F2 33.
+  - I2R0 vs control I2R2W2F2 (40/40), McNemar per condition: W1F1 p 0.25, W1F2 p 0.063, W2F1
+    p 0.031, W2F2 p 0.016. Two of four are below 0.05 (uncorrected). The pooled p of 1e-6 reuses
+    control worlds and is optimistic.
+  - I2R0 F1 vs F2: pooled 71/80 vs 68/80, 9 vs 6 discordant, McNemar p 0.61. **Not
+    significant** (sr4 not tested this way; P16 p 0.0014, S16 p 0.14).
+  - W1 vs W2 (F pooled): 72/80 vs 67/80, p 0.27.
+- **Death:** 52 extinct, median at 0.90M steps (range 0.12M–1.96M): 44 other/act, 7 same/pas, 1
+  other/pas. R0 deaths at t50: parasitic share 0.72, cross-family 0.67. Parasitic share rose by
+  t50 in 30/32 R0 deaths, but by the peak in only 9/32.
+- **Boom control:** 31 fatal booms; 21 of 52 extinct worlds have none (22 unresolved and 3 fall
+  booms excluded). Only 9 fatal booms are the world's first.
+  - First booms, CMH by condition × peak quartile (edges 10864, 11710, 12052): 8 informative
+    strata, parasitic rose 0/9 fatal vs 4/150 survived, MH OR 0, **p 1**. Non-copier rose 4/9 vs
+    53/150, OR 2.1, p 0.59.
+  - All booms: 19 strata, parasitic rose 10/31 vs 66/981, OR 7.4, p 9e-7; cross-family rose OR
+    13, p 4e-11; non-copier OR 2.8, p 0.014. Booms of one world are not independent, so the
+    first-boom test is the clean one, and it shows nothing. The power is low: 9 fatal first booms.
+- **Regimes** (cycle rule):
+  - other/act survivors (276): replicator 247, collapsed 29, **network 0**.
+  - The arm's only network is same/pas, I0R0W2F2_WORLD3_RND03.
+  - other/pas: replicator 242, collapsed 77. same/act: replicator 621, collapsed 19. Control:
+    replicator 35, collapsed 5.
+  - Under the v2 rule (no cycle): other/act network 8, other/pas 51; none has a family cycle.
+- **Late survivors vs control** (seed-matched Wilcoxon; 8 testable other/act conditions):
+  - self share lower in 8/8 (median 0.59 vs 0.76);
+  - parasitic higher in 8/8 (0.19 vs 0.02), mostly same-family (0.14; cross-family 0.04);
+  - cross-family copy share higher in 8/8 (0.03 vs 0.00);
+  - abundant families higher in 7/8 (3 vs 2);
+  - mutual + hypercycle lower in 4/8 (0.10 vs 0.16; hypercycle about 0);
+  - novelty a_all − null: no condition higher than control, 1/8 lower. Above the null in 138/276
+    other/act worlds vs 21/40 control.
+- **Formation** (net_track, cycle required): no world reaches two-family onset (0 of 1388; sr4: 2).
+- **^A bound** (459 toggleable-I worlds): median 0, max 0.98, 10 worlds > 0.05 (sr4: max 0.20,
+  3 worlds).
+- **Coverage < 0.5:** 175 of 27760 survivor windows, 76 of 6546 boom windows, 0 of 188 death
+  windows.
+
+**padsr4 vs sr4 and the other arms:**
+- **Same as sr4:**
+  - Deaths are concentrated in other/act; same/act and other/pas almost all survive.
+  - same/pas loses a few worlds.
+  - I1 = I2.
+  - No boom-control separation on first booms (sr4 p 1, padsr4 p 1).
+  - Networks are essentially absent (sr4 2, padsr4 0 in other/act).
+  - Every other-strand condition has more parasitism and cross-family copying than the control.
+- **Different from sr4:**
+  - Fewer other/act deaths (276 vs 233 of 320 survive).
+  - WORLD3 > WORLD1 is gone.
+  - The all-booms parasite rise separates fates (p 9e-7; sr4 p 0.45). That test is not the clean
+    one.
+- **Against P16, S16 and batch 1:** padsr4 is, with sr4, the arm whose fatal first booms show no
+  parasite rise (batch 1 p 0.021, P16 p 0.015, S16 p 0.039). R0 deaths still show the parasitic
+  share rising by t50. The rise comes after the peak, not before it.
+
+**Not significant:** first-boom control; I2R0 F1 vs F2; I1 vs I2; layout within other/act;
+I2R0W1F1 and I2R0W1F2 vs control. **Significant:** other/act deaths (vs every other level),
+same/pas < same/act, I2R0W2F1 and I2R0W2F2 below control (uncorrected), higher parasitism and
+cross-family copying in every other-strand condition, higher other/act survival than sr4
+(descriptive).
+
 ## Confirmatory results (16 Dec 2026; docs/tango_confirmatory.md with amendments 1–2)
 
 The analysis ran unchanged from frozen copies, 21:35–22:16 UTC:

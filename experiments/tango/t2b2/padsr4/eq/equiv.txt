@@ -1,0 +1,413 @@
+worlds: 3240 (81 conditions x 40 layout-seed units)
+distinct worlds: 1906; condition equivalence classes (all 40 worlds identical): 54
+  T1-viable: 36 conditions, 1440 worlds, 1357 distinct; 36 classes; alive at 2M 1388 worlds, 1311 distinct
+  T1-non-viable: 45 conditions, 1800 worlds, 549 distinct; 18 classes; alive at 2M 0 worlds, 0 distinct
+multi-condition classes:
+  I0R0W1F1 = I0R0W2F1
+  I0R1W0F1 = I0R2W0F1
+  I0R1W1F0 = I0R1W1F2
+  I0R1W1F1 = I0R1W2F1 = I0R2W1F1 = I0R2W2F1
+  I0R2W1F0 = I0R2W1F2
+  I1R0W0F0 = I1R0W2F0
+  I1R0W0F1 = I1R0W0F2 = I2R0W0F1 = I2R0W0F2
+  I1R1W0F0 = I1R1W2F0 = I1R2W0F0 = I1R2W2F0
+  I1R1W0F1 = I1R2W0F1 = I2R1W0F1 = I2R2W0F1
+  I1R1W0F2 = I1R2W0F2
+  I1R1W1F0 = I1R2W1F0
+  I2R0W0F0 = I2R0W2F0 = I2R1W0F0 = I2R1W2F0 = I2R2W0F0 = I2R2W2F0
+  I2R0W1F0 = I2R1W1F0 = I2R2W1F0
+  I2R1W0F2 = I2R2W0F2
+
+condition pairs with some (not all) identical worlds:
+  I0R0W0F1 ~ I0R1W0F1: 4/40 identical
+  I0R0W0F1 ~ I0R2W0F1: 4/40 identical
+  I0R0W0F1 ~ I1R0W1F0: 2/40 identical
+  I0R0W0F1 ~ I1R1W1F0: 2/40 identical
+  I0R0W0F1 ~ I1R2W1F0: 2/40 identical
+  I0R0W1F0 ~ I0R0W1F2: 38/40 identical
+  I0R0W1F1 ~ I0R1W1F1: 5/40 identical
+  I0R0W1F1 ~ I0R1W2F1: 5/40 identical
+  I0R0W1F1 ~ I0R2W1F1: 5/40 identical
+  I0R0W1F1 ~ I0R2W2F1: 5/40 identical
+  I0R0W2F1 ~ I0R1W1F1: 5/40 identical
+  I0R0W2F1 ~ I0R1W2F1: 5/40 identical
+  I0R0W2F1 ~ I0R2W1F1: 5/40 identical
+  I0R0W2F1 ~ I0R2W2F1: 5/40 identical
+  I0R1W0F1 ~ I1R0W1F0: 2/40 identical
+  I0R1W0F1 ~ I1R1W1F0: 2/40 identical
+  I0R1W0F1 ~ I1R2W1F0: 2/40 identical
+  I0R1W1F0 ~ I0R2W1F0: 39/40 identical
+  I0R1W1F0 ~ I0R2W1F2: 39/40 identical
+  I0R1W1F2 ~ I0R2W1F0: 39/40 identical
+  I0R1W1F2 ~ I0R2W1F2: 39/40 identical
+  I0R2W0F1 ~ I1R0W1F0: 2/40 identical
+  I0R2W0F1 ~ I1R1W1F0: 2/40 identical
+  I0R2W0F1 ~ I1R2W1F0: 2/40 identical
+  I1R0W1F0 ~ I1R1W1F0: 5/40 identical
+  I1R0W1F0 ~ I1R2W1F0: 5/40 identical
+  I1R0W1F1 ~ I1R0W2F1: 5/40 identical
+  I1R0W1F1 ~ I2R0W1F1: 1/40 identical
+  I1R1W0F1 ~ I1R1W0F2: 39/40 identical
+  I1R1W0F1 ~ I1R2W0F2: 39/40 identical
+  I1R1W0F1 ~ I2R1W0F2: 39/40 identical
+  I1R1W0F1 ~ I2R2W0F2: 39/40 identical
+  I1R1W0F2 ~ I1R2W0F1: 39/40 identical
+  I1R1W0F2 ~ I2R1W0F1: 39/40 identical
+  I1R1W0F2 ~ I2R1W0F2: 39/40 identical
+  I1R1W0F2 ~ I2R2W0F1: 39/40 identical
+  I1R1W0F2 ~ I2R2W0F2: 39/40 identical
+  I1R1W1F1 ~ I1R1W2F1: 16/40 identical
+  I1R1W1F1 ~ I2R1W1F1: 5/40 identical
+  I1R1W1F1 ~ I2R1W2F1: 3/40 identical
+  I1R1W2F1 ~ I2R1W1F1: 3/40 identical
+  I1R1W2F1 ~ I2R1W2F1: 3/40 identical
+  I1R2W0F1 ~ I1R2W0F2: 39/40 identical
+  I1R2W0F1 ~ I2R1W0F2: 39/40 identical
+  I1R2W0F1 ~ I2R2W0F2: 39/40 identical
+  I1R2W0F2 ~ I2R1W0F1: 39/40 identical
+  I1R2W0F2 ~ I2R1W0F2: 39/40 identical
+  I1R2W0F2 ~ I2R2W0F1: 39/40 identical
+  I1R2W0F2 ~ I2R2W0F2: 39/40 identical
+  I1R2W1F1 ~ I1R2W2F1: 15/40 identical
+  I1R2W1F1 ~ I2R2W1F1: 5/40 identical
+  I1R2W1F1 ~ I2R2W2F1: 3/40 identical
+  I1R2W2F1 ~ I2R2W1F1: 3/40 identical
+  I1R2W2F1 ~ I2R2W2F1: 5/40 identical
+  I2R0W1F1 ~ I2R0W2F1: 5/40 identical
+  I2R1W0F1 ~ I2R1W0F2: 39/40 identical
+  I2R1W0F1 ~ I2R2W0F2: 39/40 identical
+  I2R1W0F2 ~ I2R2W0F1: 39/40 identical
+  I2R1W1F1 ~ I2R1W2F1: 10/40 identical
+  I2R2W0F1 ~ I2R2W0F2: 39/40 identical
+  I2R2W1F1 ~ I2R2W2F1: 19/40 identical
+
+survival at 2M by condition (T1-viable conditions; WORLD1 = box, WORLD3 = slot; every world counted):
+  condition     WORLD1    WORLD3     all
+  I0R0W0F0    19/20     20/20     39/40
+  I0R0W0F2    20/20     20/20     40/40
+  I0R0W2F0    20/20     16/20     36/40
+  I0R0W2F2    20/20     18/20     38/40
+  I0R1W0F0    20/20     20/20     40/40
+  I0R1W0F2    20/20     19/20     39/40
+  I0R1W2F0    20/20     20/20     40/40
+  I0R1W2F2    20/20     20/20     40/40
+  I0R2W0F0    20/20     20/20     40/40
+  I0R2W0F2    20/20     20/20     40/40
+  I0R2W2F0    20/20     20/20     40/40
+  I0R2W2F2    20/20     20/20     40/40
+  I1R0W1F1    16/20     18/20     34/40
+  I1R0W1F2    18/20     18/20     36/40
+  I1R0W2F1    18/20     19/20     37/40
+  I1R0W2F2    15/20     15/20     30/40
+  I1R1W1F1    20/20     20/20     40/40
+  I1R1W1F2    20/20     20/20     40/40
+  I1R1W2F1    20/20     20/20     40/40
+  I1R1W2F2    20/20     20/20     40/40
+  I1R2W1F1    20/20     20/20     40/40
+  I1R2W1F2    20/20     20/20     40/40
+  I1R2W2F1    20/20     20/20     40/40
+  I1R2W2F2    20/20     20/20     40/40
+  I2R0W1F1    18/20     19/20     37/40
+  I2R0W1F2    16/20     19/20     35/40
+  I2R0W2F1    17/20     17/20     34/40
+  I2R0W2F2    16/20     17/20     33/40
+  I2R1W1F1    20/20     20/20     40/40
+  I2R1W1F2    20/20     20/20     40/40
+  I2R1W2F1    20/20     20/20     40/40
+  I2R1W2F2    20/20     20/20     40/40
+  I2R2W1F1    20/20     20/20     40/40
+  I2R2W1F2    20/20     20/20     40/40
+  I2R2W2F1    20/20     20/20     40/40
+  I2R2W2F2    20/20     20/20     40/40
+
+I2R0W1: F1 vs F2 (A = I2R0W1F1, B = I2R0W1F2)
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     18/20      16/20        0.661 |               3      1     0.625
+  WORLD3     19/20      19/20            1 |               1      1         1
+  all        37/40      35/40        0.712 |               4      2     0.688
+
+I2R0W2: F1 vs F2 (A = I2R0W2F1, B = I2R0W2F2)
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     17/20      16/20            1 |               3      2         1
+  WORLD3     17/20      17/20            1 |               2      2         1
+  all        34/40      33/40            1 |               5      4         1
+
+I2R0 F1 vs F2, W1 and W2 pooled (matched within W)
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     35/40      32/40        0.546 |               6      3     0.508
+  WORLD3     36/40      36/40            1 |               3      3         1
+  all        71/80      68/80         0.64 |               9      6     0.607
+
+I2R0 W1 vs W2, F1 and F2 pooled (matched within F)
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     34/40      33/40            1 |               4      3         1
+  WORLD3     38/40      34/40        0.263 |               5      1     0.219
+  all        72/80      67/80        0.349 |               9      4     0.267
+
+I2R0W1F1 vs control I2R2W2F2
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     18/20      20/20        0.487 |               0      2       0.5
+  WORLD3     19/20      20/20            1 |               0      1         1
+  all        37/40      40/40        0.241 |               0      3      0.25
+
+I2R0W2F1 vs control I2R2W2F2
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     17/20      20/20        0.231 |               0      3      0.25
+  WORLD3     17/20      20/20        0.231 |               0      3      0.25
+  all        34/40      40/40       0.0255 |               0      6    0.0312
+
+I2R0W1F2 vs control I2R2W2F2
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     16/20      20/20        0.106 |               0      4     0.125
+  WORLD3     19/20      20/20            1 |               0      1         1
+  all        35/40      40/40       0.0547 |               0      5    0.0625
+
+I2R0W2F2 vs control I2R2W2F2
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     16/20      20/20        0.106 |               0      4     0.125
+  WORLD3     17/20      20/20        0.231 |               0      3      0.25
+  all        33/40      40/40       0.0117 |               0      7    0.0156
+
+I2R0 F1 (W1 and W2) vs control I2R2W2F2 (each F1 condition matched to the control's same seed)
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     35/40      20/20        0.159 |               0      5    0.0625
+  WORLD3     36/40      20/20        0.291 |               0      4     0.125
+  all        71/80      40/40       0.0284 |               0      9   0.00391
+
+I2R0 (4 conditions) vs control I2R2W2F2
+  worlds      A alive    B alive  Fisher p | matched: A only B only McNemar p
+  WORLD1     67/80      20/20       0.0654 |               0     13  0.000244
+  WORLD3     72/80      20/20        0.352 |               0      8   0.00781
+  all       139/160     40/40      0.00929 |               0     21  9.54e-07
+  (pooled matched tests reuse each control world once per condition it is matched to; the pairs are not independent, so the pooled McNemar p is optimistic; per-condition tests are the clean ones)
+
+I-R level per condition (measured in vitro: /home/davidmold/gpuruns/tango/irmap/irmap_sr4pad.tsv): I0R0W0F0:same/pas I0R0W0F2:same/pas I0R0W2F0:same/pas I0R0W2F2:same/pas I0R1W0F0:other/pas I0R1W0F2:other/pas I0R1W2F0:other/pas I0R1W2F2:other/pas I0R2W0F0:other/pas I0R2W0F2:other/pas I0R2W2F0:other/pas I0R2W2F2:other/pas I1R0W1F1:other/act I1R0W1F2:other/act I1R0W2F1:other/act I1R0W2F2:other/act I1R1W1F1:same/act I1R1W1F2:same/act I1R1W2F1:same/act I1R1W2F2:same/act I1R2W1F1:same/act I1R2W1F2:same/act I1R2W2F1:same/act I1R2W2F2:same/act I2R0W1F1:other/act I2R0W1F2:other/act I2R0W2F1:other/act I2R0W2F2:other/act I2R1W1F1:same/act I2R1W1F2:same/act I2R1W2F1:same/act I2R1W2F2:same/act I2R2W1F1:same/act I2R2W1F2:same/act I2R2W2F1:same/act I2R2W2F2:same/act
+survival by I-R relation (T1-viable conditions; every world counted): same/act = same strand, the active's code copies the active; same/pas = same strand, the passive's code copies the passive; other/act = other strand, the active's code copies the passive; other/pas = other strand, the passive's code copies the active
+  level      conds      WORLD1      WORLD3         all
+  same/act      16     320/320     320/320     640/640
+  same/pas       4       79/80       74/80     153/160
+  other/act      8     134/160     142/160     276/320
+  other/pas      8     160/160     159/160     319/320
+  by condition: I0R0W0F0 same/pas 39/40  I0R0W0F2 same/pas 40/40  I0R0W2F0 same/pas 36/40  I0R0W2F2 same/pas 38/40  I0R1W0F0 other/pas 40/40  I0R1W0F2 other/pas 39/40  I0R1W2F0 other/pas 40/40  I0R1W2F2 other/pas 40/40  I0R2W0F0 other/pas 40/40  I0R2W0F2 other/pas 40/40  I0R2W2F0 other/pas 40/40  I0R2W2F2 other/pas 40/40  I1R0W1F1 other/act 34/40  I1R0W1F2 other/act 36/40  I1R0W2F1 other/act 37/40  I1R0W2F2 other/act 30/40  I1R1W1F1 same/act 40/40  I1R1W1F2 same/act 40/40  I1R1W2F1 same/act 40/40  I1R1W2F2 same/act 40/40  I1R2W1F1 same/act 40/40  I1R2W1F2 same/act 40/40  I1R2W2F1 same/act 40/40  I1R2W2F2 same/act 40/40  I2R0W1F1 other/act 37/40  I2R0W1F2 other/act 35/40  I2R0W2F1 other/act 34/40  I2R0W2F2 other/act 33/40  I2R1W1F1 same/act 40/40  I2R1W1F2 same/act 40/40  I2R1W2F1 same/act 40/40  I2R1W2F2 same/act 40/40  I2R2W1F1 same/act 40/40  I2R2W1F2 same/act 40/40  I2R2W2F1 same/act 40/40  I2R2W2F2 same/act 40/40
+  contrasts (CMH over layout-seed units; OR = odds of survival, first level vs second):
+    same/act vs same/pas WORLD1 : 320/320 vs 79/80; 1 informative units; OR inf, p 0.453
+    same/act vs same/pas WORLD3 : 320/320 vs 74/80; 6 informative units; OR inf, p 1.14e-05
+    same/act vs same/pas all    : 640/640 vs 153/160; 7 informative units; OR inf, p 1.44e-06
+    same/act vs other/act WORLD1 : 320/320 vs 134/160; 14 informative units; OR inf, p 3.79e-13
+    same/act vs other/act WORLD3 : 320/320 vs 142/160; 9 informative units; OR inf, p 1.95e-09
+    same/act vs other/act all    : 640/640 vs 276/320; 23 informative units; OR inf, p 8.98e-22
+    same/act vs other/pas WORLD1 : 320/320 vs 160/160; 0 informative units; OR -, p -
+    same/act vs other/pas WORLD3 : 320/320 vs 159/160; 1 informative units; OR inf, p 0.724
+    same/act vs other/pas all    : 640/640 vs 319/320; 1 informative units; OR inf, p 0.724
+    same/pas vs other/act WORLD1 : 79/80 vs 134/160; 14 informative units; OR 14.7, p 0.000908
+    same/pas vs other/act WORLD3 : 74/80 vs 142/160; 12 informative units; OR 1.56, p 0.477
+    same/pas vs other/act all    : 153/160 vs 276/320; 26 informative units; OR 3.4, p 0.00212
+    same/pas vs other/pas WORLD1 : 79/80 vs 160/160; 1 informative units; OR 0, p 0.724
+    same/pas vs other/pas WORLD3 : 74/80 vs 159/160; 7 informative units; OR 0.0833, p 0.0111
+    same/pas vs other/pas all    : 153/160 vs 319/320; 8 informative units; OR 0.0714, p 0.00404
+    other/act vs other/pas WORLD1 : 134/160 vs 160/160; 14 informative units; OR 0, p 2.1e-07
+    other/act vs other/pas WORLD3 : 142/160 vs 159/160; 9 informative units; OR 0.0216, p 6.56e-05
+    other/act vs other/pas all    : 276/320 vs 319/320; 23 informative units; OR 0.00865, p 2.05e-11
+    other/act: I1 vs I2: 137/160 vs 139/160; OR 0.886, p 0.862
+    same/act: I1 vs I2: 320/320 vs 320/320; OR -, p -
+  layout, WORLD3 vs WORLD1 (Fisher exact; worlds of different layouts are independent):
+    same/act         320/320 vs 320/320, p 1
+    same/pas         74/80 vs 79/80, p 0.117
+    other/act        142/160 vs 134/160, p 0.256
+    other/pas        159/160 vs 160/160, p 1
+    same/act I1      160/160 vs 160/160, p 1
+    same/act I2      160/160 vs 160/160, p 1
+    other/act I1     70/80 vs 67/80, p 0.653
+    other/act I2     72/80 vs 67/80, p 0.349
+    same vs other strand (both orientations): 793/800 vs 595/640; OR 8.43, p 8.43e-10
+
+Why identical: condition pairs differing in one pointer's digit, both T1-viable (all 40 matched worlds each).
+toggle = a species carrying that pointer's toggle ever appeared in either world (carrying is not executing).
+  pair                   ptr identical | identical: with toggle species | divergent: with toggle species born by first difference, median first difference
+  I0R0W0F0 I0R0W0F2        F    0/40   |    0/0    |   40/40   12000
+  I0R0W0F0 I0R0W2F0        W    0/40   |    0/0    |   35/40   9000
+  I0R0W0F0 I0R1W0F0        R    0/40   |    0/0    |    1/40   1000
+  I0R0W0F0 I0R2W0F0        R    0/40   |    0/0    |    1/40   1000
+  I0R0W0F2 I0R0W2F2        W    0/40   |    0/0    |   32/40   7000
+  I0R0W0F2 I0R1W0F2        R    0/40   |    0/0    |    1/40   1000
+  I0R0W0F2 I0R2W0F2        R    0/40   |    0/0    |    1/40   1000
+  I0R0W2F0 I0R0W2F2        F    0/40   |    0/0    |   40/40   9500
+  I0R0W2F0 I0R1W2F0        R    0/40   |    0/0    |    1/40   1000
+  I0R0W2F0 I0R2W2F0        R    0/40   |    0/0    |    1/40   1000
+  I0R0W2F2 I0R1W2F2        R    0/40   |    0/0    |    1/40   1000
+  I0R0W2F2 I0R2W2F2        R    0/40   |    0/0    |    1/40   1000
+  I0R0W2F2 I1R0W2F2        I    0/40   |    0/0    |    0/40   1000
+  I0R0W2F2 I2R0W2F2        I    0/40   |    0/0    |    0/40   1000
+  I0R1W0F0 I0R1W0F2        F    0/40   |    0/0    |   40/40   12000
+  I0R1W0F0 I0R1W2F0        W    0/40   |    0/0    |   30/40   8500
+  I0R1W0F0 I0R2W0F0        R    0/40   |    0/0    |   20/40   13000
+  I0R1W0F2 I0R1W2F2        W    0/40   |    0/0    |   30/40   8000
+  I0R1W0F2 I0R2W0F2        R    0/40   |    0/0    |   18/40   13000
+  I0R1W2F0 I0R1W2F2        F    0/40   |    0/0    |   40/40   12000
+  I0R1W2F0 I0R2W2F0        R    0/40   |    0/0    |   19/40   13000
+  I0R1W2F2 I0R2W2F2        R    0/40   |    0/0    |   20/40   14000
+  I0R1W2F2 I1R1W2F2        I    0/40   |    0/0    |    0/40   1000
+  I0R1W2F2 I2R1W2F2        I    0/40   |    0/0    |    0/40   1000
+  I0R2W0F0 I0R2W0F2        F    0/40   |    0/0    |   40/40   12500
+  I0R2W0F0 I0R2W2F0        W    0/40   |    0/0    |   31/40   10000
+  I0R2W0F2 I0R2W2F2        W    0/40   |    0/0    |   32/40   9000
+  I0R2W2F0 I0R2W2F2        F    0/40   |    0/0    |   40/40   12000
+  I0R2W2F2 I1R2W2F2        I    0/40   |    0/0    |    0/40   1000
+  I0R2W2F2 I2R2W2F2        I    0/40   |    0/0    |    0/40   1000
+  I1R0W1F1 I1R0W1F2        F    0/40   |    0/0    |   40/40   17000
+  I1R0W1F1 I1R0W2F1        W    5/40   |    5/5    |   35/35   351000
+  I1R0W1F1 I1R1W1F1        R    0/40   |    0/0    |    1/40   1000
+  I1R0W1F1 I1R2W1F1        R    0/40   |    0/0    |    1/40   1000
+  I1R0W1F1 I2R0W1F1        I    1/40   |    1/1    |   39/39   92000
+  I1R0W1F2 I1R0W2F2        W    0/40   |    0/0    |   40/40   34000
+  I1R0W1F2 I1R1W1F2        R    0/40   |    0/0    |    1/40   1000
+  I1R0W1F2 I1R2W1F2        R    0/40   |    0/0    |    1/40   1000
+  I1R0W1F2 I2R0W1F2        I    0/40   |    0/0    |   28/40   22000
+  I1R0W2F1 I1R0W2F2        F    0/40   |    0/0    |   40/40   17000
+  I1R0W2F1 I1R1W2F1        R    0/40   |    0/0    |    1/40   1000
+  I1R0W2F1 I1R2W2F1        R    0/40   |    0/0    |    1/40   1000
+  I1R0W2F1 I2R0W2F1        I    0/40   |    0/0    |   40/40   99500
+  I1R0W2F2 I1R1W2F2        R    0/40   |    0/0    |    1/40   1000
+  I1R0W2F2 I1R2W2F2        R    0/40   |    0/0    |    1/40   1000
+  I1R0W2F2 I2R0W2F2        I    0/40   |    0/0    |   28/40   22000
+  I1R1W1F1 I1R1W1F2        F    0/40   |    0/0    |   40/40   16000
+  I1R1W1F1 I1R1W2F1        W   16/40   |   16/16   |   24/24   642000
+  I1R1W1F1 I1R2W1F1        R    0/40   |    0/0    |   40/40   69000
+  I1R1W1F1 I2R1W1F1        I    5/40   |    5/5    |   35/35   421000
+  I1R1W1F2 I1R1W2F2        W    0/40   |    0/0    |   39/40   25500
+  I1R1W1F2 I1R2W1F2        R    0/40   |    0/0    |   40/40   132500
+  I1R1W1F2 I2R1W1F2        I    0/40   |    0/0    |   22/40   22500
+  I1R1W2F1 I1R1W2F2        F    0/40   |    0/0    |   40/40   15500
+  I1R1W2F1 I1R2W2F1        R    0/40   |    0/0    |   40/40   69000
+  I1R1W2F1 I2R1W2F1        I    3/40   |    3/3    |   37/37   484000
+  I1R1W2F2 I1R2W2F2        R    0/40   |    0/0    |   40/40   99000
+  I1R1W2F2 I2R1W2F2        I    0/40   |    0/0    |   22/40   22000
+  I1R2W1F1 I1R2W1F2        F    0/40   |    0/0    |   40/40   16000
+  I1R2W1F1 I1R2W2F1        W   15/40   |   15/15   |   25/25   641000
+  I1R2W1F1 I2R2W1F1        I    5/40   |    5/5    |   34/35   421500
+  I1R2W1F2 I1R2W2F2        W    0/40   |    0/0    |   39/40   25500
+  I1R2W1F2 I2R2W1F2        I    0/40   |    0/0    |   22/40   22500
+  I1R2W2F1 I1R2W2F2        F    0/40   |    0/0    |   40/40   15500
+  I1R2W2F1 I2R2W2F1        I    5/40   |    5/5    |   34/35   421500
+  I1R2W2F2 I2R2W2F2        I    0/40   |    0/0    |   22/40   22000
+  I2R0W1F1 I2R0W1F2        F    0/40   |    0/0    |   40/40   17500
+  I2R0W1F1 I2R0W2F1        W    5/40   |    5/5    |   35/35   527000
+  I2R0W1F1 I2R1W1F1        R    0/40   |    0/0    |    1/40   1000
+  I2R0W1F1 I2R2W1F1        R    0/40   |    0/0    |    1/40   1000
+  I2R0W1F2 I2R0W2F2        W    0/40   |    0/0    |   40/40   21000
+  I2R0W1F2 I2R1W1F2        R    0/40   |    0/0    |    1/40   1000
+  I2R0W1F2 I2R2W1F2        R    0/40   |    0/0    |    1/40   1000
+  I2R0W2F1 I2R0W2F2        F    0/40   |    0/0    |   40/40   17000
+  I2R0W2F1 I2R1W2F1        R    0/40   |    0/0    |    1/40   1000
+  I2R0W2F1 I2R2W2F1        R    0/40   |    0/0    |    1/40   1000
+  I2R0W2F2 I2R1W2F2        R    0/40   |    0/0    |    1/40   1000
+  I2R0W2F2 I2R2W2F2        R    0/40   |    0/0    |    1/40   1000
+  I2R1W1F1 I2R1W1F2        F    0/40   |    0/0    |   40/40   16000
+  I2R1W1F1 I2R1W2F1        W   10/40   |   10/10   |   30/30   775500
+  I2R1W1F1 I2R2W1F1        R    0/40   |    0/0    |   40/40   69000
+  I2R1W1F2 I2R1W2F2        W    0/40   |    0/0    |   39/40   18500
+  I2R1W1F2 I2R2W1F2        R    0/40   |    0/0    |   40/40   137500
+  I2R1W2F1 I2R1W2F2        F    0/40   |    0/0    |   40/40   16000
+  I2R1W2F1 I2R2W2F1        R    0/40   |    0/0    |   40/40   69000
+  I2R1W2F2 I2R2W2F2        R    0/40   |    0/0    |   40/40   121000
+  I2R2W1F1 I2R2W1F2        F    0/40   |    0/0    |   40/40   16500
+  I2R2W1F1 I2R2W2F1        W   19/40   |   19/19   |   21/21   472000
+  I2R2W1F2 I2R2W2F2        W    0/40   |    0/0    |   39/40   18500
+  I2R2W2F1 I2R2W2F2        F    0/40   |    0/0    |   40/40   16000
+
+First divergence, by the parents (active, passive) of the first species that differs between the two worlds:
+which of the pointer's side-changers they carry: its toggle (^A I, ^B R, ^C W, ^other F); for W also the route
+>C (move W to F) together with an F toggle (W follows F to the partner, POINTERS rule 3). Carried, not proven executed.
+  pair                   ptr divergent | toggle | (W) >C + F toggle, no ^C | neither
+  I0R0W0F0 I0R0W0F2        F        40 |     40 |                       0 |       0
+  I0R0W0F0 I0R0W2F0        W        40 |      1 |                      39 |       0
+  I0R0W0F0 I0R1W0F0        R        40 |      0 |                       0 |      40
+  I0R0W0F0 I0R2W0F0        R        40 |      0 |                       0 |      40
+  I0R0W0F2 I0R0W2F2        W        40 |      7 |                      33 |       0
+  I0R0W0F2 I0R1W0F2        R        40 |      0 |                       0 |      40
+  I0R0W0F2 I0R2W0F2        R        40 |      0 |                       0 |      40
+  I0R0W2F0 I0R0W2F2        F        40 |     40 |                       0 |       0
+  I0R0W2F0 I0R1W2F0        R        40 |      0 |                       0 |      40
+  I0R0W2F0 I0R2W2F0        R        40 |      0 |                       0 |      40
+  I0R0W2F2 I0R1W2F2        R        40 |      0 |                       0 |      40
+  I0R0W2F2 I0R2W2F2        R        40 |      0 |                       0 |      40
+  I0R0W2F2 I1R0W2F2        I        40 |      0 |                       0 |      40
+  I0R0W2F2 I2R0W2F2        I        40 |      0 |                       0 |      40
+  I0R1W0F0 I0R1W0F2        F        40 |     40 |                       0 |       0
+  I0R1W0F0 I0R1W2F0        W        40 |      0 |                      40 |       0
+  I0R1W0F0 I0R2W0F0        R        40 |      2 |                       0 |      38
+  I0R1W0F2 I0R1W2F2        W        40 |      1 |                      39 |       0
+  I0R1W0F2 I0R2W0F2        R        40 |      0 |                       0 |      40
+  I0R1W2F0 I0R1W2F2        F        40 |     40 |                       0 |       0
+  I0R1W2F0 I0R2W2F0        R        40 |      2 |                       0 |      38
+  I0R1W2F2 I0R2W2F2        R        40 |      2 |                       0 |      38
+  I0R1W2F2 I1R1W2F2        I        40 |      0 |                       0 |      40
+  I0R1W2F2 I2R1W2F2        I        40 |      0 |                       0 |      40
+  I0R2W0F0 I0R2W0F2        F        40 |     40 |                       0 |       0
+  I0R2W0F0 I0R2W2F0        W        40 |      0 |                      40 |       0
+  I0R2W0F2 I0R2W2F2        W        40 |      1 |                      39 |       0
+  I0R2W2F0 I0R2W2F2        F        40 |     40 |                       0 |       0
+  I0R2W2F2 I1R2W2F2        I        40 |      0 |                       0 |      40
+  I0R2W2F2 I2R2W2F2        I        40 |      0 |                       0 |      40
+  I1R0W1F1 I1R0W1F2        F        40 |     40 |                       0 |       0
+  I1R0W1F1 I1R0W2F1        W        35 |     24 |                      11 |       0
+  I1R0W1F1 I1R1W1F1        R        40 |      0 |                       0 |      40
+  I1R0W1F1 I1R2W1F1        R        40 |      0 |                       0 |      40
+  I1R0W1F1 I2R0W1F1        I        39 |     30 |                       0 |       9
+  I1R0W1F2 I1R0W2F2        W        40 |      3 |                      37 |       0
+  I1R0W1F2 I1R1W1F2        R        40 |      0 |                       0 |      40
+  I1R0W1F2 I1R2W1F2        R        40 |      0 |                       0 |      40
+  I1R0W1F2 I2R0W1F2        I        40 |      3 |                       0 |      37
+  I1R0W2F1 I1R0W2F2        F        40 |     40 |                       0 |       0
+  I1R0W2F1 I1R1W2F1        R        40 |      0 |                       0 |      40
+  I1R0W2F1 I1R2W2F1        R        40 |      0 |                       0 |      40
+  I1R0W2F1 I2R0W2F1        I        40 |     31 |                       0 |       9
+  I1R0W2F2 I1R1W2F2        R        40 |      0 |                       0 |      40
+  I1R0W2F2 I1R2W2F2        R        40 |      0 |                       0 |      40
+  I1R0W2F2 I2R0W2F2        I        40 |      0 |                       0 |      40
+  I1R1W1F1 I1R1W1F2        F        40 |     40 |                       0 |       0
+  I1R1W1F1 I1R1W2F1        W        24 |     24 |                       0 |       0
+  I1R1W1F1 I1R2W1F1        R        40 |     31 |                       0 |       9
+  I1R1W1F1 I2R1W1F1        I        35 |     24 |                       0 |      11
+  I1R1W1F2 I1R1W2F2        W        40 |      0 |                      40 |       0
+  I1R1W1F2 I1R2W1F2        R        40 |     36 |                       0 |       4
+  I1R1W1F2 I2R1W1F2        I        40 |      0 |                       0 |      40
+  I1R1W2F1 I1R1W2F2        F        40 |     40 |                       0 |       0
+  I1R1W2F1 I1R2W2F1        R        40 |     31 |                       0 |       9
+  I1R1W2F1 I2R1W2F1        I        37 |     28 |                       0 |       9
+  I1R1W2F2 I1R2W2F2        R        40 |     35 |                       0 |       5
+  I1R1W2F2 I2R1W2F2        I        40 |      0 |                       0 |      40
+  I1R2W1F1 I1R2W1F2        F        40 |     40 |                       0 |       0
+  I1R2W1F1 I1R2W2F1        W        25 |     25 |                       0 |       0
+  I1R2W1F1 I2R2W1F1        I        35 |     31 |                       0 |       4
+  I1R2W1F2 I1R2W2F2        W        40 |      0 |                      40 |       0
+  I1R2W1F2 I2R2W1F2        I        40 |      0 |                       0 |      40
+  I1R2W2F1 I1R2W2F2        F        40 |     40 |                       0 |       0
+  I1R2W2F1 I2R2W2F1        I        35 |     32 |                       0 |       3
+  I1R2W2F2 I2R2W2F2        I        40 |      0 |                       0 |      40
+  I2R0W1F1 I2R0W1F2        F        40 |     40 |                       0 |       0
+  I2R0W1F1 I2R0W2F1        W        35 |     29 |                       6 |       0
+  I2R0W1F1 I2R1W1F1        R        40 |      0 |                       0 |      40
+  I2R0W1F1 I2R2W1F1        R        40 |      0 |                       0 |      40
+  I2R0W1F2 I2R0W2F2        W        40 |      1 |                      39 |       0
+  I2R0W1F2 I2R1W1F2        R        40 |      0 |                       0 |      40
+  I2R0W1F2 I2R2W1F2        R        40 |      0 |                       0 |      40
+  I2R0W2F1 I2R0W2F2        F        40 |     40 |                       0 |       0
+  I2R0W2F1 I2R1W2F1        R        40 |      0 |                       0 |      40
+  I2R0W2F1 I2R2W2F1        R        40 |      0 |                       0 |      40
+  I2R0W2F2 I2R1W2F2        R        40 |      0 |                       0 |      40
+  I2R0W2F2 I2R2W2F2        R        40 |      0 |                       0 |      40
+  I2R1W1F1 I2R1W1F2        F        40 |     40 |                       0 |       0
+  I2R1W1F1 I2R1W2F1        W        30 |     30 |                       0 |       0
+  I2R1W1F1 I2R2W1F1        R        40 |     30 |                       0 |      10
+  I2R1W1F2 I2R1W2F2        W        40 |      0 |                      40 |       0
+  I2R1W1F2 I2R2W1F2        R        40 |     33 |                       0 |       7
+  I2R1W2F1 I2R1W2F2        F        40 |     40 |                       0 |       0
+  I2R1W2F1 I2R2W2F1        R        40 |     30 |                       0 |      10
+  I2R1W2F2 I2R2W2F2        R        40 |     35 |                       0 |       5
+  I2R2W1F1 I2R2W1F2        F        40 |     40 |                       0 |       0
+  I2R2W1F1 I2R2W2F1        W        21 |     21 |                       0 |       0
+  I2R2W1F2 I2R2W2F2        W        40 |      0 |                      40 |       0
+  I2R2W2F1 I2R2W2F2        F        40 |     40 |                       0 |       0
+
+non-viable conditions: identical pairs differing in one digit, counted: 1828 of 9360 matched pairs
