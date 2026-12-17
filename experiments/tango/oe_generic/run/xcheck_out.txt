@@ -1,0 +1,5 @@
+smol self-inconsistent duplicates: 0
+directed reactions: 2091864; identical (bind, outputs, first product): 1952524 (93.3390%); same steps: 99.6341%; bind disagreement: 0
+observed (checkpoint, pair) entries: 926020; same class: 99.9233%; distinct pairs: 905165, same class: 99.9223%; nobs-weighted same class: 99.8837%
+smol {'repl': '0.6152', 'parasitic': '0.1959', 'mutual': '0.4192', 'hypercycle': '0.0057', 'conversion': '0.0172'} nobs 2590573
+rid {'repl': '0.6161', 'parasitic': '0.1962', 'mutual': '0.4200', 'hypercycle': '0.0057', 'conversion': '0.0172'} nobs 2590573

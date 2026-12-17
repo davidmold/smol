@@ -1,0 +1,8 @@
+pub	/home/davidmold/published/conv/run1
+pub	/home/davidmold/published/conv/run2
+pub	/home/davidmold/published/conv/run3
+pub	/home/davidmold/published/conv/run4
+pub	/home/davidmold/published/conv/run5
+pub	/home/davidmold/published/conv/run6
+pub	/home/davidmold/published/conv/run7
+pub	/home/davidmold/published/conv/run8
