@@ -51,7 +51,7 @@ in 0 / 0 / 0, neither (mutants) in 21 / 16 / 236; the rest are executor-with-its
 Observed: in these executors the strand switch is how R reaches the template. R reads the active
 first only to walk W to the active's end (an in-place rewrite that changes nothing), then `^B` puts R
 on the passive, which is the molecule copied. So "R mixed" here means "copies the passive, with W on
-the active", the founder's own scheme (R to partner, write on own tail, cut) minus `>C`.
+the active", not a mixture of templates.
 
-Hypothesis (not tested): losing `>C` made the first pass the way to move W to the end; R mixed is the
-exec log's label for that two-pass route, not a mixture of templates.
+Hypothesis (founder not traced here): this is the founder's scheme (`^B` R to partner, write on own
+tail, cut) with `>C` lost, and the first pass replaced `>C` as the way to put W at the end.
