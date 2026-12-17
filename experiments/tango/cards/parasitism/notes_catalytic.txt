@@ -1,0 +1,11 @@
+# Catalytic self-copy. P16 I2R1W2F2 RND01 (2M run), pointers I2 R1 W2 F2. String1 = P (71 symbols); R differs from P at one symbol (index 2, D/E).
+# Steps (s = step; own = P, partner = R):
+  s0       bind at P[16], P(bind)=0.646; all four pointers start on P
+  s7-8     $Z          F -> 0;     s9-10  >B  R -> F (0)
+  s11-16   $BLUBO      F -> 71 (P's end);    s17  ^B  no effect (R1: R is locked to its own strand)
+  s19-20   >C          W -> F (71);    s21  $  F -> I (37)
+  s22-155  ==?UBO> at P[38..44], 34 passes: two = per pass copy P[k] onto P[71+k]; ?UBO tests R against HOB (P's tail)
+  s156-158 ?UBO x3     R reaches P[68] = HOB: each ?UBO matches and skips its >;   s159  $BUBO  F -> 71
+  s164-166 ===         last three symbols;   s168  % at P[64]  cut at F=71: product P[71..141] = P;   s169  }  end
+# No pointer is ever on R's strand (0 of 170 steps): R is bound but never read, written or executed. Executor = P (I code a); copied = P (active).
+# When R initiates, P is still string1 (R cannot be string1: R |> P), so R never gets copied by this pair.

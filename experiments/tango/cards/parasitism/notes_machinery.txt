@@ -1,0 +1,12 @@
+# Machinery parasitism. orig I2R0W2F2 RND08 (2M run), pointers I2 R0 W2 F2. String1 = R (the replicator, 29 symbols). P (11 symbols) has no copy loop of its own.
+# Steps (s = step; own = R, partner = P):
+  s0       bind, P(bind)=1.000; I, W, F start at R[0]; R starts on P[0] (R0 = starts on the partner)
+  s2-6     $LUBO       F -> R end (29)
+  s7       ^A at R[7]  I toggles to the partner: P's own code F$LUBO^ runs (s8-14)
+  s14      ^A at P[7]  I toggles back to R[8]; control passed through P's code, but no copying happened there
+  s16-17   >C          W -> F (29, R's end);   s18  $  F -> I (11)
+  s19-49   =?> at R[12..14], x11: each = copies P[k] (R pointer, partner) onto R[29+k] (W pointer, own); > loops via F
+  s50      ?           R at end of P: skip >, exit loop
+  s53-59   $$BLUBO     F -> 29
+  s60      % at R[24]  cut at F=29: product R[29..39] = IF$LUBO^A>C = P;   s61  }  end
+# All 11 copy ops run with I on R's strand: executor = R (I code a); copied = P (passive).
