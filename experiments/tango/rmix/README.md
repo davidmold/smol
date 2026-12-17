@@ -163,3 +163,60 @@ Notes:
 Reading (observed): in 31 of the 35 survivors, the main executors copy their passive partner (the
 other/act route of the founder's level), and the arena agrees. Self-copying (same/act) dominates
 only in WORLD1 RND29 and in the two dimer-like worlds, WORLD1 RND23 and RND33.
+
+## C3 sensitivity: cut releases excluded (exploratory, 17 Dec 2026)
+
+**Exploratory, written after the confirmatory results; changes no test or decision.** The C3
+endpoints (measured self and hypercycle shares) recomputed with cut releases dropped, for orig, sr4
+and P16 in their C3 conditions (203 survivors, `c3_worlds.txt`). t2c_frozen untouched: the repo
+copies of `t2_analysis.py` and `net_family.py` (md5 equal to the frozen ones) ran from a scratch
+directory on aida.
+
+Method:
+- `c3cut.py` reimplements `measured_shares` (same three 10k windows ending at 1.5M, 1.75M, 2M,
+  same copies, same family and edge rules), with a row filter. With nothing dropped it reproduces
+  `t2c/results/worlds.tsv` m_self and m_hyper in all 203 worlds (0 mismatches).
+- The copies come in 226,079 distinct (condition, active, passive, product) combinations, 17.9M
+  copies in all. `c3classify.py` classes each in vitro:
+  - local `smol-react --steptrace`, that condition's POINTERS, mutation off, seeds 1–3;
+  - the reaction used is the one in which the arena's active is the active;
+  - the product counts as a real copy only if every symbol was written by a `=` in that reaction,
+    with writes mapped through W's positions and the `%` cut at F, as `trace.py`.
+- Only combinations that are **cut** on every seed that made the product are dropped. The rest are
+  kept:
+  - mixed (copy on some seeds, cut on others): 53 combinations, 330 copies;
+  - none (product not made in vitro): 3,071 combinations, 32,536 copies.
+- `c3effects.py` gives the effects as t2_confirm.py's statistic: per-layout difference of survivor
+  means, weighted by n_A + n_B. With nothing dropped it reproduces the confirmatory effects.
+- Outputs are in `c3cut_out/`:
+  - `shares.tsv`: per world, old and new shares and copies dropped;
+  - `effects.txt`;
+  - `cut.tsv`: the 1,089 cut combinations;
+  - `class_totals.tsv`.
+
+Dropped: 128,310 of 17.9M copies (0.7%).
+
+| founder | arm | survivors | self, old → new | hypercycle, old → new | copies | dropped |
+|---|---|---|---|---|---|---|
+| orig | I2R0W2F2 | 10 | 0.1801 → 0.1801 | 0.2063 → 0.2063 | 722,988 | 54 (0.01%) |
+| orig | I2R2W2F2 | 34 | 0.6673 → 0.6652 | 0.0127 → 0.0127 | 2,163,357 | 17,549 (0.81%) |
+| sr4 | I2R0W2F2 | 25 | 0.6759 → 0.6763 | 0 → 0 | 2,400,200 | 2,087 (0.09%) |
+| sr4 | I0R1W2F2 | 40 | 0.6839 → 0.6868 | 0 → 0 | 4,282,071 | 90,894 (2.12%) |
+| sr4 | I2R2W2F2 | 40 | 1.0000 → 1.0000 | 0 → 0 | 4,593,125 | 16,411 (0.36%) |
+| P16 | I2R0W2F2 | 13 | 0.1199 → 0.1199 | 0.1170 → 0.1170 | 852,515 | 31 (0.00%) |
+| P16 | I2R2W2F2 | 40 | 0.9999 → 1.0000 | 0 → 0 | 2,915,474 | 1,284 (0.04%) |
+
+The survivor counts are those with a value; the means are survivor means.
+
+| C3 effect (A − B) | with cut releases | without |
+|---|---|---|
+| C3-orig-self | −0.5163 | −0.5144 |
+| C3-orig-hyper | +0.2301 | +0.2301 |
+| C3-sr4-self | −0.3189 | −0.3169 |
+| C3-sr4-hyper | 0.0000 | 0.0000 |
+| C3-P16-self | −0.8877 | −0.8878 |
+| C3-P16-hyper | +0.1275 | +0.1275 |
+
+Reading: cut releases are rare among the C3 copies (at most 2% of an arm's copies, in sr4
+I0R1W2F2), and excluding them moves no C3 effect by more than 0.002. The confirmatory C3 effects
+do not depend on them.
