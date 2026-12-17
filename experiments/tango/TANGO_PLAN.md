@@ -1299,8 +1299,8 @@ conditions × 40), 829 alive at 2M. 33 of the 2120 non-viable worlds are also al
   - First booms, CMH by condition × peak quartile: 8 informative strata; parasitic rose 269/269
     fatal vs 50/51 survived; MH OR inf, **p 0.039**. Cross-family rose and non-copier rose give the
     same p, because within these strata nearly every survived boom rose too.
-  - Four of the 8 strata are the duplicated F1 conditions (identical 30/30 | 10/10), so this p is
-    weaker than it looks: with the duplicates removed, the evidence is about half as large.
+  - Four of the 8 strata are the duplicated F1 conditions (identical 30/30 | 10/10), so the same
+    worlds count four times and this p overstates the evidence (not recomputed without them).
   - All booms: OR 26, p 8e-20 (booms of one world are not independent).
   - Every fatal boom lies in the lowest peak quartile (< 10,866 molecules).
 - **Regimes:**
