@@ -1259,6 +1259,84 @@ alive and are out of scope.
   - Network onset is later (1.35M vs 1.05M).
 - **sr4** remains the outlier: its fatal booms show no parasite rise (p 1), and it has 2 networks.
 
+## T2 batch 2, arm S16: analysis results, v3 (17 Dec 2026; complete 03:02 UTC)
+
+Same v3 code as the other arms (exploratory; docs/tango_confirmatory.md); in-vitro map irmap_S16.
+Reports: `experiments/tango/t2b2/S16/`. The arm ran 3240 worlds; 1120 are in scope (28 viable
+conditions × 40), 829 alive at 2M. 33 of the 2120 non-viable worlds are also alive and are out of scope.
+
+- **Duplicates:** many S16 R0 worlds are byte-identical across conditions. I1R0W1F1, I1R0W2F1,
+  I2R0W1F1 and I2R0W2F1 share 34 of 40 worlds. The four F1 R0 conditions are therefore close to one
+  condition counted four times. Every world is still counted in every condition (no dedup, 15 Dec
+  rule), so tests pooling these conditions overstate the evidence.
+- **Survival by I–R level** (measured in vitro):
+  - same/act 640/640, same/pas 157/160, other/act 32/320.
+  - Deaths: 288 in other/act (all I1/I2 R0) and 3 in same/pas (I0R0W2F0 1, I0R2W2F0 2). Every
+    R1 and R2 condition is 40/40; for S16 they are all same/act, including the control I2R2W2F2.
+  - same/act vs other/act: CMH by layout p 1e-179. same/pas vs other/act: OR 471, p 4e-89.
+  - Within other/act, I1 vs I2: 15/160 vs 17/160, p 0.85 (no difference).
+  - Layout: other/act WORLD1 14/160 vs WORLD3 18/160, Fisher p 0.58 (no difference).
+- **Per R0 condition** (40 each):
+
+  | condition | survivors |
+  |---|---|
+  | I1R0W1F1 | 6 |
+  | I1R0W1F2 | 1 |
+  | I1R0W2F1 | 6 |
+  | I1R0W2F2 | 2 |
+  | I2R0W1F1 | 6 |
+  | I2R0W1F2 | 1 |
+  | I2R0W2F1 | 6 |
+  | I2R0W2F2 | 4 |
+
+  - Each R0 condition is below the control I2R2W2F2 (40/40): McNemar p 1e-10 to 4e-12.
+  - I2R0 F1 vs F2: W1 6 vs 1 (McNemar p 0.13); W2 6 vs 4 (p 0.75); pooled 12 vs 5 discordant
+    (p 0.14). **Not significant**; the direction matches P16 and batch 1.
+  - W1 vs W2: no difference (p 0.38).
+- **Death:** 291 extinct, median at 84k steps. At t50 the parasitic share is 0.91, cross-family
+  0.90. Parasitic share rose by the peak in 282/288 R0 deaths.
+- **Boom control:** 284 fatal booms (7 of 291 extinct worlds without one).
+  - First booms, CMH by condition × peak quartile: 8 informative strata; parasitic rose 269/269
+    fatal vs 50/51 survived; MH OR inf, **p 0.039**. Cross-family rose and non-copier rose give the
+    same p, because within these strata nearly every survived boom rose too.
+  - Four of the 8 strata are the duplicated F1 conditions (identical 30/30 | 10/10), so this p is
+    weaker than it looks: with the duplicates removed, the evidence is about half as large.
+  - All booms: OR 26, p 8e-20 (booms of one world are not independent).
+  - Every fatal boom lies in the lowest peak quartile (< 10,866 molecules).
+- **Regimes:**
+  - other/act survivors (32): network 15, collapsed 16, replicator 1. Family cycle: 18, all
+    other/act. Under the v2 rule (no cycle required): R0 network 17.
+  - same/act and same/pas: replicators 590/640 and 144/157, no networks. Control: replicator 36/40.
+  - Networks by condition: I1R0W1F1 3, I1R0W2F1 3, I1R0W2F2 1, I2R0W1F1 4, I2R0W2F1 2,
+    I2R0W2F2 2 (F1 counts share duplicated worlds).
+- **Late survivors vs control** (Wilcoxon on seed-matched worlds; other/act, 4 testable conditions):
+  - self share lower in 4/4 (median 0.02 vs 0.75);
+  - mutual + hypercycle higher in 4/4 (0.71 vs 0.05), almost all of it hypercycle (0.71);
+  - cross-family copy share 0.52 vs 0.00 (higher in 4/4);
+  - parasitic: 0.17 vs 0.17 (lower in 1/4);
+  - families 2 vs 3;
+  - novelty above the null in 8/32 other/act worlds vs 2/40 control.
+- **Formation** (net_track, cycle required): 10 R0 world entries reach two-family onset, 8 of them
+  networks. They are fewer distinct worlds, because WORLD3 RND11 and RND15 repeat across the
+  duplicated F1 conditions. Median onset 1.08M. Order: self first 8, together 2.
+- **^A bound:** 5 of 337 toggleable-I worlds > 0.05 (median 0, max 0.70).
+- **Coverage < 0.5:** 1068 of 16580 survivor windows, 128 of 3484 boom windows, 0 of 1161 death
+  windows.
+
+**S16 vs P16 and batch 1:**
+- **Same:**
+  - Deaths are (almost) only in R0, which is other/act for S16 (3 same/pas deaths are the exception).
+  - The first-boom parasite rise separates fates (batch 1 p 0.021, P16 p 0.015, S16 p 0.039, the
+    last weakened by duplicated strata).
+  - R0 survivors form family networks with a cycle (15 of 32).
+- **Different:**
+  - S16 R0 survival is far lower: I2R0 17/160 (P16 81/160, batch 1 48/160).
+  - I2R0 F1 > F2 is not significant in S16 (pooled p 0.14; P16 p 0.0014).
+  - S16's R2 conditions are same/act (P16's are other/act), and all R1/R2 survive 40/40 as in P16.
+  - Among S16's few R0 survivors, networks are the commonest outcome (15/32). In P16 they are a
+    minority (38/170).
+- **sr4** remains the outlier: its fatal booms show no parasite rise (p 1).
+
 ## Confirmatory results (16 Dec 2026; docs/tango_confirmatory.md with amendments 1–2)
 
 The analysis ran unchanged from frozen copies, 21:35–22:16 UTC:
