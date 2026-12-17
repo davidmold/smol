@@ -74,8 +74,31 @@ in ≥ 0.99 of copies (WORLD1 RND17, WORLD3 RND19, WORLD3 RND32), traced in vitr
 themselves under POINTERS 2222, each switch R once (act → pas, at their `^B`) and never back, and
 release a product read entirely from the passive. In the arena (window ending at 2M), their R-mixed
 copies with a different partner equalled the passive 3547, 1970 and 1792 times, and the active
-never. Only these three worlds were traced; the other R-mixed survivors are assumed to work the
-same way.
+never.
+
+All 35 standard survivors (rmix survey, 17 Dec 2026, `experiments/tango/rmix/README.md`):
+- Method: in each world, the executors that together made ≥ 50% of the exact copies in the window
+  ending at 2M (at most 40 per world; 5 worlds stop at the cap with 0.27–0.38 covered). Each was
+  traced in vitro with itself (POINTERS 2222, mutation off, seeds 1–3), and with its most frequent
+  partner when that is another species.
+- Deviation: copies with I mixed or no copy instruction were attributed to the active, where
+  net_family gives no executor.
+- Result: **31 of the 35 survivors mainly copy their partner** (passive). **3 mainly copy
+  themselves:** WORLD1 RND23, RND29 and RND33. **WORLD3 RND31 has no copiers**: all its listed
+  exact copies are cut releases.
+- The arena agrees with the traces: partner-copiers' copies with a different-species partner
+  equalled the passive 291,924 times and the active 235 times; self-copiers', the active only.
+- **Unreconciled:** in the window ending at 2M, WORLD1 RND23's listed executors have R on the
+  active (2,430 copies) or no copy instruction (3,488), and none has R on the passive. The per-world
+  line below gives this world 0.88 with R on the passive, pooled over the three C3 windows. The
+  difference has not been resolved.
+
+Cut releases: the analysis rule (net_family.copy_rows) counts as an exact copy any placed product
+equal to the molecule on R's strand, even when the product was never written in the reaction. Such
+a product is a piece of a reactant cut loose, e.g. a dimer's half, or the whole active cut at 0. The
+rmix probe calls these cut releases. measured_shares already leaves out those with no copy
+instruction (no executor). An exploratory check excluding the rest (rmix README, "C3 sensitivity")
+dropped 0.7% of the C3 copies and moved no C3 effect by more than 0.002.
 
 Note on exec.tsv: its R code records every strand R visited during the reaction, not where the
 product was read. "m" (mixed) here therefore does not mean a product assembled from both strands.
@@ -88,7 +111,7 @@ product was read. "m" (mixed) here therefore does not mean a product assembled f
 
 Codes: a = the active's strand, p = the passive's, m = visited both strands during the reaction,
 – = no copy instruction ran. For the original, R mixed means an in-place pass on the active followed by
-copying from the passive (traced in three worlds, see above), so the product is read from the passive.
+copying from the passive (traced; see above), so the product is read from the passive.
 Shares are weighted by copies.
 
 Per world:
