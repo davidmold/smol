@@ -1,0 +1,3 @@
+I2R2W2F2_WORLD1_RND17	366890	{'E with itself': 4581, 'product = passive': 3547, 'neither': 21}
+I2R2W2F2_WORLD3_RND19	156484	{'product = passive': 1970, 'E with itself': 2668, 'neither': 16}
+I2R2W2F2_WORLD3_RND32	367416	{'product = passive': 1792, 'neither': 236, 'E with itself': 2862}

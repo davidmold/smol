@@ -1,0 +1,11 @@
+founder	WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB	64	^B@42(R)
+w1r17	?=?>K$O^BC=?F>$UQ%}HD	21	^B@7(R)
+	diff vs founder: WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE->?=?>K =$[f36-36] -BLUB =O^B[f41-43] -> =C[f45-45] -$ ==?[f47-48] +F =>$[f49-50] -$BL =U[f54-54] BO->Q =%}[f57-58] -OY =H[f61-61] OB->D
+w3r19	==?>$VBO^BR$=?>$BO%}OB	22	^B@8(R)
+	diff vs founder: WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE->==?> =$[f36-36] BLU->V =BO^B[f40-43] >C->R =$=?>$[f46-50] -$BLU =BO%}O[f55-59] -YHO =B[f63-63]
+w3r32	$=?>$=^BB$=?>$ZUO%}OXNH	23	^B@6(R)
+	diff vs founder: -WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C =$=?>$[f46-50] +=^BB =$[f51-51] BL->=?>$Z =U[f54-54] -B =O%}O[f56-59] Y->XN =H[f61-61] -OB
+w1r23	$UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO	40	^W@3(F) ^W@25(F)
+	diff vs founder: +$UL^ =W[f0-0] -WGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE =$B[f36-37] LUBO^B->% =>C$=?>[f44-49] +ABLO =$[f50-50] +HYO$UL^W =$B[f51-52] +%>C$=?>AB =L[f53-53] -UB =O[f56-56] -%}OYHOB
+w1r29	?$^CBAT^$AB>CM$=C?D>D^D%O	25	^C@2(W) ^$@7(F) ^D@21(F)
+	diff vs founder: WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE->? =$[f36-36] +^C =B[f37-37] LUBO->AT =^[f42-42] +$A =B>C[f43-45] +M =$=[f46-47] +C =?[f48-48] +D =>[f49-49] $$BLUB->D^D% =O[f56-56] -%}OYHOB

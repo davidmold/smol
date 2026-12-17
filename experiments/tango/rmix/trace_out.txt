@@ -1,0 +1,81 @@
+== w1r17 ?=?>K$O^BC=?F>$UQ%}HD (len 21) with itself, seed 1: 136 steps; END steps=136 unbound normally; [PAIR w1r17 w1r17 p=0.695410 act=w1r17]
+   R strand changes (before step -> after):
+     step   66: '^' at I act:7  R act:21 -> pas:0
+   product 1: ?=?>K$O^BC=?F>$UQ%}HD (len 21) = w1r17 (exact copy); 42 counted '=' (21 overwrite inside a strand, 21 append; I act; W act); cut on the act strand at 21
+     product pos 0-20 (?=?>K$O^BC=?F>$UQ%}HD) read from the pas strand, pos 0-20
+== w1r17 ?=?>K$O^BC=?F>$UQ%}HD (len 21) with itself, seed 2: 136 steps; END steps=136 unbound normally; [PAIR w1r17 w1r17 p=0.695410 act=w1r17]
+   R strand changes (before step -> after):
+     step   66: '^' at I act:7  R act:21 -> pas:0
+   product 1: ?=?>K$O^BC=?F>$UQ%}HD (len 21) = w1r17 (exact copy); 42 counted '=' (21 overwrite inside a strand, 21 append; I act; W act); cut on the act strand at 21
+     product pos 0-20 (?=?>K$O^BC=?F>$UQ%}HD) read from the pas strand, pos 0-20
+== w1r17 ?=?>K$O^BC=?F>$UQ%}HD (len 21) with itself, seed 3: 136 steps; END steps=136 unbound normally; [PAIR w1r17 w1r17 p=0.695410 act=w1r17]
+   R strand changes (before step -> after):
+     step   66: '^' at I act:7  R act:21 -> pas:0
+   product 1: ?=?>K$O^BC=?F>$UQ%}HD (len 21) = w1r17 (exact copy); 42 counted '=' (21 overwrite inside a strand, 21 append; I act; W act); cut on the act strand at 21
+     product pos 0-20 (?=?>K$O^BC=?F>$UQ%}HD) read from the pas strand, pos 0-20
+== w3r19 ==?>$VBO^BR$=?>$BO%}OB (len 22) with itself, seed 1: 141 steps; END steps=141 unbound normally; [PAIR w3r19 w3r19 p=0.644995 act=w3r19]
+   R strand changes (before step -> after):
+     step   67: '^' at I act:8  R act:22 -> pas:0
+   product 1: ==?>$VBO^BR$=?>$BO%}OB (len 22) = w3r19 (exact copy); 44 counted '=' (22 overwrite inside a strand, 22 append; I act; W act); cut on the act strand at 22
+     product pos 0-21 (==?>$VBO^BR$=?>$BO%}OB) read from the pas strand, pos 0-21
+== w3r19 ==?>$VBO^BR$=?>$BO%}OB (len 22) with itself, seed 2: 141 steps; END steps=141 unbound normally; [PAIR w3r19 w3r19 p=0.644995 act=w3r19]
+   R strand changes (before step -> after):
+     step   67: '^' at I act:8  R act:22 -> pas:0
+   product 1: ==?>$VBO^BR$=?>$BO%}OB (len 22) = w3r19 (exact copy); 44 counted '=' (22 overwrite inside a strand, 22 append; I act; W act); cut on the act strand at 22
+     product pos 0-21 (==?>$VBO^BR$=?>$BO%}OB) read from the pas strand, pos 0-21
+== w3r19 ==?>$VBO^BR$=?>$BO%}OB (len 22) with itself, seed 3: 141 steps; END steps=141 unbound normally; [PAIR w3r19 w3r19 p=0.644995 act=w3r19]
+   R strand changes (before step -> after):
+     step   67: '^' at I act:8  R act:22 -> pas:0
+   product 1: ==?>$VBO^BR$=?>$BO%}OB (len 22) = w3r19 (exact copy); 44 counted '=' (22 overwrite inside a strand, 22 append; I act; W act); cut on the act strand at 22
+     product pos 0-21 (==?>$VBO^BR$=?>$BO%}OB) read from the pas strand, pos 0-21
+== w3r32 $=?>$=^BB$=?>$ZUO%}OXNH (len 23) with itself, seed 1: 149 steps; END steps=149 unbound normally; [PAIR w3r32 w3r32 p=0.595643 act=w3r32]
+   R strand changes (before step -> after):
+     step   71: '^' at I act:6  R act:23 -> pas:0
+   product 1: $=?>$=^BB$=?>$ZUO%}OXNH (len 23) = w3r32 (exact copy); 46 counted '=' (23 overwrite inside a strand, 23 append; I act; W act); cut on the act strand at 23
+     product pos 0-22 ($=?>$=^BB$=?>$ZUO%}OXNH) read from the pas strand, pos 0-22
+== w3r32 $=?>$=^BB$=?>$ZUO%}OXNH (len 23) with itself, seed 2: 149 steps; END steps=149 unbound normally; [PAIR w3r32 w3r32 p=0.595643 act=w3r32]
+   R strand changes (before step -> after):
+     step   71: '^' at I act:6  R act:23 -> pas:0
+   product 1: $=?>$=^BB$=?>$ZUO%}OXNH (len 23) = w3r32 (exact copy); 46 counted '=' (23 overwrite inside a strand, 23 append; I act; W act); cut on the act strand at 23
+     product pos 0-22 ($=?>$=^BB$=?>$ZUO%}OXNH) read from the pas strand, pos 0-22
+== w3r32 $=?>$=^BB$=?>$ZUO%}OXNH (len 23) with itself, seed 3: 149 steps; END steps=149 unbound normally; [PAIR w3r32 w3r32 p=0.595643 act=w3r32]
+   R strand changes (before step -> after):
+     step   71: '^' at I act:6  R act:23 -> pas:0
+   product 1: $=?>$=^BB$=?>$ZUO%}OXNH (len 23) = w3r32 (exact copy); 46 counted '=' (23 overwrite inside a strand, 23 append; I act; W act); cut on the act strand at 23
+     product pos 0-22 ($=?>$=^BB$=?>$ZUO%}OXNH) read from the pas strand, pos 0-22
+== w1r23 $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (len 40) with itself, seed 1: 85 steps; END steps=85 unbound normally; [PAIR w1r23 w1r23 p=1.000000 act=w1r23]
+   R strand changes (before step -> after):
+   product 1: $HYO$UL^W$B%>C$=?>ABLO (len 22) != either reactant; 0 counted '=' (0 overwrite inside a strand, 0 append; I -; W -); cut on the pas strand at 18
+     product pos 0-21 ($HYO$UL^W$B%>C$=?>ABLO) read from the pas (not written this reaction) strand, pos 18-39
+== w1r23 $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (len 40) with itself, seed 2: 85 steps; END steps=85 unbound normally; [PAIR w1r23 w1r23 p=1.000000 act=w1r23]
+   R strand changes (before step -> after):
+   product 1: $HYO$UL^W$B%>C$=?>ABLO (len 22) != either reactant; 0 counted '=' (0 overwrite inside a strand, 0 append; I -; W -); cut on the pas strand at 18
+     product pos 0-21 ($HYO$UL^W$B%>C$=?>ABLO) read from the pas (not written this reaction) strand, pos 18-39
+== w1r23 $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (len 40) with itself, seed 3: 85 steps; END steps=85 unbound normally; [PAIR w1r23 w1r23 p=1.000000 act=w1r23]
+   R strand changes (before step -> after):
+   product 1: $HYO$UL^W$B%>C$=?>ABLO (len 22) != either reactant; 0 counted '=' (0 overwrite inside a strand, 0 append; I -; W -); cut on the pas strand at 18
+     product pos 0-21 ($HYO$UL^W$B%>C$=?>ABLO) read from the pas (not written this reaction) strand, pos 18-39
+== w1r29 ?$^CBAT^$AB>CM$=C?D>D^D%O (len 25) with itself, seed 1: 120 steps; END steps=120 unbound normally; [PAIR w1r29 w1r29 p=0.799574 act=w1r29]
+   R strand changes (before step -> after):
+   product 1: ?$^CBAT^$AB>CM$=C?D>D^D%O (len 25) = w1r29 (exact copy); 25 counted '=' (0 overwrite inside a strand, 25 append; I act; W pas); cut on the pas strand at 25
+     product pos 0-24 (?$^CBAT^$AB>CM$=C?D>D^D%O) read from the act strand, pos 0-24
+== w1r29 ?$^CBAT^$AB>CM$=C?D>D^D%O (len 25) with itself, seed 2: 120 steps; END steps=120 unbound normally; [PAIR w1r29 w1r29 p=0.799574 act=w1r29]
+   R strand changes (before step -> after):
+   product 1: ?$^CBAT^$AB>CM$=C?D>D^D%O (len 25) = w1r29 (exact copy); 25 counted '=' (0 overwrite inside a strand, 25 append; I act; W pas); cut on the pas strand at 25
+     product pos 0-24 (?$^CBAT^$AB>CM$=C?D>D^D%O) read from the act strand, pos 0-24
+== w1r29 ?$^CBAT^$AB>CM$=C?D>D^D%O (len 25) with itself, seed 3: 120 steps; END steps=120 unbound normally; [PAIR w1r29 w1r29 p=0.799574 act=w1r29]
+   R strand changes (before step -> after):
+   product 1: ?$^CBAT^$AB>CM$=C?D>D^D%O (len 25) = w1r29 (exact copy); 25 counted '=' (0 overwrite inside a strand, 25 append; I act; W pas); cut on the pas strand at 25
+     product pos 0-24 (?$^CBAT^$AB>CM$=C?D>D^D%O) read from the act strand, pos 0-24
+== w1r23 $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (len 40) with partner $HYO, seed 1: 156 steps; END steps=156 unbound normally; [PAIR w1r23 partner p=1.000000 act=w1r23]
+   R strand changes (before step -> after):
+   product 1: $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (len 40) = w1r23 (exact copy); 40 counted '=' (0 overwrite inside a strand, 40 append; I act; W pas); cut on the pas strand at 4
+     product pos 0-39 ($UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO) read from the act strand, pos 0-39
+== w1r23 $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (len 40) with partner $HYO, seed 2: 156 steps; END steps=156 unbound normally; [PAIR w1r23 partner p=1.000000 act=w1r23]
+   R strand changes (before step -> after):
+   product 1: $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (len 40) = w1r23 (exact copy); 40 counted '=' (0 overwrite inside a strand, 40 append; I act; W pas); cut on the pas strand at 4
+     product pos 0-39 ($UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO) read from the act strand, pos 0-39
+== w1r23 $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (len 40) with partner $HYO, seed 3: 156 steps; END steps=156 unbound normally; [PAIR w1r23 partner p=1.000000 act=w1r23]
+   R strand changes (before step -> after):
+   product 1: $UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO (len 40) = w1r23 (exact copy); 40 counted '=' (0 overwrite inside a strand, 40 append; I act; W pas); cut on the pas strand at 4
+     product pos 0-39 ($UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO) read from the act strand, pos 0-39
