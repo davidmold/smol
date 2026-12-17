@@ -135,3 +135,10 @@ python3 classes.py pairs.tsv.gz cls_COND.tsv cache_smol_PTR.tsv --cond COND
 The pair file (97 MB) and the reaction caches (33M rows) were regenerable scratch and were not
 kept. smol-react: the local `target/release/smol-react` build from main. react_id: the build in
 `~/observe-build/react_id` on aida (md5 0dae5c64538f3bd83fd3d83d18394ad4).
+
+## Neutral shadow for QNN (added 17 Dec; our own construction)
+
+`shadow/README.md`: a Bedau-style neutral shadow for QNN (Stepney & Hickinbotham use none), built
+from popdy and species.tsv. Every survivor's QNN exceeds its shadow, and the ranking of arms is
+unchanged. The shadow is mostly the entry term, depends strongly on grid resolution and undercounts
+turnover; see the caveats there.

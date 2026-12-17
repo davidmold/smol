@@ -1,0 +1,12 @@
+== shadow/val_20k.tsv
+orig I2R2W2F2_WORLD1_RND02 rep 0: grid points 99; equal: N 99, new species 99, births 99, deaths 99 | totals: new species 37401, species.tsv births 344136, births 273327, deaths 485259, species present at the end real/shadow 527/1029
+orig I2R2W2F2_WORLD1_RND02 rep 1: grid points 99; equal: N 99, new species 99, births 99, deaths 99 | totals: new species 37401, species.tsv births 344136, births 273327, deaths 485259, species present at the end real/shadow 527/1027
+P16 I2R2W2F2_WORLD1_RND01 rep 0: grid points 99; equal: N 99, new species 99, births 99, deaths 99 | totals: new species 75649, species.tsv births 924110, births 305460, deaths 534617, species present at the end real/shadow 1013/2948
+P16 I2R2W2F2_WORLD1_RND01 rep 1: grid points 99; equal: N 99, new species 99, births 99, deaths 99 | totals: new species 75649, species.tsv births 924110, births 305460, deaths 534617, species present at the end real/shadow 1013/2990
+pub run6 rep 0: grid points 100; equal: N 100, new species 100, births 100, deaths 100 | totals: new species 45336, species.tsv births 74170, births 168041, deaths 359808, species present at the end real/shadow 1051/2239
+pub run6 rep 1: grid points 100; equal: N 100, new species 100, births 100, deaths 100 | totals: new species 45336, species.tsv births 74170, births 168041, deaths 359808, species present at the end real/shadow 1051/2190
+== shadow/val_1k.tsv
+orig I2R2W2F2_WORLD1_RND02 rep 0: grid points 1999; equal: N 1999, new species 1999, births 1999, deaths 1999 | totals: new species 173508, species.tsv births 345620, births 1286853, deaths 1503139, species present at the end real/shadow 527/1955
+orig I2R2W2F2_WORLD1_RND02 rep 1: grid points 1999; equal: N 1999, new species 1999, births 1999, deaths 1999 | totals: new species 173508, species.tsv births 345620, births 1286853, deaths 1503139, species present at the end real/shadow 527/1961
+P16 I2R2W2F2_WORLD1_RND01 rep 0: grid points 1999; equal: N 1999, new species 1999, births 1999, deaths 1999 | totals: new species 333674, species.tsv births 925192, births 1523320, deaths 1870827, species present at the end real/shadow 1013/3972
+P16 I2R2W2F2_WORLD1_RND01 rep 1: grid points 1999; equal: N 1999, new species 1999, births 1999, deaths 1999 | totals: new species 333674, species.tsv births 925192, births 1523320, deaths 1870827, species present at the end real/shadow 1013/4086
