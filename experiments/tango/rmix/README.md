@@ -151,8 +151,9 @@ Notes:
     itself onto the tail of a short passive, usually a 4-symbol `$HYO`, `$HYGO` or `$HYH…` piece.
   - Their cut executors are those molecules' halves, released by cuts. That is why these are the
     two worlds where "cover" stops at the 40-executor cap.
-  - For WORLD1 RND23 these self-copiers carry most of the world's I `a`, R `a` (other/act) copies
-    in the C3 windows.
+  - In WORLD1 RND23, this window's listed executors have R `a` (2430 copies) or no copy instruction
+    (3488); none has R on the passive. The post-hoc note's per-world line (R on the passive, 0.88)
+    pools the three C3 windows; the difference is not reconciled here.
 - **WORLD3 RND31:** 1153 exact copies in the window, and every listed one is a cut release (I `-`)
   from very long molecules. This is the world with no eligible C3 copies.
 - **Worlds with I mixed in most copies** (e.g. WORLD1 RND22 0.978, WORLD3 RND07 0.908): their
