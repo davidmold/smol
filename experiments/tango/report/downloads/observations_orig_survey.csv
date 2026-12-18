@@ -1,0 +1,36 @@
+world,executors,cover,I_mixed_or_none,partner_copiers,self_copiers,cut_releases,arena_diff_partner_eq_passive,arena_diff_partner_eq_active,call
+WORLD1 RND01,16,0.519,0.115,1.0,0.0,0.0,10987,4,partner-copying
+WORLD1 RND02,1,0.656,0.001,1.0,0.0,0.0,2486,0,partner-copying
+WORLD1 RND03,2,0.6,0.088,1.0,0.0,0.0,10448,1,partner-copying
+WORLD1 RND04,8,0.532,0.007,1.0,0.0,0.0,11670,11,partner-copying
+WORLD1 RND07,18,0.501,0.151,0.97,0.0,0.03,11080,166,partner-copying
+WORLD1 RND08,6,0.505,0.639,1.0,0.0,0.0,8331,0,partner-copying
+WORLD1 RND11,1,0.718,0.062,1.0,0.0,0.0,2837,0,partner-copying
+WORLD1 RND14,1,0.505,0.001,1.0,0.0,0.0,3230,0,partner-copying
+WORLD1 RND15,3,0.527,0.001,1.0,0.0,0.0,10642,0,partner-copying
+WORLD1 RND17,5,0.566,0.006,1.0,0.0,0.0,11986,8,partner-copying
+WORLD1 RND19,6,0.526,0.038,0.991,0.0,0.009,5426,0,partner-copying
+WORLD1 RND20,19,0.51,0.242,1.0,0.0,0.0,9970,1,partner-copying
+WORLD1 RND21,8,0.521,0.168,1.0,0.0,0.0,11796,6,partner-copying
+WORLD1 RND22,40,0.383,0.978,0.952,0.0,0.048,10240,9,partner-copying
+WORLD1 RND23,40,0.376,0.538,0.0,0.411,0.589,0,2430,self-copying
+WORLD1 RND29,7,0.523,0.002,0.0,0.997,0.003,0,3702,self-copying
+WORLD1 RND30,4,0.546,0.0,0.761,0.0,0.239,9345,1464,partner-copying
+WORLD1 RND33,40,0.273,0.808,0.0,0.364,0.636,0,754,self-copying
+WORLD1 RND35,2,0.523,0.273,0.682,0.0,0.318,1947,3,partner-copying
+WORLD1 RND39,12,0.515,0.656,1.0,0.0,0.0,12462,2,partner-copying
+WORLD1 RND40,17,0.508,0.001,1.0,0.0,0.0,11114,1,partner-copying
+WORLD3 RND07,40,0.38,0.908,1.0,0.0,0.0,10487,10,partner-copying
+WORLD3 RND08,8,0.528,0.393,0.994,0.0,0.006,9009,3,partner-copying
+WORLD3 RND09,3,0.584,0.0,1.0,0.0,0.0,13286,1,partner-copying
+WORLD3 RND19,8,0.504,0.0,1.0,0.0,0.0,11622,0,partner-copying
+WORLD3 RND24,23,0.505,0.848,1.0,0.0,0.0,11962,7,partner-copying
+WORLD3 RND25,12,0.502,0.004,1.0,0.0,0.0,13024,6,partner-copying
+WORLD3 RND28,6,0.535,0.002,0.83,0.169,0.0,7388,1782,partner-copying
+WORLD3 RND29,6,0.519,0.001,0.679,0.0,0.321,5885,759,partner-copying
+WORLD3 RND31,40,0.339,0.997,0.0,0.0,1.0,0,0,no copiers
+WORLD3 RND32,9,0.523,0.045,1.0,0.0,0.0,7053,0,partner-copying
+WORLD3 RND33,3,0.502,0.0,1.0,0.0,0.0,11276,0,partner-copying
+WORLD3 RND35,3,0.517,0.0,1.0,0.0,0.0,11103,1,partner-copying
+WORLD3 RND39,4,0.518,0.002,1.0,0.0,0.0,12828,0,partner-copying
+WORLD3 RND40,9,0.516,0.001,0.999,0.0,0.001,11004,0,partner-copying

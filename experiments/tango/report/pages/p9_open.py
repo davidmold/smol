@@ -1,0 +1,140 @@
+"""Page 9: Open checks, and downloads. Runs last in the build, so the downloads list holds every CSV the
+other pages wrote (downloads/, read at build time; each file described by its header row)."""
+import csv
+import html
+import os
+
+# (check, status, pending?, detail html, recorded in)
+OPEN = [
+    ("pi1 analysis with 36 conditions", "running", True,
+     "pi1's 28 T1-viable conditions plus the 8 I0 conditions added on 18 Dec (replication through a self-made dimer or "
+     "truncation). Rerun with <code>t2b2_pi1_rerun.sh</code> (same v3 code) on aida since 18 Dec 13:53 UTC. Until it finishes, "
+     "pi1's per-arm analyses show the 28-condition version (kept on aida as <code>t2b2_pi1_{{eq,an}}.v28</code>). "
+     "pi1's survival counts are final.",
+     "TANGO_PLAN.md, “pi1: the 8 T1-non-viable I0 conditions”"),
+    ("P16's switch to self-copying: timing", "pending", True,
+     "P16's <code>I2R2W2F2</code> survivors copy same/act (0.999 of exact copies in the C3 windows, every world ≥ 0.989), "
+     "though the founder measures other/act there. When the switch happens in each world is not yet measured.",
+     "docs/tango_confirmatory.md, Post-hoc note; Overview"),
+    ("simon3", "partial, not rerun", False,
+     "Started in batch 2 (all 81 conditions, RND01–10); stopped when aida's disk filled on 15 Dec. {simon_done} of 1,620 "
+     "worlds finished, {simon_inc} part-run, the rest not started. Not rerun; shown separately on page 2.",
+     "TANGO_PLAN.md, “T2 batch 2: disk full, recovery and second chain”"),
+    ("WORLD1 RND23 (orig, standard): R strand in different windows", "unreconciled", False,
+     "In the window ending at 2M, the listed executors have R on the active (2,430 copies) or no copy instruction (3,488), "
+     "none with R on the passive. The post-hoc note's per-world line, pooled over the three C3 windows, gives 0.88 with R on "
+     "the passive. Not resolved.",
+     "docs/tango_confirmatory.md, Post-hoc note; rmix/README.md"),
+    ("WORLD3 RND13 (orig, standard, extinct at 1,252,205): executor with no copy in vitro", "open", False,
+     "Its dominant executor (<code>%=?$%=?D…$$$B^C>B$=?&gt;</code>) makes about 54% of the world's exact copies in the window but "
+     "runs no counted <code>=</code> with itself or its partner in smol-react, so its first-pass class is unknown.",
+     "rmix/death/README.md"),
+    ("Batch 2 sr4: the 14 Dec duplicate claim", "cause unknown", False,
+     "A second, failed attempt at batch 0 (status 1, wrote nothing) while batch 0 ran normally; not reproduced in 10 test "
+     "launches. The launcher was hardened the same day. The byte check (two batch-0 worlds rerun alone) found every output "
+     "SAME, so sr4's batch-0 worlds were not altered.",
+     "TANGO_PLAN.md, “T2 batch 2: launch log” and recovery step 7"),
+    ("Batch 1: copier attribution with <code>^A</code>", "settled for 1.5M–2M only", False,
+     "Batches 1–2 have no exec.tsv, so copies under toggleable I were credited to the active. The t2x remeasurement (71 batch-1 "
+     "survivors resumed 1.5M → 2M with EXECLOG) found I mixed in ≤ 0.14 of copies in R0 worlds and the two-family cycles "
+     "unchanged. Before 1.5M the executor is not measured.",
+     "TANGO_PLAN.md, “Measured executors” (t2x)"),
+    ("Survivors outside the viable sets: P16 and S16", "not checked", False,
+     "T1 can miss replication through a self-made helper (as in pi1). P16 has 80 and S16 33 surviving worlds in conditions "
+     "outside their viable sets; these have not been checked for it. sr4 and sr4pad have none.",
+     "TANGO_PLAN.md, pi1 section, “Caveat for every arm”"),
+    ("The R-ordering test of the original plan", "not run", False,
+     "docs/two_to_tango.md's primary test (R1 &lt; R0 &lt; R2, one-sided Jonckheere–Terpstra with Holm) has not been run. "
+     "The confirmatory contrasts C1–C4 were pre-registered separately (16 Dec).",
+     "TANGO_PLAN.md, sr4 v2, item 6; docs/two_to_tango.md §6"),
+    ("Simon's self-inspecting self-copier and Hogeweg-paper replicator", "not screened", False,
+     "Listed in T1 as to be supplied (they go in <code>designs/</code>).",
+     "TANGO_PLAN.md, T1"),
+    ("ZERO start option", "for discussion", False,
+     "Every pointer at position 0 at binding. Prototyped only in a scratch worktree (not in main); it applies in every "
+     "condition including 2222, so it is a chemistry change to discuss with Simon and Susan.",
+     "TANGO_PLAN.md, “Minimal modifications of the original seed”"),
+]
+
+DESC = {
+    "world_fates.csv": "every T2 world (batches 1–2, simon3, confirmatory): fate and step",
+    "survival_by_condition.csv": "survival per founder × layout × condition (batches 1–2)",
+    "survival_confirmatory.csv": "survival per founder × layout × condition (confirmatory runs)",
+    "survival_simon3_partial.csv": "simon3's finished worlds per layout × condition (partial)",
+}
+GROUPS = [("Survival (page 2)", "survival_"), ("Deaths (page 3)", "deaths_"), ("Survivors (page 4)", "survivors_"),
+          ("S&H 2024 measures (page 5)", "sh2024_"), ("Pre-registered tests (page 6)", "tests_"),
+          ("Observations (page 7)", "observations_"), ("Every world", "world_fates")]
+
+
+def simon_counts(B):
+    done = inc = 0
+    with open(os.path.join(B.HERE, "data", "world_fates.tsv")) as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            if r["founder"] == "simon3":
+                if r["status"] in ("alive", "extinct"):
+                    done += 1
+                elif r["status"] == "incomplete":
+                    inc += 1
+    return done, inc
+
+
+def downloads(B):
+    files = sorted(f for f in os.listdir(B.DL) if f.endswith(".csv")) if os.path.isdir(B.DL) else []
+    used, out = set(), []
+    for title, pre in GROUPS + [("Other", "")]:
+        fs = [f for f in files if f.startswith(pre) and f not in used]
+        if not fs:
+            continue
+        used.update(fs)
+        rows = []
+        for f in fs:
+            p = os.path.join(B.DL, f)
+            with open(p, newline="") as fh:
+                rd = csv.reader(fh)
+                head = next(rd, [])
+                n = sum(1 for _ in rd)
+            kb = os.path.getsize(p) / 1024
+            d = DESC.get(f, "")
+            rows.append(f'<tr><td><a href="downloads/{html.escape(f)}">{html.escape(f)}</a></td>'
+                        f'<td class="num">{n:,}</td><td class="num">{kb:,.0f} KB</td>'
+                        f'<td class="small">{html.escape(d) + "<br>" if d else ""}<span class="muted">columns: '
+                        f'{html.escape(", ".join(head))}</span></td></tr>')
+        out.append(f'<h4 style="margin:14px 0 4px">{html.escape(title)}</h4><div class="tablewrap"><table class="data">'
+                   f'<thead><tr><th>file</th><th class="num">rows</th><th class="num">size</th><th>contents</th></tr></thead>'
+                   f'<tbody>{"".join(rows)}</tbody></table></div>')
+    return "".join(out) or '<p class="note">No CSV files yet.</p>', len(files)
+
+
+def build(B):
+    sd, si = simon_counts(B)
+    rows = []
+    for check, status, pending, detail, where in OPEN:
+        badge = B.pend(status) if pending else f'<span class="statustag">{html.escape(status)}</span>'
+        rows.append(f"<tr><td><b>{check}</b></td><td>{badge}</td>"
+                    f"<td class=\"small\">{detail.format(simon_done=f'{sd:,}', simon_inc=si)}</td>"
+                    f"<td class=\"small muted\">{html.escape(where)}</td></tr>")
+    dl, nfiles = downloads(B)
+    style = """<style>
+.statustag { display: inline-block; font-size: 12px; font-weight: 600; border: 1px solid var(--ring); border-radius: 999px;
+  padding: 0 9px; color: var(--ink-2); white-space: nowrap; }
+</style>"""
+    body = f"""{style}
+<h2>Open checks and downloads</h2>
+<p class="lede">What is still running, not yet measured, unresolved or not run, with where each is recorded; then every
+CSV the report offers.</p>
+<section class="card">
+<h3>Open checks</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr><th>check</th><th>status</th><th>detail</th><th>recorded in</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table></div>
+</section>
+<section class="card">
+<h3>Downloads</h3>
+<p class="note">{nfiles} CSV files, written by <code>build.py</code> from the repo's result files and
+<code>data/world_fates.tsv</code>. UTF-8, comma-separated, one header row. Layouts are named
+{html.escape(B.LAYOUT_LABEL['W1'])} and {html.escape(B.LAYOUT_LABEL['W3'])}.</p>
+{dl}
+</section>
+"""
+    B.page("open.html", "Open checks", body)

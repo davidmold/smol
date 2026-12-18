@@ -102,17 +102,20 @@ def fates():
 
 
 # ---------------------------------------------------------------- page shell
+# (file, nav title, page module in pages/ or None for the two built here). A page is linked in the nav
+# once its module exists; each module defines build(B), B being this module (shared helpers below).
 PAGES = [
-    ("index.html", "Overview", True),
-    ("survival.html", "Survival", True),
-    ("deaths.html", "Deaths", False),
-    ("survivors.html", "Survivors", False),
-    ("sh2024.html", "S&H 2024 measures", False),
-    ("tests.html", "Pre-registered tests", False),
-    ("observations.html", "Observations", False),
-    ("definitions.html", "Definitions", False),
-    ("open.html", "Open checks", False),
+    ("index.html", "Overview", None),
+    ("survival.html", "Survival", None),
+    ("deaths.html", "Deaths", "p3_deaths"),
+    ("survivors.html", "Survivors", "p4_survivors"),
+    ("sh2024.html", "S&H 2024 measures", "p5_sh2024"),
+    ("tests.html", "Pre-registered tests", "p6_tests"),
+    ("observations.html", "Observations", "p7_observations"),
+    ("definitions.html", "Definitions", "p8_definitions"),
+    ("open.html", "Open checks", "p9_open"),
 ]
+PAGES = [(f, t, m is None or os.path.exists(os.path.join(HERE, "pages", m + ".py")), m) for f, t, m in PAGES]
 
 
 def git_rev():
@@ -124,7 +127,7 @@ def git_rev():
 
 def page(fname, title, body, data=None, script=""):
     nav = []
-    for i, (fn, t, built) in enumerate(PAGES, 1):
+    for i, (fn, t, built, _m) in enumerate(PAGES, 1):
         inner = f'<span class="num">{i}</span>{html.escape(t)}'
         if built:
             cls = ' class="here"' if fn == fname else ""
@@ -222,6 +225,11 @@ def survival_data():
 
 # ---------------------------------------------------------------- pages
 def overview(grid, confl):
+    built = {fn for fn, _t, b, _m in PAGES if b}
+
+    def plink(fn, text):
+        return f'<a href="{fn}">{text}</a>' if fn in built else text
+
     V = viable_sets()
     IRM = irmaps()
     nworlds = collections.Counter()
@@ -325,13 +333,13 @@ It is left out of the main tables; its survival is in a separate table on page 2
 <table class="data"><tbody>
 <tr><td>1</td><td><a href="index.html">Overview</a></td><td>this page: design, founders, runs, what is pending</td><td></td></tr>
 <tr><td>2</td><td><a href="survival.html">Survival</a></td><td>survival at 2M by founder × I–R level; every founder × condition × layout (zoomable); confirmatory runs</td><td></td></tr>
-<tr><td>3</td><td>Deaths</td><td>extinction timing per arm; the boom analysis per arm; the orig first-pass check on dead and surviving worlds</td><td>{pend('pi1 36-condition rerun')}</td></tr>
-<tr><td>4</td><td>Survivors</td><td>parasitic share by kind; same-species copying; reciprocal copying; regimes and copy networks per arm</td><td>{pend('pi1 36-condition rerun')}</td></tr>
-<tr><td>5</td><td>Stepney &amp; Hickinbotham (2024) measures</td><td>QNN, species counts, reaction classes, beside the published values</td><td>{pend('pi1 36-condition rerun')}</td></tr>
-<tr><td>6</td><td>Pre-registered tests</td><td>the 18 confirmatory tests: intervals, decisions, post-hoc notes, sensitivity checks</td><td></td></tr>
-<tr><td>7</td><td>Observations</td><td>P16's switch to self-copying; orig strand traces and the first-pass survey; pi1's self-made helpers; the parasitism property card</td><td>{pend('P16 switch timing')}</td></tr>
-<tr><td>8</td><td>Definitions</td><td>every measure and term in one place</td><td></td></tr>
-<tr><td>9</td><td>Open checks &amp; downloads</td><td>what is still being checked; CSV for each page</td><td></td></tr>
+<tr><td>3</td><td>{plink('deaths.html', 'Deaths')}</td><td>extinction timing per arm; the boom analysis per arm; the orig first-pass check on dead and surviving worlds</td><td>{pend('pi1 36-condition rerun')}</td></tr>
+<tr><td>4</td><td>{plink('survivors.html', 'Survivors')}</td><td>parasitic share by kind; same-species copying; reciprocal copying; regimes and copy networks per arm</td><td>{pend('pi1 36-condition rerun')}</td></tr>
+<tr><td>5</td><td>{plink('sh2024.html', 'Stepney &amp; Hickinbotham (2024) measures')}</td><td>QNN, species counts, reaction classes, beside the published values</td><td>{pend('pi1 36-condition rerun')}</td></tr>
+<tr><td>6</td><td>{plink('tests.html', 'Pre-registered tests')}</td><td>the 18 confirmatory tests: intervals, decisions, post-hoc notes, sensitivity checks</td><td></td></tr>
+<tr><td>7</td><td>{plink('observations.html', 'Observations')}</td><td>P16's switch to self-copying; orig strand traces and the first-pass survey; pi1's self-made helpers; the parasitism property card</td><td>{pend('P16 switch timing')}</td></tr>
+<tr><td>8</td><td>{plink('definitions.html', 'Definitions')}</td><td>every measure and term in one place</td><td></td></tr>
+<tr><td>9</td><td>{plink('open.html', 'Open checks &amp; downloads')}</td><td>what is still being checked; CSV for each page</td><td></td></tr>
 </tbody></table>
 </section>
 
@@ -453,12 +461,20 @@ def world_fates_csv():
 
 
 def main():
+    import importlib
+    import sys
     grid, confl = survival_data()
     overview(grid, confl)
     survival(grid, confl)
     world_fates_csv()
-    print("built", ", ".join(p for p, _, b in PAGES if b))
+    sys.path.insert(0, os.path.join(HERE, "pages"))
+    for fn, _t, built, mod in PAGES:
+        if mod and built:
+            importlib.import_module(mod).build(sys.modules[__name__])
+    print("built", ", ".join(p for p, _, b, _m in PAGES if b))
 
 
 if __name__ == "__main__":
+    sys_mod = __import__("sys")
+    sys_mod.modules.setdefault("build", sys_mod.modules[__name__])
     main()

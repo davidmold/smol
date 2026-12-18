@@ -1,0 +1,381 @@
+"""Page 3, Deaths: extinction timing per arm, the boom analysis per arm, the orig first-pass check.
+
+Sources (all read-only):
+- data/world_fates.tsv (extinction step of every world; batches 1-2 and the confirmatory runs)
+- each arm's analysis report.txt, "Boom control" section (t2/b1v3 for orig batch 1, t2b2/<arm>)
+- each arm's boom_trajectories_first.png (copied to img/p3/)
+- rmix/death/summary_out.txt and README.md (orig I2R2W2F2 confirmatory worlds)
+"""
+import collections
+import html
+import math
+import os
+import re
+import shutil
+
+ARMS = [  # founder key, label, analysis dir (relative to experiments/tango), pending note
+    ("orig", "orig", "t2/b1v3", None),
+    ("P16", "P16", "t2b2/P16", None),
+    ("S16", "S16", "t2b2/S16", None),
+    ("sr4", "sr4", "t2b2/sr4", None),
+    ("sr4pad", "sr4pad", "t2b2/padsr4", None),
+    ("pi1", "pi1", "t2b2/pi1", "28-condition analysis; the 36-condition rerun is running"),
+]
+MEASURES = [("rose_parasitic", "parasitic"), ("rose_parasitic_xfam", "parasitic, cross-family"),
+            ("rose_noncopier", "non-copier")]
+ROWNAMES = ["fatal", "survived, all", "survived, surviving worlds", "survived, extinct worlds",
+            "fatal, world's first boom", "survived, world's first boom"]
+
+
+def esc(s):
+    return html.escape(str(s))
+
+
+# ------------------------------------------------------------------ boom sections
+def parse_boom(path):
+    txt = open(path).read()
+    scope = txt.splitlines()[0]
+    i = txt.index("=== Boom control")
+    sec = txt[i:]
+    j = sec.find("\n===", 5)
+    sec = sec if j < 0 else sec[:j]
+    lines = sec.splitlines()
+    out = {"scope": scope, "definition": lines[1], "rows": [], "cmh": {}, "strata": {}}
+    for ln in lines:
+        if ln.startswith("excluded booms:"):
+            out["excluded"] = ln
+        elif ln.startswith("extinct worlds without a fatal boom:"):
+            out["nofatal"] = ln.split(":", 1)[1].strip()
+        elif ln.startswith("first booms, parasitic share rose by the peak:"):
+            out["fisher"] = ln
+        elif ln.startswith("peak-size strata"):
+            out["pbins"] = re.findall(r"'([^']+)'", ln.split("):", 1)[1])
+    for name in ROWNAMES:
+        for ln in lines:
+            if ln.startswith(name + " ") and "|" in ln:
+                left, mid, right = [x.strip() for x in ln.split("|")]
+                n, w, p = left[len(name):].split()
+                rose = mid.split()
+                ch = right.split()
+                out["rows"].append({"name": name, "n": int(n), "worlds": int(w), "pmed": int(p),
+                                    "rose": rose, "change": ch})
+                break
+    assert len(out["rows"]) == 6, path
+    # CMH blocks: "first booms (one per world)" then "all booms"
+    blocks = re.split(r"\nStratified by condition x peak quartile \(", sec)
+    for b in blocks[1:]:
+        kind = "first" if b.startswith("first booms") else "all"
+        res = {}
+        for key, _lab in MEASURES:
+            m = re.search(rf"  {key}: (\d+) informative strata; within them fatal (\d+)/(\d+) vs survived (\d+)/(\d+); "
+                          rf"MH odds ratio (\S+), p (\S+)", b)
+            res[key] = m.groups()
+        out["cmh"][kind] = res
+        st = []
+        for m in re.finditer(r"^    (I\dR\dW\dF\d) (\[[^)]*\))\s+(\d+)/(\d+)\s+\|\s+(\d+)/(\d+)", b, re.M):
+            st.append(m.groups())
+        out["strata"][kind] = st
+    assert set(out["cmh"]) == {"first", "all"}, path
+    return out
+
+
+def boom_html(B, arms_data):
+    # overview table across arms (first booms, within informative strata)
+    head = ("<tr><th>arm</th><th class='num'>fatal booms</th><th class='num'>extinct worlds without a fatal boom</th>"
+            "<th class='num'>first booms: fatal / survived</th>")
+    for _k, lab in MEASURES:
+        head += f"<th class='num'>rose, {esc(lab)}: fatal vs survived (strata)</th><th class='num'>MH OR, p</th>"
+    head += "</tr>"
+    body = ""
+    csv_rows, cmh_rows, strata_rows = [], [], []
+    for (fk, lab, d, pending), a in arms_data:
+        r = {x["name"]: x for x in a["rows"]}
+        tag = " " + B.pend("pending") if pending else ""
+        body += (f"<tr><td><b>{esc(lab)}</b>{tag}</td><td class='num'>{r['fatal']['n']}</td>"
+                 f"<td class='num'>{esc(a['nofatal'])}</td>"
+                 f"<td class='num'>{r[ROWNAMES[4]]['n']} / {r[ROWNAMES[5]]['n']}</td>")
+        for key, _l in MEASURES:
+            ns, fa, fn, sa, sn, orr, p = a["cmh"]["first"][key]
+            body += f"<td class='num'>{fa}/{fn} vs {sa}/{sn} <span class='muted'>({ns})</span></td><td class='num'>{orr}, {p}</td>"
+        body += "</tr>"
+        for x in a["rows"]:
+            csv_rows.append([lab, x["name"], x["n"], x["worlds"], x["pmed"]] + x["rose"] + x["change"])
+        for kind in ("first", "all"):
+            for key, mlab in MEASURES:
+                cmh_rows.append([lab, kind, mlab] + list(a["cmh"][kind][key]))
+            for s in a["strata"][kind]:
+                strata_rows.append([lab, kind] + list(s))
+    B.write_csv("deaths_booms.csv",
+                ["arm", "booms", "n", "worlds", "median_peak", "rose_parasitic", "rose_crossfam", "rose_samefam",
+                 "rose_noncopier", "median_change_parasitic", "median_change_crossfam", "median_change_samefam",
+                 "median_change_noncopier"], csv_rows)
+    B.write_csv("deaths_booms_cmh.csv",
+                ["arm", "booms", "share", "informative_strata", "fatal_rose", "fatal_n", "survived_rose", "survived_n",
+                 "MH_odds_ratio", "p"], cmh_rows)
+    B.write_csv("deaths_booms_strata.csv",
+                ["arm", "booms", "condition", "peak_bin", "fatal_rose", "fatal_n", "survived_rose", "survived_n"],
+                strata_rows)
+    overview = f"<div class='tablewrap'><table class='data'><thead>{head}</thead><tbody>{body}</tbody></table></div>"
+
+    # one panel per arm, chosen with a segmented control
+    panels = ""
+    for (fk, lab, d, pending), a in arms_data:
+        rows = ""
+        for x in a["rows"]:
+            rows += (f"<tr><td>{esc(x['name'])}</td><td class='num'>{x['n']:,}</td><td class='num'>{x['worlds']:,}</td>"
+                     f"<td class='num'>{x['pmed']:,}</td>" + "".join(f"<td class='num'>{esc(v)}</td>" for v in x["rose"])
+                     + "".join(f"<td class='num'>{esc(v)}</td>" for v in x["change"]) + "</tr>")
+        tab = ("<div class='tablewrap'><table class='data'><thead><tr><th>booms</th><th class='num'>n</th>"
+               "<th class='num'>worlds</th><th class='num'>median peak</th>"
+               "<th class='num'>rose: parasitic</th><th class='num'>cross-family</th><th class='num'>same-family</th>"
+               "<th class='num'>non-copier</th><th class='num'>median change up50→peak: parasitic</th>"
+               "<th class='num'>cross-family</th><th class='num'>same-family</th><th class='num'>non-copier</th></tr></thead>"
+               f"<tbody>{rows}</tbody></table></div>")
+        cmh = ""
+        for kind, klab in (("first", "first booms (one per world)"), ("all", "all booms")):
+            cmh += f"<tr><td colspan='6'><b>{klab}</b></td></tr>"
+            for key, mlab in MEASURES:
+                ns, fa, fn, sa, sn, orr, p = a["cmh"][kind][key]
+                cmh += (f"<tr><td>{esc(mlab)}</td><td class='num'>{ns}</td><td class='num'>{fa}/{fn}</td>"
+                        f"<td class='num'>{sa}/{sn}</td><td class='num'>{orr}</td><td class='num'>{p}</td></tr>")
+        cmhtab = ("<div class='tablewrap'><table class='data' style='max-width:760px'><thead><tr><th>rose by the peak</th>"
+                  "<th class='num'>informative strata</th><th class='num'>fatal</th><th class='num'>survived</th>"
+                  "<th class='num'>MH odds ratio</th><th class='num'>p</th></tr></thead>"
+                  f"<tbody>{cmh}</tbody></table></div>")
+        strata = ""
+        for kind, klab in (("first", "first booms"), ("all", "all booms")):
+            srows = "".join(f"<tr><td><code>{c}</code></td><td>{esc(b)}</td><td class='num'>{fa}/{fn}</td>"
+                            f"<td class='num'>{sa}/{sn}</td></tr>" for c, b, fa, fn, sa, sn in a["strata"][kind])
+            strata += (f"<details class='tableview'><summary>Strata, {klab} (parasitic rose by the peak; "
+                       f"{len(a['strata'][kind])} strata)</summary><table class='data' style='max-width:560px'><thead><tr>"
+                       "<th>condition</th><th>peak bin</th><th class='num'>fatal rose/n</th><th class='num'>survived rose/n</th>"
+                       f"</tr></thead><tbody>{srows}</tbody></table></details>")
+        pnote = f"<p class='note'>{B.pend('pending')} {esc(pending)}.</p>" if pending else ""
+        panels += f"""<div class="boom-arm" data-arm="{fk}" hidden>
+{pnote}<p class="note"><b>Scope:</b> {esc(a['scope'])}<br>{esc(a['excluded'])}<br>
+Extinct worlds without a fatal boom: {esc(a['nofatal'])}. Peak-size quartiles of this arm's booms: {esc(', '.join(a['pbins']))}.</p>
+{tab}
+<p class="note">{esc(a['fisher'])}</p>
+<h4 style="margin:14px 0 4px">Stratified by condition × peak quartile (Cochran–Mantel–Haenszel, continuity-corrected; only strata holding both fatal and survived booms)</h4>
+{cmhtab}
+{strata}
+<figure style="margin:14px 0 0"><img src="img/p3/booms_first_{fk}.png" alt="First booms, {esc(lab)}: median shares around the population peak, fatal and survived, one row per peak-size quartile" style="width:100%;max-width:1100px;border:1px solid var(--ring);border-radius:6px;background:#fff">
+<figcaption class="note">First booms, {esc(lab)}: population / peak and the shares of productive reactions (parasitic, cross-family, same-family) and of non-copier molecules, median with IQR band, from 40k steps before to 40k after the peak; one row per peak-size quartile; survived blue, fatal orange (figure from the analysis, <code>{esc(d)}/boom_trajectories_first.png</code>).</figcaption></figure>
+</div>"""
+    return overview, panels
+
+
+# ------------------------------------------------------------------ rmix/death
+def parse_rmix(path):
+    txt = open(path).read()
+    prim = txt.split("=== sensitivity")[0]
+    sens = txt.split("=== sensitivity")[1]
+    hdr = None
+    rows = []
+    for ln in prim.splitlines():
+        if ln.startswith("world\t"):
+            hdr = ln.split("\t")
+        elif ln.startswith("WORLD"):
+            rows.append(dict(zip(hdr, ln.split("\t"))))
+    srows = {}
+    for ln in sens.splitlines():
+        if ln.startswith("WORLD"):
+            v = dict(zip(hdr, ln.split("\t")))
+            srows[v["world"]] = v
+    lines = {k: re.search(rf"^{k}.*$", prim, re.M).group(0) for k in ("world rule", "top executor")}
+    return rows, srows, lines
+
+
+def fisher(a, b, c, d):
+    n = a + b + c + d
+    r1, c1 = a + b, a + c
+
+    def p(x):
+        return math.exp(math.lgamma(r1 + 1) + math.lgamma(n - r1 + 1) + math.lgamma(c1 + 1) + math.lgamma(n - c1 + 1)
+                        - math.lgamma(n + 1) - math.lgamma(x + 1) - math.lgamma(r1 - x + 1) - math.lgamma(c1 - x + 1)
+                        - math.lgamma(n - r1 - c1 + x + 1))
+    p0 = p(a)
+    return sum(p(x) for x in range(max(0, r1 + c1 - n), min(r1, c1) + 1) if p(x) <= p0 * (1 + 1e-9))
+
+
+def rmix_section(B):
+    rows, srows, lines = parse_rmix(os.path.join(B.TANGO, "rmix", "death", "summary_out.txt"))
+    surv = [r for r in rows if r["fate"] == "survived"]
+    dead = [r for r in rows if r["fate"] == "dead"]
+    assert len(surv) == 35 and len(dead) == 45
+    ys, yd = sum(r["Rmixed"] == "yes" for r in surv), sum(r["Rmixed"] == "yes" for r in dead)
+    p_world = fisher(ys, 35 - ys, yd, 45 - yd)
+    ts, td = sum(r["top_class"] == "firstpass" for r in surv), sum(r["top_class"] == "firstpass" for r in dead)
+    p_top = fisher(ts, 35 - ts, td, 45 - td)
+    # check against the printed lines
+    assert f"survived {ys}/35" in lines["world rule"] and f"dead {yd}/45" in lines["world rule"]
+    assert f"survived {ts}/35" in lines["top executor"] and f"dead {td}/45" in lines["top executor"]
+
+    def dom(r):  # dominant class by share among the listed executors' copies
+        cl = ["firstpass", "noFP", "noB", "otherSw", "nocopy"]
+        return max(cl, key=lambda c: float(r[c]))
+    classes = ["firstpass", "noFP", "noB", "nocopy"]
+    cnt = {f: collections.Counter(dom(r) for r in rs) for f, rs in (("survived", surv), ("dead", dead))}
+    nfp_s, nfp_d = cnt["survived"]["noFP"], cnt["dead"]["noFP"]
+    nb_s, nb_d = cnt["survived"]["noB"], cnt["dead"]["noB"]
+    p_nfp = fisher(nfp_s, 35 - nfp_s, nfp_d, 45 - nfp_d)
+    p_nb = fisher(nb_s, 35 - nb_s, nb_d, 45 - nb_d)
+    sens_yes = sum(srows[r["world"]]["Rmixed"] == "yes" for r in dead)
+    same_calls = sum(srows[r["world"]]["Rmixed"] == r["Rmixed"] for r in dead)
+    # Mann-Whitney (normal approx.) of extinction time, R-mixed vs not, dead worlds
+    a = [int(r["t_ext"]) for r in dead if r["Rmixed"] == "yes"]
+    b = [int(r["t_ext"]) for r in dead if r["Rmixed"] == "no"]
+    U = sum((x > y) + 0.5 * (x == y) for x in a for y in b)
+    n1, n2 = len(a), len(b)
+    z = (U - n1 * n2 / 2) / math.sqrt(n1 * n2 * (n1 + n2 + 1) / 12)
+    p_mw = math.erfc(abs(z) / math.sqrt(2))
+    med = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else (sorted(v)[len(v) // 2 - 1] + sorted(v)[len(v) // 2]) / 2
+    B.write_csv("deaths_orig_firstpass.csv",
+                ["world", "fate", "t_ext", "window", "executors", "cover", "firstpass", "noFP", "noB", "otherSw", "nocopy",
+                 "top_class", "Rmixed", "Rmixed_final_window"],
+                [[r["world"], r["fate"], r["t_ext"], r["window"], r["executors"], r["cover"], r["firstpass"], r["noFP"],
+                  r["noB"], r["otherSw"], r["nocopy"], r["top_class"], r["Rmixed"],
+                  srows[r["world"]]["Rmixed"] if r["world"] in srows else ""] for r in rows])
+    ctab = "".join(f"<tr><td>{c}</td><td class='num'>{cnt['survived'][c]}</td><td class='num'>{cnt['dead'][c]}</td></tr>"
+                   for c in classes)
+    data = [{"w": r["world"], "t": int(r["t_ext"]), "y": r["Rmixed"], "c": dom(r), "fp": float(r["firstpass"]),
+             "win": r["window"], "nx": int(r["executors"])} for r in dead]
+    stats = {"medYes": med(a), "medNo": med(b)}
+    html_ = f"""
+<p class="note">Exploratory, no new runs: orig in <code>I2R2W2F2</code>, all 80 confirmatory worlds (35 survived, 45 extinct).
+For each world, the executors (the molecule on I's strand) that together made ≥ 50% of the exact copies in a 10k-step window
+(at most 40) are traced in vitro with themselves (<code>smol-react --self --steptrace --pointers 2222</code>, seeds 1–3; with their most
+frequent arena partner if they make no copy with themselves). <b>Window</b>: survivors (1.99M, 2M]; extinct worlds the 10k steps ending
+at the last 100k checkpoint before extinction, or, for the 19 that die before 100k, the last 10k steps of the executed-reaction log.
+Classes of each executor (all 540 gave the same class on all 3 seeds):</p>
+<table class="data" style="max-width:900px"><tbody>
+<tr><td><b>firstpass</b> (“R-mixed”)</td><td>at least one <code>=</code> with R on the active before R first moves to the passive, at least one after, and the move is <code>^B</code></td></tr>
+<tr><td><b>noFP</b></td><td>R moves to the passive by <code>^B</code> with no <code>=</code> before it (as the founder)</td></tr>
+<tr><td><b>noB</b></td><td>R never reaches the passive (no <code>^B</code> executed)</td></tr>
+<tr><td><b>nocopy</b></td><td>no counted <code>=</code> at all in the trace</td></tr>
+</tbody></table>
+<p class="note">A world counts as R-mixed if firstpass executors made at least half of the listed executors' exact copies.</p>
+<div class="cols" style="margin-top:8px">
+<div><table class="data"><thead><tr><th></th><th class="num">R-mixed</th><th class="num">not</th><th class="num">Fisher exact, two-sided</th></tr></thead><tbody>
+<tr><td>survived</td><td class="num">{ys}</td><td class="num">{35 - ys}</td><td class="num" rowspan="2">p = {p_world:.2g}</td></tr>
+<tr><td>extinct</td><td class="num">{yd}</td><td class="num">{45 - yd}</td></tr>
+</tbody></table>
+<p class="note">By the top executor alone: survived {ts}/35, extinct {td}/45 (p = {p_top:.2g}). Final 10k steps before extinction instead
+(extinct worlds): {sens_yes}/45 R-mixed; {same_calls} of 45 worlds get the same call in both windows.</p></div>
+<div><table class="data"><thead><tr><th>dominant class</th><th class="num">survived</th><th class="num">extinct</th></tr></thead><tbody>{ctab}</tbody></table>
+<p class="note">Post hoc (not planned): dominant noFP survived {nfp_s}/35 vs extinct {nfp_d}/45, p = {p_nfp:.2g};
+dominant noB {nb_s}/35 vs {nb_d}/45, p = {p_nb:.2g}.</p></div>
+</div>
+<h4 style="margin:14px 0 4px">Extinction step of the 45 extinct worlds</h4>
+<p class="note">Median {stats['medYes']:,.0f} (R-mixed, n = {n1}) and {stats['medNo']:,.0f} (not, n = {n2}); Mann–Whitney (normal approximation) z = {z:.2f}, p = {p_mw:.2f}.
+Range {min(a + b):,} to {max(a + b):,}; {sum(t < 100000 for t in a + b)} of 45 before step 100,000.</p>
+<div class="chart" id="rmix-chart"></div>
+<div id="rmix-table"></div>
+<p class="note">Method, deviations and the per-world lists: <code>experiments/tango/rmix/death/README.md</code>.</p>"""
+    return html_, data
+
+
+# ------------------------------------------------------------------ extinction timing data
+def timing_data(B):
+    V, IRM = B.viable_sets(), B.irmaps()
+    F = B.fates()
+    founders = [f["key"] for f in B.MAIN]
+    conds = B.CONDS
+    fi = {k: i for i, k in enumerate(founders)}
+    ci = {c: i for i, c in enumerate(conds)}
+    cells = collections.defaultdict(lambda: [0, 0])  # (src, f, layout, cond) -> [alive, extinct]
+    ext = []
+    csv_rows = []
+    for x in F:
+        if x["founder"] not in fi or x["status"] not in ("alive", "extinct"):
+            continue
+        src = 1 if x["source"] == "t2c" else 0
+        key = (src, fi[x["founder"]], int(x["layout"][1]), ci[x["cond"]])
+        if x["status"] == "alive":
+            cells[key][0] += 1
+        else:
+            cells[key][1] += 1
+            ext.append(list(key) + [int(x["step"])])
+            csv_rows.append(["confirmatory" if src else "batch " + x["source"][-1], B.FLABEL[x["founder"]], x["cond"],
+                             B.LAYOUT_LABEL[x["layout"]], x["seed"], IRM[x["founder"]][x["cond"]],
+                             1 if x["cond"] in V[x["founder"]] else 0,
+                             1 if (x["founder"] == "pi1" and x["cond"] in B.PI1_ADDED) else 0, x["step"]])
+    B.write_csv("deaths_extinction_steps.csv",
+                ["set", "founder", "condition", "layout", "seed", "IR_level", "T1_viable", "pi1_added", "extinction_step"],
+                csv_rows)
+    lv = [[B.LEVELS.index(IRM[f][c]) for c in conds] for f in founders]
+    vb = [[1 if c in V[f] else (2 if f == "pi1" and c in B.PI1_ADDED else 0) for c in conds] for f in founders]
+    return {"founders": [{"k": k, "label": B.FLABEL[k]} for k in founders], "conds": conds, "levels": B.LEVELS,
+            "layouts": [{"k": 1, "label": B.LAYOUT_LABEL["W1"]}, {"k": 3, "label": B.LAYOUT_LABEL["W3"]}],
+            "lv": lv, "vb": vb, "cells": [list(k) + v for k, v in sorted(cells.items())], "ext": ext}
+
+
+# ------------------------------------------------------------------ build
+def build(B):
+    imgdir = os.path.join(B.HERE, "img", "p3")
+    os.makedirs(imgdir, exist_ok=True)
+    arms_data = []
+    for fk, lab, d, pending in ARMS:
+        src = os.path.join(B.TANGO, d)
+        shutil.copyfile(os.path.join(src, "boom_trajectories_first.png"), os.path.join(imgdir, f"booms_first_{fk}.png"))
+        arms_data.append(((fk, lab, d, pending), parse_boom(os.path.join(src, "report.txt"))))
+    definition = arms_data[0][1]["definition"]
+    assert all(a["definition"] == definition for _, a in arms_data)
+    boom_overview, boom_panels = boom_html(B, arms_data)
+    rmix_html, rmix_data = rmix_section(B)
+    timing = timing_data(B)
+
+    body = f"""
+<style>
+.panels {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px 18px; }}
+.panels .ptitle {{ font-weight: 650; font-size: 14px; }}
+.panels .psub {{ color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }}
+</style>
+<h2>Deaths</h2>
+<p class="lede">When worlds go extinct, the boom analysis of each arm, and the first-pass check on orig's standard-condition
+worlds. {B.pend('pending')} pi1's boom analysis is the 28-condition version until the 36-condition rerun finishes; pi1's
+extinction steps are final.</p>
+
+<section class="card">
+<h3>Extinction timing</h3>
+<p class="note">Extinction step = the step at which the world's last molecule is gone (log.txt). One panel per founder, bars = number of
+extinct worlds per bin of the extinction step (log scale; each panel has its own vertical scale). Default scope as on page 2:
+T1-viable conditions, with pi1's 8 added conditions.</p>
+<div class="controls" id="ext-controls"></div>
+<div class="panels" id="ext-panels"></div>
+<div id="ext-table"></div>
+</section>
+
+<section class="card">
+<h3>Booms: parasite rise in fatal and survived booms</h3>
+<p class="note">Per arm, every world in that arm's analysed conditions (orig: batch 1, the 16 T1-viable conditions; the others: batch 2,
+their viable lists). Definitions as printed by the analysis:</p>
+<p class="note" style="border-left:3px solid var(--grid);padding-left:10px">{esc(definition)}</p>
+<p class="note">Shares are of productive reactions (parasitic, cross-family parasitic, same-family parasitic: in-vitro reaction classes;
+see Definitions) and of molecules (non-copier), over the 5k steps up to each point. up50 = the last point below half the peak
+before it.</p>
+<h4 style="margin:12px 0 4px">First booms, all arms (within the CMH strata)</h4>
+{boom_overview}
+<h4 style="margin:18px 0 4px">One arm</h4>
+<div class="controls" id="boom-controls"></div>
+{boom_panels}
+</section>
+
+<section class="card">
+<h3>orig, standard condition: the R-mixed first pass in surviving and extinct worlds</h3>
+{rmix_html}
+</section>
+
+<section class="card">
+<h3>Downloads</h3>
+<p class="dl"><a href="downloads/deaths_extinction_steps.csv">deaths_extinction_steps.csv</a>
+<a href="downloads/deaths_booms.csv">deaths_booms.csv</a>
+<a href="downloads/deaths_booms_cmh.csv">deaths_booms_cmh.csv</a>
+<a href="downloads/deaths_booms_strata.csv">deaths_booms_strata.csv</a>
+<a href="downloads/deaths_orig_firstpass.csv">deaths_orig_firstpass.csv</a></p>
+</section>
+"""
+    with open(os.path.join(B.HERE, "assets", "p3.js")) as f:
+        script = f.read()
+    B.page("deaths.html", "Deaths", body,
+           {"timing": timing, "rmix": rmix_data, "arms": [{"k": a[0], "label": a[1]} for a in ARMS]}, script)

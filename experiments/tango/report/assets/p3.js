@@ -1,0 +1,104 @@
+/* page 3, Deaths (inlined into deaths.html by pages/p3_deaths.py) */
+(function () {
+  const R = window.Report;
+  const T = R.data("timing"), RM = R.data("rmix"), ARMS = R.data("arms");
+
+  /* ---------- shared: log-step axis ---------- */
+  const LO = Math.log10(4000), HI = Math.log10(2.1e6), BW = 0.1;
+  const TICKS = [[1e4, "10k"], [1e5, "100k"], [1e6, "1M"], [2e6, "2M"]];
+  const median = (v) => { const s = [...v].sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+  const quant = (v, q) => { const s = [...v].sort((a, b) => a - b); if (!s.length) return null; const i = (s.length - 1) * q, lo = Math.floor(i); return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo); };
+
+  /* ---------- 1. extinction timing, small multiples ---------- */
+  const st = { set: 0, scope: "viable", level: "all", layout: 0 };
+  const inScope = (f, c) => st.set === 1 || st.scope === "all" || T.vb[f][c] > 0;
+  const keep = (src, f, l, c) => src === st.set && inScope(f, c) && (st.level === "all" || T.levels[T.lv[f][c]] === st.level) && (!st.layout || l === st.layout);
+  const host = document.getElementById("ext-panels");
+  const nb = Math.ceil((HI - LO) / BW);
+
+  function panel(fi) {
+    const f = T.founders[fi];
+    const steps = T.ext.filter((e) => e[1] === fi && keep(e[0], e[1], e[2], e[3])).map((e) => e[4]);
+    let alive = 0, worlds = 0;
+    const conds = new Set();
+    T.cells.forEach(([src, ff, l, c, a, x]) => { if (ff === fi && keep(src, ff, l, c)) { alive += a; worlds += a + x; conds.add(c); } });
+    const div = document.createElement("div");
+    const med = median(steps);
+    div.innerHTML = `<div class="ptitle">${R.esc(f.label)}</div><div class="psub">${worlds ? `extinct ${R.fmt(steps.length)} of ${R.fmt(worlds)} worlds (${conds.size} conditions)` + (med !== null ? ` · median ${R.fmt(Math.round(med))} (dashed)` : "") + ` · alive at 2M ${R.fmt(alive)}` : "no worlds in this selection"}</div>`;
+    host.appendChild(div);
+    if (!worlds) return { f, steps, alive, worlds };
+    const W = 380, H = 150, ml = 34, mr = 8, mt = 8, mb = 22, pw = W - ml - mr, ph = H - mt - mb;
+    const svg = R.el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Extinction steps, ${f.label}` }, div);
+    const bins = new Array(nb).fill(0);
+    steps.forEach((s) => { const b = Math.min(nb - 1, Math.max(0, Math.floor((Math.log10(s) - LO) / BW))); bins[b]++; });
+    const ymax = Math.max(1, ...bins);
+    const X = (lg) => ml + ((lg - LO) / (HI - LO)) * pw, Y = (v) => mt + ph - (v / ymax) * ph;
+    [0, ymax].forEach((v) => {
+      R.el("line", { x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), stroke: v ? "var(--grid)" : "var(--axis)" }, svg);
+      R.text(svg, ml - 4, Y(v) + 4, R.fmt(v), { class: "tick", "text-anchor": "end" });
+    });
+    TICKS.forEach(([v, t]) => { const x = X(Math.log10(v)); R.el("line", { x1: x, x2: x, y1: mt + ph, y2: mt + ph + 4, stroke: "var(--axis)" }, svg); R.text(svg, x, H - 6, t, { class: "tick", "text-anchor": "middle" }); });
+    const bw = (BW / (HI - LO)) * pw;
+    bins.forEach((v, i) => {
+      if (!v) return;
+      const x = X(LO + i * BW), y = Y(v);
+      const r = R.el("rect", { x: x + 1, y, width: Math.max(1, bw - 2), height: mt + ph - y, rx: 1.5, fill: "var(--s1)", class: "hit" }, svg);
+      const a = Math.round(10 ** (LO + i * BW)), b = Math.round(10 ** (LO + (i + 1) * BW));
+      R.hover(r, () => R.tipRows(`${R.esc(f.label)}: steps ${R.fmt(a)}–${R.fmt(b)}`, [["extinct worlds", v], ["share of this panel's extinct", R.pct(v, steps.length)]]));
+    });
+    if (med !== null) {
+      const x = X(Math.log10(med));
+      R.el("line", { x1: x, x2: x, y1: mt, y2: mt + ph, stroke: "var(--ink)", "stroke-dasharray": "3 3", "stroke-width": 1 }, svg);
+    }
+    return { f, steps, alive, worlds };
+  }
+  const tableHost = document.getElementById("ext-table");
+  function draw() {
+    host.innerHTML = "";
+    const stats = T.founders.map((_, i) => panel(i));
+    tableHost.innerHTML = "";
+    R.tableView(tableHost, "Table view", ["founder", "worlds", "alive at 2M", "extinct", "min", "25%", "median", "75%", "max"],
+      stats.map((s) => [s.f.label, s.worlds, s.alive, s.steps.length].concat(s.steps.length ? [Math.min(...s.steps), Math.round(quant(s.steps, 0.25)), Math.round(median(s.steps)), Math.round(quant(s.steps, 0.75)), Math.max(...s.steps)].map(R.fmt) : ["–", "–", "–", "–", "–"])),
+      [1, 2, 3, 4, 5, 6, 7, 8]);
+  }
+  const c = document.getElementById("ext-controls");
+  R.seg(c, "Runs", [[0, "Batches 1–2"], [1, "Confirmatory"]], st.set, (v) => { st.set = v; draw(); });
+  R.seg(c, "Conditions", [["viable", "T1-viable (+pi1's 8)"], ["all", "All 81"]], st.scope, (v) => { st.scope = v; draw(); });
+  R.seg(c, "I–R level", [["all", "All"]].concat(T.levels.map((l) => [l, l])), st.level, (v) => { st.level = v; draw(); });
+  R.seg(c, "Layout", [[0, "Both"]].concat(T.layouts.map((l) => [l.k, l.label])), st.layout, (v) => { st.layout = v; draw(); });
+  draw();
+
+  /* ---------- 2. boom panels: one arm at a time ---------- */
+  const show = (k) => document.querySelectorAll(".boom-arm").forEach((d) => (d.hidden = d.getAttribute("data-arm") !== k));
+  R.seg(document.getElementById("boom-controls"), "Arm", ARMS.map((a) => [a.k, a.label]), ARMS[0].k, show);
+  show(ARMS[0].k);
+
+  /* ---------- 3. orig first pass: extinction steps of the 45 extinct worlds ---------- */
+  (function () {
+    const hostR = document.getElementById("rmix-chart");
+    const W = 760, H = 150, ml = 92, mr = 16, mt = 10, mb = 24, pw = W - ml - mr;
+    const lo = Math.log10(3e4), hi = Math.log10(2e6);
+    const svg = R.el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Extinction step of the 45 extinct worlds, by R-mixed call" }, hostR);
+    const X = (s) => ml + ((Math.log10(s) - lo) / (hi - lo)) * pw;
+    const rows = [["yes", "R-mixed"], ["no", "not R-mixed"]];
+    const rowY = (i) => mt + 22 + i * 46;
+    rows.forEach(([k, lab], i) => {
+      R.el("line", { x1: ml, x2: W - mr, y1: rowY(i), y2: rowY(i), stroke: "var(--grid)" }, svg);
+      R.text(svg, ml - 10, rowY(i) + 4, `${lab} (${RM.filter((d) => d.y === k).length})`, { class: "tick", "text-anchor": "end" });
+    });
+    [[5e4, "50k"], [1e5, "100k"], [2e5, "200k"], [5e5, "500k"], [1e6, "1M"], [2e6, "2M"]].forEach(([v, t]) => {
+      const x = X(v);
+      R.el("line", { x1: x, x2: x, y1: mt, y2: H - mb, stroke: "var(--grid)" }, svg);
+      R.text(svg, x, H - 6, t, { class: "tick", "text-anchor": "middle" });
+    });
+    const order = [...RM].sort((a, b) => a.t - b.t);
+    order.forEach((d, j) => {
+      const i = d.y === "yes" ? 0 : 1;
+      const jit = ((j * 7) % 5 - 2) * 4;
+      const dot = R.el("circle", { cx: X(d.t), cy: rowY(i) + jit, r: 5, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2, class: "hit" }, svg);
+      R.hover(dot, () => R.tipRows(R.esc(d.w), [["extinction step", R.fmt(d.t)], ["R-mixed", d.y], ["dominant class", d.c], ["firstpass share of copies", d.fp.toFixed(2)], ["executors listed", d.nx], ["window", d.win]]));
+    });
+    R.tableView(document.getElementById("rmix-table"), "Table view (45 extinct worlds)", ["world", "extinction step", "R-mixed", "dominant class", "firstpass share", "window"],
+      order.map((d) => [d.w, R.fmt(d.t), d.y, d.c, d.fp.toFixed(3), d.win]), [1, 4]);
+  })();
+})();
