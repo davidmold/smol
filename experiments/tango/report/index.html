@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Two to Tango results</title>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js"></script>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div class="brand"><h1>Two to Tango: results</h1><span class="sub">Stringmol pointer-side experiments (T2)</span>
+  <span class="spacer"></span><button class="theme-btn" id="theme-btn" type="button">Dark</button></div>
+  <nav class="pages" aria-label="Report pages"><a href="index.html" class="here"><span class="num">1</span>Overview</a><a href="survival.html"><span class="num">2</span>Survival</a><span class="soon" title="not built yet"><span class="num">3</span>Deaths</span><span class="soon" title="not built yet"><span class="num">4</span>Survivors</span><span class="soon" title="not built yet"><span class="num">5</span>S&amp;H 2024 measures</span><span class="soon" title="not built yet"><span class="num">6</span>Pre-registered tests</span><span class="soon" title="not built yet"><span class="num">7</span>Observations</span><span class="soon" title="not built yet"><span class="num">8</span>Definitions</span><span class="soon" title="not built yet"><span class="num">9</span>Open checks</span></nav>
+</div></header>
+<main>
+
+<h2>Overview</h2>
+<p class="lede">Every condition fixes each of Stringmol's four pointers (I, R, W, F) on one strand of a bound
+pair or leaves it toggleable, and each founder replicator is run in every condition. This report lays out
+what was run and what was measured. Pages 1 and 2 are built; the rest follow.</p>
+
+<section class="card">
+<h3>Conditions: 81 pointer settings</h3>
+<p class="note">A condition is named <code>I<i>i</i>R<i>r</i>W<i>w</i>F<i>f</i></code> (config key <code>POINTERS</code>),
+one digit per pointer: <b>0</b> = fixed on the partner's strand, <b>1</b> = fixed on its own strand,
+<b>2</b> = toggleable as in standard Stringmol. 3<sup>4</sup> = 81 conditions; <code>I2R2W2F2</code> is the
+standard chemistry. A fixed pointer ignores <code>^</code> toggles; everything else in the chemistry is unchanged.</p>
+<div class="cols">
+<div>
+<h4 style="margin:10px 0 4px">I–R levels</h4>
+<p class="note" style="margin-top:0">Which strand's code runs the copy (I) and which strand is read (R), measured for each founder
+in each condition from its reaction with a copy of itself (<code>irmap.py</code>: <code>smol-react --self --steptrace</code>,
+RNG seeds 1–5, every executed <code>=</code>; unanimous in every viable condition).</p>
+<table class="data"><thead><tr><th>level</th><th>at each <code>=</code></th></tr></thead><tbody>
+<tr><td><b>same/act</b></td><td>I and R on the active: the active&#x27;s code copies the active</td></tr><tr><td><b>other/act</b></td><td>I on the active, R on the passive: the active&#x27;s code copies the passive</td></tr><tr><td><b>other/pas</b></td><td>I on the passive, R on the active: the passive&#x27;s code copies the active</td></tr><tr><td><b>same/pas</b></td><td>I and R on the passive: the passive&#x27;s code copies the passive</td></tr>
+</tbody></table>
+</div>
+<div>
+<h4 style="margin:10px 0 4px">T1 viability</h4>
+<p class="note" style="margin-top:0">Before the arena runs, each founder's reaction with a copy of itself was screened in all 81
+conditions (<code>smol-react --self</code>, seeds 1–20, no mutation). Viable = P(bind) &gt; 0 and an exact copy with net
+gain in at least 15 of 20 seeds. Arena runs were batched by this list; every condition was run regardless.
+The screen tests only the self-reaction (see Definitions, page 8): pi1 has 8 conditions it called non-viable where
+the arena worlds replicate, added to pi1's analysed set on 18 Dec.</p>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h3>Founders</h3>
+<p class="note">Opcodes are <span class="seq"><span class="op">$ % ^ ? } &gt; =</span></span>; letters complement by a shift of 13.</p>
+<div class="tablewrap"><table class="data">
+<thead><tr><th>founder</th><th>sequence</th><th class="num">length</th><th>T1-viable conditions</th><th>I–R level of the viable conditions</th><th>run in</th></tr></thead>
+<tbody><tr><td><b>orig</b><br><span class="muted small">original seed</span></td>
+<td><div class="seq" data-seq="WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B&gt;C$=?&gt;$$BLUBO%}OYHOB">WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B&gt;C$=?&gt;$$BLUBO%}OYHOB</div>
+<div class="muted small" style="margin-top:4px">The classic Stringmol seed replicator (designs/evolved.txt, “seed”).</div></td>
+<td class="num">64</td><td>16 (I1/I2, R0/R2, W1/W2, F1/F2)</td><td class="small">other/act 16</td><td class="small">batch 1; confirmatory</td></tr><tr><td><b>P16</b></td>
+<td><div class="seq" data-seq="WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$Z&gt;B$BLUBO^B&gt;C$=?UBO&gt;?UBO&gt;?UBO&gt;$BLUBO===%}OYHOB">WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$Z&gt;B$BLUBO^B&gt;C$=?UBO&gt;?UBO&gt;?UBO&gt;$BLUBO===%}OYHOB</div>
+<div class="muted small" style="margin-top:4px">Original seed with a minimal code change (edit distance 20): <code>$Z>B</code> puts R at position 0, and a <code>?UBO</code> stop test repeated three times, then <code>===</code>. Head unchanged.</div></td>
+<td class="num">83</td><td>26</td><td class="small">same/act 8, other/act 16, same/pas 2</td><td class="small">batch 2; confirmatory</td></tr><tr><td><b>S16</b></td>
+<td><div class="seq" data-seq="WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$Z&gt;B$BLUBO&gt;C$=?UBO&gt;?UBO&gt;?UBO&gt;$BLUBO===%}OYHOB">WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$Z&gt;B$BLUBO&gt;C$=?UBO&gt;?UBO&gt;?UBO&gt;$BLUBO===%}OYHOB</div>
+<div class="muted small" style="margin-top:4px">P16 without its <code>^B</code> (edit distance 22 from the original).</div></td>
+<td class="num">81</td><td>28</td><td class="small">same/act 16, other/act 8, same/pas 4</td><td class="small">batch 2; confirmatory</td></tr><tr><td><b>sr4</b></td>
+<td><div class="seq" data-seq="$^$?$^$?$$$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH">$^$?$^$?$$$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH</div>
+<div class="muted small" style="margin-top:4px">Self-replicator built from Simon's <code>$$$OX$BLUBO…</code> design: a <code>$^$?</code> prefix that binds front to front, and a <code>?BLU</code> stop test repeated four times.</div></td>
+<td class="num">51</td><td>36</td><td class="small">same/act 16, other/act 8, other/pas 8, same/pas 4</td><td class="small">batch 2; confirmatory</td></tr><tr><td><b>sr4pad</b><br><span class="muted small">sr4pad (arm “padsr4”)</span></td>
+<td><div class="seq" data-seq="$^$?$^$?$$$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}KMDSDXCJDACRZCADTPWOYH">$^$?$^$?$$$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}KMDSDXCJDACRZCADTPWOYH</div>
+<div class="muted small" style="margin-top:4px">sr4 with 19 random letters (positions 48–66) inside the copied part, so a copy takes about as many steps as the original seed's (230 vs 231).</div></td>
+<td class="num">70</td><td>36 (= sr4)</td><td class="small">same/act 16, other/act 8, other/pas 8, same/pas 4</td><td class="small">batch 2</td></tr><tr><td><b>pi1</b></td>
+<td><div class="seq" data-seq="RAKEDQWGENXRQDJT$Z&gt;B$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH">RAKEDQWGENXRQDJT$Z&gt;B$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH</div>
+<div class="muted small" style="margin-top:4px">sr4's copy program behind a 16-letter head and <code>$Z>B</code> (designs/selfrep.txt).</div></td>
+<td class="num">61</td><td>28 (+8 added after the arena runs)</td><td class="small">same/act 16, other/act 8, same/pas 4; added: other/pas 6, same/pas 2</td><td class="small">batch 2</td></tr><tr><td><b>simon3</b></td>
+<td><div class="seq" data-seq="$$??$$OX$BLU&gt;C$=?BLU&gt;$$BLU===%}OYH">$$??$$OX$BLU&gt;C$=?BLU&gt;$$BLU===%}OYH</div>
+<div class="muted small" style="margin-top:4px">Simon's 3-letter-tag original (designs/selfrep.txt).</div></td>
+<td class="num">34</td><td>none by the 15/20 rule (9–13 of 20 seeds where it binds)</td><td class="small">–</td><td class="small">batch 2, partial</td></tr></tbody></table></div>
+</section>
+
+<section class="card">
+<h3>Runs</h3>
+<div class="tablewrap"><table class="data">
+<thead><tr><th>set</th><th>founders</th><th>conditions</th><th>layouts</th><th>seeds</th><th class="num">worlds</th><th>status</th></tr></thead>
+<tbody>
+<tr><td><b>Batch 1</b><br><span class="small muted">14 Dec</span></td><td>orig</td><td>all 81</td><td>both</td>
+<td>RND01–20: RANDSEED 18018 + 1001·(n−1)</td><td class="num">3,240</td><td>complete</td></tr>
+<tr><td><b>Batch 2</b><br><span class="small muted">14–18 Dec</span></td><td>sr4, P16, S16, sr4pad, pi1</td><td>all 81</td><td>both</td>
+<td>RND01–20, the same seeds as batch 1</td><td class="num">3,240 each</td><td>complete</td></tr>
+<tr><td></td><td>simon3</td><td>all 81</td><td>both</td><td>RND01–10</td><td class="num">325 of 1,620</td>
+<td><span class="pending partial">partial</span> <span class="small muted">stopped when the disk filled on 15 Dec; 1295 worlds
+part-run, the rest not started; not rerun</span></td></tr>
+<tr><td><b>Confirmatory</b><br><span class="small muted">16 Dec, pre-registered</span></td><td>orig, sr4, P16, S16</td>
+<td class="small">orig: I2R0W2F2, I2R2W2F2; sr4: I0R1W2F2, I2R0W2F2, I2R1W2F2, I2R2W2F2; P16: I2R0W2F2, I2R1W2F2, I2R2W2F2; S16: I2R0W2F2, I2R1W2F2, I2R2W2F2</td><td>both</td>
+<td>fresh: B + 1001·k (B = 100003, 200003, 300003, 400003); orig 40 per layout, others 20</td>
+<td class="num">24</td><td>complete</td></tr>
+</tbody></table></div>
+<p class="note">Common to every run: 2,000,000 steps; a block of 121 copies of the founder at the start; plain start
+(no start options); the GPU paper rules (COMPAT_PARTNER 1, COMPAT_DELETION 1, ENCOUNTER_TURN 1, DECAY 0.0005,
+MUTATE 0.0002, PHASED 1); smol-gpu, build tag <code>tango-v1</code> for batches 1–2 and the EXECLOG build (adeec4b) for the
+confirmatory runs, which also log every executed reaction. Runs are deterministic from RANDSEED.</p>
+<p class="note"><b>Layouts</b> (same number of cells, 12,500): <b>WORLD1 125×100</b> and <b>WORLD3 250×50</b>.</p>
+</section>
+
+<section class="card">
+<h3>Pages</h3>
+<table class="data"><tbody>
+<tr><td>1</td><td><a href="index.html">Overview</a></td><td>this page: design, founders, runs, what is pending</td><td></td></tr>
+<tr><td>2</td><td><a href="survival.html">Survival</a></td><td>survival at 2M by founder × I–R level; every founder × condition × layout (zoomable); confirmatory runs</td><td></td></tr>
+<tr><td>3</td><td>Deaths</td><td>extinction timing per arm; the boom analysis per arm; the orig first-pass check on dead and surviving worlds</td><td><span class="pending">pi1 36-condition rerun</span></td></tr>
+<tr><td>4</td><td>Survivors</td><td>parasitic share by kind; same-species copying; reciprocal copying; regimes and copy networks per arm</td><td><span class="pending">pi1 36-condition rerun</span></td></tr>
+<tr><td>5</td><td>Stepney &amp; Hickinbotham (2024) measures</td><td>QNN, species counts, reaction classes, beside the published values</td><td><span class="pending">pi1 36-condition rerun</span></td></tr>
+<tr><td>6</td><td>Pre-registered tests</td><td>the 18 confirmatory tests: intervals, decisions, post-hoc notes, sensitivity checks</td><td></td></tr>
+<tr><td>7</td><td>Observations</td><td>P16's switch to self-copying; orig strand traces and the first-pass survey; pi1's self-made helpers; the parasitism property card</td><td><span class="pending">P16 switch timing</span></td></tr>
+<tr><td>8</td><td>Definitions</td><td>every measure and term in one place</td><td></td></tr>
+<tr><td>9</td><td>Open checks &amp; downloads</td><td>what is still being checked; CSV for each page</td><td></td></tr>
+</tbody></table>
+</section>
+
+<section class="card">
+<h3>Pending</h3>
+<ul class="note" style="margin:6px 0 0;padding-left:20px">
+<li><span class="pending">pending</span> <b>pi1 analysis with 36 conditions</b> (the 28 T1-viable plus the 8 added): running on aida since 18 Dec 13:53 UTC.
+Until it finishes, pi1's per-arm analyses (pages 3–5) show the 28-condition version. pi1's survival counts
+(page 2) are final.</li>
+<li><span class="pending">partial</span> <b>simon3</b>: 325 of 1,620 worlds ran to the end or to extinction; not rerun.</li>
+<li><span class="pending">pending</span> <b>P16's switch to self-copying</b>: when it happens in each world (page 7).</li>
+</ul>
+</section>
+
+</main>
+<footer>Built 2026-12-18 from repo commit 494754d by <code>experiments/tango/report/build.py</code>.
+Items marked <span class="pending">pending</span> will change when the named analysis finishes.</footer>
+<script></script>
+</body>
+</html>
