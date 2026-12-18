@@ -220,3 +220,7 @@ The survivor counts are those with a value; the means are survivor means.
 Reading: cut releases are rare among the C3 copies (at most 2% of an arm's copies, in sr4
 I0R1W2F2), and excluding them moves no C3 effect by more than 0.002. The confirmatory C3 effects
 do not depend on them.
+
+## Dead worlds too
+
+`death/`: all 80 orig I2R2W2F2 confirmatory worlds (exploratory). R-mixed first pass: survived 29/35, dead 16/45 (Fisher p 3.2e-5). The dead non-R-mixed worlds are mostly founder-like noFP engines (27/45, vs 1/35 survivors). See death/README.md.
