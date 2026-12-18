@@ -67,8 +67,19 @@ def load_tests(B):
             "A": A, "B": Bc, "n": r["n"],
             "effect": float(r["effect"]), "lo": fnum(r["ci_lo"]), "hi": fnum(r["ci_hi"]),
             "p": r["p"], "p_holm": r["p_holm"], "decision": decision, "testable": testable,
-            "note": r["note"],
+            "note": r["note"], "ci_post": False,
         })
+    # intervals the frozen run skipped for the not-testable tests, computed afterwards (18 Dec) with
+    # the frozen interval code (t2c/untestable_ci/ci_untestable.py; docs/tango_confirmatory.md)
+    post = os.path.join(B.TANGO, "t2c", "untestable_ci", "ci_untestable.tsv")
+    with open(post) as f:
+        prow = {r["id"]: r for r in csv.DictReader((l for l in f if l.strip() != "done"), delimiter="\t")}
+    for t in out:
+        if t["lo"] is None and t["id"] in prow:
+            r = prow[t["id"]]
+            assert not t["testable"] and abs(float(r["effect"]) - t["effect"]) < 5e-5, t["id"]
+            t["lo"], t["hi"], t["ci_post"] = float(r["ci_lo"]), float(r["ci_hi"]), True
+    assert all(t["lo"] is not None for t in out), [t["id"] for t in out if t["lo"] is None]
     return out
 
 
@@ -97,14 +108,15 @@ def build(B):
         assert abs(by_id[tid]["effect"] - old) < 5e-5, (tid, old, by_id[tid]["effect"])
 
     def cis(t):
-        return "–" if t["lo"] is None else f"[{t['lo']:+.3f}, {t['hi']:+.3f}]"
+        return "–" if t["lo"] is None else f"[{t['lo']:+.3f}, {t['hi']:+.3f}]" + (" †" if t["ci_post"] else "")
 
     B.write_csv("tests_confirmatory.csv",
                 ["id", "founder", "endpoint", "A", "B", "n", "effect_A_minus_B", "ci95_lo", "ci95_hi", "p", "p_holm",
-                 "decision", "note"],
+                 "decision", "note", "ci_source"],
                 [[t["id"], t["founder"], t["endpoint"], t["A"], t["B"], t["n"], f"{t['effect']:.4f}",
                   "" if t["lo"] is None else f"{t['lo']:.4f}", "" if t["hi"] is None else f"{t['hi']:.4f}",
-                  t["p"], t["p_holm"], t["decision"], t["note"]] for t in tests])
+                  t["p"], t["p_holm"], t["decision"], t["note"],
+                  "computed after the frozen run (18 Dec 2026)" if t["ci_post"] else "frozen run"] for t in tests])
     B.write_csv("tests_c3_sensitivity_cut_releases.csv",
                 ["test", "effect_with_cut_releases", "effect_without"],
                 [[a, f"{b:+.4f}", f"{c:+.4f}"] for a, b, c in eff])
@@ -173,8 +185,9 @@ criterion.</p>
 <section class="card">
 <h3>Effects and 95% intervals</h3>
 {B.scope("Pre-registered", "Confirmatory runs", "560 worlds; measurements available across all conditions: C2 351 survivors (late parasitic share), C3 365 (measured executor share); each contrast uses its own subset (n in the table)", "C2, C3: 1.5M–2M steps")}
-<p class="note">Every effect is a difference of shares, A − B, on one scale (−1 to +1). Not-testable tests have a point estimate and
-no interval (hollow marker). The decision is the label at the right.</p>
+<p class="note">Every effect is a difference of shares, A − B, on one scale (−1 to +1). Not-testable tests have a hollow marker;
+their intervals (dashed, †) were computed after the frozen run with the frozen interval code, because the pre-registration
+reports intervals for all 18 tests. They rest on 4 survivors in arm A and decide nothing. The decision is the label at the right.</p>
 <div class="chart forest" id="forest"></div>
 <div id="forest-table"></div>
 </section>
@@ -187,6 +200,9 @@ no interval (hollow marker). The decision is the label at the right.</p>
 <th class="num">p</th><th class="num">Holm p</th><th>decision</th></tr></thead>
 <tbody>{''.join(trows)}</tbody></table></div>
 <p class="note">p and Holm p of the not-testable tests are recorded as 1 in <code>tests.tsv</code> (shown as –).
+† Interval computed after the frozen run (18 Dec), not part of <code>tests.tsv</code>: the frozen script stops before the bootstrap
+when an arm has fewer than 10 survivors. Same code, blocks and seed; run on <code>C2-sr4-a</code> it reproduces the frozen interval
+exactly (<code>experiments/tango/t2c/untestable_ci/</code>).
 Survivors' executors were all measured from exec.tsv (orig 45, sr4 145, P16 93, S16 84 survivors; none from the
 starting-side fallback).</p>
 <details class="tableview"><summary>Endpoints and tests by contrast</summary>
@@ -224,6 +240,10 @@ executors in the window ending at 2M have no R on the passive, while its value p
 <li><b>Cut releases</b>: the analysis rule counts as an exact copy any placed product equal to the molecule on R's strand, including a
 piece of a reactant cut loose without being written. Those with no copy instruction were already left out; the rest are checked below.</li>
 </ul></td></tr>
+<tr><td style="white-space:nowrap"><b>Intervals for not-testable tests</b><br><span class="small muted">18 Dec, after the results; not an amendment</span></td><td class="small">
+The pre-registration reports intervals for all 18 tests, but the frozen script skipped them for the three not-testable tests.
+They were computed afterwards with the frozen interval code (marked † above): <code>C2-S16-a</code> [0.067, 0.151],
+<code>C3-S16-self</code> [−0.831, −0.458], <code>C3-S16-hyper</code> [0.000, 0.243]. No decision changes.</td></tr>
 </tbody></table>
 </section>
 

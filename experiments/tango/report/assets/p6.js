@@ -3,6 +3,8 @@
   const R = window.Report;
   const tests = R.data("tests"), groups = R.data("groups");
   const host = document.getElementById("forest");
+  const ci = (t) => (t.lo === null ? "–" : `[${t.lo.toFixed(4)}, ${t.hi.toFixed(4)}]`) +
+    (t.ci_post ? " † (computed after the frozen run)" : "");
   const ICON = { confirmed: "✓", "not confirmed": "–", "not testable": "○" };
 
   const LW = 130, PW = 560, DW = 140, RH = 24, GH = 30, TOP = 34;
@@ -29,9 +31,10 @@
     y += GH;
     tests.filter((t) => t.group === g.k).forEach((t) => {
       const cy = y + RH / 2;
-      R.text(svg, LW - 10, cy + 4, t.id, { class: "lbl", "text-anchor": "end" });
+      R.text(svg, LW - 10, cy + 4, t.id + (t.ci_post ? " †" : ""), { class: "lbl", "text-anchor": "end" });
       if (t.lo !== null) {
-        R.el("line", { x1: x(t.lo), x2: x(t.hi), y1: cy, y2: cy, stroke: "var(--s1)", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+        R.el("line", Object.assign({ x1: x(t.lo), x2: x(t.hi), y1: cy, y2: cy, stroke: "var(--s1)", "stroke-width": 2, "stroke-linecap": "round" },
+          t.ci_post ? { "stroke-dasharray": "1 5" } : {}), svg);
       }
       R.el("circle", t.testable
         ? { cx: x(t.effect), cy, r: 4.5, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2 }
@@ -42,7 +45,7 @@
         ["founder", R.esc(t.founder)], ["endpoint", R.esc(t.endpoint)],
         ["A", R.esc(t.A)], ["B", R.esc(t.B)], ["n", R.esc(t.n)],
         ["effect A − B", (t.effect > 0 ? "+" : "") + t.effect.toFixed(4)],
-        ["95% interval", t.lo === null ? "–" : `[${t.lo.toFixed(4)}, ${t.hi.toFixed(4)}]`],
+        [t.ci_post ? "95% interval †" : "95% interval", ci(t)],
         ["p", t.testable ? t.p : "–"], ["Holm p", t.testable ? t.p_holm : "–"],
         ["decision", `${ICON[t.decision]} ${t.decision}`],
       ]));
@@ -54,6 +57,6 @@
 
   R.tableView(document.getElementById("forest-table"), "Table view",
     ["test", "endpoint", "effect A − B", "95% interval", "p", "Holm p", "decision"],
-    tests.map((t) => [t.id, t.endpoint, t.effect.toFixed(4), t.lo === null ? "–" : `[${t.lo.toFixed(4)}, ${t.hi.toFixed(4)}]`,
+    tests.map((t) => [t.id, t.endpoint, t.effect.toFixed(4), ci(t),
       t.testable ? t.p : "–", t.testable ? t.p_holm : "–", t.decision]), [2, 3, 4, 5]);
 })();

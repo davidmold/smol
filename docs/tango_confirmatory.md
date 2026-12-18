@@ -122,6 +122,24 @@ Per world:
   RND35 (0.44) and RND19 (0.35). Same/act in WORLD1 RND29 (1.00). WORLD3 RND31 has no eligible
   copies (its missing C3 value).
 
+## Intervals for the not-testable tests (18 Dec 2026, computed after the frozen run; not an amendment)
+
+Amendment 2 and "Multiplicity" say intervals are reported for all 18 tests. The frozen
+`t2_confirm.py` returns before the bootstrap when a C2/C3 arm has fewer than 10 survivors, so the
+three not-testable tests had no interval in `t2c/results/tests.tsv`. They were computed afterwards
+by `experiments/tango/t2c/untestable_ci/ci_untestable.py`. That script imports the frozen script
+unchanged and runs the interval code `t_surv` would have run past the gate (same blocks, redraw
+rule, 10,000 resamples, default_rng(20261216)). Run on C2-sr4-a, it reproduces the frozen interval
+exactly. Decisions are unchanged: these tests stay not testable, with p = 1 in Holm.
+
+| test | survivors with a value (A, B) | effect A − B | 95% interval |
+|---|---|---|---|
+| C2-S16-a | 4, 36 | +0.1088 | [0.0665, 0.1505] |
+| C3-S16-self | 4, 40 | −0.6446 | [−0.8313, −0.4578] |
+| C3-S16-hyper | 4, 40 | +0.1217 | [0.0000, 0.2434] |
+
+With 4 survivors in arm A, these intervals rest on very few worlds.
+
 ## Founders and their I–R levels
 
 The four founders are original, sr4, P16 and S16, with the sequences and plain start of the T2 arms
