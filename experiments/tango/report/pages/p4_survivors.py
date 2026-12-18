@@ -154,6 +154,27 @@ def build(B):
             "classes": [{"k": k, "label": t} for k, t in CLASSES], "regimes": REGIMES}
     counts = ", ".join(f"{B.FLABEL[f['key']]} {n_by[f['key']]:,}" for f in B.MAIN)
     pend = B.pend("pi1: 28-condition analysis; 36-condition rerun running")
+    with open(os.path.join(B.TANGO, "cards", "parasitism", "dynamics_late.tsv")) as f:
+        mech = list(csv.DictReader(f, delimiter="\t"))
+    assert len(mech) == 12, len(mech)
+    mcols = ["machinery", "catalytic", "par_mixed"]
+    def f3(v):
+        v = float(v)
+        return "0" if v == 0 else f"{v:.3f}"
+    mechrows = "".join(
+        f'<tr><td>{B.FLABEL.get(m["founder"], m["founder"])}</td><td><code>{m["cond"]}</code></td>'
+        f'<td>{m["world"].split("_", 1)[1].replace("WORLD1_", "")}</td>'
+        f'<td class="num">{sum(float(m[c]) for c in mcols):.3f}</td>'
+        + "".join(f'<td class="num">{f3(m[c])}</td>' for c in mcols)
+        + f'<td class="num">{f3(m["para1_of_parasitic"])}</td><td class="num">{f3(m["para2_of_parasitic"])}</td></tr>'
+        for m in mech)
+    B.write_csv("survivors_parasitic_mechanism.csv",
+                ["founder", "condition", "world", "parasitic", "machinery", "catalytic", "mixed", "para1_of_parasitic",
+                 "para2_of_parasitic", "share_of"],
+                [[m["founder"], m["cond"], m["world"], f"{sum(float(m[c]) for c in mcols):.3f}", m["machinery"],
+                  m["catalytic"], m["par_mixed"], m["para1_of_parasitic"], m["para2_of_parasitic"],
+                  "exact copies 1.5M-2M (para columns: of parasitic copies)"] for m in mech])
+
     body = f"""
 <h2>Survivors</h2>
 <p class="lede">Worlds alive at 2M, in each arm's analysed conditions (T1-viable), grouped by founder and the <b>founder's
@@ -177,13 +198,31 @@ worlds; hover for quartiles.</p>
 <div id="p4-classes-table"></div>
 </section>
 
-<section class="card">
-<h3>Parasitic share by kind</h3>
+<section class="card" id="par-family">
+<h3>Parasitic share by family</h3>
 {B.scope("Exploratory", "Batches 1–2", "Each arm’s analysed conditions (T1-viable; pi1 28)", "Survivors only", "1.5M–2M steps")}
 <p class="note">Per-world late parasitic share, cross-family and same-family. Box: quartiles; whiskers: 10th–90th
-percentile; tick: median.</p>
+percentile; tick: median. This split is by <b>family</b> (edit distance between the pair), not by <b>mechanism</b>; for whose
+code made the copy, see below.</p>
 <div class="chart" id="p4-par"></div>
 <div id="p4-par-table"></div>
+
+<h4 style="margin:18px 0 4px" id="par-mechanism">Parasitic copies by mechanism: machinery vs catalytic</h4>
+{B.scope("Exploratory", "Confirmatory runs", "12 runs: the first WORLD1 125×100 survivor per founder × condition (no tests)", "1.5M–2M steps")}
+<p class="note"><b>Machinery</b> parasitism: the parasite P is copied by its partner R's code. <b>Catalytic</b> self-copying:
+P copies itself with its own code, and R is a bound partner (possibly also read). Both keep the 2021 parasite test and add whose code ran, measured from
+exec.tsv (<a href="card.html">property card</a>, section 1.2; page 8). The batch 1–2 classifier above records neither the
+executor nor the 2021 branch per world, so this split exists only for these 12 confirmatory runs. Shares are of <b>exact
+copies</b> (not of classified products, as above). The last two columns give the 2021 branch: <b>para1</b>, the copied P is
+string1 (the active); <b>para2</b>, string2 (the passive). The branch matches the mechanism only when the active's code
+runs (card section 1.3): in sr4 <code>I0R1W2F2</code>, where I starts on the partner, para1 is machinery.</p>
+<div class="tablewrap"><table class="data">
+<thead><tr><th>founder</th><th>condition</th><th>world</th><th class="num">parasitic</th><th class="num">machinery</th>
+<th class="num">catalytic</th><th class="num">mixed</th><th class="num">para1 of parasitic</th><th class="num">para2 of parasitic</th></tr></thead>
+<tbody>{mechrows}</tbody></table></div>
+<p class="note">Parasitic = machinery + catalytic + mixed (the copy instructions ran on both strands, or none ran). The rest of the exact copies are
+mutual, self-pair, not reproduced in vitro, or untested pairs (card section 3; <a href="observations.html#card">page 7</a>).
+Download: <a href="downloads/survivors_parasitic_mechanism.csv">survivors_parasitic_mechanism.csv</a>.</p>
 </section>
 
 <section class="card">

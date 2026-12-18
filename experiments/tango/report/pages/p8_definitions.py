@@ -220,11 +220,18 @@ def groups(B):
              "Different species; one side is replicated by the other and not in return: (Repl2 and not (Repl1 or flip.Repl2)) "
              "or (Repl1 and not (Repl2 or flip.Repl1)), with the flip reaction (passive initiating).",
              "t2_analysis.py docstring"),
-            ("parasitic-kinds", "Parasitic kinds: cross-family and same-family",
+            ("parasitic-kinds", "Parasitic share by family: cross-family and same-family",
              "Parasitic reactions split by the pair's normalised edit distance: <b>cross-family</b> if &gt; 0.25, "
              "<b>same-family</b> otherwise. Neither is labelled the “real” parasite: a truncated host fragment can fall on either "
-             "side of 0.25.",
+             "side of 0.25. A split by family, not by mechanism (next entry).",
              "t2_analysis.py docstring (Death windows)"),
+            ("parasitic-mechanism", "Machinery parasitism and catalytic self-copying",
+             "A parasitic copy (2021 test unchanged) split by whose code ran, from exec.tsv: <b>machinery</b> if the partner R's "
+             "code built the copy of P, <b>catalytic</b> if P's own code did (R bound, possibly also read); <b>mixed</b> if the copy instructions ran on both strands or none ran. The 2021 "
+             "branches <b>para1</b> (the copied P is string1, the active) and <b>para2</b> (string2, the passive) match catalytic "
+             "and machinery only when the active's code runs; with I starting on the partner (I0) they swap. Measured only for "
+             "the 12 property-card runs (page 4, page 7).",
+             "cards/parasitism.md sections 1.2–1.3, 3"),
             ("mutual", "mutual (class)",
              "Different species and both sides can replicate each other: (Repl1 or Repl2) and (Repl2 or flip.Repl1) and (Repl1 or "
              "flip.Repl2). Includes hypercycle.",

@@ -1,0 +1,13 @@
+founder,condition,world,parasitic,machinery,catalytic,mixed,para1_of_parasitic,para2_of_parasitic,share_of
+P16,I2R0W2F2,I2R0W2F2_WORLD1_RND06,0.209,0.209,0.000,0.000,0.000,1.000,exact copies 1.5M-2M (para columns: of parasitic copies)
+P16,I2R1W2F2,I2R1W2F2_WORLD1_RND01,0.189,0.000,0.189,0.000,1.000,0.000,exact copies 1.5M-2M (para columns: of parasitic copies)
+P16,I2R2W2F2,I2R2W2F2_WORLD1_RND01,0.268,0.000,0.268,0.000,0.999,0.001,exact copies 1.5M-2M (para columns: of parasitic copies)
+S16,I2R0W2F2,I2R0W2F2_WORLD1_RND08,0.254,0.254,0.000,0.000,0.000,1.000,exact copies 1.5M-2M (para columns: of parasitic copies)
+S16,I2R1W2F2,I2R1W2F2_WORLD1_RND01,0.231,0.000,0.231,0.000,1.000,0.000,exact copies 1.5M-2M (para columns: of parasitic copies)
+S16,I2R2W2F2,I2R2W2F2_WORLD1_RND01,0.183,0.000,0.182,0.001,0.986,0.014,exact copies 1.5M-2M (para columns: of parasitic copies)
+orig,I2R0W2F2,I2R0W2F2_WORLD1_RND08,0.342,0.340,0.000,0.002,0.006,0.994,exact copies 1.5M-2M (para columns: of parasitic copies)
+orig,I2R2W2F2,I2R2W2F2_WORLD1_RND01,0.309,0.246,0.000,0.063,0.001,0.999,exact copies 1.5M-2M (para columns: of parasitic copies)
+sr4,I0R1W2F2,I0R1W2F2_WORLD1_RND01,0.196,0.196,0.000,0.000,0.998,0.002,exact copies 1.5M-2M (para columns: of parasitic copies)
+sr4,I2R0W2F2,I2R0W2F2_WORLD1_RND03,0.191,0.191,0.000,0.000,0.000,1.000,exact copies 1.5M-2M (para columns: of parasitic copies)
+sr4,I2R1W2F2,I2R1W2F2_WORLD1_RND01,0.043,0.010,0.033,0.000,0.763,0.237,exact copies 1.5M-2M (para columns: of parasitic copies)
+sr4,I2R2W2F2,I2R2W2F2_WORLD1_RND01,0.054,0.025,0.029,0.000,0.545,0.455,exact copies 1.5M-2M (para columns: of parasitic copies)

@@ -230,7 +230,7 @@
     boxChart(document.getElementById("p4-par"), [
       { label: "parasitic, cross-family", get: (g) => g.parasitic_xfam },
       { label: "parasitic, same-family", get: (g) => g.parasitic_same },
-    ], "Late parasitic share by kind");
+    ], "Late parasitic share by family");
     quantTable(document.getElementById("p4-par-table"), "Table view", [
       { label: "cross-family", get: (g) => g.parasitic_xfam }, { label: "same-family", get: (g) => g.parasitic_same }]);
     boxChart(document.getElementById("p4-self"), [{ label: "same-species share of copies (inferred copier)", get: (g) => g.selfcopy_share }], "Same-species copying");
