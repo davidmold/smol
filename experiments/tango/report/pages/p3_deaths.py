@@ -168,17 +168,18 @@ def boom_html(B, arms_data):
         for kind, klab in (("first", "first booms"), ("all", "all booms")):
             srows = "".join(f"<tr><td><code>{c}</code></td><td>{esc(b)}</td><td class='num'>{fa}/{fn}</td>"
                             f"<td class='num'>{sa}/{sn}</td></tr>" for c, b, fa, fn, sa, sn in a["strata"][kind])
-            strata += (f"<details class='tableview'><summary>Strata, {klab} (parasitic rose by the peak; "
+            strata += (f"<details class='tableview'><summary>{esc(lab)}: strata, {klab} (parasitic rose by the peak; "
                        f"{len(a['strata'][kind])} strata)</summary><table class='data' style='max-width:560px'><thead><tr>"
                        "<th>condition</th><th>peak bin</th><th class='num'>fatal rose/n</th><th class='num'>survived rose/n</th>"
                        f"</tr></thead><tbody>{srows}</tbody></table></details>")
         pnote = f"<p class='note'>{B.pend('pending')} {esc(pending)}.</p>" if pending else ""
         panels += f"""<div class="boom-arm" data-arm="{fk}" hidden>
+<h4 style="margin:4px 0 4px">{esc(lab)}: booms</h4>
 {pnote}<p class="note"><b>Scope:</b> {esc(scope_prose(a))}<br>{esc(excluded_prose(a))}<br>
 Extinct worlds without a fatal boom: {esc(a['nofatal'])}. Peak-size quartiles of this arm's booms: {esc(', '.join(a['pbins']))}.</p>
 {tab}
 <p class="note">{esc(a['fisher'])}</p>
-<h4 style="margin:14px 0 4px">Stratified by condition × peak quartile (Cochran–Mantel–Haenszel, continuity-corrected; only strata holding both fatal and survived booms)</h4>
+<h4 style="margin:14px 0 4px">{esc(lab)}: stratified by condition × peak quartile (Cochran–Mantel–Haenszel, continuity-corrected; only strata holding both fatal and survived booms)</h4>
 {cmhtab}
 {strata}
 <figure style="margin:14px 0 0"><img src="img/p3/booms_first_{fk}.png" alt="First booms, {esc(lab)}: median shares around the population peak, fatal and survived, one row per peak-size quartile" style="width:100%;max-width:1100px;border:1px solid var(--ring);border-radius:6px;background:#fff">
@@ -433,8 +434,12 @@ see Definitions) and of molecules (non-copier), over the 5k steps up to each poi
 <h4 style="margin:12px 0 4px">First booms, all arms (within the CMH strata)</h4>
 {boom_overview}
 <h4 style="margin:18px 0 4px">One arm</h4>
-<div class="controls" id="boom-controls"></div>
+<p class="note">Everything in the framed block below (scope, booms table, stratified tests, strata and figure) is for the arm
+selected here; the selector stays at the top of the window while you scroll through the block.</p>
+<div class="armblock">
+<div class="controls sticky" id="boom-controls"></div>
 {boom_panels}
+</div>
 </section>
 
 <section class="card">

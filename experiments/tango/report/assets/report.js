@@ -98,6 +98,9 @@
     `<b>${title}</b>` + rows.map(([k, v]) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`).join("");
 
   /* ---------- segmented controls ---------- */
+  // the sticky header's height, for controls pinned beneath it (.controls.sticky)
+  const setTopH = () => { const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--top-h", t.offsetHeight + "px"); };
+  window.addEventListener("resize", setTopH); document.addEventListener("DOMContentLoaded", setTopH); setTopH();
   R.seg = (parent, label, options, value, onChange) => {
     const wrap = document.createElement("span");
     wrap.innerHTML = `<span class="ctl-label">${esc(label)}</span>`;
