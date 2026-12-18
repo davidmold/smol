@@ -293,7 +293,7 @@ def groups(B):
             ("regime", "Regime",
              "Late window 1.5M–2M: <b>replicator</b> if ≥ 50% of the late abundant molecules belong to species that self-copy "
              "(T1's rule); else <b>network</b> if the exact-copy share of births ≥ 0.5, ≥ 50% of copies of abundant species are "
-             "made by an abundant species of another family, and the family graph has a cycle; else <b>collapsed</b>. "
+             "made by an abundant species of another family, and the family graph has a cycle; else <b>other (neither rule met)</b>, called “collapsed” in the analysis output; such worlds are alive at 2M. T1's self-copy test misses replication that needs a helper. "
              "“regime_v2” is the same without the cycle requirement.",
              "t2_analysis.py docstring"),
             ("onset", "Two-family onset",

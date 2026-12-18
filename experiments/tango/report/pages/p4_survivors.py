@@ -16,7 +16,10 @@ ARMS = [("orig", "t2/b1v3"), ("P16", "t2b2/P16"), ("S16", "t2b2/S16"), ("sr4", "
 CLASSES = [("self", "self"), ("parasitic_xfam", "parasitic, cross-family"), ("parasitic_same", "parasitic, same-family"),
            ("mutual_all", "mutual (incl. hypercycle)"), ("hypercycle", "hypercycle"), ("nonrep", "non-replicating")]
 LATE_W = range(15, 20)  # windows 15-19: the last 10k steps of each 100k window from 1.5M to 2M
-REGIMES = ["replicator", "network", "collapsed"]
+REGIMES = ["replicator", "network", "other"]
+# t2_analysis.py calls the third regime "collapsed"; shown here as "other" (neither rule met): the world is alive at 2M
+REGIME_NAME = {"collapsed": "other"}
+REGIME_LABEL = {"replicator": "replicator", "network": "network", "other": "other (neither rule met)"}
 
 
 def fnum(v):
@@ -60,7 +63,7 @@ def load_arm(B, fk, rel):
             for k in ("selfcopy_share", "cross_share", "exact_share", "fam_recip_fam", "fam_scc_fam",
                       "fam_cross_exact", "family_cycle", "fam_families", "recip_pairs_sp"):
                 w[k] = fnum(r[k])
-            w["regime"], w["regime_v2"] = r["regime"], r["regime_v2"]
+            w["regime"], w["regime_v2"] = (REGIME_NAME.get(r[k], r[k]) for k in ("regime", "regime_v2"))
             w["onset"] = int(onset[r["world"]]) if onset.get(r["world"]) else None
             rows.append(w)
     return rows
@@ -151,7 +154,7 @@ def build(B):
     n_by = collections.Counter(w["f"] for w in worlds)
     meta = {"founders": [{"k": f["key"], "label": f["label"]} for f in B.MAIN],
             "layouts": [{"k": k, "label": v} for k, v in B.LAYOUTS], "levels": B.LEVELS,
-            "classes": [{"k": k, "label": t} for k, t in CLASSES], "regimes": REGIMES}
+            "classes": [{"k": k, "label": t} for k, t in CLASSES], "regimes": REGIMES, "regimeLabel": REGIME_LABEL}
     counts = ", ".join(f"{B.FLABEL[f['key']]} {n_by[f['key']]:,}" for f in B.MAIN)
     pend = B.pend("pi1: 28-condition analysis; 36-condition rerun running")
     with open(os.path.join(B.TANGO, "cards", "parasitism", "dynamics_late.tsv")) as f:
@@ -261,7 +264,10 @@ an abundant species of another family. Measured hypercycle share (confirmatory) 
 {B.scope("Exploratory", "Batches 1–2", "Each arm’s analysed conditions (T1-viable; pi1 28)", "Survivors only", "1.5M–2M steps; onset over the whole run")}
 <p class="note">Regime per world (late window): <b>replicator</b> if ≥ 50% of the late abundant molecules belong to species
 that copy themselves by T1's rule; else <b>network</b> if the exact-copy share of births ≥ 0.5, ≥ 50% of copies of abundant
-species are made by an abundant species of another family, and the family graph has a cycle; else <b>collapsed</b>.
+species are made by an abundant species of another family, and the family graph has a cycle; else <b>other (neither rule met)</b>.
+“Other” worlds are alive at 2M; the label says only that neither rule is met, not that the world is declining (the analysis
+output calls it “collapsed”). The replicator rule uses T1's self-copy test, which misses replication that needs a helper
+(e.g. pi1, page 7).
 The “no cycle required” rule is the earlier (v2) rule. <b>Two-family onset</b> (net_track.py, 50k bins over the whole run):
 the first of 4 consecutive two-family bins, a two-family bin being one where the top two families hold ≥ 50% of abundant
 molecules, ≥ 50% of the bin's copies of abundant species are made by another family, and the bin's family graph has a

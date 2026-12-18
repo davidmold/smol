@@ -161,7 +161,7 @@
   }
 
   /* ---------- regimes: stacked shares ---------- */
-  const RCOL = { replicator: "var(--s1)", network: "var(--s2)", collapsed: "var(--s3)" };
+  const RCOL = { replicator: "var(--s1)", network: "var(--s2)", other: "var(--s3)" };
   function regimes() {
     const host = document.getElementById("p4-reg");
     host.innerHTML = "";
@@ -180,7 +180,7 @@
         const w = (bw * v) / g.n;
         const rect = R.el("rect", { x: x + 1, y, width: Math.max(1, w - 2), height: h, rx: 2, fill: RCOL[k], class: "hit" }, svg);
         R.hover(rect, () => R.tipRows(`${FL[r.f]} · ${r.lv}`, [["layout", layName()], ["rule", st.reg === "reg" ? "cycle required" : "no cycle required (v2)"]]
-          .concat(meta.regimes.map((kk) => [kk, `${cnt[kk] || 0} / ${g.n}`]))));
+          .concat(meta.regimes.map((kk) => [meta.regimeLabel[kk], `${cnt[kk] || 0} / ${g.n}`]))));
         x += w;
       });
       R.text(svg, LBL + bw + 10, y + h / 2 + 4, `net ${cnt.network || 0} · onset ${g.onset}`, { class: "tick" });
@@ -194,12 +194,12 @@
       rows.push([FL[r.f], r.lv, g.n].concat(meta.regimes.map((k) => g.reg[k] || 0), meta.regimes.map((k) => g.reg2[k] || 0),
         [g.onset, g.onset_med === null ? "–" : R.fmt(g.onset_med)]));
     });
-    R.tableView(t, "Table view", ["founder", "founder's in-vitro I–R level", "worlds"].concat(meta.regimes, meta.regimes.map((k) => `${k} (v2)`), ["two-family onset", "median onset step"]),
+    R.tableView(t, "Table view", ["founder", "founder's in-vitro I–R level", "worlds"].concat(meta.regimes.map((k) => meta.regimeLabel[k]), meta.regimes.map((k) => `${meta.regimeLabel[k]} (v2)`), ["two-family onset", "median onset step"]),
       rows, [2, 3, 4, 5, 6, 7, 8, 9, 10]);
   }
   const lg = document.getElementById("p4-reg-legend");
   lg.className = "legend";
-  lg.innerHTML = meta.regimes.map((k) => `<span><svg width="12" height="12"><rect width="12" height="12" rx="2" fill="${RCOL[k]}"/></svg> ${k}</span>`).join("") +
+  lg.innerHTML = meta.regimes.map((k) => `<span><svg width="12" height="12"><rect width="12" height="12" rx="2" fill="${RCOL[k]}"/></svg> ${meta.regimeLabel[k]}</span>`).join("") +
     "<span>right: worlds in the network regime · worlds with a two-family onset</span>";
 
   /* ---------- reciprocal: share of worlds with a reciprocal family pair ---------- */
