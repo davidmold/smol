@@ -278,10 +278,27 @@ Classes of each executor (all 540 gave the same class on all 3 seeds):</p>
 <tr><td><b>nocopy</b></td><td>no counted <code>=</code> at all in the trace</td></tr>
 </tbody></table>
 <p class="note">A world counts as R-mixed if firstpass executors made at least half of the listed executors' exact copies.</p>
+<h4 style="margin:14px 0 4px">Time-matched comparison</h4>
+{B.scope("Exploratory", "Confirmatory runs", "orig I2R2W2F2", "35 survivors re-measured in each extinct world's window", "29 windows, 21k–1.5M")}
+<p class="note">Each of the 35 survivors was surveyed again, by the same executor rule, in every one of the 29 windows used for the
+extinct worlds (1,015 survivor-windows; the 2,231 new executor sequences traced as above, every one the same class on all 3 seeds).
+Each extinct world is compared with the survivors in its own window: a stratified exact test (strata = windows; the number of R-mixed
+extinct worlds given each window's margins, two-sided) and the Mantel–Haenszel odds ratio. The same 35 survivors enter every window,
+so the strata are not independent samples.</p>
+<table class="data" style="max-width:760px"><thead><tr><th>world rule</th><th class="num">extinct worlds, observed</th>
+<th class="num">expected from survivors in the same windows</th><th class="num">p (stratified exact)</th><th class="num">MH odds ratio, extinct vs survivors</th></tr></thead><tbody>
+<tr><td>R-mixed (firstpass ≥ half)</td><td class="num">{mt['fp']['obs']} / 45</td><td class="num">{mt['fp']['exp']:.1f}</td><td class="num">{mt['fp']['p']:.2g}</td><td class="num">{mt['fp']['or']:.2f}</td></tr>
+<tr><td>dominant noFP (post hoc)</td><td class="num">{mt['nofp']['obs']} / 45</td><td class="num">{mt['nofp']['exp']:.1f}</td><td class="num">{mt['nofp']['p']:.2g}</td><td class="num">{mt['nofp']['or']:.2f}</td></tr>
+</tbody></table>
+<p class="note">Survivors' R-mixed share by window (line), with each extinct world's call in its window (marks below; filled =
+R-mixed, hollow = not). Horizontal axis: the step at which the window ends, log scale. At 2M: {mt['s2M']}/35.</p>
+<div class="chart" id="rmix-matched-chart"></div>
+<div id="rmix-matched-table"></div>
+<h4 style="margin:18px 0 4px">Untimed comparison: not time-matched, superseded by the comparison above</h4>
 <p class="note" style="border-left:3px solid var(--accent);padding-left:10px"><b>Measured at different times.</b> In the comparison
 below, survivors are measured in the window ending at 2M and extinct worlds just before they died (median extinction step about
 110k; 19 of 45 before 100k). It therefore compares mostly early populations with late ones, and cannot separate a link between the
-first pass and survival from survivors having had longer to acquire it. The time-matched comparison follows it.</p>
+first pass and survival from survivors having had longer to acquire it.</p>
 <div class="cols" style="margin-top:8px">
 <div><table class="data"><thead><tr><th></th><th class="num">R-mixed</th><th class="num">not</th><th class="num">Fisher exact, two-sided</th></tr></thead><tbody>
 <tr><td>survived</td><td class="num">{ys}</td><td class="num">{35 - ys}</td><td class="num" rowspan="2">p = {p_world:.2g}</td></tr>
@@ -298,22 +315,6 @@ dominant noB {nb_s}/35 vs {nb_d}/45, p = {p_nb:.2g}.</p></div>
 Range {min(a + b):,} to {max(a + b):,}; {sum(t < 100000 for t in a + b)} of 45 before step 100,000.</p>
 <div class="chart" id="rmix-chart"></div>
 <div id="rmix-table"></div>
-<h4 style="margin:18px 0 4px">Time-matched comparison</h4>
-{B.scope("Exploratory", "Confirmatory runs", "orig I2R2W2F2", "35 survivors re-measured in each extinct world's window", "29 windows, 21k–1.5M")}
-<p class="note">Each of the 35 survivors was surveyed again, by the same executor rule, in every one of the 29 windows used for the
-extinct worlds (1,015 survivor-windows; the 2,231 new executor sequences traced as above, every one the same class on all 3 seeds).
-Each extinct world is compared with the survivors in its own window: a stratified exact test (strata = windows; the number of R-mixed
-extinct worlds given each window's margins, two-sided) and the Mantel–Haenszel odds ratio. The same 35 survivors enter every window,
-so the strata are not independent samples.</p>
-<table class="data" style="max-width:760px"><thead><tr><th>world rule</th><th class="num">extinct worlds, observed</th>
-<th class="num">expected from survivors in the same windows</th><th class="num">p (stratified exact)</th><th class="num">MH odds ratio, extinct vs survivors</th></tr></thead><tbody>
-<tr><td>R-mixed (firstpass ≥ half)</td><td class="num">{mt['fp']['obs']} / 45</td><td class="num">{mt['fp']['exp']:.1f}</td><td class="num">{mt['fp']['p']:.2g}</td><td class="num">{mt['fp']['or']:.2f}</td></tr>
-<tr><td>dominant noFP (post hoc)</td><td class="num">{mt['nofp']['obs']} / 45</td><td class="num">{mt['nofp']['exp']:.1f}</td><td class="num">{mt['nofp']['p']:.2g}</td><td class="num">{mt['nofp']['or']:.2f}</td></tr>
-</tbody></table>
-<p class="note">Survivors' R-mixed share by window (line), with each extinct world's call in its window (marks below; filled =
-R-mixed, hollow = not). Horizontal axis: the step at which the window ends, log scale. At 2M: {mt['s2M']}/35.</p>
-<div class="chart" id="rmix-matched-chart"></div>
-<div id="rmix-matched-table"></div>
 <p class="note">Method, deviations and the per-world lists: <code>experiments/tango/rmix/death/README.md</code>.</p>"""
     mdata = {"surv": [dict(r) for r in mt["fp"]["rows"]] + [{"win": "1990000-2000000", "end": 2000000, "dn": 0, "dy": 0, "sm": 35, "sy": mt["s2M"]}],
              "dead": [{"w": r["world"], "end": int(r["window"].split("-")[1]), "t": int(r["t_ext"]), "y": r["Rmixed"]} for r in dead]}
