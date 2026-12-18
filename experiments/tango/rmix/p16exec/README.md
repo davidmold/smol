@@ -57,7 +57,7 @@ The batch-2 rule credits all of them to the active.
       - `>` move of I to F on the partner, 3,044.
     - WORLD3 RND09 (9,488 of 11,829 traced): all by a `>` move; its actives do not carry `^A`.
   - So the rule's error does not come only from `^A`.
-- **WORLD1 RND12, not reconciled.** Its 5,554 exact copies with no copy instruction in the arena
+- **WORLD1 RND12, not reconciled.** Its 5,545 exact copies with no copy instruction in the arena
   are made in vitro (4,355 traced) with I on the partner after a `^A` toggle.
 
 **(3) Effect on the batch-2 measures, rule → measured.**

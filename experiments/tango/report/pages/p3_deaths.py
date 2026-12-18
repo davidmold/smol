@@ -286,9 +286,9 @@ Each extinct world is compared with the survivors in its own window: a stratifie
 extinct worlds given each window's margins, two-sided) and the Mantel–Haenszel odds ratio. The same 35 survivors enter every window,
 so the strata are not independent samples.</p>
 <table class="data" style="max-width:760px"><thead><tr><th>world rule</th><th class="num">extinct worlds, observed</th>
-<th class="num">expected from survivors in the same windows</th><th class="num">p (stratified exact)</th><th class="num">MH odds ratio, extinct vs survivors</th></tr></thead><tbody>
+<th class="num">expected if extinct and surviving worlds were alike (given each window's margins)</th><th class="num">p (stratified exact), nominal (assumes independent windows; the same 35 survivors enter every window)</th><th class="num">MH odds ratio, extinct vs survivors</th></tr></thead><tbody>
 <tr><td>R-mixed (firstpass ≥ half)</td><td class="num">{mt['fp']['obs']} / 45</td><td class="num">{mt['fp']['exp']:.1f}</td><td class="num">{mt['fp']['p']:.2g}</td><td class="num">{mt['fp']['or']:.2f}</td></tr>
-<tr><td>dominant noFP (post hoc)</td><td class="num">{mt['nofp']['obs']} / 45</td><td class="num">{mt['nofp']['exp']:.1f}</td><td class="num">{mt['nofp']['p']:.2g}</td><td class="num">{mt['nofp']['or']:.2f}</td></tr>
+<tr><td>noFP ≥ 50% of listed copies (post hoc)</td><td class="num">{mt['nofp']['obs']} / 45</td><td class="num">{mt['nofp']['exp']:.1f}</td><td class="num">{mt['nofp']['p']:.2g}</td><td class="num">{mt['nofp']['or']:.2f}</td></tr>
 </tbody></table>
 <p class="note">Survivors' R-mixed share by window (line), with each extinct world's call in its window (marks below; filled =
 R-mixed, hollow = not). Horizontal axis: the step at which the window ends, log scale. At 2M: {mt['s2M']}/35.</p>

@@ -171,9 +171,10 @@ def groups(B):
              "Without exec.tsv (the <b>copier rule</b>): the passive under I0, else the active (a toggleable I starts on the "
              "active; copies.tsv cannot show an executed <code>^A</code>).",
              "t2_analysis.py docstring (changes of 15–16 Dec 2026); net_family.py"),
-            ("a-bound", "^A bound",
-             "For toggleable-I conditions without exec.tsv: the share of late copies whose active carries <code>^A</code>, an "
-             "upper bound on copies misattributed to the active (carrying is not executing).",
+            ("a-bound", "Share of copies whose active carries ^A",
+             "For toggleable-I conditions without exec.tsv: the share of late copies whose active carries <code>^A</code>. "
+             "Carrying is not executing, and I can also reach the partner by a <code>&gt;</code> move without <code>^A</code> "
+             "(P16 WORLD3 RND09, page 9), so this share does not bound the copies misattributed to the active.",
              "t2_analysis.py docstring"),
             ("cut-release", "Cut release",
              "A placed product equal to a reactant that was never written in the reaction: a piece of a reactant cut loose, e.g. "

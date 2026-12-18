@@ -43,7 +43,7 @@ OPEN = [
     ("Batch 2: copier attribution with <code>^A</code>", "partly checked (one condition, confirmatory worlds)", False,
      "Batch 2 also has no exec.tsv, and the t2x remeasurement covered batch 1 only. Every copy under toggleable I is credited "
      "to the active, so a copy made after an executed <code>^A</code> (I moved to the partner) is credited to the wrong "
-     "molecule. The analysis's bound (share of late copies of abundant species whose active carries <code>^A</code>; carrying "
+     "molecule. The share of copies whose active carries <code>^A</code> (late copies of abundant species; carrying "
      "is not executing) is high for P16 other/act: 79 of 241 toggleable-I survivors above 0.05 and 76 above 0.5, including 34 "
      "of its 36 network-regime worlds (mostly <code>I2R0W1F1</code>, <code>I2R0W2F1</code>, <code>I2R0W2F2</code>). Other "
      "batch-2 arms: at most 9 worlds per I–R level above 0.05. So P16's other/act same-species copying, cross-family copying, "
@@ -58,8 +58,8 @@ OPEN = [
      "(0.14 → 0.09, 0.20 → 0.11) and removes their family cycles. Over the 13: median same-species 0 → 0.008, median "
      "cross-family 0.084 unchanged, worlds with a family cycle 8 → 6. Not checked: <code>I2R0W1F1</code> and "
      "<code>I2R0W2F1</code>, where most of batch 2's <code>^A</code>-carrying worlds are (no exec.tsv), and batch 2's own "
-     "seeds and windows. WORLD1 RND12's 5,554 copies with no copy instruction are made in vitro with I on the partner "
-     "(not reconciled).",
+     "seeds and windows. WORLD1 RND12 logged 5,545 exact copies with no copy instruction. In-vitro traces covering 4,355 "
+     "of these placed I on the partner. The discrepancy remains unresolved.",
      "t2b2/P16/alive_worlds.tsv.gz (toggle_a_share); rmix/p16exec/README.md"),
     ("Survivors outside the viable sets: P16 and S16", "not checked", False,
      "T1 can miss replication through a self-made helper (as in pi1). P16 has 80 and S16 33 surviving worlds in conditions "
