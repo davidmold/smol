@@ -84,6 +84,9 @@ def viable_sets():
         with open(os.path.join(TANGO, "t2b2", f"viable_{fn}.txt")) as f:
             v[k] = {digits_to_cond(x.strip()) for x in f if x.strip()}
     v["simon3"] = set()
+    # viable_pi1.txt holds 36 since 18 Dec: the 28 T1-viable plus PI1_ADDED; "viable" here stays T1's call
+    assert set(PI1_ADDED) <= v["pi1"] and len(v["pi1"]) == 36, len(v["pi1"])
+    v["pi1"] -= set(PI1_ADDED)
     assert len(v["orig"]) == 16 and len(v["pi1"]) == 28 and len(v["sr4"]) == 36
     return v
 
@@ -344,8 +347,8 @@ It is left out of the main tables; its survival is in a separate table on page 2
 <table class="data"><tbody>
 <tr><td>1</td><td><a href="index.html">Overview</a></td><td>this page: design, founders, runs, what is pending</td><td></td></tr>
 <tr><td>2</td><td><a href="survival.html">Survival</a></td><td>survival at 2M by founder × I–R level; every founder × condition × layout (zoomable); confirmatory runs</td><td></td></tr>
-<tr><td>3</td><td>{plink('deaths.html', 'Deaths')}</td><td>extinction timing per arm; the boom analysis per arm; the orig first-pass check on dead and surviving worlds</td><td>{pend('pi1 36-condition rerun')}</td></tr>
-<tr><td>4</td><td>{plink('survivors.html', 'Survivors')}</td><td>parasitic share by family and by mechanism; same-species copying; reciprocal copying; regimes and copy networks per arm</td><td>{pend('pi1 36-condition rerun')}</td></tr>
+<tr><td>3</td><td>{plink('deaths.html', 'Deaths')}</td><td>extinction timing per arm; the boom analysis per arm; the orig first-pass check on dead and surviving worlds</td><td></td></tr>
+<tr><td>4</td><td>{plink('survivors.html', 'Survivors')}</td><td>parasitic share by family and by mechanism; same-species copying; reciprocal copying; regimes and copy networks per arm</td><td></td></tr>
 <tr><td>5</td><td>{plink('sh2024.html', 'Stepney &amp; Hickinbotham (2024) measures')}</td><td>QNN, species counts, reaction classes, beside the published values (confirmatory founders)</td><td></td></tr>
 <tr><td>6</td><td>{plink('tests.html', 'Pre-registered tests')}</td><td>the 18 confirmatory tests: intervals, decisions, post-hoc notes, sensitivity checks</td><td></td></tr>
 <tr><td>7</td><td>{plink('observations.html', 'Observations')}</td><td>P16 strand use in the standard condition; orig strand traces and the first-pass survey; pi1's self-made helpers; the parasitism property card</td><td>{pend('P16: when the strand use changes')}</td></tr>
@@ -357,9 +360,6 @@ It is left out of the main tables; its survival is in a separate table on page 2
 <section class="card">
 <h3>Pending</h3>
 <ul class="note" style="margin:6px 0 0;padding-left:20px">
-<li>{pend()} <b>pi1 analysis with 36 conditions</b> (the 28 T1-viable plus the 8 added): running on aida since 18 Dec 13:53 UTC.
-Until it finishes, pi1's per-arm analyses (pages 3–4) show the 28-condition version. pi1's survival counts
-(page 2) are final.</li>
 <li>{pend()} <b>P16 strand use in the standard condition</b>: the founder measures other/act in vitro and the late
 survivors copy same/act in the arena; when each world's strand use changes is not measured (page 7).</li>
 </ul>

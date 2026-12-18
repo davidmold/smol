@@ -29,9 +29,9 @@ sr4pad,first,non-copier,8,4,9,53,150,2.12,0.59
 sr4pad,all,parasitic,19,10,31,66,981,7.37,8.69e-07
 sr4pad,all,"parasitic, cross-family",19,11,31,53,981,13.4,3.9e-11
 sr4pad,all,non-copier,19,15,31,345,981,2.75,0.0136
-pi1,first,parasitic,20,28,76,26,211,3.63,9.15e-05
-pi1,first,"parasitic, cross-family",20,16,76,7,211,8.06,1.89e-05
-pi1,first,non-copier,20,64,76,163,211,1.79,0.249
-pi1,all,parasitic,21,33,84,69,733,5.27,2.63e-12
-pi1,all,"parasitic, cross-family",21,20,84,23,733,8.16,1.07e-12
-pi1,all,non-copier,21,66,84,441,733,2.92,0.000201
+pi1,first,parasitic,21,28,77,28,201,3.72,0.000177
+pi1,first,"parasitic, cross-family",21,16,77,8,201,8.93,3.94e-05
+pi1,first,non-copier,21,64,77,151,203,1.97,0.145
+pi1,all,parasitic,23,33,86,73,733,5.02,1.4e-11
+pi1,all,"parasitic, cross-family",23,20,86,26,733,8.48,4.19e-12
+pi1,all,non-copier,23,67,86,421,737,3.12,3.43e-05

@@ -19,7 +19,7 @@ ARMS = [  # founder key, label, analysis dir (relative to experiments/tango), pe
     ("S16", "S16", "t2b2/S16", None),
     ("sr4", "sr4", "t2b2/sr4", None),
     ("sr4pad", "sr4pad", "t2b2/padsr4", None),
-    ("pi1", "pi1", "t2b2/pi1", "28-condition analysis; the 36-condition rerun is running"),
+    ("pi1", "pi1", "t2b2/pi1", ""),
 ]
 MEASURES = [("rose_parasitic", "parasitic"), ("rose_parasitic_xfam", "parasitic, cross-family"),
             ("rose_noncopier", "non-copier")]
@@ -407,8 +407,7 @@ def build(B):
 </style>
 <h2>Deaths</h2>
 <p class="lede">When worlds go extinct, the boom analysis of each arm, and the first-pass check on orig's standard-condition
-worlds. {B.pend('pending')} pi1's boom analysis is the 28-condition version until the 36-condition rerun finishes; pi1's
-extinction steps are final.</p>
+worlds.</p>
 
 <section class="card">
 <h3>Extinction timing</h3>
@@ -424,7 +423,7 @@ condition.</p>
 
 <section class="card">
 <h3>Booms: parasite rise in fatal and survived booms</h3>
-{B.scope("Exploratory", "Batches 1–2", "Each arm's analysed conditions (orig 16 T1-viable; pi1 28)", "All worlds in scope", "Booms of ≥ 500 molecules")}
+{B.scope("Exploratory", "Batches 1–2", "Each arm's analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "All worlds in scope", "Booms of ≥ 500 molecules")}
 <p class="note">Per arm, every world in that arm's analysed conditions (orig: batch 1, the 16 T1-viable conditions; the others: batch 2,
 their viable lists). Definitions as printed by the analysis:</p>
 <p class="note" style="border-left:3px solid var(--grid);padding-left:10px">{esc(definition)}</p>

@@ -1428,7 +1428,78 @@ same/pas < same/act, I2R0W2F1 and I2R0W2F2 below control (uncorrected), higher p
 cross-family copying in every other-strand condition, higher other/act survival than sr4
 (descriptive).
 
-## T2 batch 2, arm pi1: analysis results, v3 (18 Dec 2026; runs ended 05:09 UTC, analysis complete 09:54 UTC)
+## T2 batch 2, arm pi1: analysis results, v3 with 36 conditions (18 Dec 2026; rerun complete 20:06 UTC)
+
+This supersedes the 28-condition section below. The rerun (`t2b2_pi1_rerun.sh`) used the same v3 code,
+with script md5 unchanged, and `viable_pi1.txt` with 36 conditions: the 28 T1-viable conditions plus the
+8 I0 conditions added after the check in "pi1: the 8 T1-non-viable I0 conditions" below. Reports are in
+`experiments/tango/t2b2/pi1/`, replacing the 28-condition ones (still in git history). Survival statistics
+were computed with a one-off script (Fisher's exact test; worlds treated as independent).
+
+**Scope:** 1440 worlds, 36 conditions × 40. At 2M, 1319 are alive and 121 extinct. The same 53 worlds as
+before are byte-identical to the matched world of another condition (flagged, not removed); none involve
+the 8 added conditions.
+
+**Survival by I-R level** (every world in scope):
+
+| level | conds | WORLD1 | WORLD3 | all | padsr4 | sr4 |
+|---|---|---|---|---|---|---|
+| same/act (self-copiers) | 16 | 320/320 | 320/320 | 640/640 | 640/640 | 640/640 |
+| same/pas (I0R0, and I0R2 with W0) | 6 (was 4) | 114/120 | 115/120 | 229/240 | 153/160 | 153/160 |
+| other/act (I1/I2 R0) | 8 | 113/160 | 100/160 | 213/320 | 276/320 | 233/320 |
+| other/pas (I0R1; I0R2 with F2) | 6 (new) | 119/120 | 118/120 | 237/240 | 319/320 | 319/320 |
+
+- The added same/pas conditions are I0R0W1F2 (33/40) and I0R0W2F2 (38/40). The added other/pas conditions
+  are I0R1W0F0, I0R1W2F0, I0R1W2F2, I0R2W2F2 (40 each), I0R1W1F2 (39) and I0R2W1F2 (38).
+- **Level comparisons** (Fisher; matched worlds treated as independent):
+  - other/act is the lowest level: vs same/act p 8e-58; vs same/pas p 1e-18; vs other/pas p 4e-26 (OR 0.025).
+  - same/pas vs same/act: 229/240 vs 640/640, p 5e-7 (was p 0.04 with two deaths; 7 of the 11 deaths
+    are in the added I0R0W1F2).
+  - other/pas vs same/act: 237/240 vs 640/640, p 0.02. other/pas vs same/pas: p 0.054.
+- **Within other/act:** unchanged from the 28-condition analysis (same conditions and worlds): I1 = I2;
+  no layout effect; every I2R0 condition below control; F1 vs F2 and W1 vs W2 not significant.
+- **Death.**
+  - 121 extinct: 107 other/act (as before), 11 same/pas (0.89M–1.97M), 3 other/pas (1.05M–1.22M).
+  - other/act deaths at t50 are as before: parasitic share 0.86, cross-family 0.83, non-copier molecule
+    share 0.83; parasitic share rose by t50 in 81/81 resolvable deaths.
+- **Boom control.** 86 fatal booms (77 the world's first); 35 of the 121 extinct worlds have none
+  (59 unresolved and 28 fall booms excluded). Peak quartile edges 10649, 11660, 11917.
+  - **First booms**, CMH by condition × peak quartile, 21 informative strata: parasitic rose 28/77 fatal
+    vs 28/201 survived, MH OR 3.7, **p 2e-4**; cross-family OR 8.9, **p 4e-5**; non-copier OR 2.0, p 0.15.
+  - All booms (23 strata): parasitic OR 5.0, p 1e-11; cross-family OR 8.5, p 4e-12; non-copier OR 3.1,
+    p 3e-5.
+  - So the result stands: the clean first-boom test separates fates (28 conditions: OR 3.6, p 9e-5).
+- **Regimes** (cycle rule):
+  - other/act: network 51, replicator 14, other (neither rule met) 148, as before.
+  - same/act: replicator 630, other 10. same/pas: replicator 157, other 71, network 1.
+  - **other/pas: other 218, replicator 19, network 0** (v2 rule: network 4). The replicator rule uses T1's
+    self-copy test, which these conditions fail by construction (they replicate through a dimer or a
+    truncated copy), so most land in "other" while alive.
+- **Late survivors vs control** (seed-matched Wilcoxon, per condition):
+  - other/act: unchanged (lower self share, late viable share and length in 8/8; higher mutual +
+    hypercycle, cross-family and cross-family copying in 8/8).
+  - **other/pas** (6 conditions): lower self share (median 0.00), late viable share (0.00), exact share of
+    copies (0.84 vs 1.00) and top species length (50 vs 57) in 6/6; higher nonrep (0.61 vs 0.03) and
+    cross-family copy share (0.02 vs 0) in 6/6, cross-family share 5/6. Hypercycle 0.01. Their productive
+    reactions are mostly classed non-replicating in vitro; not explained here.
+  - **same/pas** (6): lower self share (0.57 vs 0.74), same-family parasitism and length in 6/6; higher
+    mutual + hypercycle (0.30 vs 0.04) in 6/6.
+  - Novelty above the null: other/pas 123/237, same/pas 73/229, other/act 65/213, control 2/40.
+- **Formation** (net_track, cycle required): unchanged. 43 worlds reach two-family onset, all other/act
+  (35 of them networks); none in the 8 added conditions.
+- **Share of copies whose active carries ^A** (426 toggleable-I worlds): unchanged (the added conditions
+  are all I0).
+- **Coverage < 0.5:** 1449 of 26380 survivor windows, 210 of 6058 boom windows, 1 of 445 death windows.
+
+**What changed with the 8 conditions:** pi1 now has an other/pas level, and it survives almost completely
+(237/240), as in sr4 and padsr4 (319/320 each). same/pas loses more worlds than before (229/240, mostly in
+I0R0W1F2). Everything about other/act, the boom control and formation stands.
+
+**Significant:** other/act deaths (vs every level); same/pas < same/act (p 5e-7); other/pas < same/act
+(p 0.02, 3 deaths); first-boom parasite and cross-family rises (CMH). **Not significant:** other/pas vs
+same/pas (p 0.054); non-copier rise on first booms.
+
+## T2 batch 2, arm pi1: analysis results, v3, 28 conditions (18 Dec 2026; runs ended 05:09 UTC, analysis complete 09:54 UTC; superseded by the 36-condition section above)
 
 This is the last arm of chain 2. It uses the same v3 code as the other arms (exploratory;
 docs/tango_confirmatory.md) and the in-vitro map `irmap_pi1`. Reports are in
@@ -1607,7 +1678,7 @@ I0R2W2F2. Between them they have 308/320 worlds alive at 2M.
 conditions; the old 28-condition list is kept as `viable_pi1.v28.txt`. The analysis was rerun with
 `t2b2_pi1_rerun.sh`: same v3 code, with script md5 identical to the first run. The first run's
 outputs are kept on aida as `t2b2_pi1_{eq,an}.v28` and `t2b2_pi1_eq.v28.log`; its committed reports
-stay in `t2b2/pi1/` until the rerun's results replace them.
+were replaced by the rerun's on 18 Dec (36-condition section above; the old ones are in git history).
 
 **Caveat for every arm:** T1's rule (a released exact copy from the self-reaction) misses
 replication through a self-made helper. Examples are a dimer that keeps the copy attached, or a

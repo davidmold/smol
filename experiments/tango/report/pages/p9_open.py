@@ -6,11 +6,10 @@ import os
 
 # (check, status, pending?, detail html, recorded in)
 OPEN = [
-    ("pi1 analysis with 36 conditions", "running", True,
+    ("pi1 analysis with 36 conditions", "done 18 Dec", False,
      "pi1's 28 T1-viable conditions plus the 8 I0 conditions added on 18 Dec (replication through a self-made dimer or "
-     "truncation). Rerun with <code>t2b2_pi1_rerun.sh</code> (same v3 code) on aida since 18 Dec 13:53 UTC. Until it finishes, "
-     "pi1's per-arm analyses show the 28-condition version (kept on aida as <code>t2b2_pi1_{{eq,an}}.v28</code>). "
-     "pi1's survival counts are final.",
+     "truncation). Rerun with <code>t2b2_pi1_rerun.sh</code> (same v3 code, script md5 unchanged), finished 18 Dec 20:06 UTC; "
+     "pages 3–4 show it. The 28-condition outputs stay in git history.",
      "TANGO_PLAN.md, “pi1: the 8 T1-non-viable I0 conditions”"),
     ("P16 strand use in the standard condition: before 1.5M", "not measured", True,
      "P16's <code>I2R2W2F2</code> survivors copy same/act at 1.5M–2M (0.999 of exact copies in the C3 windows, every world ≥ 0.989); "
