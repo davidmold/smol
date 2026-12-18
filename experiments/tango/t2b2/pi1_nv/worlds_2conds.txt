@@ -1,0 +1,141 @@
+## I0R1W0F0_WORLD1_RND01
+  (0,1000] pop 154: 1(len 61) 74, 2(len 53) 71, 7(len 60) 2
+    placed 115, exact 30 (0.26)
+    1(len 61) x 1(len 61) -> 2(len 53) 78  [other]
+    2(len 53) x 1(len 61) -> 2(len 53) 18  [act copied]
+    1(len 61) x 2(len 53) -> 1(len 61) 10  [act copied]
+  (1000,10000] pop 253: 2(len 53) 164, 1(len 61) 75, 4(len 53) 3
+    placed 963, exact 569 (0.59)
+    1(len 61) x 1(len 61) -> 2(len 53) 358  [other]
+    2(len 53) x 1(len 61) -> 2(len 53) 312  [act copied]
+    1(len 61) x 2(len 53) -> 1(len 61) 244  [act copied]
+  (90000,100000] pop 1800: 2(len 53) 482, 1(len 61) 194, 282(len 54) 192
+    placed 10687, exact 7573 (0.71)
+    842(len 62) x 842(len 62) -> 842(len 62) 1892  [self-pair]
+    1(len 61) x 1(len 61) -> 2(len 53) 1218  [other]
+    2(len 53) x 1(len 61) -> 2(len 53) 1177  [act copied]
+  (990000,1000000] pop 7287: 53596(len 49) 404, 7547(len 51) 375, 51138(len 49) 254
+    placed 388327, exact 374300 (0.96)
+    56830(len 57) x 56830(len 57) -> 56830(len 57) 42845  [self-pair]
+    53577(len 58) x 53577(len 58) -> 53577(len 58) 31863  [self-pair]
+    57769(len 56) x 56830(len 57) -> 56830(len 57) 30041  [pas copied]
+  (1990000,2000000] pop 7411: 5628(len 50) 628, 105410(len 49) 412, 461(len 51) 399
+    placed 503877, exact 489760 (0.97)
+    137573(len 55) x 137573(len 55) -> 137573(len 55) 39788  [self-pair]
+    138552(len 57) x 138552(len 57) -> 138552(len 57) 24861  [self-pair]
+    109418(len 56) x 109418(len 56) -> 109418(len 56) 23641  [self-pair]
+    seq 1: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 2: ENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 842: RAKEDQWGENXRQDJ%T$Z>B$BLU>C$=?BLU>?CLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 53577: QWGENX%RQDJTDY>B$BLU>C$=?BLU>^?BLU>?BLU>?BLU>$DBLU===%}OYH
+    seq 56830: EDQW%ENXRQDJTDZ>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$BLU===%}OYH
+    seq 137573: KED%XRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 138552: KEDW%XRQDJT$ZX>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+## I0R1W0F0_WORLD3_RND01
+  (0,1000] pop 182: 1(len 61) 89, 3(len 53) 88, 2(len 52) 2
+    placed 132, exact 61 (0.46)
+    1(len 61) x 1(len 61) -> 3(len 53) 65  [other]
+    3(len 53) x 1(len 61) -> 3(len 53) 35  [act copied]
+    1(len 61) x 3(len 53) -> 1(len 61) 24  [act copied]
+  (1000,10000] pop 272: 3(len 53) 153, 1(len 61) 73, 16(len 51) 19
+    placed 1143, exact 694 (0.61)
+    1(len 61) x 1(len 61) -> 3(len 53) 353  [other]
+    3(len 53) x 1(len 61) -> 3(len 53) 349  [act copied]
+    1(len 61) x 3(len 53) -> 1(len 61) 277  [act copied]
+  (90000,100000] pop 2141: 16(len 51) 379, 3(len 53) 373, 486(len 55) 159
+    placed 39511, exact 35172 (0.89)
+    960(len 59) x 960(len 59) -> 960(len 59) 18294  [self-pair]
+    16(len 51) x 960(len 59) -> 960(len 59) 1403  [pas copied]
+    3(len 53) x 960(len 59) -> 960(len 59) 1174  [pas copied]
+  (990000,1000000] pop 10240: 23409(len 51) 3447, 47118(len 58) 1705, 318(len 51) 526
+    placed 50720, exact 29908 (0.59)
+    47118(len 58) x 47118(len 58) -> 23409(len 51) 9420  [other]
+    47118(len 58) x 23409(len 51) -> 47118(len 58) 8170  [act copied]
+    23409(len 51) x 47118(len 58) -> 23409(len 51) 6226  [act copied]
+  (1990000,2000000] pop 6439: 65884(len 52) 2181, 102359(len 59) 1105, 125132(len 58) 383
+    placed 343587, exact 331748 (0.97)
+    125132(len 58) x 125132(len 58) -> 125132(len 58) 119040  [self-pair]
+    125132(len 58) x 129681(len 58) -> 129681(len 58) 15973  [pas copied]
+    129681(len 58) x 125132(len 58) -> 125132(len 58) 15879  [pas copied]
+    seq 1: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 3: ENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 16: XRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 960: KEDQW%ENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 23409: XRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$CBLU===%OOYH
+    seq 47118: KEDWHEMXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$CBLU===%OOYH
+    seq 125132: DQW%HFMXRQDJT$ZQB$BMU>C$=?BLU>R?BLU>?BLU>?BLU>$BLU===%NOYH
+    seq 129681: DQW%HEMXRQDJT$ZQB$BMU>C$=?BLU>R?BLU>?BLU>?BLU>$BLU===%NOYH
+## I0R1W2F2_WORLD1_RND01
+  (0,1000] pop 109: 1(len 61) 59, 3(len 122) 47, 4(len 60) 2
+    placed 37, exact 30 (0.81)
+    1(len 61) x 3(len 122) -> 1(len 61) 30  [act copied]
+    3(len 122) x 3(len 122) -> 1(len 61) 4  [other]
+    1(len 61) x 2(len 121) -> 4(len 60) 3  [other]
+  (1000,10000] pop 248: 1(len 61) 138, 3(len 122) 97, 2(len 121) 2
+    placed 843, exact 714 (0.85)
+    1(len 61) x 3(len 122) -> 1(len 61) 714  [act copied]
+    3(len 122) x 3(len 122) -> 1(len 61) 90  [other]
+    1(len 61) x 2(len 121) -> 4(len 60) 5  [other]
+  (90000,100000] pop 8008: 1(len 61) 2443, 3(len 122) 1742, 173(len 4) 435
+    placed 38533, exact 21488 (0.56)
+    1(len 61) x 3(len 122) -> 1(len 61) 17028  [act copied]
+    1385(len 61) x 1399(len 122) -> 1385(len 61) 2478  [act copied]
+    3(len 122) x 3(len 122) -> 1(len 61) 1992  [other]
+  (990000,1000000] pop 7264: 173(len 4) 1001, 12146(len 60) 599, 4188(len 61) 517
+    placed 36290, exact 13137 (0.36)
+    12146(len 60) x 12251(len 120) -> 12146(len 60) 3286  [act copied]
+    4188(len 61) x 4214(len 122) -> 4188(len 61) 3198  [act copied]
+    4790(len 60) x 4826(len 120) -> 4790(len 60) 1510  [act copied]
+  (1990000,2000000] pop 10906: 227401(len 61) 430, 325219(len 56) 385, 227448(len 122) 350
+    placed 54460, exact 17904 (0.33)
+    227401(len 61) x 227448(len 122) -> 227401(len 61) 1854  [act copied]
+    325219(len 56) x 350870(len 112) -> 325219(len 56) 1504  [act copied]
+    251657(len 60) x 251738(len 120) -> 251657(len 60) 1338  [act copied]
+    seq 1: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 3: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYHRAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 1385: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$CLU===%}OYH
+    seq 1399: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$CLU===%}OYHRAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$CLU===%}OYH
+    seq 4188: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$DCLU===%}OYH
+    seq 4214: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$DCLU===%}OYHRAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$DCLU===%}OYH
+    seq 12146: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$DLU===%}OYH
+    seq 12251: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$DLU===%}OYHRAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$DLU===%}OYH
+    seq 227401: RRA?EDQWGENXRQDJT$Z>B$BLU>C$=?BL>?BLU>?BLU>?BLU>$DCLU===%}OYH
+    seq 227448: RRA?EDQWGENXRQDJT$Z>B$BLU>C$=?BL>?BLU>?BLU>?BLU>$DCLU===%}OYHRRA?EDQWGENXRQDJT$Z>B$BLU>C$=?BL>?BLU>?BLU>?BLU>$DCLU===%}OYH
+    seq 325219: RKEDQWGENXRQDJT$Z>B$LU>C$=?BLU>?BLU>?BLU>?BLU>$U===%}OYH
+    seq 350870: RKEDQWGENXRQDJT$Z>B$LU>C$=?BLU>?BLU>?BLU>?BLU>$U===%}OYHRKEDQWGENXRQDJT$Z>B$LU>C$=?BLU>?BLU>?BLU>?BLU>$U===%}OYH
+## I0R1W2F2_WORLD3_RND01
+  (0,1000] pop 102: 1(len 61) 58, 3(len 122) 41, 6(len 60) 1
+    placed 39, exact 26 (0.67)
+    1(len 61) x 3(len 122) -> 1(len 61) 26  [act copied]
+    3(len 122) x 3(len 122) -> 1(len 61) 12  [other]
+    1(len 61) x 2(len 121) -> 6(len 60) 1  [other]
+  (1000,10000] pop 263: 1(len 61) 145, 3(len 122) 94, 47(len 4) 4
+    placed 861, exact 685 (0.80)
+    1(len 61) x 3(len 122) -> 1(len 61) 685  [act copied]
+    3(len 122) x 3(len 122) -> 1(len 61) 105  [other]
+    1(len 61) x 42(len 120) -> 40(len 60) 9  [other]
+  (90000,100000] pop 5135: 128(len 60) 1038, 1(len 61) 1004, 135(len 120) 775
+    placed 24294, exact 13408 (0.55)
+    128(len 60) x 135(len 120) -> 128(len 60) 6177  [act copied]
+    1(len 61) x 3(len 122) -> 1(len 61) 5582  [act copied]
+    1(len 61) x 135(len 120) -> 128(len 60) 733  [other]
+  (990000,1000000] pop 8935: 176630(len 59) 474, 212200(len 60) 332, 14091(len 3) 324
+    placed 43805, exact 14448 (0.33)
+    176630(len 59) x 176745(len 118) -> 176630(len 59) 2239  [act copied]
+    55554(len 59) x 55789(len 118) -> 55554(len 59) 1782  [act copied]
+    212200(len 60) x 212626(len 120) -> 212200(len 60) 1665  [act copied]
+  (1990000,2000000] pop 10250: 615214(len 58) 905, 615288(len 116) 502, 445967(len 61) 389
+    placed 99292, exact 67019 (0.67)
+    615214(len 58) x 615288(len 116) -> 615214(len 58) 3922  [act copied]
+    615288(len 116) x 615214(len 58) -> 615214(len 58) 3631  [pas copied]
+    590892(len 59) x 590990(len 118) -> 590892(len 59) 2064  [act copied]
+    seq 1: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 3: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYHRAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH
+    seq 128: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$LU===%}OYH
+    seq 135: RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$LU===%}OYHRAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$LU===%}OYH
+    seq 55554: RA?EDQWGENXRQDJT$Z>B$LU>C$=?BLU>?BL>?BLU>?BLU>$$BLU===%}OYH
+    seq 55789: RA?EDQWGENXRQDJT$Z>B$LU>C$=?BLU>?BL>?BLU>?BLU>$$BLU===%}OYHRA?EDQWGENXRQDJT$Z>B$LU>C$=?BLU>?BL>?BLU>?BLU>$$BLU===%}OYH
+    seq 176630: RA?EDQWGENYRQDJS$ZG>B$LU>C$=?BLU>?BL>?BL>?BLU>$$BLU===%}OYH
+    seq 176745: RA?EDQWGENYRQDJS$ZG>B$LU>C$=?BLU>?BL>?BL>?BLU>$$BLU===%}OYHRA?EDQWGENYRQDJS$ZG>B$LU>C$=?BLU>?BL>?BL>?BLU>$$BLU===%}OYH
+    seq 615214: DCQWGENYRPDJS$ZG>B$LU%>C$=?BLU>?BL>?BL>?BLU>$$BLU=I==%}OYH
+    seq 615288: DCQWGENYRPDJS$ZG>B$LU%>C$=?BLU>?BL>?BL>?BLU>$$BLU=I==%}OYHDCQWGENYRPDJS$ZG>B$LU%>C$=?BLU>?BL>?BL>?BLU>$$BLU=I==%}OYH

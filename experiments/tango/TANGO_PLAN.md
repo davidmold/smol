@@ -1439,8 +1439,9 @@ script (Fisher's exact test; exact McNemar over layout-seed units).
 53 worlds are byte-identical to the matched world of another condition (mostly F1 pairs that
 differ only in W, or I1 vs I2). They are flagged, not removed.
 
-**Out of scope but alive: 308 worlds in 8 T1-non-viable conditions.** This has not happened in the
-other arms (padsr4: 0). The conditions are all I0, and almost all are fully alive:
+**Out of scope but alive: 308 worlds in 8 T1-non-viable conditions.** That is far more than in the
+other arms (P16 80, S16 33, padsr4 0, sr4 0). The conditions are all I0, and almost all are fully
+alive (followed up in the next section; the 8 were added and the analysis rerun):
 
 | condition | alive of 40 |
 |---|---|
@@ -1556,6 +1557,62 @@ first-boom parasite and cross-family rises (CMH); more hypercycle and cross-fami
 less self-copying, in every other/act condition; same/pas < same/act (p 0.04, two worlds).
 **Not significant:** F1 vs F2; I1 vs I2; layout within other/act; W1 vs W2; non-copier rise on first
 booms.
+
+### pi1: the 8 T1-non-viable I0 conditions (18 Dec 2026; probe in `t2b2/pi1_nv/`)
+
+The 8 conditions are I0R0W1F2, I0R0W2F2, I0R1W0F0, I0R1W1F2, I0R1W2F0, I0R1W2F2, I0R2W1F2 and
+I0R2W2F2. Between them they have 308/320 worlds alive at 2M.
+
+**Checks** (David asked for them before the viable file was changed):
+
+1. **Arena** (`pi1_nv/worlds.py` on copies.tsv, placed products; two worlds per condition, WORLD1
+   and WORLD3). This batch has no exec.tsv, so executors come from in vitro (check 3).
+   - Exact copies (product = a reactant) are 65–85% of placed products by 10k steps in every F2
+     world, and 26–61% in the F0 worlds.
+   - At 2M they are 33–98%: the I0R1 F2 worlds 33–67%, most others 64–98%.
+   - Late in the run, the dominant reactions are exact self-pairs of evolved pi1 relatives
+     (lengths 47–66) or monomer × dimer pairs. Some WORLD3 worlds end with short (3–32)
+     cross-copying pairs.
+   - **These worlds are replicating.**
+2. **T1's screen reaction rerun** (smol-react --self --final, seeds 1–3, the T1 step cap of
+   20,000).
+   - Same result in every seed: P(bind) 1.000, ends normally (189–213 steps).
+   - F2 conditions: no product. I0R1W0F0 and I0R1W2F0: a 53-symbol product.
+   - So it is **not the step cap, not the seeds and not binding.** The self-reaction itself never
+     makes a released exact copy. That is what T1 tests, and it is not what sustains these worlds.
+   - Why, from the step traces (`pi1_nv/trace_self_*.txt`):
+     - **F2 conditions** (shown for I0R0W1F2): I runs on the partner (the passive's code). The
+       label-less `$` sets F to I's position, so F moves to the partner strand. The copy loop reads
+       the partner and writes onto the active's tail (W 61..121). The final `%` cuts the partner at
+       its own end (F = 61), so nothing is released. The active is left as a 122-symbol dimer (pi1
+       twice).
+     - **F0 conditions** (I0R1W0F0, I0R1W2F0): R is locked to the active and `>B` cannot move it
+       to F on the partner, so R stays at its start, position 8, past the 8-letter site. The copy
+       written on the partner's tail is pi1 without `RAKEDQWG`. The `%` cuts it off as a 53-symbol
+       truncation `ENXRQDJT…`.
+3. **What sustains the worlds** (in vitro, smol-react --compat --steptrace, `pi1_nv/pairs_*.txt`).
+   - **F2: pi1 + dimer.** In dimer × pi1 (pi1 is string1), the dimer's code copies (I on the
+     partner): one full pi1 is released, pi1 becomes the dimer, and the old dimer is left as pi1.
+     pi1 units go from 3 to 4 per reaction. This is copies.tsv's top early reaction,
+     "pi1 × dimer → pi1".
+   - **F0: pi1 + its truncation copy each other.**
+     - pi1 × truncation gives pi1 (205 steps).
+     - truncation × pi1 gives the truncation (190 steps).
+     - In both, the passive's code copies the active (other/pas).
+     - The truncation cannot copy itself (it runs to the 1001-step cap).
+   - `irmap_pi1` (the self-reaction) already puts these conditions at **same/pas** (I0R0W1F2,
+     I0R0W2F2) or **other/pas** (the six I0R1/R2). This is the level sr4 and padsr4 have for I0R1/R2.
+
+**Decision (David's rule: add if they are genuinely replicating).** `viable_pi1.txt` now lists 36
+conditions; the old 28-condition list is kept as `viable_pi1.v28.txt`. The analysis was rerun with
+`t2b2_pi1_rerun.sh`: same v3 code, with script md5 identical to the first run. The first run's
+outputs are kept on aida as `t2b2_pi1_{eq,an}.v28` and `t2b2_pi1_eq.v28.log`; its committed reports
+stay in `t2b2/pi1/` until the rerun's results replace them.
+
+**Caveat for every arm:** T1's rule (a released exact copy from the self-reaction) misses
+replication through a self-made helper. Examples are a dimer that keeps the copy attached, or a
+truncated copy that copies back. This could also apply to non-viable conditions of other arms. P16 (80 worlds) and S16 (33) also
+have survivors outside scope, which have not been checked this way. sr4 and padsr4 have none.
 
 ## Confirmatory results (16 Dec 2026; docs/tango_confirmatory.md with amendments 1–2)
 
