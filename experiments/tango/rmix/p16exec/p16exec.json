@@ -1,0 +1,336 @@
+[
+ {
+  "world": "I2R0W2F2_WORLD1_RND06",
+  "exact_by_I": {
+   "a": 79714,
+   "p": 3
+  },
+  "exact_by_I_acarry": {
+   "a": 79690,
+   "p": 3
+  },
+  "placed_abundant": 79760,
+  "placed_abundant_acarry": 79719,
+  "copier_differs": 3,
+  "measured": {
+   "self": 3.763312718742552e-05,
+   "cross": 0.0,
+   "cycle_points": 0,
+   "copies": 79717
+  },
+  "rule": {
+   "self": 0.0,
+   "cross": 0.0,
+   "cycle_points": 0,
+   "copies": 79717
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD1_RND07",
+  "exact_by_I": {
+   "a": 82323
+  },
+  "exact_by_I_acarry": {
+   "a": 82292
+  },
+  "placed_abundant": 82361,
+  "placed_abundant_acarry": 82319,
+  "copier_differs": 0,
+  "measured": {
+   "self": 0.0,
+   "cross": 0.08384048200381425,
+   "cycle_points": 2,
+   "copies": 82323
+  },
+  "rule": {
+   "self": 0.0,
+   "cross": 0.08384048200381425,
+   "cycle_points": 2,
+   "copies": 82323
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD1_RND08",
+  "exact_by_I": {
+   "a": 57590,
+   "p": 4
+  },
+  "exact_by_I_acarry": {
+   "a": 57585,
+   "p": 4
+  },
+  "placed_abundant": 57615,
+  "placed_abundant_acarry": 57603,
+  "copier_differs": 4,
+  "measured": {
+   "self": 6.945167899433969e-05,
+   "cross": 0.04153210403861513,
+   "cycle_points": 1,
+   "copies": 57594
+  },
+  "rule": {
+   "self": 0.0,
+   "cross": 0.04153210403861513,
+   "cycle_points": 1,
+   "copies": 57594
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD1_RND09",
+  "exact_by_I": {
+   "a": 67938
+  },
+  "exact_by_I_acarry": {
+   "a": 67926
+  },
+  "placed_abundant": 67972,
+  "placed_abundant_acarry": 67946,
+  "copier_differs": 0,
+  "measured": {
+   "self": 0.007654037504783774,
+   "cross": 0.1006358738850128,
+   "cycle_points": 1,
+   "copies": 67938
+  },
+  "rule": {
+   "self": 0.007654037504783774,
+   "cross": 0.1006358738850128,
+   "cycle_points": 1,
+   "copies": 67938
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD1_RND12",
+  "exact_by_I": {
+   "a": 63652,
+   "-": 5545,
+   "p": 22
+  },
+  "exact_by_I_acarry": {
+   "a": 62383,
+   "-": 5543,
+   "p": 22
+  },
+  "placed_abundant": 74206,
+  "placed_abundant_acarry": 72409,
+  "copier_differs": 22,
+  "measured": {
+   "self": 0.00034550994126331,
+   "cross": 0.0,
+   "cycle_points": 0,
+   "copies": 63674
+  },
+  "rule": {
+   "self": 0.0,
+   "cross": 0.0,
+   "cycle_points": 0,
+   "copies": 69219
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD1_RND13",
+  "exact_by_I": {
+   "a": 51461,
+   "p": 10
+  },
+  "exact_by_I_acarry": {
+   "a": 30743,
+   "p": 1
+  },
+  "placed_abundant": 54761,
+  "placed_abundant_acarry": 31727,
+  "copier_differs": 10,
+  "measured": {
+   "self": 0.00019428416001243418,
+   "cross": 0.680421985195547,
+   "cycle_points": 3,
+   "copies": 51471
+  },
+  "rule": {
+   "self": 0.009353888792655465,
+   "cross": 0.67405739361395,
+   "cycle_points": 3,
+   "copies": 51957
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD1_RND16",
+  "exact_by_I": {
+   "a": 101823
+  },
+  "exact_by_I_acarry": {
+   "a": 78087
+  },
+  "placed_abundant": 101905,
+  "placed_abundant_acarry": 78139,
+  "copier_differs": 0,
+  "measured": {
+   "self": 0.781012148532257,
+   "cross": 0.0027498698722292604,
+   "cycle_points": 0,
+   "copies": 101823
+  },
+  "rule": {
+   "self": 0.7810659021286623,
+   "cross": 0.0027491948786426833,
+   "cycle_points": 0,
+   "copies": 101848
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD1_RND19",
+  "exact_by_I": {
+   "a": 24178,
+   "p": 19060,
+   "m": 205
+  },
+  "exact_by_I_acarry": {
+   "a": 17024,
+   "p": 18813,
+   "m": 1
+  },
+  "placed_abundant": 43557,
+  "placed_abundant_acarry": 35937,
+  "copier_differs": 19060,
+  "measured": {
+   "self": 0.4408159489338082,
+   "cross": 0.0873999722466349,
+   "cycle_points": 0,
+   "copies": 43238
+  },
+  "rule": {
+   "self": 0.0,
+   "cross": 0.14126556637432958,
+   "cycle_points": 1,
+   "copies": 43443
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD3_RND02",
+  "exact_by_I": {
+   "a": 72128,
+   "p": 1
+  },
+  "exact_by_I_acarry": {
+   "a": 72106,
+   "p": 1
+  },
+  "placed_abundant": 72185,
+  "placed_abundant_acarry": 72145,
+  "copier_differs": 1,
+  "measured": {
+   "self": 1.3864049134190131e-05,
+   "cross": 0.6337672780712335,
+   "cycle_points": 3,
+   "copies": 72129
+  },
+  "rule": {
+   "self": 0.0,
+   "cross": 0.6337672780712335,
+   "cycle_points": 3,
+   "copies": 72129
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD3_RND09",
+  "exact_by_I": {
+   "a": 37635,
+   "p": 11678,
+   "m": 151
+  },
+  "exact_by_I_acarry": {
+   "a": 23054
+  },
+  "placed_abundant": 49488,
+  "placed_abundant_acarry": 23066,
+  "copier_differs": 11678,
+  "measured": {
+   "self": 0.2368138219130858,
+   "cross": 0.11453369294100947,
+   "cycle_points": 0,
+   "copies": 49313
+  },
+  "rule": {
+   "self": 0.0,
+   "cross": 0.1957787481804949,
+   "cycle_points": 2,
+   "copies": 49464
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD3_RND12",
+  "exact_by_I": {
+   "a": 60033,
+   "p": 1
+  },
+  "exact_by_I_acarry": {
+   "a": 60014,
+   "p": 1
+  },
+  "placed_abundant": 60063,
+  "placed_abundant_acarry": 60029,
+  "copier_differs": 1,
+  "measured": {
+   "self": 0.04352533564313556,
+   "cross": 0.004364193623613286,
+   "cycle_points": 0,
+   "copies": 60034
+  },
+  "rule": {
+   "self": 0.043508678415564515,
+   "cross": 0.004364193623613286,
+   "cycle_points": 0,
+   "copies": 60034
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD3_RND16",
+  "exact_by_I": {
+   "a": 54979
+  },
+  "exact_by_I_acarry": {
+   "a": 54966
+  },
+  "placed_abundant": 55000,
+  "placed_abundant_acarry": 54984,
+  "copier_differs": 0,
+  "measured": {
+   "self": 0.012168282435111588,
+   "cross": 0.3903308535986468,
+   "cycle_points": 3,
+   "copies": 54979
+  },
+  "rule": {
+   "self": 0.012168282435111588,
+   "cross": 0.3903308535986468,
+   "cycle_points": 3,
+   "copies": 54979
+  }
+ },
+ {
+  "world": "I2R0W2F2_WORLD3_RND18",
+  "exact_by_I": {
+   "a": 68282,
+   "-": 9
+  },
+  "exact_by_I_acarry": {
+   "a": 68275,
+   "-": 9
+  },
+  "placed_abundant": 68331,
+  "placed_abundant_acarry": 68315,
+  "copier_differs": 0,
+  "measured": {
+   "self": 0.03611493512199408,
+   "cross": 0.011628247561582847,
+   "cycle_points": 0,
+   "copies": 68282
+  },
+  "rule": {
+   "self": 0.03624196453412602,
+   "cross": 0.0116267150869075,
+   "cycle_points": 0,
+   "copies": 68291
+  }
+ }
+]

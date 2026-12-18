@@ -224,3 +224,5 @@ do not depend on them.
 ## Dead worlds too
 
 `death/`: all 80 orig I2R2W2F2 confirmatory worlds (exploratory). R-mixed first pass: survived 29/35 (measured at 2M), dead 16/45 (measured just before extinction), Fisher p 3.2e-5; **time-matched** (survivors measured in each dead world's window): 16 dead R-mixed against 20.0 expected, p 0.23. Survivors' R-mixed share rises from 0/35 at ~30k to 29/35 at 2M. See death/README.md.
+
+`p16exec/`: batch-2 copier rule vs measured executor on the 13 confirmatory P16 I2R0W2F2 survivors (exploratory, 18 Dec). I on the active in 0.957 of 858,425 exact copies; ^A-carrying actives execute ^A but toggle back before copying. The rule fails in 2 worlds (I on the partner in 0.44 and 0.24 of copies: same-species 0 → 0.44 / 0.24, cross-family down, family cycle lost). See p16exec/README.md.

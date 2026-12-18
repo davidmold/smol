@@ -40,16 +40,27 @@ OPEN = [
      "survivors resumed 1.5M → 2M with EXECLOG) found I mixed in ≤ 0.14 of copies in R0 worlds and the two-family cycles "
      "unchanged. Before 1.5M the executor is not measured.",
      "TANGO_PLAN.md, “Measured executors” (t2x)"),
-    ("Batch 2: copier attribution with <code>^A</code>", "not measured", False,
+    ("Batch 2: copier attribution with <code>^A</code>", "partly checked (one condition, confirmatory worlds)", False,
      "Batch 2 also has no exec.tsv, and the t2x remeasurement covered batch 1 only. Every copy under toggleable I is credited "
      "to the active, so a copy made after an executed <code>^A</code> (I moved to the partner) is credited to the wrong "
      "molecule. The analysis's bound (share of late copies of abundant species whose active carries <code>^A</code>; carrying "
      "is not executing) is high for P16 other/act: 79 of 241 toggleable-I survivors above 0.05 and 76 above 0.5, including 34 "
      "of its 36 network-regime worlds (mostly <code>I2R0W1F1</code>, <code>I2R0W2F1</code>, <code>I2R0W2F2</code>). Other "
      "batch-2 arms: at most 9 worlds per I–R level above 0.05. So P16's other/act same-species copying, cross-family copying, "
-     "copy networks and regimes (page 4) may misattribute copiers. The confirmatory P16 <code>I2R0W2F2</code> survivors have "
-     "exec.tsv and could test this without new runs.",
-     "t2b2/P16/alive_worlds.tsv.gz (toggle_a_share); t2b2/P16/report.txt, “^A bound”"),
+     "copy networks and regimes (page 4) may misattribute copiers. "
+     "<b>Check (18 Dec, exploratory)</b> on the 13 confirmatory P16 <code>I2R0W2F2</code> survivors, which have exec.tsv "
+     "(three C3 windows, exact copies of abundant species): I was on the active in 0.957 of 858,425 exact copies, on the "
+     "partner in 0.036, no copy instruction in 0.006, mixed 0.0004. Actives carrying <code>^A</code> made 0.907 of the copies; "
+     "traced in vitro, they execute <code>^A</code> but toggle back, and copy with I on their own strand (0.969 in the "
+     "arena), so the rule is right for them. The rule fails in 2 worlds, where I is on the partner (WORLD1 RND19 0.44, by "
+     "<code>^A</code> or a <code>&gt;</code> move; WORLD3 RND09 0.24, by a <code>&gt;</code> move, no <code>^A</code>): "
+     "there the measured executor raises the same-species share from 0 to 0.44 and 0.24, lowers cross-family copying "
+     "(0.14 → 0.09, 0.20 → 0.11) and removes their family cycles. Over the 13: median same-species 0 → 0.008, median "
+     "cross-family 0.084 unchanged, worlds with a family cycle 8 → 6. Not checked: <code>I2R0W1F1</code> and "
+     "<code>I2R0W2F1</code>, where most of batch 2's <code>^A</code>-carrying worlds are (no exec.tsv), and batch 2's own "
+     "seeds and windows. WORLD1 RND12's 5,554 copies with no copy instruction are made in vitro with I on the partner "
+     "(not reconciled).",
+     "t2b2/P16/alive_worlds.tsv.gz (toggle_a_share); rmix/p16exec/README.md"),
     ("Survivors outside the viable sets: P16 and S16", "not checked", False,
      "T1 can miss replication through a self-made helper (as in pi1). P16 has 80 and S16 33 surviving worlds in conditions "
      "outside their viable sets; these have not been checked for it. sr4 and sr4pad have none.",
