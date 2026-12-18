@@ -223,4 +223,4 @@ do not depend on them.
 
 ## Dead worlds too
 
-`death/`: all 80 orig I2R2W2F2 confirmatory worlds (exploratory). R-mixed first pass: survived 29/35, dead 16/45 (Fisher p 3.2e-5). The dead non-R-mixed worlds are mostly founder-like noFP engines (27/45, vs 1/35 survivors). See death/README.md.
+`death/`: all 80 orig I2R2W2F2 confirmatory worlds (exploratory). R-mixed first pass: survived 29/35 (measured at 2M), dead 16/45 (measured just before extinction), Fisher p 3.2e-5; **time-matched** (survivors measured in each dead world's window): 16 dead R-mixed against 20.0 expected, p 0.23. Survivors' R-mixed share rises from 0/35 at ~30k to 29/35 at 2M. See death/README.md.

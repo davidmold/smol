@@ -222,6 +222,7 @@ def fisher(a, b, c, d):
 
 def rmix_section(B):
     rows, srows, lines = parse_rmix(os.path.join(B.TANGO, "rmix", "death", "summary_out.txt"))
+    mt = parse_matched(B)
     surv = [r for r in rows if r["fate"] == "survived"]
     dead = [r for r in rows if r["fate"] == "dead"]
     assert len(surv) == 35 and len(dead) == 45
@@ -277,6 +278,10 @@ Classes of each executor (all 540 gave the same class on all 3 seeds):</p>
 <tr><td><b>nocopy</b></td><td>no counted <code>=</code> at all in the trace</td></tr>
 </tbody></table>
 <p class="note">A world counts as R-mixed if firstpass executors made at least half of the listed executors' exact copies.</p>
+<p class="note" style="border-left:3px solid var(--accent);padding-left:10px"><b>Measured at different times.</b> In the comparison
+below, survivors are measured in the window ending at 2M and extinct worlds just before they died (median extinction step about
+110k; 19 of 45 before 100k). It therefore compares mostly early populations with late ones, and cannot separate a link between the
+first pass and survival from survivors having had longer to acquire it. The time-matched comparison follows it.</p>
 <div class="cols" style="margin-top:8px">
 <div><table class="data"><thead><tr><th></th><th class="num">R-mixed</th><th class="num">not</th><th class="num">Fisher exact, two-sided</th></tr></thead><tbody>
 <tr><td>survived</td><td class="num">{ys}</td><td class="num">{35 - ys}</td><td class="num" rowspan="2">p = {p_world:.2g}</td></tr>
@@ -293,8 +298,52 @@ dominant noB {nb_s}/35 vs {nb_d}/45, p = {p_nb:.2g}.</p></div>
 Range {min(a + b):,} to {max(a + b):,}; {sum(t < 100000 for t in a + b)} of 45 before step 100,000.</p>
 <div class="chart" id="rmix-chart"></div>
 <div id="rmix-table"></div>
+<h4 style="margin:18px 0 4px">Time-matched comparison</h4>
+{B.scope("Exploratory", "Confirmatory runs", "orig I2R2W2F2", "35 survivors re-measured in each extinct world's window", "29 windows, 21k–1.5M")}
+<p class="note">Each of the 35 survivors was surveyed again, by the same executor rule, in every one of the 29 windows used for the
+extinct worlds (1,015 survivor-windows; the 2,231 new executor sequences traced as above, every one the same class on all 3 seeds).
+Each extinct world is compared with the survivors in its own window: a stratified exact test (strata = windows; the number of R-mixed
+extinct worlds given each window's margins, two-sided) and the Mantel–Haenszel odds ratio. The same 35 survivors enter every window,
+so the strata are not independent samples.</p>
+<table class="data" style="max-width:760px"><thead><tr><th>world rule</th><th class="num">extinct worlds, observed</th>
+<th class="num">expected from survivors in the same windows</th><th class="num">p (stratified exact)</th><th class="num">MH odds ratio, extinct vs survivors</th></tr></thead><tbody>
+<tr><td>R-mixed (firstpass ≥ half)</td><td class="num">{mt['fp']['obs']} / 45</td><td class="num">{mt['fp']['exp']:.1f}</td><td class="num">{mt['fp']['p']:.2g}</td><td class="num">{mt['fp']['or']:.2f}</td></tr>
+<tr><td>dominant noFP (post hoc)</td><td class="num">{mt['nofp']['obs']} / 45</td><td class="num">{mt['nofp']['exp']:.1f}</td><td class="num">{mt['nofp']['p']:.2g}</td><td class="num">{mt['nofp']['or']:.2f}</td></tr>
+</tbody></table>
+<p class="note">Survivors' R-mixed share by window (line), with each extinct world's call in its window (marks below; filled =
+R-mixed, hollow = not). Horizontal axis: the step at which the window ends, log scale. At 2M: {mt['s2M']}/35.</p>
+<div class="chart" id="rmix-matched-chart"></div>
+<div id="rmix-matched-table"></div>
 <p class="note">Method, deviations and the per-world lists: <code>experiments/tango/rmix/death/README.md</code>.</p>"""
-    return html_, data
+    mdata = {"surv": [dict(r) for r in mt["fp"]["rows"]] + [{"win": "1990000-2000000", "end": 2000000, "dn": 0, "dy": 0, "sm": 35, "sy": mt["s2M"]}],
+             "dead": [{"w": r["world"], "end": int(r["window"].split("-")[1]), "t": int(r["t_ext"]), "y": r["Rmixed"]} for r in dead]}
+    assert sum(r["dn"] for r in mt["fp"]["rows"]) == 45 and sum(r["dy"] for r in mt["fp"]["rows"]) == mt["fp"]["obs"]
+    B.write_csv("deaths_orig_firstpass_matched.csv",
+                ["window", "extinct_worlds", "extinct_Rmixed", "survivors_measured", "survivors_Rmixed"],
+                [[r["win"], r["dn"], r["dy"], r["sm"], r["sy"]] for r in mdata["surv"]])
+    return html_, data, mdata
+
+
+def parse_matched(B):
+    """rmix/death/matched_out.txt (+ matched_noFP_out.txt): per-window table and the stratified result."""
+    d = os.path.join(B.TANGO, "rmix", "death")
+    out = {}
+    for key, fn in (("fp", "matched_out.txt"), ("nofp", "matched_noFP_out.txt")):
+        lines = open(os.path.join(d, fn)).read().splitlines()
+        rows = []
+        for ln in lines[1:]:
+            if not ln.strip():
+                break
+            w, dn, dy, sm, sy, _sh = ln.split("\t")
+            rows.append({"win": w, "end": int(w.split("-")[1]), "dn": int(dn), "dy": int(dy), "sm": int(sm), "sy": int(sy)})
+        res = next(l for l in lines if l.startswith("extinct worlds R-mixed"))
+        tst = next(l for l in lines if l.startswith("stratified exact test"))
+        m1 = re.search(r"observed (\d+) of 45; expected .* windows ([\d.]+)", res)
+        m2 = re.search(r"two-sided p ([\d.e-]+); Mantel-Haenszel OR .*? ([\d.]+)$", tst)
+        out[key] = {"rows": rows, "obs": int(m1.group(1)), "exp": float(m1.group(2)), "p": float(m2.group(1)), "or": float(m2.group(2))}
+    final = next(l for l in open(os.path.join(d, "matched_out.txt")) if "(primary)" in l)
+    out["s2M"] = int(re.search(r": (\d+)/35", final).group(1))
+    return out
 
 
 # ------------------------------------------------------------------ extinction timing data
@@ -344,7 +393,7 @@ def build(B):
     definition = arms_data[0][1]["definition"]
     assert all(a["definition"] == definition for _, a in arms_data)
     boom_overview, boom_panels = boom_html(B, arms_data)
-    rmix_html, rmix_data = rmix_section(B)
+    rmix_html, rmix_data, rmix_matched = rmix_section(B)
     timing = timing_data(B)
 
     body = f"""
@@ -400,10 +449,11 @@ see Definitions) and of molecules (non-copier), over the 5k steps up to each poi
 <a href="downloads/deaths_booms.csv">deaths_booms.csv</a>
 <a href="downloads/deaths_booms_cmh.csv">deaths_booms_cmh.csv</a>
 <a href="downloads/deaths_booms_strata.csv">deaths_booms_strata.csv</a>
-<a href="downloads/deaths_orig_firstpass.csv">deaths_orig_firstpass.csv</a></p>
+<a href="downloads/deaths_orig_firstpass.csv">deaths_orig_firstpass.csv</a>
+<a href="downloads/deaths_orig_firstpass_matched.csv">deaths_orig_firstpass_matched.csv</a></p>
 </section>
 """
     with open(os.path.join(B.HERE, "assets", "p3.js")) as f:
         script = f.read()
     B.page("deaths.html", "Deaths", body,
-           {"timing": timing, "rmix": rmix_data, "arms": [{"k": a[0], "label": a[1]} for a in ARMS]}, script)
+           {"timing": timing, "rmix": rmix_data, "rmixMatched": rmix_matched, "arms": [{"k": a[0], "label": a[1]} for a in ARMS]}, script)

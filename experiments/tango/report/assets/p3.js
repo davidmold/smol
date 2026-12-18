@@ -113,4 +113,46 @@
     R.tableView(document.getElementById("rmix-table"), "Table view (45 extinct worlds)", ["world", "extinction step", "R-mixed", "dominant class", "firstpass share", "window"],
       order.map((d) => [d.w, R.fmt(d.t), d.y, d.c, d.fp.toFixed(3), d.win]), [1, 4]);
   })();
+
+  /* ---------- 4. time-matched: survivors' R-mixed share by window, extinct worlds' calls below ---------- */
+  (function () {
+    const M = R.data("rmixMatched");
+    const host = document.getElementById("rmix-matched-chart");
+    const W = 780, ml = 140, mr = 20, mt = 12, ph = 150, gap = 26, rowH = 24, mb = 26;
+    const H = mt + ph + gap + 2 * rowH + mb, pw = W - ml - mr;
+    const lo = Math.log10(2e4), hi = Math.log10(2.1e6);
+    const X = (s) => ml + ((Math.log10(s) - lo) / (hi - lo)) * pw, Y = (v) => mt + ph - v * ph;
+    const svg = R.el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Survivors' R-mixed share by window, and the extinct worlds' calls" }, host);
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+      R.el("line", { x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), stroke: v ? "var(--grid)" : "var(--axis)" }, svg);
+      R.text(svg, ml - 8, Y(v) + 4, String(v), { class: "tick", "text-anchor": "end" });
+    });
+    R.text(svg, ml - 36, mt + ph / 2 - 8, "survivors", { class: "ttl", "text-anchor": "end" });
+    R.text(svg, ml - 36, mt + ph / 2 + 8, "R-mixed share", { class: "tick", "text-anchor": "end" });
+    const stripY = (i) => mt + ph + gap + i * rowH + rowH / 2;
+    [["yes", "extinct, R-mixed"], ["no", "extinct, not"]].forEach(([k, lab], i) => {
+      R.el("line", { x1: ml, x2: W - mr, y1: stripY(i), y2: stripY(i), stroke: "var(--grid)" }, svg);
+      R.text(svg, ml - 8, stripY(i) + 4, `${lab} (${M.dead.filter((d) => d.y === k).length})`, { class: "tick", "text-anchor": "end" });
+    });
+    [[3e4, "30k"], [1e5, "100k"], [3e5, "300k"], [1e6, "1M"], [2e6, "2M"]].forEach(([v, t]) => {
+      const x = X(v);
+      R.el("line", { x1: x, x2: x, y1: mt, y2: H - mb, stroke: "var(--grid)", "stroke-dasharray": "2 3" }, svg);
+      R.text(svg, x, H - 8, t, { class: "tick", "text-anchor": "middle" });
+    });
+    const pts = M.surv.map((r) => [X(r.end), Y(r.sy / r.sm)]);
+    R.el("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: "var(--s1)", "stroke-width": 2 }, svg);
+    M.surv.forEach((r, i) => {
+      const c = R.el("circle", { cx: pts[i][0], cy: pts[i][1], r: 4.5, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2, class: "hit" }, svg);
+      R.hover(c, () => R.tipRows(`window ${R.esc(r.win)}`, [["survivors R-mixed", `${r.sy} / ${r.sm} (${R.pct(r.sy, r.sm)})`]].concat(r.dn ? [["extinct worlds in this window", r.dn], ["of them R-mixed", r.dy]] : [["extinct worlds in this window", "none (primary survivor window)"]])));
+    });
+    const seen = {};
+    [...M.dead].sort((a, b) => a.end - b.end).forEach((d) => {
+      const i = d.y === "yes" ? 0 : 1, k = `${i}|${d.end}`, n = (seen[k] = (seen[k] || 0) + 1) - 1;
+      const dot = R.el("circle", { cx: X(d.end) + n * 5 - (n ? 0 : 0), cy: stripY(i), r: 4.5, fill: d.y === "yes" ? "var(--s2)" : "var(--surface)", stroke: "var(--s2)", "stroke-width": 1.8, class: "hit" }, svg);
+      const sv = M.surv.find((r) => r.end === d.end);
+      R.hover(dot, () => R.tipRows(R.esc(d.w), [["R-mixed", d.y], ["window ends", R.fmt(d.end)], ["extinction step", R.fmt(d.t)], ["survivors R-mixed in this window", sv ? `${sv.sy} / ${sv.sm}` : "–"]]));
+    });
+    R.tableView(document.getElementById("rmix-matched-table"), "Table view (29 windows + 2M)", ["window", "extinct worlds", "extinct R-mixed", "survivors measured", "survivors R-mixed", "survivor share"],
+      M.surv.map((r) => [r.win, r.dn, r.dy, r.sm, r.sy, R.pct(r.sy, r.sm)]), [1, 2, 3, 4, 5]);
+  })();
 })();

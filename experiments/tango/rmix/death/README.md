@@ -49,6 +49,11 @@ is the "R-mixed first pass" (the founder has no such pass, because its `^B` come
 
 ## Results
 
+> **Read with the time-matched comparison below.** The table here compares survivors measured at
+> 2M with extinct worlds measured just before they died (median about 110k; 19 of 45 before 100k),
+> so it compares late populations with early ones. Matched by time, the difference is not there
+> (16 R-mixed extinct worlds against 20.0 expected, p 0.23).
+
 | | R-mixed first pass | not | |
 |---|---|---|---|
 | survived | **29** / 35 | 6 | |
@@ -107,6 +112,39 @@ were computed post hoc:
   itself or its partner in smol-react. The trace says nothing about its first pass; its arena
   reactions need a different look.
 
+## Time-matched comparison (added 18 Dec 2026)
+
+**Why.** The primary windows differ in time: survivors (1.99M, 2M], extinct worlds just before
+extinction. The 2×2 above therefore cannot separate "the first pass goes with survival" from
+"survivors had longer to evolve it".
+
+**Method.** Each of the 35 survivors was surveyed again in every one of the 29 distinct windows
+used for the extinct worlds. The executor rule is unchanged (`survey_t.py`, 1,015 world-windows,
+`survey_matched.tsv`). The 2,231 executor sequences not already classified were traced with
+`firstpass.py` (`firstpass_matched.tsv`; seeds agree for every sequence). Each extinct world is
+then compared with the survivors in its own window. `matched.py` gives the stratified exact test:
+the total of R-mixed extinct worlds, given each window's margins, as a sum of hypergeometrics,
+two-sided. It also gives the Mantel–Haenszel odds ratio. The same 35 survivors enter every window,
+so the strata are not independent samples.
+
+**Result** (`matched_out.txt`):
+- **R-mixed:** 16 of 45 extinct worlds, against **20.0 expected** from the survivors measured in
+  the same windows. Stratified exact p **0.23**, MH odds ratio (extinct vs survivors) 0.67.
+- **Dominant noFP** (`CLASS=noFP`, `matched_noFP_out.txt`): 27 of 45 extinct, against 22.6
+  expected. p 0.14, OR 1.59.
+- **Survivors' R-mixed share by window:**
+
+  | window ending | 31k–34k | 43k–59k | 65k–93k | 100k | 200k | 300k | 400k | 500k | 700k–1.5M | 2M |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | R-mixed / 35 | 0 | 4–9 | 10–14 | 16 | 20 | 21 | 24 | 26 | 24–27 | 29 |
+
+  The founder has no first pass. Among the survivors, the share with it rises from 0 of 35 at about
+  30k to 29 of 35 at 2M.
+
+So the primary contrast (p 3.2e-5) and the post-hoc noFP contrast (p 2.2e-8) both reflect *when*
+the two groups were measured. At matched times, the extinct worlds' executors have the first pass
+about as often as the survivors' executors did at that time.
+
 ## Caveats
 
 - This is post hoc and exploratory, with one condition and one window rule per world. The noFP
@@ -115,21 +153,25 @@ were computed post hoc:
   is empty). For early deaths it is the last 10k with copies. The final-window check agrees.
 - The class comes from an in-vitro self (or partner) trace with POINTERS 2222, not from the arena
   reaction itself.
-- Correlation only: it does not show that the first pass causes survival. Dead noFP worlds are
-  founder-like engines that never acquired the first pass, so they may simply be lineages that
-  evolved less.
+- Correlation only: it does not show that the first pass causes survival.
+- The primary comparison is confounded by measurement time; see the time-matched comparison.
 
 ## Files
 
 - `worlds80.txt`: the world list with fates and windows.
-- `survey_t.py`, `firstpass.py`, `summary.py`: the scripts.
+- `survey_t.py`, `firstpass.py`, `summary.py`, `matched.py`: the scripts.
 - `survey_primary.tsv`, `survey_final.tsv`, `firstpass.tsv`, `summary_out.txt`: outputs.
+- `survey_matched.tsv`, `firstpass_matched.tsv`, `matched_out.txt`, `matched_noFP_out.txt`: the
+  time-matched comparison.
 
 Rerun:
 
 ```
 python3 firstpass.py SMOL_REACT survey_primary.tsv survey_final.tsv > firstpass.tsv
 python3 summary.py worlds80.txt survey_primary.tsv firstpass.tsv survey_final.tsv > summary_out.txt
+python3 firstpass.py SMOL_REACT survey_matched.tsv > firstpass_all_matched.tsv   # or only the new sequences
+python3 matched.py worlds80.txt survey_primary.tsv survey_matched.tsv firstpass.tsv firstpass_matched.tsv > matched_out.txt
+CLASS=noFP python3 matched.py worlds80.txt survey_primary.tsv survey_matched.tsv firstpass.tsv firstpass_matched.tsv > matched_noFP_out.txt
 ```
 
 The survey was run on aida, against the t2c run directories, with `~/smenv/bin/python`.
