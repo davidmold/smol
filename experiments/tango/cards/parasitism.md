@@ -110,23 +110,21 @@ Both reactions were re-run in vitro with smol-react (`--steptrace`; full traces 
 `parasitism/trace_*.txt`, molecules in `parasitism/pair_*.txt`). They are drawn by
 `parasitism/mechfig.py` from the trace, so the drawing is generated, not hand-placed.
 
-**How to read the figures:**
-- **Strands:** the top row is string1 (own); the partner is below.
-- **Copy row (folded):** the nascent copy is drawn as its own row, aligned under the template it
-  was read from. Aqua ticks pair template cell k with copy cell k, and the orange line marks the
-  cells R read. The copy physically grows on string1's tail (the cells W wrote, given on the
-  right). Drawing it under its template keeps the figure as wide as the longer reactant, instead
-  of reactant + copy.
-- **I (blue):**
-  - cells tinted blue were executed by I;
-  - blue arrows are runs of I, labelled with their step range;
-  - curved arrows are loops back via `>`, with the count;
-  - diagonal arrows are side toggles (`^A`).
-- **Cut:** the violet bracket is the product released by `%` (step and F on the label).
-- **Sources:** each figure comes as TikZ (`.tex`), SVG and PNG. The TikZ is **not compiled** (there
-  is no LaTeX on our machines); the SVG and PNG are drawn from the same coordinates. Titles and
-  step notes are kept out of the figures (they go in the caption or the tables below), so the
-  figures can be used at paper size.
+**How to read the figures**
+
+- **Strands.** String1 (own) is on top. The partner is below. Numbers above the cells are
+  zero-based positions.
+- **Execution.** Follow the blue arrows in step order (`s`). A return arc counts jumps back via
+  `>`. An arrow between strands marks a `^A` toggle and gives the first step on the new strand.
+  Blue shading marks instructions that ran. Look for **dark blue `=` cells** to see whose code made the copy.
+  The key counts executions of `=`, including repeats.
+- **Copy.** The orange line marks the template cells read by R. Aqua lines connect them
+  to the corresponding symbols in the folded copy row. The copy grows on string1's tail.
+  The key gives the actual read (R) and write (W) ranges.
+- **Release.** The violet `%` cuts off the product marked by the violet bracket. The key gives
+  the step and the cut position F.
+- **Sources.** `mechfig.py` draws the PNG, SVG and standalone TikZ figures from the same coordinates.
+  The table below each figure lists the main steps.
 
 ### 2.1 Machinery parasitism: orig I2R0W2F2 RND08
 
@@ -147,7 +145,7 @@ So repl(R ♦ P) holds and ¬repl(P ♦ R)† holds: **para2(P ♦ R)**. P binds
 nothing, a case between the paper's eqn 51 (P ▶ R) and eqn 52 (P makes a new product). The executor
 is R: all 11 `=` ops run with I on R, R reading P[0..10] and W writing R[29..39].
 
-![machinery](parasitism/fig_machinery.png)
+![R executes 11 copy instructions, reading P and writing a copy of P onto R’s tail.](parasitism/fig_machinery.png)
 
 | step | instruction (strand[pos]) | effect |
 |---|---|---|
@@ -196,7 +194,7 @@ The executor is P. In all 170 steps no pointer is ever on R's strand: R is bound
 written or executed. P reads itself (R pointer locked to own, the R1 setting) and writes its copy on
 its own tail.
 
-![catalytic](parasitism/fig_catalytic.png)
+![P executes 71 copy instructions on itself. No pointer visits the bound partner R.](parasitism/fig_catalytic.png)
 
 | step | instruction (strand[pos]) | effect |
 |---|---|---|

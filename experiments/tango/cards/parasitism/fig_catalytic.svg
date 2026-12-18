@@ -1,535 +1,565 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1027" height="210" viewBox="0 0 1027 210">
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker><marker id="ah257de0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#257de0"/></marker><marker id="ahf47230" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47230"/></marker><marker id="ah00b894" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00b894"/></marker><marker id="ah6a4ce2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6a4ce2"/></marker><marker id="ah191919" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#191919"/></marker></defs>
-<rect x="0" y="0" width="1027" height="210" fill="#ffffff"/>
-<rect x="96.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="101.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">F</text>
-<rect x="107.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="112.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="118.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="123.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">D</text>
-<rect x="129.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="134.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">P</text>
-<rect x="140.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="145.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">X</text>
-<rect x="151.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="156.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">I</text>
-<rect x="162.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="167.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<rect x="173.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="178.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">S</text>
-<rect x="184.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="189.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">J</text>
-<rect x="195.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="200.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">Y</text>
-<rect x="206.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="211.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="217.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="222.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">V</text>
-<rect x="228.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="233.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">V</text>
-<rect x="239.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="244.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">D</text>
-<rect x="250.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="255.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">Z</text>
-<rect x="261.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="266.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">H</text>
-<rect x="272.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="277.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">R</text>
-<rect x="283.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="288.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">G</text>
-<rect x="294.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="299.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">K</text>
-<rect x="305.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="310.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">V</text>
-<rect x="316.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="321.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">W</text>
-<rect x="327.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="332.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">F</text>
-<rect x="338.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="343.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">E</text>
-<rect x="349.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="354.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<rect x="360.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="365.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">Z</text>
-<rect x="371.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="376.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="382.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="387.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="393.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="398.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<rect x="404.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="409.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="415.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="420.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">L</text>
-<rect x="426.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="431.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="437.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="442.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="448.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="453.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="459.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="464.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">^</text>
-<rect x="470.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="475.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="481.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="486.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="492.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="497.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">C</text>
-<rect x="503.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="508.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<rect x="514.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="519.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="525.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="530.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="536.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="541.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<rect x="547.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="552.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="558.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="563.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="569.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="574.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="580.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="585.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="591.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="596.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<rect x="602.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="607.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="613.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="618.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="624.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="629.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="635.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="640.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="646.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="651.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<rect x="657.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="662.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="668.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="673.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="679.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="684.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="690.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="695.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="701.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="706.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<rect x="712.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="717.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="723.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="728.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="734.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="739.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="745.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="750.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="756.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="761.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="767.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="772.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="778.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="783.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="789.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="794.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="800.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="805.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">%</text>
-<rect x="811.0" y="70.0" width="11" height="14" fill="#cce3fd" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="816.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">}</text>
-<rect x="822.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="827.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">}</text>
-<rect x="833.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="838.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">A</text>
-<rect x="844.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="849.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">H</text>
-<rect x="855.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="860.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="866.0" y="70.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="871.5" y="77.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<text x="101.5" y="90.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">0</text>
-<text x="211.5" y="90.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">10</text>
-<text x="321.5" y="90.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">20</text>
-<text x="431.5" y="90.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">30</text>
-<text x="541.5" y="90.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">40</text>
-<text x="651.5" y="90.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">50</text>
-<text x="761.5" y="90.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">60</text>
-<text x="871.5" y="90.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">70</text>
-<text x="10.0" y="76.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" dominant-baseline="central" fill="#191919" font-weight="bold" xml:space="preserve">P</text>
-<text x="10.0" y="87.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6.5" text-anchor="start" dominant-baseline="central" fill="#666666" xml:space="preserve">string1 (active)</text>
-<rect x="96.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="101.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">F</text>
-<rect x="107.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="112.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="118.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="123.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">E</text>
-<rect x="129.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="134.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">P</text>
-<rect x="140.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="145.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">X</text>
-<rect x="151.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="156.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">I</text>
-<rect x="162.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="167.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<rect x="173.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="178.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">S</text>
-<rect x="184.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="189.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">J</text>
-<rect x="195.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="200.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">Y</text>
-<rect x="206.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="211.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="217.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="222.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">V</text>
-<rect x="228.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="233.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">V</text>
-<rect x="239.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="244.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">D</text>
-<rect x="250.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="255.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">Z</text>
-<rect x="261.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="266.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">H</text>
-<rect x="272.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="277.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">R</text>
-<rect x="283.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="288.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">G</text>
-<rect x="294.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="299.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">K</text>
-<rect x="305.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="310.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">V</text>
-<rect x="316.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="321.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">W</text>
-<rect x="327.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="332.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">F</text>
-<rect x="338.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="343.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">E</text>
-<rect x="349.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="354.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<rect x="360.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="365.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">Z</text>
-<rect x="371.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="376.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="382.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="387.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="393.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="398.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<rect x="404.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="409.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="415.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="420.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">L</text>
-<rect x="426.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="431.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="437.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="442.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="448.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="453.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="459.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="464.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">^</text>
-<rect x="470.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="475.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="481.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="486.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="492.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="497.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">C</text>
-<rect x="503.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="508.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<rect x="514.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="519.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="525.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="530.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="536.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="541.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<rect x="547.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="552.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="558.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="563.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="569.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="574.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="580.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="585.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="591.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="596.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<rect x="602.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="607.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="613.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="618.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="624.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="629.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="635.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="640.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="646.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="651.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<rect x="657.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="662.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="668.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="673.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="679.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="684.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="690.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="695.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<rect x="701.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="706.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<rect x="712.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="717.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="723.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="728.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="734.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="739.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<rect x="745.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="750.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="756.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="761.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="767.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="772.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="778.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="783.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<rect x="789.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="794.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<rect x="800.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="805.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">%</text>
-<rect x="811.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="816.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">}</text>
-<rect x="822.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="827.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">}</text>
-<rect x="833.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="838.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">A</text>
-<rect x="844.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="849.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">H</text>
-<rect x="855.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="860.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<rect x="866.0" y="182.0" width="11" height="14" fill="#f9f9f9" stroke="#c2c2c2" stroke-width="0.6"/>
-<text x="871.5" y="189.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<text x="101.5" y="177.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">0</text>
-<text x="211.5" y="177.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">10</text>
-<text x="321.5" y="177.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">20</text>
-<text x="431.5" y="177.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">30</text>
-<text x="541.5" y="177.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">40</text>
-<text x="651.5" y="177.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">50</text>
-<text x="761.5" y="177.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">60</text>
-<text x="871.5" y="177.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">70</text>
-<text x="10.0" y="188.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" dominant-baseline="central" fill="#191919" font-weight="bold" xml:space="preserve">R</text>
-<text x="10.0" y="199.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6.5" text-anchor="start" dominant-baseline="central" fill="#666666" xml:space="preserve">partner</text>
-<path d="M101.5,97.0 L101.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="96.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="101.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">F</text>
-<path d="M112.5,97.0 L112.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="107.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="112.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<path d="M123.5,97.0 L123.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="118.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="123.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">D</text>
-<path d="M134.5,97.0 L134.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="129.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="134.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">P</text>
-<path d="M145.5,97.0 L145.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="140.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="145.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">X</text>
-<path d="M156.5,97.0 L156.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="151.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="156.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">I</text>
-<path d="M167.5,97.0 L167.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="162.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="167.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<path d="M178.5,97.0 L178.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="173.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="178.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">S</text>
-<path d="M189.5,97.0 L189.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="184.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="189.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">J</text>
-<path d="M200.5,97.0 L200.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="195.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="200.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">Y</text>
-<path d="M211.5,97.0 L211.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="206.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="211.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<path d="M222.5,97.0 L222.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="217.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="222.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">V</text>
-<path d="M233.5,97.0 L233.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="228.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="233.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">V</text>
-<path d="M244.5,97.0 L244.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="239.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="244.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">D</text>
-<path d="M255.5,97.0 L255.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="250.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="255.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">Z</text>
-<path d="M266.5,97.0 L266.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="261.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="266.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">H</text>
-<path d="M277.5,97.0 L277.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="272.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="277.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">R</text>
-<path d="M288.5,97.0 L288.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="283.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="288.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">G</text>
-<path d="M299.5,97.0 L299.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="294.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="299.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">K</text>
-<path d="M310.5,97.0 L310.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="305.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="310.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">V</text>
-<path d="M321.5,97.0 L321.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="316.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="321.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">W</text>
-<path d="M332.5,97.0 L332.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="327.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="332.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">F</text>
-<path d="M343.5,97.0 L343.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="338.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="343.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">E</text>
-<path d="M354.5,97.0 L354.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="349.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="354.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<path d="M365.5,97.0 L365.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="360.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="365.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">Z</text>
-<path d="M376.5,97.0 L376.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="371.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="376.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<path d="M387.5,97.0 L387.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="382.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="387.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M398.5,97.0 L398.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="393.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="398.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<path d="M409.5,97.0 L409.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="404.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="409.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M420.5,97.0 L420.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="415.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="420.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">L</text>
-<path d="M431.5,97.0 L431.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="426.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="431.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<path d="M442.5,97.0 L442.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="437.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="442.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M453.5,97.0 L453.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="448.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="453.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<path d="M464.5,97.0 L464.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="459.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="464.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">^</text>
-<path d="M475.5,97.0 L475.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="470.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="475.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M486.5,97.0 L486.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="481.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="486.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<path d="M497.5,97.0 L497.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="492.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="497.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">C</text>
-<path d="M508.5,97.0 L508.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="503.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="508.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<path d="M519.5,97.0 L519.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="514.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="519.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<path d="M530.5,97.0 L530.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="525.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="530.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<path d="M541.5,97.0 L541.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="536.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="541.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<path d="M552.5,97.0 L552.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="547.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="552.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<path d="M563.5,97.0 L563.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="558.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="563.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M574.5,97.0 L574.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="569.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="574.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<path d="M585.5,97.0 L585.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="580.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="585.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<path d="M596.5,97.0 L596.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="591.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="596.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<path d="M607.5,97.0 L607.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="602.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="607.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<path d="M618.5,97.0 L618.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="613.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="618.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M629.5,97.0 L629.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="624.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="629.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<path d="M640.5,97.0 L640.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="635.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="640.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<path d="M651.5,97.0 L651.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="646.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="651.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">?</text>
-<path d="M662.5,97.0 L662.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="657.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="662.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<path d="M673.5,97.0 L673.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="668.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="673.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M684.5,97.0 L684.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="679.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="684.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<path d="M695.5,97.0 L695.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="690.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="695.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">&gt;</text>
-<path d="M706.5,97.0 L706.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="701.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="706.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">$</text>
-<path d="M717.5,97.0 L717.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="712.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="717.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M728.5,97.0 L728.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="723.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="728.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<path d="M739.5,97.0 L739.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="734.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="739.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M750.5,97.0 L750.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="745.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="750.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<path d="M761.5,97.0 L761.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="756.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="761.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<path d="M772.5,97.0 L772.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="767.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="772.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<path d="M783.5,97.0 L783.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="778.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="783.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">=</text>
-<path d="M794.5,97.0 L794.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="789.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="794.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">U</text>
-<path d="M805.5,97.0 L805.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="800.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="805.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">%</text>
-<path d="M816.5,97.0 L816.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="811.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="816.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">}</text>
-<path d="M827.5,97.0 L827.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="822.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="827.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">}</text>
-<path d="M838.5,97.0 L838.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="833.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="838.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">A</text>
-<path d="M849.5,97.0 L849.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="844.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="849.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">H</text>
-<path d="M860.5,97.0 L860.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="855.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="860.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">O</text>
-<path d="M871.5,97.0 L871.5,112.0" fill="none" stroke="#00b894" stroke-width="0.8"/>
-<rect x="866.0" y="112.0" width="11" height="14" fill="#d9f4ec" stroke="#00b894" stroke-width="0.6"/>
-<text x="871.5" y="119.5" font-family="DejaVu Sans Mono,monospace" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">B</text>
-<path d="M97.0,97.0 L876.0,97.0" fill="none" stroke="#f47230" stroke-width="2.2"/>
-<text x="10.0" y="118.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" dominant-baseline="central" fill="#191919" font-weight="bold" xml:space="preserve">copy</text>
-<text x="10.0" y="129.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="6.5" text-anchor="start" dominant-baseline="central" fill="#666666" xml:space="preserve">grows on P's tail</text>
-<text x="883.0" y="114.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="7" text-anchor="start" dominant-baseline="central" fill="#191919" xml:space="preserve">W writes P[71–141]</text>
-<text x="883.0" y="125.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="7" text-anchor="start" dominant-baseline="central" fill="#191919" xml:space="preserve">R reads P[0–70], 71 ‘=’</text>
-<path d="M97.0,128.0 L97.0,131.0 L876.0,131.0 L876.0,128.0" fill="none" stroke="#6a4ce2" stroke-width="1"/>
-<text x="486.5" y="139.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#191919" xml:space="preserve">released as a product (71 symbols) by % at s168, cut at F=71</text>
-<path d="M273.0,61.0 L590.0,61.0" fill="none" stroke="#257de0" stroke-width="1.4" marker-end="url(#ah257de0)"/>
-<text x="270.0" y="61.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="7" text-anchor="end" dominant-baseline="central" fill="#191919" xml:space="preserve">s0–25</text>
-<path d="M515.0,48.0 L821.0,48.0" fill="none" stroke="#257de0" stroke-width="1.4" marker-end="url(#ah257de0)"/>
-<text x="512.0" y="48.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="7" text-anchor="end" dominant-baseline="central" fill="#191919" xml:space="preserve">s154–169</text>
-<path d="M585.5,45.0 C585.5,12.0 519.5,12.0 519.5,45.0" fill="none" stroke="#257de0" stroke-width="1.1" marker-end="url(#ah257de0)"/>
-<text x="591.5" y="18.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="7" text-anchor="start" dominant-baseline="central" fill="#191919" xml:space="preserve">loop ×33</text>
-<text x="492.0" y="165.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#666666" xml:space="preserve">no pointer on the partner strand in any of the 170 steps</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1075" height="475" viewBox="0 0 1075 475">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker><marker id="ah205ac0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#205ac0"/></marker><marker id="ahc45a14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c45a14"/></marker><marker id="ah087667" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#087667"/></marker><marker id="ah7247b8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7247b8"/></marker><marker id="ah172942" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#172942"/></marker></defs>
+<rect x="0" y="0" width="1075" height="475" fill="#ffffff"/>
+<text x="112.0" y="145.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="20" text-anchor="end" dominant-baseline="central" fill="#172942" font-weight="bold" xml:space="preserve">P</text>
+<text x="112.0" y="166.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#50617a" xml:space="preserve">string1 (active)</text>
+<rect x="128.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="134.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">F</text>
+<rect x="141.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="147.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">=</text>
+<rect x="154.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="160.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">D</text>
+<rect x="167.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="173.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">P</text>
+<rect x="180.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="186.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">X</text>
+<rect x="193.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="199.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">I</text>
+<rect x="206.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="212.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">?</text>
+<rect x="219.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="225.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">S</text>
+<rect x="232.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="238.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">J</text>
+<rect x="245.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="251.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">Y</text>
+<rect x="258.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="264.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="271.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="277.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">V</text>
+<rect x="284.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="290.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">V</text>
+<rect x="297.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="303.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">D</text>
+<rect x="310.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="316.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">Z</text>
+<rect x="323.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="329.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">H</text>
+<rect x="336.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="342.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">R</text>
+<rect x="349.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="355.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">G</text>
+<rect x="362.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="368.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">K</text>
+<rect x="375.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="381.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">V</text>
+<rect x="388.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="394.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">W</text>
+<rect x="401.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="407.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">F</text>
+<rect x="414.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="420.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">E</text>
+<rect x="427.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="433.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">$</text>
+<rect x="440.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="446.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">Z</text>
+<rect x="453.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="459.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">&gt;</text>
+<rect x="466.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="472.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">B</text>
+<rect x="479.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="485.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">$</text>
+<rect x="492.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="498.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">B</text>
+<rect x="505.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="511.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">L</text>
+<rect x="518.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="524.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">U</text>
+<rect x="531.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="537.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">B</text>
+<rect x="544.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="550.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">O</text>
+<rect x="557.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="563.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">^</text>
+<rect x="570.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="576.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">B</text>
+<rect x="583.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="589.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">&gt;</text>
+<rect x="596.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="602.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">C</text>
+<rect x="609.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="615.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">$</text>
+<rect x="622.5" y="138.0" width="12" height="34" fill="#205ac0"/>
+<text x="628.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">=</text>
+<rect x="635.5" y="138.0" width="12" height="34" fill="#205ac0"/>
+<text x="641.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">=</text>
+<rect x="648.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="654.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">?</text>
+<rect x="661.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="667.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="674.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="680.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="687.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="693.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="700.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="706.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">&gt;</text>
+<rect x="713.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="719.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">?</text>
+<rect x="726.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="732.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="739.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="745.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="752.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="758.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="765.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="771.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">&gt;</text>
+<rect x="778.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="784.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">?</text>
+<rect x="791.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="797.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="804.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="810.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="817.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="823.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="830.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="836.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">&gt;</text>
+<rect x="843.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="849.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">$</text>
+<rect x="856.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="862.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">B</text>
+<rect x="869.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="875.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">U</text>
+<rect x="882.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="888.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">B</text>
+<rect x="895.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="901.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">O</text>
+<rect x="908.5" y="138.0" width="12" height="34" fill="#205ac0"/>
+<text x="914.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">=</text>
+<rect x="921.5" y="138.0" width="12" height="34" fill="#205ac0"/>
+<text x="927.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">=</text>
+<rect x="934.5" y="138.0" width="12" height="34" fill="#205ac0"/>
+<text x="940.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">=</text>
+<rect x="947.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="953.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">U</text>
+<rect x="960.5" y="138.0" width="12" height="34" fill="#7247b8"/>
+<text x="966.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">%</text>
+<rect x="973.5" y="138.0" width="12" height="34" fill="#d7e8ff"/>
+<text x="979.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#143f89" font-weight="bold" xml:space="preserve">}</text>
+<rect x="986.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="992.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">}</text>
+<rect x="999.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="1005.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">A</text>
+<rect x="1012.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="1018.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">H</text>
+<rect x="1025.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="1031.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="1038.5" y="138.0" width="12" height="34" fill="#edf1f6"/>
+<text x="1044.5" y="155.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<text x="134.5" y="124.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">0</text>
+<path d="M134.5,132.0 L134.5,137.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="264.5" y="124.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">10</text>
+<path d="M264.5,132.0 L264.5,137.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="394.5" y="124.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">20</text>
+<path d="M394.5,132.0 L394.5,137.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="524.5" y="124.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">30</text>
+<path d="M524.5,132.0 L524.5,137.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="654.5" y="124.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">40</text>
+<path d="M654.5,132.0 L654.5,137.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="784.5" y="124.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">50</text>
+<path d="M784.5,132.0 L784.5,137.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="914.5" y="124.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">60</text>
+<path d="M914.5,132.0 L914.5,137.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="1044.5" y="124.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">70</text>
+<path d="M1044.5,132.0 L1044.5,137.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="112.0" y="338.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="20" text-anchor="end" dominant-baseline="central" fill="#172942" font-weight="bold" xml:space="preserve">R</text>
+<text x="112.0" y="359.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#50617a" xml:space="preserve">partner</text>
+<rect x="128.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="134.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">F</text>
+<rect x="141.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="147.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">=</text>
+<rect x="154.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="160.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">E</text>
+<rect x="167.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="173.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">P</text>
+<rect x="180.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="186.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">X</text>
+<rect x="193.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="199.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">I</text>
+<rect x="206.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="212.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">?</text>
+<rect x="219.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="225.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">S</text>
+<rect x="232.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="238.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">J</text>
+<rect x="245.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="251.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">Y</text>
+<rect x="258.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="264.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="271.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="277.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">V</text>
+<rect x="284.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="290.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">V</text>
+<rect x="297.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="303.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">D</text>
+<rect x="310.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="316.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">Z</text>
+<rect x="323.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="329.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">H</text>
+<rect x="336.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="342.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">R</text>
+<rect x="349.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="355.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">G</text>
+<rect x="362.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="368.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">K</text>
+<rect x="375.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="381.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">V</text>
+<rect x="388.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="394.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">W</text>
+<rect x="401.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="407.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">F</text>
+<rect x="414.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="420.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">E</text>
+<rect x="427.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="433.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">$</text>
+<rect x="440.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="446.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">Z</text>
+<rect x="453.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="459.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">&gt;</text>
+<rect x="466.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="472.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="479.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="485.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">$</text>
+<rect x="492.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="498.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="505.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="511.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">L</text>
+<rect x="518.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="524.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="531.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="537.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="544.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="550.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="557.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="563.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">^</text>
+<rect x="570.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="576.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="583.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="589.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">&gt;</text>
+<rect x="596.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="602.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">C</text>
+<rect x="609.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="615.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">$</text>
+<rect x="622.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="628.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">=</text>
+<rect x="635.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="641.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">=</text>
+<rect x="648.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="654.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">?</text>
+<rect x="661.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="667.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="674.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="680.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="687.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="693.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="700.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="706.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">&gt;</text>
+<rect x="713.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="719.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">?</text>
+<rect x="726.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="732.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="739.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="745.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="752.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="758.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="765.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="771.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">&gt;</text>
+<rect x="778.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="784.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">?</text>
+<rect x="791.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="797.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="804.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="810.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="817.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="823.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="830.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="836.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">&gt;</text>
+<rect x="843.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="849.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">$</text>
+<rect x="856.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="862.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="869.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="875.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="882.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="888.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<rect x="895.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="901.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="908.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="914.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">=</text>
+<rect x="921.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="927.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">=</text>
+<rect x="934.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="940.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">=</text>
+<rect x="947.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="953.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">U</text>
+<rect x="960.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="966.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">%</text>
+<rect x="973.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="979.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">}</text>
+<rect x="986.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="992.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">}</text>
+<rect x="999.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="1005.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">A</text>
+<rect x="1012.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="1018.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">H</text>
+<rect x="1025.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="1031.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">O</text>
+<rect x="1038.5" y="331.0" width="12" height="34" fill="#edf1f6"/>
+<text x="1044.5" y="348.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">B</text>
+<text x="134.5" y="317.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">0</text>
+<path d="M134.5,325.0 L134.5,330.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="264.5" y="317.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">10</text>
+<path d="M264.5,325.0 L264.5,330.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="394.5" y="317.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">20</text>
+<path d="M394.5,325.0 L394.5,330.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="524.5" y="317.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">30</text>
+<path d="M524.5,325.0 L524.5,330.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="654.5" y="317.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">40</text>
+<path d="M654.5,325.0 L654.5,330.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="784.5" y="317.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">50</text>
+<path d="M784.5,325.0 L784.5,330.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="914.5" y="317.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">60</text>
+<path d="M914.5,325.0 L914.5,330.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="1044.5" y="317.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#50617a" xml:space="preserve">70</text>
+<path d="M1044.5,325.0 L1044.5,330.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<text x="112.0" y="208.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="20" text-anchor="end" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">Copy</text>
+<text x="112.0" y="229.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="12" text-anchor="end" dominant-baseline="central" fill="#50617a" xml:space="preserve">71 symbols</text>
+<path d="M134.5,176.0 L134.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="128.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="134.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">F</text>
+<path d="M147.5,176.0 L147.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="141.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="147.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">=</text>
+<path d="M160.5,176.0 L160.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="154.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="160.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">D</text>
+<path d="M173.5,176.0 L173.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="167.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="173.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">P</text>
+<path d="M186.5,176.0 L186.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="180.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="186.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">X</text>
+<path d="M199.5,176.0 L199.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="193.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="199.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">I</text>
+<path d="M212.5,176.0 L212.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="206.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="212.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">?</text>
+<path d="M225.5,176.0 L225.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="219.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="225.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">S</text>
+<path d="M238.5,176.0 L238.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="232.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="238.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">J</text>
+<path d="M251.5,176.0 L251.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="245.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="251.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">Y</text>
+<path d="M264.5,176.0 L264.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="258.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="264.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">U</text>
+<path d="M277.5,176.0 L277.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="271.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="277.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">V</text>
+<path d="M290.5,176.0 L290.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="284.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="290.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">V</text>
+<path d="M303.5,176.0 L303.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="297.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="303.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">D</text>
+<path d="M316.5,176.0 L316.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="310.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="316.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">Z</text>
+<path d="M329.5,176.0 L329.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="323.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="329.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">H</text>
+<path d="M342.5,176.0 L342.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="336.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="342.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">R</text>
+<path d="M355.5,176.0 L355.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="349.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="355.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">G</text>
+<path d="M368.5,176.0 L368.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="362.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="368.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">K</text>
+<path d="M381.5,176.0 L381.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="375.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="381.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">V</text>
+<path d="M394.5,176.0 L394.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="388.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="394.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">W</text>
+<path d="M407.5,176.0 L407.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="401.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="407.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">F</text>
+<path d="M420.5,176.0 L420.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="414.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="420.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">E</text>
+<path d="M433.5,176.0 L433.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="427.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="433.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">$</text>
+<path d="M446.5,176.0 L446.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="440.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="446.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">Z</text>
+<path d="M459.5,176.0 L459.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="453.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="459.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">&gt;</text>
+<path d="M472.5,176.0 L472.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="466.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="472.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M485.5,176.0 L485.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="479.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="485.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">$</text>
+<path d="M498.5,176.0 L498.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="492.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="498.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M511.5,176.0 L511.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="505.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="511.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">L</text>
+<path d="M524.5,176.0 L524.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="518.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="524.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">U</text>
+<path d="M537.5,176.0 L537.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="531.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="537.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M550.5,176.0 L550.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="544.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="550.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">O</text>
+<path d="M563.5,176.0 L563.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="557.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="563.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">^</text>
+<path d="M576.5,176.0 L576.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="570.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="576.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M589.5,176.0 L589.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="583.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="589.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">&gt;</text>
+<path d="M602.5,176.0 L602.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="596.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="602.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">C</text>
+<path d="M615.5,176.0 L615.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="609.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="615.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">$</text>
+<path d="M628.5,176.0 L628.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="622.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="628.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">=</text>
+<path d="M641.5,176.0 L641.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="635.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="641.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">=</text>
+<path d="M654.5,176.0 L654.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="648.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="654.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">?</text>
+<path d="M667.5,176.0 L667.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="661.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="667.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">U</text>
+<path d="M680.5,176.0 L680.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="674.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="680.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M693.5,176.0 L693.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="687.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="693.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">O</text>
+<path d="M706.5,176.0 L706.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="700.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="706.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">&gt;</text>
+<path d="M719.5,176.0 L719.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="713.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="719.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">?</text>
+<path d="M732.5,176.0 L732.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="726.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="732.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">U</text>
+<path d="M745.5,176.0 L745.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="739.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="745.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M758.5,176.0 L758.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="752.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="758.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">O</text>
+<path d="M771.5,176.0 L771.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="765.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="771.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">&gt;</text>
+<path d="M784.5,176.0 L784.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="778.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="784.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">?</text>
+<path d="M797.5,176.0 L797.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="791.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="797.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">U</text>
+<path d="M810.5,176.0 L810.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="804.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="810.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M823.5,176.0 L823.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="817.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="823.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">O</text>
+<path d="M836.5,176.0 L836.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="830.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="836.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">&gt;</text>
+<path d="M849.5,176.0 L849.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="843.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="849.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">$</text>
+<path d="M862.5,176.0 L862.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="856.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="862.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M875.5,176.0 L875.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="869.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="875.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">U</text>
+<path d="M888.5,176.0 L888.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="882.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="888.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M901.5,176.0 L901.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="895.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="901.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">O</text>
+<path d="M914.5,176.0 L914.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="908.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="914.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">=</text>
+<path d="M927.5,176.0 L927.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="921.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="927.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">=</text>
+<path d="M940.5,176.0 L940.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="934.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="940.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">=</text>
+<path d="M953.5,176.0 L953.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="947.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="953.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">U</text>
+<path d="M966.5,176.0 L966.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="960.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="966.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">%</text>
+<path d="M979.5,176.0 L979.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="973.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="979.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">}</text>
+<path d="M992.5,176.0 L992.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="986.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="992.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">}</text>
+<path d="M1005.5,176.0 L1005.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="999.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="1005.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">A</text>
+<path d="M1018.5,176.0 L1018.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="1012.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="1018.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">H</text>
+<path d="M1031.5,176.0 L1031.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="1025.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="1031.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">O</text>
+<path d="M1044.5,176.0 L1044.5,201.0" fill="none" stroke="#72c2b2" stroke-width="1.3"/>
+<rect x="1038.5" y="201.0" width="12" height="34" fill="#d1f3e9"/>
+<text x="1044.5" y="218.0" font-family="DejaVu Sans Mono,monospace" font-size="16.25" text-anchor="middle" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">B</text>
+<path d="M129.0,176.0 L1050.0,176.0" fill="none" stroke="#c45a14" stroke-width="3"/>
+<path d="M129.0,239.0 L129.0,245.0 L1050.0,245.0 L1050.0,239.0" fill="none" stroke="#7247b8" stroke-width="2"/>
+<path d="M337.0,102.0 L712.0,102.0" fill="none" stroke="#205ac0" stroke-width="2" marker-end="url(#ah205ac0)"/>
+<text x="328.0" y="102.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="14" text-anchor="end" dominant-baseline="central" fill="#205ac0" font-weight="bold" xml:space="preserve">s0–25</text>
+<path d="M623.0,76.0 L985.0,76.0" fill="none" stroke="#205ac0" stroke-width="2" marker-end="url(#ah205ac0)"/>
+<text x="614.0" y="76.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="14" text-anchor="end" dominant-baseline="central" fill="#205ac0" font-weight="bold" xml:space="preserve">s154–169</text>
+<path d="M706.5,62.0 C706.5,24.0 628.5,24.0 628.5,62.0" fill="none" stroke="#205ac0" stroke-width="2" marker-end="url(#ah205ac0)"/>
+<text x="718.5" y="36.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="15" text-anchor="start" dominant-baseline="central" fill="#205ac0" font-weight="bold" xml:space="preserve">loop ×33</text>
+<text x="128.0" y="278.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="15" text-anchor="start" dominant-baseline="central" fill="#50617a" xml:space="preserve">No pointer visited R in 170 steps</text>
+<path d="M24.0,391.0 L1051.0,391.0" fill="none" stroke="#bccada" stroke-width="1"/>
+<rect x="24.0" y="414.0" width="30" height="30" fill="#205ac0"/>
+<text x="39.0" y="429.0" font-family="DejaVu Sans Mono,monospace" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">=</text>
+<text x="64.0" y="419.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="14" text-anchor="start" dominant-baseline="central" fill="#205ac0" font-weight="bold" xml:space="preserve">Copy ops</text>
+<text x="64.0" y="439.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="15" text-anchor="start" dominant-baseline="central" fill="#172942" xml:space="preserve">71 on P</text>
+<rect x="280.8" y="414.0" width="30" height="30" fill="#c45a14"/>
+<text x="295.8" y="429.0" font-family="DejaVu Sans Mono,monospace" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">R</text>
+<text x="320.8" y="419.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="14" text-anchor="start" dominant-baseline="central" fill="#c45a14" font-weight="bold" xml:space="preserve">Read</text>
+<text x="320.8" y="439.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="15" text-anchor="start" dominant-baseline="central" fill="#172942" xml:space="preserve">P[0–70]</text>
+<rect x="537.5" y="414.0" width="30" height="30" fill="#087667"/>
+<text x="552.5" y="429.0" font-family="DejaVu Sans Mono,monospace" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">W</text>
+<text x="577.5" y="419.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="14" text-anchor="start" dominant-baseline="central" fill="#087667" font-weight="bold" xml:space="preserve">Write</text>
+<text x="577.5" y="439.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="15" text-anchor="start" dominant-baseline="central" fill="#172942" xml:space="preserve">P[71–141]</text>
+<rect x="794.2" y="414.0" width="30" height="30" fill="#7247b8"/>
+<text x="809.2" y="429.0" font-family="DejaVu Sans Mono,monospace" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="bold" xml:space="preserve">%</text>
+<text x="834.2" y="419.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="14" text-anchor="start" dominant-baseline="central" fill="#7247b8" font-weight="bold" xml:space="preserve">Release</text>
+<text x="834.2" y="439.0" font-family="DejaVu Sans,Helvetica,Arial,sans-serif" font-size="15" text-anchor="start" dominant-baseline="central" fill="#172942" xml:space="preserve">s168 · F = 71</text>
 </svg>

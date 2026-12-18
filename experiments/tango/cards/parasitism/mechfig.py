@@ -9,33 +9,27 @@ cut down to one reaction (PAIR line, T lines, PROD, END).  T lines are
 with side 1 = own (the active molecule, string1) and 0 = partner, giving the
 pointer state *before* the op on that line executes.
 
-Writes OUTBASE.tex (TikZ, standalone; not compiled here), OUTBASE.svg, and with
-the extra argument `png`, OUTBASE.png via matplotlib.  All three are drawn from
-one list of primitives, so they share coordinates.
+Rebuild the card figures from this directory:
+  python3 mechfig.py trace_machinery.txt 'R|string1 (active)' 'P|partner' - - fig_machinery png
+  python3 mechfig.py trace_catalytic.txt 'P|string1 (active)' 'R|partner' - - fig_catalytic png
 
-Drawing (folded layout):
-  - rows: string1 (own) at the top, the partner below;
-  - the nascent copy is its own row, aligned under the template it was read from
-    (aqua ticks pair template cell k with copy cell k; orange line = cells R read),
-    so the width is the longer reactant, not reactant + copy; the row is labelled
-    with the strand whose tail it grows on, and the cells W wrote there;
-  - cells whose symbol was executed by I are tinted blue;
-  - blue arrows: runs of I (step range on the label), above own / just above the
-    partner; curved arrows: loops back via `>` (count on the arc); diagonal
-    arrows: side toggles;
-  - violet bracket: the product released by `%` (step and F on the label).
+Writes OUTBASE.tex (standalone TikZ), OUTBASE.svg, and with the extra argument
+`png`, OUTBASE.png via matplotlib. All three share one list of primitives.
+
+The copy folds under its template. Aqua lines pair cells and orange marks reads.
+Blue arrows show I runs, returns and strand changes. Dark blue highlights the
+executed = cells and violet links the cut to its product. The key reports the
+executor, read and write ranges, and release step and position.
 TITLE or NOTES.txt may be `-` (none): for a paper, put the title and the step notes
 in the caption or a table rather than in the figure.
 """
 import sys
 
-INK, INK2, GRID, AXIS = '#191919', '#666666', '#e7e7e7', '#c2c2c2'
-BLUE, ORANGE, AQUA, VIOLET = '#257de0', '#f47230', '#00b894', '#6a4ce2'
-TINT_EXEC, TINT_COPY, CELL = '#cce3fd', '#d9f4ec', '#f9f9f9'
-
-CW, CH = 11, 14          # cell size (px)
-LM = 150                 # left margin for row labels
-LANE = 13                # vertical spacing of I-run lanes
+INK, INK2, AXIS, WHITE = '#172942', '#50617a', '#bccada', '#ffffff'
+BLUE, NAVY, ORANGE, VIOLET = '#205ac0', '#143f89', '#c45a14', '#7247b8'
+TEAL, AQUA = '#087667', '#72c2b2'
+TINT_EXEC, TINT_COPY, CELL = '#d7e8ff', '#d1f3e9', '#edf1f6'
+PAD, CH, LANE, COPY_GAP = 24, 34, 26, 29
 
 
 def parse(path):
@@ -93,8 +87,7 @@ def build(trace, own_label, par_label, title, notes):
     strand it was read from (cell k of the copy under template cell k), instead of being
     drawn out along the copier's tail.  The width is then the longer reactant, not
     reactant + copy."""
-    pair, rows, prod, act, pas = parse(trace)
-    own0, par = act, pas                      # final strands = originals (copy was cut off)
+    _, rows, prod, own0, par = parse(trace)  # after the product was cut off
     eq = [r for r in rows if r['op'] == '=']
     cut = [r for r in rows if r['op'] == '%' and prod and r['step'] == prod[0] - 1]
     cut = cut[0] if cut else None
@@ -102,152 +95,196 @@ def build(trace, own_label, par_label, title, notes):
     wlo = min(r['Wp'] for r in eq) if eq else 0
     whi = max(r['Wp'] for r in eq) if eq else 0
 
+    # Fit long molecules by tightening the pitch, keeping the annotations legible.
+    ncols = max(len(own0), len(par), 1)
+    pitch = max(13, min(20, 900 // ncols))
+    left = max(124, 32 + 6 * max(len(own_label[1]), len(par_label[1])))
+    width = left + pitch * ncols + PAD
+    idle = not any(0 in (r['Is'], r['Rs'], r['Ws'], r['Fs']) for r in rows)
+    if idle:
+        width = max(width, left + 330)
+    if eq:
+        width = max(width, 660)  # space for the four entries in the key
+    if title:
+        width = max(width, 2 * PAD + 13 * len(title))
+    if notes:
+        width = max(width, 2 * PAD + 8 * max(map(len, notes)))
+
+    def x(i):
+        return left + pitch * i
+
+    def center(i):
+        return x(i) + pitch / 2
+
     rs = runs(rows)
     drawn = []
-    for r in rs:
-        lo, hi = min(r['pos']), max(r['pos'])
-        if not any(d['side'] == r['side'] and min(d['pos']) <= lo and hi <= max(d['pos']) for d in drawn):
-            drawn.append(r)
     lanes = {0: [], 1: []}
-    for d in drawn:
-        lo, hi = min(d['pos']), max(d['pos'])
-        L = lanes[d['side']]
-        k = 0
-        while k < len(L) and any(not (hi + 3 < a or b + 3 < lo) for a, b in L[k]):
-            k += 1
-        if k == len(L):
-            L.append([])
-        L[k].append((lo, hi))
-        d['lane'] = k
-    nl_own, nl_par = len(lanes[1]), len(lanes[0])
+    for r in rs:
+        side = r['side']
+        lo, hi = r['pos'][0], r['pos'][-1]
+        if any(d['side'] == side and d['pos'][0] <= lo and hi <= d['pos'][-1] for d in drawn):
+            continue  # the return arrow counts these repeats
+        s0, s1 = r['steps'][0], r['steps'][-1]
+        r['label'] = f's{s0}' if s0 == s1 else f's{s0}–{s1}'
+        # Reserve room for the step label as well as the arrow.
+        start, end = x(lo) - 12 - 10 * len(r['label']), x(hi + 1)
+        for k, spans in enumerate(lanes[side]):
+            if all(end < a or start > b for a, b in spans):
+                break
+        else:
+            k = len(lanes[side])
+            lanes[side].append([])
+        lanes[side][k].append((start, end))
+        r['lane'] = k
+        drawn.append(r)
+
     jumps = {}
     for a, b in zip(rs, rs[1:]):
         key = (a['side'], a['pos'][-1], b['side'], b['pos'][0])
-        j = jumps.setdefault(key, dict(n=0, steps=[]))
-        j['n'] += 1; j['steps'].append(b['steps'][0])
-    n_back = sum(1 for (s1, p1, s2, p2) in jumps if s1 == s2 and p2 < p1 and s1 == 1)
+        jumps.setdefault(key, []).append(b['steps'][0])
+    toggles = any(s != t for s, _, t, _ in jumps)
 
-    # ---- vertical layout (top to bottom)
+    # Each strand has a stack of return arcs, forward runs and position labels.
+    # Leave the space between stacks free for toggles.
     F = Fig()
-    LMF = 96
-    y = 8
-    y_title = None
+    y = PAD
     if title:
-        y_title = y + 8; y += 26
-    y_arc_top = y + 4
-    y_lane_top = y_arc_top + (18 + 12 * n_back if n_back else 0)
-    y_lane0 = y_lane_top + LANE * max(0, nl_own - 1) + 6
-    y_own = y_lane0 + 9
-    y = y_own + CH + 10                                   # own ticks
-    copy_y = {}
-    if tside == 1:
-        copy_y[1] = y + 18; y = copy_y[1] + CH + 6
-    if cut and tside == 1:
-        y += 16                                           # product bracket + label
-    y_gap0 = y
-    # partner I runs sit just above the partner row, where the toggles land
-    toggles = any(s1 != s2 for (s1, p1, s2, p2) in jumps)
-    y_par = y + (52 + LANE * max(0, nl_par - 1) if (toggles or nl_par) else 34)
-    y_parlane0 = y_par - 16
-    y = y_par + CH
-    if tside == 0:
-        copy_y[0] = y + 14; y = copy_y[0] + CH + 6
-        if cut:
-            y += 16
-    y_notes = y + 14
-    ncols = max(len(own0), len(par))
-    width = LMF + CW * ncols + 150
-    if notes:
-        width = max(width, 20 + int(max(len(n) for n in notes) * 5.0))
-    height = (y_notes + 15 * len(notes) + 8) if notes else y_notes
-
-    X = lambda pos: LMF + CW * pos
-    XC = lambda pos: LMF + CW * pos + CW / 2
-    rowy = {1: y_own, 0: y_par}
+        F.text(PAD, y + 10, title, size=19, bold=True)
+        y += 40
     seqs = {1: own0, 0: par}
     labels = {1: own_label, 0: par_label}
+    row_y, lane_y, arc_y = {}, {}, {}
+    for side in (1, 0):
+        if side == 0:
+            gap_top = y
+            y += 84 if toggles else 58 if idle else 26
+            gap_bottom = y
+        n_back = sum(s == t == side and j < i for s, i, t, j in jumps)
+        if n_back:
+            y += 38 + LANE * (n_back - 1)
+        arc_y[side] = y
+        y += LANE * len(lanes[side])
+        lane_y[side] = y - 12
+        row_y[side] = y + 24
+        y = row_y[side] + CH
+        if side == tside:
+            copy_y = y + COPY_GAP
+            y = copy_y + CH + (14 if cut else 0)
 
-    if title:
-        F.text(10, y_title, title, size=11, bold=True)
+    def row_label(yy, name, detail, color=INK):
+        F.text(left - 16, yy + 7, name, size=20, anchor='end', bold=True, color=color)
+        F.text(left - 16, yy + 28, detail, size=12, anchor='end', color=INK2)
 
-    exec_ = {s: {r['Ip'] for r in rows if r['Is'] == s} for s in (0, 1)}
-    for s in (1, 0):
-        sq, yy = seqs[s], rowy[s]
+    def cell(i, yy, ch, fill, color, bold=False):
+        F.rect(x(i) + 0.5, yy, pitch - 1, CH, fill)
+        F.text(center(i), yy + CH / 2, ch, size=min(19, pitch * 1.25),
+               anchor='middle', color=color, mono=True, bold=bold)
+
+    executed = {(r['Is'], r['Ip']) for r in rows}
+    copies = {(r['Is'], r['Ip']) for r in eq}
+    for side, sq in seqs.items():
+        yy = row_y[side]
+        row_label(yy, *labels[side])
         for i, ch in enumerate(sq):
-            F.rect(X(i), yy, CW, CH, TINT_EXEC if i in exec_[s] else CELL, AXIS)
-            F.text(XC(i), yy + CH / 2 + 0.5, ch, size=8, anchor='middle', mono=True)
-        ty = yy + CH + 6 if s == 1 else yy - 5
+            if cut and (side, i) == (cut['Is'], cut['Ip']):
+                cell(i, yy, ch, VIOLET, WHITE, True)
+            elif (side, i) in copies:
+                cell(i, yy, ch, BLUE, WHITE, True)
+            elif (side, i) in executed:
+                cell(i, yy, ch, TINT_EXEC, NAVY, True)
+            else:
+                cell(i, yy, ch, CELL, INK2)
         for i in range(0, len(sq), 10):
-            F.text(XC(i), ty, str(i), size=6, anchor='middle', color=INK2)
-        F.text(10, yy + CH / 2 - 1, labels[s][0], size=9, bold=True)
-        F.text(10, yy + CH / 2 + 10, labels[s][1], size=6.5, color=INK2)
+            F.text(center(i), yy - 14, str(i), size=12, anchor='middle', color=INK2)
+            F.path([(center(i), yy - 6), (center(i), yy - 1)], AXIS, sw=1)
 
-    # ---- copy row, folded under its template
     if eq:
-        cy = copy_y[tside]; ty = rowy[tside] + CH
+        # Pair each read with its write, retaining the trace's product symbols.
         base = cut['Fp'] if cut else wlo
+        rlo, rhi = min(r['Rp'] for r in eq), max(r['Rp'] for r in eq)
+        x0, x1 = x(rlo) + 1, x(rhi + 1) - 1
+        read_y = row_y[tside] + CH + 4
+        length = len(prod[1]) if prod else len(eq)
+        row_label(copy_y, 'Copy', f'{length} symbols', TEAL)
         for r in eq:
             k = r['Rp']
-            ch = prod[1][r['Wp'] - base] if (prod and 0 <= r['Wp'] - base < len(prod[1])) else seqs[tside][k]
-            F.path([(XC(k), ty + (13 if tside == 1 else 3)), (XC(k), cy)], AQUA, sw=0.8)
-            F.rect(X(k), cy, CW, CH, TINT_COPY, AQUA)
-            F.text(XC(k), cy + CH / 2 + 0.5, ch, size=8, anchor='middle', mono=True)
-        rlo, rhi = min(r['Rp'] for r in eq), max(r['Rp'] for r in eq)
-        oy = ty + (13 if tside == 1 else 3)
-        F.path([(X(rlo) + 1, oy), (X(rhi) + CW - 1, oy)], ORANGE, sw=2.2)
-        host = labels[eq[0]['Ws']][0]; tname = labels[tside][0]
-        F.text(10, cy + CH / 2 - 1, 'copy', size=9, bold=True, color=INK)
-        F.text(10, cy + CH / 2 + 10, f"grows on {host}'s tail", size=6.5, color=INK2)
-        F.text(X(rhi) + CW + 6, cy + CH / 2 - 5,
-               f'W writes {host}[{wlo}–{whi}]', size=7, color=INK)
-        F.text(X(rhi) + CW + 6, cy + CH / 2 + 6,
-               f'R reads {tname}[{rlo}–{rhi}], {len(eq)} ‘=’',
-               size=7, color=INK)
+            offset = r['Wp'] - base
+            ch = prod[1][offset] if prod and 0 <= offset < len(prod[1]) else seqs[tside][k]
+            F.path([(center(k), read_y), (center(k), copy_y)], AQUA, sw=1.3)
+            cell(k, copy_y, ch, TINT_COPY, TEAL, True)
+        F.path([(x0, read_y), (x1, read_y)], ORANGE, sw=3)
         if cut:
-            cx0, cx1 = X(rlo), X(rhi) + CW
-            yb = cy + CH + 5
-            F.path([(cx0 + 1, yb - 3), (cx0 + 1, yb), (cx1 - 1, yb), (cx1 - 1, yb - 3)], VIOLET, sw=1)
-            plen = len(prod[1])
-            F.text((cx0 + cx1) / 2, yb + 8,
-                   f'released as a product ({plen} symbols) by % at s{cut["step"]}, cut at F={cut["Fp"]}',
-                   size=7, anchor='middle', color=INK)
+            yb = copy_y + CH + 10
+            F.path([(x0, yb - 6), (x0, yb), (x1, yb), (x1, yb - 6)], VIOLET, sw=2)
 
-    # ---- I runs and jumps
     for d in drawn:
-        yy = (y_lane0 - LANE * d['lane']) if d['side'] == 1 else (y_parlane0 - LANE * d['lane'])
-        lo, hi = min(d['pos']), max(d['pos'])
-        F.path([(X(lo) + 1, yy), (X(hi) + CW - 1, yy)], BLUE, sw=1.4, arrow=True)
-        s0, s1 = d['steps'][0], d['steps'][-1]
-        F.text(X(lo) - 2, yy, f's{s0}' if s0 == s1 else f's{s0}–{s1}', size=7, anchor='end')
-    k_back = 0
-    for (s1, p1, s2, p2), j in jumps.items():
-        n = j['n']; lab = f'×{n}' if n > 1 else f's{j["steps"][0]}'
-        if s1 != s2:
-            top = y_gap0 + 4
-            bot = (y_parlane0 - LANE * max(0, nl_par - 1) - 5) if nl_par else y_par - 12
-            a, b = ((XC(p1), top), (XC(p2), bot)) if s1 == 1 else ((XC(p1), bot), (XC(p2), top))
-            F.path([a, b], BLUE, sw=1.1, arrow=True)
-            F.text((a[0] + b[0]) / 2 + (-5 if s1 == 1 else 5), (top + bot) / 2,
-                   f'^A: I to {"partner" if s1 == 1 else "own"} ({lab})', size=7,
-                   anchor='end' if s1 == 1 else 'start')
-        elif p2 < p1 and s1 == 1:
-            y0 = y_lane0 - LANE * max(dd['lane'] for dd in drawn if dd['side'] == 1) - 3
-            top = y_arc_top + 12 * k_back
-            a, b = (XC(p1), y0), (XC(p2), y0)
-            F.path([a, (a[0], top), (b[0], top), b], BLUE, sw=1.1, arrow=True, curve=True)
-            F.text(max(a[0], b[0]) + 6, top + 6, f'loop {lab}', size=7)
-            k_back += 1
-        elif p2 < p1:
-            yb = y_parlane0 - LANE * max(0, nl_par - 1) - 3
-            a, b = (XC(p1), yb), (XC(p2), yb)
-            F.path([a, (a[0], yb - 14), (b[0], yb - 14), b], BLUE, sw=1.1, arrow=True, curve=True)
+        yy = lane_y[d['side']] - LANE * d['lane']
+        start, end = x(d['pos'][0]) + 1, x(d['pos'][-1] + 1) - 1
+        F.path([(start, yy), (end, yy)], BLUE, sw=2, arrow=True)
+        F.text(start - 9, yy, d['label'], size=14, anchor='end', color=BLUE, bold=True)
 
-    if not exec_[0] and not any(r['Rs'] == 0 or r['Ws'] == 0 or r['Fs'] == 0 for r in rows):
-        F.text(XC(len(par) / 2), (y_gap0 + y_par) / 2, f'no pointer on the partner strand in any of the {len(rows)} steps',
-               size=7.5, anchor='middle', color=INK2)
-    for k, n in enumerate(notes):
-        F.text(10, y_notes + 15 * k, n, size=8, mono=n.startswith('  '), color=INK if not n.startswith('#') else INK2)
-    return F, width, height
+    for (s, i, t, j), steps in jumps.items():
+        lab = f'×{len(steps)}' if len(steps) > 1 else f's{steps[0]}'
+        a, b = center(i), center(j)
+        if s != t:
+            # A short vertical tangent at each end points to the exact column.
+            top, bot = gap_top + 6, gap_bottom - 6
+            start, end = (top, bot) if s == 1 else (bot, top)
+            mid = (top + bot) / 2
+            F.path([(a, start), (a, mid), (b, mid), (b, end)], BLUE, sw=2, arrow=True, curve=True)
+            on_left = s == 1 or max(a, b) + 120 > width
+            label_x = min(a, b) - 12 if on_left else max(a, b) + 12
+            F.text(label_x, mid, f'^A to {labels[t][0]} ({lab})',
+                   size=14, anchor='end' if on_left else 'start', color=BLUE, bold=True)
+        elif j < i:
+            end = arc_y[s]
+            top = end - 38
+            F.path([(a, end), (a, top), (b, top), (b, end)], BLUE, sw=2, arrow=True, curve=True)
+            if a + 116 <= width:
+                F.text(a + 12, top + 12, f'loop {lab}', size=15, color=BLUE, bold=True)
+            else:
+                F.text(b - 12, top + 12, f'loop {lab}', size=15, anchor='end', color=BLUE, bold=True)
+            arc_y[s] -= LANE
+
+    if idle:
+        F.text(left, (gap_top + gap_bottom) / 2, f'No pointer visited {par_label[0]} in {len(rows)} steps',
+               size=15, color=INK2)
+
+    # Keep pointer ranges out of the right margin, even for a full-length copy.
+    if eq:
+        host, template = labels[eq[0]['Ws']][0], labels[tside][0]
+        executors = ' + '.join(labels[s][0] for s in (1, 0) if any(r['Is'] == s for r in eq))
+        key = [('=', BLUE, 'Copy ops', f'{len(eq)} on {executors}'),
+               ('R', ORANGE, 'Read', f'{template}[{rlo}–{rhi}]'),
+               ('W', TEAL, 'Write', f'{host}[{wlo}–{whi}]')]
+        if cut:
+            key.append(('%', VIOLET, 'Release', f's{cut["step"]} · F = {cut["Fp"]}'))
+        # Beside a short partner and its product, use the free space for a
+        # two-column key. A long template gets one line below the strands.
+        right = x(len(par))
+        if tside == 0 and right + 360 <= width and cut:
+            cols = 2
+            key_x, key_y = right + 56, row_y[0] + CH / 2
+            F.path([(right + 28, key_y - 21), (right + 28, key_y + CH + COPY_GAP + 21)], AXIS, sw=1)
+        else:
+            cols = len(key)
+            key_x, key_y = PAD, y + 64
+            F.path([(PAD, y + 26), (width - PAD, y + 26)], AXIS, sw=1)
+            y += 86
+        for idx, (glyph, color, label, value) in enumerate(key):
+            xx = key_x + (idx % cols) * (width - PAD - key_x) / cols
+            yy = key_y + (idx // cols) * (CH + COPY_GAP)
+            F.rect(xx, yy - 15, 30, 30, color)
+            F.text(xx + 15, yy, glyph, size=19, anchor='middle', color=WHITE, mono=True, bold=True)
+            F.text(xx + 40, yy - 10, label, size=14, color=color, bold=True)
+            F.text(xx + 40, yy + 10, value, size=15)
+
+    if notes:
+        y += 20
+        for note in notes:
+            F.text(PAD, y, note, size=12, mono=note.startswith('  '), color=INK2 if note.startswith('#') else INK)
+            y += 19
+    return F, width, y + PAD
 
 
 # ---------------------------------------------------------------- backends
@@ -260,7 +297,7 @@ def to_svg(F, W, H):
          '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" '
          'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>'
          + ''.join(f'<marker id="ah{c[1:]}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>'
-                   for c in (BLUE, ORANGE, AQUA, VIOLET, INK))
+                   for c in (BLUE, ORANGE, TEAL, VIOLET, INK))
          + '</defs>',
          f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffffff"/>']
     for p in F.p:
@@ -290,9 +327,9 @@ def to_svg(F, W, H):
     return '\n'.join(o) + '\n'
 
 
-TEXSPECIAL = {'\\': r'\textbackslash{}', '$': r'\$', '%': r'\%', '^': r'\^{}', '}': r'\}',
+TEXSPECIAL = {'\\': r'\textbackslash{}', '$': r'\$', '%': r'\%', '^': r'\textasciicircum{}', '}': r'\}',
               '{': r'\{', '#': r'\#', '&': r'\&', '_': r'\_', '~': r'\~{}', '>': r'\textgreater{}',
-              '<': r'\textless{}', '–': '--', '×': r'$\times$', '‘': '`', '’': "'",
+              '<': r'\textless{}', '–': '--', '·': r'$\cdot$', '×': r'$\times$', '‘': '`', '’': "'",
               '⋗': r'$\gtrdot$', '▶': r'$\blacktriangleright$', '→': r'$\rightarrow$'}
 
 
@@ -310,7 +347,7 @@ def to_tikz(F, W, H):
     for p in F.p:
         if p[0] == 'rect':
             _, x, y, w, h, fill, stroke, sw = p
-            body.append(f'\\filldraw[fill={cname(fill)},draw={cname(stroke or fill)},line width={sw*0.75:.2f}pt] '
+            body.append(f'\\filldraw[fill={cname(fill)},draw={cname(stroke) if stroke else "none"},line width={sw*0.75:.2f}pt] '
                         f'({x:.1f},{y:.1f}) rectangle ({x+w:.1f},{y+h:.1f});')
         elif p[0] == 'text':
             _, x, y, s, size, anchor, color, mono, bold = p
@@ -320,12 +357,12 @@ def to_tikz(F, W, H):
             fnt = ('\\ttfamily' if mono else '\\sffamily') + ('\\bfseries' if bold else '')
             body.append(f'\\node[anchor={a},inner sep=0pt,text={cname(color)},'
                         f'font={{\\fontsize{{{size*0.75:.1f}}}{{{size*0.9:.1f}}}\\selectfont{fnt}}}] '
-                        f'at ({x:.1f},{y:.1f}) {{{esc_tex(s)}}};')
+                        f'at ({x:.1f},{y:.1f}) {{\\strut {esc_tex(s)}}};')
         else:
             _, pts, color, sw, arrow, dash, curve = p
             opt = [f'draw={cname(color)}', f'line width={sw*0.75:.2f}pt']
             if arrow:
-                opt.append('-{Stealth[length=4pt]}')
+                opt.append('-{Stealth[length=8pt]}')
             if dash:
                 opt.append('dash pattern=on 2.25pt off 1.5pt')
             if curve:
@@ -334,8 +371,7 @@ def to_tikz(F, W, H):
             else:
                 d = ' -- '.join(f'({x:.1f},{y:.1f})' for x, y in pts)
             body.append(f'\\draw[{",".join(opt)}] {d};')
-    head = ['% Generated by mechfig.py from a smol-react --steptrace trace. Not compiled here',
-            '% (no LaTeX on the build machines); the SVG/PNG are drawn from the same coordinates.',
+    head = ['% Generated by mechfig.py from a smol-react --steptrace trace.',
             '\\documentclass[tikz,border=4pt]{standalone}',
             "\\usepackage[T1]{fontenc}",
             '\\usetikzlibrary{arrows.meta}',
@@ -360,7 +396,7 @@ def to_png(F, W, H, out):
     for p in F.p:
         if p[0] == 'rect':
             _, x, y, w, h, fill, stroke, sw = p
-            ax.add_patch(Rectangle((x, y), w, h, facecolor=fill, edgecolor=stroke or fill, linewidth=sw * pt))
+            ax.add_patch(Rectangle((x, y), w, h, facecolor=fill, edgecolor=stroke or 'none', linewidth=sw * pt))
         elif p[0] == 'text':
             _, x, y, s, size, anchor, color, mono, bold = p
             if not s:
@@ -375,7 +411,7 @@ def to_png(F, W, H, out):
             else:
                 path = Path(pts, [Path.MOVETO] + [Path.LINETO] * (len(pts) - 1))
             if arrow:
-                ax.add_patch(FancyArrowPatch(path=path, arrowstyle='-|>', mutation_scale=7,
+                ax.add_patch(FancyArrowPatch(path=path, arrowstyle='-|>', mutation_scale=12,
                                              color=color, linewidth=sw * pt,
                                              linestyle='--' if dash else '-', shrinkA=0, shrinkB=0))
             else:
