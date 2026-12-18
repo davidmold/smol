@@ -195,13 +195,19 @@
       vb = { x: cx - (cx - vb.x) * kk, y: cy - (cy - vb.y) * kk, w: vb.w * kk, h: vb.h * kk };
       set();
     };
+    /* wheel zooms only with Ctrl/Cmd held, or after the grid was clicked (until the pointer leaves),
+       so ordinary scrolling moves the page */
+    let active = false;
+    wrap.addEventListener("pointerleave", () => { active = false; wrap.classList.remove("zoom-on"); });
     wrap.addEventListener("wheel", (e) => {
+      if (!(active || e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       const p = pt(e);
       zoomAt(p.x, p.y, e.deltaY > 0 ? 1.15 : 1 / 1.15);
     }, { passive: false });
     let drag = null;
     wrap.addEventListener("pointerdown", (e) => {
+      active = true; wrap.classList.add("zoom-on");
       drag = { x: e.clientX, y: e.clientY, vb: Object.assign({}, vb), s: pt(e).s };
       wrap.classList.add("dragging");
     });

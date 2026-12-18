@@ -330,7 +330,7 @@ containing those points and all copied species.
 | sr4 I2R1 RND01 | 1.000 | 0.945 | 0.949 |
 | sr4 I2R2 RND01 | 1.000 | 0.812 | 0.815 |
 
-The ordering agrees, and the extremes (≈ 0 and ≈ 1) match. In 11 of the 12 runs the extract is
+In 11 of the 12 runs the extract is
 higher than this card's 3-window value, by 0.001–0.188 (sr4 I2R2: 1.000 against 0.812); in P16 I2R0
 it is lower (0.000 against 0.001). One possible source of the difference is the extract's abundance
 filter (copies of rare species are left out); we have not checked this by applying the same filter

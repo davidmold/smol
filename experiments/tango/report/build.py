@@ -430,7 +430,7 @@ one. Default: the T1-viable conditions, with pi1's 8 added conditions included (
 {scope("Exploratory", "Batches 1–2 (20 seeds per layout)", "All 81 conditions", "All worlds: alive at 2M")}
 <p class="note">One 9 × 9 panel per founder and layout: rows I and R, columns W and F. Cell colour = share of worlds alive at 2M;
 the number is how many (of 20). A dot marks a T1-viable condition; a ring marks pi1's 8 added
-conditions. One layout at a time by default (or both); scroll to zoom, drag to pan, or pick a panel.</p>
+conditions. One layout at a time by default (or both). To zoom: Ctrl + scroll, or click the grid and then scroll; drag to pan, or pick a panel.</p>
 <div class="controls" id="grid-controls"></div>
 <div class="zoomwrap" id="grid-wrap"></div>
 <div id="grid-legend"></div>

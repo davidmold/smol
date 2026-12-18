@@ -172,7 +172,7 @@ criterion.</p>
 
 <section class="card">
 <h3>Effects and 95% intervals</h3>
-{B.scope("Pre-registered", "Confirmatory runs", "560 worlds; C2: 351 survivors with a late parasitic share; C3: 365 with a measured executor share", "C2, C3: 1.5M–2M steps")}
+{B.scope("Pre-registered", "Confirmatory runs", "560 worlds; measurements available across all conditions: C2 351 survivors (late parasitic share), C3 365 (measured executor share); each contrast uses its own subset (n in the table)", "C2, C3: 1.5M–2M steps")}
 <p class="note">Every effect is a difference of shares, A − B, on one scale (−1 to +1). Not-testable tests have a point estimate and
 no interval (hollow marker). The decision is the label at the right.</p>
 <div class="chart forest" id="forest"></div>

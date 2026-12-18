@@ -167,3 +167,11 @@ footer { color: var(--ink-2); font-size: 12px; max-width: 1240px; margin: 0 auto
 }
 .scope span { border: 1px solid var(--ring); border-radius: 4px; padding: 0 6px; white-space: nowrap; }
 .scope span.kind-confirmatory { border-color: var(--accent); color: var(--ink); }
+.zoomwrap.zoom-on { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* narrow screens: wide charts scroll sideways instead of overflowing the page */
+.chart { overflow-x: auto; }
+@media (max-width: 700px) {
+  main { padding: 8px 12px 48px; } section.card { padding: 14px 12px; }
+  table.data { display: block; overflow-x: auto; }
+  .scope span { white-space: normal; }
+}

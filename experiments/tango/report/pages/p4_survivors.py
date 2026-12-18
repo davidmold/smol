@@ -172,6 +172,7 @@ those 5 windows per world (windows with under 50% of products classified are lef
 by the edit distance between the two species: cross-family above 0.25, same-family at or below. Cell: the median over
 worlds; hover for quartiles.</p>
 <div class="chart" id="p4-classes"></div>
+<p class="note">Row labels give the number of survivors. A cell's median uses only the survivors with a value for that window set (at least one late window with 50% of products classified); hover a cell for “worlds with a value / survivors”. The same holds for the box charts below.</p>
 <div id="p4-classes-legend"></div>
 <div id="p4-classes-table"></div>
 </section>

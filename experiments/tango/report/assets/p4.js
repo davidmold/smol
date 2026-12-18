@@ -39,7 +39,7 @@
     const W = LBL + meta.classes.length * (cw + 2), H = top + ROWS.length * (ch + 2) + 4;
     const svg = R.el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Median late reaction-class shares" }, host);
     meta.classes.forEach((c, j) => {
-      const words = c.label.split(", ");
+      const words = c.label.split(/, | (?=\()/);
       words.forEach((w, k) => R.text(svg, LBL + j * (cw + 2) + cw / 2, top - 8 - (words.length - 1 - k) * 13, w, { "text-anchor": "middle", class: "ttl" }));
     });
     rowLabels(svg, top, ROWS, ch + 2);
@@ -54,7 +54,7 @@
         }
         const rect = R.el("rect", { x, y, width: cw, height: ch, rx: 3, fill: R.seqFill(q.med), class: "hit" }, svg);
         R.text(svg, x + cw / 2, y + ch / 2 + 4, f2(q.med), { "text-anchor": "middle", style: `fill:${R.seqInk(q.med)};font-size:11.5px;font-variant-numeric:tabular-nums;pointer-events:none` });
-        R.hover(rect, () => R.tipRows(`${FL[r.f]} · ${r.lv} · ${c.label}`, [["layout", layName()]].concat(quantRows(q))));
+        R.hover(rect, () => R.tipRows(`${FL[r.f]} · ${r.lv} · ${c.label}`, [["layout", layName()], ["worlds with a value / survivors", `${q.n} / ${g.n}`]].concat(quantRows(q).slice(1))));
       });
     });
     const t = document.getElementById("p4-classes-table");
@@ -86,7 +86,7 @@
         R.el("rect", { x: sx(q.q1), y: yc - 7, width: Math.max(2, sx(q.q3) - sx(q.q1)), height: 14, rx: 3, fill: col, "fill-opacity": 0.35, stroke: col, "stroke-width": 1.2 }, svg);
         R.el("line", { x1: sx(q.med), x2: sx(q.med), y1: yc - 9, y2: yc + 9, stroke: "var(--ink)", "stroke-width": 2 }, svg);
         const hit = R.el("rect", { x: x0 - 6, y: yc - ROWH / 2, width: pw - 4, height: ROWH, fill: "transparent", class: "hit" }, svg);
-        R.hover(hit, () => R.tipRows(`${FL[r.f]} · ${r.lv} · ${p.label}`, [["layout", layName()]].concat(quantRows(q))));
+        R.hover(hit, () => R.tipRows(`${FL[r.f]} · ${r.lv} · ${p.label}`, [["layout", layName()], ["worlds with a value / survivors", `${q.n} / ${g.n}`]].concat(quantRows(q).slice(1))));
       });
     });
   }
@@ -124,7 +124,7 @@
     });
     const inLay = conf.filter((x) => st.lay === "both" || x.l === st.lay);
     const withV = inLay.filter((x) => x[st.conf] !== null);
-    R.text(svg, lbl, top - 10, `${CONF_LABEL[st.conf]}: one dot per surviving world with a value (${withV.length} of ${inLay.length} survivors)`, { class: "ttl" });
+    R.text(svg, 10, top - 10, `${CONF_LABEL[st.conf]}: one dot per surviving world with a value (${withV.length} of ${inLay.length} survivors)`, { class: "ttl" });
     const byF = ["orig", "sr4", "P16", "S16"].map((f) => `${FL[f] || f} ${withV.filter((x) => x.f === f).length}/${inLay.filter((x) => x.f === f).length}`);
     document.getElementById("p4-conf-counts").textContent = `Survivors with a value / survivors (${layName()}): ${byF.join(", ")}. ` +
       (st.conf === "par" ? "No value: no late window (15–19) with at least 50% of products classified." : "No value: no measured exact copy of an abundant species in the three windows.");
