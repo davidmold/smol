@@ -368,7 +368,7 @@ extinct worlds per bin of the extinction step (log scale; each panel has its own
 T1-viable conditions, with pi1's 8 added conditions. The I–R level control uses the founder's in-vitro I–R level of each
 condition.</p>
 <div class="controls" id="ext-controls"></div>
-<div class="panels" id="ext-panels"></div>
+<div class="panels chart" id="ext-panels"></div>
 <div id="ext-table"></div>
 </section>
 

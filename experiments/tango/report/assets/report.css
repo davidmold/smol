@@ -121,11 +121,11 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 /* charts */
 .chart { width: 100%; overflow: hidden; }
 .chart svg { display: block; max-width: 100%; height: auto; }
-.chart text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-.chart .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
-.chart .ttl { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
-.chart .hit { cursor: crosshair; }
-.chart .hit:hover { stroke: var(--ink); stroke-width: 1.5; }
+.chart text, .zoomwrap text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.chart .tick, .zoomwrap .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .ttl, .zoomwrap .ttl { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
+.chart .hit, .zoomwrap .hit { cursor: crosshair; }
+.chart .hit:hover, .zoomwrap .hit:hover { stroke: var(--ink); stroke-width: 1.5; }
 .zoomwrap {
   border: 1px solid var(--ring); border-radius: 8px; overflow: hidden; background: var(--surface);
   touch-action: none; cursor: grab; height: 60vh;
