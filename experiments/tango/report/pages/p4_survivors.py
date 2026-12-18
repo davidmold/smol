@@ -234,7 +234,7 @@ Download: <a href="downloads/survivors_parasitic_mechanism.csv">survivors_parasi
 <p class="note">Same-species copying = the copier is the same species as the copy, whichever strand the template was read from
 (not the same as strand use, page 7, or the founder's I–R level). <b>Batches 1–2</b> (copies.tsv): of the placed copies of abundant species (≥ 1% and ≥ 20 molecules) in the late
 window, the share whose copier is the same species. The copier is inferred: the passive under I0, otherwise the active
-(a toggleable I is credited to the active). <b>Confirmatory runs</b> (exec.tsv): the measured self share, the copier being the
+(a toggleable I is credited to the active; for P16 other/act, whose actives often carry <code>^A</code>, this may misattribute copiers: <a href="open.html">page 9</a>). <b>Confirmatory runs</b> (exec.tsv): the measured self share, the copier being the
 molecule on I's strand at the copy (three 10k windows ending 1.5M, 1.75M, 2M, exact copies of abundant species).</p>
 <div class="chart" id="p4-self"></div>
 <div id="p4-self-table"></div>
