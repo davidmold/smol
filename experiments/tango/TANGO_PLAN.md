@@ -1428,6 +1428,135 @@ same/pas < same/act, I2R0W2F1 and I2R0W2F2 below control (uncorrected), higher p
 cross-family copying in every other-strand condition, higher other/act survival than sr4
 (descriptive).
 
+## T2 batch 2, arm pi1: analysis results, v3 (18 Dec 2026; runs ended 05:09 UTC, analysis complete 09:54 UTC)
+
+This is the last arm of chain 2. It uses the same v3 code as the other arms (exploratory;
+docs/tango_confirmatory.md) and the in-vitro map `irmap_pi1`. Reports are in
+`experiments/tango/t2b2/pi1/`. Survival statistics beyond the report were computed with a one-off
+script (Fisher's exact test; exact McNemar over layout-seed units).
+
+**Scope:** 1120 worlds, from 28 T1-viable conditions × 40. At 2M, 1011 are alive and 109 extinct.
+53 worlds are byte-identical to the matched world of another condition (mostly F1 pairs that
+differ only in W, or I1 vs I2). They are flagged, not removed.
+
+**Out of scope but alive: 308 worlds in 8 T1-non-viable conditions.** This has not happened in the
+other arms (padsr4: 0). The conditions are all I0, and almost all are fully alive:
+
+| condition | alive of 40 |
+|---|---|
+| I0R1W0F0, I0R1W2F0, I0R1W2F2, I0R2W2F2 | 40 each |
+| I0R1W1F2 | 39 |
+| I0R0W2F2, I0R2W1F2 | 38 each |
+| I0R0W1F2 | 33 |
+
+They include the I0 R1/R2 conditions, which are the other/pas level in sr4 and padsr4. So pi1 has
+no other/pas level in scope, and T1's screen (one seed, short run) missed these conditions.
+**Not analysed here.** Bringing them in would need David's call (a VIABLE file change and a
+rerun of the analysis).
+
+**Survival by I-R level** (every world):
+
+| level | conds | WORLD1 | WORLD3 | all | padsr4 | sr4 |
+|---|---|---|---|---|---|---|
+| same/act (self-copiers) | 16 | 320/320 | 320/320 | 640/640 | 640/640 | 640/640 |
+| same/pas (I0R0) | 4 | 79/80 | 79/80 | 158/160 | 153/160 | 153/160 |
+| other/act (I1/I2 R0) | 8 | 113/160 | 100/160 | 213/320 | 276/320 | 233/320 |
+| other/pas (I0 R1/R2) | — | out of scope (see above) | | | 319/320 | 319/320 |
+
+- **Level comparisons.**
+  - other/act is again the lowest level: vs same/act p 8e-58; vs same/pas p 2e-19 (OR 0.025).
+  - same/pas vs same/act: 158/160 vs 640/640, p 0.04 (two worlds).
+  - These Fisher tests treat matched worlds as independent.
+- **Within other/act.**
+  - I1 = I2: 107/160 vs 106/160, p 1.
+  - **Layout: no significant difference.** WORLD3 vs WORLD1 is 100 vs 113 of 160 (p 0.15; I1
+    p 0.5, I2 p 0.24).
+- **Per R0 condition** (40 each): I1R0W1F1 29, I1R0W1F2 27, I1R0W2F1 27, I1R0W2F2 24, I2R0W1F1 29,
+  I2R0W1F2 25, I2R0W2F1 29, I2R0W2F2 23.
+  - I2R0 vs control I2R2W2F2 (40/40), exact McNemar per condition:
+    - W1F1 p 0.001;
+    - W1F2 p 6e-5;
+    - W2F1 p 0.001;
+    - W2F2 p 2e-5.
+
+    **All four are below control** (uncorrected; each would survive a ×4 Bonferroni).
+  - F1 vs F2:
+    - I2R0: 58/80 vs 48/80, discordant 22/12, p 0.12;
+    - I1R0: 56/80 vs 51/80, p 0.49.
+
+    **Not significant.** F1 is ahead, in the direction of batch 1 and P16.
+  - W1 vs W2 (I2R0, F pooled): 54/80 vs 52/80, p 0.84.
+  - pi1 has the most other/act deaths of the batch-2 arms. Its 213/320 is below sr4's 233/320 and
+    padsr4's 276/320. Not tested: the arms share layout-seed units.
+- **Death.**
+  - 109 extinct: 107 other/act, 2 same/pas. Median extinction at 0.23M (other/act); the 2
+    same/pas deaths come at 1.3M and 1.97M.
+  - R0 deaths at t50: parasitic share 0.86, cross-family 0.82, non-copier molecule share 0.83.
+  - The parasitic share rose by t50 in 81/81 resolvable R0 deaths, and by the peak in 29/81.
+- **Boom control.** There are 84 fatal booms. 25 of the 109 extinct worlds have none (45
+  unresolved and 27 fall booms are excluded). 76 fatal booms are the world's first.
+  - **First booms**, CMH by condition × peak quartile (edges 11215, 11721, 11925): 20 informative
+    strata.
+    - Parasitic rose 28/76 fatal vs 26/211 survived: MH OR 3.6, **p 9e-5**.
+    - Cross-family rose: OR 8.1, **p 2e-5**.
+    - Non-copier rose: OR 1.8, p 0.25.
+  - All booms (21 strata): parasitic OR 5.3, p 3e-12; cross-family OR 8.2, p 1e-12; non-copier
+    OR 2.9, p 0.0002. Booms of one world are not independent, so the first-boom test is the clean
+    one.
+  - **Here the clean test separates fates**, as in batch 1 (p 0.021), P16 (p 0.015) and S16
+    (p 0.039), and unlike sr4 and padsr4 (both p 1). pi1 has the most power of any arm: 76 fatal
+    first booms (padsr4 9).
+- **Regimes** (cycle rule):
+  - other/act survivors (213): **network 51**, replicator 14, collapsed 148. 65 have a family
+    cycle. Under the v2 rule (no cycle): network 89.
+  - same/act: replicator 630, collapsed 10.
+  - same/pas: replicator 108, collapsed 50.
+  - Control: replicator 40/40.
+  - No network outside other/act.
+- **Late survivors vs control** (seed-matched Wilcoxon; 8 testable other/act conditions).
+  - Lower in 8/8:
+    - self share (median about 0.01 vs 0.74);
+    - same-family parasitism (about 0.05 vs 0.17);
+    - late viable share (about 0.02 vs 0.94);
+    - top species length (47–50 vs 57).
+  - Higher in 8/8:
+    - mutual + hypercycle (0.51–0.72 vs 0.04);
+    - cross-family share (about 0.11 vs 0.004);
+    - cross-family copy share (about 0.42 vs 0);
+    - nonrep (about 0.07 vs 0.03).
+  - Total parasitic share is higher in only 2/8 (about 0.19 vs 0.18).
+  - Novelty a_all − null: higher than control in 7/8, never lower. Above the null in 65/213
+    other/act worlds vs 2/40 control.
+  - So pi1's R0 survivors are hypercycle-dominated family networks, not replicator-plus-parasite
+    worlds.
+- **Formation** (net_track, cycle required): 43 R0 worlds reach two-family onset (sr4 2, padsr4
+  0), 35 of them networks. Median onset 1.5M. Order: self first 31, cross first 3, together 4,
+  no self-loss 5.
+- **^A bound** (426 toggleable-I worlds): median 0, max 0.999, 10 worlds > 0.05.
+- **Coverage < 0.5:** 1042 of 20220 survivor windows, 183 of 4690 boom windows, 0 of 408 death
+  windows.
+
+**pi1 vs the other arms:**
+- **Like batch 1, P16 and S16, unlike sr4 and padsr4:**
+  - the parasite rise separates fatal from survived first booms;
+  - R0 survivors form family networks with a cycle, and some reach two-family onset;
+  - every R0 condition is below control.
+- **Like all arms:**
+  - other/act is the only level with many deaths;
+  - same/act always survives;
+  - I1 = I2;
+  - no layout effect within other/act;
+  - higher cross-family copying in every other-strand condition.
+- **New:** every I0 condition that T1 called non-viable for pi1, apart from I0R0W1F2 (33/40),
+  survives almost completely at 2M. The screen's viability call is wrong for this seed. That
+  matters for any statement that sets T1 viability against arena survival.
+
+**Significant:** other/act deaths (vs every level); every I2R0 condition below control;
+first-boom parasite and cross-family rises (CMH); more hypercycle and cross-family copying, and
+less self-copying, in every other/act condition; same/pas < same/act (p 0.04, two worlds).
+**Not significant:** F1 vs F2; I1 vs I2; layout within other/act; W1 vs W2; non-copier rise on first
+booms.
+
 ## Confirmatory results (16 Dec 2026; docs/tango_confirmatory.md with amendments 1–2)
 
 The analysis ran unchanged from frozen copies, 21:35–22:16 UTC:
