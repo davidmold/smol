@@ -67,6 +67,7 @@ FOUNDERS = [
          t1="none by the 15/20 rule (9–13 of 20 seeds where it binds)", runs="batch 2, partial"),
 ]
 FKEYS = [f["key"] for f in FOUNDERS]
+MAIN = [f for f in FOUNDERS if f["key"] != "simon3"]  # simon3 is partial: kept out of the main tables
 FLABEL = {f["key"]: f["label"] for f in FOUNDERS}
 
 CONDS = [f"I{i}R{r}W{w}F{f}" for i in "012" for r in "012" for w in "012" for f in "012"]
@@ -227,7 +228,7 @@ def overview(grid, confl):
     for g in grid:
         nworlds[g["f"]] += g["n"]
     frows = []
-    for f in FOUNDERS:
+    for f in MAIN:
         lv = collections.Counter(IRM[f["key"]][c] for c in V[f["key"]])
         if f["key"] == "pi1":
             lv2 = collections.Counter(IRM["pi1"][c] for c in PI1_ADDED)
@@ -240,8 +241,10 @@ def overview(grid, confl):
 <div class="muted small" style="margin-top:4px">{f['origin']}</div></td>
 <td class="num">{len(f['seq'])}</td><td>{f['t1']}</td><td class="small">{lvtxt}</td><td class="small">{f['runs']}</td></tr>""")
     simon_done = sum(g["n"] for g in grid if g["f"] == "simon3")
-    simon_inc = sum(g["inc"] for g in grid if g["f"] == "simon3")
-    conf_n = collections.Counter(c["f"] for c in confl)
+    simon_seq = next(f["seq"] for f in FOUNDERS if f["key"] == "simon3")
+    conf_n = collections.Counter()
+    for c in confl:
+        conf_n[c["f"]] += c["n"]
     conf_by = collections.defaultdict(list)
     for c in confl:
         if c["c"] not in conf_by[c["f"]]:
@@ -264,7 +267,11 @@ standard chemistry. A fixed pointer ignores <code>^</code> toggles; everything e
 <h4 style="margin:10px 0 4px">I–R levels</h4>
 <p class="note" style="margin-top:0">Which strand's code runs the copy (I) and which strand is read (R), measured for each founder
 in each condition from its reaction with a copy of itself (<code>irmap.py</code>: <code>smol-react --self --steptrace</code>,
-RNG seeds 1–5, every executed <code>=</code>; unanimous in every viable condition).</p>
+RNG seeds 1–5, every executed <code>=</code>). Every founder executes <code>=</code> in all 81 conditions, so every condition has a
+measured level, including those where the founder makes no viable copy; the I and R sides were the same at every <code>=</code> of all
+5 seeds in every condition.</p>
+<p class="note">The levels are measured on the <b>founder molecules</b>. Evolved populations can copy at a different level: P16's
+survivors in <code>I2R2W2F2</code> copy same/act (measured from the executed-reaction log; page 7), while the founder measures other/act there.</p>
 <table class="data"><thead><tr><th>level</th><th>at each <code>=</code></th></tr></thead><tbody>
 {''.join(f'<tr><td><b>{l}</b></td><td>{html.escape(LEVEL_TEXT[l])}</td></tr>' for l in LEVELS)}
 </tbody></table>
@@ -297,9 +304,6 @@ the arena worlds replicate, added to pi1's analysed set on 18 Dec.</p>
 <td>RND01–20: RANDSEED 18018 + 1001·(n−1)</td><td class="num">3,240</td><td>complete</td></tr>
 <tr><td><b>Batch 2</b><br><span class="small muted">14–18 Dec</span></td><td>sr4, P16, S16, sr4pad, pi1</td><td>all 81</td><td>both</td>
 <td>RND01–20, the same seeds as batch 1</td><td class="num">3,240 each</td><td>complete</td></tr>
-<tr><td></td><td>simon3</td><td>all 81</td><td>both</td><td>RND01–10</td><td class="num">{simon_done:,} of 1,620</td>
-<td><span class="pending partial">partial</span> <span class="small muted">stopped when the disk filled on 15 Dec; {simon_inc} worlds
-part-run, the rest not started; not rerun</span></td></tr>
 <tr><td><b>Confirmatory</b><br><span class="small muted">16 Dec, pre-registered</span></td><td>orig, sr4, P16, S16</td>
 <td class="small">{'; '.join(f"{FLABEL[f]}: {', '.join(conf_by[f])}" for f in ['orig', 'sr4', 'P16', 'S16'])}</td><td>both</td>
 <td>fresh: B + 1001·k (B = 100003, 200003, 300003, 400003); orig 40 per layout, others 20</td>
@@ -309,6 +313,10 @@ part-run, the rest not started; not rerun</span></td></tr>
 (no start options); the GPU paper rules (COMPAT_PARTNER 1, COMPAT_DELETION 1, ENCOUNTER_TURN 1, DECAY 0.0005,
 MUTATE 0.0002, PHASED 1); smol-gpu, build tag <code>tango-v1</code> for batches 1–2 and the EXECLOG build (adeec4b) for the
 confirmatory runs, which also log every executed reaction. Runs are deterministic from RANDSEED.</p>
+<p class="note"><span class="pending partial">partial</span> <b>simon3</b> (Simon's 3-letter-tag original,
+<span class="seq" data-seq="{html.escape(simon_seq)}">{html.escape(simon_seq)}</span>; T1-viable nowhere by the 15/20 rule) was started in batch 2
+(all 81 conditions, RND01–10) and stopped when aida's disk filled on 15 Dec: {simon_done:,} of 1,620 worlds finished; not rerun.
+It is left out of the main tables; its survival is in a separate table on page 2.</p>
 <p class="note"><b>Layouts</b> (same number of cells, 12,500): <b>{LAYOUT_LABEL['W1']}</b> and <b>{LAYOUT_LABEL['W3']}</b>.</p>
 </section>
 
@@ -333,7 +341,6 @@ confirmatory runs, which also log every executed reaction. Runs are deterministi
 <li>{pend()} <b>pi1 analysis with 36 conditions</b> (the 28 T1-viable plus the 8 added): running on aida since 18 Dec 13:53 UTC.
 Until it finishes, pi1's per-arm analyses (pages 3–5) show the 28-condition version. pi1's survival counts
 (page 2) are final.</li>
-<li>{pend('partial')} <b>simon3</b>: {simon_done:,} of 1,620 worlds ran to the end or to extinction; not rerun.</li>
 <li>{pend()} <b>P16's switch to self-copying</b>: when it happens in each world (page 7).</li>
 </ul>
 </section>
@@ -341,7 +348,35 @@ Until it finishes, pi1's per-arm analyses (pages 3–5) show the 28-condition ve
     page("index.html", "Overview", body)
 
 
+def simon3_table(sg):
+    by = collections.defaultdict(dict)
+    for g in sg:
+        by[g["c"]][g["l"]] = g
+    rows, lv = [], collections.defaultdict(lambda: {"W1": [0, 0], "W3": [0, 0]})
+    for c in CONDS:
+        d = by[c]
+        if not any(d[l]["n"] for l in ("W1", "W3")):
+            continue
+        for l in ("W1", "W3"):
+            lv[d["W1"]["lv"]][l][0] += d[l]["a"]
+            lv[d["W1"]["lv"]][l][1] += d[l]["n"]
+        rows.append(f"<tr><td><code>{c}</code></td><td>{d['W1']['lv']}</td>" + "".join(
+            f'<td class="num">{d[l]["a"]} / {d[l]["n"]}</td>' for l in ("W1", "W3")) + "</tr>")
+    lvrows = "".join(f"<tr><td>{l}</td>" + "".join(f'<td class="num">{lv[l][x][0]} / {lv[l][x][1]}</td>' for x in ("W1", "W3"))
+                     + "</tr>" for l in LEVELS if l in lv)
+    head = f'<tr><th>{{}}</th><th>I–R level</th><th class="num">{LAYOUT_LABEL["W1"]}</th><th class="num">{LAYOUT_LABEL["W3"]}</th></tr>'
+    return (f'<table class="data" style="max-width:560px"><thead><tr><th>I–R level</th><th class="num">{LAYOUT_LABEL["W1"]}</th>'
+            f'<th class="num">{LAYOUT_LABEL["W3"]}</th></tr></thead><tbody>{lvrows}</tbody></table>'
+            f'<details class="tableview"><summary>By condition ({len(rows)} conditions with finished worlds)</summary>'
+            f'<table class="data" style="max-width:640px"><thead>{head.format("condition")}</thead><tbody>{"".join(rows)}</tbody></table></details>')
+
+
 def survival(grid, confl):
+    sgrid = [g for g in grid if g["f"] == "simon3"]
+    grid = [g for g in grid if g["f"] != "simon3"]
+    write_csv("survival_simon3_partial.csv",
+              ["founder", "layout", "condition", "IR_level", "alive", "worlds_finished", "worlds_unfinished_or_not_run"],
+              [["simon3", LAYOUT_LABEL[g["l"]], g["c"], g["lv"], g["a"], g["n"], g["inc"] + (10 - g["n"] - g["inc"])] for g in sgrid])
     write_csv("survival_by_condition.csv",
               ["founder", "layout", "condition", "IR_level", "T1_viable", "pi1_added", "alive", "worlds_finished",
                "worlds_unfinished", "median_extinction_step", "max_extinction_step"],
@@ -350,19 +385,19 @@ def survival(grid, confl):
     write_csv("survival_confirmatory.csv",
               ["founder", "layout", "condition", "IR_level", "alive", "worlds", "median_extinction_step"],
               [[FLABEL[c["f"]], LAYOUT_LABEL[c["l"]], c["c"], c["lv"], c["a"], c["n"], c["med"] or ""] for c in confl])
-    meta = {"founders": [{"k": f["key"], "label": f["label"]} for f in FOUNDERS],
+    meta = {"founders": [{"k": f["key"], "label": f["label"]} for f in MAIN],
             "layouts": [{"k": k, "label": v} for k, v in LAYOUTS],
             "levels": LEVELS, "levelCode": LEVEL_CODE, "conds": CONDS}
     body = f"""
 <h2>Survival</h2>
-<p class="lede">A world survives if it holds at least one molecule at step 2,000,000. Batches 1–2: every founder in all 81
-conditions, 20 seeds per layout (simon3 10, {pend('partial')}). Confirmatory runs (fresh seeds) at the end of the page.</p>
+<p class="lede">A world survives if it holds at least one molecule at step 2,000,000. Batches 1–2: six founders in all 81
+conditions, 20 seeds per layout. Then the confirmatory runs (fresh seeds), and simon3 ({pend('partial')}) on its own.</p>
 
 <section class="card">
 <h3>By founder and I–R level</h3>
-<p class="note">Each condition takes the I–R level measured for that founder in that condition (Overview). “All 81 conditions”
-includes the conditions where the founder's self-reaction made no viable copy in T1; “T1-viable” keeps only those it did
-(for pi1, the 8 conditions added on 18 Dec can be included or left out).</p>
+<p class="note">Each condition takes the I–R level measured for that founder in that condition (Overview); every condition has
+one. Default: the T1-viable conditions, with pi1's 8 added conditions included (they can be left out).
+“All 81” also counts the conditions where the founder cannot copy itself.</p>
 <div class="controls" id="lv-controls"></div>
 <div class="chart" id="lv-chart"></div>
 <div id="lv-legend"></div>
@@ -372,7 +407,7 @@ includes the conditions where the founder's self-reaction made no viable copy in
 <section class="card">
 <h3>Every founder × condition × layout</h3>
 <p class="note">One 9 × 9 panel per founder and layout: rows I and R, columns W and F. Cell colour = share of worlds alive at 2M;
-the number is how many (of 20; simon3 of the worlds finished). A dot marks a T1-viable condition; a ring marks pi1's 8 added
+the number is how many (of 20). A dot marks a T1-viable condition; a ring marks pi1's 8 added
 conditions. Scroll to zoom, drag to pan, or pick a panel.</p>
 <div class="controls" id="grid-controls"></div>
 <div class="zoomwrap" id="grid-wrap"></div>
@@ -391,9 +426,17 @@ partner and R on the own strand, <code>I2R2W2F2</code> is standard.</p>
 </section>
 
 <section class="card">
+<h3>simon3 {pend('partial')}</h3>
+<p class="note">RND01–10 only, stopped when the disk filled on 15 Dec and not rerun: finished worlds (alive or extinct) by
+I–R level, alive / finished. Conditions with no finished world are left out.</p>
+{simon3_table(sgrid)}
+</section>
+
+<section class="card">
 <h3>Downloads</h3>
 <p class="dl"><a href="downloads/survival_by_condition.csv">survival_by_condition.csv</a>
 <a href="downloads/survival_confirmatory.csv">survival_confirmatory.csv</a>
+<a href="downloads/survival_simon3_partial.csv">survival_simon3_partial.csv</a>
 <a href="downloads/world_fates.csv">world_fates.csv</a> <span class="muted">(every world: fate and step)</span></p>
 </section>
 """

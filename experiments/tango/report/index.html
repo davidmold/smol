@@ -31,7 +31,11 @@ standard chemistry. A fixed pointer ignores <code>^</code> toggles; everything e
 <h4 style="margin:10px 0 4px">I–R levels</h4>
 <p class="note" style="margin-top:0">Which strand's code runs the copy (I) and which strand is read (R), measured for each founder
 in each condition from its reaction with a copy of itself (<code>irmap.py</code>: <code>smol-react --self --steptrace</code>,
-RNG seeds 1–5, every executed <code>=</code>; unanimous in every viable condition).</p>
+RNG seeds 1–5, every executed <code>=</code>). Every founder executes <code>=</code> in all 81 conditions, so every condition has a
+measured level, including those where the founder makes no viable copy; the I and R sides were the same at every <code>=</code> of all
+5 seeds in every condition.</p>
+<p class="note">The levels are measured on the <b>founder molecules</b>. Evolved populations can copy at a different level: P16's
+survivors in <code>I2R2W2F2</code> copy same/act (measured from the executed-reaction log; page 7), while the founder measures other/act there.</p>
 <table class="data"><thead><tr><th>level</th><th>at each <code>=</code></th></tr></thead><tbody>
 <tr><td><b>same/act</b></td><td>I and R on the active: the active&#x27;s code copies the active</td></tr><tr><td><b>other/act</b></td><td>I on the active, R on the passive: the active&#x27;s code copies the passive</td></tr><tr><td><b>other/pas</b></td><td>I on the passive, R on the active: the passive&#x27;s code copies the active</td></tr><tr><td><b>same/pas</b></td><td>I and R on the passive: the passive&#x27;s code copies the passive</td></tr>
 </tbody></table>
@@ -70,10 +74,7 @@ the arena worlds replicate, added to pi1's analysed set on 18 Dec.</p>
 <td class="num">70</td><td>36 (= sr4)</td><td class="small">same/act 16, other/act 8, other/pas 8, same/pas 4</td><td class="small">batch 2</td></tr><tr><td><b>pi1</b></td>
 <td><div class="seq" data-seq="RAKEDQWGENXRQDJT$Z&gt;B$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH">RAKEDQWGENXRQDJT$Z&gt;B$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH</div>
 <div class="muted small" style="margin-top:4px">sr4's copy program behind a 16-letter head and <code>$Z>B</code> (designs/selfrep.txt).</div></td>
-<td class="num">61</td><td>28 (+8 added after the arena runs)</td><td class="small">same/act 16, other/act 8, same/pas 4; added: other/pas 6, same/pas 2</td><td class="small">batch 2</td></tr><tr><td><b>simon3</b></td>
-<td><div class="seq" data-seq="$$??$$OX$BLU&gt;C$=?BLU&gt;$$BLU===%}OYH">$$??$$OX$BLU&gt;C$=?BLU&gt;$$BLU===%}OYH</div>
-<div class="muted small" style="margin-top:4px">Simon's 3-letter-tag original (designs/selfrep.txt).</div></td>
-<td class="num">34</td><td>none by the 15/20 rule (9–13 of 20 seeds where it binds)</td><td class="small">–</td><td class="small">batch 2, partial</td></tr></tbody></table></div>
+<td class="num">61</td><td>28 (+8 added after the arena runs)</td><td class="small">same/act 16, other/act 8, same/pas 4; added: other/pas 6, same/pas 2</td><td class="small">batch 2</td></tr></tbody></table></div>
 </section>
 
 <section class="card">
@@ -85,18 +86,19 @@ the arena worlds replicate, added to pi1's analysed set on 18 Dec.</p>
 <td>RND01–20: RANDSEED 18018 + 1001·(n−1)</td><td class="num">3,240</td><td>complete</td></tr>
 <tr><td><b>Batch 2</b><br><span class="small muted">14–18 Dec</span></td><td>sr4, P16, S16, sr4pad, pi1</td><td>all 81</td><td>both</td>
 <td>RND01–20, the same seeds as batch 1</td><td class="num">3,240 each</td><td>complete</td></tr>
-<tr><td></td><td>simon3</td><td>all 81</td><td>both</td><td>RND01–10</td><td class="num">325 of 1,620</td>
-<td><span class="pending partial">partial</span> <span class="small muted">stopped when the disk filled on 15 Dec; 1295 worlds
-part-run, the rest not started; not rerun</span></td></tr>
 <tr><td><b>Confirmatory</b><br><span class="small muted">16 Dec, pre-registered</span></td><td>orig, sr4, P16, S16</td>
 <td class="small">orig: I2R0W2F2, I2R2W2F2; sr4: I0R1W2F2, I2R0W2F2, I2R1W2F2, I2R2W2F2; P16: I2R0W2F2, I2R1W2F2, I2R2W2F2; S16: I2R0W2F2, I2R1W2F2, I2R2W2F2</td><td>both</td>
 <td>fresh: B + 1001·k (B = 100003, 200003, 300003, 400003); orig 40 per layout, others 20</td>
-<td class="num">24</td><td>complete</td></tr>
+<td class="num">560</td><td>complete</td></tr>
 </tbody></table></div>
 <p class="note">Common to every run: 2,000,000 steps; a block of 121 copies of the founder at the start; plain start
 (no start options); the GPU paper rules (COMPAT_PARTNER 1, COMPAT_DELETION 1, ENCOUNTER_TURN 1, DECAY 0.0005,
 MUTATE 0.0002, PHASED 1); smol-gpu, build tag <code>tango-v1</code> for batches 1–2 and the EXECLOG build (adeec4b) for the
 confirmatory runs, which also log every executed reaction. Runs are deterministic from RANDSEED.</p>
+<p class="note"><span class="pending partial">partial</span> <b>simon3</b> (Simon's 3-letter-tag original,
+<span class="seq" data-seq="$$??$$OX$BLU&gt;C$=?BLU&gt;$$BLU===%}OYH">$$??$$OX$BLU&gt;C$=?BLU&gt;$$BLU===%}OYH</span>; T1-viable nowhere by the 15/20 rule) was started in batch 2
+(all 81 conditions, RND01–10) and stopped when aida's disk filled on 15 Dec: 325 of 1,620 worlds finished; not rerun.
+It is left out of the main tables; its survival is in a separate table on page 2.</p>
 <p class="note"><b>Layouts</b> (same number of cells, 12,500): <b>WORLD1 125×100</b> and <b>WORLD3 250×50</b>.</p>
 </section>
 
@@ -121,13 +123,12 @@ confirmatory runs, which also log every executed reaction. Runs are deterministi
 <li><span class="pending">pending</span> <b>pi1 analysis with 36 conditions</b> (the 28 T1-viable plus the 8 added): running on aida since 18 Dec 13:53 UTC.
 Until it finishes, pi1's per-arm analyses (pages 3–5) show the 28-condition version. pi1's survival counts
 (page 2) are final.</li>
-<li><span class="pending">partial</span> <b>simon3</b>: 325 of 1,620 worlds ran to the end or to extinction; not rerun.</li>
 <li><span class="pending">pending</span> <b>P16's switch to self-copying</b>: when it happens in each world (page 7).</li>
 </ul>
 </section>
 
 </main>
-<footer>Built 2026-12-18 from repo commit 494754d by <code>experiments/tango/report/build.py</code>.
+<footer>Built 2026-12-18 from repo commit 3b1821b by <code>experiments/tango/report/build.py</code>.
 Items marked <span class="pending">pending</span> will change when the named analysis finishes.</footer>
 <script></script>
 </body>

@@ -6,7 +6,7 @@
   const LL = Object.fromEntries(meta.layouts.map((l) => [l.k, l.label]));
 
   /* ---------- 1. founder x I-R level ---------- */
-  const st = { scope: "all", layout: "both", added: "with" };
+  const st = { scope: "viable", layout: "both", added: "with" };
   const lvHost = document.getElementById("lv-chart");
   const lvTable = document.getElementById("lv-table");
   function lvCell(f, lv) {
@@ -21,11 +21,11 @@
       meta.layouts.forEach((l) => { const [aa, nn] = s(sel.filter((g) => g.l === l.k)); tip.push([l.label, `${aa} / ${nn} (${R.pct(aa, nn)})`]); });
     const inc = sel.reduce((p, g) => p + g.inc, 0);
     if (inc) tip.push(["worlds unfinished (excluded)", inc]);
-    return { a, n, tip, empty: conds.size ? "no worlds" : "no conditions", mark: f === "simon3" && n ? "†" : "" };
+    return { a, n, tip, empty: conds.size ? "no worlds" : "no conditions" };
   }
   function drawLv() {
     R.heatTable(lvHost, {
-      rows: meta.founders.map((f) => ({ key: f.k, label: f.label, sub: f.k === "simon3" ? "partial, 10 seeds" : "" })),
+      rows: meta.founders.map((f) => ({ key: f.k, label: f.label })),
       cols: meta.levels.map((l) => ({ key: l, label: l })),
       cell: lvCell, cellW: 128, cellH: 50, labelW: 130,
       aria: "Share of worlds alive at 2M by founder and I–R level",
@@ -36,13 +36,13 @@
     R.tableView(lvTable, "Table view", ["founder", "I–R level", "alive", "worlds", "share"], rows, [2, 3, 4]);
   }
   const lvc = document.getElementById("lv-controls");
-  R.seg(lvc, "Conditions", [["all", "All 81"], ["viable", "T1-viable"]], st.scope, (v) => { st.scope = v; drawLv(); });
+  R.seg(lvc, "Conditions", [["viable", "T1-viable"], ["all", "All 81"]], st.scope, (v) => { st.scope = v; drawLv(); });
   R.seg(lvc, "pi1's 8 added", [["with", "Include"], ["without", "Leave out"]], st.added, (v) => { st.added = v; drawLv(); });
   R.seg(lvc, "Layout", [["both", "Both"]].concat(meta.layouts.map((l) => [l.k, l.label])), st.layout, (v) => { st.layout = v; drawLv(); });
   R.rampLegend(document.getElementById("lv-legend"), "Share alive at 2M");
   const lvNote = document.createElement("div");
   lvNote.className = "note";
-  lvNote.textContent = "† simon3: finished worlds only (RND01–10, partial). Hover a cell for the layout split.";
+  lvNote.textContent = "Hover a cell for the layout split. An empty cell: the founder has no condition at that level in this selection.";
   document.getElementById("lv-legend").appendChild(lvNote);
   drawLv();
 
@@ -128,8 +128,7 @@
   k.className = "legend";
   k.innerHTML = `<span><svg width="10" height="10"><circle cx="5" cy="5" r="2.2" fill="currentColor"/></svg> T1-viable</span>
     <span><svg width="10" height="10"><circle cx="5" cy="5" r="3" fill="none" stroke="currentColor"/></svg> pi1: added 18 Dec</span>
-    <span>dashed: no finished worlds (simon3)</span>
-    <span>I–R codes: ${meta.levels.map((l) => `${meta.levelCode[l]} = ${l}`).join(", ")}</span>`;
+        <span>I–R codes: ${meta.levels.map((l) => `${meta.levelCode[l]} = ${l}`).join(", ")}</span>`;
   gl.appendChild(k);
   R.tableView(document.getElementById("grid-table"), "Table view (all 1,134 cells)",
     ["founder", "layout", "condition", "I–R level", "T1-viable", "alive", "worlds", "median extinction step"],
