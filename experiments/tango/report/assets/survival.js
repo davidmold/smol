@@ -36,9 +36,20 @@
     R.tableView(lvTable, "Table view", ["founder", "I–R level", "alive", "worlds", "share"], rows, [2, 3, 4]);
   }
   const lvc = document.getElementById("lv-controls");
-  R.seg(lvc, "Conditions", [["viable", "T1-viable"], ["all", "All 81"]], st.scope, (v) => { st.scope = v; drawLv(); });
-  R.seg(lvc, "pi1's 8 added", [["with", "Include"], ["without", "Leave out"]], st.added, (v) => { st.added = v; drawLv(); });
-  R.seg(lvc, "Layout", [["both", "Both"]].concat(meta.layouts.map((l) => [l.k, l.label])), st.layout, (v) => { st.layout = v; drawLv(); });
+  let addedCtl;
+  const scopeCap = document.getElementById("lv-scope");
+  const setScope = () => {
+    const c = st.scope === "all" ? "All 81 conditions" : st.added === "with" ? "T1-viable conditions + pi1's 8 added" : "T1-viable conditions";
+    const l = st.layout === "both" ? "Both layouts" : LL[st.layout];
+    scopeCap.innerHTML = ["Exploratory", "Batches 1–2 (20 seeds per layout)", c, l, "All worlds: alive at 2M"].map((x) => `<span>${R.esc(x)}</span>`).join("");
+    addedCtl.querySelectorAll("button").forEach((b) => (b.disabled = st.scope === "all"));
+    addedCtl.style.opacity = st.scope === "all" ? 0.45 : 1;
+    addedCtl.title = st.scope === "all" ? "All 81 conditions already include pi1's 8" : "";
+  };
+  R.seg(lvc, "Conditions", [["viable", "T1-viable"], ["all", "All 81"]], st.scope, (v) => { st.scope = v; setScope(); drawLv(); });
+  addedCtl = R.seg(lvc, "pi1's 8 added", [["with", "Include"], ["without", "Leave out"]], st.added, (v) => { st.added = v; setScope(); drawLv(); });
+  R.seg(lvc, "Layout", [["both", "Both"]].concat(meta.layouts.map((l) => [l.k, l.label])), st.layout, (v) => { st.layout = v; setScope(); drawLv(); });
+  setScope();
   R.rampLegend(document.getElementById("lv-legend"), "Share alive at 2M");
   const lvNote = document.createElement("div");
   lvNote.className = "note";
@@ -51,12 +62,20 @@
   const G = Object.fromEntries(grid.map((g) => [key(g), g]));
   const CS = 24, GAP = 1, PAD = 26, LBL = 46, HEAD = 44;
   const panelW = LBL + 9 * (CS + GAP), panelH = HEAD + 9 * (CS + GAP);
-  const nF = meta.founders.length, nL = meta.layouts.length;
-  const LEFT = 30, W = LEFT + nF * panelW + (nF - 1) * PAD + 10, H = nL * panelH + (nL - 1) * PAD + 20;
+  const LEFT = 30;
+  const gst = { show: "count", layout: "W1" };
+  /* one layout: founders in 3 columns x 2 rows (readable without zooming); both: founders across, layouts down */
+  function geometry() {
+    const lays = gst.layout === "both" ? meta.layouts : meta.layouts.filter((l) => l.k === gst.layout);
+    const cols = gst.layout === "both" ? meta.founders.length : 3;
+    const rowsPerLayout = Math.ceil(meta.founders.length / cols);
+    const nRows = lays.length * rowsPerLayout;
+    return { lays, cols, rowsPerLayout,
+      W: LEFT + cols * panelW + (cols - 1) * PAD + 10, H: nRows * panelH + (nRows - 1) * PAD + 20 };
+  }
   const wrap = document.getElementById("grid-wrap");
   const svg = R.el("svg", { preserveAspectRatio: "xMidYMid meet", role: "img", "aria-label": "Survival in every founder, layout and condition" }, wrap);
   const panels = [];
-  const gst = { show: "count" };
   const rowsIR = [], colsWF = [];
   for (const i of "012") for (const r of "012") rowsIR.push(`I${i}R${r}`);
   for (const w of "012") for (const f of "012") colsWF.push(`W${w}F${f}`);
@@ -64,8 +83,10 @@
   function drawGrid() {
     cellLayer.innerHTML = "";
     panels.length = 0;
-    meta.founders.forEach((f, fi) => meta.layouts.forEach((l, li) => {
-      const x0 = LEFT + fi * (panelW + PAD), y0 = 10 + li * (panelH + PAD);
+    const geo = geometry();
+    geo.lays.forEach((l, li) => meta.founders.forEach((f, fIdx) => {
+      const fi = fIdx % geo.cols, row = li * geo.rowsPerLayout + Math.floor(fIdx / geo.cols);
+      const x0 = LEFT + fi * (panelW + PAD), y0 = 10 + row * (panelH + PAD);
       panels.push({ label: `${f.label} · ${l.label}`, x: x0, y: y0, w: panelW, h: panelH });
       const g = R.el("g", {}, cellLayer);
       if (fi === 0) R.text(g, 14, y0 + HEAD + 4.5 * (CS + GAP), l.label, { "text-anchor": "middle", class: "ttl", transform: `rotate(-90 14 ${y0 + HEAD + 4.5 * (CS + GAP)})` });
@@ -104,9 +125,13 @@
     }));
   }
   drawGrid();
-  wrap.style.height = Math.max(380, Math.round(wrap.clientWidth * H / W) + 8) + "px";
-  const zoom = R.zoomable(wrap, svg, W, H);
+  const fitHeight = () => { const g = geometry(); wrap.style.height = Math.max(380, Math.round(wrap.clientWidth * g.H / g.W) + 8) + "px"; return g; };
+  const g0 = fitHeight();
+  const zoom = R.zoomable(wrap, svg, g0.W, g0.H);
   const gc = document.getElementById("grid-controls");
+  R.seg(gc, "Layout", meta.layouts.map((l) => [l.k, l.label]).concat([["both", "Both"]]), gst.layout, (v) => {
+    gst.layout = v; drawGrid(); const g = fitHeight(); zoom.resize(g.W, g.H); fillPanels();
+  });
   R.seg(gc, "Cell text", [["count", "Alive count"], ["level", "I–R level"], ["none", "None"]], gst.show, (v) => { gst.show = v; drawGrid(); });
   const zb = document.createElement("span");
   zb.innerHTML = '<span class="ctl-label">Zoom</span>';
@@ -119,7 +144,8 @@
   gc.appendChild(zb);
   const sel = document.createElement("select");
   sel.className = "btn";
-  sel.innerHTML = '<option value="">Go to panel…</option>' + panels.map((p, i) => `<option value="${i}">${R.esc(p.label)}</option>`).join("");
+  const fillPanels = () => { sel.innerHTML = '<option value="">Go to panel…</option>' + panels.map((p, i) => `<option value="${i}">${R.esc(p.label)}</option>`).join(""); };
+  fillPanels();
   sel.addEventListener("change", () => { const p = panels[+sel.value]; if (p) zoom.focus(p.x, p.y, p.w, p.h); });
   gc.appendChild(sel);
   const gl = document.getElementById("grid-legend");
@@ -130,7 +156,7 @@
     <span><svg width="10" height="10"><circle cx="5" cy="5" r="3" fill="none" stroke="currentColor"/></svg> pi1: added 18 Dec</span>
         <span>I–R codes: ${meta.levels.map((l) => `${meta.levelCode[l]} = ${l}`).join(", ")}</span>`;
   gl.appendChild(k);
-  R.tableView(document.getElementById("grid-table"), "Table view (all 1,134 cells)",
+  R.tableView(document.getElementById("grid-table"), `Table view (all ${R.fmt(grid.length)} cells)`,
     ["founder", "layout", "condition", "I–R level", "T1-viable", "alive", "worlds", "median extinction step"],
     grid.map((g) => [FL[g.f], LL[g.l], g.c, g.lv, g.v ? "yes" : g.add ? "added" : "no", g.a, g.n, g.med === null ? "–" : R.fmt(g.med)]),
     [5, 6, 7]);

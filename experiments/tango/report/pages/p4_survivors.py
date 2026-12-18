@@ -156,13 +156,15 @@ def build(B):
     pend = B.pend("pi1: 28-condition analysis; 36-condition rerun running")
     body = f"""
 <h2>Survivors</h2>
-<p class="lede">Worlds alive at 2M, in each arm's analysed conditions (T1-viable), grouped by founder and the founder's I–R
-level in the world's condition. Late window: 1.5M–2M. Alive worlds analysed: {counts}. {pend}</p>
+<p class="lede">Worlds alive at 2M, in each arm's analysed conditions (T1-viable), grouped by founder and the <b>founder's
+in-vitro I–R level</b> of the world's condition (measured on the founder molecule; the strand use of the evolved population,
+measured from executed reactions, can differ: page 7). Late window: 1.5M–2M. Alive worlds analysed: {counts}. {pend}</p>
 
 <div class="controls" id="p4-controls"></div>
 
 <section class="card">
 <h3>Reaction classes of productive reactions, late window</h3>
+{B.scope("Exploratory", "Batches 1–2", "Each arm’s analysed conditions (T1-viable; pi1 28)", "Survivors only", "1.5M–2M steps")}
 <p class="note">Each observed (active, passive) species pair that released a product is reacted in vitro under the world's
 condition and classed by the 2021 definitions (self, parasitic, mutual, hypercycle, other-replicating, non-replicating;
 page 8). Shares are of classified products in the last 10k steps of each 100k window from 1.5M to 2M, averaged over
@@ -176,6 +178,7 @@ worlds; hover for quartiles.</p>
 
 <section class="card">
 <h3>Parasitic share by kind</h3>
+{B.scope("Exploratory", "Batches 1–2", "Each arm’s analysed conditions (T1-viable; pi1 28)", "Survivors only", "1.5M–2M steps")}
 <p class="note">Per-world late parasitic share, cross-family and same-family. Box: quartiles; whiskers: 10th–90th
 percentile; tick: median.</p>
 <div class="chart" id="p4-par"></div>
@@ -184,13 +187,17 @@ percentile; tick: median.</p>
 
 <section class="card">
 <h3>Same-species copying</h3>
-<p class="note"><b>Batches 1–2</b> (copies.tsv): of the placed copies of abundant species (≥ 1% and ≥ 20 molecules) in the late
+{B.scope("Exploratory", "Batches 1–2", "Each arm’s analysed conditions (T1-viable; pi1 28)", "Survivors only", "1.5M–2M steps")}
+<p class="note">Same-species copying = the copier is the same species as the copy, whichever strand the template was read from
+(not the same as strand use, page 7, or the founder's I–R level). <b>Batches 1–2</b> (copies.tsv): of the placed copies of abundant species (≥ 1% and ≥ 20 molecules) in the late
 window, the share whose copier is the same species. The copier is inferred: the passive under I0, otherwise the active
 (a toggleable I is credited to the active). <b>Confirmatory runs</b> (exec.tsv): the measured self share, the copier being the
 molecule on I's strand at the copy (three 10k windows ending 1.5M, 1.75M, 2M, exact copies of abundant species).</p>
 <div class="chart" id="p4-self"></div>
 <div id="p4-self-table"></div>
 <h4 style="margin:16px 0 4px">Confirmatory survivors, measured from exec.tsv</h4>
+{B.scope("Exploratory", "Confirmatory runs", "12 confirmatory conditions", "Survivors with a value (see counts)", "Three 10k windows ending 1.5M, 1.75M, 2M; parasitic: windows 15–19")}
+<p class="note" id="p4-conf-counts"></p>
 <div class="controls" id="p4-conf-controls"></div>
 <div class="chart" id="p4-conf"></div>
 <div id="p4-conf-table"></div>
@@ -198,6 +205,7 @@ molecule on I's strand at the copy (three 10k windows ending 1.5M, 1.75M, 2M, ex
 
 <section class="card">
 <h3>Reciprocal copying</h3>
+{B.scope("Exploratory", "Batches 1–2", "Each arm’s analysed conditions (T1-viable; pi1 28)", "Survivors only", "Time points 1.5M, 1.75M, 2M")}
 <p class="note">Copy networks between families (net_family.py: families by single linkage at edit distance 0.25; exact copies
 only; an edge needs ≥ 5% of the exact copies of a family's abundant species; median over the single time points 1.5M,
 1.75M, 2M). A <b>reciprocal family pair</b> is two families with edges both ways; a <b>family cycle</b> is a strongly
@@ -210,6 +218,7 @@ an abundant species of another family. Measured hypercycle share (confirmatory) 
 
 <section class="card">
 <h3>Regimes and networks</h3>
+{B.scope("Exploratory", "Batches 1–2", "Each arm’s analysed conditions (T1-viable; pi1 28)", "Survivors only", "1.5M–2M steps; onset over the whole run")}
 <p class="note">Regime per world (late window): <b>replicator</b> if ≥ 50% of the late abundant molecules belong to species
 that copy themselves by T1's rule; else <b>network</b> if the exact-copy share of births ≥ 0.5, ≥ 50% of copies of abundant
 species are made by an abundant species of another family, and the family graph has a cycle; else <b>collapsed</b>.

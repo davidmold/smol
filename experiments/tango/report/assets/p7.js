@@ -17,13 +17,16 @@
       const y = top + i * (bh + gap);
       R.text(svg, lw - 8, y + bh / 2 + 4, r.label, { "text-anchor": "end", style: `font-size:${opt.font || 12}px` });
       let x = lw;
-      const tot = r.vals.reduce((a, b) => a + b, 0) || 1;
-      r.vals.forEach((v, j) => {
-        const w = (v / tot) * bw;
+      // drawn at face value (no rescaling); opt.rest adds a neutral segment for 1 − sum when the shares fall short
+      const sum = r.vals.reduce((a, b) => a + b, 0);
+      const vals = opt.rest && sum < 0.9995 ? r.vals.concat([1 - sum]) : r.vals;
+      const segsR = opt.rest ? segs.concat([opt.rest]) : segs;
+      vals.forEach((v, j) => {
+        const w = Math.min(v, Math.max(0, 1 - (x - lw) / bw)) * bw;
         if (w <= 0) return;
         // 2px surface gap between adjacent segments
-        const rect = R.el("rect", { x: x + (j ? 1 : 0), y, width: Math.max(0.6, w - (j ? 1 : 0)), height: bh, fill: segs[j].color, class: "hit" }, svg);
-        R.hover(rect, () => R.tipRows(R.esc(r.label), r.vals.map((vv, k) => [`${k === j ? "▸ " : ""}${segs[k].label}`, vv.toFixed(3)]).concat(r.extra || [])));
+        const rect = R.el("rect", { x: x + (j ? 1 : 0), y, width: Math.max(0.6, w - (j ? 1 : 0)), height: bh, fill: segsR[j].color, class: "hit" }, svg);
+        R.hover(rect, () => R.tipRows(R.esc(r.label), vals.map((vv, k) => [`${k === j ? "▸ " : ""}${segsR[k].label}`, vv.toFixed(3)]).concat(r.extra || [])));
         x += w;
       });
     });
@@ -39,10 +42,11 @@
   /* P16 / orig / S16 strand use */
   const RS = [{ label: "a: active", color: "var(--s1)" }, { label: "p: passive", color: "var(--s2)" }, { label: "m: both", color: "var(--s3)" }];
   const IS = RS.concat([{ label: "–: no copy instruction", color: "var(--s4)" }]);
+  const REST = { label: "not allocated in the source table", color: "var(--axis)" };
   const extra = (s) => [["survivors", s.worlds], ["exact copies", R.fmt(s.copies)], ["main levels", R.esc(s.main)], ["founder in vitro", s.founder]];
-  stackBars(document.getElementById("r-chart"), strand.map((s) => ({ label: s.f, vals: s.R, extra: extra(s) })), RS, { aria: "R strand shares" });
+  stackBars(document.getElementById("r-chart"), strand.map((s) => ({ label: s.f, vals: s.R, extra: extra(s) })), RS, { aria: "R strand shares", rest: REST });
   stackBars(document.getElementById("i-chart"), strand.map((s) => ({ label: s.f, vals: s.I, extra: extra(s) })), IS, { aria: "I strand shares" });
-  legend(document.getElementById("strand-legend"), IS);
+  legend(document.getElementById("strand-legend"), IS.concat([REST]));
   R.tableView(document.getElementById("strand-table"), "Table view",
     ["founder", "survivors", "exact copies", "R a / p / m", "I a / p / m / –", "main I–R levels", "founder in vitro"],
     strand.map((s) => [s.f, s.worlds, R.fmt(s.copies), s.R.map((v) => v.toFixed(3)).join(" / "), s.I.map((v) => v.toFixed(3)).join(" / "), s.main, s.founder]),

@@ -12,9 +12,10 @@ OPEN = [
      "pi1's per-arm analyses show the 28-condition version (kept on aida as <code>t2b2_pi1_{{eq,an}}.v28</code>). "
      "pi1's survival counts are final.",
      "TANGO_PLAN.md, “pi1: the 8 T1-non-viable I0 conditions”"),
-    ("P16's switch to self-copying: timing", "pending", True,
-     "P16's <code>I2R2W2F2</code> survivors copy same/act (0.999 of exact copies in the C3 windows, every world ≥ 0.989), "
-     "though the founder measures other/act there. When the switch happens in each world is not yet measured.",
+    ("P16 strand use in the standard condition: before 1.5M", "not measured", True,
+     "P16's <code>I2R2W2F2</code> survivors copy same/act at 1.5M–2M (0.999 of exact copies in the C3 windows, every world ≥ 0.989); "
+     "the founder measures other/act there in vitro. Strand use before 1.5M has not been measured, so when and how the change "
+     "happens in each world is not known.",
      "docs/tango_confirmatory.md, Post-hoc note; Overview"),
     ("simon3", "partial, not rerun", False,
      "Started in batch 2 (all 81 conditions, RND01–10); stopped when aida's disk filled on 15 Dec. {simon_done} of 1,620 "

@@ -53,7 +53,19 @@
     return { f, steps, alive, worlds };
   }
   const tableHost = document.getElementById("ext-table");
+  const scopeHost = document.getElementById("ext-scope");
+  function drawScope() {
+    const parts = ["Exploratory", st.set ? "Confirmatory runs" : "Batches 1–2",
+      st.set ? "Confirmatory conditions" : st.scope === "all" ? "All 81 conditions" : "T1-viable conditions (+pi1's 8)",
+      "Extinct worlds (alive counted in the totals)",
+      st.level === "all" ? "All founder in-vitro I–R levels" : `Founder's in-vitro I–R level: ${st.level}`,
+      st.layout ? T.layouts.find((l) => l.k === st.layout).label : "Both layouts"];
+    scopeHost.innerHTML = `<div class="scope" aria-label="scope">${parts.map((p) => `<span>${R.esc(p)}</span>`).join("")}</div>`;
+    if (condCtl) condCtl.classList.toggle("seg-off", st.set === 1);
+  }
+  let condCtl = null;
   function draw() {
+    drawScope();
     host.innerHTML = "";
     const stats = T.founders.map((_, i) => panel(i));
     tableHost.innerHTML = "";
@@ -63,8 +75,8 @@
   }
   const c = document.getElementById("ext-controls");
   R.seg(c, "Runs", [[0, "Batches 1–2"], [1, "Confirmatory"]], st.set, (v) => { st.set = v; draw(); });
-  R.seg(c, "Conditions", [["viable", "T1-viable (+pi1's 8)"], ["all", "All 81"]], st.scope, (v) => { st.scope = v; draw(); });
-  R.seg(c, "I–R level", [["all", "All"]].concat(T.levels.map((l) => [l, l])), st.level, (v) => { st.level = v; draw(); });
+  condCtl = R.seg(c, "Conditions", [["viable", "T1-viable (+pi1's 8)"], ["all", "All 81"]], st.scope, (v) => { st.scope = v; draw(); });
+  R.seg(c, "Founder's in-vitro I–R level", [["all", "All"]].concat(T.levels.map((l) => [l, l])), st.level, (v) => { st.level = v; draw(); });
   R.seg(c, "Layout", [[0, "Both"]].concat(T.layouts.map((l) => [l.k, l.label])), st.layout, (v) => { st.layout = v; draw(); });
   draw();
 
@@ -76,7 +88,7 @@
   /* ---------- 3. orig first pass: extinction steps of the 45 extinct worlds ---------- */
   (function () {
     const hostR = document.getElementById("rmix-chart");
-    const W = 760, H = 150, ml = 92, mr = 16, mt = 10, mb = 24, pw = W - ml - mr;
+    const W = 780, H = 150, ml = 140, mr = 20, mt = 10, mb = 24, pw = W - ml - mr;
     const lo = Math.log10(3e4), hi = Math.log10(2e6);
     const svg = R.el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Extinction step of the 45 extinct worlds, by R-mixed call" }, hostR);
     const X = (s) => ml + ((Math.log10(s) - lo) / (hi - lo)) * pw;

@@ -69,6 +69,27 @@ def pi1_conditions(B):
     return out
 
 
+def md_lists(md):
+    """python-markdown needs a blank line before a list and 4-space nesting; the card uses neither."""
+    out, prev, saw_blank = [], "", False
+    for line in md.split("\n"):
+        n = len(line) - len(line.lstrip(" "))
+        if n:
+            line = " " * (2 * n) + line.lstrip(" ")
+        is_item = line.lstrip(" ").startswith("- ")
+        prev_listy = prev.lstrip(" ").startswith("- ") or prev.startswith(" ")
+        prev_item = prev.lstrip(" ").startswith("- ")
+        if is_item and n == 0 and prev.strip() and (not prev_listy or (prev.startswith(" ") and not prev_item and saw_blank)):
+            out.append("")
+        if is_item and n == 0:
+            saw_blank = False
+        elif not line.strip():
+            saw_blank = True
+        out.append(line)
+        prev = line
+    return "\n".join(out)
+
+
 def card_html(B):
     src = os.path.join(B.TANGO, "cards", "parasitism")
     dst = os.path.join(B.HERE, "img", "p7")
@@ -80,6 +101,14 @@ def card_html(B):
     with open(os.path.join(B.TANGO, "cards", "parasitism.md")) as f:
         md = f.read()
     md = md.split("\n", 1)[1]  # drop the card's own title; the page gives one
+    # the website omits the card's descriptive summary of the 12 runs (plots, tables, mechanisms, caveats kept)
+    a = md.index("#### Summary of the 12 runs")
+    md = md[:a] + md[md.index("### 3.2 Cross-check against the confirmatory extract"):]
+    md = md.replace("The large intermediates (`invitro.tsv.gz`, the per-run extracts) are on aida in\n"
+                    "`~/gpuruns/tango/cards/parasitism/`.",
+                    "The large intermediates (`invitro.tsv.gz`, the per-run extracts) are kept on the run host, not in the repo.")
+    assert "~/" not in md
+    md = md_lists(md)
     md = md.replace("![dynamics](parasitism/", "![Share of exact copies by label per 100k-step window, one WORLD1 125×100 run per founder × condition (card section 3).](parasitism/")
     md = md.replace("](parasitism/", "](img/p7/")
     md = md.replace("`parasitism/dynamics_late.tsv`", "[dynamics_late.tsv](img/p7/dynamics_late.tsv)")
@@ -117,6 +146,10 @@ def build(B):
     B.write_csv("observations_card_late.csv", rows[0], rows[1:])
 
     calls = collections.Counter(r["call"] for r in S)
+    capped = [r for r in S if r["cover"] < 0.5]
+    assert all(r["ex"] == 40 for r in capped)
+    cs = [r["w"] for r in capped if r["call"] == "self-copying"]
+    capped_self = (f"; {len(cs)} of the {calls['self-copying']} self-copying worlds ({', '.join(cs)}) are among them" if cs else "")
     traced = "".join(
         f"<tr><td>{w}</td><td>{seqspan(s)} <span class='muted small'>({len(s)})</span></td><td class='num'>{n}</td>"
         f"<td>{rc}</td><td class='small'>{sw}</td><td class='small'>{rd}</td></tr>" for w, s, n, rc, sw, rd in TRACED)
@@ -142,10 +175,15 @@ figure.fig figcaption {{ color: #444; font-size: 12.5px; margin-top: 6px; }}
 <p class="lede">Measurements made beside the main analyses, each with its source. All are exploratory (made after the runs,
 not pre-registered) unless stated.</p>
 <p class="small toc"><a href="#p16">P16 strand use</a><a href="#orig">orig strand traces and survey</a>
-<a href="#pi1">pi1's self-made helpers</a><a href="#card">Parasitism property card</a></p>
+<a href="#pi1">pi1's self-made helpers</a><a href="card.html">Parasitism property card (own page)</a></p>
 
 <section class="card" id="p16">
-<h3>P16 in I2R2W2F2: measured strand use</h3>
+<h3>P16 strand use in the standard condition (I2R2W2F2)</h3>
+{B.scope("Exploratory", "Confirmatory runs (t2c)", "I2R2W2F2", "Survivors only", "C3 windows: 10k ending 1.5M, 1.75M, 2M")}
+<p class="note">Three different measurements appear on this page and should not be confused: (a) the <b>founder's I–R level in
+vitro</b> (<code>irmap.py</code>: the founder reacting with a copy of itself); (b) <b>strand use in arena reactions</b>, from
+<code>exec.tsv</code> (which strand I and R were on in each logged reaction); (c) <b>same-species copying</b> (the executor's
+species is the copied species), which does not say which strand supplied the template.</p>
 <p class="note">Founder in vitro (<code>irmap_P16</code>): I2R2W2F2 is <b>other/act</b> (I on the active, R on the passive at every
 <code>=</code>, 5 seeds). In the arena, the confirmatory survivors' placed exact copies of abundant species, in the three C3 windows
 (10k steps ending at 1.5M, 1.75M and 2M), from <code>exec.tsv</code>: R and I strand codes. Source: post-hoc note in
@@ -157,14 +195,18 @@ not pre-registered) unless stated.</p>
 <div id="strand-legend"></div>
 <div id="strand-table"></div>
 <p class="note">Codes: a = the active's strand, p = the passive's, m = visited both strands during the reaction (exec.tsv records
-every strand R visited, not where the product was read), – = no copy instruction ran. Per world: all 40 P16 survivors ≥ 0.989
+every strand R visited, not where the product was read), – = no copy instruction ran. Bars are drawn at the values in the source
+table, not rescaled: orig's R shares (a, p, m) sum to 0.972, and the grey segment is the remaining 0.028, which the source table
+does not allocate to a, p or m (orig's I row gives 0.029 with no copy instruction). Per world: all 40 P16 survivors ≥ 0.989
 same/act; the largest departures are same/pas 0.011 (WORLD3 RND06) and no copy instruction 0.010 (WORLD3 RND15).</p>
-<p class="note">{B.pend("pending")} <b>When the switch happens.</b> The founder measures other/act and the survivors at 1.5–2M copy
-same/act; the time at which each world's copying changes over has not been measured yet.</p>
+<p class="note">{B.pend("not measured")} <b>Earlier in the runs.</b> Two points are measured: the founder in vitro (other/act) and the
+survivors' arena copies at 1.5M–2M (same/act 0.999). Strand use before 1.5M has not been measured, so when and how the change
+happens in each world is not known.</p>
 </section>
 
 <section class="card" id="orig">
 <h3>orig in I2R2W2F2: strand traces and the executor survey</h3>
+{B.scope("Exploratory", "Confirmatory runs (t2c) + in-vitro traces", "orig, I2R2W2F2", "Survivors only", "10k window ending at 2M")}
 <p class="note">Confirmatory runs, read-only. In exec.tsv most of orig's standard survivors' copies have R coded mixed (0.846, table
 above). The rmix probe traced dominant executors in vitro (local <code>smol-react --steptrace</code>, POINTERS 2222, mutation off,
 seeds 1–3, identical traces on every seed). Source: <code>experiments/tango/rmix/README.md</code>.</p>
@@ -185,6 +227,7 @@ Arena check (<code>who.py</code>): the three R-mixed executors' copies with a di
 1970 / 1792 times and the active 0 / 0 / 0.</p>
 
 <h4 style="margin:16px 0 4px">All 35 survivors</h4>
+{B.scope("Exploratory", "Confirmatory runs (t2c)", "orig, I2R2W2F2", "Survivors only (35)", "10k window ending at 2M")}
 <p class="note">In each world, the executors that together made ≥ 50% of the exact copies in the window ending at 2M (at most 40),
 each traced with itself (and with its most frequent partner when that is another species). Class from the exact copy:
 <b>partner-copier</b> (every product symbol read from the passive), <b>self-copier</b> (from the active), <b>cut release</b>
@@ -192,6 +235,9 @@ each traced with itself (and with its most frequent partner when that is another
 Deviation: copies with I mixed or no copy instruction are attributed to the active. World call: partner-copying if partner share
 ≥ 0.8 of partner + self, self-copying if ≤ 0.2. Calls: partner-copying {calls['partner-copying']}, self-copying
 {calls['self-copying']}, no copiers {calls['no copiers']}.</p>
+<p class="note"><b>Coverage below 50%:</b> {len(capped)} of the 35 worlds reach the 40-executor cap before the listed executors cover
+50% of the window's exact copies: {', '.join(f"{r['w']} ({r['cover']:.3f})" for r in capped)}. Their calls rest on
+the listed executors only{capped_self}.</p>
 <div class="chart" id="survey-chart"></div>
 <div id="survey-legend"></div>
 <div id="survey-table"></div>
@@ -209,6 +255,7 @@ copy instruction (3,488), none on the passive, while the post-hoc note's per-wor
 
 <section class="card" id="pi1">
 <h3>pi1: self-made helpers in the 8 added I0 conditions</h3>
+{B.scope("Exploratory", "Batch 2 (pi1 arm) + in-vitro probe", "8 I0 conditions added 18 Dec", "All worlds; two traced per condition", "0–2M")}
 <p class="note">T1 called these 8 conditions non-viable (pi1's reaction with itself releases no exact copy); in the arena 308 of 320
 worlds are alive at 2M. Probe of 18 Dec: <code>t2b2/pi1_nv/</code> and TANGO_PLAN (“pi1: the 8 T1-non-viable I0 conditions”).
 Level = pi1's in-vitro level (<code>irmap_pi1</code>).</p>
@@ -255,10 +302,10 @@ detect this route; P16 (80 worlds) and S16 (33) also have survivors outside thei
 </section>
 
 <section class="card" id="card">
-<h3>Parasitism property card (pilot): machinery parasitism vs catalytic self-copying</h3>
-<p class="note">Pilot card for Susan (17 Dec), reproduced from <code>experiments/tango/cards/parasitism.md</code>. The
-executor-aware definitions and the dynamics labelling are our own construction (exploratory); one run per cell.</p>
-<div class="card-md">{card}</div>
+<h3>Parasitism property card (pilot)</h3>
+{B.scope("Exploratory", "Confirmatory runs (t2c)", "12 selected runs, one per founder × condition", "Survivors only", "0–2M, 100k windows")}
+<p class="note">Machinery parasitism vs catalytic self-copying: the 2021 definitions, an executor-aware version, two traced
+reactions and the dynamics in 12 runs. It has its own page: <a href="card.html"><b>open the parasitism property card →</b></a></p>
 </section>
 
 <section class="card">
@@ -274,3 +321,16 @@ executor-aware definitions and the dynamics labelling are our own construction (
     with open(os.path.join(B.HERE, "assets", "p7.js")) as f:
         script = f.read()
     B.page("observations.html", "Observations", body, data, script)
+    style = body[body.index("<style>"):body.index("</style>") + 8]
+    cbody = style + f"""
+<p class="small"><a href="observations.html">← 7 Observations</a></p>
+<h2>Parasitism property card (pilot)</h2>
+{B.scope("Exploratory", "Confirmatory runs (t2c)", "12 selected runs, one per founder × condition", "Survivors only", "0–2M, 100k windows")}
+<p class="lede">Machinery parasitism vs catalytic self-copying. Pilot card (17 Dec), reproduced from
+<code>experiments/tango/cards/parasitism.md</code> without its summary subsection. The executor-aware definitions and the dynamics
+labelling are our own construction (exploratory); one run per cell.</p>
+<section class="card"><div class="card-md">{card}</div></section>
+<section class="card"><h3>Downloads</h3><p class="dl"><a href="downloads/observations_card_late.csv">observations_card_late.csv</a>
+<a href="img/p7/dynamics_series.tsv">dynamics_series.tsv</a></p></section>
+"""
+    B.page("card.html", "Parasitism property card", cbody)

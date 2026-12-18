@@ -39,7 +39,18 @@
     return t;
   };
   R.data = (id) => JSON.parse(document.getElementById(id).textContent);
-  R.pct = (a, n) => (n ? Math.round((100 * a) / n) + "%" : "–");
+  /* never round a non-zero share to 0% or a non-complete share to 100% */
+  R.pct = (a, n) => {
+    if (!n) return "–";
+    if (a === 0) return "0%";
+    if (a === n) return "100%";
+    const p = (100 * a) / n;
+    let s = Math.round(p);
+    if (s > 0 && s < 100) return s + "%";
+    if (p < 0.1) return "<0.1%";
+    if (p > 99.9) return ">99.9%";
+    return p.toFixed(1) + "%";
+  };
   R.fmt = (x) => (x === null || x === undefined || x === "" ? "–" : Number(x).toLocaleString("en-GB"));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   R.esc = esc;
@@ -159,14 +170,15 @@
         R.text(svg, x + cw / 2, y + ch / 2 + 14, `${R.fmt(v.a)} / ${R.fmt(v.n)}`, {
           "text-anchor": "middle", style: `fill:${ink};font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none;opacity:.9`,
         });
-        R.hover(rect, () => R.tipRows(`${esc(r.label)} · ${esc(c.label)}`, [["alive / worlds", `${R.fmt(v.a)} / ${R.fmt(v.n)} (${R.pct(v.a, v.n)})`]].concat(v.tip || [])));
+        R.hover(rect, () => R.tipRows(`${esc(r.label)} · ${esc(c.label)}`, [[v.label || "alive / worlds", `${R.fmt(v.a)} / ${R.fmt(v.n)} (${R.pct(v.a, v.n)})`]].concat(v.tip || [])));
       });
     });
     return svg;
   };
 
   /* ---------- pan / zoom for a large SVG ---------- */
-  R.zoomable = (wrap, svg, W, H) => {
+  R.zoomable = (wrap, svg, W0, H0) => {
+    let W = W0, H = H0;
     let vb = { x: 0, y: 0, w: W, h: H };
     const set = () => svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     const fit = () => { vb = { x: 0, y: 0, w: W, h: H }; set(); };
@@ -203,6 +215,7 @@
     fit();
     return {
       fit,
+      resize: (w, h) => { W = w; H = h; fit(); },
       zoom: (k) => zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, k),
       focus: (x, y, w, h) => { const m = 12; vb = { x: x - m, y: y - m, w: w + 2 * m, h: h + 2 * m }; set(); },
     };

@@ -155,19 +155,24 @@ tr.grp td {{ background: var(--page); padding-top: 10px; }}
 <h2>Pre-registered tests</h2>
 <p class="lede">The 18 confirmatory tests (contrasts C1–C4) fixed in <code>docs/tango_confirmatory.md</code> on 16 Dec 2026 before the
 confirmatory runs, computed on those runs only (560 worlds, fresh seeds; page 2). Every other analysis in this report is exploratory.
-Outcome: {n_conf} confirmed, {n_no} not confirmed, {n_nt} not testable.</p>
+Of 18 pre-registered contrasts, {n_conf} met the specified Holm-adjusted significance criterion, {n_no} did not, and {n_nt} had
+insufficient survivors for testing.</p>
 
 <section class="card">
 <h3>Decision rule</h3>
+{B.scope("Pre-registered", "Confirmatory runs", "560 worlds, fresh seeds", "C1, C4: all worlds; C2, C3: survivors with a measurement")}
 <p class="note">Holm correction across all 18 tests at family-wise α = 0.05. A test is <b>confirmed</b> if and only if its
 Holm-adjusted p is &lt; 0.05 (amendment 2): the exact McNemar p for C1, the permutation p for C2–C4. The 95% interval
 (resampling whole seed blocks within founder and layout, 10,000 resamples) is reported as the effect's uncertainty and does
 not decide a test. A C2 or C3 contrast with fewer than 10 survivors in either arm is <b>not testable</b> and enters Holm with p = 1
-(amendment 1). Under this rule <code>C4-P16-S16</code>, whose interval excludes 0, has Holm p 0.187 and is not confirmed.</p>
+(amendment 1). Under this rule <code>C4-P16-S16</code>, whose interval excludes 0, has Holm p 0.187 and is not confirmed.
+The labels “confirmed” and “not confirmed” on this page mean only that a test did or did not meet this pre-registered
+criterion.</p>
 </section>
 
 <section class="card">
 <h3>Effects and 95% intervals</h3>
+{B.scope("Pre-registered", "Confirmatory runs", "560 worlds; C2: 351 survivors with a late parasitic share; C3: 365 with a measured executor share", "C2, C3: 1.5M–2M steps")}
 <p class="note">Every effect is a difference of shares, A − B, on one scale (−1 to +1). Not-testable tests have a point estimate and
 no interval (hollow marker). The decision is the label at the right.</p>
 <div class="chart forest" id="forest"></div>
@@ -176,6 +181,7 @@ no interval (hollow marker). The decision is the label at the right.</p>
 
 <section class="card">
 <h3>All 18 tests</h3>
+{B.scope("Pre-registered", "Confirmatory runs", "560 worlds, fresh seeds")}
 <div class="tablewrap"><table class="data">
 <thead><tr><th>test</th><th>founder</th><th>A</th><th>B</th><th>n</th><th class="num">effect A − B</th><th class="num">95% interval</th>
 <th class="num">p</th><th class="num">Holm p</th><th>decision</th></tr></thead>
@@ -223,6 +229,7 @@ piece of a reactant cut loose without being written. Those with no copy instruct
 
 <section class="card">
 <h3>Sensitivity check: C3 without cut releases</h3>
+{B.scope("Exploratory", "Confirmatory runs", "orig, sr4, P16", "203 survivors", "C3 windows")}
 <p class="note">Exploratory, 17 Dec, after the results; changes no test or decision (<code>experiments/tango/rmix/</code>, “C3 sensitivity”).
 The C3 endpoints recomputed for orig, sr4 and P16 (203 survivors) with every (condition, active, passive, product) combination dropped
 that smol-react (seeds 1–3) shows as a cut release on every seed that made it. With nothing dropped the code reproduces

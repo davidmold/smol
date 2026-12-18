@@ -174,6 +174,17 @@ def write_csv(name, header, rows):
         w.writerows(rows)
 
 
+def scope(*parts):
+    """Scope caption for a chart: scope("Exploratory", "Batches 1–2", "T1-viable conditions", "Survivors only",
+    "1.5M–2M steps"). The first part is the kind (Exploratory / Pre-registered / Design); keep the order:
+    kind · runs · conditions · worlds · window."""
+    out = []
+    for i, p in enumerate(parts):
+        cls = ' class="kind-confirmatory"' if i == 0 and p.lower().startswith("pre-registered") else ""
+        out.append(f"<span{cls}>{html.escape(p)}</span>")
+    return f'<div class="scope" aria-label="scope">{"".join(out)}</div>'
+
+
 def pend(text="pending"):
     return f'<span class="pending">{html.escape(text)}</span>'
 
@@ -262,7 +273,7 @@ def overview(grid, confl):
 <h2>Overview</h2>
 <p class="lede">Every condition fixes each of Stringmol's four pointers (I, R, W, F) on one strand of a bound
 pair or leaves it toggleable, and each founder replicator is run in every condition. This report lays out
-what was run and what was measured. Pages 1 and 2 are built; the rest follow.</p>
+what was run and what was measured.</p>
 
 <section class="card">
 <h3>Conditions: 81 pointer settings</h3>
@@ -335,9 +346,9 @@ It is left out of the main tables; its survival is in a separate table on page 2
 <tr><td>2</td><td><a href="survival.html">Survival</a></td><td>survival at 2M by founder × I–R level; every founder × condition × layout (zoomable); confirmatory runs</td><td></td></tr>
 <tr><td>3</td><td>{plink('deaths.html', 'Deaths')}</td><td>extinction timing per arm; the boom analysis per arm; the orig first-pass check on dead and surviving worlds</td><td>{pend('pi1 36-condition rerun')}</td></tr>
 <tr><td>4</td><td>{plink('survivors.html', 'Survivors')}</td><td>parasitic share by kind; same-species copying; reciprocal copying; regimes and copy networks per arm</td><td>{pend('pi1 36-condition rerun')}</td></tr>
-<tr><td>5</td><td>{plink('sh2024.html', 'Stepney &amp; Hickinbotham (2024) measures')}</td><td>QNN, species counts, reaction classes, beside the published values</td><td>{pend('pi1 36-condition rerun')}</td></tr>
+<tr><td>5</td><td>{plink('sh2024.html', 'Stepney &amp; Hickinbotham (2024) measures')}</td><td>QNN, species counts, reaction classes, beside the published values (confirmatory founders)</td><td></td></tr>
 <tr><td>6</td><td>{plink('tests.html', 'Pre-registered tests')}</td><td>the 18 confirmatory tests: intervals, decisions, post-hoc notes, sensitivity checks</td><td></td></tr>
-<tr><td>7</td><td>{plink('observations.html', 'Observations')}</td><td>P16's switch to self-copying; orig strand traces and the first-pass survey; pi1's self-made helpers; the parasitism property card</td><td>{pend('P16 switch timing')}</td></tr>
+<tr><td>7</td><td>{plink('observations.html', 'Observations')}</td><td>P16 strand use in the standard condition; orig strand traces and the first-pass survey; pi1's self-made helpers; the parasitism property card</td><td>{pend('P16: when the strand use changes')}</td></tr>
 <tr><td>8</td><td>{plink('definitions.html', 'Definitions')}</td><td>every measure and term in one place</td><td></td></tr>
 <tr><td>9</td><td>{plink('open.html', 'Open checks &amp; downloads')}</td><td>what is still being checked; CSV for each page</td><td></td></tr>
 </tbody></table>
@@ -347,9 +358,10 @@ It is left out of the main tables; its survival is in a separate table on page 2
 <h3>Pending</h3>
 <ul class="note" style="margin:6px 0 0;padding-left:20px">
 <li>{pend()} <b>pi1 analysis with 36 conditions</b> (the 28 T1-viable plus the 8 added): running on aida since 18 Dec 13:53 UTC.
-Until it finishes, pi1's per-arm analyses (pages 3–5) show the 28-condition version. pi1's survival counts
+Until it finishes, pi1's per-arm analyses (pages 3–4) show the 28-condition version. pi1's survival counts
 (page 2) are final.</li>
-<li>{pend()} <b>P16's switch to self-copying</b>: when it happens in each world (page 7).</li>
+<li>{pend()} <b>P16 strand use in the standard condition</b>: the founder measures other/act in vitro and the late
+survivors copy same/act in the arena; when each world's strand use changes is not measured (page 7).</li>
 </ul>
 </section>
 """
@@ -406,6 +418,7 @@ conditions, 20 seeds per layout. Then the confirmatory runs (fresh seeds), and s
 <p class="note">Each condition takes the I–R level measured for that founder in that condition (Overview); every condition has
 one. Default: the T1-viable conditions, with pi1's 8 added conditions included (they can be left out).
 “All 81” also counts the conditions where the founder cannot copy itself.</p>
+<div class="scope" id="lv-scope"></div>
 <div class="controls" id="lv-controls"></div>
 <div class="chart" id="lv-chart"></div>
 <div id="lv-legend"></div>
@@ -414,9 +427,10 @@ one. Default: the T1-viable conditions, with pi1's 8 added conditions included (
 
 <section class="card">
 <h3>Every founder × condition × layout</h3>
+{scope("Exploratory", "Batches 1–2 (20 seeds per layout)", "All 81 conditions", "All worlds: alive at 2M")}
 <p class="note">One 9 × 9 panel per founder and layout: rows I and R, columns W and F. Cell colour = share of worlds alive at 2M;
 the number is how many (of 20). A dot marks a T1-viable condition; a ring marks pi1's 8 added
-conditions. Scroll to zoom, drag to pan, or pick a panel.</p>
+conditions. One layout at a time by default (or both); scroll to zoom, drag to pan, or pick a panel.</p>
 <div class="controls" id="grid-controls"></div>
 <div class="zoomwrap" id="grid-wrap"></div>
 <div id="grid-legend"></div>
@@ -425,6 +439,7 @@ conditions. Scroll to zoom, drag to pan, or pick a panel.</p>
 
 <section class="card">
 <h3>Confirmatory runs</h3>
+{scope("Pre-registered runs", "Confirmatory (fresh seeds)", "12 conditions", "All 560 worlds: alive at 2M")}
 <p class="note">Fresh seeds (Overview, Runs), 40 worlds per condition per layout for orig and 20 for the others. Conditions by role:
 <code>I2R0W2F2</code> fixes R on the partner, <code>I2R1W2F2</code> fixes R on the own strand, <code>I0R1W2F2</code> fixes I on the
 partner and R on the own strand, <code>I2R2W2F2</code> is standard.</p>
@@ -435,6 +450,7 @@ partner and R on the own strand, <code>I2R2W2F2</code> is standard.</p>
 
 <section class="card">
 <h3>simon3 {pend('partial')}</h3>
+{scope("Exploratory", "Batch 2, RND01–10, partial", "Conditions with a finished world", "Finished worlds: alive at 2M")}
 <p class="note">RND01–10 only, stopped when the disk filled on 15 Dec and not rerun: finished worlds (alive or extinct) by
 I–R level, alive / finished. Conditions with no finished world are left out.</p>
 {simon3_table(sgrid)}

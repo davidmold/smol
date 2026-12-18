@@ -43,7 +43,7 @@ def parse_boom(path):
     out = {"scope": scope, "definition": lines[1], "rows": [], "cmh": {}, "strata": {}}
     for ln in lines:
         if ln.startswith("excluded booms:"):
-            out["excluded"] = ln
+            out["excluded"] = dict((k, int(v)) for k, v in re.findall(r"'(\w+)': (\d+)", ln))
         elif ln.startswith("extinct worlds without a fatal boom:"):
             out["nofatal"] = ln.split(":", 1)[1].strip()
         elif ln.startswith("first booms, parasitic share rose by the peak:"):
@@ -76,7 +76,29 @@ def parse_boom(path):
             st.append(m.groups())
         out["strata"][kind] = st
     assert set(out["cmh"]) == {"first", "all"}, path
+    m = re.match(r"worlds in scope: (\d+) \((\d+) (?:T1-viable )?conditions.*?\); alive (\d+), extinct (\d+)", scope)
+    out["sc"] = dict(zip(("worlds", "conds", "alive", "extinct"), map(int, m.groups())))
+    m = re.search(r"extinct before ever reaching 500 molecules \(no run-up analysed\): (\d+)", scope)
+    out["sc"]["early"] = int(m.group(1)) if m else None
+    assert "/" not in str(out["sc"])
     return out
+
+
+def scope_prose(a):
+    sc = a["sc"]
+    t = (f"{sc['worlds']:,} worlds in scope ({sc['conds']} conditions × 2 layouts × 20 seeds): alive {sc['alive']:,}, "
+         f"extinct {sc['extinct']:,}.")
+    if sc["early"] is not None:
+        t += f" Extinct before ever reaching 500 molecules (no run-up analysed): {sc['early']}."
+    return t
+
+
+def excluded_prose(a):
+    ex = a.get("excluded", {})
+    parts = [f"{ex.get('fall', 0)} “fall” (a later boom inside a fatal fall)",
+             f"{ex.get('unresolved', 0)} “unresolved” (an extinct world's boom that never recovered but peaked more "
+             "than 200k steps before extinction)"]
+    return "Booms left out: " + "; ".join(parts) + "."
 
 
 def boom_html(B, arms_data):
@@ -152,7 +174,7 @@ def boom_html(B, arms_data):
                        f"</tr></thead><tbody>{srows}</tbody></table></details>")
         pnote = f"<p class='note'>{B.pend('pending')} {esc(pending)}.</p>" if pending else ""
         panels += f"""<div class="boom-arm" data-arm="{fk}" hidden>
-{pnote}<p class="note"><b>Scope:</b> {esc(a['scope'])}<br>{esc(a['excluded'])}<br>
+{pnote}<p class="note"><b>Scope:</b> {esc(scope_prose(a))}<br>{esc(excluded_prose(a))}<br>
 Extinct worlds without a fatal boom: {esc(a['nofatal'])}. Peak-size quartiles of this arm's booms: {esc(', '.join(a['pbins']))}.</p>
 {tab}
 <p class="note">{esc(a['fisher'])}</p>
@@ -160,7 +182,7 @@ Extinct worlds without a fatal boom: {esc(a['nofatal'])}. Peak-size quartiles of
 {cmhtab}
 {strata}
 <figure style="margin:14px 0 0"><img src="img/p3/booms_first_{fk}.png" alt="First booms, {esc(lab)}: median shares around the population peak, fatal and survived, one row per peak-size quartile" style="width:100%;max-width:1100px;border:1px solid var(--ring);border-radius:6px;background:#fff">
-<figcaption class="note">First booms, {esc(lab)}: population / peak and the shares of productive reactions (parasitic, cross-family, same-family) and of non-copier molecules, median with IQR band, from 40k steps before to 40k after the peak; one row per peak-size quartile; survived blue, fatal orange (figure from the analysis, <code>{esc(d)}/boom_trajectories_first.png</code>).</figcaption></figure>
+<figcaption class="note">First booms, {esc(lab)}: population / peak and the shares of productive reactions (parasitic, cross-family, same-family) and of non-copier molecules, median with IQR band, from 40k steps before to 40k after the peak; one row per peak-size quartile; survived blue, fatal orange (figure from the analysis, <code>experiments/tango/{esc(d)}/boom_trajectories_first.png</code>).</figcaption></figure>
 </div>"""
     return overview, panels
 
@@ -330,6 +352,8 @@ def build(B):
 .panels {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px 18px; }}
 .panels .ptitle {{ font-weight: 650; font-size: 14px; }}
 .panels .psub {{ color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }}
+.panels svg {{ max-width: 100%; height: auto; }}
+.seg-off {{ opacity: 0.4; pointer-events: none; }}
 </style>
 <h2>Deaths</h2>
 <p class="lede">When worlds go extinct, the boom analysis of each arm, and the first-pass check on orig's standard-condition
@@ -338,9 +362,11 @@ extinction steps are final.</p>
 
 <section class="card">
 <h3>Extinction timing</h3>
+<div id="ext-scope"></div>
 <p class="note">Extinction step = the step at which the world's last molecule is gone (log.txt). One panel per founder, bars = number of
 extinct worlds per bin of the extinction step (log scale; each panel has its own vertical scale). Default scope as on page 2:
-T1-viable conditions, with pi1's 8 added conditions.</p>
+T1-viable conditions, with pi1's 8 added conditions. The I–R level control uses the founder's in-vitro I–R level of each
+condition.</p>
 <div class="controls" id="ext-controls"></div>
 <div class="panels" id="ext-panels"></div>
 <div id="ext-table"></div>
@@ -348,12 +374,13 @@ T1-viable conditions, with pi1's 8 added conditions.</p>
 
 <section class="card">
 <h3>Booms: parasite rise in fatal and survived booms</h3>
+{B.scope("Exploratory", "Batches 1–2", "Each arm's analysed conditions (orig 16 T1-viable; pi1 28)", "All worlds in scope", "Booms of ≥ 500 molecules")}
 <p class="note">Per arm, every world in that arm's analysed conditions (orig: batch 1, the 16 T1-viable conditions; the others: batch 2,
 their viable lists). Definitions as printed by the analysis:</p>
 <p class="note" style="border-left:3px solid var(--grid);padding-left:10px">{esc(definition)}</p>
 <p class="note">Shares are of productive reactions (parasitic, cross-family parasitic, same-family parasitic: in-vitro reaction classes;
-see Definitions) and of molecules (non-copier), over the 5k steps up to each point. up50 = the last point below half the peak
-before it.</p>
+see Definitions) and of molecules (non-copier), over the 5k steps up to each point. up50 = the first population sample
+(every 1,000 steps) after the last sample below half the peak, within the 200k steps before the peak.</p>
 <h4 style="margin:12px 0 4px">First booms, all arms (within the CMH strata)</h4>
 {boom_overview}
 <h4 style="margin:18px 0 4px">One arm</h4>
@@ -363,6 +390,7 @@ before it.</p>
 
 <section class="card">
 <h3>orig, standard condition: the R-mixed first pass in surviving and extinct worlds</h3>
+{B.scope("Exploratory", "Confirmatory runs", "orig I2R2W2F2", "All 80 worlds: 35 survived, 45 extinct", "One 10k-step window per world")}
 {rmix_html}
 </section>
 

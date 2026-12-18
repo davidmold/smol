@@ -216,12 +216,13 @@ ol.dev li {{ margin-bottom: 4px; }}
 </style>
 <h2>Stepney &amp; Hickinbotham (2024) measures</h2>
 <p class="lede">The generic open-endedness measures of Stepney &amp; Hickinbotham, “On the Open-endedness of Detecting
-Open-endedness” (Artificial Life 30(3):390–416, 2024), computed on the 560 confirmatory worlds and, with the same code, on their 8
-published runs (2021 archive). {exp} Not part of the pre-registered analysis; no tests. Code and tables:
+Open-endedness” (Artificial Life 30(3):390–416, 2024), computed on the 560 confirmatory worlds (founders orig, sr4, P16, S16; pi1
+and sr4pad were not in the confirmatory runs, so they are not on this page) and, with the same code, on their 8 published runs (2021 archive). {exp} Not part of the pre-registered analysis; no tests. Code and tables:
 <code>experiments/tango/oe_generic/</code>; the measure-by-measure mapping: <code>oe_inventory.md</code>.</p>
 
 <section class="card">
 <h3>What was computed</h3>
+{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "orig, sr4, P16, S16", "0–2M steps")}
 <div class="tablewrap"><table class="data"><thead><tr><th>measure</th><th>as computed here</th><th>their figure / table</th></tr></thead><tbody>
 <tr><td><b>QNN</b> evolutionary activity</td><td>Record points every 20k steps (101 points, 0–2M). p(i,t) = species i's share of molecules;
 per point, the sum over species whose share rose of (p(i,t) − p(i,t−1))². Total over the run, 1st half (points 1–50), 2nd half (51–100).</td><td>Figs 1–2</td></tr>
@@ -255,6 +256,7 @@ I2R2W2F2 checkpoints (2,091,864 directed reactions): same class in 99.92% of obs
 
 <section class="card">
 <h3>Published comparison: orig I2R2W2F2 survivors and the published runs</h3>
+{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "orig I2R2W2F2", f"survivors only: {len(og)} worlds, both layouts", "0–2M steps")}
 <p class="note">The orig founder under the standard condition is the setup closest to theirs. Median [IQR] over worlds; Tango survivors
 n = {len(og)} (both layouts), published runs n = {len(pub)}.</p>
 <div class="tablewrap"><table class="data" style="max-width:820px"><thead><tr><th>measure</th><th class="num">Tango orig I2R2W2F2 survivors</th>
@@ -263,6 +265,7 @@ n = {len(og)} (both layouts), published runs n = {len(pub)}.</p>
 
 <section class="card">
 <h3>QNN by founder and condition</h3>
+{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "12 founder × condition cells", "survivors (367) or all 560 worlds: see the control", "0–2M steps")}
 <p class="note">One dot per world; colour = layout. Bar = median of the row (both layouts). The bottom row is the 8 published runs.
 Hover a dot for the world, a row label for median [IQR] per layout.</p>
 <div class="controls" id="q-controls"></div>
@@ -273,6 +276,7 @@ Hover a dot for the world, a row label for median [IQR] per layout.</p>
 
 <section class="card">
 <h3>Species counts and population</h3>
+{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "12 founder × condition cells", "survivors (367) or all 560 worlds: see the control", "0–2M steps")}
 <p class="note">As above, one dot per world. Measures per half run use record points 2–50 (1st half) and 51–100 (2nd half).</p>
 <div class="controls" id="s-controls"></div>
 <div class="chart" id="s-chart"></div>
@@ -282,6 +286,7 @@ Hover a dot for the world, a row label for median [IQR] per layout.</p>
 
 <section class="card">
 <h3>Reaction classes</h3>
+{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "12 founder × condition cells", "survivors or all worlds alive at a checkpoint: see the control", "100k checkpoints, 0–2M")}
 <p class="note">Median over worlds of each world's share of observed reactions (100k checkpoints). Colour = share (0–100%).
 A reaction can count in more than one class (replicating overlaps parasitic and mutual), so a row does not sum to 100%.
 Toggles per reaction is a count, not a share.</p>
@@ -293,6 +298,7 @@ Toggles per reaction is a count, not a share.</p>
 
 <section class="card">
 <h3>QNN against a neutral shadow {exp}</h3>
+{B.scope("Exploratory", "Confirmatory runs", "12 founder × condition cells", "survivors only, layouts pooled", "0–2M steps")}
 <p class="note"><b>Our own construction</b>, not part of Stepney &amp; Hickinbotham's method (they use QNN because no neutral shadow is
 available). Bedau-style: the shadow keeps each world's population, new species (entering at their real count) and net births and deaths
 per grid interval, but who dies and who reproduces is independent of species. 10 replicates per world; shadow = their median. Primary grid

@@ -61,7 +61,7 @@
     t.innerHTML = "";
     const rows = [];
     ROWS.forEach((r) => { const g = grp(r); if (g) rows.push([FL[r.f], r.lv, g.n].concat(meta.classes.map((c) => (g[c.k] ? f2(g[c.k].med) : "–")))); });
-    R.tableView(t, "Table view (medians)", ["founder", "I–R level", "worlds"].concat(meta.classes.map((c) => c.label)), rows, [2, 3, 4, 5, 6, 7, 8]);
+    R.tableView(t, "Table view (medians)", ["founder", "founder's in-vitro I–R level", "worlds"].concat(meta.classes.map((c) => c.label)), rows, [2, 3, 4, 5, 6, 7, 8]);
   }
 
   /* ---------- box charts: panels of per-world distributions on 0..1 ---------- */
@@ -100,7 +100,7 @@
       cols.forEach((c) => { const q = c.get(g); row.push(q ? f2(q.med) : "–", q ? `${f2(q.q1)}–${f2(q.q3)}` : "–"); });
       rows.push(row);
     });
-    const hdr = ["founder", "I–R level", "worlds"];
+    const hdr = ["founder", "founder's in-vitro I–R level", "worlds"];
     cols.forEach((c) => hdr.push(`${c.label}: median`, `${c.label}: quartiles`));
     R.tableView(host, title, hdr, rows, [2]);
   }
@@ -122,7 +122,12 @@
       R.el("line", { x1: sx(v), x2: sx(v), y1: top - 4, y2: top + CONF_ROWS.length * rowh, stroke: v === 0 ? "var(--axis)" : "var(--grid)" }, svg);
       R.text(svg, sx(v), top + CONF_ROWS.length * rowh + 16, String(v), { class: "tick", "text-anchor": "middle" });
     });
-    R.text(svg, lbl, top - 10, CONF_LABEL[st.conf] + " (one dot per surviving world)", { class: "ttl" });
+    const inLay = conf.filter((x) => st.lay === "both" || x.l === st.lay);
+    const withV = inLay.filter((x) => x[st.conf] !== null);
+    R.text(svg, lbl, top - 10, `${CONF_LABEL[st.conf]}: one dot per surviving world with a value (${withV.length} of ${inLay.length} survivors)`, { class: "ttl" });
+    const byF = ["orig", "sr4", "P16", "S16"].map((f) => `${FL[f] || f} ${withV.filter((x) => x.f === f).length}/${inLay.filter((x) => x.f === f).length}`);
+    document.getElementById("p4-conf-counts").textContent = `Survivors with a value / survivors (${layName()}): ${byF.join(", ")}. ` +
+      (st.conf === "par" ? "No value: no late window (15–19) with at least 50% of products classified." : "No value: no measured exact copy of an abundant species in the three windows.");
     let prev = null;
     CONF_ROWS.forEach((r, i) => {
       const ws = conf.filter((x) => x.f === r.f && x.c === r.c && (st.lay === "both" || x.l === st.lay));
@@ -133,7 +138,8 @@
       }
       prev = r.f;
       const lv = ws.length ? ws[0].lv : "";
-      R.text(svg, lbl - 10, yc + 4, `${r.c} · ${lv} (${ws.length})`, { "text-anchor": "end", class: "tick" });
+      const nv = ws.filter((w) => w[st.conf] !== null).length;
+      R.text(svg, lbl - 10, yc + 4, `${r.c} · ${lv} (${nv}/${ws.length})`, { "text-anchor": "end", class: "tick" });
       const vals = ws.map((w) => w[st.conf]).filter((v) => v !== null).sort((a, b) => a - b);
       ws.forEach((w, k) => {
         const v = w[st.conf];
@@ -188,7 +194,7 @@
       rows.push([FL[r.f], r.lv, g.n].concat(meta.regimes.map((k) => g.reg[k] || 0), meta.regimes.map((k) => g.reg2[k] || 0),
         [g.onset, g.onset_med === null ? "–" : R.fmt(g.onset_med)]));
     });
-    R.tableView(t, "Table view", ["founder", "I–R level", "worlds"].concat(meta.regimes, meta.regimes.map((k) => `${k} (v2)`), ["two-family onset", "median onset step"]),
+    R.tableView(t, "Table view", ["founder", "founder's in-vitro I–R level", "worlds"].concat(meta.regimes, meta.regimes.map((k) => `${k} (v2)`), ["two-family onset", "median onset step"]),
       rows, [2, 3, 4, 5, 6, 7, 8, 9, 10]);
   }
   const lg = document.getElementById("p4-reg-legend");
@@ -204,7 +210,7 @@
       cell: (f, lv) => {
         const g = G[`${f}|${lv}|${st.lay}`];
         if (!g) return { a: 0, n: 0, empty: "no survivors" };
-        return { a: g.recip1, n: g.n, tip: [["layout", layName()], ["worlds with a family cycle", `${g.cycle} / ${g.n}`], ["worlds with a two-family onset", `${g.onset} / ${g.n}`]] };
+        return { a: g.recip1, n: g.n, label: "worlds with reciprocal family pairs / survivors", tip: [["layout", layName()], ["worlds with a family cycle", `${g.cycle} / ${g.n}`], ["worlds with a two-family onset", `${g.onset} / ${g.n}`]] };
       },
       cellW: 140, cellH: 46, labelW: 90, top: 50, aria: "Share of surviving worlds with a reciprocal family pair",
     });
@@ -216,7 +222,7 @@
       const g = grp(r);
       if (g) rows.push([FL[r.f], r.lv, g.n, g.recip1, g.cycle, g.fam_cross_exact ? f2(g.fam_cross_exact.med) : "–"]);
     });
-    R.tableView(t, "Table view", ["founder", "I–R level", "worlds", "≥ 1 reciprocal family pair", "family cycle", "cross-family exact copies, median"], rows, [2, 3, 4, 5]);
+    R.tableView(t, "Table view", ["founder", "founder's in-vitro I–R level", "worlds", "≥ 1 reciprocal family pair", "family cycle", "cross-family exact copies, median"], rows, [2, 3, 4, 5]);
   }
 
   function drawAll() {

@@ -31,10 +31,15 @@ figure.fig figcaption { color: #444; font-size: 12.5px; margin-top: 6px; }
 <p class="lede">Measurements made beside the main analyses, each with its source. All are exploratory (made after the runs,
 not pre-registered) unless stated.</p>
 <p class="small toc"><a href="#p16">P16 strand use</a><a href="#orig">orig strand traces and survey</a>
-<a href="#pi1">pi1's self-made helpers</a><a href="#card">Parasitism property card</a></p>
+<a href="#pi1">pi1's self-made helpers</a><a href="card.html">Parasitism property card (own page)</a></p>
 
 <section class="card" id="p16">
-<h3>P16 in I2R2W2F2: measured strand use</h3>
+<h3>P16 strand use in the standard condition (I2R2W2F2)</h3>
+<div class="scope" aria-label="scope"><span>Exploratory</span><span>Confirmatory runs (t2c)</span><span>I2R2W2F2</span><span>Survivors only</span><span>C3 windows: 10k ending 1.5M, 1.75M, 2M</span></div>
+<p class="note">Three different measurements appear on this page and should not be confused: (a) the <b>founder's I–R level in
+vitro</b> (<code>irmap.py</code>: the founder reacting with a copy of itself); (b) <b>strand use in arena reactions</b>, from
+<code>exec.tsv</code> (which strand I and R were on in each logged reaction); (c) <b>same-species copying</b> (the executor's
+species is the copied species), which does not say which strand supplied the template.</p>
 <p class="note">Founder in vitro (<code>irmap_P16</code>): I2R2W2F2 is <b>other/act</b> (I on the active, R on the passive at every
 <code>=</code>, 5 seeds). In the arena, the confirmatory survivors' placed exact copies of abundant species, in the three C3 windows
 (10k steps ending at 1.5M, 1.75M and 2M), from <code>exec.tsv</code>: R and I strand codes. Source: post-hoc note in
@@ -46,14 +51,18 @@ not pre-registered) unless stated.</p>
 <div id="strand-legend"></div>
 <div id="strand-table"></div>
 <p class="note">Codes: a = the active's strand, p = the passive's, m = visited both strands during the reaction (exec.tsv records
-every strand R visited, not where the product was read), – = no copy instruction ran. Per world: all 40 P16 survivors ≥ 0.989
+every strand R visited, not where the product was read), – = no copy instruction ran. Bars are drawn at the values in the source
+table, not rescaled: orig's R shares (a, p, m) sum to 0.972, and the grey segment is the remaining 0.028, which the source table
+does not allocate to a, p or m (orig's I row gives 0.029 with no copy instruction). Per world: all 40 P16 survivors ≥ 0.989
 same/act; the largest departures are same/pas 0.011 (WORLD3 RND06) and no copy instruction 0.010 (WORLD3 RND15).</p>
-<p class="note"><span class="pending">pending</span> <b>When the switch happens.</b> The founder measures other/act and the survivors at 1.5–2M copy
-same/act; the time at which each world's copying changes over has not been measured yet.</p>
+<p class="note"><span class="pending">not measured</span> <b>Earlier in the runs.</b> Two points are measured: the founder in vitro (other/act) and the
+survivors' arena copies at 1.5M–2M (same/act 0.999). Strand use before 1.5M has not been measured, so when and how the change
+happens in each world is not known.</p>
 </section>
 
 <section class="card" id="orig">
 <h3>orig in I2R2W2F2: strand traces and the executor survey</h3>
+<div class="scope" aria-label="scope"><span>Exploratory</span><span>Confirmatory runs (t2c) + in-vitro traces</span><span>orig, I2R2W2F2</span><span>Survivors only</span><span>10k window ending at 2M</span></div>
 <p class="note">Confirmatory runs, read-only. In exec.tsv most of orig's standard survivors' copies have R coded mixed (0.846, table
 above). The rmix probe traced dominant executors in vitro (local <code>smol-react --steptrace</code>, POINTERS 2222, mutation off,
 seeds 1–3, identical traces on every seed). Source: <code>experiments/tango/rmix/README.md</code>.</p>
@@ -74,6 +83,7 @@ Arena check (<code>who.py</code>): the three R-mixed executors' copies with a di
 1970 / 1792 times and the active 0 / 0 / 0.</p>
 
 <h4 style="margin:16px 0 4px">All 35 survivors</h4>
+<div class="scope" aria-label="scope"><span>Exploratory</span><span>Confirmatory runs (t2c)</span><span>orig, I2R2W2F2</span><span>Survivors only (35)</span><span>10k window ending at 2M</span></div>
 <p class="note">In each world, the executors that together made ≥ 50% of the exact copies in the window ending at 2M (at most 40),
 each traced with itself (and with its most frequent partner when that is another species). Class from the exact copy:
 <b>partner-copier</b> (every product symbol read from the passive), <b>self-copier</b> (from the active), <b>cut release</b>
@@ -81,6 +91,9 @@ each traced with itself (and with its most frequent partner when that is another
 Deviation: copies with I mixed or no copy instruction are attributed to the active. World call: partner-copying if partner share
 ≥ 0.8 of partner + self, self-copying if ≤ 0.2. Calls: partner-copying 31, self-copying
 3, no copiers 1.</p>
+<p class="note"><b>Coverage below 50%:</b> 5 of the 35 worlds reach the 40-executor cap before the listed executors cover
+50% of the window's exact copies: WORLD1 RND22 (0.383), WORLD1 RND23 (0.376), WORLD1 RND33 (0.273), WORLD3 RND07 (0.380), WORLD3 RND31 (0.339). Their calls rest on
+the listed executors only; 2 of the 3 self-copying worlds (WORLD1 RND23, WORLD1 RND33) are among them.</p>
 <div class="chart" id="survey-chart"></div>
 <div id="survey-legend"></div>
 <div id="survey-table"></div>
@@ -98,6 +111,7 @@ copy instruction (3,488), none on the passive, while the post-hoc note's per-wor
 
 <section class="card" id="pi1">
 <h3>pi1: self-made helpers in the 8 added I0 conditions</h3>
+<div class="scope" aria-label="scope"><span>Exploratory</span><span>Batch 2 (pi1 arm) + in-vitro probe</span><span>8 I0 conditions added 18 Dec</span><span>All worlds; two traced per condition</span><span>0–2M</span></div>
 <p class="note">T1 called these 8 conditions non-viable (pi1's reaction with itself releases no exact copy); in the arena 308 of 320
 worlds are alive at 2M. Probe of 18 Dec: <code>t2b2/pi1_nv/</code> and TANGO_PLAN (“pi1: the 8 T1-non-viable I0 conditions”).
 Level = pi1's in-vitro level (<code>irmap_pi1</code>).</p>
@@ -144,726 +158,10 @@ detect this route; P16 (80 worlds) and S16 (33) also have survivors outside thei
 </section>
 
 <section class="card" id="card">
-<h3>Parasitism property card (pilot): machinery parasitism vs catalytic self-copying</h3>
-<p class="note">Pilot card for Susan (17 Dec), reproduced from <code>experiments/tango/cards/parasitism.md</code>. The
-executor-aware definitions and the dynamics labelling are our own construction (exploratory); one run per cell.</p>
-<div class="card-md"><p><em>17 Dec 2026. Pilot card for Susan, in the style of Stepney &amp; Hickinbotham (2021), "What is a Parasite?
-Defining reaction and network properties in an open ended automata chemistry" (ISAL 2021,
-<code>stringmol/docs/isal_a_00413.pdf</code>). No new
-Stringmol runs: the examples come from the Tango confirmatory runs (<code>t2c</code>, 2M steps), the dynamics
-from their <code>exec.tsv</code> (EXECLOG). The executor-aware definitions and the dynamics labelling are our
-own construction (exploratory).</em></p>
-<p>The 2021 parasite clause has two branches, para2 and para1 (eqns 55, 56). In Stringmol as run in
-Tango they correspond to two different mechanisms:</p>
-<ul>
-<li><strong>machinery parasitism:</strong> the parasite P is copied by its partner R's code;</li>
-<li><strong>catalytic self-copying:</strong> P copies itself with its own code, and R only binds.</li>
-</ul>
-<p>The 2021 definitions are outcome-only, so they cannot tell these two apart. They line up with the
-branches only while the code runs on string1 (section 1.3). Where it doesn't (the I0 pointer
-setting, where I starts on the partner), para1 is machinery (section 3).</p>
-<h4>1. Definition</h4>
-<h5>1.1 The 2021 definitions (notation as in the paper)</h5>
-<div class="tablewrap"><table class="data">
-<thead>
-<tr>
-<th>symbol</th>
-<th>meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>A ⋗ B → [A′, B′] + L</td>
-<td>A binds B as <strong>string1</strong> (A's alignment is the one execution starts on); the outputs are the two (possibly altered) reactants plus the list of products L</td>
-</tr>
-<tr>
-<td>A ▶ B</td>
-<td>A cannot bind as string1 with B</td>
-</tr>
-<tr>
-<td>#X in […]</td>
-<td>the number of instances of string X in a list</td>
-</tr>
-</tbody>
-</table></div>
-<p>The definitions, quoted from the paper:</p>
-<ul>
-<li><strong>eqn 29:</strong> repl2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L, where #B in [A, B] &lt; #B in [A′, B′] + L
-  (string2 is replicated).</li>
-<li><strong>eqn 30:</strong> repl1(A ⋗ B) ≜ … where #A in [A, B] &lt; #A in [A′, B′] + L (string1 is replicated).</li>
-<li><strong>eqn 36:</strong> repl(A ♦ B) ≜ repl2(A ⋗ B) ∨ repl1(B ⋗ A), read as "A replicates B".</li>
-<li><strong>eqn 50:</strong> parasitic(P ♦ R) ≜ repl(R ♦ P) ∧ <strong>¬repl(P ♦ R)</strong>†, read as "P is parasitic on R".</li>
-<li><strong>eqn 55, para2</strong> (the parasite P is string2): para2(P ♦ R) ≜ repl2(R ⋗ P) ∧ <strong>¬repl(P ♦ R)</strong>†.</li>
-<li><strong>eqn 56, para1</strong> (the parasite P is string1): para1(P ♦ R) ≜ repl1(P ⋗ R) ∧ <strong>¬repl(P ♦ R)</strong>†.</li>
-<li><strong>eqn 57:</strong> parasitic ≡ para1 ∨ para2. Unfolded (eqns 58, 59), ¬repl(P ♦ R) ≡ ¬(repl1(R ⋗ P) ∨ repl2(P ⋗ R)).</li>
-</ul>
-<p><strong>† Counterfactual.</strong> ¬repl(P ♦ R) says that <em>no</em> reaction of the pair, in either order, makes
-more P→R copies. The paper calls these "counterfactual properties, explicitly required not to (be
-able to) occur". This can't be read off the copies seen in a run, because a reaction that
-never happened is not evidence that it cannot happen. Here it is tested in vitro (section 1.4). The
-same applies to the ▶ terms in the paper's example pairs (eqns 51 and 54).</p>
-<p><strong>Outcome-only.</strong> repl1 and repl2 count strings in the outputs; nothing in them refers to the code
-that ran. The paper says so: "We cannot tell where the replication code lies in either case
-and the definition does not require it to be known. Whether or not A is the first string, whether
-or not A carries the copying code, it is the 'catalyst' for B's replication." So:</p>
-<ul>
-<li><strong>para2</strong> (R ⋗ P, P copied) is what a classical copying machine does to a template. But it also
-  holds when the copy is built by P's own code, with I moved onto P's strand.</li>
-<li><strong>para1</strong> (P ⋗ R, P copied) is the paper's "A can replicate itself … using some different second
-  partner B as a kind of catalyst". It too also holds when R's code builds the copy, with I starting
-  on R or moved onto it ("if A hijacks the copying code from its second partner").</li>
-</ul>
-<h5>1.2 Executor-aware version (our construction)</h5>
-<p>Take one observed reaction X ⋗ Y that makes a copy of P (with P = X or P = Y, and R the other one).</p>
-<ul>
-<li><strong>exec(X ⋗ Y → …)</strong> is the strand the instruction pointer I is on when the copy instructions
-  (<code>=</code> ops that write a symbol of the copy) run. This is EXECLOG's I code:</li>
-<li><code>a</code>: string1;</li>
-<li><code>p</code>: string2;</li>
-<li><code>m</code>: mixed (the copy ops ran on both strands);</li>
-<li><code>-</code>: no copy op.</li>
-</ul>
-<p>exec is a property of a single observed reaction. It is <strong>not</strong> counterfactual.
-- <strong>machinery(P ♦ R)</strong> ≜ parasitic(P ♦ R) ∧ exec = R: R's code builds the copy of P.
-- <strong>catalytic(P ♦ R)</strong> ≜ parasitic(P ♦ R) ∧ exec = P: P's code builds its own copy, and R is a
-  bound partner (possibly also read).
-- <strong>par_mixed:</strong> exec = m or -.</p>
-<p>Both labels keep the 2021 parasite test, including the counterfactual ¬repl(P ♦ R)†, unchanged.
-They only add <em>whose code ran</em> to it. A self-pair (P ♦ P) is never parasitic, because
-parasitic(P ♦ P) = repl(P ♦ P) ∧ ¬repl(P ♦ P) is false.</p>
-<h5>1.3 Where the 2021 branches and the executor agree</h5>
-<div class="tablewrap"><table class="data">
-<thead>
-<tr>
-<th>copied P is</th>
-<th>executor is string1 (I code <code>a</code>)</th>
-<th>executor is string2 (I code <code>p</code>)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>string1 (<strong>para1</strong>)</td>
-<td>P's code: <strong>catalytic</strong> (same/act)</td>
-<td>R's code: <strong>machinery</strong> (other/pas)</td>
-</tr>
-<tr>
-<td>string2 (<strong>para2</strong>)</td>
-<td>R's code: <strong>machinery</strong> (other/act)</td>
-<td>P's code: <strong>catalytic</strong> (same/pas)</td>
-</tr>
-</tbody>
-</table></div>
-<p>para1 = catalytic and para2 = machinery hold only in the first column. The second column is where
-the 2021 branch and the mechanism disagree. Tango's I0 setting (I starts on the partner) puts every
-reaction's code start in that column (section 3).</p>
-<h5>1.4 How the properties are evaluated here (conventions)</h5>
-<ul>
-<li><strong>In vitro, per unordered pair:</strong></li>
-<li><code>smol-react … 1001 --compat --steptrace --pointers &lt;IRWF&gt;</code> (<code>cards/parasitism/invitro.py</code>),
-    run once with each molecule initiating;</li>
-<li>mutation 0, step limit 1001, MT19937 reseeded (4357) for each reaction;</li>
-<li>X ⋗ Y "occurs" if a reaction with X as string1 has P(bind) &gt; 0;</li>
-<li>outputs = the two final strands + every product made;</li>
-<li>repl1 and repl2 are counts &gt; 1, OR-ed over the reactions with the same string1.</li>
-<li><strong>Differences from 2021.</strong> The paper's in-vitro analysis takes binding probability 1. Here, any
-  P(bind) &gt; 0 counts, and each reaction is run once (one seed). In smol, string1 is decided by the
-  binding alignment, and the initiator decides only ties. So a pair can give P ⋗ R whichever
-  molecule initiates, with different outcomes, as in the catalytic example below.</li>
-<li><strong>In vivo, per copy:</strong></li>
-<li>the branch is whether the copied species was the active (string1) or passive molecule;</li>
-<li>the executor is the EXECLOG I code of that reaction (<code>exec.tsv</code>).</li>
-</ul>
-<h4>2. Mechanism: one traced example of each</h4>
-<p>Both reactions were re-run in vitro with smol-react (<code>--steptrace</code>; full traces in
-<code>parasitism/trace_*.txt</code>, molecules in <code>parasitism/pair_*.txt</code>). They are drawn by
-<code>parasitism/mechfig.py</code> from the trace, so the drawing is generated, not hand-placed.</p>
-<p><strong>How to read the figures</strong></p>
-<ul>
-<li><strong>Strands.</strong> String1 (own) is on top. The partner is below. Numbers above the cells are
-  zero-based positions.</li>
-<li><strong>Execution.</strong> Follow the blue arrows in step order (<code>s</code>). A return arc counts jumps back via
-  <code>&gt;</code>. An arrow between strands marks a <code>^A</code> toggle and gives the first step on the new strand.
-  Blue shading marks instructions that ran. Look for <strong>dark blue <code>=</code> cells</strong> to see whose code made the copy.
-  The key counts executions of <code>=</code>, including repeats.</li>
-<li><strong>Copy.</strong> The orange line marks the template cells read by R. Aqua lines connect them
-  to the corresponding symbols in the folded copy row. The copy grows on string1's tail.
-  The key gives the actual read (R) and write (W) ranges.</li>
-<li><strong>Release.</strong> The violet <code>%</code> cuts off the product marked by the violet bracket. The key gives
-  the step and the cut position F.</li>
-<li><strong>Sources.</strong> <code>mechfig.py</code> draws the PNG, SVG and standalone TikZ figures from the same coordinates.
-  The table below each figure lists the main steps.</li>
-</ul>
-<h5>2.1 Machinery parasitism: orig I2R0W2F2 RND08</h5>
-<p><strong>Molecules:</strong>
-- R = 239280 <code>VS$LUBO^A&gt;C$=?&gt;QU$$BLUBO%}?HO</code> (29 symbols);
-- P = 145588 <code>IF$LUBO^A&gt;C</code> (11 symbols, no copy loop).</p>
-<p><strong>In vivo:</strong> this was the run's top late pair, with 46,773 copies of P after 1.5M (passive copied,
-executor = active).</p>
-<p><strong>In vitro</strong>, in the 2021 notation:</p>
-<ul>
-<li>R ⋗ P → [R, P, <strong>P</strong>] (62 steps): repl2(R ⋗ P);</li>
-<li>P ⋗ R → [P, R] (19 steps, no product);</li>
-<li>P ▶ P and R ▶ R (P(bind) = 0).</li>
-</ul>
-<p>So repl(R ♦ P) holds and ¬repl(P ♦ R)† holds: <strong>para2(P ♦ R)</strong>. P binds as string1 but makes
-nothing, a case between the paper's eqn 51 (P ▶ R) and eqn 52 (P makes a new product). The executor
-is R: all 11 <code>=</code> ops run with I on R, R reading P[0..10] and W writing R[29..39].</p>
-<figure class="fig"><img alt="R executes 11 copy instructions, reading P and writing a copy of P onto R’s tail." src="img/p7/fig_machinery.png" loading="lazy"><figcaption>R executes 11 copy instructions, reading P and writing a copy of P onto R’s tail.</figcaption></figure>
-<div class="tablewrap"><table class="data">
-<thead>
-<tr>
-<th>step</th>
-<th>instruction (strand[pos])</th>
-<th>effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td>bind</td>
-<td>P(bind) 1.000; I, W, F start at R[0]; R starts on P[0] (R0: starts on the partner)</td>
-</tr>
-<tr>
-<td>2–6</td>
-<td><code>$LUBO</code> (R[2])</td>
-<td>F → R's end (29)</td>
-</tr>
-<tr>
-<td>7</td>
-<td><code>^A</code> (R[7])</td>
-<td>I toggles to the partner, P[1]</td>
-</tr>
-<tr>
-<td>8–14</td>
-<td><code>F$LUBO^</code> (P[1..7])</td>
-<td>P's own code runs; nothing is copied</td>
-</tr>
-<tr>
-<td>14</td>
-<td><code>^A</code> (P[7])</td>
-<td>I toggles back to R[8]</td>
-</tr>
-<tr>
-<td>16–17</td>
-<td><code>&gt;C</code> (R[9])</td>
-<td>W → F (29, R's end)</td>
-</tr>
-<tr>
-<td>18</td>
-<td><code>$</code> (R[11])</td>
-<td>F → I (11)</td>
-</tr>
-<tr>
-<td>19–49</td>
-<td><code>=?&gt;</code> (R[12..14]) ×11</td>
-<td>each <code>=</code> copies P[k] (R, partner) onto R[29+k] (W, own); <code>&gt;</code> loops back via F</td>
-</tr>
-<tr>
-<td>50</td>
-<td><code>?</code> (R[13])</td>
-<td>R at the end of P: skip <code>&gt;</code>, leave the loop</td>
-</tr>
-<tr>
-<td>53–59</td>
-<td><code>$$BLUBO</code> (R[17..23])</td>
-<td>F → 29</td>
-</tr>
-<tr>
-<td>60</td>
-<td><code>%</code> (R[24])</td>
-<td>cut at F = 29: product R[29..39] = <code>IF$LUBO^A&gt;C</code> = P</td>
-</tr>
-<tr>
-<td>61</td>
-<td><code>}</code> (R[25])</td>
-<td>end</td>
-</tr>
-</tbody>
-</table></div>
-<p><a href="img/p7/fig_machinery.svg">SVG</a> · <a href="img/p7/fig_machinery.tex">TikZ</a> ·
-<a href="img/p7/trace_machinery.txt">trace</a></p>
-<p><strong>Nuance:</strong> control passes through P's code before the copy. R's <code>^A</code> at step 7 moves I onto P,
-P's own <code>F$LUBO^</code> runs (steps 8–14), and P's <code>^A</code> returns I to R. That code copies nothing, and the
-copy loop <code>=?&gt;</code> is R's. Under the executor definition this is machinery. A definition based on
-"any of P's code ran" would call it mixed.</p>
-<h5>2.2 Catalytic self-copying: P16 I2R1W2F2 RND01</h5>
-<p><strong>Molecules:</strong>
-- P = 644944 <code>F=DPXI?SJYUVVDZHRGKVWFE$Z&gt;B$BLUBO^B&gt;C$==?UBO&gt;?UBO&gt;?UBO&gt;$BUBO===U%}}AHOB</code>;
-- R = 633141, the same with E for D at index 2 (both 71 symbols).</p>
-<p><strong>In vivo:</strong> this was the run's top late pair, with 6,969 copies of P after 1.5M (active copied,
-executor = active).</p>
-<p><strong>In vitro:</strong></p>
-<ul>
-<li>P ⋗ R → [P, R, <strong>P</strong>] (170 steps, P(bind) 0.646, P initiating): repl1(P ⋗ R);</li>
-<li>with R initiating, P is still string1: P ⋗ R → [P, R] (4 steps). R never gets string1 against P,
-  so <strong>R ▶ P</strong>;</li>
-<li>P ⋗ P → [P, P] (4 steps, no product);</li>
-<li>R ⋗ R → [R, R, R] (170 steps). <strong>R is a self-replicator; P is not.</strong></li>
-</ul>
-<p>So repl(R ♦ P) holds (through repl1(P ⋗ R)), and ¬repl(P ♦ R)† holds: <strong>para1(P ♦ R)</strong>. This is
-exactly the paper's eqn 54, P ⋗ R → [P, R, P] ∧ R ▶ P.</p>
-<p>The executor is P. In all 170 steps no pointer is ever on R's strand: R is bound, but never read,
-written or executed. P reads itself (R pointer locked to own, the R1 setting) and writes its copy on
-its own tail.</p>
-<figure class="fig"><img alt="P executes 71 copy instructions on itself. No pointer visits the bound partner R." src="img/p7/fig_catalytic.png" loading="lazy"><figcaption>P executes 71 copy instructions on itself. No pointer visits the bound partner R.</figcaption></figure>
-<div class="tablewrap"><table class="data">
-<thead>
-<tr>
-<th>step</th>
-<th>instruction (strand[pos])</th>
-<th>effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td>bind</td>
-<td>P(bind) 0.646; all four pointers start at P[16]</td>
-</tr>
-<tr>
-<td>7–8</td>
-<td><code>$Z</code> (P[23])</td>
-<td>F → 0</td>
-</tr>
-<tr>
-<td>9–10</td>
-<td><code>&gt;B</code> (P[25])</td>
-<td>R → F (0)</td>
-</tr>
-<tr>
-<td>11–16</td>
-<td><code>$BLUBO</code> (P[27])</td>
-<td>F → 71 (P's end)</td>
-</tr>
-<tr>
-<td>17</td>
-<td><code>^B</code> (P[33])</td>
-<td>no effect (R1: R is locked to its own strand)</td>
-</tr>
-<tr>
-<td>19–20</td>
-<td><code>&gt;C</code> (P[35])</td>
-<td>W → F (71)</td>
-</tr>
-<tr>
-<td>21</td>
-<td><code>$</code> (P[37])</td>
-<td>F → I (37)</td>
-</tr>
-<tr>
-<td>22–155</td>
-<td><code>==?UBO&gt;</code> (P[38..44]) ×34</td>
-<td>two <code>=</code> per pass copy P[k] onto P[71+k]; <code>?UBO</code> tests R against <code>HOB</code> (P's tail); <code>&gt;</code> loops back</td>
-</tr>
-<tr>
-<td>156–158</td>
-<td><code>?UBO</code> ×3 (P[40], P[45], P[50])</td>
-<td>R has reached P[68] = <code>HOB</code>: each <code>?UBO</code> matches and skips its <code>&gt;</code></td>
-</tr>
-<tr>
-<td>159</td>
-<td><code>$BUBO</code> (P[55])</td>
-<td>F → 71</td>
-</tr>
-<tr>
-<td>164–166</td>
-<td><code>===</code> (P[60..62])</td>
-<td>the last three symbols</td>
-</tr>
-<tr>
-<td>168</td>
-<td><code>%</code> (P[64])</td>
-<td>cut at F = 71: product P[71..141] = P</td>
-</tr>
-<tr>
-<td>169</td>
-<td><code>}</code> (P[65])</td>
-<td>end</td>
-</tr>
-</tbody>
-</table></div>
-<p><a href="img/p7/fig_catalytic.svg">SVG</a> · <a href="img/p7/fig_catalytic.tex">TikZ</a> ·
-<a href="img/p7/trace_catalytic.txt">trace</a></p>
-<p>In 2021 terms, "R replicates P" here, and R is the "replicator". In mechanism terms, R is a pure
-binding partner: P carries the copying code, and the "parasitism" is that P cannot make a reactive
-complex with itself, while R can and does copy itself. We have not probed <em>why</em> P wins string1
-against R; the trace shows only that it does.</p>
-<h4>3. Dynamics: share of each over time, one run per condition</h4>
-<p><strong>Data:</strong>
-- <strong>Runs:</strong> one run per founder × condition, the first WORLD1 world alive at 2M by seed
-  (<code>parasitism/runs.tsv</code>). orig has no I2R1W2F2 arm in t2c.
-- <strong>Copies:</strong> every placed product of <code>exec.tsv</code> that is identical to one of its reactants (an
-  exact copy) is labelled by the copied species and its partner. Copies are counted in 100k-step
-  windows.
-- <strong>In-vitro coverage:</strong> pairs were tested per window, the most-copied unordered non-self pairs
-  covering 95% of the window's non-self exact copies. That is 855,593 distinct pairs across the 12
-  runs. The rest are "untested".</p>
-<p><strong>Labels:</strong>
-- self-pair (same species, never parasitic);
-- mutual (repl both ways in vitro);
-- not reproduced in vitro (repl(R ♦ P) fails in the single in-vitro run);
-- the three parasitic labels from section 1.2.</p>
-<p><strong>Code</strong> (<code>cards/parasitism/</code>):
-- <code>dyn_extract.py</code>: exec.tsv to per-window counts;
-- <code>dynamics.py</code>: <code>needs</code> and <code>classify</code>;
-- <code>invitro.py</code>;
-- <code>plotdyn.py</code>.</p>
-<p>The large intermediates (<code>invitro.tsv.gz</code>, the per-run extracts) are on aida in
-<code>~/gpuruns/tango/cards/parasitism/</code>.</p>
-<figure class="fig"><img alt="Share of exact copies by label per 100k-step window, one WORLD1 125×100 run per founder × condition (card section 3)." src="img/p7/fig_dynamics.png" loading="lazy"><figcaption>Share of exact copies by label per 100k-step window, one WORLD1 125×100 run per founder × condition (card section 3).</figcaption></figure>
-<p>Shares are of exact copies per 100k window. Per-window values are in <a href="img/p7/dynamics_series.tsv">dynamics_series.tsv</a>.</p>
-<h5>3.1 Late shares (1.5M to 2M) and the branch × executor cross-tab</h5>
-<p>Shares of exact copies; the last four columns are shares of the parasitic copies. Source:
-<a href="img/p7/dynamics_late.tsv">dynamics_late.tsv</a>.</p>
-<div class="tablewrap"><table class="data">
-<thead>
-<tr>
-<th>founder</th>
-<th>cond</th>
-<th>world</th>
-<th>machinery</th>
-<th>catalytic</th>
-<th>mixed</th>
-<th>mutual</th>
-<th>not repl</th>
-<th>self-pair</th>
-<th>untested</th>
-<th>para1 = catalytic</th>
-<th>para1 = machinery</th>
-<th>para2 = machinery</th>
-<th>para2 = catalytic</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>P16</td>
-<td>I2R0</td>
-<td>RND06</td>
-<td>0.209</td>
-<td>0</td>
-<td>0</td>
-<td>0.720</td>
-<td>0.020</td>
-<td>0</td>
-<td>0.050</td>
-<td>0</td>
-<td>0</td>
-<td>1.000</td>
-<td>0</td>
-</tr>
-<tr>
-<td>P16</td>
-<td>I2R1</td>
-<td>RND01</td>
-<td>0</td>
-<td>0.189</td>
-<td>0</td>
-<td>0.082</td>
-<td>0.003</td>
-<td>0.712</td>
-<td>0.014</td>
-<td>0.999</td>
-<td>0.001</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr>
-<td>P16</td>
-<td>I2R2</td>
-<td>RND01</td>
-<td>0</td>
-<td>0.268</td>
-<td>0</td>
-<td>0.077</td>
-<td>0.017</td>
-<td>0.619</td>
-<td>0.019</td>
-<td>0.999</td>
-<td>0</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr>
-<td>S16</td>
-<td>I2R0</td>
-<td>RND08</td>
-<td>0.254</td>
-<td>0</td>
-<td>0</td>
-<td>0.394</td>
-<td>0.048</td>
-<td>0.268</td>
-<td>0.037</td>
-<td>0</td>
-<td>0</td>
-<td>1.000</td>
-<td>0</td>
-</tr>
-<tr>
-<td>S16</td>
-<td>I2R1</td>
-<td>RND01</td>
-<td>0</td>
-<td>0.231</td>
-<td>0</td>
-<td>0.049</td>
-<td>0.006</td>
-<td>0.699</td>
-<td>0.015</td>
-<td>1.000</td>
-<td>0</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr>
-<td>S16</td>
-<td>I2R2</td>
-<td>RND01</td>
-<td>0</td>
-<td>0.182</td>
-<td>0.001</td>
-<td>0.106</td>
-<td>0.007</td>
-<td>0.687</td>
-<td>0.016</td>
-<td>0.986</td>
-<td>0</td>
-<td>0.001</td>
-<td>0.005</td>
-</tr>
-<tr>
-<td>orig</td>
-<td>I2R0</td>
-<td>RND08</td>
-<td>0.340</td>
-<td>0</td>
-<td>0.002</td>
-<td>0.309</td>
-<td>0.001</td>
-<td>0.314</td>
-<td>0.034</td>
-<td>0</td>
-<td>0</td>
-<td>0.994</td>
-<td>0</td>
-</tr>
-<tr>
-<td>orig</td>
-<td>I2R2</td>
-<td>RND01</td>
-<td>0.246</td>
-<td>0</td>
-<td>0.063</td>
-<td>0.123</td>
-<td>0.004</td>
-<td>0.540</td>
-<td>0.023</td>
-<td>0.001</td>
-<td>0</td>
-<td>0.794</td>
-<td>0</td>
-</tr>
-<tr>
-<td>sr4</td>
-<td><strong>I0R1</strong></td>
-<td>RND01</td>
-<td>0.196</td>
-<td>0</td>
-<td>0</td>
-<td>0.050</td>
-<td>0.030</td>
-<td>0.710</td>
-<td>0.014</td>
-<td>0</td>
-<td><strong>0.998</strong></td>
-<td>0</td>
-<td>0.002</td>
-</tr>
-<tr>
-<td>sr4</td>
-<td>I2R0</td>
-<td>RND03</td>
-<td>0.191</td>
-<td>0</td>
-<td>0</td>
-<td>0.079</td>
-<td>0.002</td>
-<td>0.713</td>
-<td>0.014</td>
-<td>0</td>
-<td>0</td>
-<td>1.000</td>
-<td>0</td>
-</tr>
-<tr>
-<td>sr4</td>
-<td>I2R1</td>
-<td>RND01</td>
-<td>0.010</td>
-<td>0.033</td>
-<td>0</td>
-<td>0.221</td>
-<td>0.034</td>
-<td>0.686</td>
-<td>0.016</td>
-<td>0.762</td>
-<td>0.001</td>
-<td>0.237</td>
-<td>0</td>
-</tr>
-<tr>
-<td>sr4</td>
-<td>I2R2</td>
-<td>RND01</td>
-<td>0.025</td>
-<td>0.029</td>
-<td>0</td>
-<td>0.272</td>
-<td>0.294</td>
-<td>0.347</td>
-<td>0.033</td>
-<td>0.543</td>
-<td>0</td>
-<td>0.455</td>
-<td>0</td>
-</tr>
-</tbody>
-</table></div>
-<p>The remaining parasitic share is par_mixed: orig I2R2 0.205 (para2), S16 I2R2 0.008, orig I2R0
-0.005.</p>
-<p>What the 12 runs show (descriptive, one run per cell, no tests):</p>
-<ul>
-<li><strong>Which mechanism, by condition.</strong></li>
-<li><strong>I2R0</strong> (R starts on the partner): every run's parasitism is machinery (para2, R's code). It is
-    stable at about 0.15–0.4 of exact copies over the whole run.</li>
-<li><strong>I2R1</strong> and <strong>I2R2</strong> for P16 and S16: all parasitism is catalytic self-copying (para1, P's
-    code), at about 0.2–0.3, slowly declining in P16.</li>
-<li><strong>orig I2R2:</strong> machinery throughout, with an executor-mixed episode around 1.6–1.9M.</li>
-<li><strong>sr4 I2R1</strong> and <strong>I2R2:</strong> parasitism is small (≤ 0.06) and split between the two. Here the
-    exact copies are mostly self-pair and mutual, and sr4 I2R2 has a large "not reproduced in
-    vitro" share (0.29 late). That share is not explained; see the caveats.</li>
-<li><strong>The branches diverge under I0.</strong> In sr4 I0R1W2F2 the parasitic copies are para1 (the copied P
-  was string1) in 99.8% of cases, yet their executor is the passive R: machinery, not catalytic. In
-  the I2 runs, para1 coincided with catalytic (≥ 0.99 of para1 copies in every run) and para2 with
-  machinery, except where par_mixed takes a share (orig I2R2: 0.205 of parasitic copies). One
-  small exception: in S16 I2R2, 0.5% of parasitic copies are para2 with P's own code running on
-  string2 (same/pas). So "para1 = self-copying" is true of these runs
-  only because I starts on string1. Under I0 that reading is wrong, and the executor is needed to
-  recover the mechanism.</li>
-<li><strong>Self-pair copying dominates</strong> in most runs (0.27–0.71 late), and it is outside the parasite
-  clause by definition. Late, exact copies are 42–97% of placed products (sr4 I2R2: 42%). The rest are
-  inexact products and are not labelled.</li>
-</ul>
-<h5>3.2 Cross-check against the confirmatory extract</h5>
-<p>The confirmatory extract's <code>m_self</code> is the share of exact copies whose executor is the copied
-species. It is measured only over abundant copied species (≥ 1% of the population at the time
-point), in 10k windows ending at 1.5M, 1.75M and 2M. Our nearest equivalent is the share of exact
-copies with self-pair or exec = copied, from the same <code>exec.tsv</code>. It uses the 100k windows
-containing those points and all copied species.</p>
-<div class="tablewrap"><table class="data">
-<thead>
-<tr>
-<th>run</th>
-<th>m_self (extract)</th>
-<th>this card (3 windows)</th>
-<th>this card (late, all)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>P16 I2R0 RND06</td>
-<td>0.000</td>
-<td>0.001</td>
-<td>0.001</td>
-</tr>
-<tr>
-<td>P16 I2R1 RND01</td>
-<td>1.000</td>
-<td>0.999</td>
-<td>1.000</td>
-</tr>
-<tr>
-<td>P16 I2R2 RND01</td>
-<td>1.000</td>
-<td>0.998</td>
-<td>0.997</td>
-</tr>
-<tr>
-<td>S16 I2R0 RND08</td>
-<td>0.327</td>
-<td>0.251</td>
-<td>0.271</td>
-</tr>
-<tr>
-<td>S16 I2R1 RND01</td>
-<td>1.000</td>
-<td>0.997</td>
-<td>1.000</td>
-</tr>
-<tr>
-<td>S16 I2R2 RND01</td>
-<td>1.000</td>
-<td>0.988</td>
-<td>0.990</td>
-</tr>
-<tr>
-<td>orig I2R0 RND08</td>
-<td>0.326</td>
-<td>0.305</td>
-<td>0.315</td>
-</tr>
-<tr>
-<td>orig I2R2 RND01</td>
-<td>0.592</td>
-<td>0.473</td>
-<td>0.478</td>
-</tr>
-<tr>
-<td>sr4 I0R1 RND01</td>
-<td>0.883</td>
-<td>0.716</td>
-<td>0.714</td>
-</tr>
-<tr>
-<td>sr4 I2R0 RND03</td>
-<td>0.863</td>
-<td>0.710</td>
-<td>0.714</td>
-</tr>
-<tr>
-<td>sr4 I2R1 RND01</td>
-<td>1.000</td>
-<td>0.945</td>
-<td>0.949</td>
-</tr>
-<tr>
-<td>sr4 I2R2 RND01</td>
-<td>1.000</td>
-<td>0.812</td>
-<td>0.815</td>
-</tr>
-</tbody>
-</table></div>
-<p>The ordering agrees, and the extremes (≈ 0 and ≈ 1) match. Where they differ, the extract is always
-higher, by up to 0.19. That direction is what its abundance filter would give, if the copies made by
-another species' code are mostly of rare species (parasites at low abundance). This is a
-hypothesis; we have not checked it by applying the same filter here.</p>
-<h4>4. Caveats</h4>
-<ul>
-<li><strong>One run per cell:</strong> this is a pilot card, not a test. Section 3 describes 12 worlds.</li>
-<li><strong>The counterfactual is tested once.</strong> ¬repl(P ♦ R)† rests on a single in-vitro run of each
-  order, mutation 0, from a single seed. A pair labelled parasitic could be mutual under another
-  seed or partner state, since <code>$</code> label searches are stochastic. The "not reproduced in vitro"
-  share (up to 0.29, sr4 I2R2) is an in-vivo copy that this single run did not repeat. It may come
-  from stochastic search, from an in-vivo partner already altered by an earlier reaction, or from a
-  timing effect on the grid. We have not investigated which.</li>
-<li><strong>The executor is decided by the copy ops only.</strong> In the machinery example, P's code runs
-  (steps 8–14) but copies nothing, and the label is machinery. A definition that counted any code
-  on P's strand would differ there.</li>
-<li><strong>Branch is in vivo, parasitism is in vitro.</strong> The 2021 branch and the executor come from the
-  observed reaction (in vivo). The parasite test comes from the in-vitro pair. A copy is labelled
-  with its own reaction's branch even if, in vitro, the pair also replicates P the other way round.</li>
-</ul></div>
+<h3>Parasitism property card (pilot)</h3>
+<div class="scope" aria-label="scope"><span>Exploratory</span><span>Confirmatory runs (t2c)</span><span>12 selected runs, one per founder × condition</span><span>Survivors only</span><span>0–2M, 100k windows</span></div>
+<p class="note">Machinery parasitism vs catalytic self-copying: the 2021 definitions, an executor-aware version, two traced
+reactions and the dynamics in 12 runs. It has its own page: <a href="card.html"><b>open the parasitism property card →</b></a></p>
 </section>
 
 <section class="card">
@@ -876,7 +174,7 @@ hypothesis; we have not checked it by applying the same filter here.</p>
 </section>
 
 </main>
-<footer>Built 2026-12-18 from repo commit a63657f by <code>experiments/tango/report/build.py</code>.
+<footer>Built 2026-12-18 from repo commit 090c7ba by <code>experiments/tango/report/build.py</code>.
 Items marked <span class="pending">pending</span> will change when the named analysis finishes.</footer>
 <script type="application/json" id="strand">[{"f":"P16","worlds":40,"copies":2917399,"R":[0.999,0.001,0.0],"I":[0.999,0.001,0.0,0.0],"main":"same/act 0.999","founder":"other/act"},{"f":"orig","worlds":35,"copies":2530742,"R":[0.054,0.072,0.846],"I":[0.855,0.0,0.117,0.029],"main":"I a + R mixed 0.729; I and R mixed 0.116; other/act 0.072","founder":"other/act"},{"f":"S16 (reference)","worlds":40,"copies":2610980,"R":[0.999,0.0,0.001],"I":[0.999,0.0,0.001,0.0],"main":"same/act 0.999","founder":"same/act"}]</script>
 <script type="application/json" id="survey">[{"w":"WORLD1 RND01","ex":16,"cover":0.519,"imix":0.115,"pas":1.0,"act":0.0,"cut":0.0,"eqp":10987,"eqa":4,"call":"partner-copying"},{"w":"WORLD1 RND02","ex":1,"cover":0.656,"imix":0.001,"pas":1.0,"act":0.0,"cut":0.0,"eqp":2486,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND03","ex":2,"cover":0.6,"imix":0.088,"pas":1.0,"act":0.0,"cut":0.0,"eqp":10448,"eqa":1,"call":"partner-copying"},{"w":"WORLD1 RND04","ex":8,"cover":0.532,"imix":0.007,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11670,"eqa":11,"call":"partner-copying"},{"w":"WORLD1 RND07","ex":18,"cover":0.501,"imix":0.151,"pas":0.97,"act":0.0,"cut":0.03,"eqp":11080,"eqa":166,"call":"partner-copying"},{"w":"WORLD1 RND08","ex":6,"cover":0.505,"imix":0.639,"pas":1.0,"act":0.0,"cut":0.0,"eqp":8331,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND11","ex":1,"cover":0.718,"imix":0.062,"pas":1.0,"act":0.0,"cut":0.0,"eqp":2837,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND14","ex":1,"cover":0.505,"imix":0.001,"pas":1.0,"act":0.0,"cut":0.0,"eqp":3230,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND15","ex":3,"cover":0.527,"imix":0.001,"pas":1.0,"act":0.0,"cut":0.0,"eqp":10642,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND17","ex":5,"cover":0.566,"imix":0.006,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11986,"eqa":8,"call":"partner-copying"},{"w":"WORLD1 RND19","ex":6,"cover":0.526,"imix":0.038,"pas":0.991,"act":0.0,"cut":0.009,"eqp":5426,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND20","ex":19,"cover":0.51,"imix":0.242,"pas":1.0,"act":0.0,"cut":0.0,"eqp":9970,"eqa":1,"call":"partner-copying"},{"w":"WORLD1 RND21","ex":8,"cover":0.521,"imix":0.168,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11796,"eqa":6,"call":"partner-copying"},{"w":"WORLD1 RND22","ex":40,"cover":0.383,"imix":0.978,"pas":0.952,"act":0.0,"cut":0.048,"eqp":10240,"eqa":9,"call":"partner-copying"},{"w":"WORLD1 RND23","ex":40,"cover":0.376,"imix":0.538,"pas":0.0,"act":0.411,"cut":0.589,"eqp":0,"eqa":2430,"call":"self-copying"},{"w":"WORLD1 RND29","ex":7,"cover":0.523,"imix":0.002,"pas":0.0,"act":0.997,"cut":0.003,"eqp":0,"eqa":3702,"call":"self-copying"},{"w":"WORLD1 RND30","ex":4,"cover":0.546,"imix":0.0,"pas":0.761,"act":0.0,"cut":0.239,"eqp":9345,"eqa":1464,"call":"partner-copying"},{"w":"WORLD1 RND33","ex":40,"cover":0.273,"imix":0.808,"pas":0.0,"act":0.364,"cut":0.636,"eqp":0,"eqa":754,"call":"self-copying"},{"w":"WORLD1 RND35","ex":2,"cover":0.523,"imix":0.273,"pas":0.682,"act":0.0,"cut":0.318,"eqp":1947,"eqa":3,"call":"partner-copying"},{"w":"WORLD1 RND39","ex":12,"cover":0.515,"imix":0.656,"pas":1.0,"act":0.0,"cut":0.0,"eqp":12462,"eqa":2,"call":"partner-copying"},{"w":"WORLD1 RND40","ex":17,"cover":0.508,"imix":0.001,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11114,"eqa":1,"call":"partner-copying"},{"w":"WORLD3 RND07","ex":40,"cover":0.38,"imix":0.908,"pas":1.0,"act":0.0,"cut":0.0,"eqp":10487,"eqa":10,"call":"partner-copying"},{"w":"WORLD3 RND08","ex":8,"cover":0.528,"imix":0.393,"pas":0.994,"act":0.0,"cut":0.006,"eqp":9009,"eqa":3,"call":"partner-copying"},{"w":"WORLD3 RND09","ex":3,"cover":0.584,"imix":0.0,"pas":1.0,"act":0.0,"cut":0.0,"eqp":13286,"eqa":1,"call":"partner-copying"},{"w":"WORLD3 RND19","ex":8,"cover":0.504,"imix":0.0,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11622,"eqa":0,"call":"partner-copying"},{"w":"WORLD3 RND24","ex":23,"cover":0.505,"imix":0.848,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11962,"eqa":7,"call":"partner-copying"},{"w":"WORLD3 RND25","ex":12,"cover":0.502,"imix":0.004,"pas":1.0,"act":0.0,"cut":0.0,"eqp":13024,"eqa":6,"call":"partner-copying"},{"w":"WORLD3 RND28","ex":6,"cover":0.535,"imix":0.002,"pas":0.83,"act":0.169,"cut":0.0,"eqp":7388,"eqa":1782,"call":"partner-copying"},{"w":"WORLD3 RND29","ex":6,"cover":0.519,"imix":0.001,"pas":0.679,"act":0.0,"cut":0.321,"eqp":5885,"eqa":759,"call":"partner-copying"},{"w":"WORLD3 RND31","ex":40,"cover":0.339,"imix":0.997,"pas":0.0,"act":0.0,"cut":1.0,"eqp":0,"eqa":0,"call":"no copiers"},{"w":"WORLD3 RND32","ex":9,"cover":0.523,"imix":0.045,"pas":1.0,"act":0.0,"cut":0.0,"eqp":7053,"eqa":0,"call":"partner-copying"},{"w":"WORLD3 RND33","ex":3,"cover":0.502,"imix":0.0,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11276,"eqa":0,"call":"partner-copying"},{"w":"WORLD3 RND35","ex":3,"cover":0.517,"imix":0.0,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11103,"eqa":1,"call":"partner-copying"},{"w":"WORLD3 RND39","ex":4,"cover":0.518,"imix":0.002,"pas":1.0,"act":0.0,"cut":0.0,"eqp":12828,"eqa":0,"call":"partner-copying"},{"w":"WORLD3 RND40","ex":9,"cover":0.516,"imix":0.001,"pas":0.999,"act":0.0,"cut":0.001,"eqp":11004,"eqa":0,"call":"partner-copying"}]</script>
@@ -900,13 +198,16 @@ Items marked <span class="pending">pending</span> will change when the named ana
       const y = top + i * (bh + gap);
       R.text(svg, lw - 8, y + bh / 2 + 4, r.label, { "text-anchor": "end", style: `font-size:${opt.font || 12}px` });
       let x = lw;
-      const tot = r.vals.reduce((a, b) => a + b, 0) || 1;
-      r.vals.forEach((v, j) => {
-        const w = (v / tot) * bw;
+      // drawn at face value (no rescaling); opt.rest adds a neutral segment for 1 − sum when the shares fall short
+      const sum = r.vals.reduce((a, b) => a + b, 0);
+      const vals = opt.rest && sum < 0.9995 ? r.vals.concat([1 - sum]) : r.vals;
+      const segsR = opt.rest ? segs.concat([opt.rest]) : segs;
+      vals.forEach((v, j) => {
+        const w = Math.min(v, Math.max(0, 1 - (x - lw) / bw)) * bw;
         if (w <= 0) return;
         // 2px surface gap between adjacent segments
-        const rect = R.el("rect", { x: x + (j ? 1 : 0), y, width: Math.max(0.6, w - (j ? 1 : 0)), height: bh, fill: segs[j].color, class: "hit" }, svg);
-        R.hover(rect, () => R.tipRows(R.esc(r.label), r.vals.map((vv, k) => [`${k === j ? "▸ " : ""}${segs[k].label}`, vv.toFixed(3)]).concat(r.extra || [])));
+        const rect = R.el("rect", { x: x + (j ? 1 : 0), y, width: Math.max(0.6, w - (j ? 1 : 0)), height: bh, fill: segsR[j].color, class: "hit" }, svg);
+        R.hover(rect, () => R.tipRows(R.esc(r.label), vals.map((vv, k) => [`${k === j ? "▸ " : ""}${segsR[k].label}`, vv.toFixed(3)]).concat(r.extra || [])));
         x += w;
       });
     });
@@ -922,10 +223,11 @@ Items marked <span class="pending">pending</span> will change when the named ana
   /* P16 / orig / S16 strand use */
   const RS = [{ label: "a: active", color: "var(--s1)" }, { label: "p: passive", color: "var(--s2)" }, { label: "m: both", color: "var(--s3)" }];
   const IS = RS.concat([{ label: "–: no copy instruction", color: "var(--s4)" }]);
+  const REST = { label: "not allocated in the source table", color: "var(--axis)" };
   const extra = (s) => [["survivors", s.worlds], ["exact copies", R.fmt(s.copies)], ["main levels", R.esc(s.main)], ["founder in vitro", s.founder]];
-  stackBars(document.getElementById("r-chart"), strand.map((s) => ({ label: s.f, vals: s.R, extra: extra(s) })), RS, { aria: "R strand shares" });
+  stackBars(document.getElementById("r-chart"), strand.map((s) => ({ label: s.f, vals: s.R, extra: extra(s) })), RS, { aria: "R strand shares", rest: REST });
   stackBars(document.getElementById("i-chart"), strand.map((s) => ({ label: s.f, vals: s.I, extra: extra(s) })), IS, { aria: "I strand shares" });
-  legend(document.getElementById("strand-legend"), IS);
+  legend(document.getElementById("strand-legend"), IS.concat([REST]));
   R.tableView(document.getElementById("strand-table"), "Table view",
     ["founder", "survivors", "exact copies", "R a / p / m", "I a / p / m / –", "main I–R levels", "founder in vitro"],
     strand.map((s) => [s.f, s.worlds, R.fmt(s.copies), s.R.map((v) => v.toFixed(3)).join(" / "), s.I.map((v) => v.toFixed(3)).join(" / "), s.main, s.founder]),

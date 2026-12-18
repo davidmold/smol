@@ -215,10 +215,11 @@ its own tail.
 [SVG](parasitism/fig_catalytic.svg) · [TikZ](parasitism/fig_catalytic.tex) ·
 [trace](parasitism/trace_catalytic.txt)
 
-In 2021 terms, "R replicates P" here, and R is the "replicator". In mechanism terms, R is a pure
-binding partner: P carries the copying code, and the "parasitism" is that P cannot make a reactive
-complex with itself, while R can and does copy itself. We have not probed *why* P wins string1
-against R; the trace shows only that it does.
+In 2021 terms, "R replicates P" here, and R is the "replicator". In mechanism terms, R is bound but
+never read, written or executed in this reaction: P carries the copying code. In vitro, P's reaction
+with a copy of itself binds and stops after 4 steps with no product, while R's reaction with itself
+makes a copy of R (170 steps). We have not probed *why* P takes string1 against R; the trace shows
+only that it does.
 
 ## 3. Dynamics: share of each over time, one run per condition
 
@@ -274,28 +275,37 @@ Shares of exact copies; the last four columns are shares of the parasitic copies
 The remaining parasitic share is par_mixed: orig I2R2 0.205 (para2), S16 I2R2 0.008, orig I2R0
 0.005.
 
-What the 12 runs show (descriptive, one run per cell, no tests):
+#### Summary of the 12 runs
 
-- **Which mechanism, by condition.**
-  - **I2R0** (R starts on the partner): every run's parasitism is machinery (para2, R's code). It is
-    stable at about 0.15–0.4 of exact copies over the whole run.
-  - **I2R1** and **I2R2** for P16 and S16: all parasitism is catalytic self-copying (para1, P's
-    code), at about 0.2–0.3, slowly declining in P16.
-  - **orig I2R2:** machinery throughout, with an executor-mixed episode around 1.6–1.9M.
-  - **sr4 I2R1** and **I2R2:** parasitism is small (≤ 0.06) and split between the two. Here the
-    exact copies are mostly self-pair and mutual, and sr4 I2R2 has a large "not reproduced in
-    vitro" share (0.29 late). That share is not explained; see the caveats.
-- **The branches diverge under I0.** In sr4 I0R1W2F2 the parasitic copies are para1 (the copied P
-  was string1) in 99.8% of cases, yet their executor is the passive R: machinery, not catalytic. In
-  the I2 runs, para1 coincided with catalytic (≥ 0.99 of para1 copies in every run) and para2 with
-  machinery, except where par_mixed takes a share (orig I2R2: 0.205 of parasitic copies). One
-  small exception: in S16 I2R2, 0.5% of parasitic copies are para2 with P's own code running on
-  string2 (same/pas). So "para1 = self-copying" is true of these runs
-  only because I starts on string1. Under I0 that reading is wrong, and the executor is needed to
-  recover the mechanism.
-- **Self-pair copying dominates** in most runs (0.27–0.71 late), and it is outside the parasite
-  clause by definition. Late, exact copies are 42–97% of placed products (sr4 I2R2: 42%). The rest are
-  inexact products and are not labelled.
+Numbers from `parasitism/dynamics_series.tsv` (20 windows of 100k steps per run) and
+`parasitism/dynamics_late.tsv` (1.5M–2M). One run per cell; no tests.
+
+- **By condition** (shares of exact copies):
+  - **I2R0** (R starts on the partner; P16, S16, orig, sr4): machinery is 0.13–0.38 of exact
+    copies in every 100k window. Catalytic is at most 0.002 and par_mixed at most 0.027 (P16) in
+    any window.
+  - **I2R1** and **I2R2** for P16 and S16: catalytic is 0.14–0.36 per window (P16 I2R1: 0.334 in
+    the first window, 0.173 in the last). Machinery is at most 0.006 per window (S16 I2R2), except
+    P16 I2R2's first window (0–100k), where it is 0.087 (at most 0.0002 after that). par_mixed is at
+    most 0.009 (S16 I2R2).
+  - **orig I2R2:** machinery 0.18–0.44 per window; par_mixed is 0.006–0.139 in the windows ending
+    1.6M–2M and at most 0.016 before.
+  - **sr4 I2R1** and **I2R2:** machinery and catalytic are each at most 0.10 per window (late:
+    machinery 0.010 / 0.025, catalytic 0.033 / 0.029). Late, self-pair and mutual copies are
+    0.686 + 0.221 (I2R1) and 0.347 + 0.272 (I2R2); sr4 I2R2's "not reproduced in vitro" share is
+    0.294 (see the caveats).
+- **Branch and executor.**
+  - sr4 I0R1W2F2: 0.998 of the parasitic copies are para1 (the copied P was string1) with the
+    passive R as executor (machinery); para1 with P's code as executor (catalytic) is 0.000.
+  - In the I2 runs, para1 copies are catalytic in ≥ 0.996 of cases wherever para1 is more than 1% of
+    parasitic copies (P16 I2R1/I2R2, S16 I2R1/I2R2, sr4 I2R1/I2R2). In orig I2R0, the 0.6% of
+    parasitic copies that are para1 are not catalytic.
+  - para2 copies are machinery in every I2 run except orig I2R2 (0.795 machinery, 0.205 par_mixed)
+    and S16 I2R2 (1.4% of parasitic copies are para2: 0.071 machinery, 0.571 par_mixed, 0.357
+    catalytic, i.e. P's own code running on string2, same/pas).
+- **Self-pair copying** (outside the parasite clause by definition) is 0 to 0.713 of exact copies
+  late, above 0.5 in 8 of the 12 runs. Late, exact copies are 0.42–0.97 of placed products (sr4
+  I2R2: 0.42); the rest are inexact products and are not labelled.
 
 ### 3.2 Cross-check against the confirmatory extract
 
@@ -320,10 +330,11 @@ containing those points and all copied species.
 | sr4 I2R1 RND01 | 1.000 | 0.945 | 0.949 |
 | sr4 I2R2 RND01 | 1.000 | 0.812 | 0.815 |
 
-The ordering agrees, and the extremes (≈ 0 and ≈ 1) match. Where they differ, the extract is always
-higher, by up to 0.19. That direction is what its abundance filter would give, if the copies made by
-another species' code are mostly of rare species (parasites at low abundance). This is a
-hypothesis; we have not checked it by applying the same filter here.
+The ordering agrees, and the extremes (≈ 0 and ≈ 1) match. In 11 of the 12 runs the extract is
+higher than this card's 3-window value, by 0.001–0.188 (sr4 I2R2: 1.000 against 0.812); in P16 I2R0
+it is lower (0.000 against 0.001). One possible source of the difference is the extract's abundance
+filter (copies of rare species are left out); we have not checked this by applying the same filter
+here.
 
 ## 4. Caveats
 

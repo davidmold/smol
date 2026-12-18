@@ -61,7 +61,7 @@ def groups(B):
              "analysed set on 18 Dec (28 → 36). P16 (80 worlds) and S16 (33) also have survivors outside their viable "
              "sets, not checked this way.",
              "TANGO_PLAN.md, pi1: the 8 T1-non-viable I0 conditions"),
-            ("ir-level", "I–R level",
+            ("ir-level", "I–R level of the founder (in vitro)",
              "Which strand's code runs the copy (I) and which strand is read (R), measured per founder and condition from the "
              f"founder's reaction with a copy of itself (<code>irmap.py</code>: <code>smol-react --self --steptrace</code>, "
              f"MAXSTEPS 1001, no mutation, RNG seeds 1–5; the majority (I, R) side pair over every executed <code>=</code>):"
@@ -69,10 +69,36 @@ def groups(B):
              "founder all <code>=</code> had the same pair. Measured on founder molecules only: evolved populations can copy at "
              "another level (see <a href=\"#measured-level\">measured level</a>).",
              "TANGO_PLAN.md, I-R level per seed, measured in vitro; irmap/irmap_&lt;founder&gt;.tsv"),
-            ("measured-level", "Measured level (arena)",
-             "The I–R level read from exec.tsv for placed exact copies in the arena, not from the founder in vitro. Example: P16's "
-             "<code>I2R2W2F2</code> survivors copy same/act in 0.999 of exact copies, though the founder measures other/act there.",
+            ("measured-level", "Strand use in arena reactions (exec.tsv)",
+             "Which strands I and R were on in the reactions that made placed exact copies in the arena, read from exec.tsv's I "
+             "and R codes (a = active, p = passive, m = R visited both strands during the reaction), not from the founder in vitro. "
+             "Only the confirmatory runs have exec.tsv. Example: P16's <code>I2R2W2F2</code> survivors copy with I and R on the "
+             "active (same/act) in 0.999 of exact copies, where the founder in vitro measures other/act.",
              "docs/tango_confirmatory.md, Post-hoc note"),
+            ("populations", "Populations",
+             "The sets of worlds the report's charts are computed over (simon3, partial, is outside all of them):"
+             "<table class=\"data\" style=\"margin-top:6px\"><thead><tr><th>population</th><th class=\"num\">worlds</th><th>where</th></tr></thead><tbody>"
+             "<tr><td>Full matrix, batches 1–2: 6 founders × 81 conditions × 2 layouts × 20 seeds</td><td class=\"num\">19,440</td><td>page 2 (All 81)</td></tr>"
+             "<tr><td>T1-viable conditions: orig 16, P16 26, S16 28, sr4 36, sr4pad 36, pi1 28 conditions</td><td class=\"num\">640 + 1,040 + 1,120 + 1,440 + 1,440 + 1,120 = 6,800</td><td>per-arm analyses (pages 3–4)</td></tr>"
+             "<tr><td>Default survival scope: T1-viable plus pi1's 8 added conditions</td><td class=\"num\">6,800 + 320 = 7,120</td><td>page 2</td></tr>"
+             "<tr><td>Survivors in analysed conditions: orig 71, P16 810, S16 829, sr4 1,345, sr4pad 1,388, pi1 1,011 (28 conditions)</td><td class=\"num\">5,454</td><td>page 4</td></tr>"
+             "<tr><td>Confirmatory runs (fresh seeds, 12 founder × condition cells)</td><td class=\"num\">560</td><td>pages 2, 3, 5, 6</td></tr>"
+             "<tr><td>Confirmatory survivors; with a late parasitic share (C2) / a measured self and hypercycle share (C3)</td><td class=\"num\">367; 351 / 365</td><td>pages 4, 6</td></tr>"
+             "<tr><td>Parasitism card dynamics: one WORLD1 survivor per founder × condition</td><td class=\"num\">12</td><td>page 7</td></tr>"
+             "</tbody></table>",
+             "report/data/world_fates.tsv; t2b2/viable_*.txt; t2c/results/worlds.tsv; cards/parasitism/runs.tsv"),
+            ("scope-caption", "Scope caption",
+             "The row of small labels under a chart heading, giving the population it is computed over, in order: kind "
+             "(<b>Pre-registered</b>, highlighted, or Exploratory), runs (batches 1–2 or confirmatory), conditions (e.g. "
+             "T1-viable), worlds (e.g. survivors only), and the window (e.g. 1.5M–2M steps).",
+             "this report"),
+            ("three-measures", "Founder level, strand use and same-species copying",
+             "Three different quantities: (1) the <a href=\"#ir-level\">founder's I–R level</a>, measured in vitro on the founder "
+             "molecule; (2) <a href=\"#measured-level\">strand use</a>, measured in the arena reactions from exec.tsv; (3) "
+             "<a href=\"#same-species\">same-species copying</a>: the executor's species equals the product's species, "
+             "whichever strand supplied the template (an executor copying a partner of its own species counts). A world can "
+             "score high on (3) under any value of (1) or (2).",
+             "this report"),
         ]),
         ("Survival, deaths and booms", [
             ("survival", "Survival",
@@ -101,7 +127,10 @@ def groups(B):
              "inside a fatal fall (“fall”) and non-recovering booms that peaked over 200k before extinction (“unresolved”) are "
              "excluded. <b>First boom</b>: a world's first boom (one per world).",
              "t2_analysis.py docstring (changes of 15 Dec 2026); arm report.txt"),
-            ("rose", "Rose by the peak",
+            ("rose", "Rose by the peak (t_up50)",
+             "<b>t_up50</b> (<code>up50_of</code>): take the samples in the 200k steps before the peak whose population is below "
+             "half the peak; t_up50 is the <b>first sample after the last of them</b> (none if there is no such sample). The same "
+             "rule is used for death run-ups and for every boom. "
              "A share “rose by the peak” if its value at t_peak ≥ its value at t_up50 + 0.10; “rose by t50” the same at t50. "
              "Applied to the parasitic, cross-family parasitic and non-copier shares.",
              "t2_analysis.py docstring"),
@@ -229,7 +258,8 @@ def groups(B):
             ("same-species", "Same-species copying (copier shares)",
              "Of the placed copies of abundant species in the late window, credited to the executor: <b>self</b> (executor "
              "species = product species), <b>same</b> family, other family (<b>cross</b>), or a <b>rare</b> (non-abundant) "
-             "executor. “selfcopy_share” in the per-world tables.",
+             "executor. “selfcopy_share” in the per-world tables. The strand that supplied the template does not enter: an "
+             "executor copying a partner of its own species counts as self.",
              "t2_analysis.py (extract_alive); net_track.py docstring"),
             ("measured-self", "Measured self share",
              "Confirmatory endpoint C3: placed exact copies of abundant species, with a measured executor (I = a or p), in the "
