@@ -159,8 +159,7 @@ def page(fname, title, body, data=None, script=""):
 <main>
 {body}
 </main>
-<footer>Built {stamp} from repo commit {git_rev()} by <code>experiments/tango/report/build.py</code>.
-Items marked <span class="pending">pending</span> will change when the named analysis finishes.</footer>
+<footer>Built {stamp} from repo commit {git_rev()} by <code>experiments/tango/report/build.py</code>.</footer>
 {blobs}<script>{script}</script>
 </body>
 </html>
@@ -345,25 +344,18 @@ It is left out of the main tables; its survival is in a separate table on page 2
 <section class="card">
 <h3>Pages</h3>
 <table class="data"><tbody>
-<tr><td>1</td><td><a href="index.html">Overview</a></td><td>this page: design, founders, runs, what is pending</td><td></td></tr>
+<tr><td>1</td><td><a href="index.html">Overview</a></td><td>this page: design, founders, runs</td><td></td></tr>
 <tr><td>2</td><td><a href="survival.html">Survival</a></td><td>survival at 2M by founder × I–R level; every founder × condition × layout (zoomable); confirmatory runs</td><td></td></tr>
 <tr><td>3</td><td>{plink('deaths.html', 'Deaths')}</td><td>extinction timing per arm; the boom analysis per arm; the orig first-pass check on dead and surviving worlds</td><td></td></tr>
 <tr><td>4</td><td>{plink('survivors.html', 'Survivors')}</td><td>parasitic share by family and by mechanism; same-species copying; reciprocal copying; regimes and copy networks per arm</td><td></td></tr>
 <tr><td>5</td><td>{plink('sh2024.html', 'Stepney &amp; Hickinbotham (2024) measures')}</td><td>QNN, species counts, reaction classes, beside the published values (confirmatory founders)</td><td></td></tr>
 <tr><td>6</td><td>{plink('tests.html', 'Pre-registered tests')}</td><td>the 18 confirmatory tests: intervals, decisions, post-hoc notes, sensitivity checks</td><td></td></tr>
-<tr><td>7</td><td>{plink('observations.html', 'Observations')}</td><td>P16 strand use in the standard condition; orig strand traces and the first-pass survey; pi1's self-made helpers; the parasitism property card</td><td>{pend('P16: when the strand use changes')}</td></tr>
+<tr><td>7</td><td>{plink('observations.html', 'Observations')}</td><td>P16 strand use in the standard condition; orig strand traces and the first-pass survey; pi1's self-made helpers; the parasitism property card</td><td></td></tr>
 <tr><td>8</td><td>{plink('definitions.html', 'Definitions')}</td><td>every measure and term in one place</td><td></td></tr>
 <tr><td>9</td><td>{plink('open.html', 'Open checks &amp; downloads')}</td><td>what is still being checked; CSV for each page</td><td></td></tr>
 </tbody></table>
 </section>
 
-<section class="card">
-<h3>Pending</h3>
-<ul class="note" style="margin:6px 0 0;padding-left:20px">
-<li>{pend()} <b>P16 strand use in the standard condition</b>: the founder measures other/act in vitro and the late
-survivors copy same/act in the arena; when each world's strand use changes is not measured (page 7).</li>
-</ul>
-</section>
 """
     page("index.html", "Overview", body)
 

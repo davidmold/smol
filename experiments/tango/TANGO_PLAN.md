@@ -1685,6 +1685,18 @@ replication through a self-made helper. Examples are a dimer that keeps the copy
 truncated copy that copies back. This could also apply to non-viable conditions of other arms. P16 (80 worlds) and S16 (33) also
 have survivors outside scope, which have not been checked this way. sr4 and padsr4 have none.
 
+### P16 standard condition: when strand use changes (18 Dec 2026, exploratory; `rmix/p16switch/`)
+
+The founder copies other/act in vitro; the confirmatory survivors copy same/act at 1.5M–2M. Measured from exec.tsv in all
+40 P16 `I2R2W2F2` confirmatory worlds (exact copies of abundant species, 10k windows):
+- every world switches to same/act between 30k and 70k steps (median 50k; switch = first window after which same/act stays
+  ≥ 0.5); pooled same/act 0.004 at 10k, 0.58 at 50k, 0.98 at 100k, ≥ 0.997 from 120k to 2M;
+- in every world the top species at 100k has lost the founder's `^B` (`$BLUBO^B>C$=`): `^C` 14, `^` deleted 10, `^`→H 9,
+  `^`→I 5, `^`→G 1, `^A` 1;
+- in vitro (self, POINTERS 2222, seeds 1–3): founder copies with R on the partner; 38/40 top species with R on their own
+  strand; 2 truncated ones make no self-copy in vitro (their worlds copy same/act in the arena).
+Not traced: whether `^B` is lost in one step.
+
 ## Confirmatory results (16 Dec 2026; docs/tango_confirmatory.md with amendments 1–2)
 
 The analysis ran unchanged from frozen copies, 21:35–22:16 UTC:

@@ -11,11 +11,13 @@ OPEN = [
      "truncation). Rerun with <code>t2b2_pi1_rerun.sh</code> (same v3 code, script md5 unchanged), finished 18 Dec 20:06 UTC; "
      "pages 3–4 show it. The 28-condition outputs stay in git history.",
      "TANGO_PLAN.md, “pi1: the 8 T1-non-viable I0 conditions”"),
-    ("P16 strand use in the standard condition: before 1.5M", "not measured", True,
-     "P16's <code>I2R2W2F2</code> survivors copy same/act at 1.5M–2M (0.999 of exact copies in the C3 windows, every world ≥ 0.989); "
-     "the founder measures other/act there in vitro. Strand use before 1.5M has not been measured, so when and how the change "
-     "happens in each world is not known.",
-     "docs/tango_confirmatory.md, Post-hoc note; Overview"),
+    ("P16 strand use in the standard condition: before 1.5M", "measured 18 Dec", False,
+     "P16's founder copies other/act in vitro; its <code>I2R2W2F2</code> survivors copy same/act at 1.5M–2M. Measured from "
+     "exec.tsv in all 40 confirmatory worlds: each switches to same/act between 30k and 70k steps (median 50k), and same/act "
+     "is ≥ 0.997 of exact copies from 120k on. In every world the top species at 100k has lost the founder's <code>^B</code> "
+     "(the toggle that moves R to the partner); in vitro 38 of the 40 copy with R on their own strand (page 7). Not traced: "
+     "whether <code>^B</code> is lost in one step.",
+     "rmix/p16switch/README.md; page 7"),
     ("simon3", "partial, not rerun", False,
      "Started in batch 2 (all 81 conditions, RND01–10); stopped when aida's disk filled on 15 Dec. {simon_done} of 1,620 "
      "worlds finished, {simon_inc} part-run, the rest not started. Not rerun; shown separately on page 2.",

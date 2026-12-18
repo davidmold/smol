@@ -123,6 +123,32 @@ def card_html(B):
     return h
 
 
+def load_p16switch(B):
+    """rmix/p16switch: pooled same/act and other/act shares per window, per-world switch step, ^B replacements."""
+    d = os.path.join(B.TANGO, "rmix", "p16switch")
+    rows = list(csv.DictReader(open(os.path.join(d, "p16switch.tsv")), delimiter="\t"))
+    byw = collections.defaultdict(list)
+    for r in rows:
+        byw[r["world"]].append(r)
+    agg = collections.defaultdict(lambda: [0.0, 0.0, 0.0, 0, 0])
+    for r in rows:
+        n = int(r["exact_copies"]); t = int(r["window_end"]); g = agg[t]
+        if n:
+            g[0] += n * float(r["aa"]); g[1] += n * float(r["ap"]); g[2] += n * float(r["other"]) + n * (float(r["pp"]) + float(r["pa"])); g[3] += n; g[4] += 1
+    pooled = [{"t": t, "aa": g[0] / g[3], "ap": g[1] / g[3], "rest": g[2] / g[3], "n": g[3], "worlds": g[4]} for t, g in sorted(agg.items())]
+    top = {l.split("\t")[0]: l.rstrip("\n").split("\t")[2] for l in open(os.path.join(d, "top100k_seqs.tsv")) if l.strip()}
+    sw = []
+    for w, rs in sorted(byw.items()):
+        rs.sort(key=lambda r: int(r["window_end"]))
+        v = [(int(r["window_end"]), float(r["aa"]) if r["aa"] else None) for r in rs]
+        st = next(t for i, (t, a) in enumerate(v) if a is not None and all(x is None or x >= 0.5 for _, x in v[i:]))
+        m = re.search(r"\$BLUBO(.{0,3})>C\$=", top[w])
+        sw.append({"w": w.replace("I2R2W2F2_", "").replace("_", " "), "t": st, "site": m.group(1) if m else "?",
+                   "len": len(top[w])})
+    assert len(sw) == 40 and all("^B" not in top[k] for k in top)
+    return {"pooled": pooled, "switch": sw}
+
+
 def build(B):
     S = survey_rows(B)
     P = pi1_conditions(B)
@@ -158,6 +184,14 @@ def build(B):
         f"<td class='num'>{p['w1'][0]} / {p['w1'][1]}</td><td class='num'>{p['w3'][0]} / {p['w3'][1]}</td></tr>" for p in P)
     L1, L3 = B.LAYOUT_LABEL["W1"], B.LAYOUT_LABEL["W3"]
 
+    PS = load_p16switch(B)
+    swv = sorted(x["t"] for x in PS["switch"])
+    sw_min, sw_max = swv[0], swv[-1]
+    sw_med = int((swv[19] + swv[20]) / 2)
+    sc = collections.Counter(x["site"] for x in PS["switch"])
+    SN = {"^C": "<code>^C</code> (toggles W instead)", "B": "<code>^</code> deleted", "HB": "<code>^</code> → <code>H</code>",
+          "IB": "<code>^</code> → <code>I</code>", "GB": "<code>^</code> → <code>G</code>", "^A": "<code>^A</code> (toggles I instead)"}
+    site_txt = "; ".join(f"{SN.get(k, html.escape(k))} in {v}" for k, v in sc.most_common())
     body = f"""
 <style>
 :root {{ --s4: #f2a600; }}
@@ -199,9 +233,21 @@ every strand R visited, not where the product was read), – = no copy instructi
 table, not rescaled: orig's R shares (a, p, m) sum to 0.972, and the grey segment is the remaining 0.028, which the source table
 does not allocate to a, p or m (orig's I row gives 0.029 with no copy instruction). Per world: all 40 P16 survivors ≥ 0.989
 same/act; the largest departures are same/pas 0.011 (WORLD3 RND06) and no copy instruction 0.010 (WORLD3 RND15).</p>
-<p class="note">{B.pend("not measured")} <b>Earlier in the runs.</b> Two points are measured: the founder in vitro (other/act) and the
-survivors' arena copies at 1.5M–2M (same/act 0.999). Strand use before 1.5M has not been measured, so when and how the change
-happens in each world is not known.</p>
+<h4 style="margin:18px 0 4px" id="p16-switch">When the change happens (measured 18 Dec)</h4>
+{B.scope("Exploratory", "Confirmatory runs (t2c) + in-vitro traces", "P16, I2R2W2F2", "All 40 worlds (all alive at 2M)", "10k windows to 2M")}
+<p class="note">Exact copies of abundant species in 10k-step windows (ending every 10k to 200k, then every 50k to 2M), coded by I and R
+from exec.tsv; shares pooled over the 40 worlds, weighted by copies. A world's <b>switch step</b> is the end of the first window from
+which every later window has same/act ≥ 0.5. Every world switches between {sw_min:,} and {sw_max:,} steps (median {sw_med:,});
+same/act is ≥ 0.997 of copies from 120k to 2M.</p>
+<div class="chart" id="p16sw-chart"></div>
+<div id="p16sw-legend"></div>
+<div id="p16sw-table"></div>
+<p class="note"><b>How.</b> The founder carries <code>$BLUBO^B&gt;C$=</code>: its <code>^B</code> moves R to the partner before the copy
+loop. In every world, the most abundant species at 100k has lost it at that site: {site_txt}. None carries <code>^B</code> anywhere.
+In vitro (each reacting with itself, POINTERS 2222, seeds 1–3), the founder's copy instructions all read with R on the partner, and
+38 of the 40 species' all with R on their own strand; the other two (WORLD1 RND16, WORLD3 RND12, truncated at the front) make no copy
+with themselves in vitro, though their worlds copy same/act in the arena. Whether <code>^B</code> is lost in one step was not traced.
+Files: <code>experiments/tango/rmix/p16switch/</code>.</p>
 </section>
 
 <section class="card" id="orig">
@@ -317,7 +363,7 @@ reactions and the dynamics in 12 runs. It has its own page: <a href="card.html">
 <a href="img/p7/dynamics_series.tsv">card dynamics_series.tsv</a></p>
 </section>
 """
-    data = {"strand": STRAND, "survey": S, "fate": FATE}
+    data = {"strand": STRAND, "survey": S, "fate": FATE, "p16switch": PS}
     with open(os.path.join(B.HERE, "assets", "p7.js")) as f:
         script = f.read()
     B.page("observations.html", "Observations", body, data, script)
