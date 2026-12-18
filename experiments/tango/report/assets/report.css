@@ -175,3 +175,7 @@ footer { color: var(--ink-2); font-size: 12px; max-width: 1240px; margin: 0 auto
   table.data { display: block; overflow-x: auto; }
   .scope span { white-space: normal; }
 }
+/* long paths and identifiers in running text break instead of widening the page */
+p code, li code, td code, figcaption code, .note code { overflow-wrap: anywhere; }
+main img { max-width: 100%; height: auto; }
+figure { margin-left: 0; margin-right: 0; }
