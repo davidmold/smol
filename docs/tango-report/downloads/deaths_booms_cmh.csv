@@ -1,0 +1,37 @@
+arm,booms,share,informative_strata,fatal_rose,fatal_n,survived_rose,survived_n,MH_odds_ratio,p
+orig,first,parasitic,48,377,391,102,152,2.57,0.0211
+orig,first,"parasitic, cross-family",48,378,391,112,152,2.06,0.143
+orig,first,non-copier,48,385,391,136,152,3.7,0.0724
+orig,all,parasitic,50,397,423,157,511,3.87,4.14e-07
+orig,all,"parasitic, cross-family",50,397,423,174,511,3.65,4.51e-06
+orig,all,non-copier,50,410,423,255,515,6.85,2.51e-08
+P16,first,parasitic,9,211,212,88,95,inf,0.0154
+P16,first,"parasitic, cross-family",9,211,212,89,95,inf,0.0292
+P16,first,non-copier,9,211,212,95,95,0,1
+P16,all,parasitic,11,219,224,98,201,88.5,6.36e-24
+P16,all,"parasitic, cross-family",11,219,224,98,201,164,1.72e-23
+P16,all,non-copier,11,222,224,152,201,54.5,9.44e-12
+S16,first,parasitic,8,269,269,50,51,inf,0.0389
+S16,first,"parasitic, cross-family",8,269,269,50,51,inf,0.0389
+S16,first,non-copier,8,269,269,50,51,inf,0.0389
+S16,all,parasitic,8,278,283,79,129,26.3,7.6e-20
+S16,all,"parasitic, cross-family",8,278,283,73,129,31.4,5.49e-23
+S16,all,non-copier,8,278,283,85,129,21.7,1.29e-17
+sr4,first,parasitic,10,4,16,53,187,0.975,1
+sr4,first,"parasitic, cross-family",10,0,16,0,187,-,-
+sr4,first,non-copier,10,5,16,28,187,3.01,0.446
+sr4,all,parasitic,28,9,55,169,1627,1.42,0.452
+sr4,all,"parasitic, cross-family",28,4,55,83,1627,1.58,0.585
+sr4,all,non-copier,28,13,55,484,1630,0.933,0.982
+sr4pad,first,parasitic,8,0,9,4,150,0,1
+sr4pad,first,"parasitic, cross-family",8,0,9,0,150,-,-
+sr4pad,first,non-copier,8,4,9,53,150,2.12,0.59
+sr4pad,all,parasitic,19,10,31,66,981,7.37,8.69e-07
+sr4pad,all,"parasitic, cross-family",19,11,31,53,981,13.4,3.9e-11
+sr4pad,all,non-copier,19,15,31,345,981,2.75,0.0136
+pi1,first,parasitic,20,28,76,26,211,3.63,9.15e-05
+pi1,first,"parasitic, cross-family",20,16,76,7,211,8.06,1.89e-05
+pi1,first,non-copier,20,64,76,163,211,1.79,0.249
+pi1,all,parasitic,21,33,84,69,733,5.27,2.63e-12
+pi1,all,"parasitic, cross-family",21,20,84,23,733,8.16,1.07e-12
+pi1,all,non-copier,21,66,84,441,733,2.92,0.000201

@@ -1,0 +1,9 @@
+condition,IR_level_founder,helper,alive_WORLD1_125x100,worlds_WORLD1,alive_WORLD3_250x50,worlds_WORLD3
+I0R0W1F2,same/pas,dimer,16,20,17,20
+I0R0W2F2,same/pas,dimer,19,20,19,20
+I0R1W0F0,other/pas,53-symbol truncation,20,20,20,20
+I0R1W1F2,other/pas,dimer,20,20,19,20
+I0R1W2F0,other/pas,53-symbol truncation,20,20,20,20
+I0R1W2F2,other/pas,dimer,20,20,20,20
+I0R2W1F2,other/pas,dimer,19,20,19,20
+I0R2W2F2,other/pas,dimer,20,20,20,20

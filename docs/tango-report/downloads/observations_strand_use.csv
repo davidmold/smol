@@ -1,0 +1,4 @@
+founder,survivors,exact_copies,R_a,R_p,R_m,I_a,I_p,I_m,I_none,main_levels,founder_in_vitro_level
+P16,40,2917399,0.999,0.001,0.0,0.999,0.001,0.0,0.0,same/act 0.999,other/act
+orig,35,2530742,0.054,0.072,0.846,0.855,0.0,0.117,0.029,I a + R mixed 0.729; I and R mixed 0.116; other/act 0.072,other/act
+S16 (reference),40,2610980,0.999,0.0,0.001,0.999,0.0,0.001,0.0,same/act 0.999,same/act
