@@ -111,17 +111,22 @@ Both reactions were re-run in vitro with smol-react (`--steptrace`; full traces 
 `parasitism/mechfig.py` from the trace, so the drawing is generated, not hand-placed.
 
 **How to read the figures:**
-- **Strands:** the top row is string1 (own), drawn out to its longest length during the reaction,
-  so the extra cells on the right are the nascent copy. The bottom row is the partner.
+- **Strands:** the top row is string1 (own); the partner is below.
+- **Copy row (folded):** the nascent copy is drawn as its own row, aligned under the template it
+  was read from. Aqua ticks pair template cell k with copy cell k, and the orange line marks the
+  cells R read. The copy physically grows on string1's tail (the cells W wrote, given on the
+  right). Drawing it under its template keeps the figure as wide as the longer reactant, instead
+  of reactant + copy.
 - **I (blue):**
   - cells tinted blue were executed by I;
   - blue arrows are runs of I, labelled with their step range;
-  - curved arrows are I jumps (loops back via `>`, with the count);
+  - curved arrows are loops back via `>`, with the count;
   - diagonal arrows are side toggles (`^A`).
-- **R and W bars:** orange marks the cells R read at the `=` ops; aqua marks the cells W wrote.
-- **Cut:** the violet dashed line is F at the cut (`%`), and the bracket is the cut-off product.
+- **Cut:** the violet bracket is the product released by `%` (step and F on the label).
 - **Sources:** each figure comes as TikZ (`.tex`), SVG and PNG. The TikZ is **not compiled** (there
-  is no LaTeX on our machines); the SVG and PNG are drawn from the same coordinates.
+  is no LaTeX on our machines); the SVG and PNG are drawn from the same coordinates. Titles and
+  step notes are kept out of the figures (they go in the caption or the tables below), so the
+  figures can be used at paper size.
 
 ### 2.1 Machinery parasitism: orig I2R0W2F2 RND08
 
@@ -143,6 +148,21 @@ nothing, a case between the paper's eqn 51 (P ▶ R) and eqn 52 (P makes a new p
 is R: all 11 `=` ops run with I on R, R reading P[0..10] and W writing R[29..39].
 
 ![machinery](parasitism/fig_machinery.png)
+
+| step | instruction (strand[pos]) | effect |
+|---|---|---|
+| 0 | bind | P(bind) 1.000; I, W, F start at R[0]; R starts on P[0] (R0: starts on the partner) |
+| 2–6 | `$LUBO` (R[2]) | F → R's end (29) |
+| 7 | `^A` (R[7]) | I toggles to the partner, P[1] |
+| 8–14 | `F$LUBO^` (P[1..7]) | P's own code runs; nothing is copied |
+| 14 | `^A` (P[7]) | I toggles back to R[8] |
+| 16–17 | `>C` (R[9]) | W → F (29, R's end) |
+| 18 | `$` (R[11]) | F → I (11) |
+| 19–49 | `=?>` (R[12..14]) ×11 | each `=` copies P[k] (R, partner) onto R[29+k] (W, own); `>` loops back via F |
+| 50 | `?` (R[13]) | R at the end of P: skip `>`, leave the loop |
+| 53–59 | `$$BLUBO` (R[17..23]) | F → 29 |
+| 60 | `%` (R[24]) | cut at F = 29: product R[29..39] = `IF$LUBO^A>C` = P |
+| 61 | `}` (R[25]) | end |
 
 [SVG](parasitism/fig_machinery.svg) · [TikZ](parasitism/fig_machinery.tex) ·
 [trace](parasitism/trace_machinery.txt)
@@ -177,6 +197,22 @@ written or executed. P reads itself (R pointer locked to own, the R1 setting) an
 its own tail.
 
 ![catalytic](parasitism/fig_catalytic.png)
+
+| step | instruction (strand[pos]) | effect |
+|---|---|---|
+| 0 | bind | P(bind) 0.646; all four pointers start at P[16] |
+| 7–8 | `$Z` (P[23]) | F → 0 |
+| 9–10 | `>B` (P[25]) | R → F (0) |
+| 11–16 | `$BLUBO` (P[27]) | F → 71 (P's end) |
+| 17 | `^B` (P[33]) | no effect (R1: R is locked to its own strand) |
+| 19–20 | `>C` (P[35]) | W → F (71) |
+| 21 | `$` (P[37]) | F → I (37) |
+| 22–155 | `==?UBO>` (P[38..44]) ×34 | two `=` per pass copy P[k] onto P[71+k]; `?UBO` tests R against `HOB` (P's tail); `>` loops back |
+| 156–158 | `?UBO` ×3 (P[40], P[45], P[50]) | R has reached P[68] = `HOB`: each `?UBO` matches and skips its `>` |
+| 159 | `$BUBO` (P[55]) | F → 71 |
+| 164–166 | `===` (P[60..62]) | the last three symbols |
+| 168 | `%` (P[64]) | cut at F = 71: product P[71..141] = P |
+| 169 | `}` (P[65]) | end |
 
 [SVG](parasitism/fig_catalytic.svg) · [TikZ](parasitism/fig_catalytic.tex) ·
 [trace](parasitism/trace_catalytic.txt)
