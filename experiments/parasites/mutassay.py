@@ -68,8 +68,8 @@ def smol_snapshots(d):
         c = collections.Counter()
         with gzip.open(f, "rt") as fh:
             for l in fh:
-                if l.startswith("MOLS"): break
-            for l in fh:
+                if l.startswith("MOLS"): nm = int(l.split()[1]); break
+            for _, l in zip(range(nm), fh):
                 p = l.split()
                 if p[5] == "F": c[p[4].replace(".", "")] += 1
         yield step, c

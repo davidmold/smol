@@ -9,8 +9,8 @@ def mols(ck):
     c = collections.Counter()
     with gzip.open(ck, "rt") as f:
         for l in f:
-            if l.startswith("MOLS"): break
-        for l in f:
+            if l.startswith("MOLS"): nm = int(l.split()[1]); break
+        for _, l in zip(range(nm), f):
             p = l.split()
             if len(p) > 4: c[p[4].replace(".", "")] += 1
     return c

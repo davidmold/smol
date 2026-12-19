@@ -17,8 +17,8 @@ B = os.path.expanduser("~/smol-src/target/release")
 mols = collections.Counter()
 with gzip.open(f"{d}/checkpoint_{step}.txt.gz", "rt") as f:
     for l in f:
-        if l.startswith("MOLS"): break
-    for l in f:
+        if l.startswith("MOLS"): nm = int(l.split()[1]); break
+    for _, l in zip(range(nm), f):
         p = l.split()
         if len(p) > 3: mols[int(p[3])] += 1
 seq = {}

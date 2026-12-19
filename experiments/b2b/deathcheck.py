@@ -48,8 +48,9 @@ def vweights(ckpt, tab, vgx, cap):
     with gzip.open(ckpt, "rt") as f:
         for l in f:
             if l.startswith("MOLS "):
+                nm = int(l.split()[1])  # MOLS n: read exactly n molecule lines
                 break
-        for l in f:
+        for _, l in zip(range(nm), f):
             q = l.split()
             if len(q) < 6:
                 break

@@ -46,8 +46,8 @@ def snapshot(path):
     cnt = collections.Counter()
     with gzip.open(path, "rt") as f:
         for l in f:
-            if l.startswith("MOLS"): break
-        for l in f: cnt[int(l.split()[3])] += 1
+            if l.startswith("MOLS"): nm = int(l.split()[1]); break
+        for _, l in zip(range(nm), f): cnt[int(l.split()[3])] += 1
     return cnt
 
 summary = []

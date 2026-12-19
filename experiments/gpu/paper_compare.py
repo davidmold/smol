@@ -124,8 +124,9 @@ def world(d, arm):
         with gzip.open(ck, "rt") as f:
             for l in f:
                 if l.startswith("MOLS"):
+                    nm = int(l.split()[1])  # MOLS n: read exactly n molecule lines
                     break
-            for l in f:
+            for _, l in zip(range(nm), f):
                 p = l.split()
                 if not p:
                     break

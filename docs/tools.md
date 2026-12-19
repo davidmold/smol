@@ -199,7 +199,10 @@ It skips directories a running `smol` or scan is using, and objects already uplo
   `SPECIESFORGET 1`); resume from OUT in the same directory.
 - `tools/fold_species.sh RUN_DIR`: fold a plain `species.tsv` (copied in by `ckpt_edit.py`) into
   `species.tsv.gz` as its first member, to save disk.
-- `smol resume` reads both `species.tsv` and `species.tsv.gz` (since 25 Oct).
+- `smol resume` reads both `species.tsv` and `species.tsv.gz` (since 25 Oct). Since 19 Dec 2026 (smol and
+  smol-gpu) it stops with an error if the log lacks an id the resumed registry needs (from the log's
+  first id up: a lost or cut-off part of the log), and warns if there is no species log at all
+  (a knockout directory: every sequence then gets a new id, as before).
 
 ## Experiment scripts
 

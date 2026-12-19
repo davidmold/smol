@@ -35,7 +35,7 @@
 use cudarc::driver::{CudaContext, CudaSlice, CudaStream, DevicePtr, DeviceRepr, LaunchConfig, PushKernelArg};
 use cudarc::nvrtc::Ptx;
 use smol::config::Config;
-use smol::output::{checkpoint_text, progress_line, prune_checkpoints, read_species, write_checkpoint, Output};
+use smol::output::{checkpoint_text, forget_line, progress_line, prune_checkpoints, read_species, write_checkpoint, write_checkpoint_raw, Output};
 use smol::rng::{Rng, Xoshiro};
 use smol::world::{Bond, EnergyStats, LifeAgg, Observer, Stats, World};
 use std::collections::{HashMap, HashSet};
@@ -215,9 +215,9 @@ fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Op
         if let Some(s) = reseed {
             world.rng = Xoshiro::new(s);
         }
-        // with SPECIESFORGET only the species now present, as smol resume
-        let live = if cfg.species_forget { Some(world.live_species()) } else { None };
-        let known = read_species(&dir, world.next_species, live.as_ref());
+        // with SPECIESFORGET only those the run's registry held, as smol resume
+        let keep = world.resume_keep();
+        let known = read_species(&dir, world.next_species, keep.as_deref()).unwrap_or_else(|e| die(&e));
         let out = Output::new(&dir, cfg.gziplogs).unwrap_or_else(|e| bail(path, e));
         (cfg, cfg_text, Some(text), world, known, out)
     } else {
@@ -282,8 +282,8 @@ fn load(path: &Path, resume: bool, sets: &[String], reseed: Option<u64>, log: Op
         rng: world.rng.clone(),
         step: world.step,
         next_species: world.next_species,
-        // SPECIESFORGET: smol resume starts the cutoff at NEXTSPECIES; a fresh world at 1
-        forget_cutoff: if resume { world.next_species } else { world.forget_cutoff },
+        // SPECIESFORGET: the checkpoint's cutoff (NEXTSPECIES for an old one); a fresh world 1
+        forget_cutoff: world.forget_cutoff,
         world,
         known,
         map,
@@ -306,7 +306,7 @@ fn cpu_world(r: &Run) -> World {
             for (id, seq) in &r.known {
                 w.known_species(*id, seq);
             }
-            w.forget_cutoff = w.next_species;
+            w.forget_kept = None; // the registry is loaded; the cutoff is the checkpoint's
             w
         }
         None => World::new(&cfg, &mut Nop).unwrap(),
@@ -1561,13 +1561,21 @@ fn ledger(r: &mut Run, e: &EData, nblk: usize) {
     }
 }
 
-/// A checkpoint text from the device -> World::restore (validates it) -> the checkpoint file.
-fn checkpoint(r: &Run, text: &str) -> String {
+/// SPECIESFORGET's checkpoint line from the run's registry now (smol's write_checkpoint).
+fn forget_of(r: &Run) -> Option<String> {
+    let c = r.forget_cutoff;
+    r.cfg.species_forget.then(|| forget_line(c, r.map.values().copied().filter(|&id| id < c)))
+}
+
+/// A checkpoint text from the device -> World::restore (validates it) -> the checkpoint file,
+/// with `forget` (SPECIESFORGET's line, taken from the registry just after the step's sweep).
+fn checkpoint(r: &Run, text: &str, forget: Option<&str>) -> String {
     let w = World::restore(&r.cfg, text).unwrap_or_else(|e| die(&format!("{}: GPU state does not restore: {e}", r.dir.display())));
     if checkpoint_text(&w, &r.cfg_text) != text {
         die(&format!("{}: GPU checkpoint text does not round-trip", r.dir.display()));
     }
-    write_checkpoint(&r.dir, &w, &r.cfg_text).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())))
+    let text = format!("{text}{}", forget.unwrap_or(""));
+    write_checkpoint_raw(&r.dir, w.step, &text).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())))
 }
 
 /// What one batch's outputs need from the device, read right after its drain (so the host can
@@ -1605,6 +1613,8 @@ struct Due {
     text: Option<String>,
     /// SPECIESFORGET at this checkpoint: (forgotten, kept)
     forget: Option<(usize, usize)>,
+    /// SPECIESFORGET: the checkpoint's FORGET line (the registry after the sweep)
+    fline: Option<String>,
     live: Option<(smol::output::LivePick, HashMap<usize, Vec<u8>>)>,
 }
 
@@ -1675,7 +1685,8 @@ fn prepare(runs: &mut [Run], due: &[bool], dev: &mut Dev, edata: Vec<Option<EDat
             None
         };
         let text = if t % r.cfg.ckpt_every == 0 { texts[w].take() } else { None };
-        out.due.push(Due { w, t, text, forget, live });
+        let fline = if text.is_some() { forget_of(r) } else { None };
+        out.due.push(Due { w, t, text, forget, fline, live });
     }
     out.view = view;
     out
@@ -1799,7 +1810,7 @@ fn outputs(r: &mut Run, d: &Due, view: Option<&View>, energy: Option<&(Vec<f64>,
     }
     if t % c.ckpt_every == 0 {
         r.out.flush_copies(t).unwrap_or_else(fail);
-        let name = checkpoint(r, d.text.as_ref().expect("checkpoint text"));
+        let name = checkpoint(r, d.text.as_ref().expect("checkpoint text"), d.fline.as_deref());
         r.ckpts.push(name);
         r.out.flush_lives_of(t, &mut r.lives).unwrap_or_else(fail);
         r.out.rotate_logs().unwrap_or_else(fail);
@@ -2510,7 +2521,8 @@ fn main() {
     for (r, t) in runs.iter_mut().zip(&texts) {
         r.out.flush_copies(r.step).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())));
         r.out.flush_lives_of(r.step, &mut r.lives).unwrap_or_else(|e| die(&format!("{}: {e}", r.dir.display())));
-        let name = checkpoint(r, t);
+        let f = forget_of(r);
+        let name = checkpoint(r, t, f.as_deref());
         mols1 += t.lines().find(|l| l.starts_with("MOLS ")).and_then(|l| l[5..].parse::<usize>().ok()).unwrap_or(0);
         eprintln!("smol-gpu: wrote {}", r.dir.join(name).display());
     }
