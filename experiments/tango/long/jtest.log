@@ -1,0 +1,25 @@
+== (a) timing join, END 2040000
+done I2R2W2F2_WORLD3_RND19
+done
+END 2040000 < 10M: no tests (join test only)
+done
+alive2M: 105; alive at 2.04M (last_point 2040000): 105
+== (b) continuous vs joined, END 2100000
+done
+I2R0W2F2_WORLD3_RND01: joined vs continuous SAME (106 points to 2100000)
+I2R1W2F2_WORLD3_RND01: joined vs continuous SAME (106 points to 2100000)
+I2R2W2F2_WORLD3_RND01: joined vs continuous SAME (106 points to 2100000)
+joincheck: 3 worlds, 0 different
+done
+== (b') negative control: joined to 2.1M vs the 2.04M timing resume's continuous-free series
+I2R0W2F2_WORLD3_RND01 first 103 points equal (timing vs check resume): True q(2.02M..2.1M): [0.00283, 0.01122, 0.01158, 0.02044, 0.07244]
+I2R2W2F2_WORLD3_RND01 first 103 points equal (timing vs check resume): True q(2.02M..2.1M): [0.00505, 0.00617, 0.00994, 0.02261, 0.01232]
+== (c) synthetic 10M tests
+T1 I2R0W2F2 vs I2R1W2F2: alive at 10M: A 28, B 34; effect (mean ln ratio A - B) 0.017263 [-0.026464, 0.062367]; p 0.453265, Holm 0.906531: not supported
+T2 I2R0W2F2 vs I2R2W2F2: alive at 10M: A 28, B 34; effect (mean ln ratio A - B) 0.006120 [-0.033879, 0.044243]; p 0.770302, Holm 0.906531: not supported
+done
+
+real	0m1.369s
+user	0m2.145s
+sys	0m0.067s
+done
