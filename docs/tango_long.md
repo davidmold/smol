@@ -1,8 +1,58 @@
 # Tango long runs: sr4 to 10M steps — pre-registration (DRAFT)
 
-Status: draft for review. To be committed to `docs/tango_long.md` before any world is resumed past 2M.
-Once committed, the hypothesis, metrics, tests and decision rule below do not change; later changes are
-dated amendments made before the analysis is run, or post-hoc notes that change no decision.
+Status: frozen on commit (19 Dec 2026, commit 0910f69), before any world was resumed past 2M. Since
+then, the hypothesis, metrics, tests and decision rule below do not change; later changes are dated
+amendments made before the analysis is run, or post-hoc notes that change no decision.
+
+## Amendment 1 (19 Dec 2026, David, before any world was resumed)
+
+The original text below is left as committed. Where it differs from this amendment, the amendment
+applies.
+
+1. **Exact resume, except `lives.tsv`.** These worlds run with `OFFSPRINGLOG 1`. Birth steps are not
+   checkpointed, so `lives.tsv` after a resume differs from a continuous run's: lifetimes of molecules
+   alive at the resume count from the resume (`docs/findings.md`, Dec 4 side checks;
+   `experiments/tango/TANGO_PLAN.md`, G4). Every other output is required to be identical. No metric
+   or reported item uses `lives.tsv`.
+2. **Output location.** Each world is resumed in a new directory `~/gpuruns/tango/t2long/sr4/<world>`,
+   seeded with a copy of its `checkpoint_2000000.txt.gz` and `species.tsv.gz`, as in the t2x resumes
+   (`experiments/tango/t2x/`). The confirmatory directories (`~/gpuruns/tango/t2c/sr4/`) are not
+   touched.
+3. **Test details** (as in `docs/tango_confirmatory.md`, "Contrasts, tests and effect sizes"):
+   - Permutation test: 100,000 permutations, numpy default_rng(20261216).
+   - Bootstrap: 10,000 resamples, default_rng(20261216). A resample in which an arm has no world
+     alive at 10M in a layout is redrawn, at most 1000 times per resample; otherwise no interval is
+     given.
+   - The statistic is the per-layout difference of arm means. Each layout is weighted by n_A + n_B.
+     A layout where either arm has no world alive at 10M is dropped.
+4. **QNN across the resume.** The frozen QNN script joins each world's original popdy (0–2M, from
+   `~/gpuruns/tango/t2c/sr4/<world>`) with its resumed popdy (rows after 2M). The first record point
+   after the resume (2.02M) is measured against the original's 2M sample. Species ids carry over
+   unchanged, because `SPECIESFORGET` is off.
+5. **Descriptive items 3 and 6.**
+   - Item 3, families across time. At each 20k record point, the abundant species (≥ 1% of molecules
+     and ≥ 20 molecules, as `net_family.py`) are clustered by single linkage at normalised edit
+     distance 0.25 (`net_family.cluster`).
+     - A family at point t **continues** an earlier family if any of its species is within 0.25 of a
+       species in the archive. The archive holds every species that has been abundant at any earlier
+       record point.
+     - Otherwise the family is **new** at t. A new family is **established** if, at t + 20k, some
+       family contains a species within 0.25 of one of its members.
+     - Each world's count of new established families per 500k window is reported.
+   - Item 6, the shadow driven by the births in `copies.tsv`: this is new code, not the existing
+     `qnn_shadow.py`. It is exploratory.
+6. **Build.** `~/smol-execlog/target/release/smol-gpu` on aida (EXECLOG build, commit adeec4b), md5
+   `465b85fc96ddb6ad313102b2cf7a6328`, as recorded in the confirmatory runs' `launch.txt`.
+7. **Primary metric changed to a log ratio.**
+   - Per-world Δ = log((QNN(late block) + c) / (QNN(early block) + c)), with c = 0.01, natural log.
+     The blocks and the survivor rule are as before.
+   - Reason: an absolute change penalises the arm that starts higher. To 2M, I2R0W2F2's survivors
+     had about 1.5 times the first-half QNN of the other two arms.
+   - Equal proportional settling across arms is the null.
+   - H1 now reads: the per-world log ratio is larger in I2R0W2F2 than in I2R1W2F2 and than in
+     I2R2W2F2.
+   - T1, T2, the effect (difference of arm means of Δ, A − B), the permutation test, Holm, the decision
+     rule, the not-testable rule and the bootstrap are otherwise unchanged.
 
 ## Question
 
