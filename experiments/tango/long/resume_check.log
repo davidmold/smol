@@ -1,0 +1,54 @@
+smol-gpu 465b85fc96ddb6ad313102b2cf7a6328 (confirmatory: 465b85fc96ddb6ad313102b2cf7a6328)
+I2R0W2F2_WORLD3_RND01
+  SAME A checkpoint_2000000 (NSTEPS line excluded)
+  SAME A checkpoint_2000000 differs only in NSTEPS
+  SAME A popdy001.dat prefix (615097 lines)
+  SAME A copies.tsv prefix (1361850 lines)
+  SAME A exec.tsv prefix (1361850 lines)
+  SAME A lives.tsv prefix (426199 lines)
+  SAME A species.tsv prefix (224440 lines)
+  SAME B popdy001.dat
+  SAME B copies.tsv
+  SAME B exec.tsv
+  DIFF B lives.tsv (OFFSPRINGLOG; expected to differ)
+  SAME B species.tsv
+  SAME B checkpoint_2100000 (NSTEPS line excluded)
+  SAME B grid.snap (original + resumed)
+  rows > 2M: popdy 16315, copies 35108, exec 35108
+  resumed output 2M->2.1M: 656 KB (+ species.tsv.gz growth 65137 B)
+I2R1W2F2_WORLD3_RND01
+  SAME A checkpoint_2000000 (NSTEPS line excluded)
+  SAME A checkpoint_2000000 differs only in NSTEPS
+  SAME A popdy001.dat prefix (726782 lines)
+  SAME A copies.tsv prefix (2656849 lines)
+  SAME A exec.tsv prefix (2656858 lines)
+  SAME A lives.tsv prefix (467020 lines)
+  SAME A species.tsv prefix (299766 lines)
+  SAME B popdy001.dat
+  SAME B copies.tsv
+  SAME B exec.tsv
+  DIFF B lives.tsv (OFFSPRINGLOG; expected to differ)
+  SAME B species.tsv
+  SAME B checkpoint_2100000 (NSTEPS line excluded)
+  SAME B grid.snap (original + resumed)
+  rows > 2M: popdy 30114, copies 121522, exec 121522
+  resumed output 2M->2.1M: 1904 KB (+ species.tsv.gz growth 145924 B)
+I2R2W2F2_WORLD3_RND01
+  SAME A checkpoint_2000000 (NSTEPS line excluded)
+  SAME A checkpoint_2000000 differs only in NSTEPS
+  SAME A popdy001.dat prefix (1158325 lines)
+  SAME A copies.tsv prefix (3031841 lines)
+  SAME A exec.tsv prefix (3031845 lines)
+  SAME A lives.tsv prefix (768641 lines)
+  SAME A species.tsv prefix (496061 lines)
+  SAME B popdy001.dat
+  SAME B copies.tsv
+  SAME B exec.tsv
+  DIFF B lives.tsv (OFFSPRINGLOG; expected to differ)
+  SAME B species.tsv
+  SAME B checkpoint_2100000 (NSTEPS line excluded)
+  SAME B grid.snap (original + resumed)
+  rows > 2M: popdy 89282, copies 134696, exec 134696
+  resumed output 2M->2.1M: 2816 KB (+ species.tsv.gz growth 609634 B)
+fail=0
+done

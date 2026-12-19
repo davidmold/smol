@@ -1,0 +1,3 @@
+W1 worlds 48 exit 0 wall 130 s steps 50000 steps/s 384 out_kb 77040 species_growth_kb 7863 alive_at_end 48
+W3 worlds 57 exit 0 wall 136 s steps 50000 steps/s 367 out_kb 81076 species_growth_kb 8052 alive_at_end 57
+done
