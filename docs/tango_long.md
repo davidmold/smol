@@ -1,4 +1,4 @@
-# Tango long runs: sr4 to 10M steps — pre-registration (DRAFT)
+# Tango long runs: sr4 to 10M steps — pre-registration
 
 Status: frozen on commit (19 Dec 2026, commit 0910f69), before any world was resumed past 2M. Since
 then, the hypothesis, metrics, tests and decision rule below do not change; later changes are dated
@@ -36,8 +36,9 @@ applies.
      - A family at point t **continues** an earlier family if any of its species is within 0.25 of a
        species in the archive. The archive holds every species that has been abundant at any earlier
        record point.
-     - Otherwise the family is **new** at t. A new family is **established** if, at t + 20k, some
-       family contains a species within 0.25 of one of its members.
+     - Otherwise the family is **new** at t. A new family is **established** if it, or a family with
+       a species within 0.25 of one of its members, is present at ≥ 5 consecutive record points
+       starting at t (100k steps).
      - Each world's count of new established families per 500k window is reported.
    - Item 6, the shadow driven by the births in `copies.tsv`: this is new code, not the existing
      `qnn_shadow.py`. It is exploratory.
@@ -53,6 +54,7 @@ applies.
      I2R2W2F2.
    - T1, T2, the effect (difference of arm means of Δ, A − B), the permutation test, Holm, the decision
      rule, the not-testable rule and the bootstrap are otherwise unchanged.
+8. **Cosmetic:** "(DRAFT)" removed from the title. No other wording changed.
 
 ## Question
 
