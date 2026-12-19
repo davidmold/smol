@@ -134,3 +134,31 @@ confirmatory worlds, so it would need new runs; if run, it is exploratory and re
 
 The analysis script (QNN windows, Δ, permutation and bootstrap) is written and committed, with its md5
 recorded here, before any resumed world passes 4M. It is run unchanged on the final data.
+
+### Freezing record (19 Dec 2026, before any world was resumed)
+
+- **Analysis script:** `experiments/tango/long/long_analysis.py`, committed in 96f38f5, md5
+  `97f5a3bf9a6997c46ae96ffc9767b7a3`. It covers QNN joined across the 2M resume, Δ (Amendment 1,
+  item 7), T1/T2 with Holm, the bootstrap, the not-testable rule, and descriptive items 1, 2, 3 and 5.
+  It also extracts item 4's data. The permutation, bootstrap and Holm code is `t2_confirm.py`'s,
+  copied into the file so the file holds the whole frozen analysis.
+- **Code it uses, unchanged:** `tools/families.py` (md5 `a945a559a7d073ab000858ff99776cf8`; single-linkage
+  clustering for item 3). Item 4's in-vitro classification uses the parasitism card's
+  `cards/parasitism/dynamics.py` (md5 `6e380bf2187319c74389e5bfecde58f1`) and `invitro.py` (md5
+  `a0fc0d90e20539928be0f853c4fc64f9`).
+- **Item 6** (the shadow driven by the births in `copies.tsv`) is not in the frozen script. It is new
+  exploratory code (Amendment 1, item 5), to be written before the analysis runs.
+- **Join test** (`experiments/tango/long/jtest.sh`, `jtest.log`; scratch data):
+  - All 105 worlds alive at 2M, joined through the 2M→2.05M timing resumes: all present and alive at
+    2.04M.
+  - The 3 resume-check worlds, joined at 2M and run to 2.1M: QNN series and populations at every
+    record point are identical to their continuous 0→2.1M runs.
+  - The test stage, run on synthetic 10M data, completes.
+- **Items 1 and 3 at step 0:** the step-0 population is the founder alone, as in `popdy_oe.py`.
+  For item 3, the archive starts with the founder, so the founder's family is never counted as new.
+
+**Deviation (19 Dec 2026, disclosed):** the join test printed QNN values at the five record points
+2.02M–2.1M for two scratch worlds (I2R0W2F2 and I2R2W2F2, WORLD3 RND01). These points are inside the
+early block. They were seen before any resume, and they say nothing about the late block or Δ. No
+other QNN value after 2M has been looked at. Nothing in the hypothesis, metrics, tests or decision
+rule was changed after this.
