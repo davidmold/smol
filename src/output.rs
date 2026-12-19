@@ -353,8 +353,17 @@ pub fn prune_checkpoints(dir: &Path, ckpts: &mut Vec<String>, keep: usize, keep_
 }
 
 /// Species ids so far, as `smol resume` reads them: (id, sequence) from `dir`'s species.tsv and
-/// species.tsv.gz, in file order, for ids below `next_species` (and in `live`, if given).
-pub fn read_species(dir: &Path, next_species: u32, live: Option<&std::collections::HashSet<u32>>) -> Vec<(u32, Vec<u8>)> {
+/// species.tsv.gz, in file order, for ids below `next_species` (and for which `keep` holds, if
+/// given: SPECIESFORGET, the ids the uninterrupted run's registry holds).
+///
+/// Every id the registry needs (all, or those `keep` admits), from the log's first id up to
+/// `next_species` - 1, must be in the files: a missing one (a lost or truncated part of the
+/// log) is an error, since its sequence would get a new id after the resume. Ids below the
+/// log's first are not checked: a knockout directory's log starts above 1, and
+/// `ckpt_edit.py --live-species` copies only the live species' rows. With no species log at all
+/// (a `smol-gpu knockout` directory, a replay in a new directory) every sequence gets a new
+/// id, as before, with a warning on stderr.
+pub fn read_species(dir: &Path, next_species: u32, keep: Option<&dyn Fn(u32) -> bool>) -> Result<Vec<(u32, Vec<u8>)>, String> {
     use std::io::BufRead;
     let mut out = Vec::new();
     let mut readers: Vec<Box<dyn BufRead>> = Vec::new();
@@ -364,20 +373,46 @@ pub fn read_species(dir: &Path, next_species: u32, live: Option<&std::collection
     if let Ok(f) = File::open(dir.join("species.tsv.gz")) {
         readers.push(Box::new(std::io::BufReader::new(flate2::read::MultiGzDecoder::new(f))));
     }
+    if readers.is_empty() && next_species > 1 {
+        eprintln!(
+            "smol: warning: {}: no species.tsv or species.tsv.gz; species ids continue from {next_species}, \
+             and sequences known before the checkpoint get new ids",
+            dir.display()
+        );
+    }
+    // ids below next_species seen, as a bitset
+    let mut seen = vec![0u64; next_species as usize / 64 + 1];
     for r in readers {
         for l in r.lines() {
             let Ok(l) = l else { break }; // a truncated final gzip member ends the read
             let p: Vec<&str> = l.split('\t').collect();
             if p.len() >= 5 {
                 if let Ok(id) = p[0].parse::<u32>() {
-                    if id < next_species && live.map_or(true, |s| s.contains(&id)) {
-                        out.push((id, p[4].as_bytes().to_vec()));
+                    if id < next_species {
+                        seen[id as usize / 64] |= 1 << (id % 64);
+                        if keep.map_or(true, |k| k(id)) {
+                            out.push((id, p[4].as_bytes().to_vec()));
+                        }
                     }
                 }
             }
         }
     }
-    out
+    let has = |id: u32| seen[id as usize / 64] >> (id % 64) & 1 == 1;
+    if let Some(lo) = (0..next_species).find(|&id| has(id)) {
+        let need = |id: u32| !has(id) && keep.map_or(true, |k| k(id));
+        let missing = (lo..next_species).filter(|&id| need(id)).count();
+        if missing > 0 {
+            let first = (lo..next_species).find(|&id| need(id)).unwrap();
+            return Err(format!(
+                "{}: species.tsv / species.tsv.gz lack {missing} of the species ids {lo}..{} the resume needs (first: {first}); \
+                 the log is incomplete: resume where the run's whole species log is, or from an earlier checkpoint",
+                dir.display(),
+                next_species - 1
+            ));
+        }
+    }
+    Ok(out)
 }
 
 /// Checkpoint: gzipped text. Species ids are restored from species.tsv on resume.
@@ -424,10 +459,38 @@ pub fn energy_row(dir: &Path, step: u64, n: usize, total: f64, cells: f64, ncell
 }
 
 pub fn write_checkpoint(dir: &Path, w: &World, config_text: &str) -> std::io::Result<String> {
-    let name = format!("checkpoint_{}.txt.gz", w.step);
+    let mut text = checkpoint_text(w, config_text);
+    if w.species_forget {
+        // the registry's ids below the cutoff: from the registry, or as restored (knockout)
+        let mut ids: std::collections::HashSet<u32> = w.species.values().copied().filter(|&id| id < w.forget_cutoff).collect();
+        if let Some(k) = &w.forget_kept {
+            ids.extend(k.iter().copied());
+        }
+        text += &forget_line(w.forget_cutoff, ids.into_iter());
+    }
+    write_checkpoint_raw(dir, w.step, &text)
+}
+
+/// SPECIESFORGET's checkpoint line, `FORGET cutoff n id...` (ids sorted): with it resume
+/// rebuilds the registry exactly (ids >= cutoff and the listed ones). It records the registry
+/// after the sweep of the checkpoint's step, so it is written outside `checkpoint_text`, which
+/// smol-gpu compares with the CPU (--check) before its sweep. Default checkpoints lack it.
+pub fn forget_line(cutoff: u32, ids: impl Iterator<Item = u32>) -> String {
+    let mut v: Vec<u32> = ids.collect();
+    v.sort_unstable();
+    let mut l = format!("FORGET {cutoff} {}", v.len());
+    for id in v {
+        l += &format!(" {id}");
+    }
+    l + "\n"
+}
+
+/// A checkpoint file for step `step` from its text.
+pub fn write_checkpoint_raw(dir: &Path, step: u64, text: &str) -> std::io::Result<String> {
+    let name = format!("checkpoint_{step}.txt.gz");
     let f = File::create(dir.join(&name))?;
     let mut z = GzEncoder::new(BufWriter::new(f), Compression::default());
-    z.write_all(checkpoint_text(w, config_text).as_bytes())?;
+    z.write_all(text.as_bytes())?;
     z.finish()?.flush()?;
     Ok(name)
 }
@@ -511,5 +574,52 @@ fn write_checkpoint_text(z: &mut impl Write, w: &World, config_text: &str) -> st
             writeln!(z, "{}", r.join(" "))?;
         }
     }
+    // DISPLACE trailer (World::restore); only with the switch, so default checkpoints are
+    // unchanged. (SPECIESFORGET's FORGET line is added by write_checkpoint: see there.)
+    if w.displace {
+        // bind-time strands of the pairs bound now (DISPLACE_RESTORE, disp_damaged)
+        let enc = |v: &[u8]| if v.is_empty() { "-".to_string() } else { v.iter().map(|&c| if c == 0 { '.' } else { c as char }).collect() };
+        let snaps = w.displace_snaps();
+        writeln!(z, "DSNAP {}", snaps.len())?;
+        for (a, sa, sp) in snaps {
+            writeln!(z, "{a} {} {}", enc(sa), enc(sp))?;
+        }
+    }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Code review 19 Dec 2026 item 3: a gap in the species log is an error; no log, or one
+    /// starting above 1 (a knockout directory), is not.
+    #[test]
+    fn read_species_checks_the_log() {
+        let dir = std::env::temp_dir().join(format!("smol_read_species_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let write = |ids: &[u32]| {
+            let t: String = ids.iter().map(|i| format!("{i}\t0\t-1\t-1\tSEQ{i}\n")).collect();
+            std::fs::write(dir.join("species.tsv"), t).unwrap();
+        };
+        assert_eq!(read_species(&dir, 5, None).unwrap(), Vec::new()); // no log: warning only
+        write(&[1, 2, 3, 4, 5, 6]);
+        let ids = |v: Vec<(u32, Vec<u8>)>| v.into_iter().map(|e| e.0).collect::<Vec<_>>();
+        assert_eq!(ids(read_species(&dir, 5, None).unwrap()), vec![1, 2, 3, 4]);
+        // SPECIESFORGET: kept 2, cutoff 4
+        let keep = |id: u32| id >= 4 || id == 2;
+        assert_eq!(ids(read_species(&dir, 5, Some(&keep)).unwrap()), vec![2, 4]);
+        write(&[1, 2, 4]);
+        assert!(read_species(&dir, 5, None).is_err());
+        assert!(read_species(&dir, 5, Some(&keep)).is_ok()); // 3 is not needed
+        let keep3 = |id: u32| id >= 3;
+        assert!(read_species(&dir, 5, Some(&keep3)).is_err());
+        write(&[2, 4]); // ckpt_edit.py --live-species: only the live species
+        let live = |id: u32| id == 2 || id == 4;
+        assert_eq!(ids(read_species(&dir, 5, Some(&live)).unwrap()), vec![2, 4]);
+        write(&[7, 8]);
+        assert_eq!(ids(read_species(&dir, 9, None).unwrap()), vec![7, 8]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

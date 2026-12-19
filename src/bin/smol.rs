@@ -82,14 +82,15 @@ fn main() {
                 w.rng = Xoshiro::new(s);
             }
             // species ids so far, from this directory's species.tsv and species.tsv.gz;
-            // with SPECIESFORGET only the species now present (a molecule's strand can differ
-            // from its species' sequence mid-reaction, so the sequences come from the file)
+            // with SPECIESFORGET only those the run's registry held (World::resume_keep; a
+            // molecule's strand can differ from its species' sequence mid-reaction, so the
+            // sequences come from the file); the forget cutoff continues from the checkpoint
             {
-                let live = if cfg.species_forget { Some(w.live_species()) } else { None };
-                for (id, seq) in smol::output::read_species(dir, w.next_species, live.as_ref()) {
+                let keep = w.resume_keep();
+                for (id, seq) in smol::output::read_species(dir, w.next_species, keep.as_deref()).unwrap_or_else(|e| die(&e)) {
                     w.known_species(id, &seq);
                 }
-                w.forget_cutoff = w.next_species;
+                w.forget_kept = None;
             }
             let out = Output::new(dir, cfg.gziplogs).unwrap_or_else(|e| die(&e.to_string()));
             (cfg, cfg_text, w, out)
@@ -151,11 +152,13 @@ fn main() {
         }
         if t % cfg.ckpt_every == 0 {
             out.flush_copies(t).unwrap();
+            // SPECIESFORGET sweeps before the checkpoint, which records the registry after it
+            // (as smol-gpu and the final checkpoint below)
+            let forgot = if cfg.species_forget { Some(world.forget_species()) } else { None };
             ckpts.push(write_checkpoint(dir, &world, &cfg_text).unwrap());
             out.flush_lives(&mut world).unwrap();
             out.rotate_logs().unwrap();
-            if cfg.species_forget {
-                let n = world.forget_species();
+            if let Some(n) = forgot {
                 println!("SPECIESFORGET step {t}: forgot {n}, kept {}", world.species.len());
             }
             smol::output::prune_checkpoints(dir, &mut ckpts, cfg.keep_ckpt, cfg.ckpt_keep_every);

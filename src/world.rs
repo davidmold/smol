@@ -273,8 +273,15 @@ pub struct World {
     pub lives: FastMap<u32, LifeAgg>,
     /// TRACESEQ event log, None when off
     pub trace: Option<Trace>,
-    /// strands of each active and its passive at bind time (DISPLACE only; not checkpointed)
+    /// strands of each active and its passive at bind time (DISPLACE only; checkpointed as DSNAP
+    /// for the actives bound now, the only entries a displacement can look up)
     snap: HashMap<usize, (Vec<u8>, Vec<u8>)>,
+    /// SPECIESFORGET: the checkpoint records `forget_cutoff` and the kept ids below it
+    pub(crate) species_forget: bool,
+    /// SPECIESFORGET, from a checkpoint's FORGET line: the registry's ids below `forget_cutoff`
+    /// (None: no such line, an old checkpoint). Used by resume to rebuild the registry exactly,
+    /// then cleared; kept by a restore-and-rewrite (smol-gpu knockout).
+    pub forget_kept: Option<std::collections::HashSet<u32>>,
     pub(crate) chem: ChemParams,
     pub stats: Stats,
     tab: Table,
@@ -375,6 +382,8 @@ impl World {
             displace_k: cfg.displace_k,
             displace_rate: cfg.displace_rate,
             displace_restore: cfg.displace_restore,
+            species_forget: cfg.species_forget,
+            forget_kept: None,
             twosided: cfg.twosided,
             strandcopy: cfg.strandcopy,
             offspring_log: cfg.offspring_log,
@@ -680,6 +689,40 @@ impl World {
         self.species.shrink_to_fit();
         self.forget_cutoff = self.next_species;
         before - self.species.len()
+    }
+
+    /// SPECIESFORGET resume: which species-log ids the registry holds at the checkpoint (None
+    /// with the switch off: all). From the FORGET line: ids >= the cutoff and the listed ones;
+    /// an old checkpoint without it: the live species (the previous rule).
+    pub fn resume_keep(&self) -> Option<Box<dyn Fn(u32) -> bool>> {
+        if !self.species_forget {
+            return None;
+        }
+        let cutoff = self.forget_cutoff;
+        Some(match &self.forget_kept {
+            Some(k) => {
+                let k = k.clone();
+                Box::new(move |id| id >= cutoff || k.contains(&id))
+            }
+            None => {
+                let live = self.live_species();
+                Box::new(move |id| live.contains(&id))
+            }
+        })
+    }
+
+    /// DISPLACE: the bind-time strands of each pair bound now, by active slot in slot order
+    /// (the checkpoint's DSNAP block). Stale entries of ended reactions are left out: a new
+    /// bind overwrites them before any displacement could read them.
+    pub(crate) fn displace_snaps(&self) -> Vec<(usize, &[u8], &[u8])> {
+        let mut v: Vec<(usize, &[u8], &[u8])> = self
+            .snap
+            .iter()
+            .filter(|(&a, _)| self.mols.get(a).is_some_and(|m| m.alive && matches!(m.bond, Bond::Active { .. })))
+            .map(|(&a, (sa, sp))| (a, &sa[..], &sp[..]))
+            .collect();
+        v.sort_unstable_by_key(|e| e.0);
+        v
     }
 
     fn tr(&mut self, line: String) {
@@ -2026,6 +2069,36 @@ impl World {
                 return Err("ENERGY block does not match the grid".into());
             }
             w.cell_energy = v;
+        }
+        // optional trailers (absent in default checkpoints and in older ones):
+        // DSNAP k + k lines "active seq_a seq_p" (DISPLACE) and FORGET cutoff n id... (SPECIESFORGET)
+        w.forget_cutoff = w.next_species; // an old checkpoint: resume keeps only the live species
+        while let Some(l) = lines.next() {
+            let mut it = l.split_whitespace();
+            match it.next() {
+                Some("FORGET") => {
+                    let v: Vec<u32> = it.map(|t| t.parse::<u32>()).collect::<Result<_, _>>().map_err(|_| format!("bad checkpoint line: {l}"))?;
+                    if v.len() < 2 || v.len() != 2 + v[1] as usize {
+                        return Err(format!("bad FORGET line ({} fields)", v.len()));
+                    }
+                    w.forget_cutoff = v[0];
+                    w.forget_kept = Some(v[2..].iter().copied().collect());
+                }
+                Some("DSNAP") => {
+                    let k: usize = it.next().and_then(|v| v.parse().ok()).ok_or(format!("bad checkpoint line: {l}"))?;
+                    let dec = |t: &str| -> Vec<u8> { if t == "-" { Vec::new() } else { t.bytes().map(|c| if c == b'.' { 0 } else { c }).collect() } };
+                    for _ in 0..k {
+                        let l = lines.next().ok_or("truncated checkpoint (DSNAP)".to_string())?;
+                        let p: Vec<&str> = l.split_whitespace().collect();
+                        let a: usize = match p.as_slice() {
+                            [a, _, _] => a.parse().map_err(|_| format!("bad DSNAP line: {l}"))?,
+                            _ => return Err(format!("bad DSNAP line: {l}")),
+                        };
+                        w.snap.insert(a, (dec(p[1]), dec(p[2])));
+                    }
+                }
+                _ => {}
+            }
         }
         w.validate().map_err(|e| format!("bad checkpoint: {e}"))?;
         w.sync_turns();

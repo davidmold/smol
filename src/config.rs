@@ -249,6 +249,22 @@ impl Config {
                 None => Ok(d),
             }
         };
+        // seeds: integers exactly (an f64 would merge seeds above 2^53); other forms as before
+        let int = |k: &str, d: u64| -> Result<u64, String> {
+            match get(k) {
+                Some(v) => match v.trim().parse::<u64>() {
+                    Ok(n) => Ok(n),
+                    Err(_) => v.parse::<f64>().map(|f| f as u64).map_err(|_| format!("bad value for {k}: {v}")),
+                },
+                None => Ok(d),
+            }
+        };
+        // output intervals are step divisors: 0 (or anything below 1) would panic mid-run
+        for k in ["POPDYEVERY", "SNAPEVERY", "COPYEVERY", "CKPTEVERY"] {
+            if num(k, 1.0)? as u64 == 0 {
+                return Err(format!("{k} must be at least 1"));
+            }
+        }
         let mutate = match get("MUTATE") {
             Some(v) => v.parse::<f32>().map_err(|_| format!("bad MUTATE {v}"))?,
             None => return Err("MUTATE is required (spec: Copying and mutation)".into()),
@@ -355,7 +371,7 @@ impl Config {
         let (v_migrate_frac, v_members_every) = (num("V_MIGRATE_FRAC", 1.0)?, num("V_MEMBERS_EVERY", 0.0)? as u64);
         let v_divlog = num("V_DIVLOG", 0.0)? != 0.0;
         let v_decay_chem = num("V_DECAY_CHEM", 0.0)?;
-        let v_decay_chem_seed = num("V_DECAY_CHEM_SEED", 1.0)? as u64;
+        let v_decay_chem_seed = int("V_DECAY_CHEM_SEED", 1)?;
         let v_decay_chem_decouple = num("V_DECAY_CHEM_DECOUPLE", 0.0)? != 0.0;
         if !vesicles && (v_shuffle + v_break + v_migrate + v_members_every > 0 || v_divlog || v_decay_chem != 0.0 || v_decay_chem_decouple) {
             return Err("V_SHUFFLE, V_BREAK, V_MIGRATE, V_MEMBERS_EVERY, V_DIVLOG and V_DECAY_CHEM need VESICLES 1".into());
@@ -490,10 +506,10 @@ impl Config {
             depth,
             shade: num("SHADE", 0.0)?,
             decay_chem: num("DECAY_CHEM", 0.0)?,
-            decay_chem_seed: num("DECAY_CHEM_SEED", 1.0)? as u64,
+            decay_chem_seed: int("DECAY_CHEM_SEED", 1)?,
             mutate,
             maxl: num("MAXLEN", 2000.0)? as usize,
-            seed: num("RANDSEED", 1.0)? as u64,
+            seed: int("RANDSEED", 1)?,
             nsteps: num("NSTEPS", 1_000_000.0)? as u64,
             popdy_every: num("POPDYEVERY", 100.0)? as u64,
             snap_every: num("SNAPEVERY", 500.0)? as u64,
@@ -527,11 +543,11 @@ impl Config {
             disturb_until: num("DISTURB_UNTIL", 0.0)? as u64,
             disturb_size: num("DISTURB_SIZE", 7.0)? as usize,
             disturb_mode: num("DISTURB_MODE", 1.0)? as u32,
-            disturb_seed: num("DISTURB_SEED", 1.0)? as u64,
+            disturb_seed: int("DISTURB_SEED", 1)?,
             gziplogs: num("GZIPLOGS", 0.0)? != 0.0,
             ckpt_keep_every: num("CKPTKEEPEVERY", 0.0)? as u64,
             translate: num("TRANSLATE", 0.0)? != 0.0,
-            translate_seed: num("TRANSLATE_SEED", 1.0)? as u64,
+            translate_seed: int("TRANSLATE_SEED", 1)?,
             translate_stop: num("TRANSLATE_STOP", 0.0)? != 0.0,
             cell_energy,
             e_init: num("E_INIT", 80.0)?,
@@ -555,6 +571,25 @@ impl Config {
 mod tests {
     use super::*;
     const BASE: &str = "MUTATE 0.0002\nAGENT ABC$=?>\nGRIDPOS 1 1\n";
+
+    /// Code review 19 Dec 2026 items 4 and 5: seeds are exact integers; zero intervals rejected.
+    #[test]
+    fn seeds_exact_and_zero_intervals_rejected() {
+        let seed = |v: &str| Config::parse(&format!("{BASE}RANDSEED {v}\n")).unwrap().seed;
+        assert_eq!(seed("9007199254740992"), 9007199254740992);
+        assert_eq!(seed("9007199254740993"), 9007199254740993);
+        assert_eq!(seed("18018"), 18018);
+        assert_eq!(seed("18018.0"), 18018); // non-integer forms as before
+        assert_eq!(Config::parse(BASE).unwrap().seed, 1);
+        assert!(Config::parse(&format!("{BASE}RANDSEED x\n")).is_err());
+        for k in ["POPDYEVERY", "SNAPEVERY", "COPYEVERY", "CKPTEVERY"] {
+            for v in ["0", "0.5", "-1"] {
+                assert!(Config::parse(&format!("{BASE}{k} {v}\n")).is_err(), "{k} {v} accepted");
+            }
+            assert!(Config::parse(&format!("{BASE}{k} 1\n")).is_ok());
+        }
+        assert!(Config::parse(&format!("{BASE}LIVEEVERY 0\n")).is_ok());
+    }
 
     /// docs/language_search.md section 1 / gate "Rejections".
     #[test]
