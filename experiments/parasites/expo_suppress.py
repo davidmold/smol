@@ -12,8 +12,8 @@ for d in sorted(glob.glob(os.path.expanduser("~/smol/runs/suppress/*/s*"))):
         c=collections.Counter()
         with gzip.open(ck,"rt") as f:
             for l in f:
-                if l.startswith("MOLS"): break
-            for l in f:
+                if l.startswith("MOLS"): nm = int(l.split()[1]); break
+            for _, l in zip(range(nm), f):
                 p=l.split()
                 if p[5]=="F": c[p[4].replace(".","")]+=1
         top=[s for s,_ in c.most_common(12)]

@@ -21,8 +21,8 @@ def snapshot(path):
     cnt = collections.Counter(); strands = collections.defaultdict(collections.Counter)
     with gzip.open(path, "rt") as f:
         for l in f:
-            if l.startswith("MOLS"): break
-        for l in f:
+            if l.startswith("MOLS"): nm = int(l.split()[1]); break
+        for _, l in zip(range(nm), f):
             p = l.split()
             sp = int(p[3]); cnt[sp] += 1
             if p[5] == "F":

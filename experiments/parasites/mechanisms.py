@@ -70,8 +70,8 @@ def world(src, step):
         for l in f:
             if l.startswith("GRIDX"): gx = int(l.split()[1])
             if l.startswith("GRIDY"): gy = int(l.split()[1])
-            if l.startswith("MOLS"): break
-        for l in f:
+            if l.startswith("MOLS"): nm = int(l.split()[1]); break
+        for _, l in zip(range(nm), f):
             p = l.split(); sp = int(p[3]); cnt[sp] += 1; cell[(int(p[1]), int(p[2]))] = sp
     return cls, cnt, cell, gx, gy
 

@@ -20,8 +20,8 @@ def seqs(d):
 def mols(d, step):
     with gzip.open(f"{d}/checkpoint_{step}.txt.gz", "rt") as f:
         for l in f:
-            if l.startswith("MOLS"): break
-        for l in f:
+            if l.startswith("MOLS"): nm = int(l.split()[1]); break
+        for _, l in zip(range(nm), f):
             p = l.split(); yield int(p[1]), int(p[2]), int(p[3])
 rc, dc, dseq = classes(rs), classes(ds), seqs(ds)
 pool = [dseq[sp] for x, y, sp in mols(ds, dstep) if dc.get(sp) == K]

@@ -17,7 +17,7 @@ for d in sorted(glob.glob(f"{O}/*_r[0-9]/")):
         if not os.path.exists(f): alive[k] = 0; continue
         L = [l.split() for l in gzip.open(f, "rt")]
         i = next(j for j, l in enumerate(L) if l and l[0] == "MOLS")
-        m = [l for l in L[i + 1:] if len(l) > 4]
+        m = [l for l in L[i + 1:i + 1 + int(L[i][1])] if len(l) > 4]
         alive[k] = sum(1 for l in m if l[4] == seq)
         if k == 100000: share = alive[k] / max(len(m), 1)
     ext = "EXTINCT" in open(f"{d}/out.txt").read()

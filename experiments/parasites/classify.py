@@ -8,8 +8,8 @@ d, step = sys.argv[1], int(sys.argv[2])
 mols = collections.Counter()
 with gzip.open(f"{d}/checkpoint_{step}.txt.gz", "rt") as f:
     for l in f:
-        if l.startswith("MOLS"): break
-    for l in f:
+        if l.startswith("MOLS"): nm = int(l.split()[1]); break
+    for _, l in zip(range(nm), f):
         p = l.split()
         mols[int(p[3])] += 1
 copier, copied = set(), set()

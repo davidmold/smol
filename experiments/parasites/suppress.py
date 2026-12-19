@@ -62,8 +62,8 @@ def present(step):
     c = collections.Counter()
     with gzip.open(f"{out}/checkpoint_{step}.txt.gz", "rt") as f:
         for l in f:
-            if l.startswith("MOLS"): break
-        for l in f:
+            if l.startswith("MOLS"): nm = int(l.split()[1]); break
+        for _, l in zip(range(nm), f):
             c[int(l.split()[3])] += 1
     return c
 
