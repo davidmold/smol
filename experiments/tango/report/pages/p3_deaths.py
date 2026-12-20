@@ -13,6 +13,12 @@ import os
 import re
 import shutil
 
+# T1-non-viable conditions whose arena survivors were confirmed as replicating (t2b2/nv_P16S16, 20 Dec; not in the
+# analysed sets). In P16 I0R0W0F2 and S16 I0R2W0F2 the worlds are carried by a screen-passing ^ point mutant.
+NV_CONFIRMED = {"P16": ["I0R0W0F2", "I0R0W2F2", "I0R2W0F0", "I0R2W2F0"],
+                "S16": ["I0R0W1F2", "I0R0W2F2", "I0R1W2F2", "I0R2W0F2", "I0R2W1F2", "I0R2W2F2"]}
+NV_MUTANT = {("P16", "I0R0W0F2"), ("S16", "I0R2W0F2")}
+
 ARMS = [  # founder key, label, analysis dir (relative to experiments/tango), pending note
     ("orig", "orig", "t2/b1v3", None),
     ("P16", "P16", "t2b2/P16", None),
@@ -378,7 +384,17 @@ def timing_data(B):
                 csv_rows)
     bycond_csv(B, founders, conds, ext, cells, V, IRM)
     lv = [[B.LEVELS.index(IRM[f][c]) for c in conds] for f in founders]
-    vb = [[1 if c in V[f] else (2 if f == "pi1" and c in B.PI1_ADDED else 0) for c in conds] for f in founders]
+    # 1 = T1-viable; 2 = pi1 added (analysed); 3 = screen failed, confirmed replicating (nv_P16S16; not analysed);
+    # 4 = as 3, carried by a screen-passing ^ point mutant; 0 = screen failed
+    def code(f, c):
+        if c in V[f]:
+            return 1
+        if f == "pi1" and c in B.PI1_ADDED:
+            return 2
+        if c in NV_CONFIRMED.get(f, ()):
+            return 4 if (f, c) in NV_MUTANT else 3
+        return 0
+    vb = [[code(f, c) for c in conds] for f in founders]
     return {"founders": [{"k": k, "label": B.FLABEL[k]} for k in founders], "conds": conds, "levels": B.LEVELS,
             "layouts": [{"k": 1, "label": B.LAYOUT_LABEL["W1"]}, {"k": 3, "label": B.LAYOUT_LABEL["W3"]}],
             "lv": lv, "vb": vb, "cells": [list(k) + v for k, v in sorted(cells.items())], "ext": ext}
@@ -393,21 +409,23 @@ def _quant(v, q):
 
 
 def bycond_csv(B, founders, conds, ext, cells, V, IRM):
-    """Extinction step by condition: batches 1-2, each founder's analysed conditions (T1-viable;
-    pi1 also its 8 added), per layout and both layouts."""
+    """Extinction step by condition: batches 1-2, every founder x condition (all 81, flagged), per layout and
+    both layouts."""
     rows = []
     for fi, f in enumerate(founders):
         for ci, c in enumerate(conds):
-            if not (c in V[f] or (f == "pi1" and c in B.PI1_ADDED)):
-                continue
             for lab, ls in (("both", (1, 3)), (B.LAYOUT_LABEL["W1"], (1,)), (B.LAYOUT_LABEL["W3"], (3,))):
                 st = [e[4] for e in ext if e[0] == 0 and e[1] == fi and e[3] == ci and e[2] in ls]
                 n = sum(sum(cells[(0, fi, l, ci)]) for l in ls if (0, fi, l, ci) in cells)
                 q = [min(st), _quant(st, 0.25), _quant(st, 0.5), _quant(st, 0.75), max(st)] if st else [""] * 5
-                rows.append([B.FLABEL[f], c, IRM[f][c], 1 if c in V[f] else 0, lab, n, len(st), n - len(st)]
+                pa = int(f == "pi1" and c in B.PI1_ADDED)
+                nv = int(c in NV_CONFIRMED.get(f, ()))
+                rows.append([B.FLABEL[f], c, IRM[f][c], 1 if c in V[f] else 0, pa, int(c in V[f] or pa), nv,
+                             int((f, c) in NV_MUTANT), lab, n, len(st), n - len(st)]
                             + [round(x) if x != "" else "" for x in q])
     B.write_csv("deaths_extinction_by_condition.csv",
-                ["founder", "condition", "IR_level", "T1_viable", "layout", "worlds", "extinct", "alive_at_2M",
+                ["founder", "condition", "IR_level", "T1_viable", "pi1_added", "analysed", "nv_confirmed_replicating",
+                 "nv_mutant_carried", "layout", "worlds", "extinct", "alive_at_2M",
                  "min", "q1", "median", "q3", "max"], rows)
 
 
@@ -452,11 +470,16 @@ condition.</p>
 
 <section class="card">
 <h3>Extinction step by condition</h3>
-{B.scope("Exploratory", "Batches 1–2", "Each founder's analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "Extinct worlds (alive counted in the totals)", "0–2M steps")}
-<p class="note">One founder at a time; one row per analysed condition. Dot = one extinct world (colour = layout), at its extinction
-step (log scale). Box outline = the quartiles of the row's extinction steps over the selected layouts, dark tick = median (rows with at least 4
-extinct worlds). Right: extinct worlds of all worlds in the row (20 seeds per layout). “+” after a pi1 condition = one of its 8 added I0 conditions. Rows can be sorted by condition or by median
-extinction step; conditions with no extinct world sort last. Hover a dot for the world, a row label for its numbers.</p>
+<div id="bc-scope"></div>
+<p class="note">One founder at a time; one row per condition. Dot = one extinct world (colour = layout), at its extinction step (log
+scale). Box outline = the quartiles of the row's extinction steps over the selected layouts, dark tick = median (rows with at least 4
+extinct worlds). Right: extinct worlds of all worlds in the row (20 seeds per layout). Conditions: the analysed set (default: the
+T1-viable conditions plus pi1's 8 added) or all 81. The mark before each condition: ● T1 self-copy screen passed; ○ screen failed,
+added to pi1's analysed set (18 Dec); and, shown under “All 81”: × screen failed; ◆ screen failed, but the arena survivors were
+confirmed as replicating (P16 4, S16 6; <code>t2b2/nv_P16S16</code>, 20 Dec; not in the analysed sets); ◆^ the same, carried by a
+<code>^</code> point mutant of the founder that passes the screen (P16 <code>I0R0W0F2</code>, S16 <code>I0R2W0F2</code>). Rows can be
+sorted by condition or by median extinction step; conditions with no extinct world sort last. Hover a dot for the world, a row label
+for its numbers.</p>
 <div class="controls" id="bc-controls"></div>
 <div class="chart" id="bc-chart"></div>
 <div id="bc-legend"></div>
