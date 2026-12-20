@@ -2,7 +2,8 @@
 from each founder's v3 analysis (alive_worlds.tsv.gz, net/track.worlds.tsv.gz) and the confirmatory worlds.tsv.
 
 Founders: orig = batch 1 (t2/b1v3), the others batch 2 (t2b2/<name>). Scope = each founder's analysed conditions
-(T1-viable; pi1 36: its 28 T1-viable plus the 8 I0 conditions added on 18 Dec).
+(T1-viable plus the conditions added after checking: pi1 36 = 28 + 8 (18 Dec), P16 30 = 26 + 4 and
+S16 34 = 28 + 6 (20 Dec)).
 """
 import collections
 import csv
@@ -187,7 +188,7 @@ measured from executed reactions, can differ: page 7). Late window: 1.5M–2M. A
 
 <section class="card">
 <h3>Reaction classes of productive reactions, late window</h3>
-{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "Survivors only", "1.5M–2M steps")}
+{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable + added after checking: pi1 8, P16 4, S16 6)", "Survivors only", "1.5M–2M steps")}
 <p class="note">Each observed (active, passive) species pair that released a product is reacted in vitro under the world's
 condition and classed by the 2021 definitions (self, parasitic, mutual, hypercycle, other-replicating, non-replicating;
 page 8). Shares are of classified products in the last 10k steps of each 100k window from 1.5M to 2M, averaged over
@@ -202,7 +203,7 @@ worlds; hover for quartiles.</p>
 
 <section class="card" id="par-family">
 <h3>Parasitic share by family</h3>
-{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "Survivors only", "1.5M–2M steps")}
+{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable + added after checking: pi1 8, P16 4, S16 6)", "Survivors only", "1.5M–2M steps")}
 <p class="note">Per-world late parasitic share, cross-family and same-family. Box: quartiles; whiskers: 10th–90th
 percentile; tick: median. This split is by <b>family</b> (edit distance between the pair), not by <b>mechanism</b>; for whose
 code made the copy, see below.</p>
@@ -229,7 +230,7 @@ Download: <a href="downloads/survivors_parasitic_mechanism.csv">survivors_parasi
 
 <section class="card">
 <h3>Same-species copying</h3>
-{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "Survivors only", "1.5M–2M steps")}
+{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable + added after checking: pi1 8, P16 4, S16 6)", "Survivors only", "1.5M–2M steps")}
 <p class="note">Same-species copying = the copier is the same species as the copy, whichever strand the template was read from
 (not the same as strand use, page 7, or the founder's I–R level). <b>Batches 1–2</b> (copies.tsv): of the placed copies of abundant species (≥ 1% and ≥ 20 molecules) in the late
 window, the share whose copier is the same species. The copier is inferred: the passive under I0, otherwise the active
@@ -247,7 +248,7 @@ molecule on I's strand at the copy (three 10k windows ending 1.5M, 1.75M, 2M, ex
 
 <section class="card">
 <h3>Reciprocal copying</h3>
-{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "Survivors only", "Time points 1.5M, 1.75M, 2M")}
+{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable + added after checking: pi1 8, P16 4, S16 6)", "Survivors only", "Time points 1.5M, 1.75M, 2M")}
 <p class="note">Copy networks between families (net_family.py: families by single linkage at edit distance 0.25; exact copies
 only; an edge needs ≥ 5% of the exact copies of a family's abundant species; median over the single time points 1.5M,
 1.75M, 2M). A <b>reciprocal family pair</b> is two families with edges both ways; a <b>family cycle</b> is a strongly
@@ -260,7 +261,7 @@ an abundant species of another family. Measured hypercycle share (confirmatory) 
 
 <section class="card">
 <h3>Regimes and networks</h3>
-{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "Survivors only", "1.5M–2M steps; onset over the whole run")}
+{B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable + added after checking: pi1 8, P16 4, S16 6)", "Survivors only", "1.5M–2M steps; onset over the whole run")}
 <p class="note">Regime per world (late window): <b>replicator</b> if ≥ 50% of the late abundant molecules belong to species
 that copy themselves by T1's rule; else <b>network</b> if the exact-copy share of births ≥ 0.5, ≥ 50% of copies of abundant
 species are made by an abundant species of another family, and the family graph has a cycle; else <b>other (neither rule met)</b>.

@@ -42,11 +42,11 @@ FOUNDERS = [
          origin="Original seed with a minimal code change (edit distance 20): <code>$Z>B</code> puts R at "
                 "position 0, and a <code>?UBO</code> stop test repeated three times, then <code>===</code>. "
                 "Head unchanged.",
-         t1="26", runs="batch 2; confirmatory"),
+         t1="26 (+4 added after checking)", runs="batch 2; confirmatory"),
     dict(key="S16", label="S16", name="S16", irmap="S16",
          seq="WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$Z>B$BLUBO>C$=?UBO>?UBO>?UBO>$BLUBO===%}OYHOB",
          origin="P16 without its <code>^B</code> (edit distance 22 from the original).",
-         t1="28", runs="batch 2; confirmatory"),
+         t1="28 (+6 added after checking)", runs="batch 2; confirmatory"),
     dict(key="sr4", label="sr4", name="sr4", irmap="sr4",
          seq="$^$?$^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
          origin="Self-replicator built from Simon's <code>$$$OX$BLUBO…</code> design: a <code>$^$?</code> prefix "
@@ -60,7 +60,7 @@ FOUNDERS = [
     dict(key="pi1", label="pi1", name="pi1", irmap="pi1",
          seq="RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
          origin="sr4's copy program behind a 16-letter head and <code>$Z>B</code> (designs/selfrep.txt).",
-         t1="28 (+8 added after the arena runs)", runs="batch 2"),
+         t1="28 (+8 added after checking)", runs="batch 2"),
     dict(key="simon3", label="simon3", name="simon3", irmap="simon3",
          seq="$$??$$OX$BLU>C$=?BLU>$$BLU===%}OYH",
          origin="Simon's 3-letter-tag original (designs/selfrep.txt).",
@@ -71,7 +71,21 @@ MAIN = [f for f in FOUNDERS if f["key"] != "simon3"]  # simon3 is partial: kept 
 FLABEL = {f["key"]: f["label"] for f in FOUNDERS}
 
 CONDS = [f"I{i}R{r}W{w}F{f}" for i in "012" for r in "012" for w in "012" for f in "012"]
-PI1_ADDED = ["I0R0W1F2", "I0R0W2F2", "I0R1W0F0", "I0R1W1F2", "I0R1W2F0", "I0R1W2F2", "I0R2W1F2", "I0R2W2F2"]
+# Conditions T1's self-copy screen failed but added to a founder's analysed set after checking that the arena
+# worlds replicate (pi1 18 Dec: t2b2/pi1_nv; P16 and S16 20 Dec: t2b2/nv_P16S16).
+ADDED = {
+    "pi1": ["I0R0W1F2", "I0R0W2F2", "I0R1W0F0", "I0R1W1F2", "I0R1W2F0", "I0R1W2F2", "I0R2W1F2", "I0R2W2F2"],
+    "P16": ["I0R0W0F2", "I0R0W2F2", "I0R2W0F0", "I0R2W2F0"],
+    "S16": ["I0R0W1F2", "I0R0W2F2", "I0R1W2F2", "I0R2W0F2", "I0R2W1F2", "I0R2W2F2"],
+}
+# added conditions carried by a screen-passing ^ point mutant (not a self-made helper)
+MUTANT = {("P16", "I0R0W0F2"), ("S16", "I0R2W0F2")}
+PI1_ADDED = ADDED["pi1"]
+ADDED_TEXT = "pi1 8, P16 4, S16 6 added after checking"
+
+
+def is_added(f, c):
+    return c in ADDED.get(f, ())
 
 
 def digits_to_cond(d):
@@ -84,10 +98,13 @@ def viable_sets():
         with open(os.path.join(TANGO, "t2b2", f"viable_{fn}.txt")) as f:
             v[k] = {digits_to_cond(x.strip()) for x in f if x.strip()}
     v["simon3"] = set()
-    # viable_pi1.txt holds 36 since 18 Dec: the 28 T1-viable plus PI1_ADDED; "viable" here stays T1's call
-    assert set(PI1_ADDED) <= v["pi1"] and len(v["pi1"]) == 36, len(v["pi1"])
-    v["pi1"] -= set(PI1_ADDED)
+    # the viable_<f>.txt files hold the analysed sets (pi1 36 since 18 Dec, P16 30 and S16 34 since 20 Dec):
+    # T1-viable plus ADDED; "viable" here stays T1's call
+    for f, add in ADDED.items():
+        assert set(add) <= v[f], (f, set(add) - v[f])
+        v[f] -= set(add)
     assert len(v["orig"]) == 16 and len(v["pi1"]) == 28 and len(v["sr4"]) == 36
+    assert len(v["P16"]) == 26 and len(v["S16"]) == 28
     return v
 
 
@@ -218,7 +235,7 @@ def survival_data():
                     "med": int(statistics.median(c["ext"])) if c["ext"] else None,
                     "max": max(c["ext"]) if c["ext"] else None,
                     "lv": IRM[fk][cond], "v": 1 if cond in V[fk] else 0,
-                    "add": 1 if (fk == "pi1" and cond in PI1_ADDED) else 0,
+                    "add": 1 if is_added(fk, cond) else 0, "mut": 1 if (fk, cond) in MUTANT else 0,
                 })
     conf = collections.defaultdict(lambda: {"a": 0, "n": 0, "ext": []})
     for x in F:
@@ -251,8 +268,8 @@ def overview(grid, confl):
     frows = []
     for f in MAIN:
         lv = collections.Counter(IRM[f["key"]][c] for c in V[f["key"]])
-        if f["key"] == "pi1":
-            lv2 = collections.Counter(IRM["pi1"][c] for c in PI1_ADDED)
+        if f["key"] in ADDED:
+            lv2 = collections.Counter(IRM[f["key"]][c] for c in ADDED[f["key"]])
             lvtxt = ", ".join(f"{l} {lv[l]}" for l in LEVELS if lv[l]) + \
                 "; added: " + ", ".join(f"{l} {lv2[l]}" for l in LEVELS if lv2[l])
         else:
@@ -302,8 +319,10 @@ survivors in <code>I2R2W2F2</code> copy same/act (measured from the executed-rea
 <p class="note" style="margin-top:0">Before the arena runs, each founder's reaction with a copy of itself was screened in all 81
 conditions (<code>smol-react --self</code>, seeds 1–20, no mutation). Viable = P(bind) &gt; 0 and an exact copy with net
 gain in at least 15 of 20 seeds. Arena runs were batched by this list; every condition was run regardless.
-The screen tests only the self-reaction (see Definitions, page 8): pi1 has 8 conditions it called non-viable where
-the arena worlds replicate, added to pi1's analysed set on 18 Dec.</p>
+The screen tests only the self-reaction (see Definitions, page 8). Conditions it called non-viable where the arena
+worlds replicate were added to the founder's analysed set after checking: pi1 8 (18 Dec), P16 4 and S16 6 (20 Dec).
+In two of them (P16 <code>I0R0W0F2</code>, S16 <code>I0R2W0F2</code>) the worlds are carried by a <code>^</code> point mutant of
+the founder that passes the screen, not by a self-made helper.</p>
 </div>
 </div>
 </section>
@@ -390,9 +409,9 @@ def survival(grid, confl):
               ["founder", "layout", "condition", "IR_level", "alive", "worlds_finished", "worlds_unfinished_or_not_run"],
               [["simon3", LAYOUT_LABEL[g["l"]], g["c"], g["lv"], g["a"], g["n"], g["inc"] + (10 - g["n"] - g["inc"])] for g in sgrid])
     write_csv("survival_by_condition.csv",
-              ["founder", "layout", "condition", "IR_level", "T1_viable", "pi1_added", "alive", "worlds_finished",
+              ["founder", "layout", "condition", "IR_level", "T1_viable", "added_after_check", "mutant_carried", "alive", "worlds_finished",
                "worlds_unfinished", "median_extinction_step", "max_extinction_step"],
-              [[FLABEL[g["f"]], LAYOUT_LABEL[g["l"]], g["c"], g["lv"], g["v"], g["add"], g["a"], g["n"], g["inc"],
+              [[FLABEL[g["f"]], LAYOUT_LABEL[g["l"]], g["c"], g["lv"], g["v"], g["add"], g["mut"], g["a"], g["n"], g["inc"],
                 g["med"] if g["med"] is not None else "", g["max"] if g["max"] is not None else ""] for g in grid])
     write_csv("survival_confirmatory.csv",
               ["founder", "layout", "condition", "IR_level", "alive", "worlds", "median_extinction_step"],
@@ -408,7 +427,7 @@ conditions, 20 seeds per layout. Then the confirmatory runs (fresh seeds), and s
 <section class="card">
 <h3>By founder and I–R level</h3>
 <p class="note">Each condition takes the I–R level measured for that founder in that condition (Overview); every condition has
-one. Default: the T1-viable conditions, with pi1's 8 added conditions included (they can be left out).
+one. Default: the T1-viable conditions, with the conditions added after checking included (pi1 8, P16 4, S16 6; they can be left out).
 “All 81” also counts the conditions where the founder cannot copy itself.</p>
 <div class="scope" id="lv-scope"></div>
 <div class="controls" id="lv-controls"></div>
@@ -421,8 +440,8 @@ one. Default: the T1-viable conditions, with pi1's 8 added conditions included (
 <h3>Every founder × condition × layout</h3>
 {scope("Exploratory", "Batches 1–2 (20 seeds per layout)", "All 81 conditions", "All worlds: alive at 2M")}
 <p class="note">One 9 × 9 panel per founder and layout: rows I and R, columns W and F. Cell colour = share of worlds alive at 2M;
-the number is how many (of 20). A dot marks a T1-viable condition; a ring marks pi1's 8 added
-conditions. One layout at a time by default (or both). To zoom: Ctrl + scroll, or click the grid and then scroll; drag to pan, or pick a panel.</p>
+the number is how many (of 20). A dot marks a T1-viable condition; a ring marks a condition added after checking
+(pi1 8, P16 4, S16 6; the tooltip names the two carried by a screen-passing <code>^</code> point mutant). One layout at a time by default (or both). To zoom: Ctrl + scroll, or click the grid and then scroll; drag to pan, or pick a panel.</p>
 <div class="controls" id="grid-controls"></div>
 <div class="zoomwrap" id="grid-wrap"></div>
 <div id="grid-legend"></div>

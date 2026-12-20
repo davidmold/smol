@@ -58,9 +58,11 @@ def groups(B):
              "T1 tests only the founder's self-reaction. It misses replication through a self-made helper: e.g. pi1 under F2 "
              "conditions makes a 122-symbol dimer (no copy released) that then copies with pi1, and under two F0 conditions a "
              "53-symbol truncation that copies with pi1. pi1's 8 such I0 conditions (308 of 320 worlds alive) were added to its "
-             "analysed set on 18 Dec (28 → 36). P16 (80 worlds) and S16 (33) also have survivors outside their viable "
-             "sets, not checked this way.",
-             "TANGO_PLAN.md, pi1: the 8 T1-non-viable I0 conditions"),
+             "analysed set on 18 Dec (28 → 36). The same check on P16 and S16 (20 Dec) found a self-made helper (a dimer under F2, a "
+             "truncation pair under F0) in 8 of their 10 such conditions, and a <code>^</code> point mutant of the founder that "
+             "passes the screen in the other 2 (P16 <code>I0R0W0F2</code>, S16 <code>I0R2W0F2</code>, flagged); all 10 were added "
+             "(P16 26 → 30, S16 28 → 34).",
+             "TANGO_PLAN.md, pi1: the 8 T1-non-viable I0 conditions; P16 and S16: the T1-non-viable survivors"),
             ("ir-level", "I–R level of the founder (in vitro)",
              "Which strand's code runs the copy (I) and which strand is read (R), measured per founder and condition from the "
              f"founder's reaction with a copy of itself (<code>irmap.py</code>: <code>smol-react --self --steptrace</code>, "
@@ -79,9 +81,9 @@ def groups(B):
              "The sets of worlds the report's charts are computed over (simon3, partial, is outside all of them):"
              "<table class=\"data\" style=\"margin-top:6px\"><thead><tr><th>population</th><th class=\"num\">worlds</th><th>where</th></tr></thead><tbody>"
              "<tr><td>Full matrix, batches 1–2: 6 founders × 81 conditions × 2 layouts × 20 seeds</td><td class=\"num\">19,440</td><td>page 2 (All 81)</td></tr>"
-             "<tr><td>Analysed conditions (T1-viable; pi1 also its 8 added I0 conditions): orig 16, P16 26, S16 28, sr4 36, sr4pad 36, pi1 36</td><td class=\"num\">640 + 1,040 + 1,120 + 1,440 + 1,440 + 1,440 = 7,120</td><td>per-founder analyses (pages 3–4)</td></tr>"
-             "<tr><td>Default survival scope: the same conditions</td><td class=\"num\">7,120</td><td>page 2</td></tr>"
-             "<tr><td>Survivors in analysed conditions: orig 71, P16 810, S16 829, sr4 1,345, sr4pad 1,388, pi1 1,011 (28 conditions)</td><td class=\"num\">5,454</td><td>page 4</td></tr>"
+             "<tr><td>Analysed conditions (T1-viable + added after checking: pi1 8, P16 4, S16 6): orig 16, P16 30, S16 34, sr4 36, sr4pad 36, pi1 36</td><td class=\"num\">640 + 1,200 + 1,360 + 1,440 + 1,440 + 1,440 = 7,520</td><td>per-founder analyses (pages 3–4)</td></tr>"
+             "<tr><td>Default survival scope: the same conditions</td><td class=\"num\">7,520</td><td>page 2</td></tr>"
+             "<tr><td>Survivors in analysed conditions: orig 71, P16 890, S16 862, sr4 1,345, sr4pad 1,388, pi1 1,319</td><td class=\"num\">5,875</td><td>page 4</td></tr>"
              "<tr><td>Confirmatory runs (fresh seeds, 12 founder × condition cells)</td><td class=\"num\">560</td><td>pages 2, 3, 5, 6</td></tr>"
              "<tr><td>Confirmatory survivors; with a late parasitic share (C2) / a measured self and hypercycle share (C3)</td><td class=\"num\">367; 351 / 365</td><td>pages 4, 6</td></tr>"
              "<tr><td>Parasitism card dynamics: one WORLD1 survivor per founder × condition</td><td class=\"num\">12</td><td>page 7</td></tr>"
