@@ -1,6 +1,6 @@
 # Generic OE measures (Stepney & Hickinbotham 2024) on the Tango confirmatory worlds: tables
 
-Exploratory. Median [IQR] over worlds. Record points every 20k (popdy measures); checkpoints every 100k (reaction classes: shares of observed reactions pooled over a world's checkpoints, 20 points per run against their 100). Published runs: their 8 runs (2021 archive), same code.
+Exploratory. Median [IQR] over worlds. Record points every 20k (popdy measures); checkpoints every 100k (reaction classes: shares of observed reactions pooled over a world's checkpoints, 20 points per run against their 100). Published runs: their runs 1–4 and 7–8 (2021 archive; runs 5–6 left out: different founder layout), same code.
 
 
 ## popdy measures, survivors
@@ -31,7 +31,7 @@ Exploratory. Median [IQR] over worlds. Record points every 20k (popdy measures);
 | S16 | I2R1W2F2 | WORLD3 | 20 | 0.321 [0.244–0.354] | 0.188 [0.154–0.197] | 0.129 [0.11–0.156] | 1.11e+04 [1.08e+04–1.13e+04] / 1.19e+04 [1.18e+04–1.2e+04] | 771 [497–862] / 1.21e+03 [1.01e+03–2.03e+03] | 8.66e+04 [7.57e+04–1.13e+05] | 866 [757–1.13e+03] | 1.35e+03 [1.08e+03–1.75e+03] | 7.28e+03 [6.82e+03–8.18e+03] | 3 [3–3] | -0.302 [-0.401–-0.278] |
 | S16 | I2R2W2F2 | WORLD1 | 20 | 0.269 [0.243–0.29] | 0.164 [0.145–0.191] | 0.101 [0.0933–0.115] | 1.14e+04 [1.1e+04–1.16e+04] / 1.19e+04 [1.17e+04–1.2e+04] | 884 [650–1.02e+03] / 1.16e+03 [982–1.34e+03] | 8.49e+04 [7.18e+04–1.05e+05] | 849 [718–1.05e+03] | 1.51e+03 [1.35e+03–2.05e+03] | 7.62e+03 [7e+03–8.32e+03] | 3 [3–3] | -0.289 [-0.348–-0.257] |
 | S16 | I2R2W2F2 | WORLD3 | 20 | 0.291 [0.231–0.366] | 0.175 [0.16–0.212] | 0.113 [0.0676–0.138] | 1.09e+04 [1.07e+04–1.13e+04] / 1.18e+04 [1.16e+04–1.19e+04] | 781 [570–1.44e+03] / 1.74e+03 [1.05e+03–2.44e+03] | 9.05e+04 [7.25e+04–1.22e+05] | 905 [725–1.22e+03] | 1.45e+03 [1.12e+03–1.57e+03] | 8.12e+03 [7.22e+03–1.3e+04] | 3 [3–3] | -0.35 [-0.368–-0.275] |
-| published runs 1–8 | (2021) | – | 8 | 1.67 [1.47–1.95] | 1.22 [0.886–1.39] | 0.387 [0.178–1.03] | 6.12e+03 [4.05e+03–7.83e+03] / 1.12e+04 [9.6e+03–1.16e+04] | 430 [279–551] / 1.25e+03 [1e+03–1.4e+03] | 4.35e+04 [3.7e+04–5.03e+04] | 435 [370–503] | 3.27e+03 [2.32e+03–4.59e+03] | 4.81e+03 [3.64e+03–6.16e+03] | 4 [4–4] | -0.256 [-0.328–-0.217] |
+| published runs 1–4, 7–8 | (2021) | – | 6 | 1.67 [1.51–1.77] | 1.22 [0.952–1.33] | 0.387 [0.221–0.807] | 6.72e+03 [2.91e+03–8.25e+03] / 1.14e+04 [1.07e+04–1.17e+04] | 377 [226–617] / 1.32e+03 [1.12e+03–1.4e+03] | 4.35e+04 [3.86e+04–5.38e+04] | 435 [386–538] | 3.78e+03 [2.58e+03–5.01e+03] | 5.65e+03 [4.26e+03–6.39e+03] | 4 [4–4] | -0.254 [-0.311–-0.204] |
 
 ## Reaction classes at the 100k checkpoints, survivors (shares of observed reactions)
 
@@ -61,7 +61,7 @@ Exploratory. Median [IQR] over worlds. Record points every 20k (popdy measures);
 | S16 | I2R1W2F2 | WORLD3 | 20 | 0.74 [0.699–0.761] | 0.198 [0.185–0.219] | 0.533 [0.502–0.549] | 0.0151 [0.00741–0.0297] | 0.00195 [0.00114–0.00375] |
 | S16 | I2R2W2F2 | WORLD1 | 20 | 0.761 [0.743–0.783] | 0.2 [0.175–0.212] | 0.557 [0.535–0.584] | 0.0118 [0.00945–0.02] | 0.00149 [0.00091–0.00284] |
 | S16 | I2R2W2F2 | WORLD3 | 20 | 0.703 [0.523–0.773] | 0.187 [0.151–0.205] | 0.514 [0.368–0.559] | 0.0238 [0.0134–0.0561] | 0.00165 [0.000833–0.00631] |
-| published runs 1–8 (100k points) | (2021) | – | 8 | 0.661 [0.617–0.677] | 0.205 [0.199–0.237] | 0.44 [0.385–0.474] | 0.000722 [4.56e-05–0.154] | – |
+| published runs 1–4, 7–8 (100k points) | (2021) | – | 6 | 0.661 [0.629–0.703] | 0.22 [0.19–0.241] | 0.44 [0.381–0.513] | 0.00018 [2.98e-05–0.0519] | – |
 
 ## popdy measures, all worlds
 

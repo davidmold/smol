@@ -3,7 +3,7 @@
 **Exploratory (17 Dec 2026). The shadow is our own construction, not Stepney & Hickinbotham's:**
 their paper (§3.1, p. 4) describes QNN as the measure to use when no neutral shadow is available
 (Droop & Hickinbotham 2012), and their code computes none. No new Stringmol runs: read-only on
-popdy001.dat and species.tsv of the 560 Tango confirmatory worlds and the 8 published runs (2021
+popdy001.dat and species.tsv of the 560 Tango confirmatory worlds and the 8 published runs (runs 1–4 and 7–8 in the tables since 20 Dec; 2021
 archive, converted).
 
 Tables: `qnn_shadow.md`. Code: `../qnn_shadow.py` (shadow + QNN), `summarise_shadow.py` (tables),
@@ -63,9 +63,12 @@ more species present than the real world (1,029 vs 527), as expected when no spe
 | S16 | I2R2W2F2 | 40 | 0.278 | 0.075 | 0.203 | 0.015 | 0.264 |
 | S16 | I2R1W2F2 | 40 | 0.297 | 0.077 | 0.210 | 0.015 | 0.283 |
 | S16 | I2R0W2F2 | 4 | 0.989 | 0.253 | 0.675 | 0.022 | 0.964 |
-| published runs 1–8 | (2021) | 8 | 1.667 | 0.238 | 1.406 | – | – |
+| published runs 1–4, 7–8 | (2021) | 6 | 1.667 | 0.226 | 1.406 | – | – |
 
 Per-half values and IQRs are in `qnn_shadow.md`.
+
+20 Dec: the published row now uses runs 1–4 and 7–8 only (runs 5–6, box-rand with 51 founders in random
+pairs, have a different founder layout); with all 8 it was n = 8, shadow 0.238, observed − shadow 1.406.
 
 - **Every survivor beats its shadow.** Every survivor's observed total exceeds all 10 of its shadow
   replicates, at both resolutions; per half, all but one world at 1k in the second half. This is

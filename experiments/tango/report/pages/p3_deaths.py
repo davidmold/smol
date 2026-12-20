@@ -1,4 +1,4 @@
-"""Page 3, Deaths: extinction timing per founder, the boom analysis per founder, the orig first-pass check.
+"""Page 3, Deaths: extinction timing per founder and by condition, the boom analysis per founder, the orig first-pass check.
 
 Sources (all read-only):
 - data/world_fates.tsv (extinction step of every world; batches 1-2 and the confirmatory runs)
@@ -368,7 +368,7 @@ def timing_data(B):
             cells[key][0] += 1
         else:
             cells[key][1] += 1
-            ext.append(list(key) + [int(x["step"])])
+            ext.append(list(key) + [int(x["step"]), x["seed"]])
             csv_rows.append(["confirmatory" if src else "batch " + x["source"][-1], B.FLABEL[x["founder"]], x["cond"],
                              B.LAYOUT_LABEL[x["layout"]], x["seed"], IRM[x["founder"]][x["cond"]],
                              1 if x["cond"] in V[x["founder"]] else 0,
@@ -376,11 +376,39 @@ def timing_data(B):
     B.write_csv("deaths_extinction_steps.csv",
                 ["set", "founder", "condition", "layout", "seed", "IR_level", "T1_viable", "pi1_added", "extinction_step"],
                 csv_rows)
+    bycond_csv(B, founders, conds, ext, cells, V, IRM)
     lv = [[B.LEVELS.index(IRM[f][c]) for c in conds] for f in founders]
     vb = [[1 if c in V[f] else (2 if f == "pi1" and c in B.PI1_ADDED else 0) for c in conds] for f in founders]
     return {"founders": [{"k": k, "label": B.FLABEL[k]} for k in founders], "conds": conds, "levels": B.LEVELS,
             "layouts": [{"k": 1, "label": B.LAYOUT_LABEL["W1"]}, {"k": 3, "label": B.LAYOUT_LABEL["W3"]}],
             "lv": lv, "vb": vb, "cells": [list(k) + v for k, v in sorted(cells.items())], "ext": ext}
+
+
+def _quant(v, q):
+    """linear interpolation between order statistics (as p3.js quant)."""
+    s = sorted(v)
+    i = (len(s) - 1) * q
+    lo = int(math.floor(i))
+    return s[lo] + (s[min(lo + 1, len(s) - 1)] - s[lo]) * (i - lo)
+
+
+def bycond_csv(B, founders, conds, ext, cells, V, IRM):
+    """Extinction step by condition: batches 1-2, each founder's analysed conditions (T1-viable;
+    pi1 also its 8 added), per layout and both layouts."""
+    rows = []
+    for fi, f in enumerate(founders):
+        for ci, c in enumerate(conds):
+            if not (c in V[f] or (f == "pi1" and c in B.PI1_ADDED)):
+                continue
+            for lab, ls in (("both", (1, 3)), (B.LAYOUT_LABEL["W1"], (1,)), (B.LAYOUT_LABEL["W3"], (3,))):
+                st = [e[4] for e in ext if e[0] == 0 and e[1] == fi and e[3] == ci and e[2] in ls]
+                n = sum(sum(cells[(0, fi, l, ci)]) for l in ls if (0, fi, l, ci) in cells)
+                q = [min(st), _quant(st, 0.25), _quant(st, 0.5), _quant(st, 0.75), max(st)] if st else [""] * 5
+                rows.append([B.FLABEL[f], c, IRM[f][c], 1 if c in V[f] else 0, lab, n, len(st), n - len(st)]
+                            + [round(x) if x != "" else "" for x in q])
+    B.write_csv("deaths_extinction_by_condition.csv",
+                ["founder", "condition", "IR_level", "T1_viable", "layout", "worlds", "extinct", "alive_at_2M",
+                 "min", "q1", "median", "q3", "max"], rows)
 
 
 # ------------------------------------------------------------------ build
@@ -423,6 +451,19 @@ condition.</p>
 </section>
 
 <section class="card">
+<h3>Extinction step by condition</h3>
+{B.scope("Exploratory", "Batches 1–2", "Each founder's analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "Extinct worlds (alive counted in the totals)", "0–2M steps")}
+<p class="note">One founder at a time; one row per analysed condition. Dot = one extinct world (colour = layout), at its extinction
+step (log scale). Box outline = the quartiles of the row's extinction steps over the selected layouts, dark tick = median (rows with at least 4
+extinct worlds). Right: extinct worlds of all worlds in the row (20 seeds per layout). “+” after a pi1 condition = one of its 8 added I0 conditions. Rows can be sorted by condition or by median
+extinction step; conditions with no extinct world sort last. Hover a dot for the world, a row label for its numbers.</p>
+<div class="controls" id="bc-controls"></div>
+<div class="chart" id="bc-chart"></div>
+<div id="bc-legend"></div>
+<div id="bc-table"></div>
+</section>
+
+<section class="card">
 <h3>Booms: parasite rise in fatal and survived booms</h3>
 {B.scope("Exploratory", "Batches 1–2", "Each founder's analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "All worlds in scope", "Booms of ≥ 500 molecules")}
 <p class="note">Per founder, every world in that founder's analysed conditions (orig: batch 1, the 16 T1-viable conditions; the others: batch 2,
@@ -451,6 +492,7 @@ selected here; the selector stays at the top of the window while you scroll thro
 <section class="card">
 <h3>Downloads</h3>
 <p class="dl"><a href="downloads/deaths_extinction_steps.csv">deaths_extinction_steps.csv</a>
+<a href="downloads/deaths_extinction_by_condition.csv">deaths_extinction_by_condition.csv</a>
 <a href="downloads/deaths_booms.csv">deaths_booms.csv</a>
 <a href="downloads/deaths_booms_cmh.csv">deaths_booms_cmh.csv</a>
 <a href="downloads/deaths_booms_strata.csv">deaths_booms_strata.csv</a>

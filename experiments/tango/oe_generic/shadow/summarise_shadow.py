@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """EXPLORATORY, OUR OWN CONSTRUCTION (17 Dec 2026): tables for qnn_shadow.py (a Bedau-style
 neutral shadow for QNN; Stepney & Hickinbotham use none). Survivors only, per founder x condition
-(layouts pooled), plus the 8 published runs.
+(layouts pooled), plus published runs 1-4 and 7-8 (20 Dec: runs 5-6 left out, different
+founder layout: 100x125, 51 founders in random pairs).
 
 Per world: observed QNN; shadow = the median over its replicates; obs - shadow. Per cell: medians over
 worlds ([IQR] for obs - shadow), and the number of worlds whose observed value exceeds all of its
@@ -66,12 +67,15 @@ def table(W, pub=None):
     for k in sorted(G, key=lambda k: (FOUND.index(k[0]), COND.index(k[1]))):
         L.append(row(k[0], k[1], G[k]))
     if pub:
-        L.append(row("published runs 1–8", "(2021)", list(pub.values())))
+        L.append(row("published runs 1–4, 7–8", "(2021)", list(pub.values())))
     return "\n".join(L)
 
 
 out, t20, p20, t1 = sys.argv[1:5]
 T20, P20, T1 = load(t20), load(p20), load(t1)
+PUB_RUNS = ("run1", "run2", "run3", "run4", "run7", "run8")
+P20 = collections.OrderedDict((k, w) for k, w in P20.items() if k[1] in PUB_RUNS)
+assert len(P20) == 6
 nrep = {w["nrep"] for W in (T20, P20, T1) for w in W.values()}
 L = ["# QNN against a neutral shadow (exploratory, our own construction)\n",
      "Stepney & Hickinbotham (2024) use no shadow for QNN; this one is ours (`qnn_shadow.py`). "

@@ -856,6 +856,23 @@ split between the 36-symbol head and the code):
 | **P43** | plain | 31 | 94 | 0.72 | 16 | **43** | 192 / 192 | 331 | 63% (92 / 46) |
 | P43x4 | plain | 36 | 99 | 0.72 | 16 | 43 | 197 / 197 | 349 | 61% (92 / 43) |
 
+**Annotation (20 Dec): the "exact 1111 / 2222" column depends on which molecules shared the run.**
+`minmod.py exact` writes all the molecules it is given into one file, and smol-react runs their
+self-reactions on one RNG stream per seed. So each molecule's count depends on the others in the
+file, not on its seed alone. The plain rows above are what you get when the five plain designs run
+together (B4, P16, P16x4, P43, P43x4; seeds 1–200, T1 rule): rerun on 20 Dec, both with the build
+of the commit that added this table (8264c95) and with the current one, giving 197 / 199 / 199 /
+192 / 197 in both conditions. **P16 run alone gives 196 / 196** (seeds 1–200, either build, local
+or on aida). That is the figure used for the S16 screen (P16 196/200, S16 193/200, same in 1111 and
+2222). The difference is sampling, not a change in P16: 196–199 of 200 are all ≈ 98%. All 4 of
+P16's failures alone (seeds 44, 49, 93, 200) come from the `?` label draw: the copy loop's three
+`?UBO` stop tests all pass one symbol early (R at 79, reading `YHO`), so the product is 82 symbols
+long and lacks the final `B`. Every `$` search succeeds in all 200 seeds. The ZERO rows were not
+rechecked: they need the scratch-branch ZERO build. The per-molecule rate (each molecule alone, as
+in `padsr4/run.sh`) is the one to quote. `minmod/final.tsv` (P16 = `z.orig.UBO3.one-`, exact
+0.970) is P16 alone over seeds 1–100, the same in every viable condition: 97/100, reproduced on
+20 Dec.
+
 Sequences (code after the unchanged 36-symbol head `WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE`):
 - Z16 `$BLUBO^B>C$=?UBO>?UBO>?UBO>$BLUBO===%}OYHOB`
 - Z36 `$BLUBO^B>C$=?UBO>?UBO>?UBO>$$BLUBO===%^D%}OYHOB`

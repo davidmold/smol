@@ -16,6 +16,12 @@ import matplotlib.pyplot as plt  # noqa: E402
 out = sys.argv[1]
 W = list(csv.DictReader(open(sys.argv[2]), delimiter="\t"))
 PW = list(csv.DictReader(open(sys.argv[4]), delimiter="\t"))
+# 20 Dec: published runs 5-6 (box-rand: 100x125, 51 founders in random pairs) are left out of the
+# comparison because their founder layout differs from runs 1-4 (125x100) and 7-8 (250x50), both
+# 121 founders in a block. They remain in out_pub/ (and in the QNN reproduction check).
+PUB_RUNS = ("run1", "run2", "run3", "run4", "run7", "run8")
+PW = [r for r in PW if r["world"] in PUB_RUNS]
+assert len(PW) == 6
 FOUND = ["orig", "sr4", "P16", "S16"]
 
 
@@ -28,7 +34,7 @@ def series(path):
 
 S, PS = series(sys.argv[3]), series(sys.argv[5])
 C = list(csv.DictReader(open(sys.argv[6]), delimiter="\t"))
-SP = list(csv.DictReader(open(sys.argv[7]), delimiter="\t"))
+SP = [r for r in csv.DictReader(open(sys.argv[7]), delimiter="\t") if r["source"][len("pub/"):] in PUB_RUNS]
 
 
 def q(v):
@@ -65,7 +71,7 @@ P = lines.append
 P("# Generic OE measures (Stepney & Hickinbotham 2024) on the Tango confirmatory worlds: tables\n")
 P("Exploratory. Median [IQR] over worlds. Record points every 20k (popdy measures); checkpoints every "
   "100k (reaction classes: shares of observed reactions pooled over a world's checkpoints, 20 points "
-  "per run against their 100). Published runs: their 8 runs (2021 archive), same code.\n")
+  "per run against their 100). Published runs: their runs 1–4 and 7–8 (2021 archive; runs 5–6 left out: different founder layout), same code.\n")
 for scope in ("survivors", "all worlds"):
     P(f"\n## popdy measures, {scope}\n")
     P("| founder | condition | layout | n | QNN total | QNN 1st half | QNN 2nd half | pop min/max (2nd half) | species min/max (2nd half) | total unique | new / record point | top-1 peak | long-lived species (n) | lifespan med | rho(length, lifespan) |")
@@ -83,7 +89,7 @@ for scope in ("survivors", "all worlds"):
           f"{q([f(r['new_mean']) for r in g])} | {q([f(r['top1_peak']) for r in g])} | {q([f(r['ll_n']) for r in g])} | "
           f"{q([f(r['ll_life_med']) for r in g])} | {q([f(r['ll_rho']) for r in g])} |")
     if scope == "survivors":
-        P(f"| published runs 1–8 | (2021) | – | {len(PW)} | {q([f(r['qnn_total']) for r in PW])} | {q([f(r['qnn_h1']) for r in PW])} | "
+        P(f"| published runs 1–4, 7–8 | (2021) | – | {len(PW)} | {q([f(r['qnn_total']) for r in PW])} | {q([f(r['qnn_h1']) for r in PW])} | "
           f"{q([f(r['qnn_h2']) for r in PW])} | {q([f(r['pop_min2']) for r in PW])} / {q([f(r['pop_max2']) for r in PW])} | "
           f"{q([f(r['sp_min2']) for r in PW])} / {q([f(r['sp_max2']) for r in PW])} | {q([f(r['unique']) for r in PW])} | "
           f"{q([f(r['new_mean']) for r in PW])} | {q([f(r['top1_peak']) for r in PW])} | {q([f(r['ll_n']) for r in PW])} | "
@@ -109,7 +115,7 @@ for scope in ("survivors", "all worlds"):
                 for kk in ("nobs", "repl", "parasitic", "mutual", "hypercycle"):
                     pc[r["source"]][kk] += int(r[kk])
         g = [cshares(c) for c in pc.values() if c["nobs"]]
-        P(f"| published runs 1–8 (100k points) | (2021) | – | {len(g)} | {q([x['repl'] for x in g])} | {q([x['par'] for x in g])} | "
+        P(f"| published runs 1–4, 7–8 (100k points) | (2021) | – | {len(g)} | {q([x['repl'] for x in g])} | {q([x['par'] for x in g])} | "
           f"{q([x['mut'] for x in g])} | {q([x['hyp'] for x in g])} | – |")
 open(os.path.join(out, "summary.md"), "w").write("\n".join(lines) + "\n")
 
@@ -132,7 +138,7 @@ pubw = [r["world"] + "|pub" for r in PW]
 fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
 for i, (idx, name) in enumerate(((4, "cumulative QNN"), (1, "population (molecules)"), (2, "species present"))):
     for label, worlds, src, col in (("Tango orig I2R2W2F2 survivors", surv("orig", "I2R2W2F2"), S, "#2a6fdb"),
-                                    ("published runs 1–8 (2021)", pubw, PS, "#d9822b")):
+                                    ("published runs 1–4, 7–8 (2021)", pubw, PS, "#d9822b")):
         xs, m, lo, hi = med_series(worlds, src, idx)
         ax[i].plot([x / 1e6 for x in xs], m, color=col, lw=2, label=f"{label} (n={len(worlds)})")
         ax[i].fill_between([x / 1e6 for x in xs], lo, hi, color=col, alpha=0.18, lw=0)
@@ -166,7 +172,7 @@ for j, nm in enumerate(("parasitic", "mutual")):
     for lab, col in (("Tango", "#2a6fdb"), ("published", "#d9822b")):
         xs = sorted(cl[lab])
         ax[j].plot([x / 1e6 for x in xs], [statistics.median(v[j] for v in cl[lab][x]) for x in xs], color=col, lw=2,
-                   marker="o", ms=3, label="Tango orig I2R2W2F2 survivors" if lab == "Tango" else "published runs 1–8 (our oe_scan)")
+                   marker="o", ms=3, label="Tango orig I2R2W2F2 survivors" if lab == "Tango" else "published runs 1–4, 7–8 (our oe_scan)")
     ax[j].set_title(f"{nm} share of observed reactions (median)"); ax[j].set_xlabel("step (millions)"); ax[j].grid(alpha=0.25)
 ax[0].legend(frameon=False, fontsize=8)
 fig.tight_layout(); fig.savefig(os.path.join(out, "classes_orig_vs_published.png"), dpi=130)

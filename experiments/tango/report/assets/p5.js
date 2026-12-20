@@ -11,7 +11,7 @@
   M.founders.forEach((f) => M.conds.forEach((c) => {
     if (W.some((w) => w.f === f.k && w.c === c)) ROWS.push({ key: `${f.k}|${c}`, label: `${f.label} · ${c}`, sub: M.role[c], f: f.k, c });
   }));
-  ROWS.push({ key: "pub", label: "published runs 1–8", sub: "2021 archive", pub: true });
+  ROWS.push({ key: "pub", label: "published runs 1–4, 7–8", sub: "2021 archive", pub: true });
 
   const quant = (v) => {
     v = v.filter((x) => x !== null && x !== undefined && !Number.isNaN(x)).sort((a, b) => a - b);

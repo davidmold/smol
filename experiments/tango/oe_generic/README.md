@@ -68,21 +68,25 @@ stochastic `$` searches. That is not checked further: it almost never changes th
 ## Sanity check: orig I2R2W2F2 against the published runs
 
 The orig founder under classic POINTERS (I2R2W2F2) is the closest Tango group (founder and condition) to their setup.
-Survivors (n = 35, both layouts pooled) against their 8 runs (2021 archive), median [IQR]:
+Survivors (n = 35, both layouts pooled) against their runs 1–4 and 7–8 (2021 archive), median [IQR].
+**20 Dec:** runs 5–6 (box-rand: 100×125, 51 founders in random pairs) are left out because their founder
+layout differs from runs 1–4 (125×100) and 7–8 (250×50), both 121 founders in a block. They are kept only for
+the QNN reproduction check below. The published column was for all 8 runs before 20 Dec (QNN total 1.67
+[1.47–1.95]); the Tango column is unchanged.
 
-| measure | Tango orig I2R2W2F2 survivors | published runs 1–8 |
+| measure | Tango orig I2R2W2F2 survivors | published runs 1–4, 7–8 |
 |---|---|---|
-| QNN total | 1.89 [1.54–2.39] | 1.67 [1.47–1.95] |
+| QNN total | 1.89 [1.54–2.39] | 1.67 [1.51–1.77] |
 | QNN first / second half | 1.31 / 0.58 | 1.22 / 0.39 |
-| population min / max, 2nd half | 5,790 / 11,200 | 6,120 / 11,200 |
-| species max, 1st / 2nd half | 823 / 1,260 | 836 / 1,250 |
-| total unique species | 42,100 [35,400–58,500] | 43,500 [37,000–50,300] |
-| top-1 peak abundance | 3,110 | 3,270 |
-| long-lived species: median lifespan; rho(length, lifespan) | 4 points; −0.27 | 4 points; −0.26 |
-| replicating / parasitic / mutual share | 0.650 / 0.202 / 0.444 | 0.661 / 0.205 / 0.440 |
-| hypercycle share | 0.0006 [0.00002–0.003] | 0.0007 [0.00005–0.15] |
+| population min / max, 2nd half | 5,790 / 11,200 | 6,720 / 11,400 |
+| species max, 1st / 2nd half | 823 / 1,260 | 923 / 1,320 |
+| total unique species | 42,100 [35,400–58,500] | 43,500 [38,600–53,800] |
+| top-1 peak abundance | 3,110 | 3,780 |
+| long-lived species: median lifespan; rho(length, lifespan) | 4 points; −0.27 | 4 points; −0.25 |
+| replicating / parasitic / mutual share | 0.650 / 0.202 / 0.444 | 0.661 / 0.220 / 0.440 |
+| hypercycle share | 0.0006 [0.00002–0.003] | 0.0002 [0.00003–0.05] |
 
-The orig I2R2W2F2 survivors fall within the published range on every measure. The
+The orig I2R2W2F2 survivors' medians fall within the published runs' range (min–max) on every measure, with runs 1–4 and 7–8 as with all 8. The
 time courses overlap too (`report/sanity_orig_vs_published.png`,
 `report/classes_orig_vs_published.png`). Our popdy code reproduces the paper's published values
 on their own runs: QNN 2.875 vs 2.874 (run 5) and 0.975 vs 0.972 (run 6).

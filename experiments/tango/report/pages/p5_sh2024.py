@@ -2,7 +2,8 @@
 
 Sources (read-only, all in the repo):
   oe_generic/out/out_t2c/worlds.tsv   per-world popdy measures (popdy_oe.py)
-  oe_generic/out/out_pub/worlds.tsv   the same for the 8 published runs (2021 archive)
+  oe_generic/out/out_pub/worlds.tsv   the same for the 8 published runs (2021 archive); runs 1-4 and 7-8
+                                      used (PUB_RUNS; 5-6 have a different founder layout)
   oe_generic/out/classes.tsv          per-checkpoint reaction-class counts (classes.py)
   experiments/published/scan_pub.tsv  published runs' classes (oe_scan.py), 100k points used
   oe_generic/shadow/sh_*_{20k,1k}.tsv QNN neutral shadow (exploratory, our own construction)
@@ -16,6 +17,9 @@ import os
 import statistics
 
 FOUND = ["orig", "sr4", "P16", "S16"]
+# published runs compared (as oe_generic/summarise.py): 5-6 (box-rand) have a different founder layout
+PUB_RUNS = ("run1", "run2", "run3", "run4", "run7", "run8")
+PUB_LABEL = "published runs 1–4, 7–8"
 CONDS = ["I2R2W2F2", "I2R1W2F2", "I2R0W2F2", "I0R1W2F2"]
 COND_ROLE = {"I2R2W2F2": "standard", "I2R1W2F2": "R on own strand", "I2R0W2F2": "R on partner",
              "I0R1W2F2": "I on partner, R own"}
@@ -48,6 +52,8 @@ def load(B):
     W = list(csv.DictReader(open(os.path.join(oe, "out", "out_t2c", "worlds.tsv")), delimiter="\t"))
     PW = list(csv.DictReader(open(os.path.join(oe, "out", "out_pub", "worlds.tsv")), delimiter="\t"))
     assert len(W) == 560 and len(PW) == 8
+    PW = [r for r in PW if r["world"] in PUB_RUNS]
+    assert len(PW) == 6
     CW = collections.defaultdict(collections.Counter)
     for r in csv.DictReader(open(os.path.join(oe, "out", "classes.tsv")), delimiter="\t"):
         for k in ("nobs", "repl", "parasitic", "mutual", "hypercycle", "conversion", "togg_obs", "togg_obs_n"):
@@ -196,7 +202,7 @@ def build(B):
                 continue
             shrows.append([B.FLABEL[f], c, len(g)] + [f"{statistics.median(w[k] for w in g):.3f}"
                                                        for k in ("qnn_total", "sh20", "d20", "sh1", "d1")])
-    shrows.append(["published runs 1–8", "(2021)", len(pub)] + [f"{statistics.median(w[k] for w in pub):.3f}"
+    shrows.append([PUB_LABEL, "(2021)", len(pub)] + [f"{statistics.median(w[k] for w in pub):.3f}"
                                                                for k in ("qnn_total", "sh20", "d20")] + ["–", "–"])
     B.write_csv("sh2024_qnn_shadow_summary.csv",
                 ["founder", "condition", "survivors", "QNN_obs", "shadow_20k", "obs_minus_shadow_20k", "shadow_1k",
@@ -217,12 +223,12 @@ ol.dev li {{ margin-bottom: 4px; }}
 <h2>Stepney &amp; Hickinbotham (2024) measures</h2>
 <p class="lede">The generic open-endedness measures of Stepney &amp; Hickinbotham, “On the Open-endedness of Detecting
 Open-endedness” (Artificial Life 30(3):390–416, 2024), computed on the 560 confirmatory worlds (founders orig, sr4, P16, S16; pi1
-and sr4pad were not in the confirmatory runs, so they are not on this page) and, with the same code, on their 8 published runs (2021 archive). {exp} Not part of the pre-registered analysis; no tests. Code and tables:
+and sr4pad were not in the confirmatory runs, so they are not on this page) and, with the same code, on 6 of their 8 published runs (2021 archive: runs 1–4 and 7–8; see the note below). {exp} Not part of the pre-registered analysis; no tests. Code and tables:
 <code>experiments/tango/oe_generic/</code>; the measure-by-measure mapping: <code>oe_inventory.md</code>.</p>
 
 <section class="card">
 <h3>What was computed</h3>
-{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "orig, sr4, P16, S16", "0–2M steps")}
+{B.scope("Exploratory", "Confirmatory runs + published runs 1–4, 7–8", "orig, sr4, P16, S16", "0–2M steps")}
 <div class="tablewrap"><table class="data"><thead><tr><th>measure</th><th>as computed here</th><th>their figure / table</th></tr></thead><tbody>
 <tr><td><b>QNN</b> evolutionary activity</td><td>Record points every 20k steps (101 points, 0–2M). p(i,t) = species i's share of molecules;
 per point, the sum over species whose share rose of (p(i,t) − p(i,t−1))². Total over the run, 1st half (points 1–50), 2nd half (51–100).</td><td>Figs 1–2</td></tr>
@@ -251,22 +257,25 @@ I2R2W2F2 checkpoints (2,091,864 directed reactions): same class in 99.92% of obs
 100k has no checkpoint and no reaction classes.</li>
 <li>Their rule, one in-vitro run per pair and the first product only, is used here, not the Tango pipeline's 5 seeds and all products.</li>
 </ol>
-<p class="note">Reproduction check: this code gives QNN 2.875 and 0.975 on published runs 5 and 6, against the paper's 2.874 and 0.972.</p>
+<p class="note"><b>Published runs used: 1–4 and 7–8 (n = 6).</b> Runs 5–6 (box-rand: 100×125, 51 founders in random pairs) are left out of every
+comparison on this page because their founder layout differs (runs 1–4: 125×100 and 7–8: 250×50, both 121 founders in a block,
+as Tango's two layouts). They are kept only for the QNN reproduction check: this code gives QNN 2.875 and 0.975 on published
+runs 5 and 6, against the paper's 2.874 and 0.972. (Changed 20 Dec; earlier versions of this page used all 8 runs.)</p>
 </section>
 
 <section class="card">
 <h3>Published comparison: orig I2R2W2F2 survivors and the published runs</h3>
-{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "orig I2R2W2F2", f"survivors only: {len(og)} worlds, both layouts", "0–2M steps")}
+{B.scope("Exploratory", "Confirmatory runs + published runs 1–4, 7–8", "orig I2R2W2F2", f"survivors only: {len(og)} worlds, both layouts", "0–2M steps")}
 <p class="note">The orig founder under the standard condition is the setup closest to theirs. Median [IQR] over worlds; Tango survivors
 n = {len(og)} (both layouts), published runs n = {len(pub)}.</p>
 <div class="tablewrap"><table class="data" style="max-width:820px"><thead><tr><th>measure</th><th class="num">Tango orig I2R2W2F2 survivors</th>
-<th class="num">published runs 1–8</th></tr></thead><tbody>{sanity_html}</tbody></table></div>
+<th class="num">{PUB_LABEL}</th></tr></thead><tbody>{sanity_html}</tbody></table></div>
 </section>
 
 <section class="card">
 <h3>QNN by founder and condition</h3>
-{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "12 founder × condition cells", "survivors (367) or all 560 worlds: see the control", "0–2M steps")}
-<p class="note">One dot per world; colour = layout. Bar = median of the row (both layouts). The bottom row is the 8 published runs.
+{B.scope("Exploratory", "Confirmatory runs + published runs 1–4, 7–8", "12 founder × condition cells", "survivors (367) or all 560 worlds: see the control", "0–2M steps")}
+<p class="note">One dot per world; colour = layout. Bar = median of the row (both layouts). The bottom row is published runs 1–4 and 7–8.
 Hover a dot for the world, a row label for median [IQR] per layout.</p>
 <div class="controls" id="q-controls"></div>
 <div class="chart" id="q-chart"></div>
@@ -276,7 +285,7 @@ Hover a dot for the world, a row label for median [IQR] per layout.</p>
 
 <section class="card">
 <h3>Species counts and population</h3>
-{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "12 founder × condition cells", "survivors (367) or all 560 worlds: see the control", "0–2M steps")}
+{B.scope("Exploratory", "Confirmatory runs + published runs 1–4, 7–8", "12 founder × condition cells", "survivors (367) or all 560 worlds: see the control", "0–2M steps")}
 <p class="note">As above, one dot per world. Measures per half run use record points 2–50 (1st half) and 51–100 (2nd half).</p>
 <div class="controls" id="s-controls"></div>
 <div class="chart" id="s-chart"></div>
@@ -286,7 +295,7 @@ Hover a dot for the world, a row label for median [IQR] per layout.</p>
 
 <section class="card">
 <h3>Reaction classes</h3>
-{B.scope("Exploratory", "Confirmatory runs + 8 published runs", "12 founder × condition cells", "survivors or all worlds alive at a checkpoint: see the control", "100k checkpoints, 0–2M")}
+{B.scope("Exploratory", "Confirmatory runs + published runs 1–4, 7–8", "12 founder × condition cells", "survivors or all worlds alive at a checkpoint: see the control", "100k checkpoints, 0–2M")}
 <p class="note">Median over worlds of each world's share of observed reactions (100k checkpoints). Colour = share (0–100%).
 A reaction can count in more than one class (replicating overlaps parasitic and mutual), so a row does not sum to 100%.
 Toggles per reaction is a count, not a share.</p>
@@ -313,7 +322,7 @@ grid resolution, counts net rather than real turnover, and is well mixed.</p>
 
 <section class="card">
 <h3>Downloads</h3>
-<p class="dl"><a href="downloads/sh2024_worlds.csv">sh2024_worlds.csv</a> <span class="muted">(every confirmatory world and published run: all
+<p class="dl"><a href="downloads/sh2024_worlds.csv">sh2024_worlds.csv</a> <span class="muted">(every confirmatory world and published runs 1–4, 7–8: all
 measures above)</span> <a href="downloads/sh2024_qnn_shadow_summary.csv">sh2024_qnn_shadow_summary.csv</a></p>
 <p class="note">Page data checked at build time against <code>oe_generic/report/summary.md</code> and
 <code>oe_generic/shadow/qnn_shadow.md</code> ({n_checked} rows).</p>
