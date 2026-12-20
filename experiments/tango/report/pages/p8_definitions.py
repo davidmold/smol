@@ -81,7 +81,7 @@ def groups(B):
              "<tr><td>Full matrix, batches 1–2: 6 founders × 81 conditions × 2 layouts × 20 seeds</td><td class=\"num\">19,440</td><td>page 2 (All 81)</td></tr>"
              "<tr><td>Analysed conditions (T1-viable; pi1 also its 8 added I0 conditions): orig 16, P16 26, S16 28, sr4 36, sr4pad 36, pi1 36</td><td class=\"num\">640 + 1,040 + 1,120 + 1,440 + 1,440 + 1,440 = 7,120</td><td>per-founder analyses (pages 3–4)</td></tr>"
              "<tr><td>Default survival scope: the same conditions</td><td class=\"num\">7,120</td><td>page 2</td></tr>"
-             "<tr><td>Survivors in analysed conditions: orig 71, P16 810, S16 829, sr4 1,345, sr4pad 1,388, pi1 1,011 (28 conditions)</td><td class=\"num\">5,454</td><td>page 4</td></tr>"
+             "<tr><td>Survivors in analysed conditions: orig 71, P16 810, S16 829, sr4 1,345, sr4pad 1,388, pi1 1,319</td><td class=\"num\">5,762</td><td>page 4</td></tr>"
              "<tr><td>Confirmatory runs (fresh seeds, 12 founder × condition cells)</td><td class=\"num\">560</td><td>pages 2, 3, 5, 6</td></tr>"
              "<tr><td>Confirmatory survivors; with a late parasitic share (C2) / a measured self and hypercycle share (C3)</td><td class=\"num\">367; 351 / 365</td><td>pages 4, 6</td></tr>"
              "<tr><td>Parasitism card dynamics: one WORLD1 survivor per founder × condition</td><td class=\"num\">12</td><td>page 7</td></tr>"
