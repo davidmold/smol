@@ -1,7 +1,7 @@
 # P16 and S16: survivors in T1-non-viable conditions (20 Dec 2026, exploratory)
 
 This repeats the pi1 check (`../pi1_nv/`, TANGO_PLAN "pi1: the 8 T1-non-viable I0 conditions") for the two
-arms that also have survivors outside their viable lists: **P16, 80 worlds** and **S16, 33**. It is
+founders that also have survivors outside their viable lists: **P16, 80 worlds** and **S16, 33**. It is
 read-only on `~/gpuruns/tango/t2b2_{P16,S16}`, and no analysis was rerun.
 
 ## The conditions
@@ -21,7 +21,7 @@ All are I0 (I fixed on the partner). A world counts as a survivor if popdy has a
 | S16 | I0R2W1F2 | 1/40 | dimer | dimer (1/1) |
 | S16 | I0R2W2F2 | 16/40 | dimer | dimer (16/16) |
 
-Totals 80 and 33, as the arm reports. Every survivor falls into one of the three mechanisms; none is
+Totals 80 and 33, as each founder's report gives. Every survivor falls into one of the three mechanisms; none is
 "other" (`early.py`, `early.log`).
 
 ## 1. Why T1's self-reaction fails (`selfcheck.sh`, `selfcheck.log`, `traces/`)
@@ -108,6 +108,6 @@ products from copies.tsv.
   - The mutant conditions (P16 I0R0W0F2 1/40, S16 I0R2W0F2 2/40) are carried by a T1-viable mutant
     rather than by the founder with a helper.
   - Several S16 dimer-condition worlds are still helper-carried at 2M.
-- No arm's analysis has been rerun.
+- No founder's analysis has been rerun.
 
 Code and logs are in this folder. `nv_P16.txt` and `nv_S16.txt` list the survivors.

@@ -80,9 +80,9 @@
   R.seg(c, "Layout", [[0, "Both"]].concat(T.layouts.map((l) => [l.k, l.label])), st.layout, (v) => { st.layout = v; draw(); });
   draw();
 
-  /* ---------- 2. boom panels: one arm at a time ---------- */
+  /* ---------- 2. boom panels: one founder at a time ---------- */
   const show = (k) => document.querySelectorAll(".boom-arm").forEach((d) => (d.hidden = d.getAttribute("data-arm") !== k));
-  R.seg(document.getElementById("boom-controls"), "Arm", ARMS.map((a) => [a.k, a.label]), ARMS[0].k, show);
+  R.seg(document.getElementById("boom-controls"), "Founder", ARMS.map((a) => [a.k, a.label]), ARMS[0].k, show);
   show(ARMS[0].k);
 
   /* ---------- 3. orig first pass: extinction steps of the 45 extinct worlds ---------- */

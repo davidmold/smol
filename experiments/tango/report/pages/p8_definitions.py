@@ -17,7 +17,7 @@ def groups(B):
              "TANGO_PLAN.md, T0 (digit scheme changed 13 Dec 2026, Susan)"),
             ("standard", "Standard condition",
              "<code>I2R2W2F2</code>: every pointer toggleable, i.e. the unmodified chemistry. Called “the control” in the "
-             "exploratory per-arm reports and “standard” in the confirmatory contrasts.",
+             "exploratory per-founder reports and “standard” in the confirmatory contrasts.",
              "docs/tango_confirmatory.md, Founders and their I–R levels"),
             ("active-passive", "Active and passive",
              "Of a bound pair, the <b>active</b> is the molecule whose alignment starts later (on a tie at 0, the initiator). "
@@ -43,15 +43,15 @@ def groups(B):
              "(founder, layout, seed) in the confirmatory runs: the founder's 2–4 conditions run with that seed in that layout. "
              "C1 compares conditions within blocks; the bootstrap intervals resample whole blocks.",
              "docs/tango_confirmatory.md, Design"),
-            ("arm", "Arm",
+            ("founder-set", "Founder set",
              "One founder's 3,240-world set in batch 2 (81 conditions × 2 layouts × 20 seeds), analysed separately: sr4, P16, S16, "
-             "padsr4 (= sr4pad), pi1; simon3 partial. Batch 1 is the orig set.",
+             "padsr4 (= sr4pad), pi1; simon3 partial. Batch 1 is the orig set. Earlier versions of this report called these “arms”.",
              "TANGO_PLAN.md, T2 batch 2"),
             ("t1-viable", "T1 viability",
              "The screen before the arena runs: the founder's reaction with a copy of itself (<code>smol-react --self "
              "--pointers COND</code>, seeds 1–20, MAXSTEPS 20000, mutation off, plain start). A seed passes if P(bind) &gt; 0, "
              "the reaction ends, an exact copy is made and at least 3 exact molecules come out (net gain). "
-             "<b>Viable</b> = passes in at least 15 of 20 seeds. Each arm's analysis is scoped to its viable conditions; every "
+             "<b>Viable</b> = passes in at least 15 of 20 seeds. Each founder's analysis is scoped to its viable conditions; every "
              "condition was run regardless.",
              "TANGO_PLAN.md, T1; t2_analysis.py docstring (Self-copy)"),
             ("t1-limit", "Limit of T1",
@@ -79,7 +79,7 @@ def groups(B):
              "The sets of worlds the report's charts are computed over (simon3, partial, is outside all of them):"
              "<table class=\"data\" style=\"margin-top:6px\"><thead><tr><th>population</th><th class=\"num\">worlds</th><th>where</th></tr></thead><tbody>"
              "<tr><td>Full matrix, batches 1–2: 6 founders × 81 conditions × 2 layouts × 20 seeds</td><td class=\"num\">19,440</td><td>page 2 (All 81)</td></tr>"
-             "<tr><td>Analysed conditions (T1-viable; pi1 also its 8 added I0 conditions): orig 16, P16 26, S16 28, sr4 36, sr4pad 36, pi1 36</td><td class=\"num\">640 + 1,040 + 1,120 + 1,440 + 1,440 + 1,440 = 7,120</td><td>per-arm analyses (pages 3–4)</td></tr>"
+             "<tr><td>Analysed conditions (T1-viable; pi1 also its 8 added I0 conditions): orig 16, P16 26, S16 28, sr4 36, sr4pad 36, pi1 36</td><td class=\"num\">640 + 1,040 + 1,120 + 1,440 + 1,440 + 1,440 = 7,120</td><td>per-founder analyses (pages 3–4)</td></tr>"
              "<tr><td>Default survival scope: the same conditions</td><td class=\"num\">7,120</td><td>page 2</td></tr>"
              "<tr><td>Survivors in analysed conditions: orig 71, P16 810, S16 829, sr4 1,345, sr4pad 1,388, pi1 1,011 (28 conditions)</td><td class=\"num\">5,454</td><td>page 4</td></tr>"
              "<tr><td>Confirmatory runs (fresh seeds, 12 founder × condition cells)</td><td class=\"num\">560</td><td>pages 2, 3, 5, 6</td></tr>"
@@ -126,7 +126,7 @@ def groups(B):
              "a boom after which the population recovers above half its peak, and every boom of a surviving world. Later booms "
              "inside a fatal fall (“fall”) and non-recovering booms that peaked over 200k before extinction (“unresolved”) are "
              "excluded. <b>First boom</b>: a world's first boom (one per world).",
-             "t2_analysis.py docstring (changes of 15 Dec 2026); arm report.txt"),
+             "t2_analysis.py docstring (changes of 15 Dec 2026); the founder's report.txt"),
             ("rose", "Rose by the peak (t_up50)",
              "<b>t_up50</b> (<code>up50_of</code>): take the samples in the 200k steps before the peak whose population is below "
              "half the peak; t_up50 is the <b>first sample after the last of them</b> (none if there is no such sample). The same "
@@ -135,9 +135,9 @@ def groups(B):
              "Applied to the parasitic, cross-family parasitic and non-copier shares.",
              "t2_analysis.py docstring"),
             ("cmh", "Peak-size strata (CMH)",
-             "Fatal vs survived booms are compared within strata of condition × peak-size quartile (the arm's boom-peak "
+             "Fatal vs survived booms are compared within strata of condition × peak-size quartile (the founder's boom-peak "
              "quartiles), with a continuity-corrected Cochran–Mantel–Haenszel test over strata holding both kinds.",
-             "t2_analysis.py docstring; arm report.txt"),
+             "t2_analysis.py docstring; the founder's report.txt"),
             ("non-copier", "Non-copier share",
              "At a point, the share of molecules (commonest species up to 90% of molecules or 500 species) belonging to species "
              "that fail T1's self-copy rule under the world's condition.",
@@ -323,7 +323,7 @@ def groups(B):
              "layout). Intervals: 10,000 block-bootstrap resamples, 95% percentile.",
              "docs/tango_confirmatory.md, Contrasts"),
             ("not-testable", "Not testable",
-             "C2/C3 with fewer than 10 survivors in either arm: enters Holm with p = 1.",
+             "C2/C3 with fewer than 10 survivors in either group: enters Holm with p = 1.",
              "docs/tango_confirmatory.md, Amendment 1"),
         ]),
     ]

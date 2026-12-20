@@ -14,7 +14,7 @@ GROUPS = [
     ("C1", "C1: survival by I–R level", "survival at 2M; effect = A − B over the founder's 40 seed blocks (paired); exact McNemar test"),
     ("C2", "C2: late parasitic share by I–R level", "survivors' mean in-vitro “parasitic” share of productive reactions, windows 15–19; "
            "effect = A − B; permutation test within layout"),
-    ("C3", "C3: measured self and hypercycle shares, other-strand arm vs the founder's standard",
+    ("C3", "C3: measured self and hypercycle shares, other-strand condition vs the founder's standard",
      "survivors' shares of exact copies from exec.tsv (three 10k windows ending 1.5M, 1.75M, 2M, pooled); effect = A − B; "
      "permutation test within layout"),
     ("C4", "C4: founder differences in survival", "mean of the condition × layout differences in survival rate, first founder − second; "
@@ -176,7 +176,7 @@ insufficient survivors for testing.</p>
 <p class="note">Holm correction across all 18 tests at family-wise α = 0.05. A test is <b>confirmed</b> if and only if its
 Holm-adjusted p is &lt; 0.05 (amendment 2): the exact McNemar p for C1, the permutation p for C2–C4. The 95% interval
 (resampling whole seed blocks within founder and layout, 10,000 resamples) is reported as the effect's uncertainty and does
-not decide a test. A C2 or C3 contrast with fewer than 10 survivors in either arm is <b>not testable</b> and enters Holm with p = 1
+not decide a test. A C2 or C3 contrast with fewer than 10 survivors in either group is <b>not testable</b> and enters Holm with p = 1
 (amendment 1). Under this rule <code>C4-P16-S16</code>, whose interval excludes 0, has Holm p 0.187 and is not confirmed.
 The labels “confirmed” and “not confirmed” on this page mean only that a test did or did not meet this pre-registered
 criterion.</p>
@@ -187,7 +187,7 @@ criterion.</p>
 {B.scope("Pre-registered", "Confirmatory runs", "560 worlds; measurements available across all conditions: C2 351 survivors (late parasitic share), C3 365 (measured executor share); each contrast uses its own subset (n in the table)", "C2, C3: 1.5M–2M steps")}
 <p class="note">Every effect is a difference of shares, A − B, on one scale (−1 to +1). Not-testable tests have a hollow marker;
 their intervals (dashed, †) were computed after the frozen run with the frozen interval code, because the pre-registration
-reports intervals for all 18 tests. They rest on 4 survivors in arm A and decide nothing. The decision is the label at the right.</p>
+reports intervals for all 18 tests. They rest on 4 survivors in group A and decide nothing. The decision is the label at the right.</p>
 <div class="chart forest" id="forest"></div>
 <div id="forest-table"></div>
 </section>
@@ -201,7 +201,7 @@ reports intervals for all 18 tests. They rest on 4 survivors in arm A and decide
 <tbody>{''.join(trows)}</tbody></table></div>
 <p class="note">p and Holm p of the not-testable tests are recorded as 1 in <code>tests.tsv</code> (shown as –).
 † Interval computed after the frozen run (18 Dec), not part of <code>tests.tsv</code>: the frozen script stops before the bootstrap
-when an arm has fewer than 10 survivors. Same code, blocks and seed; run on <code>C2-sr4-a</code> it reproduces the frozen interval
+when a group has fewer than 10 survivors. Same code, blocks and seed; run on <code>C2-sr4-a</code> it reproduces the frozen interval
 exactly (<code>experiments/tango/t2c/untestable_ci/</code>).
 Survivors' executors were all measured from exec.tsv (orig 45, sr4 145, P16 93, S16 84 survivors; none from the
 starting-side fallback).</p>
@@ -218,9 +218,9 @@ there C3 contrasts R fixed on the partner with R toggleable. C4 conditions: thos
 <tr><td style="white-space:nowrap"><b>Amendment 1</b><br><span class="small muted">16 Dec, before any run</span></td><td class="small">
 W2F2 kept as every founder's representative condition. C2 and C3 use an unpaired permutation test stratified by layout (intervals still
 from seed blocks); C1 keeps the exact McNemar test on seed blocks. The original gets 40 seeds per layout. “Not testable” for C2/C3:
-fewer than 10 survivors in either arm, entering Holm with p = 1.</td></tr>
+fewer than 10 survivors in either group, entering Holm with p = 1.</td></tr>
 <tr><td style="white-space:nowrap"><b>Amendment 2</b><br><span class="small muted">16 Dec, before the confirmatory runs started</span></td><td class="small">
-A decision rests on the Holm-adjusted p alone; the block-bootstrap interval never decides a test. Reason given: on the earlier arms'
+A decision rests on the Holm-adjusted p alone; the block-bootstrap interval never decides a test. Reason given: on the earlier batch-2
 data (exploratory), C3-sr4-hyper had permutation p 0.29 (Holm 1) and an interval [0.0004, 0.0125] excluding 0.</td></tr>
 <tr><td style="white-space:nowrap"><b>Frozen analysis</b><br><span class="small muted">16 Dec, 21:35–22:16 UTC</span></td><td class="small">
 Run unchanged from frozen copies: <code>t2_confirm.py</code> md5 ac787951…, <code>t2_analysis.py</code> 8e94df6, <code>net_family.py</code>
@@ -230,7 +230,7 @@ Changes no test, endpoint or decision. The I–R level of the standard condition
 species in the three C3 windows, from exec.tsv):
 <ul style="margin:4px 0;padding-left:18px">
 <li><b>P16</b> <code>I2R2W2F2</code> survivors copy same/act (0.999 of 2,917,399 exact copies; every world ≥ 0.989), where the founder's
-in-vitro level is other/act. For P16, C3 therefore compares an other/act arm with a standard whose survivors copy same/act.</li>
+in-vitro level is other/act. For P16, C3 therefore compares an other/act condition with a standard whose survivors copy same/act.</li>
 <li><b>Original</b> <code>I2R2W2F2</code> survivors: exec.tsv codes R as mixed in 0.846 of 2,530,742 copies (pure other/act 0.072).
 exec.tsv's R code records every strand R visited, not where the product was read. Traced in vitro (rmix probe), R first passes over
 the active, rewriting each symbol in place, then <code>^B</code> moves R to the passive and every product symbol is read from the passive.</li>
@@ -257,7 +257,7 @@ that smol-react (seeds 1–3) shows as a cut release on every seed that made it.
 <div class="cols">
 <div><table class="data"><thead><tr><th>test</th><th class="num">with cut releases</th><th class="num">without</th><th class="num">change</th></tr></thead>
 <tbody>{effrows}</tbody></table></div>
-<div><table class="data"><thead><tr><th>founder</th><th>arm</th><th class="num">survivors</th><th class="num">self, old → new</th>
+<div><table class="data"><thead><tr><th>founder</th><th>condition</th><th class="num">survivors</th><th class="num">self, old → new</th>
 <th class="num">hypercycle, old → new</th><th class="num">copies</th><th class="num">dropped</th></tr></thead><tbody>{armrows}</tbody></table></div>
 </div>
 </section>

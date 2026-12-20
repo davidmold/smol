@@ -1,4 +1,4 @@
-arm,booms,n,worlds,median_peak,rose_parasitic,rose_crossfam,rose_samefam,rose_noncopier,median_change_parasitic,median_change_crossfam,median_change_samefam,median_change_noncopier
+founder,booms,n,worlds,median_peak,rose_parasitic,rose_crossfam,rose_samefam,rose_noncopier,median_change_parasitic,median_change_crossfam,median_change_samefam,median_change_noncopier
 orig,fatal,509,509,4923,476/509,477/509,8/509,491/509,0.37,0.41,-0.05,0.34
 orig,"survived, all",516,152,8636,157/511,174/511,1/511,255/515,0.01,0.02,-0.01,0.10
 orig,"survived, surviving worlds",342,71,9384,63/337,77/337,1/337,151/341,-0.02,-0.00,-0.00,0.08

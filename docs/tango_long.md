@@ -56,6 +56,14 @@ applies.
      rule, the not-testable rule and the bootstrap are otherwise unchanged.
 8. **Cosmetic:** "(DRAFT)" removed from the title. No other wording changed.
 
+## Terminology note (20 Dec 2026; cosmetic, not an amendment)
+
+The text above and below is left as frozen. It changes no hypothesis, metric, test or decision. In
+this document "arm" means one of the three compared conditions (I2R0W2F2, I2R1W2F2, I2R2W2F2) of
+the sr4 founder, and "arm means" are the means of those groups. Elsewhere in the Tango documents the
+word has been replaced by **condition** or **group** in this sense, and by **founder** or **founder
+set** for one founder's set of runs.
+
 ## Question
 
 Under the same founder code, does the difference in evolutionary activity between forced partner-copying

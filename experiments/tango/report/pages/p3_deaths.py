@@ -1,9 +1,9 @@
-"""Page 3, Deaths: extinction timing per arm, the boom analysis per arm, the orig first-pass check.
+"""Page 3, Deaths: extinction timing per founder, the boom analysis per founder, the orig first-pass check.
 
 Sources (all read-only):
 - data/world_fates.tsv (extinction step of every world; batches 1-2 and the confirmatory runs)
-- each arm's analysis report.txt, "Boom control" section (t2/b1v3 for orig batch 1, t2b2/<arm>)
-- each arm's boom_trajectories_first.png (copied to img/p3/)
+- each founder's analysis report.txt, "Boom control" section (t2/b1v3 for orig batch 1, t2b2/<name>)
+- each founder's boom_trajectories_first.png (copied to img/p3/)
 - rmix/death/summary_out.txt and README.md (orig I2R2W2F2 confirmatory worlds)
 """
 import collections
@@ -102,8 +102,8 @@ def excluded_prose(a):
 
 
 def boom_html(B, arms_data):
-    # overview table across arms (first booms, within informative strata)
-    head = ("<tr><th>arm</th><th class='num'>fatal booms</th><th class='num'>extinct worlds without a fatal boom</th>"
+    # overview table across founders (first booms, within informative strata)
+    head = ("<tr><th>founder</th><th class='num'>fatal booms</th><th class='num'>extinct worlds without a fatal boom</th>"
             "<th class='num'>first booms: fatal / survived</th>")
     for _k, lab in MEASURES:
         head += f"<th class='num'>rose, {esc(lab)}: fatal vs survived (strata)</th><th class='num'>MH OR, p</th>"
@@ -128,18 +128,18 @@ def boom_html(B, arms_data):
             for s in a["strata"][kind]:
                 strata_rows.append([lab, kind] + list(s))
     B.write_csv("deaths_booms.csv",
-                ["arm", "booms", "n", "worlds", "median_peak", "rose_parasitic", "rose_crossfam", "rose_samefam",
+                ["founder", "booms", "n", "worlds", "median_peak", "rose_parasitic", "rose_crossfam", "rose_samefam",
                  "rose_noncopier", "median_change_parasitic", "median_change_crossfam", "median_change_samefam",
                  "median_change_noncopier"], csv_rows)
     B.write_csv("deaths_booms_cmh.csv",
-                ["arm", "booms", "share", "informative_strata", "fatal_rose", "fatal_n", "survived_rose", "survived_n",
+                ["founder", "booms", "share", "informative_strata", "fatal_rose", "fatal_n", "survived_rose", "survived_n",
                  "MH_odds_ratio", "p"], cmh_rows)
     B.write_csv("deaths_booms_strata.csv",
-                ["arm", "booms", "condition", "peak_bin", "fatal_rose", "fatal_n", "survived_rose", "survived_n"],
+                ["founder", "booms", "condition", "peak_bin", "fatal_rose", "fatal_n", "survived_rose", "survived_n"],
                 strata_rows)
     overview = f"<div class='tablewrap'><table class='data'><thead>{head}</thead><tbody>{body}</tbody></table></div>"
 
-    # one panel per arm, chosen with a segmented control
+    # one panel per founder, chosen with a segmented control
     panels = ""
     for (fk, lab, d, pending), a in arms_data:
         rows = ""
@@ -176,7 +176,7 @@ def boom_html(B, arms_data):
         panels += f"""<div class="boom-arm" data-arm="{fk}" hidden>
 <h4 style="margin:4px 0 4px">{esc(lab)}: booms</h4>
 {pnote}<p class="note"><b>Scope:</b> {esc(scope_prose(a))}<br>{esc(excluded_prose(a))}<br>
-Extinct worlds without a fatal boom: {esc(a['nofatal'])}. Peak-size quartiles of this arm's booms: {esc(', '.join(a['pbins']))}.</p>
+Extinct worlds without a fatal boom: {esc(a['nofatal'])}. Peak-size quartiles of this founder's booms: {esc(', '.join(a['pbins']))}.</p>
 {tab}
 <p class="note">{esc(a['fisher'])}</p>
 <h4 style="margin:14px 0 4px">{esc(lab)}: stratified by condition × peak quartile (Cochran–Mantel–Haenszel, continuity-corrected; only strata holding both fatal and survived booms)</h4>
@@ -407,7 +407,7 @@ def build(B):
 .seg-off {{ opacity: 0.4; pointer-events: none; }}
 </style>
 <h2>Deaths</h2>
-<p class="lede">When worlds go extinct, the boom analysis of each arm, and the first-pass check on orig's standard-condition
+<p class="lede">When worlds go extinct, the boom analysis of each founder, and the first-pass check on orig's standard-condition
 worlds.</p>
 
 <section class="card">
@@ -424,17 +424,17 @@ condition.</p>
 
 <section class="card">
 <h3>Booms: parasite rise in fatal and survived booms</h3>
-{B.scope("Exploratory", "Batches 1–2", "Each arm's analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "All worlds in scope", "Booms of ≥ 500 molecules")}
-<p class="note">Per arm, every world in that arm's analysed conditions (orig: batch 1, the 16 T1-viable conditions; the others: batch 2,
+{B.scope("Exploratory", "Batches 1–2", "Each founder's analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "All worlds in scope", "Booms of ≥ 500 molecules")}
+<p class="note">Per founder, every world in that founder's analysed conditions (orig: batch 1, the 16 T1-viable conditions; the others: batch 2,
 their viable lists). Definitions as printed by the analysis:</p>
 <p class="note" style="border-left:3px solid var(--grid);padding-left:10px">{esc(definition)}</p>
 <p class="note">Shares are of productive reactions (parasitic, cross-family parasitic, same-family parasitic: in-vitro reaction classes;
 see Definitions) and of molecules (non-copier), over the 5k steps up to each point. up50 = the first population sample
 (every 1,000 steps) after the last sample below half the peak, within the 200k steps before the peak.</p>
-<h4 style="margin:12px 0 4px">First booms, all arms (within the CMH strata)</h4>
+<h4 style="margin:12px 0 4px">First booms, all founders (within the CMH strata)</h4>
 {boom_overview}
-<h4 style="margin:18px 0 4px">One arm</h4>
-<p class="note">Everything in the framed block below (scope, booms table, stratified tests, strata and figure) is for the arm
+<h4 style="margin:18px 0 4px">One founder</h4>
+<p class="note">Everything in the framed block below (scope, booms table, stratified tests, strata and figure) is for the founder
 selected here; the selector stays at the top of the window while you scroll through the block.</p>
 <div class="armblock">
 <div class="controls sticky" id="boom-controls"></div>

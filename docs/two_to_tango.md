@@ -133,7 +133,7 @@ argument). **Stop and report** (this table goes to Simon and Susan) before any e
   binding): the classic seed binds complementarily; the self-binding candidates are Simon's
   replicator from the Hogeweg paper (Simon to identify it) and the evolved `e21` (`RERE...`, a
   self-complementary prefix, which binds itself with P = 1). T1 screens all of them; the one viable
-  in the most conditions (and in both arms of the primary contrast) runs the same 81 x 40 as phase 2.
+  in the most conditions (and in both conditions of the primary contrast) runs the same 81 x 40 as phase 2.
 - **Arena check (optional, after the main set):** the paper's other layouts (100 x 125 with 51
   seeds in random pairs; 250 x 50 with a 121 block) for the controls and the primary contrast only.
 - Cost: 81 x 40 worlds x 2M steps at about 90k world-steps/s per card in mixed batches of 240 is

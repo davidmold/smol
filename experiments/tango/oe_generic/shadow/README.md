@@ -71,7 +71,7 @@ Per-half values and IQRs are in `qnn_shadow.md`.
   replicates, at both resolutions; per half, all but one world at 1k in the second half. This is
   not informative on its own, because the replicates barely differ (range about 0.06% of the shadow
   value at 20k), so "obs > all shadows" only says obs > shadow.
-- **The ranking of arms doesn't change.** Subtracting the shadow leaves the order as it was:
+- **The ranking of groups (founder and condition) doesn't change.** Subtracting the shadow leaves the order as it was:
   orig ≈ published > sr4 > P16 ≈ S16 under I2R2W2F2 and I2R1W2F2. P16 and S16 keep 13–16% of
   orig's value: about 0.2 against 1.54 at 20k, and 0.26–0.30 against 1.86 at 1k.
 - **The 20k shadow takes a larger share from P16 and S16** (about 30%) than from sr4 (about 10%),

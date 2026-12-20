@@ -196,7 +196,7 @@ Method:
 
 Dropped: 128,310 of 17.9M copies (0.7%).
 
-| founder | arm | survivors | self, old → new | hypercycle, old → new | copies | dropped |
+| founder | condition | survivors | self, old → new | hypercycle, old → new | copies | dropped |
 |---|---|---|---|---|---|---|
 | orig | I2R0W2F2 | 10 | 0.1801 → 0.1801 | 0.2063 → 0.2063 | 722,988 | 54 (0.01%) |
 | orig | I2R2W2F2 | 34 | 0.6673 → 0.6652 | 0.0127 → 0.0127 | 2,163,357 | 17,549 (0.81%) |
@@ -217,7 +217,7 @@ The survivor counts are those with a value; the means are survivor means.
 | C3-P16-self | −0.8877 | −0.8878 |
 | C3-P16-hyper | +0.1275 | +0.1275 |
 
-Reading: cut releases are rare among the C3 copies (at most 2% of an arm's copies, in sr4
+Reading: cut releases are rare among the C3 copies (at most 2% of a condition's copies, in sr4
 I0R1W2F2), and excluding them moves no C3 effect by more than 0.002. The confirmatory C3 effects
 do not depend on them.
 

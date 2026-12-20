@@ -140,6 +140,16 @@ exactly. Decisions are unchanged: these tests stay not testable, with p = 1 in H
 
 With 4 survivors in arm A, these intervals rest on very few worlds.
 
+## Terminology note (20 Dec 2026; cosmetic, not an amendment)
+
+This document's text is left as frozen. It changes no test, endpoint or decision. Elsewhere in the
+Tango documents the word "arm" has been replaced, and in this document it has two meanings:
+- **one side (A or B) of a contrast**, i.e. the survivors of one founder's condition, as in "fewer
+  than 10 survivors in either arm", "arm A" and "an other/act arm". Elsewhere this is now
+  **group** or **condition**;
+- **one founder's set of exploratory batch-2 runs**, as in "the earlier arms' data" and "the chain's
+  P16 arm". Elsewhere this is now **founder** or **founder set**.
+
 ## Founders and their I–R levels
 
 The four founders are original, sr4, P16 and S16, with the sequences and plain start of the T2 arms

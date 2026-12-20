@@ -301,7 +301,7 @@ copy instruction (3,488), none on the passive, while the post-hoc note's per-wor
 
 <section class="card" id="pi1">
 <h3>pi1: self-made helpers in the 8 added I0 conditions</h3>
-{B.scope("Exploratory", "Batch 2 (pi1 arm) + in-vitro probe", "8 I0 conditions added 18 Dec", "All worlds; two traced per condition", "0–2M")}
+{B.scope("Exploratory", "Batch 2 (pi1 runs) + in-vitro probe", "8 I0 conditions added 18 Dec", "All worlds; two traced per condition", "0–2M")}
 <p class="note">T1 called these 8 conditions non-viable (pi1's reaction with itself releases no exact copy); in the arena 308 of 320
 worlds are alive at 2M. Probe of 18 Dec: <code>t2b2/pi1_nv/</code> and TANGO_PLAN (“pi1: the 8 T1-non-viable I0 conditions”).
 Level = pi1's in-vitro level (<code>irmap_pi1</code>).</p>

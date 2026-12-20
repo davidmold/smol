@@ -225,7 +225,7 @@ only that it does.
 
 **Data:**
 - **Runs:** one run per founder × condition, the first WORLD1 world alive at 2M by seed
-  (`parasitism/runs.tsv`). orig has no I2R1W2F2 arm in t2c.
+  (`parasitism/runs.tsv`). orig has no I2R1W2F2 condition in t2c.
 - **Copies:** every placed product of `exec.tsv` that is identical to one of its reactants (an
   exact copy) is labelled by the copied species and its partner. Copies are counted in 100k-step
   windows.

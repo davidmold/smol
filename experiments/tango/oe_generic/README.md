@@ -67,7 +67,7 @@ stochastic `$` searches. That is not checked further: it almost never changes th
 
 ## Sanity check: orig I2R2W2F2 against the published runs
 
-The orig founder under classic POINTERS (I2R2W2F2) is the closest Tango arm to their setup.
+The orig founder under classic POINTERS (I2R2W2F2) is the closest Tango group (founder and condition) to their setup.
 Survivors (n = 35, both layouts pooled) against their 8 runs (2021 archive), median [IQR]:
 
 | measure | Tango orig I2R2W2F2 survivors | published runs 1–8 |
@@ -93,7 +93,7 @@ has ~11,000 species among ~11,000 molecules in the second half (918,617 unique, 
 RND33 (self-copying) have late checkpoints with replicating shares below 0.3. Medians are robust
 to these, but means would not be.
 
-## What the other arms show (descriptive only, no tests)
+## What the other groups show (descriptive only, no tests)
 
 - **P16 and S16 (I2R2W2F2 and I2R1W2F2):** low QNN (medians 0.26–0.33, about a sixth of orig),
   but about twice orig's total unique species (76k–91k) and up to ~1,200–1,700 species at once;
@@ -108,7 +108,7 @@ to these, but means would not be.
   (medians 0.13–0.49; at most 0.03 elsewhere), and the highest QNN within P16, S16 and sr4. These
   groups are small and selected (orig 10, P16 13, S16 4 survivors of 40–80), so survivor
   selection may account for much of this. sr4 I2R0W2F2 has no hypercycles (median ~0).
-- Across all arms, the length–lifespan correlation among long-lived species is negative
+- Across all groups, the length–lifespan correlation among long-lived species is negative
   (shorter species live longer), as in the published runs.
 
 These are descriptions of 20 class points and 101 popdy points per world. None of them is a
@@ -139,6 +139,6 @@ kept. smol-react: the local `target/release/smol-react` build from main. react_i
 ## Neutral shadow for QNN (added 17 Dec; our own construction)
 
 `shadow/README.md`: a Bedau-style neutral shadow for QNN (Stepney & Hickinbotham use none), built
-from popdy and species.tsv. Every survivor's QNN exceeds its shadow, and the ranking of arms is
+from popdy and species.tsv. Every survivor's QNN exceeds its shadow, and the ranking of groups is
 unchanged. The shadow is mostly the entry term, depends strongly on grid resolution and undercounts
 turnover; see the caveats there.

@@ -99,7 +99,7 @@ regenerated). Gates rerun with the new build (`~/smol-tango2`, output `~/gpuruns
 - **G2F (FEND sample)**: PASS. 12 F-fixed conditions with FEND 1 (WEND 1 too where W is fixed), one
   mixed batch: 12/12 identical to CPU; `--check` 2,000 steps identical every step. 4 of 12 alive at 50k.
 - **G3 mixed vs single-condition batches**: PASS, 27/27 worlds identical (9 conditions x 3 seeds).
-- **G4 resume**: PASS after a script fix. First run: only `lives.tsv` differed, in all three arms at
+- **G4 resume**: PASS after a script fix. First run: only `lives.tsv` differed, in all three test runs at
   the same byte: OFFSPRINGLOG (on in the arena config) makes any resume inexact (findings 40), and
   gpu-paper's P3 runs with it off; rerun with OFFSPRINGLOG 0: I2R0W1F2 (WEND 0) and I0R1W0F0 (WEND
   1), CPU then GPU, GPU then GPU, GPU then CPU from 25k to 50k: all identical to the straight CPU
@@ -286,7 +286,7 @@ search a real target, and the start is lost (about 1 in 120 such mutants stays v
   - simon3's two running batches failed (135 of 1,620 worlds done);
   - pi1 failed within 70 s (0 of 3,240; its 18 "duplicate claims" were the full disk, not a race);
   - the sr4 analysis died in `run`, leaving a truncated last line in `cache_pairs_s5.tsv`;
-  - the old analysis script then logged "analysis complete" for every arm regardless, and a
+  - the old analysis script then logged "analysis complete" for every founder regardless, and a
     byte check that never ran ("DIFFERENT" against missing files).
   - sr4's raw data was complete (18 batches, status 0).
 - **David's recovery steps, in order:**
@@ -308,23 +308,23 @@ search a real target, and the start is lost (about 1 in 120 such mutants stays v
        steps/s timings.
   3. **Free-space guard in `t2_launch.sh`.** Before each batch a card waits until free space ≥
      max(MINFREE_GB 150, estimate). The estimate is worlds x max(EST_MB 300, the mean size of up
-     to 10 finished worlds of the arm). It logs "LOW SPACE" / "SPACE OK" in launch.txt and
+     to 10 finished worlds of the founder set). It logs "LOW SPACE" / "SPACE OK" in launch.txt and
      rechecks every 5 min. The watcher reports these as SPACE events.
   4. **sr4 analysis caches** (`t2b2_sr4_an`: nulls 41 GB, extract 1.1 GB, cache_*) are deleted once
      sr4's reports are committed. The truncated last line of cache_pairs_s5.tsv (75 bytes) was
      trimmed before the rerun.
   5. **Second chain** (`t2b2_chain.sh`, log `t2b2_chain2.log`): **P16 → S16 → padsr4 → pi1**, 20
-     seeds each, plain start, batched by each arm's plain-start viable list
+     seeds each, plain start, batched by each founder's plain-start viable list
      (`t2b2/viable_P16.txt` 26 conditions, `viable_S16.txt` 28).
      - simon3 is not rerun (partial, compressed).
      - The failed pi1 folder was renamed `t2b2_pi1.failed15dec` (nothing deleted).
-     - padsr4 = **sr4pad** (designed below, "Padded sr4"). The chain waits at that arm until
+     - padsr4 = **sr4pad** (designed below, "Padded sr4"). The chain waits at that founder until
        `seq_padsr4.txt` and `viable_padsr4.txt` exist in ~/gpuruns/tango; both were written there
        on 15 Dec (copies in `t2b2/`).
      - S16 = P16 without its `^B`, screened first: viable in 16/16 of Simon's and 28/63 (adds
        I0R2W0F0 and I0R2W2F0 to P16's 26), exact copies 193/200 (P16 196/200 in the same run),
        edit 22 from the original.
-  6. **Analysis v2** (`t2b2_analysis.sh`, log `t2b2_analysis2.log`): sr4 first, then each arm of
+  6. **Analysis v2** (`t2b2_analysis.sh`, log `t2b2_analysis2.log`): sr4 first, then each founder of
      the second chain. "analysis complete" only when every step exits 0, else "FAILED at <step>".
   7. **The byte check** is its own script (`t2b2_bytecheck.sh`, card 1, beside the chain). It
      compares decompressed contents, since sr4's logs are now gzipped.
@@ -337,9 +337,9 @@ search a real target, and the start is lost (about 1 in 120 such mutants stays v
 ### Keeping the disk from filling again (15 Dec 2026, David approved steps 1-4)
 
 **Projection at 16:00 UTC.**
-- About 180 GB is still to come from runs: four arms at roughly sr4's 45 GB each, compressed.
+- About 180 GB is still to come from runs: four founder sets at roughly sr4's 45 GB each, compressed.
 - About 170 GB is still to come from analysis, which the chain's guard does not cover: about
-  43 GB per arm, 41 GB of it the neutral-drift nulls, which `neutral_null.py` writes uncompressed
+  43 GB per founder, 41 GB of it the neutral-drift nulls, which `neutral_null.py` writes uncompressed
   (about 34 MB per surviving world).
 - The archive job had brought root's free space to 500 GB by 16:00 (228 GB at 15:10), but that
   would still have left little margin.
@@ -349,9 +349,9 @@ search a real target, and the start is lost (about 1 in 120 such mutants stays v
    - Once a null is made, its popdy001.dat and species.tsv are gzipped in place (fixed gzip
      header time); exact.tsv stays plain because `lang_readouts` reads it plain.
    - `neutral_null.py` is unchanged; its readers already open `.gz`.
-   - This takes about 41 GB down to about 7 GB per arm.
-2. **Per-arm cleanup.** After an arm's analysis reports are committed, delete that arm's
-   `t2b2_<arm>_an/nulls/`, `extract/` and `cache_*` (regenerable), as David's step 4 does for
+   - This takes about 41 GB down to about 7 GB per founder.
+2. **Per-founder cleanup.** After a founder's analysis reports are committed, delete that founder's
+   `t2b2_<name>_an/nulls/`, `extract/` and `cache_*` (regenerable), as David's step 4 does for
    sr4. The watcher prompts carry this rule.
 3. **Analysis free-space guard** (`t2_analysis.py`, env `MINFREE_GB` 100, `SPACE_POLL` 300 s).
    - `nulls` waits for 100 GB plus 0.05 GB per null to make; it checks once overall and again
@@ -361,7 +361,7 @@ search a real target, and the start is lost (about 1 in 120 such mutants stays v
 4. **Early warning.** `t2b2_events.sh` emits:
    - DISK when root falls below 250 GB free, once per crossing (state in `.t2b2_disk_low`,
      history in `.t2b2_disk_low.history`), and again when it is back at 270 GB or more;
-   - SPACE lines from each arm's analysis logs.
+   - SPACE lines from each founder's analysis logs.
 
 **Deployment.**
 - aida's Python 3.14 starts ProcessPool workers with forkserver, which re-imports the script, so
@@ -448,7 +448,7 @@ How to read the table:
     per-seed counts and steps differ (±1 seed, up to 0.6 steps), because that file shared each seed's
     stream across four molecules.
 - In `designs/selfrep.txt` as `R sr4pad`.
-- **Queued** as the chain's padsr4 arm (root `t2b2_padsr4`, after S16): `seq_padsr4.txt` and
+- **Queued** as the chain's padsr4 founder set (root `t2b2_padsr4`, after S16): `seq_padsr4.txt` and
   `viable_padsr4.txt` (= `viable_sr4.txt`'s 36 conditions).
 
 ## I-R level per seed, measured in vitro (15 Dec 2026; `irmap.py`, output `irmap/`)
@@ -473,7 +473,7 @@ Each condition's I-R level is measured per seed molecule from a reaction with a 
   irmap_orig (batch 1), irmap_P16, irmap_S16, irmap_sr4pad (padsr4) and irmap_pi1. Without `IRMAP`
   the scripts fall back to the starting-side rule and say so in the report.
 
-**Mapping over each arm's analysed conditions, and where it differs from the starting-side rule:**
+**Mapping over each founder's analysed conditions, and where it differs from the starting-side rule:**
 
 | seed | conditions | same/act | other/act | other/pas | same/pas | differs from starting side |
 |---|---|---|---|---|---|---|
@@ -531,7 +531,7 @@ Compared with the post-fix v2 (t2an2/t2eq2):
 p 0.021); sr4's do not (p 1, 16 fatal first booms). Batch 1's R0 survivors are family networks
 (40/48); sr4's R0 survivors are replicators (306/386, 2 networks).
 
-## T2 batch 2, arm sr4: analysis results, v3 (15 Dec 2026; complete 22:47 UTC)
+## T2 batch 2, founder sr4: analysis results, v3 (15 Dec 2026; complete 22:47 UTC)
 
 Code: commit 79a3eea (Gemini fix list + in-vitro I-R map `irmap_sr4`; for sr4 the map equals the
 starting-side rule). Reports: `experiments/tango/t2b2/sr4/` (v2's moved to `t2b2/sr4/v2/`).
@@ -579,7 +579,7 @@ with its post-fix t2an2 numbers below; batch 1's own v3 rerun (t2an3) is next in
   81, one per extinct world). 40 of 95 extinct worlds have no fatal boom. Excluded booms: 31
   unresolved (never recovered but peaked > 200k before extinction), 12 later booms inside a fatal
   fall. Only 16 fatal booms are the world's first boom (v2: 11).
-  - First booms, CMH by condition × arm quartile (edges 10489, 11918, 12201): 10 informative strata,
+  - First booms, CMH by condition × peak-size quartile of sr4's booms (edges 10489, 11918, 12201): 10 informative strata,
     parasitic rose 4/16 fatal vs 53/187 survived, MH OR 0.98, p 1 (v2: OR 1.63, p 0.70).
     Non-copier rose OR 3.0, p 0.45.
   - All booms: OR 1.42, p 0.45 (v2: 1.44, p 0.31).
@@ -597,7 +597,7 @@ other/pas survival (640/640 vs 319/320). **Significant:** other/act deaths, WORL
 other/act, same/pas < same/act, higher parasitism and cross-family copying in every other-strand
 condition. **Networks:** essentially absent in sr4 (2 of 1345 survivors; batch 1 R0 had 42).
 
-## T2 batch 2, arm sr4: analysis results, v2 (15 Dec 2026; complete 17:04 UTC; corrected after Gemini's review; superseded by v3 above)
+## T2 batch 2, founder sr4: analysis results, v2 (15 Dec 2026; complete 17:04 UTC; corrected after Gemini's review; superseded by v3 above)
 
 Source: the batch-1 analysis, run unchanged with scope = sr4's 36 viable conditions (script.md5:
 t2_analysis.py 376360e5, the file before the NULLGZ swap; the swap at 17:05 changed only the nulls
@@ -754,7 +754,7 @@ fatal boom.
   first" plus I2R0W2F2_WORLD3_RND11 (self_gone 350k, no onset), one of the two worlds with a
   family cycle. It appears in 19 of the 1263 worlds overall.
 
-**Confounds between sr4 and the seed** (Gemini). Comparisons between the two arms are not tests
+**Confounds between sr4 and the seed** (Gemini). Comparisons between the two founders are not tests
 of one factor:
 1. **Copying mode.** The seed copies its partner (its `^B` puts R on the partner). sr4 has no
    `^B` and copies its own strand, so R2 behaves like R1 until a `^B` mutant arises. The control
@@ -912,7 +912,7 @@ Worlds are the same if popdy001.dat, species.tsv and copies.tsv match (matched l
 
 ## T2 batch 2 (14 Dec 2026; David: no start rule needed, sr4 and pi1 work under standard binding)
 
-Separate arms, run in this order, each all 81 conditions x WORLD1 (box) + WORLD3 (slot), the same
+Separate founder sets, run in this order, each all 81 conditions x WORLD1 (box) + WORLD3 (slot), the same
 seeds as batch 1 (RANDSEED 18018 + 1001 (nn - 1)), 2M steps, the paper rules, PHASED 1, normal start
 (no WEND/FEND), the same build (`~/smol-main-6bfeaaf`, tag tango-v1), the same 121-copy block with
 the seed sequence replaced (`t2_launch.sh` with `SEEDSEQ`; batching by `VIABLE`, the T1 plain-start
@@ -922,7 +922,7 @@ viable list, `t2b2/viable_*.txt`):
 2. **pi1** `RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH` (61), RND01-20,
    `~/gpuruns/tango/t2b2_pi1` (T1-viable in 28 with the plain start).
 3. **simon3**, Simon's 3-letter original `$$??$$OX$BLU>C$=?BLU>$$BLU===%}OYH` (34; `designs/selfrep.txt`),
-   the smaller arm: RND01-10 (extendable to 20 later, matched; the launcher skips finished worlds),
+   the smaller founder set: RND01-10 (extendable to 20 later, matched; the launcher skips finished worlds),
    `~/gpuruns/tango/t2b2_simon3`. T1: viable nowhere by the 15/20 rule (passes 9-13 of 20 where it
    binds), so all 81 batched as possibly alive (`viable_all.txt`, batches of 160).
 
@@ -976,7 +976,7 @@ extinct, D I2R2W2F2 + I1R2W2F2's extinct):
   on card 1 and batch 1 on card 0 (queue: batches 0 and 1 claimed once each; one launcher, two
   workers). The failed attempt's stderr was overwritten by the live run (same file name); cause not
   found. File heads of batch-0 worlds are intact (no NUL holes from a truncating second writer).
-  Check after the arm: rerun two batch-0 worlds alone and compare byte-for-byte (deterministic).
+  Check after the founder set: rerun two batch-0 worlds alone and compare byte-for-byte (deterministic).
 - Investigation (14 Dec, afternoon). Was batch 0 launched more than once, and by the chain or by the
   launcher? There was one chain and one launcher (ps, chain log). The queue directory held one claim
   per slot: queue/1 was created at :34.652 and queue/2 at :35.134, so card 0 claimed slot 2 *after*
@@ -1002,20 +1002,20 @@ extinct, D I2R2W2F2 + I1R2W2F2's extinct):
   - Conf generation is unchanged. With the new env vars unset the launcher still regenerates every
     t2b1 run.conf.
 - 19:20 UTC: batch 0 finished on card 1, status 0 (wall 11480 s); batch 1 had finished on card 0 at
-  18:36 (8838 s). About 2.5 to 4 h per batch per card, so each 20-seed arm takes about 30 h.
+  18:36 (8838 s). About 2.5 to 4 h per batch per card, so each 20-seed founder set takes about 30 h.
 - ~19:40 UTC, **order changed to sr4 → simon3 → pi1** (David: pi1 may be dropped, depending on
   Simon and Susan). The sr4 launcher was not touched. Both waiting scripts were replaced: the
   old chain (pid 1366295) and old analysis (pid 2758421) were killed by pid; old copies were kept
-  as `*.pre-reorder`. The new `t2b2_chain.sh` does not relaunch an arm the log shows as started;
-  it waits for that arm's launcher and then logs the arm's end. The old chain's log fd is not
+  as `*.pre-reorder`. The new `t2b2_chain.sh` does not relaunch a founder set the log shows as started;
+  it waits for that founder's launcher and then logs its end. The old chain's log fd is not
   O_APPEND, so the new chain writes nothing until the old chain's `tail` (pid 2839354) has exited.
   To drop pi1, `touch ~/gpuruns/tango/t2b2_skip_pi1` before simon3 ends; the chain then logs
   "arm pi1 skipped", the analysis skips pi1, and the byte check runs after simon3. The analysis
-  logs "arm <arm> analysis complete" per arm. Cosmetic: the "arm end" line's world count also
+  logs "arm <arm> analysis complete" per founder. Cosmetic: the "arm end" line's world count also
   counts the `batch_*_WORLD*` log files.
 - Watcher: `t2b2_events.sh` (on aida) prints FAIL, CLAIM, CHAIN, ANALYSIS and DEAD events.
   `t2b2_watch.sh` (local) shows only new ones. Claude checks every 15 min and reports at once on a
-  failure or a completed arm analysis, plus a daily status. This only runs while the Claude session
+  failure or a completed founder analysis, plus a daily status. This only runs while the Claude session
   is open.
 
 ## T2 batch 1 analysis, revised after Gemini's review (14 Dec 2026; David verified the main points)
@@ -1188,10 +1188,10 @@ sr4 comparison (20 other-strand survivors): no family cycle at any point or bin 
 attribution (0/200 bins), as in the sr4 v3 report. The old rule's executor matches the measured
 one (cross share changes by at most .008).
 
-## T2 batch 2, arm P16: analysis results, v3 (16 Dec 2026; complete 10:52 UTC)
+## T2 batch 2, founder P16: analysis results, v3 (16 Dec 2026; complete 10:52 UTC)
 
-Same v3 code as sr4 and batch 1 (exploratory, like every T2 arm; docs/tango_confirmatory.md);
-in-vitro map irmap_P16. Reports: `experiments/tango/t2b2/P16/`. The arm ran 3240 worlds; 1040 are
+Same v3 code as sr4 and batch 1 (exploratory, like every T2 founder set; docs/tango_confirmatory.md);
+in-vitro map irmap_P16. Reports: `experiments/tango/t2b2/P16/`. The founder set ran 3240 worlds; 1040 are
 in scope (26 viable conditions × 40), 810 alive at 2M. 80 of the 2200 non-viable worlds are also
 alive and are out of scope.
 
@@ -1259,10 +1259,10 @@ alive and are out of scope.
   - Network onset is later (1.35M vs 1.05M).
 - **sr4** remains the outlier: its fatal booms show no parasite rise (p 1), and it has 2 networks.
 
-## T2 batch 2, arm S16: analysis results, v3 (17 Dec 2026; complete 03:02 UTC)
+## T2 batch 2, founder S16: analysis results, v3 (17 Dec 2026; complete 03:02 UTC)
 
-Same v3 code as the other arms (exploratory; docs/tango_confirmatory.md); in-vitro map irmap_S16.
-Reports: `experiments/tango/t2b2/S16/`. The arm ran 3240 worlds; 1120 are in scope (28 viable
+Same v3 code as the other founders (exploratory; docs/tango_confirmatory.md); in-vitro map irmap_S16.
+Reports: `experiments/tango/t2b2/S16/`. The founder set ran 3240 worlds; 1120 are in scope (28 viable
 conditions × 40), 829 alive at 2M. 33 of the 2120 non-viable worlds are also alive and are out of scope.
 
 - **Duplicates:** many S16 R0 worlds are byte-identical across conditions. I1R0W1F1, I1R0W2F1,
@@ -1337,11 +1337,11 @@ conditions × 40), 829 alive at 2M. 33 of the 2120 non-viable worlds are also al
     minority (38/170).
 - **sr4** remains the outlier: its fatal booms show no parasite rise (p 1).
 
-## T2 batch 2, arm padsr4 (sr4pad): analysis results, v3 (17 Dec 2026; complete 20:16 UTC)
+## T2 batch 2, founder padsr4 (sr4pad): analysis results, v3 (17 Dec 2026; complete 20:16 UTC)
 
-Same v3 code as the other arms (exploratory; docs/tango_confirmatory.md); in-vitro map
+Same v3 code as the other founders (exploratory; docs/tango_confirmatory.md); in-vitro map
 irmap_sr4pad. It gives the same I-R level per condition as sr4. Reports:
-`experiments/tango/t2b2/padsr4/`. The arm is sr4 with 19 inert junk letters, so a copy takes about
+`experiments/tango/t2b2/padsr4/`. The founder is sr4 with 19 inert junk letters, so a copy takes about
 231 steps, as for the original seed (sr4: 173). There are 1440 worlds in scope (36 viable
 conditions × 40): 1388 alive at 2M and 52 extinct. No non-viable world is alive. 85 worlds are
 byte-identical to the matched world of another condition (mostly F1 pairs differing only in W);
@@ -1363,7 +1363,7 @@ they are flagged, not removed.
 - **Layout: no significant difference.** In other/act, WORLD3 vs WORLD1 is 142 vs 134 of 160
   (p 0.26); I1 p 0.65, I2 p 0.35. sr4's WORLD3 > WORLD1 (p 0.0004) is not repeated.
 - **More other/act worlds survive than in sr4:** 276/320 vs 233/320 (Fisher p 3e-5, OR 2.3). The
-  rise is in WORLD1 (134 vs 102 of 160, p 7e-5; WORLD3 142 vs 131, p 0.11). The two arms share
+  rise is in WORLD1 (134 vs 102 of 160, p 7e-5; WORLD3 142 vs 131, p 0.11). The two founders share
   layout-seed units, so the Fisher test, which treats them as independent, is descriptive only.
   Padding the copy time (the only difference) goes with fewer R0 deaths. Why is untested.
 - **Per R0 condition** (40 each): I1R0W1F1 34, I1R0W1F2 36, I1R0W2F1 37, I1R0W2F2 30,
@@ -1387,7 +1387,7 @@ they are flagged, not removed.
     first-boom test is the clean one, and it shows nothing. The power is low: 9 fatal first booms.
 - **Regimes** (cycle rule):
   - other/act survivors (276): replicator 247, collapsed 29, **network 0**.
-  - The arm's only network is same/pas, I0R0W2F2_WORLD3_RND03.
+  - padsr4's only network is same/pas, I0R0W2F2_WORLD3_RND03.
   - other/pas: replicator 242, collapsed 77. same/act: replicator 621, collapsed 19. Control:
     replicator 35, collapsed 5.
   - Under the v2 rule (no cycle): other/act network 8, other/pas 51; none has a family cycle.
@@ -1405,7 +1405,7 @@ they are flagged, not removed.
 - **Coverage < 0.5:** 175 of 27760 survivor windows, 76 of 6546 boom windows, 0 of 188 death
   windows.
 
-**padsr4 vs sr4 and the other arms:**
+**padsr4 vs sr4 and the other founders:**
 - **Same as sr4:**
   - Deaths are concentrated in other/act; same/act and other/pas almost all survive.
   - same/pas loses a few worlds.
@@ -1418,7 +1418,7 @@ they are flagged, not removed.
   - WORLD3 > WORLD1 is gone.
   - The all-booms parasite rise separates fates (p 9e-7; sr4 p 0.45). That test is not the clean
     one.
-- **Against P16, S16 and batch 1:** padsr4 is, with sr4, the arm whose fatal first booms show no
+- **Against P16, S16 and batch 1:** padsr4 is, with sr4, the founder whose fatal first booms show no
   parasite rise (batch 1 p 0.021, P16 p 0.015, S16 p 0.039). R0 deaths still show the parasitic
   share rising by t50. The rise comes after the peak, not before it.
 
@@ -1428,7 +1428,7 @@ same/pas < same/act, I2R0W2F1 and I2R0W2F2 below control (uncorrected), higher p
 cross-family copying in every other-strand condition, higher other/act survival than sr4
 (descriptive).
 
-## T2 batch 2, arm pi1: analysis results, v3 with 36 conditions (18 Dec 2026; rerun complete 20:06 UTC)
+## T2 batch 2, founder pi1: analysis results, v3 with 36 conditions (18 Dec 2026; rerun complete 20:06 UTC)
 
 This supersedes the 28-condition section below. The rerun (`t2b2_pi1_rerun.sh`) used the same v3 code,
 with script md5 unchanged, and `viable_pi1.txt` with 36 conditions: the 28 T1-viable conditions plus the
@@ -1499,9 +1499,9 @@ I0R0W1F2). Everything about other/act, the boom control and formation stands.
 (p 0.02, 3 deaths); first-boom parasite and cross-family rises (CMH). **Not significant:** other/pas vs
 same/pas (p 0.054); non-copier rise on first booms.
 
-## T2 batch 2, arm pi1: analysis results, v3, 28 conditions (18 Dec 2026; runs ended 05:09 UTC, analysis complete 09:54 UTC; superseded by the 36-condition section above)
+## T2 batch 2, founder pi1: analysis results, v3, 28 conditions (18 Dec 2026; runs ended 05:09 UTC, analysis complete 09:54 UTC; superseded by the 36-condition section above)
 
-This is the last arm of chain 2. It uses the same v3 code as the other arms (exploratory;
+This is the last founder set of chain 2. It uses the same v3 code as the other founders (exploratory;
 docs/tango_confirmatory.md) and the in-vitro map `irmap_pi1`. Reports are in
 `experiments/tango/t2b2/pi1/`. Survival statistics beyond the report were computed with a one-off
 script (Fisher's exact test; exact McNemar over layout-seed units).
@@ -1511,7 +1511,7 @@ script (Fisher's exact test; exact McNemar over layout-seed units).
 differ only in W, or I1 vs I2). They are flagged, not removed.
 
 **Out of scope but alive: 308 worlds in 8 T1-non-viable conditions.** That is far more than in the
-other arms (P16 80, S16 33, padsr4 0, sr4 0). The conditions are all I0, and almost all are fully
+other founders (P16 80, S16 33, padsr4 0, sr4 0). The conditions are all I0, and almost all are fully
 alive (followed up in the next section; the 8 were added and the analysis rerun):
 
 | condition | alive of 40 |
@@ -1558,8 +1558,8 @@ rerun of the analysis).
 
     **Not significant.** F1 is ahead, in the direction of batch 1 and P16.
   - W1 vs W2 (I2R0, F pooled): 54/80 vs 52/80, p 0.84.
-  - pi1 has the most other/act deaths of the batch-2 arms. Its 213/320 is below sr4's 233/320 and
-    padsr4's 276/320. Not tested: the arms share layout-seed units.
+  - pi1 has the most other/act deaths of the batch-2 founders. Its 213/320 is below sr4's 233/320 and
+    padsr4's 276/320. Not tested: the founders share layout-seed units.
 - **Death.**
   - 109 extinct: 107 other/act, 2 same/pas. Median extinction at 0.23M (other/act); the 2
     same/pas deaths come at 1.3M and 1.97M.
@@ -1576,7 +1576,7 @@ rerun of the analysis).
     OR 2.9, p 0.0002. Booms of one world are not independent, so the first-boom test is the clean
     one.
   - **Here the clean test separates fates**, as in batch 1 (p 0.021), P16 (p 0.015) and S16
-    (p 0.039), and unlike sr4 and padsr4 (both p 1). pi1 has the most power of any arm: 76 fatal
+    (p 0.039), and unlike sr4 and padsr4 (both p 1). pi1 has the most power of any founder: 76 fatal
     first booms (padsr4 9).
 - **Regimes** (cycle rule):
   - other/act survivors (213): **network 51**, replicator 14, collapsed 148. 65 have a family
@@ -1608,12 +1608,12 @@ rerun of the analysis).
 - **Coverage < 0.5:** 1042 of 20220 survivor windows, 183 of 4690 boom windows, 0 of 408 death
   windows.
 
-**pi1 vs the other arms:**
+**pi1 vs the other founders:**
 - **Like batch 1, P16 and S16, unlike sr4 and padsr4:**
   - the parasite rise separates fatal from survived first booms;
   - R0 survivors form family networks with a cycle, and some reach two-family onset;
   - every R0 condition is below control.
-- **Like all arms:**
+- **Like all founders:**
   - other/act is the only level with many deaths;
   - same/act always survives;
   - I1 = I2;
@@ -1680,9 +1680,9 @@ conditions; the old 28-condition list is kept as `viable_pi1.v28.txt`. The analy
 outputs are kept on aida as `t2b2_pi1_{eq,an}.v28` and `t2b2_pi1_eq.v28.log`; its committed reports
 were replaced by the rerun's on 18 Dec (36-condition section above; the old ones are in git history).
 
-**Caveat for every arm:** T1's rule (a released exact copy from the self-reaction) misses
+**Caveat for every founder:** T1's rule (a released exact copy from the self-reaction) misses
 replication through a self-made helper. Examples are a dimer that keeps the copy attached, or a
-truncated copy that copies back. This could also apply to non-viable conditions of other arms. P16 (80 worlds) and S16 (33) also
+truncated copy that copies back. This could also apply to non-viable conditions of other founders. P16 (80 worlds) and S16 (33) also
 have survivors outside scope, which have not been checked this way. sr4 and padsr4 have none.
 
 ### P16 and S16: the T1-non-viable survivors (20 Dec 2026; probe in `t2b2/nv_P16S16/`, README there)

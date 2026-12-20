@@ -47,7 +47,7 @@ OPEN = [
      "molecule. The share of copies whose active carries <code>^A</code> (late copies of abundant species; carrying "
      "is not executing) is high for P16 other/act: 79 of 241 toggleable-I survivors above 0.05 and 76 above 0.5, including 34 "
      "of its 36 network-regime worlds (mostly <code>I2R0W1F1</code>, <code>I2R0W2F1</code>, <code>I2R0W2F2</code>). Other "
-     "batch-2 arms: at most 9 worlds per I–R level above 0.05. So P16's other/act same-species copying, cross-family copying, "
+     "batch-2 founders: at most 9 worlds per I–R level above 0.05. So P16's other/act same-species copying, cross-family copying, "
      "copy networks and regimes (page 4) may misattribute copiers. "
      "<b>Check (18 Dec, exploratory)</b> on the 13 confirmatory P16 <code>I2R0W2F2</code> survivors, which have exec.tsv "
      "(three C3 windows, exact copies of abundant species): I was on the active in 0.957 of 858,425 exact copies, on the "
@@ -65,7 +65,7 @@ OPEN = [
     ("Survivors outside the viable sets: P16 and S16", "not checked", False,
      "T1 can miss replication through a self-made helper (as in pi1). P16 has 80 and S16 33 surviving worlds in conditions "
      "outside their viable sets; these have not been checked for it. sr4 and sr4pad have none.",
-     "TANGO_PLAN.md, pi1 section, “Caveat for every arm”"),
+     "TANGO_PLAN.md, pi1 section, “Caveat for every founder”"),
     ("The R-ordering test of the original plan", "not run", False,
      "docs/two_to_tango.md's primary test (R1 &lt; R0 &lt; R2, one-sided Jonckheere–Terpstra with Holm) has not been run. "
      "The confirmatory contrasts C1–C4 were pre-registered separately (16 Dec).",
