@@ -1,0 +1,97 @@
+  P16m28 I0R0W0F2 seed 1: P(bind)=0.636 steps=304 exact 1, out 3, unbound normally
+  P16m28 I0R0W0F2 seed 2: P(bind)=0.636 steps=307 exact 1, out 3, unbound normally
+A P16m28 in I0R0W0F2: T1 passes 20/20 (viable)
+  P16m28 I0R0W2F2 seed 1: P(bind)=0.636 steps=304 exact 1, out 3, unbound normally
+  P16m28 I0R0W2F2 seed 2: P(bind)=0.636 steps=307 exact 1, out 3, unbound normally
+A P16m28 in I0R0W2F2: T1 passes 20/20 (viable)
+  S16m28 I0R2W0F2 seed 1: P(bind)=0.636 steps=295 exact 1, out 3, unbound normally
+  S16m28 I0R2W0F2 seed 2: P(bind)=0.636 steps=298 exact 1, out 3, unbound normally
+A S16m28 in I0R2W0F2: T1 passes 19/20 (viable)
+  S16m7 I0R2W0F2 seed 1: P(bind)=0.607 steps=295 exact 1, out 3, unbound normally
+  S16m7 I0R2W0F2 seed 2: P(bind)=0.607 steps=298 exact 1, out 3, unbound normally
+A S16m7 in I0R2W0F2: T1 passes 19/20 (viable)
+  P16 I0R0W0F2 seed 1: P(bind)=0.723 steps=304 exact 0, out 2, unbound normally
+  P16 I0R0W0F2 seed 2: P(bind)=0.723 steps=307 exact 0, out 2, unbound normally
+A P16 in I0R0W0F2: T1 passes 0/20 (non-viable)
+B P16dimer in I0R0W2F2:
+  P16 initiates with P16 P(bind)=0.723 copier=P16 copied=P16 steps=305 unbound normally
+    -> no product
+    final act len 166 = D, pas len 83 = P16
+  P16 initiates with D P(bind)=0.723 copier=D copied=P16 steps=307 unbound normally
+    -> no product
+    final act len 166 = D, pas len 83 = P16
+  D initiates with P16 P(bind)=0.723 copier=P16 copied=D steps=303 unbound normally
+    -> product len 83 = P16
+    final act len 166 = D, pas len 83 = P16
+  D initiates with D P(bind)=0.723 copier=D copied=D steps=306 unbound normally
+    -> product len 83 = P16
+    final act len 166 = D, pas len 83 = P16
+B S16dimer in I0R0W2F2:
+  S16 initiates with S16 P(bind)=0.723 copier=S16 copied=S16 steps=297 unbound normally
+    -> no product
+    final act len 162 = D, pas len 81 = S16
+  S16 initiates with D P(bind)=0.723 copier=D copied=S16 steps=298 unbound normally
+    -> no product
+    final act len 162 = D, pas len 81 = S16
+  D initiates with S16 P(bind)=0.723 copier=S16 copied=D steps=296 unbound normally
+    -> product len 81 = S16
+    final act len 162 = D, pas len 81 = S16
+  D initiates with D P(bind)=0.723 copier=D copied=D steps=295 unbound normally
+    -> product len 81 = S16
+    final act len 162 = D, pas len 81 = S16
+B S16dimer in I0R1W2F2:
+  S16 initiates with S16 P(bind)=0.723 copier=S16 copied=S16 steps=297 unbound normally
+    -> no product
+    final act len 162 = D, pas len 81 = S16
+  S16 initiates with D P(bind)=0.723 copier=D copied=S16 steps=298 unbound normally
+    -> no product
+    final act len 162 = D, pas len 81 = S16
+  D initiates with S16 P(bind)=0.723 copier=S16 copied=D steps=296 unbound normally
+    -> product len 81 = S16
+    final act len 162 = D, pas len 81 = S16
+  D initiates with D P(bind)=0.723 copier=D copied=D steps=295 unbound normally
+    -> product len 81 = S16
+    final act len 162 = D, pas len 81 = S16
+B S16dimer in I0R2W1F2:
+  S16 initiates with S16 P(bind)=0.723 copier=S16 copied=S16 steps=297 unbound normally
+    -> no product
+    final act len 162 = D, pas len 81 = S16
+  S16 initiates with D P(bind)=0.723 copier=D copied=S16 steps=298 unbound normally
+    -> no product
+    final act len 162 = D, pas len 81 = S16
+  D initiates with S16 P(bind)=0.723 copier=S16 copied=D steps=296 unbound normally
+    -> product len 81 = S16
+    final act len 162 = D, pas len 81 = S16
+  D initiates with D P(bind)=0.723 copier=D copied=D steps=295 unbound normally
+    -> product len 81 = S16
+    final act len 162 = D, pas len 81 = S16
+B P16trunc in I0R2W0F0:
+  P16 initiates with P16 P(bind)=0.723 copier=P16 copied=P16 steps=259 unbound normally
+    -> product len 67 = T
+    final act len 83 = P16, pas len 83 = P16
+  P16 initiates with T P(bind)=0.723 copier=P16 copied=T steps=290 unbound normally
+    -> product len 83 = P16
+    final act len 83 = P16, pas len 67 = T
+  T initiates with P16 P(bind)=0.694 copier=T copied=P16 steps=256 unbound normally
+    -> product len 67 = T
+    final act len 67 = T, pas len 83 = P16
+  T initiates with T P(bind)=1.000 copier=T copied=T steps=140 unbound normally
+    -> no product
+    final act len 67 = T, pas len 67 = T
+B P16trunc in I0R2W2F0:
+  P16 initiates with P16 P(bind)=0.723 copier=P16 copied=P16 steps=259 unbound normally
+    -> product len 67 = T
+    final act len 83 = P16, pas len 83 = P16
+  P16 initiates with T P(bind)=0.723 copier=P16 copied=T steps=290 unbound normally
+    -> product len 83 = P16
+    final act len 83 = P16, pas len 67 = T
+  T initiates with P16 P(bind)=0.694 copier=T copied=P16 steps=256 unbound normally
+    -> product len 67 = T
+    final act len 67 = T, pas len 83 = P16
+  T initiates with T P(bind)=1.000 copier=T copied=T steps=140 unbound normally
+    -> no product
+    final act len 67 = T, pas len 67 = T
+  P16trunc I0R2W0F0 seed 1: P(bind)=1.000 steps=139 exact 0, out 2, unbound normally
+  P16trunc I0R2W0F0 seed 2: P(bind)=1.000 steps=141 exact 0, out 2, unbound normally
+A P16trunc in I0R2W0F0: T1 passes 0/20 (non-viable)
+done

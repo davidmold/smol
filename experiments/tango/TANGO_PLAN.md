@@ -1685,6 +1685,27 @@ replication through a self-made helper. Examples are a dimer that keeps the copy
 truncated copy that copies back. This could also apply to non-viable conditions of other arms. P16 (80 worlds) and S16 (33) also
 have survivors outside scope, which have not been checked this way. sr4 and padsr4 have none.
 
+### P16 and S16: the T1-non-viable survivors (20 Dec 2026; probe in `t2b2/nv_P16S16/`, README there)
+
+This is the pi1 check repeated for P16 (80 worlds in 4 conditions) and S16 (33 in 6), all I0. It was
+read-only, and no analysis was rerun.
+- **T1's self-reaction** (seeds 1–20, cap 20,000) fails the same way in every seed: P(bind) 0.723,
+  ends normally. There are three outcomes:
+  - a dimer on the active's tail (F2 with W on the active: P16 I0R0W2F2, S16 I0R0W1F2, I0R0W2F2,
+    I0R1W2F2, I0R2W1F2, I0R2W2F2);
+  - an in-place overwrite of the partner, because W is fixed on the partner and F is not yet there
+    (P16 I0R0W0F2, S16 I0R2W0F2);
+  - a 67-symbol truncation (P16 I0R2W0F0, I0R2W2F0).
+- **What carries every survivor early** (all 113 classified at ≤ 10k):
+  - the dimer helper (pi1's F2 mechanism): 3 P16 + 31 S16 worlds;
+  - the truncation pair (pi1's F0 mechanism): 76 P16 worlds;
+  - new: a one-step `^` mutant (H→^ at 28 or 7) that toggles F onto the partner and is itself
+    T1-viable (19–20/20): 1 P16 + 2 S16 worlds.
+- **By 100k**, 15 of 20 sampled worlds are carried by T1-viable self-copiers, mostly with a gained
+  `^` or a lost `>B` jump. Five S16 dimer-condition worlds are still helper-carried, and two of them
+  still are at 2M.
+- **Awaiting David's decision** on the viable lists.
+
 ### P16 standard condition: when strand use changes (18 Dec 2026, exploratory; `rmix/p16switch/`)
 
 The founder copies other/act in vitro; the confirmatory survivors copy same/act at 1.5M–2M. Measured from exec.tsv in all
