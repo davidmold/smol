@@ -56,7 +56,7 @@
   const scopeHost = document.getElementById("ext-scope");
   function drawScope() {
     const parts = ["Exploratory", st.set ? "Confirmatory runs" : "Batches 1–2",
-      st.set ? "Confirmatory conditions" : st.scope === "all" ? "All 81 conditions" : "T1-viable + added after checking",
+      st.set ? "Confirmatory conditions" : st.scope === "all" ? "All 81 conditions" : "T1-viable conditions (+pi1's 8)",
       "Extinct worlds (alive counted in the totals)",
       st.level === "all" ? "All founder in-vitro I–R levels" : `Founder's in-vitro I–R level: ${st.level}`,
       st.layout ? T.layouts.find((l) => l.k === st.layout).label : "Both layouts"];
@@ -75,43 +75,36 @@
   }
   const c = document.getElementById("ext-controls");
   R.seg(c, "Runs", [[0, "Batches 1–2"], [1, "Confirmatory"]], st.set, (v) => { st.set = v; draw(); });
-  condCtl = R.seg(c, "Conditions", [["viable", "T1-viable + added"], ["all", "All 81"]], st.scope, (v) => { st.scope = v; draw(); });
+  condCtl = R.seg(c, "Conditions", [["viable", "T1-viable (+pi1's 8)"], ["all", "All 81"]], st.scope, (v) => { st.scope = v; draw(); });
   R.seg(c, "Founder's in-vitro I–R level", [["all", "All"]].concat(T.levels.map((l) => [l, l])), st.level, (v) => { st.level = v; draw(); });
   R.seg(c, "Layout", [[0, "Both"]].concat(T.layouts.map((l) => [l.k, l.label])), st.layout, (v) => { st.layout = v; draw(); });
   draw();
 
-  /* ---------- 1b. extinction step by condition (batches 1-2; analysed set, T1-viable only, or all 81) ---------- */
+  /* ---------- 1b. extinction step by condition (batches 1-2, analysed conditions) ---------- */
   (function () {
     const LCOL = { 1: "var(--s1)", 3: "var(--s2)" };
-    const bs = { f: 0, layout: 0, sort: "cond", scope: "analysed" };
-    const MARK = { 0: "×", 1: "●", 2: "○", 3: "○^" };
-    const STATUS = { 0: "screen failed; not analysed", 1: "screen passed (T1-viable)", 2: "screen failed; added after checking",
-      3: "screen failed; added after checking; carried by a screen-passing ^ point mutant" };
-    const SCOPE = { analysed: "Analysed set: T1-viable + added after checking (pi1 8, P16 4, S16 6)", viable: "T1-viable only", all: "All 81 conditions" };
+    const bs = { f: 0, layout: 0, sort: "cond" };
     const hostC = document.getElementById("bc-chart"), tabC = document.getElementById("bc-table");
     const lo = Math.log10(3000), hi = Math.log10(2.1e6);
     const ticks = [[1e4, "10k"], [3e4, "30k"], [1e5, "100k"], [3e5, "300k"], [1e6, "1M"], [2e6, "2M"]];
     const lname = (l) => T.layouts.find((x) => x.k === l).label;
-    document.getElementById("bc-legend").innerHTML = `<div class="p5-legend" style="display:flex;gap:16px;font-size:12.5px;color:var(--ink-2);margin:6px 0">${T.layouts.map((l) => `<span><svg width="10" height="10" style="vertical-align:middle"><circle cx="5" cy="5" r="4" fill="${LCOL[l.k]}"/></svg> ${R.esc(l.label)}</span>`).join("")}<span><svg width="22" height="10" style="vertical-align:middle"><rect x="1" y="1" width="20" height="8" rx="2" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/><line x1="11" x2="11" y1="0" y2="10" stroke="var(--ink)" stroke-width="2.5"/></svg> quartiles, median</span><span>T1 screen: ● passed · ○ failed, added after checking · ○^ added, carried by a ^ point mutant · × failed, not analysed</span></div>`;
+    document.getElementById("bc-legend").innerHTML = `<div class="p5-legend" style="display:flex;gap:16px;font-size:12.5px;color:var(--ink-2);margin:6px 0">${T.layouts.map((l) => `<span><svg width="10" height="10" style="vertical-align:middle"><circle cx="5" cy="5" r="4" fill="${LCOL[l.k]}"/></svg> ${R.esc(l.label)}</span>`).join("")}<span><svg width="22" height="10" style="vertical-align:middle"><rect x="1" y="1" width="20" height="8" rx="2" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/><line x1="11" x2="11" y1="0" y2="10" stroke="var(--ink)" stroke-width="2.5"/></svg> quartiles, median</span></div>`;
     function rows() {
       const fi = bs.f, out = [];
       T.conds.forEach((c, ci) => {
-        const vb = T.vb[fi][ci];
-        if (bs.scope === "viable" ? vb !== 1 : bs.scope === "analysed" ? vb === 0 : false) return;
+        if (!(T.vb[fi][ci] > 0)) return;
         const lays = bs.layout ? [bs.layout] : [1, 3];
         let n = 0;
         T.cells.forEach(([src, ff, l, cc, a, x]) => { if (src === 0 && ff === fi && cc === ci && lays.includes(l)) n += a + x; });
         const ex = T.ext.filter((e) => e[0] === 0 && e[1] === fi && e[3] === ci && lays.includes(e[2]));
         const st = ex.map((e) => e[4]);
-        out.push({ c, ci, n, ex, st, med: median(st), q1: quant(st, 0.25), q3: quant(st, 0.75), lv: T.levels[T.lv[fi][ci]], vb });
+        out.push({ c, ci, n, ex, st, med: median(st), q1: quant(st, 0.25), q3: quant(st, 0.75), lv: T.levels[T.lv[fi][ci]], added: T.vb[fi][ci] === 2 });
       });
       if (bs.sort === "med") out.sort((a, b) => (a.med === null) - (b.med === null) || a.med - b.med || a.c.localeCompare(b.c));
       return out;
     }
     function draw() {
       const rs = rows(), f = T.founders[bs.f];
-      document.getElementById("bc-scope").innerHTML = `<div class="scope" aria-label="scope">${["Exploratory", "Batches 1–2", SCOPE[bs.scope],
-        "Extinct worlds (alive counted in the totals)", bs.layout ? lname(bs.layout) : "Both layouts", "0–2M steps"].map((p) => `<span>${R.esc(p)}</span>`).join("")}</div>`;
       hostC.innerHTML = "";
       const W = 820, ml = 150, mr = 92, mt = 8, rh = 22, mb = 26, pw = W - ml - mr, H = mt + rs.length * rh + mb;
       const svg = R.el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Extinction step by condition, ${f.label}` }, hostC);
@@ -124,10 +117,9 @@
       rs.forEach((r, i) => {
         const y = Yr(i);
         R.el("line", { x1: ml, x2: W - mr, y1: y, y2: y, stroke: "var(--grid)" }, svg);
-        const lab = R.text(svg, ml - 30, y + 4, r.c, { class: "tick hit", "text-anchor": "end" });
-        R.text(svg, ml - 26, y + 4, MARK[r.vb], { class: "tick", "text-anchor": "start" });
+        const lab = R.text(svg, ml - 8, y + 4, r.c + (r.added ? " +" : ""), { class: "tick hit", "text-anchor": "end" });
         R.text(svg, W - mr + 8, y + 4, `${r.st.length} / ${r.n} extinct`, { class: "tick" });
-        R.hover(lab, () => R.tipRows(`${R.esc(f.label)} ${r.c}`, [["in-vitro I–R level", r.lv], ["T1 screen", STATUS[r.vb]]]
+        R.hover(lab, () => R.tipRows(`${R.esc(f.label)} ${r.c}`, [["in-vitro I–R level", r.lv]].concat(r.added ? [["scope", "pi1 added condition"]] : [])
           .concat([["worlds", r.n], ["extinct", r.st.length]]).concat(r.st.length ? [["min", R.fmt(Math.min(...r.st))], ["25%", R.fmt(Math.round(r.q1))], ["median", R.fmt(Math.round(r.med))], ["75%", R.fmt(Math.round(r.q3))], ["max", R.fmt(Math.max(...r.st))]] : [])));
         [...r.ex].sort((a, b) => a[4] - b[4]).forEach((e, j) => {
           const dot = R.el("circle", { cx: X(e[4]), cy: y + ((j % 3) - 1) * 4, r: 4, fill: LCOL[e[2]], stroke: "var(--surface)", "stroke-width": 2, class: "hit" }, svg);
@@ -139,13 +131,12 @@
         }
       });
       tabC.innerHTML = "";
-      R.tableView(tabC, `Table view (${f.label}, ${rs.length} conditions)`, ["condition", "T1 screen", "I–R level", "worlds", "extinct", "min", "25%", "median", "75%", "max"],
-        rs.map((r) => [r.c, STATUS[r.vb], r.lv, r.n, r.st.length].concat(r.st.length ? [Math.min(...r.st), Math.round(r.q1), Math.round(r.med), Math.round(r.q3), Math.max(...r.st)].map(R.fmt) : ["–", "–", "–", "–", "–"])),
-        [3, 4, 5, 6, 7, 8, 9]);
+      R.tableView(tabC, `Table view (${f.label}, ${rs.length} conditions)`, ["condition", "I–R level", "worlds", "extinct", "min", "25%", "median", "75%", "max"],
+        rs.map((r) => [r.c + (r.added ? " (pi1 added)" : ""), r.lv, r.n, r.st.length].concat(r.st.length ? [Math.min(...r.st), Math.round(r.q1), Math.round(r.med), Math.round(r.q3), Math.max(...r.st)].map(R.fmt) : ["–", "–", "–", "–", "–"])),
+        [2, 3, 4, 5, 6, 7, 8]);
     }
     const cc = document.getElementById("bc-controls");
     R.seg(cc, "Founder", T.founders.map((f, i) => [i, f.label]), bs.f, (v) => { bs.f = v; draw(); });
-    R.seg(cc, "Conditions", [["analysed", "Analysed (T1-viable + added)"], ["viable", "T1-viable only"], ["all", "All 81"]], bs.scope, (v) => { bs.scope = v; draw(); });
     R.seg(cc, "Layout", [[0, "Both"]].concat(T.layouts.map((l) => [l.k, l.label])), bs.layout, (v) => { bs.layout = v; draw(); });
     R.seg(cc, "Sort", [["cond", "Condition"], ["med", "Median extinction step"]], bs.sort, (v) => { bs.sort = v; draw(); });
     draw();

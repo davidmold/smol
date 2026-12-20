@@ -11,13 +11,6 @@ OPEN = [
      "truncation). Rerun with <code>t2b2_pi1_rerun.sh</code> (same v3 code, script md5 unchanged), finished 18 Dec 20:06 UTC; "
      "pages 3–4 show it. The 28-condition outputs stay in git history.",
      "TANGO_PLAN.md, “pi1: the 8 T1-non-viable I0 conditions”"),
-    ("P16 and S16 analyses with the conditions added after checking", "running 20 Dec", False,
-     "P16 26 + 4 = 30 and S16 28 + 6 = 34 conditions: the T1-non-viable conditions whose arena worlds replicate "
-     "(<code>t2b2/nv_P16S16</code>): a self-made dimer helper (F2) or truncation pair (F0) in 8, a screen-passing "
-     "<code>^</code> point mutant of the founder in 2 (P16 <code>I0R0W0F2</code>, S16 <code>I0R2W0F2</code>; flagged). "
-     "Rerun with <code>t2b2_P16S16_rerun.sh</code> (same v3 code, script md5 unchanged), one founder at a time; the "
-     "first runs' outputs are kept on aida as <code>.v26</code> / <code>.v28</code> and in git history.",
-     "TANGO_PLAN.md, “P16 and S16: the T1-non-viable survivors”"),
     ("P16 strand use in the standard condition: before 1.5M", "measured 18 Dec", False,
      "P16's founder copies other/act in vitro; its <code>I2R2W2F2</code> survivors copy same/act at 1.5M–2M. Measured from "
      "exec.tsv in all 40 confirmatory worlds: each switches to same/act between 30k and 70k steps (median 50k), and same/act "

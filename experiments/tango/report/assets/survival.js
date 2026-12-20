@@ -39,15 +39,15 @@
   let addedCtl;
   const scopeCap = document.getElementById("lv-scope");
   const setScope = () => {
-    const c = st.scope === "all" ? "All 81 conditions" : st.added === "with" ? "T1-viable conditions + those added after checking" : "T1-viable conditions";
+    const c = st.scope === "all" ? "All 81 conditions" : st.added === "with" ? "T1-viable conditions + pi1's 8 added" : "T1-viable conditions";
     const l = st.layout === "both" ? "Both layouts" : LL[st.layout];
     scopeCap.innerHTML = ["Exploratory", "Batches 1–2 (20 seeds per layout)", c, l, "All worlds: alive at 2M"].map((x) => `<span>${R.esc(x)}</span>`).join("");
     addedCtl.querySelectorAll("button").forEach((b) => (b.disabled = st.scope === "all"));
     addedCtl.style.opacity = st.scope === "all" ? 0.45 : 1;
-    addedCtl.title = st.scope === "all" ? "All 81 conditions already include the added ones" : "";
+    addedCtl.title = st.scope === "all" ? "All 81 conditions already include pi1's 8" : "";
   };
   R.seg(lvc, "Conditions", [["viable", "T1-viable"], ["all", "All 81"]], st.scope, (v) => { st.scope = v; setScope(); drawLv(); });
-  addedCtl = R.seg(lvc, "Added after checking (pi1 8, P16 4, S16 6)", [["with", "Include"], ["without", "Leave out"]], st.added, (v) => { st.added = v; setScope(); drawLv(); });
+  addedCtl = R.seg(lvc, "pi1's 8 added", [["with", "Include"], ["without", "Leave out"]], st.added, (v) => { st.added = v; setScope(); drawLv(); });
   R.seg(lvc, "Layout", [["both", "Both"]].concat(meta.layouts.map((l) => [l.k, l.label])), st.layout, (v) => { st.layout = v; setScope(); drawLv(); });
   setScope();
   R.rampLegend(document.getElementById("lv-legend"), "Share alive at 2M");
@@ -115,8 +115,7 @@
           if (d.add) R.el("circle", { cx: x + CS - 4.5, cy: y + 4.5, r: 2.4, fill: "none", stroke: ink, "stroke-width": 1, "pointer-events": "none" }, g);
           R.hover(r, () => {
             const rows = [["layout", l.label], ["alive / worlds", `${d.a} / ${d.n} (${R.pct(d.a, d.n)})`], ["I–R level", d.lv],
-              ["T1-viable", d.v ? "yes" : d.add ? "no (added after checking)" : "no"]];
-            if (d.mut) rows.push(["carried by", "a screen-passing ^ point mutant"]);
+              ["T1-viable", d.v ? "yes" : d.add ? "no (added 18 Dec)" : "no"]];
             if (d.med !== null) rows.push(["median extinction step", R.fmt(d.med)], ["latest extinction step", R.fmt(d.max)]);
             if (d.inc) rows.push(["unfinished / not run", d.inc]);
             return R.tipRows(`${f.label} · ${rr}${cc}`, rows);
@@ -154,12 +153,12 @@
   const k = document.createElement("div");
   k.className = "legend";
   k.innerHTML = `<span><svg width="10" height="10"><circle cx="5" cy="5" r="2.2" fill="currentColor"/></svg> T1-viable</span>
-    <span><svg width="10" height="10"><circle cx="5" cy="5" r="3" fill="none" stroke="currentColor"/></svg> added after checking (screen failed; pi1 8, P16 4, S16 6)</span>
+    <span><svg width="10" height="10"><circle cx="5" cy="5" r="3" fill="none" stroke="currentColor"/></svg> pi1: added 18 Dec</span>
         <span>I–R codes: ${meta.levels.map((l) => `${meta.levelCode[l]} = ${l}`).join(", ")}</span>`;
   gl.appendChild(k);
   R.tableView(document.getElementById("grid-table"), `Table view (all ${R.fmt(grid.length)} cells)`,
     ["founder", "layout", "condition", "I–R level", "T1-viable", "alive", "worlds", "median extinction step"],
-    grid.map((g) => [FL[g.f], LL[g.l], g.c, g.lv, g.v ? "yes" : g.add ? (g.mut ? "added (^ mutant)" : "added") : "no", g.a, g.n, g.med === null ? "–" : R.fmt(g.med)]),
+    grid.map((g) => [FL[g.f], LL[g.l], g.c, g.lv, g.v ? "yes" : g.add ? "added" : "no", g.a, g.n, g.med === null ? "–" : R.fmt(g.med)]),
     [5, 6, 7]);
 
   /* ---------- 3. confirmatory ---------- */
