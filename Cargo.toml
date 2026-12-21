@@ -7,7 +7,7 @@ license = "GPL-3.0-or-later"
 
 [workspace]
 members = ["smol-gpu"]
-exclude = ["web/applet/wasm"]
+exclude = ["web/applet/wasm", "web/sim/wasm"]
 
 [dependencies]
 flate2 = "1"

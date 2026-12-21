@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stringmol live: smol in the browser</title>
+<meta name="description" content="Run a Stringmol world live in the browser: smol's simulator compiled to WebAssembly. Choose founder molecules, pointer rules and grid layout, and watch replicators spread, parasites appear and species evolve.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14171c,#e8eaee);--mute:light-dark(#5b6470,#9aa3ae);--line:light-dark(#d9dde2,#2a3038);--panel:light-dark(#f4f6f8,#161a21);--acc:light-dark(#1f6fb2,#5fb0ff);--bad:light-dark(#c8283f,#ff6b7f)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;color:var(--mute);max-width:90ch;font-size:14px}
+main{display:grid;grid-template-columns:290px minmax(0,1fr) 340px;gap:16px;padding:16px 20px}
+@media (max-width:1200px){main{grid-template-columns:290px minmax(0,1fr)}.side{grid-column:1/-1}}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.panel h2{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input,select,textarea,button{font:inherit;font-size:14px;color:var(--ink)}
+input[type=text],input[type=number],select,textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+textarea{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;min-height:160px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ptrs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.btn{min-height:38px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.err{color:var(--bad);font-size:13px;white-space:pre-wrap}
+.hint{color:var(--mute);font-size:12px}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:10px}
+.stage{min-width:0}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bar .stat{font-family:"IBM Plex Mono",monospace;font-size:14px}
+.bar .stat b{font-weight:600}
+.bar select{width:auto}
+#grid{width:100%;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px;background:#05070a;cursor:crosshair;display:block}
+#chart{width:100%;height:150px;border:1px solid var(--line);border-radius:4px;margin-top:10px;display:block}
+.legend{font-size:12px;color:var(--mute);margin-top:6px}
+.sp{display:grid;grid-template-columns:14px 52px 44px 1fr;gap:6px;align-items:start;font-size:12px;padding:3px 0;border-bottom:1px solid var(--line)}
+.sp .sw{width:14px;height:14px;border-radius:3px;margin-top:2px}
+.sp .seq{font-family:"IBM Plex Mono",monospace;word-break:break-all}
+.sp .n{font-family:"IBM Plex Mono",monospace;text-align:right}
+.sp.hd{color:var(--mute);font-weight:600}
+#cellinfo{font-size:12px;margin-top:10px}
+#cellinfo .seq{font-family:"IBM Plex Mono",monospace;word-break:break-all}
+.diff{background:light-dark(#ffe08a,#6a5200);border-radius:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Stringmol live</h1>
+  <p>A Stringmol world running in your browser: the simulator of <a href="https://github.com/davidmold/smol">smol</a> (Rust) compiled to WebAssembly, unchanged. Founder molecules are placed in a block at the centre of the grid; they move, bind, run their strings as programs, copy (and miscopy) each other, and decay. Each colour is one species; bright cells are bound in a reaction, dim cells are free.</p>
+</header>
+<main>
+  <section class="panel" aria-label="Setup">
+    <h2>Setup</h2>
+    <label for="founder">Founder</label>
+    <select id="founder"></select>
+    <label for="seq">Founder sequence</label>
+    <input type="text" id="seq" class="mono" spellcheck="false">
+    <label>Pointer rules (Two to Tango): I R W F</label>
+    <div class="ptrs" id="ptrs"></div>
+    <div class="hint">2 toggleable (standard), 1 locked on own strand, 0 locked on partner</div>
+    <div class="row">
+      <div><label for="layout">Grid</label>
+        <select id="layout"><option value="box">box 125 × 100</option><option value="slot">slot 250 × 50</option><option value="small">small 60 × 50</option><option value="big">big 250 × 200</option></select></div>
+      <div><label for="block">Founder block</label>
+        <select id="block"><option value="11">11 × 11 (121)</option><option value="5">5 × 5 (25)</option><option value="3">3 × 3 (9)</option><option value="1">1</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="rseed">Random seed</label><input type="number" id="rseed" value="18018"></div>
+      <div><label for="update">Update</label>
+        <select id="update"><option value="1">phased (Tango)</option><option value="0">sequential</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="mutate">Mutation / symbol</label><input type="number" id="mutate" value="0.0002" step="0.0001" min="0"></div>
+      <div><label for="decay">Decay / step</label><input type="number" id="decay" value="0.0005" step="0.0001" min="0"></div>
+    </div>
+    <div class="btns"><button class="btn go" id="start">Start new world</button><button class="btn" id="share">Copy link</button></div>
+    <details id="adv"><summary>Config (edit to use any smol switch)</summary>
+      <textarea id="conf" spellcheck="false"></textarea>
+      <div class="hint">This is the run.conf the world is built from. <b>Start from this config</b> uses it as written, so <span class="mono">smol run</span> on the same text gives the same run.</div>
+      <div class="btns"><button class="btn" id="startconf">Start from this config</button></div>
+    </details>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="stage" aria-label="World">
+    <div class="bar">
+      <button class="btn go" id="play" disabled>Play</button>
+      <button class="btn" id="stepbtn" disabled>+1,000 steps</button>
+      <label for="speed" style="margin:0">Speed</label>
+      <select id="speed">
+        <option value="20">20 steps/s</option><option value="100">100 steps/s</option><option value="300">300 steps/s</option>
+        <option value="1000" selected>1,000 steps/s</option><option value="0">as fast as possible</option>
+      </select>
+      <span class="stat">step <b id="s_step">0</b></span>
+      <span class="stat">molecules <b id="s_n">0</b></span>
+      <span class="stat">species <b id="s_sp">0</b></span>
+      <span class="stat" id="s_rate"></span>
+    </div>
+    <canvas id="grid" width="125" height="100" aria-label="The grid: one pixel per cell"></canvas>
+    <canvas id="chart" aria-label="Population over time"></canvas>
+    <div class="legend"><span style="color:var(--ink)">━</span> molecules &nbsp; <span style="color:var(--acc)">━</span> bound &nbsp; <span style="color:#e0a030">━</span> species alive (right scale)</div>
+    <div id="cellinfo" class="hint">Click a cell to see its molecule.</div>
+  </section>
+
+  <section class="side panel" aria-label="Species">
+    <h2>Most abundant species</h2>
+    <div class="sp hd"><span></span><span class="n">count</span><span class="n">bound</span><span>sequence (differences from the founder highlighted)</span></div>
+    <div id="species"></div>
+  </section>
+</main>
+
+<script id="worker-src" type="text/plain">
+// The simulation worker: owns one wasm instance (one world), runs steps in chunks, and posts
+// frames. Messages in: {t:"init", wasm}, {t:"new", conf}, {t:"play", rate}, {t:"pause"},
+// {t:"steps", n}, {t:"cell", x, y}. Out: {t:"ready"}, {t:"created", ok, gx, gy, error},
+// {t:"frame", grid, info, rate}, {t:"cell", info}.
+let w = null, playing = false, rate = 1000, timer = null, gx = 0, gy = 0, last = 0;
+const dec = new TextDecoder();
+function reply(q) { const n = new DataView(w.memory.buffer).getUint32(q, true);
+  const s = dec.decode(new Uint8Array(w.memory.buffer, q + 4, n).slice()); w.ws_free(q, n + 4); return JSON.parse(s); }
+function send(extra) {
+  const fp = w.ws_frame(); const grid = new Uint32Array(w.memory.buffer, fp, gx * gy).slice();
+  const info = reply(w.ws_info(12));
+  postMessage({ t: "frame", grid, info, ...extra }, [grid.buffer]);
+  return info;
+}
+// A frame every ~33 ms at a set rate (the steps owed since the last frame); "as fast as possible"
+// (rate 0) runs ~100 ms of steps per frame and yields only to read messages.
+function tick() {
+  timer = null; if (!playing) return;
+  const now = performance.now();
+  if (rate > 0) w.ws_run(Math.max(1, Math.round(rate * Math.min(0.25, (now - last) / 1000))));
+  else while (performance.now() - now < 100) w.ws_run(20);
+  last = now;
+  const info = send({});
+  if (info.n === 0) { playing = false; postMessage({ t: "stopped", why: "extinct" }); return; }
+  timer = setTimeout(tick, rate > 0 ? Math.max(0, 33 - (performance.now() - now)) : 0);
+}
+onmessage = async e => {
+  const m = e.data;
+  if (m.t === "init") { w = (await WebAssembly.instantiate(m.wasm, {})).instance.exports; postMessage({ t: "ready" }); }
+  else if (m.t === "new") {
+    playing = false; if (timer) { clearTimeout(timer); timer = null; }
+    const b = new TextEncoder().encode(m.conf); const p = w.ws_alloc(b.length);
+    new Uint8Array(w.memory.buffer, p, b.length).set(b);
+    const r = reply(w.ws_new(p, b.length)); w.ws_free(p, b.length);
+    postMessage({ t: "created", ...r }); if (r.ok) { gx = r.gx; gy = r.gy; send({}); }
+  }
+  else if (m.t === "play") { rate = m.rate; if (!playing) { playing = true; last = performance.now(); tick(); } }
+  else if (m.t === "rate") { rate = m.rate; last = performance.now(); }
+  else if (m.t === "pause") { playing = false; if (timer) { clearTimeout(timer); timer = null; } }
+  else if (m.t === "steps") { w.ws_run(m.n); send({}); }
+  else if (m.t === "cell") { postMessage({ t: "cell", info: reply(w.ws_cell(m.x, m.y)) }); }
+};
+</script>
+
+<script>
+{
+const WASM_B64 = "__WASM_B64__";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
+const FOUNDERS = [
+  ["sr4 (Simon's self-replicator, short)", "$^$?$^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH"],
+  ["Seed replicator (original)", "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"],
+  ["sr1 (Simon's self-replicator)", "$^$?$^$?RERERE$$$OX$BLUBO>C$=?BLUBO>?BLUBO>?BLUBO>?BLUBO>$$BLUBO=====%}OYHOB"],
+  ["pi1 (position-independent)", "RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH"],
+  ["simon3", "$$??$$OX$BLU>C$=?BLU>$$BLU===%}OYH"],
+  ["Custom (type below)", ""]
+];
+const LAYOUTS = { box: [125, 100, 65, 50], slot: [250, 50, 125, 25], small: [60, 50, 30, 25], big: [250, 200, 125, 100] };
+// colours for the most abundant species (kept while a species stays in the list); others grey
+const PAL = ["#4e9cff","#ff6b6b","#5fd38a","#ffb347","#c58cff","#3fd0d0","#ff8fc8","#d6d65a","#9a7bff","#ff9a5a","#7fe0a0","#e07fa0","#8fb8ff","#f0d090","#b0f070","#70b0b0"];
+const S = { p: "2222", f: 0, seq: FOUNDERS[0][1], lay: "box", blk: 11, rs: 18018, up: 1, mu: 0.0002, de: 0.0005 };
+
+$("founder").innerHTML = FOUNDERS.map((f, i) => `<option value="${i}">${esc(f[0])}</option>`).join("");
+$("ptrs").innerHTML = ["I","R","W","F"].map((n, i) => `<select id="pt${i}" aria-label="${n} pointer"><option value="2">${n} 2</option><option value="1">${n} 1</option><option value="0">${n} 0</option></select>`).join("");
+
+function read() {
+  return { p: [0,1,2,3].map(i => $("pt" + i).value).join(""), f: +$("founder").value, seq: $("seq").value.trim(), lay: $("layout").value,
+    blk: +$("block").value, rs: +$("rseed").value, up: +$("update").value, mu: +$("mutate").value, de: +$("decay").value };
+}
+function write(s) {
+  [0,1,2,3].forEach(i => $("pt" + i).value = s.p[i]); $("founder").value = s.f; $("seq").value = s.seq; $("layout").value = s.lay;
+  $("block").value = s.blk; $("rseed").value = s.rs; $("update").value = s.up; $("mutate").value = s.mu; $("decay").value = s.de;
+}
+function conf(s) {
+  const [gx, gy, cx, cy] = LAYOUTS[s.lay]; const h = s.blk >> 1;
+  let t = `# Stringmol live (smol in the browser)\nCOMPAT_PARTNER 1\nCOMPAT_DELETION 1\nENCOUNTER_TURN 1\nDECAY ${s.de}\nMUTATE ${s.mu}\nGRIDX ${gx}\nGRIDY ${gy}\nRANDSEED ${s.rs}\nNSTEPS 1000000000\nPHASED ${s.up}\nPOINTERS ${s.p}\n`;
+  for (let x = cx - h; x <= cx + h; x++) for (let y = cy - h; y <= cy + h; y++) t += `AGENT ${s.seq} 1 Q\nGRIDPOS ${x} ${y}\n`;
+  return t;
+}
+const refreshConf = () => { $("conf").value = conf(read()); };
+$("founder").addEventListener("change", () => { const f = FOUNDERS[+$("founder").value]; if (f[1]) $("seq").value = f[1]; refreshConf(); });
+document.querySelectorAll("main section:first-child input, main section:first-child select").forEach(el => el.addEventListener("change", refreshConf));
+
+// settings in the URL hash, so a link reproduces the world
+function fromHash() {
+  const q = new URLSearchParams(location.hash.slice(1)); const s = { ...S };
+  for (const k of Object.keys(S)) if (q.has(k)) s[k] = typeof S[k] === "number" ? +q.get(k) : q.get(k);
+  if (!/^[012]{4}$/.test(s.p)) s.p = S.p; if (!LAYOUTS[s.lay]) s.lay = S.lay;
+  return s;
+}
+$("share").addEventListener("click", () => {
+  const s = read(); location.hash = new URLSearchParams(Object.entries(s).map(([k, v]) => [k, String(v)])).toString();
+  navigator.clipboard?.writeText(location.href).then(() => { $("share").textContent = "Link copied"; setTimeout(() => $("share").textContent = "Copy link", 1500); });
+});
+
+// ---- worker
+const worker = new Worker(URL.createObjectURL(new Blob([$("worker-src").textContent], { type: "text/javascript" })));
+let gx = 0, gy = 0, playing = false, founder = "", hist = [], colour = new Map(), lastInfo = null, img = null, rateWin = [];
+const cv = $("grid"), ctx = cv.getContext("2d");
+worker.onmessage = e => {
+  const m = e.data;
+  if (m.t === "ready") start(conf(read()), read().seq);
+  else if (m.t === "created") {
+    if (!m.ok) { $("err").textContent = "Config error: " + m.error; return; }
+    $("err").textContent = ""; gx = m.gx; gy = m.gy; cv.width = gx; cv.height = gy; img = ctx.createImageData(gx, gy); fit();
+    hist = []; colour = new Map(); $("play").disabled = $("stepbtn").disabled = false; $("cellinfo").innerHTML = "Click a cell to see its molecule.";
+  }
+  else if (m.t === "frame") draw(m);
+  else if (m.t === "stopped") { setPlaying(false); $("s_rate").textContent = "extinct"; }
+  else if (m.t === "cell") showCell(m.info);
+};
+worker.postMessage({ t: "init", wasm: Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0)) });
+
+function start(text, seq) { setPlaying(false); founder = seq; worker.postMessage({ t: "new", conf: text }); }
+function setPlaying(p) { playing = p; $("play").textContent = p ? "Pause" : "Play"; worker.postMessage(p ? { t: "play", rate: +$("speed").value } : { t: "pause" }); }
+$("start").addEventListener("click", () => { const s = read(); if (!s.seq) { $("err").textContent = "Enter a founder sequence."; return; } refreshConf(); start(conf(s), s.seq); });
+$("startconf").addEventListener("click", () => { const t = $("conf").value; const a = t.match(/^AGENT\s+(\S+)/m); start(t, a ? a[1] : ""); });
+$("play").addEventListener("click", () => setPlaying(!playing));
+$("stepbtn").addEventListener("click", () => { setPlaying(false); worker.postMessage({ t: "steps", n: 1000 }); });
+$("speed").addEventListener("change", () => worker.postMessage({ t: "rate", rate: +$("speed").value }));
+
+function hexRGB(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+const PALRGB = PAL.map(hexRGB);
+function assignColours(top) {
+  const ids = new Set(top.map(t => t[0]));
+  for (const id of [...colour.keys()]) if (!ids.has(id)) colour.delete(id);
+  const used = new Set(colour.values());
+  for (const [id] of top) if (!colour.has(id)) { const k = PAL.findIndex((_, i) => !used.has(i)); if (k >= 0) { colour.set(id, k); used.add(k); } }
+}
+function draw(m) {
+  const info = m.info; lastInfo = info; assignColours(info.top);
+  const d = img.data, g = m.grid;
+  for (let i = 0; i < g.length; i++) {
+    const v = g[i], o = i * 4;
+    if (v === 0) { d[o] = 5; d[o + 1] = 7; d[o + 2] = 10; d[o + 3] = 255; continue; }
+    const sp = v & 0x7fffffff, bound = v >>> 31, k = colour.get(sp);
+    const c = k === undefined ? [120, 124, 130] : PALRGB[k], f = bound ? 1 : 0.42;
+    d[o] = c[0] * f; d[o + 1] = c[1] * f; d[o + 2] = c[2] * f; d[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  $("s_step").textContent = info.step.toLocaleString(); $("s_n").textContent = info.n.toLocaleString(); $("s_sp").textContent = info.nspecies.toLocaleString();
+  // speed over the last ~2 s of frames
+  const now = performance.now(); rateWin.push([now, info.step]);
+  while (rateWin.length > 2 && now - rateWin[0][0] > 2000) rateWin.shift();
+  const [ta, sa] = rateWin[0];
+  $("s_rate").textContent = playing && now - ta > 500 ? `${Math.round((info.step - sa) / ((now - ta) / 1000)).toLocaleString()} steps/s` : "";
+  if (!hist.length || info.step > hist[hist.length - 1][0]) hist.push([info.step, info.n, info.bound, info.nspecies]);
+  if (hist.length > 4000) hist = hist.filter((_, i) => i % 2 === 0);
+  chart(); species(info);
+}
+function chart() {
+  const c = $("chart"), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr; const x = c.getContext("2d"); x.scale(dpr, dpr);
+  const W = r.width, H = r.height, cs = getComputedStyle(document.body);
+  if (hist.length < 2) return;
+  const t0 = hist[0][0], t1 = hist[hist.length - 1][0] || 1, nmax = Math.max(...hist.map(h => h[1]), 1), smax = Math.max(...hist.map(h => h[3]), 1);
+  const X = t => 4 + (W - 8) * (t - t0) / Math.max(1, t1 - t0);
+  const line = (k, max, col) => { x.strokeStyle = col; x.lineWidth = 1.5; x.beginPath(); hist.forEach((h, i) => { const y = H - 14 - (H - 22) * h[k] / max; i ? x.lineTo(X(h[0]), y) : x.moveTo(X(h[0]), y); }); x.stroke(); };
+  line(1, nmax, cs.getPropertyValue("--ink")); line(2, nmax, cs.getPropertyValue("--acc")); line(3, smax, "#e0a030");
+  x.fillStyle = cs.getPropertyValue("--mute"); x.font = "11px IBM Plex Mono, monospace";
+  x.fillText(`${nmax.toLocaleString()} mols`, 6, 12); x.textAlign = "right"; x.fillText(`${smax.toLocaleString()} species`, W - 6, 12);
+  x.fillText(`step ${t1.toLocaleString()}`, W - 6, H - 3);
+}
+function diffSeq(s) {
+  if (!founder) return esc(s);
+  // highlight symbols outside the longest common prefix and suffix with the founder
+  let a = 0; while (a < s.length && a < founder.length && s[a] === founder[a]) a++;
+  let b = 0; while (b < s.length - a && b < founder.length - a && s[s.length - 1 - b] === founder[founder.length - 1 - b]) b++;
+  if (a === s.length && s.length === founder.length) return esc(s);
+  return esc(s.slice(0, a)) + `<span class="diff">${esc(s.slice(a, s.length - b)) || "&#8203;·"}</span>` + esc(s.slice(s.length - b));
+}
+function species(info) {
+  $("species").innerHTML = info.top.map(([id, n, b, seq]) => {
+    const k = colour.get(id); const col = k === undefined ? "#787c82" : PAL[k];
+    return `<div class="sp"><span class="sw" style="background:${col}"></span><span class="n">${n.toLocaleString()}</span><span class="n">${b.toLocaleString()}</span><span class="seq">${diffSeq(seq)}${seq === founder ? " <span class='hint'>(founder)</span>" : ""}</span></div>`;
+  }).join("");
+}
+cv.addEventListener("click", e => {
+  const r = cv.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * gx), y = Math.floor((e.clientY - r.top) / r.height * gy);
+  worker.postMessage({ t: "cell", x, y });
+});
+function showCell(c) {
+  if (!c) { $("cellinfo").innerHTML = "Empty cell."; return; }
+  let t = `Cell (${c.x}, ${c.y}) · species ${c.species} · ${c.bond}<br><span class="seq">${diffSeq(c.seq)}</span>`;
+  if (c.partner) t += `<br>bound to (${c.partner.x}, ${c.partner.y}) · species ${c.partner.species}<br><span class="seq">${diffSeq(c.partner.seq)}</span>`;
+  $("cellinfo").innerHTML = t;
+}
+// the grid fills the column's width, but no taller than 70% of the window
+function fit() { if (gx) cv.style.width = Math.min(cv.parentElement.clientWidth, innerHeight * 0.7 * gx / gy) + "px"; }
+window.addEventListener("resize", () => { fit(); chart(); });
+write(fromHash()); refreshConf();
+}
+</script>
+</body>
+</html>
