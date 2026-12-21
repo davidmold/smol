@@ -117,6 +117,7 @@ PAGES = [
     ("observations.html", "Observations", "p7_observations"),
     ("definitions.html", "Definitions", "p8_definitions"),
     ("open.html", "Open checks", "p9_open"),
+    ("design.html", "Experiment design", "p10_design"),
 ]
 PAGES = [(f, t, m is None or os.path.exists(os.path.join(HERE, "pages", m + ".py")), m) for f, t, m in PAGES]
 
@@ -275,7 +276,8 @@ def overview(grid, confl):
 <h2>Overview</h2>
 <p class="lede">Every condition fixes each of Stringmol's four pointers (I, R, W, F) on one strand of a bound
 pair or leaves it toggleable, and each founder replicator is run in every condition. This report lays out
-what was run and what was measured.</p>
+what was run and what was measured. For how the exploratory and confirmatory runs fit together, see
+{plink('design.html', 'Experiment design')} (page 10).</p>
 
 <section class="card">
 <h3>Conditions: 81 pointer settings</h3>
@@ -353,6 +355,7 @@ It is left out of the main tables; its survival is in a separate table on page 2
 <tr><td>7</td><td>{plink('observations.html', 'Observations')}</td><td>P16 strand use in the standard condition; orig strand traces and the first-pass survey; pi1's self-made helpers; the parasitism property card</td><td></td></tr>
 <tr><td>8</td><td>{plink('definitions.html', 'Definitions')}</td><td>every measure and term in one place</td><td></td></tr>
 <tr><td>9</td><td>{plink('open.html', 'Open checks &amp; downloads')}</td><td>what is still being checked; CSV for each page</td><td></td></tr>
+<tr><td>10</td><td>{plink('design.html', 'Experiment design')}</td><td>how the experiment was structured: exploratory batches, the frozen tests, the confirmatory runs</td><td></td></tr>
 </tbody></table>
 </section>
 

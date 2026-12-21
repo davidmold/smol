@@ -166,7 +166,8 @@ tr.grp td {{ background: var(--page); padding-top: 10px; }}
 </style>
 <h2>Pre-registered tests</h2>
 <p class="lede">The 18 confirmatory tests (contrasts C1–C4) fixed in <code>docs/tango_confirmatory.md</code> on 16 Dec 2026 before the
-confirmatory runs, computed on those runs only (560 worlds, fresh seeds; page 2). Every other analysis in this report is exploratory.
+confirmatory runs, computed on those runs only (560 worlds, fresh seeds; page 2). Every other analysis in this report is exploratory
+(why, and how the two parts fit together: <a href="design.html">Experiment design</a>, page 10).
 Of 18 pre-registered contrasts, {n_conf} met the specified Holm-adjusted significance criterion, {n_no} did not, and {n_nt} had
 insufficient survivors for testing.</p>
 
