@@ -99,6 +99,10 @@ mkdir run && cd run
 - On the command line: a file of lines `R name SEQUENCE`, then
   `target/release/smol-react pairs.txt 5000` reacts every pair both ways (add `--self` for each
   molecule with itself only) and reports P(bind), who copied whom, the steps and the products.
+- On Windows, without building anything: download
+  [smol-react.exe](https://davidmold.github.io/smol/downloads/smol-react.exe) (64-bit, Windows 10 or
+  later) and run `.\smol-react.exe pairs.txt 5000` in a terminal. It is unsigned, so Windows may
+  warn about an unknown publisher. Built from commit c36cbb5 (the latest change to the source).
 
 **With Docker** (no Rust install needed):
 
