@@ -1,0 +1,30 @@
+stop tests vs tail (top long species of each world)
+I2R0W2F2 25 {('some ?BLU', 'OYH'): 23, ('all ?BL', 'OY'): 1, ('some ?BLU', 'OY'): 1}
+I2R1W2F2 40 {('some ?BLU', 'OYH'): 17, ('all ?BL', 'OY'): 18, ('all ?BL', 'OYH'): 3, ('some ?BLU', 'OY'): 2}
+I2R2W2F2 40 {('all ?BL', 'OY'): 12, ('some ?BLU', 'OYH'): 21, ('some ?BLU', 'OY'): 3, ('all ?BL', 'OYH'): 4}
+I0R1W2F2 40 {('some ?BLU', 'OYH'): 36, ('all ?BL', 'OY'): 3, ('all ?BL', 'OYH'): 1}
+
+top long species: = at loop head {'I2R0W2F2': {'1': 25}, 'I2R1W2F2': {'1': 17, '3': 7, '2': 16}, 'I2R2W2F2': {'1': 19, '2': 17, '3': 4}, 'I0R1W2F2': {'1': 38, '2': 2}}
+by layout {('I2R0W2F2', 'WORLD1'): {'1': 8}, ('I2R0W2F2', 'WORLD3'): {'1': 17}, ('I2R1W2F2', 'WORLD1'): {'1': 9, '3': 5, '2': 6}, ('I2R1W2F2', 'WORLD3'): {'1': 8, '3': 2, '2': 10}, ('I2R2W2F2', 'WORLD1'): {'1': 6, '2': 11, '3': 3}, ('I2R2W2F2', 'WORLD3'): {'1': 13, '2': 6, '3': 1}, ('I0R1W2F2', 'WORLD1'): {'1': 20}, ('I0R1W2F2', 'WORLD3'): {'1': 18, '2': 2}}
+
+top long species: n tests {'I2R0W2F2': {2: 2, 3: 6, 4: 17}, 'I2R1W2F2': {1: 1, 2: 3, 3: 19, 4: 17}, 'I2R2W2F2': {2: 2, 3: 13, 4: 25}, 'I0R1W2F2': {3: 4, 4: 36}}
+top long species median len {'I2R0W2F2': 45, 'I2R1W2F2': 43.0, 'I2R2W2F2': 43.0, 'I0R1W2F2': 44.0}
+top long species median edit {'I2R0W2F2': 10, 'I2R1W2F2': 17.5, 'I2R2W2F2': 15.0, 'I0R1W2F2': 10.0}
+
+front opcode run length, median {'I2R0W2F2': 6.0, 'I2R1W2F2': 5, 'I2R2W2F2': 6, 'I0R1W2F2': 6.0} sr4 11
+search 1 label (letters before >C)
+I2R0W2F2 [('BLU', 5), ('U', 4), ('LU', 3), ('BMU', 3), ('CCLU', 1), ('EZLU', 1), ('MDBMU', 1), ('CLU', 1), ('YCLU', 1)]
+I2R1W2F2 [('BLU', 12), ('LU', 10), ('ALU', 3), ('CLU', 2), ('U', 2), ('DBLU', 2), ('JZBRLU', 1), ('ABL', 1), ('CNBLU', 1)]
+I2R2W2F2 [('LU', 9), ('BLU', 8), ('L', 2), ('BL', 2), ('U', 2), ('LUU', 1), ('AL', 1), ('UZ', 1), ('DBMU', 1)]
+I0R1W2F2 [('BMU', 8), ('LU', 7), ('U', 5), ('MU', 3), ('CLU', 3), ('CU', 2), ('AMU', 1), ('AL', 1), ('DU', 1)]
+search 2 label (letters before the last = run)
+I2R0W2F2 [('BLU', 5), ('LU', 3), ('CLU', 2), ('BMU', 2), ('DLU', 2), ('COLU', 1), ('FVPLU', 1), ('ALU', 1), ('U', 1)]
+I2R1W2F2 [('BLU', 11), ('LU', 5), ('U', 3), ('L', 3), ('BMU', 2), ('ALU', 2), ('BLV', 2), ('BLUP', 1), ('ALV', 1)]
+I2R2W2F2 [('BLU', 13), ('LU', 5), ('ALU', 4), ('none', 4), ('U', 3), ('CLU', 1), ('XBLK', 1), ('MLU', 1), ('BL', 1)]
+I0R1W2F2 [('LU', 9), ('BLU', 7), ('U', 5), ('CU', 2), ('CBLU', 2), ('CCU', 1), ('CMU', 1), ('MMU', 1), ('DBMU', 1)]
+length >60: [('I0R1W2F2_WORLD1_RND19', '2', '0.1882', '$^$?^$LU>C$=?BLU>?BL>?BLU>?BL>$CBLU===%}OYH$^$?^$LU>C$=?BLU>?BL>?BLU>?BL>$CBLU===%}OYH')]
+closest to sr4: [('I2R0W2F2', '5', '$?$^$P$?$$$LU>C$=?BLU>?BLU>?BLU>?BLU>$$BBLU===%}OYH'), ('I2R1W2F2', '6', '$^$$$$BLU>C$==?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH'), ('I2R1W2F2', '6', '^$?$^$L$$BMU>C$==?BLU>?BLU>?BLU>?BLU>$$LU===%}OYH'), ('I2R2W2F2', '6', '?$^$?$D$BLU>C$==?BLU>?BLU>?BLU>?BLUR$$BLU===%}OYH')]
+I2R0W2F2 [('WORLD3_RND01', '0.5994', '10', '$^$?$$YCLU>C$=?BLU>?BLU>?BL>?BLU>D$LSLU===%}OYH'), ('WORLD3_RND16', '0.4451', '10', '?$^$?$BMU>C$=?BL>?BLU>?BLU>?BL>$DLU===%}OYH'), ('WORLD3_RND02', '0.2606', '12', '^$?$$$U>C$=?BL>?BL>?BLU>?BLU>$CU===%}OYH')]
+I2R1W2F2 [('WORLD1_RND17', '0.7219', '9', '$^$?$$CNBLU>C$===?BL>?BLU>?BLU>?BLU>$BLU===%}OYH'), ('WORLD3_RND10', '0.6704', '17', '^$?$PXBLU>C$==?BL>?BL>?BL>?BLUQ$$SBLUXU=D=%}OY'), ('WORLD1_RND14', '0.5645', '9', '^$?$$$LU>C$==?BLU>?BL>?BLU>?BLU>$$BMU===%}OYH')]
+I2R2W2F2 [('WORLD1_RND04', '0.8023', '11', '$?$^$?C$LU>C$==?BL>?BLU>?BL>?BL>$LU===%}OYH'), ('WORLD1_RND15', '0.7369', '15', '?$^$?$DCBLU>C$==?BL>?BLRLBLR?BLU>$LU===%}$OYH'), ('WORLD3_RND08', '0.6819', '9', '?$^$?$D$LU>C$==?BL>?BLU>?BL>?BLU>$BLU===%}OYH')]
+I0R1W2F2 [('WORLD3_RND07', '0.2769', '10', '$^$?$$BMU>C$=?BLU>?BL>?BLU>?BLU>$CCLUI===%}OYH'), ('WORLD1_RND10', '0.2630', '10', '$^$?$$LU>C$=?BLU>?BLU>?BL>?BLU>$DBMU===%}ZOYH'), ('WORLD1_RND16', '0.2462', '9', '?$^$?$LU>C$=?BLU>?BL>?BLU>?BLU>$B$LU===%}OYH')]
