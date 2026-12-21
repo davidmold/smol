@@ -400,6 +400,7 @@ impl World {
                 codon: if cfg.translate && cfg.strandcopy { Some(crate::symbols::codon_table(cfg.translate_seed)) } else { None },
                 translate_stop: cfg.translate_stop,
                 qsearch: cfg.qsearch,
+                exact_p1: cfg.exact_p1,
                 pin: crate::reaction::pin_sides(cfg.pointers),
                 pinned: cfg.pointers != crate::reaction::POINTERS_DEFAULT,
                 wend: cfg.pointers_wend,

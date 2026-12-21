@@ -11,6 +11,8 @@
 //! --pointers abcd [--wend] [--fend]: POINTERS (digits: 0 partner, 1 own, 2 toggleable; default
 //! 2222) / POINTERS_WEND / POINTERS_FEND
 //! (docs/two_to_tango.md section 2).
+//! --exact-p1: `$` and `?` tests with P = 1 always succeed. Without it about 1 in 2^25 of them
+//! fails, as in the C++ code (the draw is rounded to f32); the draws taken are the same.
 //! --align: print the binding alignment; --at A,P: force the binding start positions (the first
 //! molecule active, its pointers at A on its own strand and P on the partner), for designing.
 
@@ -83,6 +85,8 @@ fn main() {
     });
     let translate_stop = args.iter().any(|a| a == "--stop");
     let qsearch = args.iter().any(|a| a == "--qsearch");
+    // --exact-p1: `$` and `?` tests with P = 1 always succeed (EXACT_P1; the draw is still taken)
+    let exact_p1 = args.iter().any(|a| a == "--exact-p1");
     // --pointers abcd [--wend] [--fend]: POINTERS (digits 0 partner, 1 own, 2 toggleable) / WEND / FEND
     let pointers: [u8; 4] = match args.iter().position(|a| a == "--pointers") {
         None => smol::reaction::POINTERS_DEFAULT,
@@ -112,6 +116,7 @@ fn main() {
         codon,
         translate_stop,
         qsearch,
+        exact_p1,
         pin: smol::reaction::pin_sides(pointers),
         pinned: pointers != smol::reaction::POINTERS_DEFAULT,
         wend,

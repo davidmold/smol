@@ -99,6 +99,9 @@ mkdir run && cd run
 - On the command line: a file of lines `R name SEQUENCE`, then
   `target/release/smol-react pairs.txt 5000` reacts every pair both ways (add `--self` for each
   molecule with itself only) and reports P(bind), who copied whom, the steps and the products.
+  Add `--exact-p1` (config key `EXACT_P1 1` for world runs) to make `$` and `?` tests with
+  probability 1 always succeed; by default about 1 in 33.5 million fails from float rounding, as in
+  the C++ code.
 - On Windows, without building anything: download
   [smol-react.exe](https://davidmold.github.io/smol/downloads/smol-react.exe) (64-bit, Windows 10 or
   later) and run `.\smol-react.exe pairs.txt 5000` in a terminal. It is unsigned, so Windows may

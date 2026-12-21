@@ -33,7 +33,7 @@ fn params_f(pointers: [u8; 4], wend: bool, fend: bool, mutate: f32) -> ChemParam
         compat_deletion_skip: false,
         codon: None,
         translate_stop: false,
-        qsearch: false,
+        qsearch: false, exact_p1: false,
         pin: pin_sides(pointers),
         pinned: pointers != [2; 4],
         wend,

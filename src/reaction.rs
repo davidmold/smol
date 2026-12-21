@@ -152,6 +152,10 @@ pub struct ChemParams {
     /// QSEARCH: a `?` label test (label of 2+ letters) looks for its label anywhere in the
     /// strand under the read pointer (best local match), not only at the read pointer.
     pub qsearch: bool,
+    /// EXACT_P1: a `$` search or `?` label test with P = 1 always succeeds. Off, the draw is
+    /// rounded to f32 as in the C++ code, so a draw within 2^-25 of 1 becomes 1.0 and fails
+    /// `rno < 1.0` (about 1 test in 33.5 million). The draw is taken either way.
+    pub exact_p1: bool,
     /// POINTERS (docs/two_to_tango.md section 2): per pointer I R W F, the side it is fixed on
     /// (1 = own strand, 0 = partner's), or None (toggleable). `pinned`: any is fixed.
     pub pin: [Option<u8>; 4],
@@ -258,6 +262,12 @@ fn label_len(s: &Strand, at: usize) -> usize {
     n
 }
 
+/// Whether an event of probability `prob` happens on the draw `rno` (see ChemParams::exact_p1).
+#[inline]
+fn chance(rno: f32, prob: f32, exact_p1: bool) -> bool {
+    rno < prob || (exact_p1 && prob >= 1.0)
+}
+
 /// Execute one instruction of the molecule whose pointers are `p` and whose own string is
 /// `own`, bound to `partner`. Cleave products are pushed to `products`.
 pub fn exec_step<R: Rng + ?Sized>(
@@ -298,7 +308,7 @@ pub fn exec_step<R: Rng + ?Sized>(
                     k => lang_search_prob(&al, len, k),
                 };
                 let rno = rng.next_f64() as f32;
-                if rno < prob {
+                if chance(rno, prob, ctx.params.exact_p1) {
                     p.set(F, al.e2);
                 } else if !held {
                     p.side[F] = p.side[I];
@@ -383,7 +393,7 @@ pub fn exec_step<R: Rng + ?Sized>(
                         k => lang_label_prob(&al, len, k),
                     };
                     let rno = rng.next_f64() as f32;
-                    if rno < prob { next + len + 1 } else { next + len }
+                    if chance(rno, prob, ctx.params.exact_p1) { next + len + 1 } else { next + len }
                 }
             };
             p.set(I, newip);
@@ -811,7 +821,7 @@ mod tests {
     fn step1(l: Lang, maxl: usize, m: f32, own: &str, partner: &str, ptr: [(u8, u32); 4], draws: Vec<f64>) -> (Outcome, String, String, Pointers, usize) {
         let tab = Table::for_lang(&l);
         let mut al = Aligner::new();
-        let params = ChemParams { maxl, mutate: m, compat_deletion_skip: false, codon: None, translate_stop: false, qsearch: false, pin: [None; 4], pinned: false, wend: false, fend: false, lang: l };
+        let params = ChemParams { maxl, mutate: m, compat_deletion_skip: false, codon: None, translate_stop: false, qsearch: false, exact_p1: false, pin: [None; 4], pinned: false, wend: false, fend: false, lang: l };
         let mut ctx = Ctx { tab: &tab, al: &mut al, params: &params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
         let mut o = Strand::new(own.as_bytes(), maxl);
         let mut pa = Strand::new(partner.as_bytes(), maxl);
@@ -903,7 +913,7 @@ mod tests {
             let l = lang(2, 0, 1, 0);
             let tab = Table::for_lang(&l);
             let mut al = Aligner::new();
-            let params = ChemParams { maxl: 2000, mutate: 0.3, compat_deletion_skip: false, codon: None, translate_stop: false, qsearch: false, pin: [None; 4], pinned: false, wend: false, fend: false, lang: l };
+            let params = ChemParams { maxl: 2000, mutate: 0.3, compat_deletion_skip: false, codon: None, translate_stop: false, qsearch: false, exact_p1: false, pin: [None; 4], pinned: false, wend: false, fend: false, lang: l };
             let mut ctx = Ctx { tab: &tab, al: &mut al, params: &params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
             let mut o = Strand::new(b"=+B+C}", 2000);
             let mut pa = Strand::new(b"ABC", 2000);
@@ -974,6 +984,40 @@ mod tests {
             let (_, _, _, p, _) = step1(lang(1, 1, 1, 0), 2000, 0.0, &format!(">{a}"), "XYZ", ptr, vec![]);
             assert_eq!((p.side[want], p.pos[want][0]), (0, if want == I { 8 } else { 7 }), ">{a}");
         }
+    }
+
+    /// EXACT_P1: P = 1 tests on a draw that rounds to 1.0f32. Off they fail (as the C++), on they
+    /// succeed; the same number of draws is taken; tests with P < 1 are unchanged.
+    #[test]
+    fn exact_p1() {
+        let top = 1.0 - 1e-9; // < 1 as f64, 1.0 as f32
+        assert!(top < 1.0 && top as f32 == 1.0);
+        let run = |exact: bool, own: &str, partner: &str, r: u32, draw: f64| {
+            let l = lang(1, 0, 1, 0);
+            let tab = Table::for_lang(&l);
+            let mut al = Aligner::new();
+            let params = ChemParams { maxl: 100, mutate: 0.0, compat_deletion_skip: false, codon: None, translate_stop: false, qsearch: false, exact_p1: exact, pin: [None; 4], pinned: false, wend: false, fend: false, lang: l };
+            let mut ctx = Ctx { tab: &tab, al: &mut al, params: &params, label: Vec::new(), other: Vec::new(), nascent: None, cut_partner: 0 };
+            let (mut o, mut pa) = (Strand::new(own.as_bytes(), 100), Strand::new(partner.as_bytes(), 100));
+            let mut p = Pointers::default();
+            p.side = [1, 0, 0, 0];
+            p.set(R, r as usize);
+            let mut rng = Script(vec![draw], 0);
+            exec_step(&mut p, &mut o, &mut pa, &mut ctx, &mut rng, &mut Vec::new());
+            assert_eq!(rng.1, 1, "one draw either way");
+            (p.get(I), p.side[F], p.get(F))
+        };
+        // `$BLU` searches the partner for OYH (P = 1); a failed search leaves F on its own side
+        assert_eq!(run(false, "$BLU=", "AAOYHAA", 0, top).1, 1);
+        assert_eq!(run(true, "$BLU=", "AAOYHAA", 0, top).1, 0);
+        assert_eq!(run(false, "$BLU=", "AAOYHAA", 0, 0.5), run(true, "$BLU=", "AAOYHAA", 0, 0.5));
+        // `?BLU` with OYH under R (P = 1): passing skips one more symbol
+        assert_eq!(run(false, "?BLU=>", "AAOYHAA", 2, top).0, 4);
+        assert_eq!(run(true, "?BLU=>", "AAOYHAA", 2, top).0, 5);
+        // nothing matching under R: fails on any draw, on or off
+        assert_eq!(run(true, "?BLU=>", "AAEEEAA", 2, top).0, 4);
+        assert_eq!(run(true, "?BLU=>", "AAEEEAA", 2, 0.9), run(false, "?BLU=>", "AAEEEAA", 2, 0.9));
+        assert!(chance(0.4, 0.5, true) && !chance(0.5, 0.5, true) && !chance(0.0, 0.0, true));
     }
 
     #[test]

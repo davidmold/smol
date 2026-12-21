@@ -333,6 +333,7 @@ fn supported(c: &Config) -> Result<(), String> {
         (!(c.rate_min >= 1.0 && c.rate_max >= 1.0), "RATE_MIN/RATE_MAX other than 1"),
         (c.vesicles && old_rules(c) != 0, "COMPAT_PARTNER/ENCOUNTER_TURN/COMPAT_DELETION with VESICLES"),
         (c.qsearch, "QSEARCH"),
+        (c.exact_p1, "EXACT_P1"),
         (c.bindlen != 0, "BINDLEN"),
         (c.bind_t != 0.0, "BIND_T"),
         (c.disturb_every > 0, "DISTURB"),

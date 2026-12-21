@@ -109,7 +109,7 @@ fn react(env: &Env, al: &mut Aligner, a: &[u8], b: &[u8], seed: u64, sw_cache: O
     };
     let p = bind_prob(&sw, 0);
     let (act_is_a, act_idx, pas_idx) = if sw.s1 >= sw.s2 { (true, sw.s1, sw.s2) } else { (false, sw.s2, sw.s1) };
-    let params = ChemParams { maxl: MAXL, mutate: 0.0, compat_deletion_skip: false, codon: None, translate_stop: false, qsearch: false, pin: [None; 4], pinned: false, wend: false, fend: false, lang: env.lang };
+    let params = ChemParams { maxl: MAXL, mutate: 0.0, compat_deletion_skip: false, codon: None, translate_stop: false, qsearch: false, exact_p1: false, pin: [None; 4], pinned: false, wend: false, fend: false, lang: env.lang };
     let mut own = Strand::new(if act_is_a { a } else { b }, MAXL);
     let mut partner = Strand::new(if act_is_a { b } else { a }, MAXL);
     let mut ptr = Pointers::at_bind(act_idx, pas_idx);

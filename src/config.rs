@@ -69,6 +69,9 @@ pub struct Config {
     pub pointers_fend: bool,
     /// QSEARCH: `?` label tests search the whole partner strand
     pub qsearch: bool,
+    /// EXACT_P1: `$` and `?` tests with P = 1 always succeed (off: about 1 in 2^25 fails, as in
+    /// the C++ code, because the draw is rounded to f32)
+    pub exact_p1: bool,
     /// PARASITEFREE: a product is placed only if it can copy itself (probe: bound to a copy of
     /// itself, mutation off, it makes an exact copy). Everything else is discarded.
     pub parasite_free: u8,
@@ -527,6 +530,7 @@ impl Config {
             pointers_wend,
             pointers_fend,
             qsearch: num("QSEARCH", 0.0)? != 0.0,
+            exact_p1: num("EXACT_P1", 0.0)? != 0.0,
             parasite_free: num("PARASITEFREE", 0.0)? as u8,
             pf_prob: num("PFPROB", 1.0)?,
             pf_strict: num("PFSTRICT", 0.0)? != 0.0,
