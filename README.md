@@ -105,7 +105,7 @@ mkdir run && cd run
 - On Windows, without building anything: download
   [smol-react.exe](https://davidmold.github.io/smol/downloads/smol-react.exe) (64-bit, Windows 10 or
   later) and run `.\smol-react.exe pairs.txt 5000` in a terminal. It is unsigned, so Windows may
-  warn about an unknown publisher. Built from commit c36cbb5 (the latest change to the source).
+  warn about an unknown publisher. Built from commit 0ad9b5a.
 
 **With Docker** (no Rust install needed):
 
