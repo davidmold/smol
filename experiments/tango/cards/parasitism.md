@@ -101,7 +101,7 @@ reaction's code start in that column (section 3).
   binding alignment, and the initiator decides only ties. So a pair can give P ⋗ R whichever
   molecule initiates, with different outcomes, as in the catalytic example below.
 - **In vivo, per copy:**
-  - the branch is whether the copied species was the active (string1) or passive molecule;
+  - the branch is whether the copied species was side 1 (string1) or side 0;
   - the executor is the EXECLOG I code of that reaction (`exec.tsv`).
 
 ## 2. Mechanism: one traced example of each
@@ -132,8 +132,8 @@ Both reactions were re-run in vitro with smol-react (`--steptrace`; full traces 
 - R = 239280 `VS$LUBO^A>C$=?>QU$$BLUBO%}?HO` (29 symbols);
 - P = 145588 `IF$LUBO^A>C` (11 symbols, no copy loop).
 
-**In vivo:** this was the run's top late pair, with 46,773 copies of P after 1.5M (passive copied,
-executor = active).
+**In vivo:** this was the run's top late pair, with 46,773 copies of P after 1.5M (side 0 copied,
+executor = side 1).
 
 **In vitro**, in the 2021 notation:
 
@@ -176,8 +176,8 @@ copy loop `=?>` is R's. Under the executor definition this is machinery. A defin
 - P = 644944 `F=DPXI?SJYUVVDZHRGKVWFE$Z>B$BLUBO^B>C$==?UBO>?UBO>?UBO>$BUBO===U%}}AHOB`;
 - R = 633141, the same with E for D at index 2 (both 71 symbols).
 
-**In vivo:** this was the run's top late pair, with 6,969 copies of P after 1.5M (active copied,
-executor = active).
+**In vivo:** this was the run's top late pair, with 6,969 copies of P after 1.5M (side 1 copied,
+executor = side 1).
 
 **In vitro:**
 
@@ -296,7 +296,7 @@ Numbers from `parasitism/dynamics_series.tsv` (20 windows of 100k steps per run)
     0.294 (see the caveats).
 - **Branch and executor.**
   - sr4 I0R1W2F2: 0.998 of the parasitic copies are para1 (the copied P was string1) with the
-    passive R as executor (machinery); para1 with P's code as executor (catalytic) is 0.000.
+    side-0 R as executor (machinery); para1 with P's code as executor (catalytic) is 0.000.
   - In the I2 runs, para1 copies are catalytic in ≥ 0.996 of cases wherever para1 is more than 1% of
     parasitic copies (P16 I2R1/I2R2, S16 I2R1/I2R2, sr4 I2R1/I2R2). In orig I2R0, the 0.6% of
     parasitic copies that are para1 are not catalytic.

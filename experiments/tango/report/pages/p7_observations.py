@@ -25,11 +25,11 @@ STRAND = [
 
 # rmix/README.md, traced executors (window ending at 2M)
 TRACED = [
-    ("WORLD1 RND17", "?=?>K$O^BC=?F>$UQ%}HD", "8092/51069", "m", "once, at <code>^B</code> (step 66): act:21 → pas:0; never back", "passive 0–20 (all 21)"),
-    ("WORLD3 RND19", "==?>$VBO^BR$=?>$BO%}OB", "4617/50296", "m", "once, at <code>^B</code> (step 67): act:22 → pas:0; never back", "passive 0–21 (all 22)"),
-    ("WORLD3 RND32", "$=?>$=^BB$=?>$ZUO%}OXNH", "4623/37471", "m", "once, at <code>^B</code> (step 71): act:23 → pas:0; never back", "passive 0–22 (all 23)"),
-    ("WORLD1 RND23", "$UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO", "301/15757", "a", "none", "active 0–39 (with <code>$HYO</code>)"),
-    ("WORLD1 RND29", "?$^CBAT^$AB>CM$=C?D>D^D%O", "7343/53354", "a", "none", "active 0–24"),
+    ("WORLD1 RND17", "?=?>K$O^BC=?F>$UQ%}HD", "8092/51069", "m", "once, at <code>^B</code> (step 66): act:21 → pas:0; never back", "side 0 positions 0–20 (all 21)"),
+    ("WORLD3 RND19", "==?>$VBO^BR$=?>$BO%}OB", "4617/50296", "m", "once, at <code>^B</code> (step 67): act:22 → pas:0; never back", "side 0 positions 0–21 (all 22)"),
+    ("WORLD3 RND32", "$=?>$=^BB$=?>$ZUO%}OXNH", "4623/37471", "m", "once, at <code>^B</code> (step 71): act:23 → pas:0; never back", "side 0 positions 0–22 (all 23)"),
+    ("WORLD1 RND23", "$UL^W$B%>C$=?>ABLO$HYO$UL^W$B%>C$=?>ABLO", "301/15757", "a", "none", "side 1 positions 0–39 (with <code>$HYO</code>)"),
+    ("WORLD1 RND29", "?$^CBAT^$AB>CM$=C?D>D^D%O", "7343/53354", "a", "none", "side 1 positions 0–24"),
 ]
 
 
@@ -218,7 +218,7 @@ not pre-registered) unless stated.</p>
 vitro</b> (<code>irmap.py</code>: the founder reacting with a copy of itself); (b) <b>strand use in arena reactions</b>, from
 <code>exec.tsv</code> (which strand I and R were on in each logged reaction); (c) <b>same-species copying</b> (the executor's
 species is the copied species), which does not say which strand supplied the template.</p>
-<p class="note">Founder in vitro (<code>irmap_P16</code>): I2R2W2F2 is <b>other/act</b> (I on the active, R on the passive at every
+<p class="note">Founder in vitro (<code>irmap_P16</code>): I2R2W2F2 is <b>other/act</b> (I on side 1, R on side 0 at every
 <code>=</code>, 5 seeds). In the arena, the confirmatory survivors' placed exact copies of abundant species, in the three C3 windows
 (10k steps ending at 1.5M, 1.75M and 2M), from <code>exec.tsv</code>: R and I strand codes. Source: post-hoc note in
 <code>docs/tango_confirmatory.md</code> (written after the confirmatory results; changes no test).</p>
@@ -228,7 +228,7 @@ species is the copied species), which does not say which strand supplied the tem
 </div>
 <div id="strand-legend"></div>
 <div id="strand-table"></div>
-<p class="note">Codes: a = the active's strand, p = the passive's, m = visited both strands during the reaction (exec.tsv records
+<p class="note">Codes: a = side 1's strand, p = side 0's, m = visited both strands during the reaction (exec.tsv records
 every strand R visited, not where the product was read), – = no copy instruction ran. Bars are drawn at the values in the source
 table, not rescaled: orig's R shares (a, p, m) sum to 0.972, and the grey segment is the remaining 0.028, which the source table
 does not allocate to a, p or m (orig's I row gives 0.029 with no copy instruction). Per world: all 40 P16 survivors ≥ 0.989
@@ -262,23 +262,23 @@ seeds 1–3, identical traces on every seed). Source: <code>experiments/tango/rm
 <tbody>{traced}</tbody></table></div>
 <p class="note">Founder for comparison: {seqspan("WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB")}
 (<code>^B</code> at 42, <code>>C</code> at 44).</p>
-<p class="note"><b>Trace of the three R-mixed executors</b> (all three the same): W starts at the active's position 0 and no
-instruction moves it. Loop 1 runs with R on the active: each <code>=</code> writes the active's own symbol back onto the same
-position (21/22/23 writes, content unchanged), leaving R and W at the active's end. <code>?</code> exits the loop,
-<code>^B</code> moves R to the passive's position 0, and loop 2 appends the passive's symbols to the active's tail.
-<code>$</code> sets F to the old end and <code>%</code> cuts there: every product symbol was read from the passive. All three lost
+<p class="note"><b>Trace of the three R-mixed executors</b> (all three the same): W starts at side 1's position 0 and no
+instruction moves it. Loop 1 runs with R on side 1: each <code>=</code> writes side 1's own symbol back onto the same
+position (21/22/23 writes, content unchanged), leaving R and W at side 1's end. <code>?</code> exits the loop,
+<code>^B</code> moves R to side 0's position 0, and loop 2 appends side 0's symbols to side 1's tail.
+<code>$</code> sets F to the old end and <code>%</code> cuts there: every product symbol was read from side 0. All three lost
 the founder's <code>>C</code> after <code>^B</code> and have two copy loops (<code>=?></code> before and after <code>^B</code>).
-WORLD1 RND29 and RND23 have no <code>^B</code>; W is sent to the passive's end and the active is copied onto it.
-Arena check (<code>who.py</code>): the three R-mixed executors' copies with a different-species partner equal the passive 3547 /
-1970 / 1792 times and the active 0 / 0 / 0.</p>
+WORLD1 RND29 and RND23 have no <code>^B</code>; W is sent to side 0's end and side 1 is copied onto it.
+Arena check (<code>who.py</code>): the three R-mixed executors' copies with a different-species partner equal side 0 3547 /
+1970 / 1792 times and side 1 0 / 0 / 0.</p>
 
 <h4 style="margin:16px 0 4px">All 35 survivors</h4>
 {B.scope("Exploratory", "Confirmatory runs (t2c)", "orig, I2R2W2F2", "Survivors only (35)", "10k window ending at 2M")}
 <p class="note">In each world, the executors that together made ≥ 50% of the exact copies in the window ending at 2M (at most 40),
 each traced with itself (and with its most frequent partner when that is another species). Class from the exact copy:
-<b>partner-copier</b> (every product symbol read from the passive), <b>self-copier</b> (from the active), <b>cut release</b>
+<b>partner-copier</b> (every product symbol read from side 0), <b>self-copier</b> (from side 1), <b>cut release</b>
 (part or all of the product never written: a reactant piece cut loose). Bars: share of the listed executors' exact copies.
-Deviation: copies with I mixed or no copy instruction are attributed to the active. World call: partner-copying if partner share
+Deviation: copies with I mixed or no copy instruction are attributed to side 1. World call: partner-copying if partner share
 ≥ 0.8 of partner + self, self-copying if ≤ 0.2. Calls: partner-copying {calls['partner-copying']}, self-copying
 {calls['self-copying']}, no copiers {calls['no copiers']}.</p>
 <p class="note"><b>Coverage below 50%:</b> {len(capped)} of the 35 worlds reach the 40-executor cap before the listed executors cover
@@ -288,14 +288,14 @@ the listed executors only{capped_self}.</p>
 <div id="survey-legend"></div>
 <div id="survey-table"></div>
 <div class="tablewrap" style="max-width:560px;margin-top:10px"><table class="data">
-<thead><tr><th>in-vitro class</th><th class="num">arena: = passive</th><th class="num">arena: = active</th></tr></thead>
+<thead><tr><th>in-vitro class</th><th class="num">arena: = side 0</th><th class="num">arena: = side 1</th></tr></thead>
 <tbody><tr><td>partner-copiers (298 executors)</td><td class="num">291,924</td><td class="num">235</td></tr>
 <tr><td>self-copiers (36)</td><td class="num">0</td><td class="num">8,509</td></tr>
 <tr><td>cut (96)</td><td class="num">0</td><td class="num">2,387</td></tr></tbody></table></div>
-<p class="note">Arena check: copies with a different-species partner that equal the passive or the active, by the executor's in-vitro
-class. <b>Unreconciled:</b> in the window ending at 2M, WORLD1 RND23's listed executors have R on the active (2,430 copies) or no
-copy instruction (3,488), none on the passive, while the post-hoc note's per-world line (three C3 windows pooled) gives this world
-0.88 with R on the passive. The same first-pass check on all 80 orig I2R2W2F2 worlds, survivors and extinct, is on
+<p class="note">Arena check: copies with a different-species partner that equal side 0 or side 1, by the executor's in-vitro
+class. <b>Unreconciled:</b> in the window ending at 2M, WORLD1 RND23's listed executors have R on side 1 (2,430 copies) or no
+copy instruction (3,488), none on side 0, while the post-hoc note's per-world line (three C3 windows pooled) gives this world
+0.88 with R on side 0. The same first-pass check on all 80 orig I2R2W2F2 worlds, survivors and extinct, is on
 <a href="deaths.html">page 3 (Deaths)</a>.</p>
 </section>
 
@@ -312,12 +312,12 @@ Level = pi1's in-vitro level (<code>irmap_pi1</code>).</p>
 <div>
 <h4 style="margin:6px 0 4px">F2 conditions: pi1 + dimer</h4>
 <p class="note" style="margin-top:0"><b>Self-reaction</b> (trace for I0R0W1F2): I runs on the partner. The label-less <code>$</code>
-sets F to I's position, so F moves to the partner strand. The copy loop reads the partner and writes onto the active's tail
-(W 61..121); the final <code>%</code> cuts the partner at its own end (F = 61), so nothing is released. The active is left as a
+sets F to I's position, so F moves to the partner strand. The copy loop reads the partner and writes onto side 1's tail
+(W 61..121); the final <code>%</code> cuts the partner at its own end (F = 61), so nothing is released. Side 1 is left as a
 122-symbol <b>dimer</b>: two pi1s joined end to end.</p>
 <p class="note"><b>pi1 + dimer</b> (pi1 is string1): the dimer's code copies (I on the partner); one full pi1 is released, pi1
 becomes the dimer and the old dimer is left as pi1. pi1 units: 3 → 4 per reaction.</p>
-<p class="note">Arena, I0R0W1F2 {L1} RND01 (copies.tsv, placed, active × passive → product):</p>
+<p class="note">Arena, I0R0W1F2 {L1} RND01 (copies.tsv, placed, side 1 × side 0 → product):</p>
 <table class="data small"><thead><tr><th>window</th><th>reaction</th><th class="num">count</th></tr></thead><tbody>
 <tr><td>(0, 1000]</td><td>pi1 (61) × dimer (122) → pi1</td><td class="num">28 of 35 placed</td></tr>
 <tr><td>(1000, 10000]</td><td>pi1 (61) × dimer (122) → pi1</td><td class="num">685 of 900</td></tr>
@@ -326,12 +326,12 @@ becomes the dimer and the old dimer is left as pi1. pi1 units: 3 → 4 per react
 </div>
 <div>
 <h4 style="margin:6px 0 4px">F0 conditions: pi1 + its truncation</h4>
-<p class="note" style="margin-top:0"><b>Self-reaction</b> (I0R1W0F0, I0R1W2F0): R is locked to the active and <code>>B</code>
+<p class="note" style="margin-top:0"><b>Self-reaction</b> (I0R1W0F0, I0R1W2F0): R is locked to side 1 and <code>>B</code>
 cannot move it to F on the partner, so R stays at position 8, past the 8-letter site. The copy written on the partner's tail is
 pi1 without <code>RAKEDQWG</code>; <code>%</code> cuts it off as a 53-symbol truncation:</p>
 <p>{seqspan("ENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH")}</p>
 <p class="note"><b>pi1 + truncation</b> copy each other: pi1 × truncation gives pi1 (205 steps), truncation × pi1 gives the
-truncation (190 steps); in both the passive's code copies the active (other/pas). The truncation does not copy itself (runs to
+truncation (190 steps); in both side 0's code copies side 1 (other/pas). The truncation does not copy itself (runs to
 the 1001-step cap).</p>
 <p class="note">Arena, I0R1W0F0 {L1} RND01:</p>
 <table class="data small"><thead><tr><th>window</th><th>reaction</th><th class="num">count</th></tr></thead><tbody>

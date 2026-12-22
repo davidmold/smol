@@ -163,7 +163,7 @@ reaction's code start in that column (section 3).</p>
     binding alignment, and the initiator decides only ties. So a pair can give P ⋗ R whichever
     molecule initiates, with different outcomes, as in the catalytic example below.</li>
 <li><strong>In vivo, per copy:</strong><ul>
-<li>the branch is whether the copied species was the active (string1) or passive molecule;</li>
+<li>the branch is whether the copied species was side 1 (string1) or side 0;</li>
 <li>the executor is the EXECLOG I code of that reaction (<code>exec.tsv</code>).</li>
 </ul>
 </li>
@@ -194,8 +194,8 @@ reaction's code start in that column (section 3).</p>
 <li>R = 239280 <code>VS$LUBO^A&gt;C$=?&gt;QU$$BLUBO%}?HO</code> (29 symbols);</li>
 <li>P = 145588 <code>IF$LUBO^A&gt;C</code> (11 symbols, no copy loop).</li>
 </ul>
-<p><strong>In vivo:</strong> this was the run's top late pair, with 46,773 copies of P after 1.5M (passive copied,
-executor = active).</p>
+<p><strong>In vivo:</strong> this was the run's top late pair, with 46,773 copies of P after 1.5M (side 0 copied,
+executor = side 1).</p>
 <p><strong>In vitro</strong>, in the 2021 notation:</p>
 <ul>
 <li>R ⋗ P → [R, P, <strong>P</strong>] (62 steps): repl2(R ⋗ P);</li>
@@ -289,8 +289,8 @@ copy loop <code>=?&gt;</code> is R's. Under the executor definition this is mach
 <li>P = 644944 <code>F=DPXI?SJYUVVDZHRGKVWFE$Z&gt;B$BLUBO^B&gt;C$==?UBO&gt;?UBO&gt;?UBO&gt;$BUBO===U%}}AHOB</code>;</li>
 <li>R = 633141, the same with E for D at index 2 (both 71 symbols).</li>
 </ul>
-<p><strong>In vivo:</strong> this was the run's top late pair, with 6,969 copies of P after 1.5M (active copied,
-executor = active).</p>
+<p><strong>In vivo:</strong> this was the run's top late pair, with 6,969 copies of P after 1.5M (side 1 copied,
+executor = side 1).</p>
 <p><strong>In vitro:</strong></p>
 <ul>
 <li>P ⋗ R → [P, R, <strong>P</strong>] (170 steps, P(bind) 0.646, P initiating): repl1(P ⋗ R);</li>
@@ -751,7 +751,7 @@ here.</p>
 <a href="img/p7/dynamics_series.tsv">dynamics_series.tsv</a></p></section>
 
 </main>
-<footer>Built 2026-12-21 from repo commit 84e9a71 by <code>experiments/tango/report/build.py</code>.</footer>
+<footer>Built 2026-12-22 from repo commit 62afd44 by <code>experiments/tango/report/build.py</code>.</footer>
 <script></script>
 </body>
 </html>

@@ -6,12 +6,12 @@ usage: mechfig.py TRACE OWN_LABEL PARTNER_LABEL TITLE NOTES.txt OUTBASE [png]
 TRACE is the output of `smol-react PAIRS 1001 --compat --steptrace --pointers PTR`
 cut down to one reaction (PAIR line, T lines, PROD, END).  T lines are
   T step op Iside Ipos Rside Rpos Wside Wpos Fside Fpos ownlen partnerlen
-with side 1 = own (the active molecule, string1) and 0 = partner, giving the
+with side 1 = own (the molecule execution starts on, string1) and 0 = partner, giving the
 pointer state *before* the op on that line executes.
 
 Rebuild the card figures from this directory:
-  python3 mechfig.py trace_machinery.txt 'R|string1 (active)' 'P|partner' - - fig_machinery png
-  python3 mechfig.py trace_catalytic.txt 'P|string1 (active)' 'R|partner' - - fig_catalytic png
+  python3 mechfig.py trace_machinery.txt 'R|string1 (side 1)' 'P|partner' - - fig_machinery png
+  python3 mechfig.py trace_catalytic.txt 'P|string1 (side 1)' 'R|partner' - - fig_catalytic png
 
 Writes OUTBASE.tex (standalone TikZ), OUTBASE.svg, and with the extra argument
 `png`, OUTBASE.png via matplotlib. All three share one list of primitives.

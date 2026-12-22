@@ -40,7 +40,7 @@ not pre-registered) unless stated.</p>
 vitro</b> (<code>irmap.py</code>: the founder reacting with a copy of itself); (b) <b>strand use in arena reactions</b>, from
 <code>exec.tsv</code> (which strand I and R were on in each logged reaction); (c) <b>same-species copying</b> (the executor's
 species is the copied species), which does not say which strand supplied the template.</p>
-<p class="note">Founder in vitro (<code>irmap_P16</code>): I2R2W2F2 is <b>other/act</b> (I on the active, R on the passive at every
+<p class="note">Founder in vitro (<code>irmap_P16</code>): I2R2W2F2 is <b>other/act</b> (I on side 1, R on side 0 at every
 <code>=</code>, 5 seeds). In the arena, the confirmatory survivors' placed exact copies of abundant species, in the three C3 windows
 (10k steps ending at 1.5M, 1.75M and 2M), from <code>exec.tsv</code>: R and I strand codes. Source: post-hoc note in
 <code>docs/tango_confirmatory.md</code> (written after the confirmatory results; changes no test).</p>
@@ -50,7 +50,7 @@ species is the copied species), which does not say which strand supplied the tem
 </div>
 <div id="strand-legend"></div>
 <div id="strand-table"></div>
-<p class="note">Codes: a = the active's strand, p = the passive's, m = visited both strands during the reaction (exec.tsv records
+<p class="note">Codes: a = side 1's strand, p = side 0's, m = visited both strands during the reaction (exec.tsv records
 every strand R visited, not where the product was read), – = no copy instruction ran. Bars are drawn at the values in the source
 table, not rescaled: orig's R shares (a, p, m) sum to 0.972, and the grey segment is the remaining 0.028, which the source table
 does not allocate to a, p or m (orig's I row gives 0.029 with no copy instruction). Per world: all 40 P16 survivors ≥ 0.989
@@ -81,26 +81,26 @@ seeds 1–3, identical traces on every seed). Source: <code>experiments/tango/rm
 <h4 style="margin:12px 0 4px">Five traced executors (window ending at 2M)</h4>
 <div class="tablewrap"><table class="data">
 <thead><tr><th>world</th><th>executor (length)</th><th class="num">exact copies, window / world</th><th>R code</th><th>R strand changes (trace)</th><th>product read from</th></tr></thead>
-<tbody><tr><td>WORLD1 RND17</td><td><span class="seq" data-seq="?=?&gt;K$O^BC=?F&gt;$UQ%}HD">?=?&gt;K$O^BC=?F&gt;$UQ%}HD</span> <span class='muted small'>(21)</span></td><td class='num'>8092/51069</td><td>m</td><td class='small'>once, at <code>^B</code> (step 66): act:21 → pas:0; never back</td><td class='small'>passive 0–20 (all 21)</td></tr><tr><td>WORLD3 RND19</td><td><span class="seq" data-seq="==?&gt;$VBO^BR$=?&gt;$BO%}OB">==?&gt;$VBO^BR$=?&gt;$BO%}OB</span> <span class='muted small'>(22)</span></td><td class='num'>4617/50296</td><td>m</td><td class='small'>once, at <code>^B</code> (step 67): act:22 → pas:0; never back</td><td class='small'>passive 0–21 (all 22)</td></tr><tr><td>WORLD3 RND32</td><td><span class="seq" data-seq="$=?&gt;$=^BB$=?&gt;$ZUO%}OXNH">$=?&gt;$=^BB$=?&gt;$ZUO%}OXNH</span> <span class='muted small'>(23)</span></td><td class='num'>4623/37471</td><td>m</td><td class='small'>once, at <code>^B</code> (step 71): act:23 → pas:0; never back</td><td class='small'>passive 0–22 (all 23)</td></tr><tr><td>WORLD1 RND23</td><td><span class="seq" data-seq="$UL^W$B%&gt;C$=?&gt;ABLO$HYO$UL^W$B%&gt;C$=?&gt;ABLO">$UL^W$B%&gt;C$=?&gt;ABLO$HYO$UL^W$B%&gt;C$=?&gt;ABLO</span> <span class='muted small'>(40)</span></td><td class='num'>301/15757</td><td>a</td><td class='small'>none</td><td class='small'>active 0–39 (with <code>$HYO</code>)</td></tr><tr><td>WORLD1 RND29</td><td><span class="seq" data-seq="?$^CBAT^$AB&gt;CM$=C?D&gt;D^D%O">?$^CBAT^$AB&gt;CM$=C?D&gt;D^D%O</span> <span class='muted small'>(25)</span></td><td class='num'>7343/53354</td><td>a</td><td class='small'>none</td><td class='small'>active 0–24</td></tr></tbody></table></div>
+<tbody><tr><td>WORLD1 RND17</td><td><span class="seq" data-seq="?=?&gt;K$O^BC=?F&gt;$UQ%}HD">?=?&gt;K$O^BC=?F&gt;$UQ%}HD</span> <span class='muted small'>(21)</span></td><td class='num'>8092/51069</td><td>m</td><td class='small'>once, at <code>^B</code> (step 66): act:21 → pas:0; never back</td><td class='small'>side 0 positions 0–20 (all 21)</td></tr><tr><td>WORLD3 RND19</td><td><span class="seq" data-seq="==?&gt;$VBO^BR$=?&gt;$BO%}OB">==?&gt;$VBO^BR$=?&gt;$BO%}OB</span> <span class='muted small'>(22)</span></td><td class='num'>4617/50296</td><td>m</td><td class='small'>once, at <code>^B</code> (step 67): act:22 → pas:0; never back</td><td class='small'>side 0 positions 0–21 (all 22)</td></tr><tr><td>WORLD3 RND32</td><td><span class="seq" data-seq="$=?&gt;$=^BB$=?&gt;$ZUO%}OXNH">$=?&gt;$=^BB$=?&gt;$ZUO%}OXNH</span> <span class='muted small'>(23)</span></td><td class='num'>4623/37471</td><td>m</td><td class='small'>once, at <code>^B</code> (step 71): act:23 → pas:0; never back</td><td class='small'>side 0 positions 0–22 (all 23)</td></tr><tr><td>WORLD1 RND23</td><td><span class="seq" data-seq="$UL^W$B%&gt;C$=?&gt;ABLO$HYO$UL^W$B%&gt;C$=?&gt;ABLO">$UL^W$B%&gt;C$=?&gt;ABLO$HYO$UL^W$B%&gt;C$=?&gt;ABLO</span> <span class='muted small'>(40)</span></td><td class='num'>301/15757</td><td>a</td><td class='small'>none</td><td class='small'>side 1 positions 0–39 (with <code>$HYO</code>)</td></tr><tr><td>WORLD1 RND29</td><td><span class="seq" data-seq="?$^CBAT^$AB&gt;CM$=C?D&gt;D^D%O">?$^CBAT^$AB&gt;CM$=C?D&gt;D^D%O</span> <span class='muted small'>(25)</span></td><td class='num'>7343/53354</td><td>a</td><td class='small'>none</td><td class='small'>side 1 positions 0–24</td></tr></tbody></table></div>
 <p class="note">Founder for comparison: <span class="seq" data-seq="WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B&gt;C$=?&gt;$$BLUBO%}OYHOB">WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B&gt;C$=?&gt;$$BLUBO%}OYHOB</span>
 (<code>^B</code> at 42, <code>>C</code> at 44).</p>
-<p class="note"><b>Trace of the three R-mixed executors</b> (all three the same): W starts at the active's position 0 and no
-instruction moves it. Loop 1 runs with R on the active: each <code>=</code> writes the active's own symbol back onto the same
-position (21/22/23 writes, content unchanged), leaving R and W at the active's end. <code>?</code> exits the loop,
-<code>^B</code> moves R to the passive's position 0, and loop 2 appends the passive's symbols to the active's tail.
-<code>$</code> sets F to the old end and <code>%</code> cuts there: every product symbol was read from the passive. All three lost
+<p class="note"><b>Trace of the three R-mixed executors</b> (all three the same): W starts at side 1's position 0 and no
+instruction moves it. Loop 1 runs with R on side 1: each <code>=</code> writes side 1's own symbol back onto the same
+position (21/22/23 writes, content unchanged), leaving R and W at side 1's end. <code>?</code> exits the loop,
+<code>^B</code> moves R to side 0's position 0, and loop 2 appends side 0's symbols to side 1's tail.
+<code>$</code> sets F to the old end and <code>%</code> cuts there: every product symbol was read from side 0. All three lost
 the founder's <code>>C</code> after <code>^B</code> and have two copy loops (<code>=?></code> before and after <code>^B</code>).
-WORLD1 RND29 and RND23 have no <code>^B</code>; W is sent to the passive's end and the active is copied onto it.
-Arena check (<code>who.py</code>): the three R-mixed executors' copies with a different-species partner equal the passive 3547 /
-1970 / 1792 times and the active 0 / 0 / 0.</p>
+WORLD1 RND29 and RND23 have no <code>^B</code>; W is sent to side 0's end and side 1 is copied onto it.
+Arena check (<code>who.py</code>): the three R-mixed executors' copies with a different-species partner equal side 0 3547 /
+1970 / 1792 times and side 1 0 / 0 / 0.</p>
 
 <h4 style="margin:16px 0 4px">All 35 survivors</h4>
 <div class="scope" aria-label="scope"><span>Exploratory</span><span>Confirmatory runs (t2c)</span><span>orig, I2R2W2F2</span><span>Survivors only (35)</span><span>10k window ending at 2M</span></div>
 <p class="note">In each world, the executors that together made ≥ 50% of the exact copies in the window ending at 2M (at most 40),
 each traced with itself (and with its most frequent partner when that is another species). Class from the exact copy:
-<b>partner-copier</b> (every product symbol read from the passive), <b>self-copier</b> (from the active), <b>cut release</b>
+<b>partner-copier</b> (every product symbol read from side 0), <b>self-copier</b> (from side 1), <b>cut release</b>
 (part or all of the product never written: a reactant piece cut loose). Bars: share of the listed executors' exact copies.
-Deviation: copies with I mixed or no copy instruction are attributed to the active. World call: partner-copying if partner share
+Deviation: copies with I mixed or no copy instruction are attributed to side 1. World call: partner-copying if partner share
 ≥ 0.8 of partner + self, self-copying if ≤ 0.2. Calls: partner-copying 31, self-copying
 3, no copiers 1.</p>
 <p class="note"><b>Coverage below 50%:</b> 5 of the 35 worlds reach the 40-executor cap before the listed executors cover
@@ -110,14 +110,14 @@ the listed executors only; 2 of the 3 self-copying worlds (WORLD1 RND23, WORLD1 
 <div id="survey-legend"></div>
 <div id="survey-table"></div>
 <div class="tablewrap" style="max-width:560px;margin-top:10px"><table class="data">
-<thead><tr><th>in-vitro class</th><th class="num">arena: = passive</th><th class="num">arena: = active</th></tr></thead>
+<thead><tr><th>in-vitro class</th><th class="num">arena: = side 0</th><th class="num">arena: = side 1</th></tr></thead>
 <tbody><tr><td>partner-copiers (298 executors)</td><td class="num">291,924</td><td class="num">235</td></tr>
 <tr><td>self-copiers (36)</td><td class="num">0</td><td class="num">8,509</td></tr>
 <tr><td>cut (96)</td><td class="num">0</td><td class="num">2,387</td></tr></tbody></table></div>
-<p class="note">Arena check: copies with a different-species partner that equal the passive or the active, by the executor's in-vitro
-class. <b>Unreconciled:</b> in the window ending at 2M, WORLD1 RND23's listed executors have R on the active (2,430 copies) or no
-copy instruction (3,488), none on the passive, while the post-hoc note's per-world line (three C3 windows pooled) gives this world
-0.88 with R on the passive. The same first-pass check on all 80 orig I2R2W2F2 worlds, survivors and extinct, is on
+<p class="note">Arena check: copies with a different-species partner that equal side 0 or side 1, by the executor's in-vitro
+class. <b>Unreconciled:</b> in the window ending at 2M, WORLD1 RND23's listed executors have R on side 1 (2,430 copies) or no
+copy instruction (3,488), none on side 0, while the post-hoc note's per-world line (three C3 windows pooled) gives this world
+0.88 with R on side 0. The same first-pass check on all 80 orig I2R2W2F2 worlds, survivors and extinct, is on
 <a href="deaths.html">page 3 (Deaths)</a>.</p>
 </section>
 
@@ -134,12 +134,12 @@ Level = pi1's in-vitro level (<code>irmap_pi1</code>).</p>
 <div>
 <h4 style="margin:6px 0 4px">F2 conditions: pi1 + dimer</h4>
 <p class="note" style="margin-top:0"><b>Self-reaction</b> (trace for I0R0W1F2): I runs on the partner. The label-less <code>$</code>
-sets F to I's position, so F moves to the partner strand. The copy loop reads the partner and writes onto the active's tail
-(W 61..121); the final <code>%</code> cuts the partner at its own end (F = 61), so nothing is released. The active is left as a
+sets F to I's position, so F moves to the partner strand. The copy loop reads the partner and writes onto side 1's tail
+(W 61..121); the final <code>%</code> cuts the partner at its own end (F = 61), so nothing is released. Side 1 is left as a
 122-symbol <b>dimer</b>: two pi1s joined end to end.</p>
 <p class="note"><b>pi1 + dimer</b> (pi1 is string1): the dimer's code copies (I on the partner); one full pi1 is released, pi1
 becomes the dimer and the old dimer is left as pi1. pi1 units: 3 → 4 per reaction.</p>
-<p class="note">Arena, I0R0W1F2 WORLD1 125×100 RND01 (copies.tsv, placed, active × passive → product):</p>
+<p class="note">Arena, I0R0W1F2 WORLD1 125×100 RND01 (copies.tsv, placed, side 1 × side 0 → product):</p>
 <table class="data small"><thead><tr><th>window</th><th>reaction</th><th class="num">count</th></tr></thead><tbody>
 <tr><td>(0, 1000]</td><td>pi1 (61) × dimer (122) → pi1</td><td class="num">28 of 35 placed</td></tr>
 <tr><td>(1000, 10000]</td><td>pi1 (61) × dimer (122) → pi1</td><td class="num">685 of 900</td></tr>
@@ -148,12 +148,12 @@ becomes the dimer and the old dimer is left as pi1. pi1 units: 3 → 4 per react
 </div>
 <div>
 <h4 style="margin:6px 0 4px">F0 conditions: pi1 + its truncation</h4>
-<p class="note" style="margin-top:0"><b>Self-reaction</b> (I0R1W0F0, I0R1W2F0): R is locked to the active and <code>>B</code>
+<p class="note" style="margin-top:0"><b>Self-reaction</b> (I0R1W0F0, I0R1W2F0): R is locked to side 1 and <code>>B</code>
 cannot move it to F on the partner, so R stays at position 8, past the 8-letter site. The copy written on the partner's tail is
 pi1 without <code>RAKEDQWG</code>; <code>%</code> cuts it off as a 53-symbol truncation:</p>
 <p><span class="seq" data-seq="ENXRQDJT$Z&gt;B$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH">ENXRQDJT$Z&gt;B$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH</span></p>
 <p class="note"><b>pi1 + truncation</b> copy each other: pi1 × truncation gives pi1 (205 steps), truncation × pi1 gives the
-truncation (190 steps); in both the passive's code copies the active (other/pas). The truncation does not copy itself (runs to
+truncation (190 steps); in both side 0's code copies side 1 (other/pas). The truncation does not copy itself (runs to
 the 1001-step cap).</p>
 <p class="note">Arena, I0R1W0F0 WORLD1 125×100 RND01:</p>
 <table class="data small"><thead><tr><th>window</th><th>reaction</th><th class="num">count</th></tr></thead><tbody>
@@ -186,7 +186,7 @@ reactions and the dynamics in 12 runs. It has its own page: <a href="card.html">
 </section>
 
 </main>
-<footer>Built 2026-12-21 from repo commit 84e9a71 by <code>experiments/tango/report/build.py</code>.</footer>
+<footer>Built 2026-12-22 from repo commit 62afd44 by <code>experiments/tango/report/build.py</code>.</footer>
 <script type="application/json" id="strand">[{"f":"P16","worlds":40,"copies":2917399,"R":[0.999,0.001,0.0],"I":[0.999,0.001,0.0,0.0],"main":"same/act 0.999","founder":"other/act"},{"f":"orig","worlds":35,"copies":2530742,"R":[0.054,0.072,0.846],"I":[0.855,0.0,0.117,0.029],"main":"I a + R mixed 0.729; I and R mixed 0.116; other/act 0.072","founder":"other/act"},{"f":"S16 (reference)","worlds":40,"copies":2610980,"R":[0.999,0.0,0.001],"I":[0.999,0.0,0.001,0.0],"main":"same/act 0.999","founder":"same/act"}]</script>
 <script type="application/json" id="survey">[{"w":"WORLD1 RND01","ex":16,"cover":0.519,"imix":0.115,"pas":1.0,"act":0.0,"cut":0.0,"eqp":10987,"eqa":4,"call":"partner-copying"},{"w":"WORLD1 RND02","ex":1,"cover":0.656,"imix":0.001,"pas":1.0,"act":0.0,"cut":0.0,"eqp":2486,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND03","ex":2,"cover":0.6,"imix":0.088,"pas":1.0,"act":0.0,"cut":0.0,"eqp":10448,"eqa":1,"call":"partner-copying"},{"w":"WORLD1 RND04","ex":8,"cover":0.532,"imix":0.007,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11670,"eqa":11,"call":"partner-copying"},{"w":"WORLD1 RND07","ex":18,"cover":0.501,"imix":0.151,"pas":0.97,"act":0.0,"cut":0.03,"eqp":11080,"eqa":166,"call":"partner-copying"},{"w":"WORLD1 RND08","ex":6,"cover":0.505,"imix":0.639,"pas":1.0,"act":0.0,"cut":0.0,"eqp":8331,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND11","ex":1,"cover":0.718,"imix":0.062,"pas":1.0,"act":0.0,"cut":0.0,"eqp":2837,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND14","ex":1,"cover":0.505,"imix":0.001,"pas":1.0,"act":0.0,"cut":0.0,"eqp":3230,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND15","ex":3,"cover":0.527,"imix":0.001,"pas":1.0,"act":0.0,"cut":0.0,"eqp":10642,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND17","ex":5,"cover":0.566,"imix":0.006,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11986,"eqa":8,"call":"partner-copying"},{"w":"WORLD1 RND19","ex":6,"cover":0.526,"imix":0.038,"pas":0.991,"act":0.0,"cut":0.009,"eqp":5426,"eqa":0,"call":"partner-copying"},{"w":"WORLD1 RND20","ex":19,"cover":0.51,"imix":0.242,"pas":1.0,"act":0.0,"cut":0.0,"eqp":9970,"eqa":1,"call":"partner-copying"},{"w":"WORLD1 RND21","ex":8,"cover":0.521,"imix":0.168,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11796,"eqa":6,"call":"partner-copying"},{"w":"WORLD1 RND22","ex":40,"cover":0.383,"imix":0.978,"pas":0.952,"act":0.0,"cut":0.048,"eqp":10240,"eqa":9,"call":"partner-copying"},{"w":"WORLD1 RND23","ex":40,"cover":0.376,"imix":0.538,"pas":0.0,"act":0.411,"cut":0.589,"eqp":0,"eqa":2430,"call":"self-copying"},{"w":"WORLD1 RND29","ex":7,"cover":0.523,"imix":0.002,"pas":0.0,"act":0.997,"cut":0.003,"eqp":0,"eqa":3702,"call":"self-copying"},{"w":"WORLD1 RND30","ex":4,"cover":0.546,"imix":0.0,"pas":0.761,"act":0.0,"cut":0.239,"eqp":9345,"eqa":1464,"call":"partner-copying"},{"w":"WORLD1 RND33","ex":40,"cover":0.273,"imix":0.808,"pas":0.0,"act":0.364,"cut":0.636,"eqp":0,"eqa":754,"call":"self-copying"},{"w":"WORLD1 RND35","ex":2,"cover":0.523,"imix":0.273,"pas":0.682,"act":0.0,"cut":0.318,"eqp":1947,"eqa":3,"call":"partner-copying"},{"w":"WORLD1 RND39","ex":12,"cover":0.515,"imix":0.656,"pas":1.0,"act":0.0,"cut":0.0,"eqp":12462,"eqa":2,"call":"partner-copying"},{"w":"WORLD1 RND40","ex":17,"cover":0.508,"imix":0.001,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11114,"eqa":1,"call":"partner-copying"},{"w":"WORLD3 RND07","ex":40,"cover":0.38,"imix":0.908,"pas":1.0,"act":0.0,"cut":0.0,"eqp":10487,"eqa":10,"call":"partner-copying"},{"w":"WORLD3 RND08","ex":8,"cover":0.528,"imix":0.393,"pas":0.994,"act":0.0,"cut":0.006,"eqp":9009,"eqa":3,"call":"partner-copying"},{"w":"WORLD3 RND09","ex":3,"cover":0.584,"imix":0.0,"pas":1.0,"act":0.0,"cut":0.0,"eqp":13286,"eqa":1,"call":"partner-copying"},{"w":"WORLD3 RND19","ex":8,"cover":0.504,"imix":0.0,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11622,"eqa":0,"call":"partner-copying"},{"w":"WORLD3 RND24","ex":23,"cover":0.505,"imix":0.848,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11962,"eqa":7,"call":"partner-copying"},{"w":"WORLD3 RND25","ex":12,"cover":0.502,"imix":0.004,"pas":1.0,"act":0.0,"cut":0.0,"eqp":13024,"eqa":6,"call":"partner-copying"},{"w":"WORLD3 RND28","ex":6,"cover":0.535,"imix":0.002,"pas":0.83,"act":0.169,"cut":0.0,"eqp":7388,"eqa":1782,"call":"partner-copying"},{"w":"WORLD3 RND29","ex":6,"cover":0.519,"imix":0.001,"pas":0.679,"act":0.0,"cut":0.321,"eqp":5885,"eqa":759,"call":"partner-copying"},{"w":"WORLD3 RND31","ex":40,"cover":0.339,"imix":0.997,"pas":0.0,"act":0.0,"cut":1.0,"eqp":0,"eqa":0,"call":"no copiers"},{"w":"WORLD3 RND32","ex":9,"cover":0.523,"imix":0.045,"pas":1.0,"act":0.0,"cut":0.0,"eqp":7053,"eqa":0,"call":"partner-copying"},{"w":"WORLD3 RND33","ex":3,"cover":0.502,"imix":0.0,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11276,"eqa":0,"call":"partner-copying"},{"w":"WORLD3 RND35","ex":3,"cover":0.517,"imix":0.0,"pas":1.0,"act":0.0,"cut":0.0,"eqp":11103,"eqa":1,"call":"partner-copying"},{"w":"WORLD3 RND39","ex":4,"cover":0.518,"imix":0.002,"pas":1.0,"act":0.0,"cut":0.0,"eqp":12828,"eqa":0,"call":"partner-copying"},{"w":"WORLD3 RND40","ex":9,"cover":0.516,"imix":0.001,"pas":0.999,"act":0.0,"cut":0.001,"eqp":11004,"eqa":0,"call":"partner-copying"}]</script>
 <script type="application/json" id="fate">{"pas":"partner-copiers","act":"self-copiers","cut":"cut releases"}</script>
@@ -233,7 +233,7 @@ reactions and the dynamics in 12 runs. It has its own page: <a href="card.html">
   }
 
   /* P16 / orig / S16 strand use */
-  const RS = [{ label: "a: active", color: "var(--s1)" }, { label: "p: passive", color: "var(--s2)" }, { label: "m: both", color: "var(--s3)" }];
+  const RS = [{ label: "a: side 1", color: "var(--s1)" }, { label: "p: side 0", color: "var(--s2)" }, { label: "m: both", color: "var(--s3)" }];
   const IS = RS.concat([{ label: "–: no copy instruction", color: "var(--s4)" }]);
   const REST = { label: "not allocated in the source table", color: "var(--axis)" };
   const extra = (s) => [["survivors", s.worlds], ["exact copies", R.fmt(s.copies)], ["main levels", R.esc(s.main)], ["founder in vitro", s.founder]];
@@ -251,11 +251,11 @@ reactions and the dynamics in 12 runs. It has its own page: <a href="card.html">
     survey.map((r) => ({
       label: r.w, vals: [r.pas, r.act, r.cut],
       extra: [["call", r.call], ["executors listed", r.ex], ["cover", r.cover.toFixed(3)], ["I mixed / none", r.imix.toFixed(3)],
-        ["arena: = passive / = active", `${R.fmt(r.eqp)} / ${R.fmt(r.eqa)}`]],
+        ["arena: = side 0 / = side 1", `${R.fmt(r.eqp)} / ${R.fmt(r.eqa)}`]],
     })), SS, { labelW: 110, barW: 520, barH: 13, gap: 3, font: 11, aria: "Executor classes in the 35 orig I2R2W2F2 survivors" });
   legend(document.getElementById("survey-legend"), SS);
   R.tableView(document.getElementById("survey-table"), "Table view (35 worlds)",
-    ["world", "executors", "cover", "I mixed/none", "partner-copiers", "self-copiers", "cut releases", "arena = passive / = active", "call"],
+    ["world", "executors", "cover", "I mixed/none", "partner-copiers", "self-copiers", "cut releases", "arena = side 0 / = side 1", "call"],
     survey.map((r) => [r.w, r.ex, r.cover.toFixed(3), r.imix.toFixed(3), r.pas.toFixed(3), r.act.toFixed(3), r.cut.toFixed(3), `${r.eqp} / ${r.eqa}`, r.call]),
     [1, 2, 3, 4, 5, 6]);
   /* P16 standard: pooled same/act and other/act share by window (to 200k), and each world's switch step */

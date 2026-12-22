@@ -40,7 +40,7 @@
   }
 
   /* P16 / orig / S16 strand use */
-  const RS = [{ label: "a: active", color: "var(--s1)" }, { label: "p: passive", color: "var(--s2)" }, { label: "m: both", color: "var(--s3)" }];
+  const RS = [{ label: "a: side 1", color: "var(--s1)" }, { label: "p: side 0", color: "var(--s2)" }, { label: "m: both", color: "var(--s3)" }];
   const IS = RS.concat([{ label: "–: no copy instruction", color: "var(--s4)" }]);
   const REST = { label: "not allocated in the source table", color: "var(--axis)" };
   const extra = (s) => [["survivors", s.worlds], ["exact copies", R.fmt(s.copies)], ["main levels", R.esc(s.main)], ["founder in vitro", s.founder]];
@@ -58,11 +58,11 @@
     survey.map((r) => ({
       label: r.w, vals: [r.pas, r.act, r.cut],
       extra: [["call", r.call], ["executors listed", r.ex], ["cover", r.cover.toFixed(3)], ["I mixed / none", r.imix.toFixed(3)],
-        ["arena: = passive / = active", `${R.fmt(r.eqp)} / ${R.fmt(r.eqa)}`]],
+        ["arena: = side 0 / = side 1", `${R.fmt(r.eqp)} / ${R.fmt(r.eqa)}`]],
     })), SS, { labelW: 110, barW: 520, barH: 13, gap: 3, font: 11, aria: "Executor classes in the 35 orig I2R2W2F2 survivors" });
   legend(document.getElementById("survey-legend"), SS);
   R.tableView(document.getElementById("survey-table"), "Table view (35 worlds)",
-    ["world", "executors", "cover", "I mixed/none", "partner-copiers", "self-copiers", "cut releases", "arena = passive / = active", "call"],
+    ["world", "executors", "cover", "I mixed/none", "partner-copiers", "self-copiers", "cut releases", "arena = side 0 / = side 1", "call"],
     survey.map((r) => [r.w, r.ex, r.cover.toFixed(3), r.imix.toFixed(3), r.pas.toFixed(3), r.act.toFixed(3), r.cut.toFixed(3), `${r.eqp} / ${r.eqa}`, r.call]),
     [1, 2, 3, 4, 5, 6]);
   /* P16 standard: pooled same/act and other/act share by window (to 200k), and each world's switch step */

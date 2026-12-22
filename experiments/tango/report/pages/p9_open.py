@@ -23,9 +23,9 @@ OPEN = [
      "worlds finished, {simon_inc} part-run, the rest not started. Not rerun; shown separately on page 2.",
      "TANGO_PLAN.md, “T2 batch 2: disk full, recovery and second chain”"),
     ("WORLD1 RND23 (orig, standard): R strand in different windows", "unreconciled", False,
-     "In the window ending at 2M, the listed executors have R on the active (2,430 copies) or no copy instruction (3,488), "
-     "none with R on the passive. The post-hoc note's per-world line, pooled over the three C3 windows, gives 0.88 with R on "
-     "the passive. Not resolved.",
+     "In the window ending at 2M, the listed executors have R on side 1 (2,430 copies) or no copy instruction (3,488), "
+     "none with R on side 0. The post-hoc note's per-world line, pooled over the three C3 windows, gives 0.88 with R on "
+     "side 0. Not resolved.",
      "docs/tango_confirmatory.md, Post-hoc note; rmix/README.md"),
     ("WORLD3 RND13 (orig, standard, extinct at 1,252,205): executor with no copy in vitro", "open", False,
      "Its dominant executor (<code>%=?$%=?D…$$$B^C>B$=?&gt;</code>) makes about 54% of the world's exact copies in the window but "
@@ -37,21 +37,21 @@ OPEN = [
      "SAME, so sr4's batch-0 worlds were not altered.",
      "TANGO_PLAN.md, “T2 batch 2: launch log” and recovery step 7"),
     ("Batch 1: copier attribution with <code>^A</code>", "settled for 1.5M–2M only", False,
-     "Batches 1–2 have no exec.tsv, so copies under toggleable I were credited to the active. The t2x remeasurement (71 batch-1 "
+     "Batches 1–2 have no exec.tsv, so copies under toggleable I were credited to side 1. The t2x remeasurement (71 batch-1 "
      "survivors resumed 1.5M → 2M with EXECLOG) found I mixed in ≤ 0.14 of copies in R0 worlds and the two-family cycles "
      "unchanged. Before 1.5M the executor is not measured.",
      "TANGO_PLAN.md, “Measured executors” (t2x)"),
     ("Batch 2: copier attribution with <code>^A</code>", "partly checked (one condition, confirmatory worlds)", False,
      "Batch 2 also has no exec.tsv, and the t2x remeasurement covered batch 1 only. Every copy under toggleable I is credited "
-     "to the active, so a copy made after an executed <code>^A</code> (I moved to the partner) is credited to the wrong "
-     "molecule. The share of copies whose active carries <code>^A</code> (late copies of abundant species; carrying "
+     "to side 1, so a copy made after an executed <code>^A</code> (I moved to the partner) is credited to the wrong "
+     "molecule. The share of copies whose side 1 carries <code>^A</code> (late copies of abundant species; carrying "
      "is not executing) is high for P16 other/act: 79 of 241 toggleable-I survivors above 0.05 and 76 above 0.5, including 34 "
      "of its 36 network-regime worlds (mostly <code>I2R0W1F1</code>, <code>I2R0W2F1</code>, <code>I2R0W2F2</code>). Other "
      "batch-2 founders: at most 9 worlds per I–R level above 0.05. So P16's other/act same-species copying, cross-family copying, "
      "copy networks and regimes (page 4) may misattribute copiers. "
      "<b>Check (18 Dec, exploratory)</b> on the 13 confirmatory P16 <code>I2R0W2F2</code> survivors, which have exec.tsv "
-     "(three C3 windows, exact copies of abundant species): I was on the active in 0.957 of 858,425 exact copies, on the "
-     "partner in 0.036, no copy instruction in 0.006, mixed 0.0004. Actives carrying <code>^A</code> made 0.907 of the copies; "
+     "(three C3 windows, exact copies of abundant species): I was on side 1 in 0.957 of 858,425 exact copies, on the "
+     "partner in 0.036, no copy instruction in 0.006, mixed 0.0004. Side-1 molecules carrying <code>^A</code> made 0.907 of the copies; "
      "traced in vitro, they execute <code>^A</code> but toggle back, and copy with I on their own strand (0.969 in the "
      "arena), so the rule is right for them. The rule fails in 2 worlds, where I is on the partner (WORLD1 RND19 0.44, by "
      "<code>^A</code> or a <code>&gt;</code> move; WORLD3 RND09 0.24, by a <code>&gt;</code> move, no <code>^A</code>): "

@@ -188,7 +188,7 @@ measured from executed reactions, can differ: page 7). Late window: 1.5M–2M. A
 <section class="card">
 <h3>Reaction classes of productive reactions, late window</h3>
 {B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "Survivors only", "1.5M–2M steps")}
-<p class="note">Each observed (active, passive) species pair that released a product is reacted in vitro under the world's
+<p class="note">Each observed (side 1, side 0) species pair that released a product is reacted in vitro under the world's
 condition and classed by the 2021 definitions (self, parasitic, mutual, hypercycle, other-replicating, non-replicating;
 page 8). Shares are of classified products in the last 10k steps of each 100k window from 1.5M to 2M, averaged over
 those 5 windows per world (windows with under 50% of products classified are left out). Parasitic reactions are split
@@ -216,7 +216,7 @@ P copies itself with its own code, and R is a bound partner (possibly also read)
 exec.tsv (<a href="card.html">property card</a>, section 1.2; page 8). The batch 1–2 classifier above records neither the
 executor nor the 2021 branch per world, so this split exists only for these 12 confirmatory runs. Shares are of <b>exact
 copies</b> (not of classified products, as above). The last two columns give the 2021 branch: <b>para1</b>, the copied P is
-string1 (the active); <b>para2</b>, string2 (the passive). The branch matches the mechanism only when the active's code
+string1 (side 1); <b>para2</b>, string2 (side 0). The branch matches the mechanism only when side 1's code
 runs (card section 1.3): in sr4 <code>I0R1W2F2</code>, where I starts on the partner, para1 is machinery.</p>
 <div class="tablewrap"><table class="data">
 <thead><tr><th>founder</th><th>condition</th><th>world</th><th class="num">parasitic</th><th class="num">machinery</th>
@@ -232,8 +232,8 @@ Download: <a href="downloads/survivors_parasitic_mechanism.csv">survivors_parasi
 {B.scope("Exploratory", "Batches 1–2", "Each founder’s analysed conditions (T1-viable; pi1 also its 8 added I0 conditions)", "Survivors only", "1.5M–2M steps")}
 <p class="note">Same-species copying = the copier is the same species as the copy, whichever strand the template was read from
 (not the same as strand use, page 7, or the founder's I–R level). <b>Batches 1–2</b> (copies.tsv): of the placed copies of abundant species (≥ 1% and ≥ 20 molecules) in the late
-window, the share whose copier is the same species. The copier is inferred: the passive under I0, otherwise the active
-(a toggleable I is credited to the active). For P16 other/act, whose actives often carry <code>^A</code>, this was checked on the 13 confirmatory P16 <code>I2R0W2F2</code> survivors with exec.tsv: the rule matched the measured executor for 0.957 of exact copies (<code>^A</code> is executed but toggled back before copying), but in 2 of the 13 worlds I copied from the partner's strand (0.44 and 0.24 of copies), where the rule gives 0 same-species copying against 0.44 and 0.24 measured, and a family cycle the measured executors do not; other P16 R0 conditions are unchecked (<a href="open.html">page 9</a>). <b>Confirmatory runs</b> (exec.tsv): the measured self share, the copier being the
+window, the share whose copier is the same species. The copier is inferred: side 0 under I0, otherwise side 1
+(a toggleable I is credited to side 1). For P16 other/act, whose side-1 molecules often carry <code>^A</code>, this was checked on the 13 confirmatory P16 <code>I2R0W2F2</code> survivors with exec.tsv: the rule matched the measured executor for 0.957 of exact copies (<code>^A</code> is executed but toggled back before copying), but in 2 of the 13 worlds I copied from the partner's strand (0.44 and 0.24 of copies), where the rule gives 0 same-species copying against 0.44 and 0.24 measured, and a family cycle the measured executors do not; other P16 R0 conditions are unchecked (<a href="open.html">page 9</a>). <b>Confirmatory runs</b> (exec.tsv): the measured self share, the copier being the
 molecule on I's strand at the copy (three 10k windows ending 1.5M, 1.75M, 2M, exact copies of abundant species).</p>
 <div class="chart" id="p4-self"></div>
 <div id="p4-self-table"></div>

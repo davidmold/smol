@@ -25,10 +25,10 @@ LAYOUTS = [("W1", "WORLD1 125×100"), ("W3", "WORLD3 250×50")]
 LAYOUT_LABEL = dict(LAYOUTS)
 LEVELS = ["same/act", "other/act", "other/pas", "same/pas"]
 LEVEL_TEXT = {
-    "same/act": "I and R on the active: the active's code copies the active",
-    "other/act": "I on the active, R on the passive: the active's code copies the passive",
-    "other/pas": "I on the passive, R on the active: the passive's code copies the active",
-    "same/pas": "I and R on the passive: the passive's code copies the passive",
+    "same/act": "I and R on side 1: side 1's code copies side 1",
+    "other/act": "I on side 1, R on side 0: side 1's code copies side 0",
+    "other/pas": "I on side 0, R on side 1: side 0's code copies side 1",
+    "same/pas": "I and R on side 0: side 0's code copies side 0",
 }
 LEVEL_CODE = {"same/act": "SA", "other/act": "OA", "other/pas": "OP", "same/pas": "SP"}
 

@@ -279,9 +279,9 @@ frequent arena partner if they make no copy with themselves). <b>Window</b>: sur
 at the last 100k checkpoint before extinction, or, for the 19 that die before 100k, the last 10k steps of the executed-reaction log.
 Classes of each executor (all 540 gave the same class on all 3 seeds):</p>
 <table class="data" style="max-width:900px"><tbody>
-<tr><td><b>firstpass</b> (“R-mixed”)</td><td>at least one <code>=</code> with R on the active before R first moves to the passive, at least one after, and the move is <code>^B</code></td></tr>
-<tr><td><b>noFP</b></td><td>R moves to the passive by <code>^B</code> with no <code>=</code> before it (as the founder)</td></tr>
-<tr><td><b>noB</b></td><td>R never reaches the passive (no <code>^B</code> executed)</td></tr>
+<tr><td><b>firstpass</b> (“R-mixed”)</td><td>at least one <code>=</code> with R on side 1 before R first moves to side 0, at least one after, and the move is <code>^B</code></td></tr>
+<tr><td><b>noFP</b></td><td>R moves to side 0 by <code>^B</code> with no <code>=</code> before it (as the founder)</td></tr>
+<tr><td><b>noB</b></td><td>R never reaches side 0 (no <code>^B</code> executed)</td></tr>
 <tr><td><b>nocopy</b></td><td>no counted <code>=</code> at all in the trace</td></tr>
 </tbody></table>
 <p class="note">A world counts as R-mixed if firstpass executors made at least half of the listed executors' exact copies.</p>

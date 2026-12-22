@@ -238,9 +238,9 @@ per point, the sum over species whose share rose of (p(i,t) − p(i,t−1))². T
 <tr><td>Top-1 peak</td><td>Highest count reached by any one species.</td><td>Figs 5–6, Tables A2–A9</td></tr>
 <tr><td>Length vs lifespan</td><td>Species with lifespan &gt; 1 record point and length 3–150: number, median lifespan (record points),
 Spearman ρ(length, lifespan).</td><td>Fig 7</td></tr>
-<tr><td><b>Reaction classes</b></td><td>Every bound (active, passive) pair in each 100k checkpoint, weighted by how many times it is bound (nobs). Each pair is
+<tr><td><b>Reaction classes</b></td><td>Every bound (side 1, side 0) pair in each 100k checkpoint, weighted by how many times it is bound (nobs). Each pair is
 reacted once in vitro (mutation off, ≤ 1001 steps), with the flip reaction and the two self-reactions; the first product only.
-Repl1/Repl2: copies of the active/passive among {{active out, passive out, product}} exceed the inputs. Replicating = Repl1 or Repl2.
+Repl1/Repl2: copies of side 1/side 0 among {{side 1 out, side 0 out, product}} exceed the inputs. Replicating = Repl1 or Repl2.
 Parasitic = one molecule is copied and the other is copied neither in this reaction nor in the flip reaction. Mutual = each side is copied in the reaction or its flip.
 Hypercycle = mutual, with neither molecule a self-replicator. Shares of observed reactions, pooled over a world's checkpoints.</td><td>Figs 10–11</td></tr>
 <tr><td>Toggles</td><td><code>^</code> executions per observed reaction (reactions ending in &lt; 1001 steps), nobs-weighted.</td><td>Fig 12</td></tr>

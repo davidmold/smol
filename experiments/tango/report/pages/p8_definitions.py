@@ -19,11 +19,16 @@ def groups(B):
              "<code>I2R2W2F2</code>: every pointer toggleable, i.e. the unmodified chemistry. Called “the control” in the "
              "exploratory per-founder reports and “standard” in the confirmatory contrasts.",
              "docs/tango_confirmatory.md, Founders and their I–R levels"),
-            ("active-passive", "Active and passive",
-             "Of a bound pair, the <b>active</b> is the molecule whose alignment starts later (on a tie at 0, the initiator). "
-             "Execution starts at the alignment start on the active, and every pointer starts on the active's strand "
-             "(a pointer fixed on the partner starts on the passive). The other molecule is the <b>passive</b>, also “the "
-             "partner”.",
+            ("sides", "Side 1 and side 0",
+             "Of a bound pair, <b>side 1</b> is the molecule whose alignment starts later (on a tie at 0, the initiator). "
+             "Execution starts at the alignment start on side 1, and every pointer starts on side 1's strand "
+             "(a pointer fixed on the partner starts on side 0). The other molecule is <b>side 0</b>, also “the "
+             "partner”. Mnemonic: 1 = Initial, 0 = Other; toggling a pointer's side is a boolean not. "
+             "In earlier work these were the ‘active’ and ‘passive’ strings, because the founder replicator was designed so "
+             "that the active string executed and wrote while the passive string was only read; that was dropped for "
+             "‘string1’ and ‘string2’ once it was clear that, after many mutations, the passive string was often executed and "
+             "the active one often read. The data codes keep the old letters: <b>a</b> / <b>p</b> in exec.tsv, "
+             "<b>act</b> / <b>pas</b> in the I–R levels and rmix classes.",
              "Stringmol chemistry (smol spec); TANGO_PLAN.md, T0"),
             ("founder", "Founder",
              "The molecule a world is seeded with: a block of 121 copies at the start. Founders: orig (the original seed), "
@@ -71,9 +76,9 @@ def groups(B):
              "TANGO_PLAN.md, I-R level per seed, measured in vitro; irmap/irmap_&lt;founder&gt;.tsv"),
             ("measured-level", "Strand use in arena reactions (exec.tsv)",
              "Which strands I and R were on in the reactions that made placed exact copies in the arena, read from exec.tsv's I "
-             "and R codes (a = active, p = passive, m = R visited both strands during the reaction), not from the founder in vitro. "
-             "Only the confirmatory runs have exec.tsv. Example: P16's <code>I2R2W2F2</code> survivors copy with I and R on the "
-             "active (same/act) in 0.999 of exact copies, where the founder in vitro measures other/act.",
+             "and R codes (a = side 1, p = side 0, m = R visited both strands during the reaction), not from the founder in vitro. "
+             "Only the confirmatory runs have exec.tsv. Example: P16's <code>I2R2W2F2</code> survivors copy with I and R on "
+             "side 1 (same/act) in 0.999 of exact copies, where the founder in vitro measures other/act.",
              "docs/tango_confirmatory.md, Post-hoc note"),
             ("populations", "Populations",
              "The sets of worlds the report's charts are computed over (simon3, partial, is outside all of them):"
@@ -158,68 +163,68 @@ def groups(B):
              "products. copies.tsv logs only reactions that released a product.",
              "net_family.py; t2_analysis.py docstring"),
             ("exec-codes", "exec.tsv and its codes",
-             "Written by the switch <code>EXECLOG 1</code> (confirmatory runs and the t2x resumes): per (active, passive, product, "
+             "Written by the switch <code>EXECLOG 1</code> (confirmatory runs and the t2x resumes): per (side 1, side 0, product, "
              "code), the strands of I, R and W during “the copy instructions that built it” (the <code>=</code> that read a "
-             "symbol since the binding or the previous product), and the strand <code>%</code> cut. Codes: <b>a</b> = the "
-             "active's strand, <b>p</b> = the passive's, <b>m</b> = both during the reaction, <b>–</b> = no copy instruction ran. "
+             "symbol since the binding or the previous product), and the strand <code>%</code> cut. Codes: <b>a</b> = "
+             "side 1's strand, <b>p</b> = side 0's, <b>m</b> = both during the reaction, <b>–</b> = no copy instruction ran. "
              "R's code records every strand R visited, not where the product was read, so R <b>m</b> does not mean a product "
              "assembled from both strands.",
              "TANGO_PLAN.md, EXECLOG; docs/tango_confirmatory.md, Post-hoc note"),
             ("executor", "Executor (copier)",
-             "The molecule whose code made the copy: with exec.tsv, the molecule on I's strand (I = a: the active, p: the "
-             "passive); copies with I mixed or none have no executor and are left out of copier shares and graph edges. "
-             "Without exec.tsv (the <b>copier rule</b>): the passive under I0, else the active (a toggleable I starts on the "
-             "active; copies.tsv cannot show an executed <code>^A</code>).",
+             "The molecule whose code made the copy: with exec.tsv, the molecule on I's strand (I = a: side 1, p: side 0);"
+             " copies with I mixed or none have no executor and are left out of copier shares and graph edges. "
+             "Without exec.tsv (the <b>copier rule</b>): side 0 under I0, else side 1 (a toggleable I starts on "
+             "side 1; copies.tsv cannot show an executed <code>^A</code>).",
              "t2_analysis.py docstring (changes of 15–16 Dec 2026); net_family.py"),
-            ("a-bound", "Share of copies whose active carries ^A",
-             "For toggleable-I conditions without exec.tsv: the share of late copies whose active carries <code>^A</code>. "
+            ("a-bound", "Share of copies whose side 1 carries ^A",
+             "For toggleable-I conditions without exec.tsv: the share of late copies whose side 1 carries <code>^A</code>. "
              "Carrying is not executing, and I can also reach the partner by a <code>&gt;</code> move without <code>^A</code> "
-             "(P16 WORLD3 RND09, page 9), so this share does not bound the copies misattributed to the active.",
+             "(P16 WORLD3 RND09, page 9), so this share does not bound the copies misattributed to side 1.",
              "t2_analysis.py docstring"),
             ("cut-release", "Cut release",
              "A placed product equal to a reactant that was never written in the reaction: a piece of a reactant cut loose, e.g. "
-             "a dimer's half, or the whole active cut at 0. The analysis rule counts it as an exact copy; copies with no copy "
+             "a dimer's half, or the whole side 1 molecule cut at 0. The analysis rule counts it as an exact copy; copies with no copy "
              "instruction (I –) have no executor. An exploratory check excluding cut releases moved no C3 effect by more than "
              "0.002.",
              "docs/tango_confirmatory.md, Post-hoc note; rmix/README.md, C3 sensitivity"),
             ("dominant-executors", "Dominant executors",
              "In a 10k-step window of exec.tsv, the executors in order of exact copies made, until they cover ≥ 50% of the "
-             "world's exact copies, at most 40. Deviation from net_family: copies with I mixed or none are attributed to the "
-             "active.",
+             "world's exact copies, at most 40. Deviation from net_family: copies with I mixed or none are attributed to "
+             "side 1.",
              "rmix/README.md (survey.py); rmix/death/README.md"),
             ("rmix-classes", "Partner-copier, self-copier, cut (rmix)",
              "Classes of a dominant executor from its in-vitro trace with a copy of itself (POINTERS 2222, seeds 1–3; with its "
              "most frequent partner if the self trace gives no exact copy): <b>pas</b> partner-copier, every product symbol read "
-             "from the passive; <b>act</b> self-copier, every symbol read from the active; <b>cut</b>, some or all of the product "
+             "from side 0; <b>act</b> self-copier, every symbol read from side 1; <b>cut</b>, some or all of the product "
              "never written. World call: partner-copying if pas ≥ 0.8 of the pas and act copies, self-copying if ≤ 0.2.",
              "rmix/README.md, All 35 survivors"),
             ("first-pass", "R-mixed first pass",
-             "In the executor's copy reaction, loop 1 runs with R on the active (in-place rewrites that walk W to the active's "
-             "end), then <code>^B</code> moves R to the passive and loop 2 appends the passive's symbols. The original founder "
+             "In the executor's copy reaction, loop 1 runs with R on side 1 (in-place rewrites that walk W to side 1's "
+             "end), then <code>^B</code> moves R to side 0 and loop 2 appends side 0's symbols. The original founder "
              "has no first pass (its <code>^B</code> comes before any <code>=</code>).",
              "rmix/README.md; rmix/death/README.md"),
             ("fp-classes", "First-pass classes",
              "From a trace with the executor itself (<code>firstpass.py</code>; a counted <code>=</code> has R inside its strand): "
-             "<b>firstpass</b>: ≥ 1 <code>=</code> with R on the active before the switch, ≥ 1 after, switch <code>^B</code>; "
+             "<b>firstpass</b>: ≥ 1 <code>=</code> with R on side 1 before the switch, ≥ 1 after, switch <code>^B</code>; "
              "<b>noFP</b>: switch <code>^B</code> with no <code>=</code> before it (founder-like); <b>noB</b>: R never reaches "
-             "the passive; <b>nocopy</b>: no counted <code>=</code>; <b>otherSw</b>: another switch. A world is R-mixed if "
+             "side 0; <b>nocopy</b>: no counted <code>=</code>; <b>otherSw</b>: another switch. A world is R-mixed if "
              "firstpass executors make ≥ half its listed executors' exact copies.",
              "rmix/death/README.md"),
         ]),
         ("Reaction classes (in vitro)", [
             ("reaction-classes", "Reaction classes",
-             "Each observed productive (active species, passive species) pair is reacted in vitro under the world's condition "
+             "Each observed productive (side 1 species, side 0 species) pair is reacted in vitro under the world's condition "
              "(smol-react, MAXSTEPS 1001, mutation off, seeds 1–5, both directions per seed). Repl1 / Repl2: copies of the "
-             "active / passive among the final reactants and all products exceed the inputs. The 2021 definitions (Stepney & "
+             "side 1 / side 0 among the final reactants and all products exceed the inputs. The 2021 definitions (Stepney & "
              "Hickinbotham's Rstringmol reaction_type.R). Each seed classifies the pair; the pair's products are split over "
              "classes by the share of seeds. Shares are of classified products in the window.",
              "t2_analysis.py docstring (Reaction classes)"),
             ("class-self", "self (class)",
-             "Active and passive are the same species and the reaction replicates.",
+             "Side 1 and side 0 are the same species and the reaction replicates.",
              "t2_analysis.py docstring"),
             ("parasitic", "parasitic (class)",
              "Different species; one side is replicated by the other and not in return: (Repl2 and not (Repl1 or flip.Repl2)) "
-             "or (Repl1 and not (Repl2 or flip.Repl1)), with the flip reaction (passive initiating).",
+             "or (Repl1 and not (Repl2 or flip.Repl1)), with the flip reaction (side 0 initiating).",
              "t2_analysis.py docstring"),
             ("parasitic-kinds", "Parasitic share by family: cross-family and same-family",
              "Parasitic reactions split by the pair's normalised edit distance: <b>cross-family</b> if &gt; 0.25, "
@@ -229,8 +234,8 @@ def groups(B):
             ("parasitic-mechanism", "Machinery parasitism and catalytic self-copying",
              "A parasitic copy (2021 test unchanged) split by whose code ran, from exec.tsv: <b>machinery</b> if the partner R's "
              "code built the copy of P, <b>catalytic</b> if P's own code did (R bound, possibly also read); <b>mixed</b> if the copy instructions ran on both strands or none ran. The 2021 "
-             "branches <b>para1</b> (the copied P is string1, the active) and <b>para2</b> (string2, the passive) match catalytic "
-             "and machinery only when the active's code runs; with I starting on the partner (I0) they swap. Measured only for "
+             "branches <b>para1</b> (the copied P is string1, side 1) and <b>para2</b> (string2, side 0) match catalytic "
+             "and machinery only when side 1's code runs; with I starting on the partner (I0) they swap. Measured only for "
              "the 12 property-card runs (page 4, page 7).",
              "cards/parasitism.md sections 1.2–1.3, 3"),
             ("mutual", "mutual (class)",
@@ -333,12 +338,12 @@ SEVERAL = [
     ("self",
      "<b>in-vitro class “self”</b>: a same-species reaction that replicates (<a href=\"#class-self\">class</a>); "
      "<b>measured self share</b>: copies whose executor's species is the product's (<a href=\"#measured-self\">C3</a>); "
-     "<b>self-copier</b> (rmix): an executor whose product is read from the active, i.e. same/act "
+     "<b>self-copier</b> (rmix): an executor whose product is read from side 1, i.e. same/act "
      "(<a href=\"#rmix-classes\">rmix</a>); <b>self-copy</b> (T1): passes T1 with a copy of itself (<a href=\"#t1-viable\">T1</a>). "
      "An other/act executor copying a partner of its own species counts as “self” in the first two and as a partner-copier "
      "in the third."),
     ("copier",
-     "the <b>executor</b> measured from exec.tsv, or the <b>copier rule</b> (passive under I0, else active) where there is no "
+     "the <b>executor</b> measured from exec.tsv, or the <b>copier rule</b> (side 0 under I0, else side 1) where there is no "
      "exec.tsv (<a href=\"#executor\">executor</a>)."),
     ("exact copy",
      "with exec.tsv: equal to the molecule on R's strand; without: equal to either reactant; either way includes "

@@ -234,10 +234,10 @@ species in the three C3 windows, from exec.tsv):
 in-vitro level is other/act. For P16, C3 therefore compares an other/act condition with a standard whose survivors copy same/act.</li>
 <li><b>Original</b> <code>I2R2W2F2</code> survivors: exec.tsv codes R as mixed in 0.846 of 2,530,742 copies (pure other/act 0.072).
 exec.tsv's R code records every strand R visited, not where the product was read. Traced in vitro (rmix probe), R first passes over
-the active, rewriting each symbol in place, then <code>^B</code> moves R to the passive and every product symbol is read from the passive.</li>
+side 1, rewriting each symbol in place, then <code>^B</code> moves R to side 0 and every product symbol is read from side 0.</li>
 <li><b>rmix survey</b> of all 35 original standard survivors (17 Dec): 31 mainly copy their partner, 3 mainly copy themselves
 (WORLD1 RND23, RND29, RND33), WORLD3 RND31 has no copiers (all its listed exact copies are cut releases). Unreconciled: WORLD1 RND23's
-executors in the window ending at 2M have no R on the passive, while its value pooled over the three C3 windows is 0.88 R on the passive.</li>
+executors in the window ending at 2M have no R on side 0, while its value pooled over the three C3 windows is 0.88 R on side 0.</li>
 <li><b>Cut releases</b>: the analysis rule counts as an exact copy any placed product equal to the molecule on R's strand, including a
 piece of a reactant cut loose without being written. Those with no copy instruction were already left out; the rest are checked below.</li>
 </ul></td></tr>
@@ -252,7 +252,7 @@ They were computed afterwards with the frozen interval code (marked † above): 
 <h3>Sensitivity check: C3 without cut releases</h3>
 {B.scope("Exploratory", "Confirmatory runs", "orig, sr4, P16", "203 survivors", "C3 windows")}
 <p class="note">Exploratory, 17 Dec, after the results; changes no test or decision (<code>experiments/tango/rmix/</code>, “C3 sensitivity”).
-The C3 endpoints recomputed for orig, sr4 and P16 (203 survivors) with every (condition, active, passive, product) combination dropped
+The C3 endpoints recomputed for orig, sr4 and P16 (203 survivors) with every (condition, side 1, side 0, product) combination dropped
 that smol-react (seeds 1–3) shows as a cut release on every seed that made it. With nothing dropped the code reproduces
 <code>worlds.tsv</code> in all 203 worlds. Dropped: 128,310 of 17.9M copies (0.7%). S16's C3 tests are not testable and were not recomputed.</p>
 <div class="cols">
