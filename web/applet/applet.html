@@ -107,6 +107,11 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .prod .mono{overflow-wrap:anywhere}
 .tag{font-size:13px;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
 .linkish{background:none;border:0;padding:0;color:var(--pR);cursor:pointer;text-decoration:underline;font-size:14px}
+.sacts{display:inline-flex;flex-wrap:wrap;gap:6px}
+.mini{min-height:32px;padding:0 10px;border-radius:5px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font:14px "IBM Plex Sans",system-ui,sans-serif;white-space:nowrap}
+.mini:hover{border-color:var(--mute)}
+.mini:focus-visible{outline:2px solid var(--pR);outline-offset:2px}
+.mini.done{border-color:var(--pF);color:var(--pF)}
 </style>
 <section class="band" style="padding-bottom:8px">
   <h2 class="sec">Binding</h2>
@@ -163,11 +168,11 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 
 <style>
 .tapes{display:grid;gap:22px}
-.tape h2{font-size:17px;margin:0 0 8px;font-weight:600}
+.tape h2{user-select:none;font-size:17px;margin:0 0 8px;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .tape h2 span{color:var(--mute);font-weight:400}
 .cells{display:flex;flex-wrap:wrap;row-gap:6px;font-family:"IBM Plex Mono",ui-monospace,monospace}
 .c{width:20px;display:grid;grid-template-rows:repeat(4,14px) 28px;text-align:center}
-.c i{font-style:normal;font-size:13px;line-height:14px;font-weight:600;border-radius:3px;margin:0 1px}
+.c i{user-select:none;font-style:normal;font-size:13px;line-height:14px;font-weight:600;border-radius:3px;margin:0 1px}
 .c i.I{background:var(--pI);color:var(--bg)}.c i.R{background:var(--pR);color:var(--bg)}.c i.W{background:var(--pW);color:var(--bg)}.c i.F{background:var(--pF);color:var(--bg)}
 .c i.lk{border-radius:0;box-shadow:0 0 0 1.5px var(--ink)}
 .c i.g{background:none;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
@@ -359,6 +364,45 @@ function run(fromUser) {
   if (fromUser) play();
 }
 
+// Copy a strand or product as a plain string, or load it into molecule A or B.
+function strActs(s) {
+  if (!s) return "";
+  const v = esc(s);
+  return `<span class="sacts"><button type="button" class="mini" data-sa="copy" data-s="${v}" title="Copy this string to the clipboard">Copy</button><button type="button" class="mini" data-sa="a" data-s="${v}" title="Put this string in molecule A and run">Use as A</button><button type="button" class="mini" data-sa="b" data-s="${v}" title="Put this string in molecule B and run">Use as B</button></span>`;
+}
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); return true; } catch (e) {}
+  const ta = document.createElement("textarea");
+  ta.value = s; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+// Selecting symbols on a tape by hand copies them as one plain string (no spaces or line breaks).
+document.addEventListener("copy", e => {
+  const sel = getSelection();
+  if (!sel.rangeCount || !$("tapes").contains(sel.getRangeAt(0).commonAncestorContainer)) return;
+  const s = sel.toString().replace(/[\s ]+/g, "");
+  if (!s) return;
+  e.clipboardData.setData("text/plain", s);
+  e.preventDefault();
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-sa]");
+  if (!b) return;
+  const s = b.dataset.s;
+  if (b.dataset.sa === "copy") {
+    const ok = await copyText(s);
+    b.textContent = ok ? "Copied" : "Copy failed"; b.classList.toggle("done", ok);
+    setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1400);
+    return;
+  }
+  $(b.dataset.sa).value = s;
+  run(true);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
 function nameOf(s) { return s === res.A && s === res.B ? "copy of A and B" : s === res.A ? "copy of A" : s === res.B ? "copy of B" : "new molecule"; }
 
 function binding() {
@@ -378,7 +422,7 @@ function summary() {
   $("sum").innerHTML = items.map(([k, v], i) => `<div><div class="k">${k}</div><div class="v${i === 2 ? " s" : ""}">${esc(v)}</div></div>`).join("");
   const madeAt = [];
   states.forEach((s, i) => s.made.forEach(m => madeAt.push([m, i])));
-  $("prods").innerHTML = (madeAt.length ? madeAt.map(([m, i]) => `<div class="prod"><span class="tag">${esc(nameOf(m))}</span><span class="mono">${esc(m)}</span><button class="linkish" data-k="${i}">step ${states[i].t}</button></div>`).join("") : '<div class="k">No product.</div>')
+  $("prods").innerHTML = (madeAt.length ? madeAt.map(([m, i]) => `<div class="prod"><span class="tag">${esc(nameOf(m))}</span><span class="mono">${esc(m)}</span><button class="linkish" data-k="${i}">step ${states[i].t}</button>${strActs(m)}</div>`).join("") : '<div class="k">No product.</div>')
     + (res.truncated ? '<div class="k">The trace shows the first 20,000 steps only.</div>' : "");
 }
 
@@ -439,7 +483,7 @@ function tape(str, side, s, prev, bind, title) {
     if (prev !== null && ch && prev[i] !== ch) cls += " new";
     cells.push(`<span class="${cls}" title="${i}">${lanes}<b>${ch ? esc(ch) : "&nbsp;"}</b></span>`);
   }
-  return `<div class="tape"><h2>${title} <span>· ${str.length} symbols</span></h2><div class="cells">${cells.join("")}</div></div>`;
+  return `<div class="tape"><h2><span style="color:inherit;font-weight:600">${title} <span>· ${str.length} symbols at this step</span></span>${strActs(str)}</h2><div class="cells">${cells.join("")}</div></div>`;
 }
 
 // Diagram: the executing strand on top, the partner below; each pointer is a marker that glides
