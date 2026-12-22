@@ -1,37 +1,120 @@
 # Mechanism probe (exploratory, Dec 2026)
 
-A mechanism-based alternative to QNN for innovation: classify the productive reactions of a world by
-what the reaction does (whose code runs, what is read, where it is written, symbols per loop pass,
-what is cut, the product relative to the inputs), and count mechanism types that establish
-themselves. Steps 1 and 2 of the plan of 22 Dec 2026 (probe and validation); not yet run on the
-exploratory Tango worlds, and not in the report. Builds on `docs/mechanisms.md` (M1, M3).
+Steps 1 and 2 of the plan of 22 Dec 2026 (probe and validation). Not yet run on the exploratory
+Tango worlds, and not in the report. Builds on `docs/mechanisms.md` (M1, M3).
+
+## smol-mech: classifying reactions by mechanism
+
+### Purpose
+
+QNN measures how much the population churns, not whether anything new in kind appears. smol-mech
+is the first part of a measure based on mechanisms. It classifies the reactions that make
+products in a run by *what the reaction does*:
+- whose code runs;
+- which strand is read and which is written;
+- how many symbols each loop pass copies;
+- which pointers are switched between strands;
+- what the product is compared with the two inputs;
+- how the reaction ends.
+
+We can then count mechanism types that appear and establish themselves over a run. It works on
+existing runs and needs no new logging.
+
+### Why existing runs are enough
+
+A reaction's behaviour is fixed by three things: the two sequences, the chemistry settings, and
+the random draws (label searches and `?` tests). Runs already record the first two:
+- `copies.tsv`, or `exec.tsv` where present, lists every reaction that made a product, with the
+  two species and the number of products, per 1,000 steps;
+- `species.tsv` gives every species' sequence;
+- `run.conf` gives the chemistry, including the pointer condition.
+
+So we can take any logged reaction and run it again outside the grid. For the random draws we use
+several seeds.
+
+### How it works
+
+**1. Choosing reactions.** A Python driver (`mechprobe.py`) splits the run into windows of
+500,000 steps. In each window it ranks the pairs of species that reacted by how many products
+they made. It takes pairs from the top until they account for 95% of the window's products, or a
+cap is reached.
+
+**2. Same chemistry as the run.** smol-mech reads the run's own `run.conf` and sets up the
+chemistry exactly as the simulator does: pointer condition, deletion rule, instruction language,
+and the rest. One deliberate difference: mutation is off, so we see the mechanism rather than
+copying errors. Features it doesn't support (two-sided reactions, strand copying, translation,
+cell energy, lysis, vesicles) make it stop with an error rather than give wrong answers.
+
+**3. Same roles as the run.** In the world, the molecule whose binding alignment starts later
+becomes side 1, the one whose pointers start on its own string. smol-mech works out the alignment
+in the same way and checks that the logged side 1 molecule comes out as side 1. If it can't, it
+flags the pair instead of running it. In the 560 worlds checked, this never happened.
+
+**4. Same engine as the run.** The replay calls the simulator's own single-step function, the
+same code the world uses, not a reimplementation. Each pair is run 5 times with seeds 1 to 5 (a
+fresh generator for each run), up to 20,000 steps.
+
+**5. Recording what happens.** At every step it records:
+- the instruction executed and which strand it was read from;
+- the strand each of the four pointers (I, R, W, F) is on;
+- each copy (`=`), with the strand read and the strand written;
+- backward jumps of the instruction pointer, which count loop passes;
+- `^` instructions that move a pointer to the other strand;
+- products as they are cut off;
+- how the reaction ends: normally, or with side 1 or side 0 destroyed.
+
+For each product it also computes the four-letter strand code that `exec.tsv` records in the
+world, using the same rule. This lets us check the replay against what actually happened.
+
+**6. Turning a trace into a mechanism key.** Each replay is reduced to a short key with six parts:
+
+| Part | Meaning | Example |
+|---|---|---|
+| Code path | Which strands the code ran on, in order | `a` (side 1's own code), `p` (side 0's), `apa` (switched and switched back) |
+| Copy modes | Strand read, then strand written, for each copy | `pa`: read side 0, write onto side 1. `aa`: side 1 copies itself. |
+| Symbols per pass | Copies per loop pass, binned 0 / 1 / 2 / 3+ | `pp2` is an unrolled loop copying 2 symbols per pass |
+| Toggles | Pointers a `^` moved to the other strand | `togF`, or `tog-` for none |
+| Product | What came out | `A` copy of side 1, `P` copy of side 0, `frag` other, `long` longer than both inputs |
+| End | How the reaction ended | `done`, `actx` / `pasx` (side 1 / side 0 destroyed) |
+
+A pair's key is the one it gives most often over the 5 seeds. We also record how many seeds gave
+that key, which shows whether the mechanism is reliable or depends on chance.
+
+Example: `Ia|aa|pp2|tog-|A|done` reads as: side 1's code runs; it reads and writes its own
+strand, copying 2 symbols per pass; no pointer switches strand; the product is a copy of side 1;
+the reaction ends normally. In other words, an unrolled self-copier that uses its partner only as
+a catalyst.
+
+(The letters `a` / `p` and `act` / `pas` are data codes for side 1 / side 0, kept to match
+`exec.tsv`.)
+
+### Limits
+
+- It sees what a pair of species does, not what happened in each reaction on the grid. Reactions
+  cut short when a bound pair decays aren't reproduced.
+- It covers only reactions that made a product. Reactions that made nothing are recorded only in
+  checkpoints, every 100,000 steps.
+- The key is a first version. Some parts may split one mechanism in two. For example, a `^` that
+  has no effect on the product would still make a different key. A knockout test (remove the `^`,
+  see whether the product changes) is planned to settle this.
+- The pointer condition limits which keys are possible. For example, with R fixed on side 0, `pa`
+  is the only copy mode. So counts should be compared within a condition, not across conditions.
+- It is exploratory and not part of any frozen analysis.
 
 ## Files
 
-- `src/bin/smol-mech.rs`: replays `tag actseq passeq` lines under a run's own config (mutation
-  off), K seeds per pair, the logged active kept active (roles as `World::bind`), and prints per
-  reaction: products (A, P or nLEN), each product's exec.tsv letters computed exactly as EXECLOG
-  does, the I path, copy modes, `=` count, loop passes, toggled pointers, opcode counts, and the end.
-  A new binary: no existing output changes.
-- `mechprobe.py WORLD SMOL_MECH OUT [--window 500000 --cover 0.95 --cap N --seeds 5]`: per window,
-  the productive (act, pas) pairs by products (exec.tsv if present, else copies.tsv), taken in
-  order until 95% of products or N pairs; replays them; writes `OUT.pairs.tsv` (modal key, seed
-  stability, replay codes, in-world codes) and `OUT.windows.tsv` (coverage).
+- `src/bin/smol-mech.rs`: `smol-mech CONF [--seeds K] [--seed0 S] [--maxsteps N] < PAIRS`, with
+  PAIRS lines `tag act_seq pas_seq`. Prints one TSV row per (pair, seed): products (A, P or nLEN),
+  each product's exec.tsv letters, the code path, copy modes, `=` count, loop passes, toggled
+  pointers, opcode counts, the end, and whether each input was changed. A new binary: no existing
+  output changes.
+- `mechprobe.py WORLD SMOL_MECH OUT [--window 500000 --cover 0.95 --cap N --seeds 5]`: the driver
+  (step 1 above); writes `OUT.pairs.tsv` (modal key, seed stability, replay codes, in-world codes)
+  and `OUT.windows.tsv` (coverage).
 - `validate.py DIR`: agreement with exec.tsv, coverage, stability, keys per founder and condition.
 - `check_vs_react.py`: gate, smol-mech's products equal smol-react `--steptrace`'s.
+- `run_conf.sh`, `gate.sh`: the aida launchers for the step 2 run and the gate.
 - `mechpilot.py`: the first pilot (top 25 pairs, smol-react per call); superseded.
-
-## Mechanism key (first cut)
-
-`I<path>|<copy modes>|pp<symbols per pass>|tog<pointers toggled>|<product relation>|<end>`
-- path: sides I ran on, collapsed (`a` the active's own string, `p` the passive's);
-- copy modes: (R side, W side) of `=` that read a symbol, e.g. `pa` = read the passive, write own;
-- symbols per pass: `=` count / backward jumps of I, binned 0, 1, 2, 3+;
-- toggled: pointers whose side a `^` changed;
-- product relation: A (copy of the active), P (of the passive), frag (other, not longer than both
-  inputs), long (longer than both), `-` none;
-- end: done, actx / pasx (active / passive destroyed), max.
-A pair's key is its modal key over 5 seeds.
 
 ## Step 2 results: 560 confirmatory worlds (t2c, 0-2M, 500k windows, cap 1000 pairs)
 
@@ -54,16 +137,18 @@ Run on aida, `~/mechpilot/v1` (binary `~/smol-mech`, separate checkout), about 2
 | all | | 560 | 0.781 | 0.969 | 1.000 | 0.926 | |
 
 - coverage: share of products in replayed pairs; exact: share of in-world products whose (kind,
-  I R W cut) the replay also makes (copies with 1-2 substitutions count as exact copies); code:
-  exec letters alone; stable: share of replayed products whose pair gives the same key on all 5
-  seeds; keys >= 1%: keys with at least 1% of the pooled covered products.
+  strand code) the replay also makes (copies with 1-2 substitutions count as exact copies); code:
+  the strand code alone; stable: share of replayed products whose pair gives the same key on all
+  5 seeds; keys >= 1%: keys with at least 1% of the pooled covered products.
 - Role failures: none.
 - The exact mismatches are mostly in-world products that are neither input nor a 1-2 substitution
   copy, where the replay makes an exact copy: mutated copies (mutation is off in the replay).
 - Gate against smol-react: 2,157 of 2,160 reactions equal (12 worlds, one per founder and
-  condition, 60 pairs, 3 seeds). The 3 differences are one passive-active pair whose replay depends
-  on the draws; smol-react seeds once per file and reacts a with a before a with b, so its draws
-  for that reaction differ. Self-pairs and draw-free pairs match exactly.
+  condition, 60 pairs, 3 seeds). The 3 differences are one mixed pair (two different species)
+  whose outcome depends on the draws; smol-react seeds once per file and reacts a with a before a
+  with b, so its draws for that reaction differ. Self-pairs and draw-free pairs match exactly.
+- The 2-symbols-per-pass (unrolled) copy loop holds about 20-35% of products in every I2R1W2F2
+  and I2R2W2F2 condition.
 
 ## Open points before the full run
 
