@@ -128,6 +128,15 @@ tools (`/opt/smol/tools`); the run directory is mounted at `/work`.
 to the findings (`docs/findings.md`), experiment index, switches and tools. The notes are a
 working lab book, so they mention the machines and storage the runs used.
 
+**Terminology: side 1 and side 0.** The two molecules of a bound pair are **side 1** (mnemonic:
+1 = Initial, the molecule execution and pointers start on) and **side 0** (0 = Other, the
+partner), so toggling a pointer's side is a boolean not. Earlier work called them ‘active’ and
+‘passive’, then ‘string1’ and ‘string2’, because after many mutations the ‘passive’ string is
+often executed and the ‘active’ one read. Published pages use side 1 / side 0 (changed 22 Dec
+2026). Older notes in `docs/*.md`, code identifiers and data codes keep the old names: `a` / `p`
+in `exec.tsv`, the I–R levels `same/act`, `other/act`, `other/pas`, `same/pas`, and the rmix
+classes `act` / `pas`. Check new published text for ‘active’ / ‘passive’ before it goes out.
+
 ## Licence
 
 GPL-3.0-or-later (see `LICENSE`). smol is a separate program, not derived from Stringmol's code.
