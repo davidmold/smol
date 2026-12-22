@@ -90,6 +90,9 @@ mkdir run && cd run
   every 50k steps.
 - For several cores, add `PHASED 1` and `THREADS 0` to the config: a parallel update whose output
   is identical for any number of threads (`docs/phased_update.md`).
+- In a browser: [Stringmol live](https://davidmold.github.io/smol/live.html) runs a whole world
+  with smol's simulator (compiled to WebAssembly; frames match native `smol` exactly), live and
+  configurable. Source in `web/sim/`.
 
 **Single reactions:**
 
