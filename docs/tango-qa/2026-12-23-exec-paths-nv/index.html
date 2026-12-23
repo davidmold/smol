@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Execution paths: the three non-viable-survivor behaviour types</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>img { max-width: 100%; }</style></head>
+<body><main>
+<h1>Execution paths: the three non-viable-survivor behaviour types</h1>
+<p><b>Asked by:</b> Susan Stepney, 23 Dec 2026. <b>Question:</b> draw a representative execution-path diagram for each
+of the three behaviour types (dimer, truncated copy, in-place overwrite), with all four pointers, compressing stretches
+where pointers move smoothly or regularly so that the changes in pointer behaviour stand out.<br>
+<b>Status:</b> exploratory (descriptive). Script: <code>analyses/exec_paths_compressed.py</code> in the tango-claude
+project (extends <code>exec_paths.py</code>, made for Simon on 22 Dec).</p>
+<p><b>Reactions shown:</b> P16 reacting with itself, the one founder that has all three types: I0R0W2F2 (dimer),
+I0R2W0F0 (truncated copy), I0R0W0F2 (overwrite). In vitro: <code>smol-react --self --seed 1 --steptrace
+--pointers COND</code>, binding forced, mutation off (traces from the 20 Dec probe, smol
+<code>experiments/tango/t2b2/nv_P16S16/traces/</code>). Every seed gives the same outcome in these conditions.</p>
+<p><b>Reading the diagrams.</b> x = symbol position; y = reaction step, downwards. Left = side 1 (the executing
+molecule's own strand), right = side 0 (the partner); a pointer is drawn on whichever strand it is on. The bars at the
+top are the starting strings coloured by opcode. Grey bands are compressed stretches: no pointer changes strand,
+R, W and F move by at most one position per step, and I either walks forward (through the label) or stays in a short
+loop body (the copy loop). Each band keeps 3 steps at either end; dotted lines join the pointer positions across it,
+and the note on the right gives its length and the net moves. Labels mark the instructions that move a pointer to
+the other strand or make R, W or F jump. Pointers at the same position overlap (W under F, R under W in places).</p>
+<p>PDF: <a href="exec_all3.pdf">all three on one page</a>; separately <a href="exec_dimer.pdf">dimer</a>,
+<a href="exec_truncation.pdf">truncation</a>, <a href="exec_overwrite.pdf">overwrite</a>.</p>
+<p><a href="exec_all3.png"><img src="exec_all3.png" alt="all three execution paths"></a></p>
+<h2>What differs between the three</h2>
+<p>All three start the same way: I starts on the partner (I0) and walks through the label, then <code>$</code> moves
+F. They differ at the jumps (steps 36–50):</p>
+<ul>
+<li><b>Dimer (W2, F2):</b> <code>&gt;</code> jumps W on side 1 to its end (16 → 83), and <code>$</code> moves F to side 0.
+The copy loop then reads the partner (R +79) and writes onto side 1's tail (W +79), so side 1 grows to 166. At the
+end, F jumps to the partner's own end, so <code>%</code> cuts nothing off: side 1 is left as AA.</li>
+<li><b>Truncated copy (R2, W0, F0):</b> <code>&gt;</code> sends R to side 0, then P16's <code>^</code> sends it back to
+side 1 at position 16. <code>&gt;</code> jumps W (on side 0) to the partner's end. The loop reads side 1 from position 16
+(R +63) and writes onto the partner's tail (W +63). <code>%</code> releases those 67 symbols: T16.</li>
+<li><b>Overwrite (W0, F2):</b> W is fixed on the partner at 0, and no <code>&gt;</code> moves it (F is still on side 1
+when <code>&gt;</code> runs). The loop reads the partner and writes the partner over itself from position 0 (R and W
+both +79, together). <code>%</code> cuts at the partner's end: nothing new.</li>
+</ul>
+</main></body></html>
