@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatial organisation of parasites: P16 vs the original founder</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+</head>
+<body>
+<main>
+<h1>Spatial organisation of parasites: P16 vs the original founder</h1>
+<p><b>Asked by:</b> Simon Hickinbotham, 23 Dec 2026. <b>Question:</b> P16 floods the arena early.
+Does that stop parasites running around the fringes of blooms? Measure how connected parasites
+are: what share sit isolated from other parasites, and what share have at least one parasite
+neighbour?<br><b>Status: exploratory</b> (not part of the confirmatory contrasts).</p>
+
+<h2>Method</h2>
+<ul>
+<li>Worlds: all surviving I2R2W2F2 confirmatory worlds, both layouts (P16 n = 40, original
+founder n = 35). Time points every 50k steps, 50k&ndash;2M; grid snapshot at each.</li>
+<li>Parasite label (rule B, as in the confirmatory analysis): species pairs from <code>copies.tsv</code>
+in the 10k steps before each time point (top pairs to 95% of products, at most 300), classified in
+vitro with the 2021 definitions (smol-react tango-v1 build, 5 seeds, POINTERS 2222). A species is
+a parasite if at least half the product weight of its classified pairs comes from pairs in which
+it is the parasite. Pairs classified: median 70&ndash;82% of products (P16), 81&ndash;92% (original).
+Rule A (by role in the run: copied by others, makes almost no copies itself) is shown as a cross-check.</li>
+<li>Measures (torus, 8 neighbours): share of parasite cells with at least one parasite neighbour,
+compared with the same number of parasite labels shuffled at random over the occupied cells
+(20 shuffles); fringe enrichment = P(has an empty neighbour | parasite) / P(has an empty
+neighbour | other molecule); cell-weighted mean size of 8-connected parasite clusters.</li>
+</ul>
+<p><img src="parasite_space.png" alt="Parasite spatial measures over time" style="max-width:100%"></p>
+
+<h2>Results (medians across worlds)</h2>
+<ul>
+<li><b>Almost no parasites are isolated, in either founder.</b> About 2% of P16 parasite cells and
+4&ndash;6% of the original's have no parasite neighbour. Random placement of the same number would
+leave 30&ndash;37% (P16) and 9&ndash;17% (original) isolated. Parasites sit in patches: clusters
+of roughly 70&ndash;90 cells (P16) and 115&ndash;180 (original).</li>
+<li><b>Parasites are at the fringe in both founders,</b> more so in the original: parasites border
+an empty cell 1.3&ndash;1.5 times as often as other molecules in P16, 1.6&ndash;1.8 times in the
+original.</li>
+<li><b>The fringe difference is not just occupancy.</b> At matched occupancy (snapshots binned by
+how full the grid is) the original's enrichment stays higher up to 90% occupancy (e.g. 0.85&ndash;0.90
+full: 1.71 original vs 1.33 P16). Within original worlds, fringe enrichment does not change as
+the grid fills (median within-world Spearman &rho; = 0.00, 34 worlds).</li>
+<li><b>Parasite share falls as original worlds fill:</b> within every one of 34 original worlds,
+parasite share and occupancy are negatively correlated over time (median &rho; = &minus;0.58).
+This is confounded with time: resistance may simply evolve as the run goes on.</li>
+<li>In the few original snapshots at least 95% full (24 snapshots), parasites are rare (1.8% of
+molecules) and more often isolated (28%). Small sample.</li>
+</ul>
+<h2>Caveats</h2>
+<ul>
+<li>The connectedness ratio (observed / shuffled) has a ceiling when parasites are common: in the
+original, where about a third of molecules are parasites, random placement already gives about
+0.9, so the ratio cannot exceed about 1.1. The isolated-share comparison above is the fairer one.</li>
+<li>The two parasite labels disagree for P16: rule A labels only 1&ndash;2% of P16 molecules as
+parasites (P16's replicators mostly copy themselves while bound to relatives), rule B 13&ndash;15%.
+For the original founder they agree (about 30&ndash;40%).</li>
+<li>One run per world per time point, observational. Founder and density are confounded; only a
+manipulation (see the wish list, item A1) can separate them.</li>
+</ul>
+<p>Scripts (tango-claude project): <code>analyses/parasite_space.py</code> (labels and measures),
+<code>analyses/parasite_space_plot.py</code> (figure). Data: <code>out/par/parasite_space.tsv</code>.</p>
+<p><a href="../">All Q&amp;A pages</a></p>
+</main>
+</body>
+</html>
