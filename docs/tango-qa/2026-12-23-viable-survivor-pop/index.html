@@ -8,7 +8,7 @@
 <p><b>Asked by:</b> Susan Stepney, 23 Dec 2026. <b>Question:</b> make the same plots as for the
 <a href="../2026-12-23-nv-survivor-pop/">non-viable survivors</a> (linear scale, 1M steps) for the 36 viable conditions,
 as three PDFs to fit on three pages.<br>
-<b>Status:</b> exploratory (descriptive). simon3 excluded. Script: <code>analyses/v_survivor_pop.py</code> in the
+<b>Status:</b> exploratory (descriptive). simon3 excluded. Scripts: <code>analyses/v_survivor_pop.py</code> (<code>founder</code> argument for six colours) and <code>analyses/v_survivor_pop_cols.py</code> in the
 tango-claude project.</p>
 <p>All 5,454 runs alive at 2M in a condition where their founder is T1-viable (batches 1–2; orig 71, sr4 1,345,
 sr4pad 1,388, P16 810, S16 829, pi1 1,011). Counts every 1,000 steps from each world's <code>log.txt</code> (aida).
@@ -18,7 +18,19 @@ each panel title gives surviving runs per T1-viable founder (of 40); founders no
 viable sets): sr4 = sr4pad, S16 = pi1, P16, orig. Six separate founder colours could not all be told apart
 (palette check), so S16 and pi1, and sr4 and sr4pad, share a colour here. A per-founder version (one founder per
 column) is possible. Curves are rasterised at 300 dpi inside the PDFs; text and axes stay vector.</p>
-<p>PDFs: <a href="viable_I0_1M.pdf">I0</a>, <a href="viable_I1_1M.pdf">I1</a>, <a href="viable_I2_1M.pdf">I2</a>.</p>
+<h2>Versions</h2>
+<ul>
+<li><b>Six colours, one per founder</b> (matplotlib tableau, Susan's choice: orig blue, sr4 orange, sr4pad red, P16 purple,
+S16 pink, pi1 olive; drawn in the order sr4, sr4pad, S16, pi1, P16, orig, so later ones sit on top):
+<a href="viable_I0_1M_6col.pdf">I0</a>, <a href="viable_I1_1M_6col.pdf">I1</a>, <a href="viable_I2_1M_6col.pdf">I2</a>.</li>
+<li><b>One founder per column</b> (12 conditions × 6 founders per page, same six colours; grey = not T1-viable;
+n/40 = surviving runs): <a href="viable_I0_1M_byfounder.pdf">I0</a>, <a href="viable_I1_1M_byfounder.pdf">I1</a>,
+<a href="viable_I2_1M_byfounder.pdf">I2</a>. Rows run in the same order as the 4 × 3 pages, read across.</li>
+<li><b>Four founder-class colours</b> (below): <a href="viable_I0_1M.pdf">I0</a>, <a href="viable_I1_1M.pdf">I1</a>, <a href="viable_I2_1M.pdf">I2</a>.</li>
+</ul>
+<p><a href="viable_I0_1M_byfounder.png"><img src="viable_I0_1M_byfounder.png" alt="I0 by founder"></a></p>
+<p><a href="viable_I1_1M_byfounder.png"><img src="viable_I1_1M_byfounder.png" alt="I1 by founder"></a></p>
+<p><a href="viable_I2_1M_byfounder.png"><img src="viable_I2_1M_byfounder.png" alt="I2 by founder"></a></p>
 <p><a href="viable_I0_1M.png"><img src="viable_I0_1M.png" alt="I0 viable conditions"></a></p>
 <p><a href="viable_I1_1M.png"><img src="viable_I1_1M.png" alt="I1 viable conditions"></a></p>
 <p><a href="viable_I2_1M.png"><img src="viable_I2_1M.png" alt="I2 viable conditions"></a></p>
