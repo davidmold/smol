@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CEP diagrams: the reaction cycles of the three non-viable-survivor behaviour types</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>img { max-width: 100%; }</style></head>
+<body><main>
+<h1>CEP diagrams: the reaction cycles of the three non-viable-survivor behaviour types</h1>
+<p><b>Asked by:</b> Susan Stepney, 23 Dec 2026. <b>Question:</b> for each of the three behaviour types of non-viable
+survivors, draw CEP diagrams of a typical reaction, using the cases from the CEP design. For the two hypercycle types,
+include the founder reaction first and then the reaction(s) that complete the cycle, in sequence. One PDF per type.<br>
+<b>Status:</b> exploratory (descriptive). Script: <code>analyses/cep_cycles.py</code> in the tango-claude project,
+which reuses the drawing code of <code>analyses/exec_paths_compressed.py</code> (the CEP definition,
+<a href="../2026-12-23-exec-paths-nv/">first page</a>). Cache: <code>analyses/data/cep_cycles.json</code>.</p>
+<p><b>PDFs:</b> <a href="cep_dimer.pdf">dimer hypercycle</a> (2 reactions), <a href="cep_truncation.pdf">truncation
+hypercycle</a> (3 reactions), <a href="cep_overwrite.pdf">in-place overwrite</a> (1 reaction; not a cycle).</p>
+<p><b>Reactions.</b> All P16, A = P16 (83), AA = its dimer (166), T = the 67-symbol truncation (P16 without its first
+16 symbols). Notation: side 1 + side 0 → final side 1 + final side 0 + released product.</p>
+<ul>
+<li>Dimer, I0R0W2F2: A + A → AA + A, then A + AA → AA + A + A.</li>
+<li>Truncation, I0R2W0F0: A + A → A + A + T, then A + T → A + T + A and T + A → T + A + T.</li>
+<li>Overwrite, I0R0W0F2: A + A → A + A.</li>
+</ul>
+<p><b>Sources.</b> Founder self-reactions: the same traces as the CEP design (smol
+<code>experiments/tango/t2b2/nv_P16S16/selfcheck.sh</code>: <code>smol-react --self --seed 1 --steptrace</code>).
+Cycle reactions: <code>nv_P16S16/invitro.sh</code>, <code>smol-react --compat --steptrace</code> (seed 4357), traces
+<code>traces/invitro/trace_pair_P16dimer_I0R0W2F2.txt</code> and <code>trace_pair_P16trunc_I0R2W0F0.txt</code>.
+In vitro: binding forced, mutation off. The script checks each reaction's final strings and product against the
+labels above. The released product is drawn from F's position on F's side, where <code>%</code> cuts (smol
+<code>src/reaction.rs</code>, <code>cleave</code>).</p>
+
+<h2>Dimer hypercycle</h2>
+<p><a href="cep_dimer.png"><img src="cep_dimer.png" alt="CEP diagrams, dimer hypercycle"></a></p>
+<p>Reaction 2 follows the same pointer path as reaction 1, one step later. That is expected, because the code
+running on side 0 is the dimer's first copy of A. The difference is at the end. In reaction 1, F sits at the end of
+side 0 (83), so <code>%</code> cuts nothing off. In reaction 2, side 0 is the 166-symbol dimer, so the same cut at 83
+releases its second half as an A. Meanwhile W has written a copy onto side 1's tail, so side 1 becomes AA.</p>
+
+<h2>Truncation hypercycle</h2>
+<p><a href="cep_truncation.png"><img src="cep_truncation.png" alt="CEP diagrams, truncation hypercycle"></a></p>
+<p>All three reactions have the same shape: R is sent to side 0 and toggled back to side 1 by <code>^</code>, and W
+writes onto side 0's tail. What changes is where R starts on side 1, which is the position it returns to:</p>
+<ul>
+<li><b>A + A:</b> R starts at 16, so the copy leaves out A's first 16 symbols and T is released.</li>
+<li><b>A + T and T + A:</b> R starts at 0 (the step-0 rows of the traces), so the whole of side 1 is copied. A + T
+releases an A and T + A releases a T.</li>
+</ul>
+<p>The start position comes from the binding alignment; I took it from the traces and haven't checked it in the code.
+In A + T the code running is T's, so the walk through the label is shorter (the first compressed stretch ends at step
+19, not 35).</p>
+
+<h2>In-place overwrite</h2>
+<p><a href="cep_overwrite.png"><img src="cep_overwrite.png" alt="CEP diagram, in-place overwrite"></a></p>
+<p>This is not a cycle. W stays on side 0 at position 0 and the copy loop rewrites side 0 over itself, so nothing new
+is made. As the <a href="../2026-12-23-nv-founder-reaction/">founder-reaction page</a> shows, these worlds are carried
+by a one-symbol H→^ mutant that is T1-viable.</p>
+</main></body></html>
