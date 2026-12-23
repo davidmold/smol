@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes of founder self-reaction in the T1-viable conditions</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>img { max-width: 100%; } td, th { padding: 2px 10px; text-align: right; } td:first-child { text-align: left; }</style></head>
+<body><main>
+<h1>Classes of founder self-reaction in the T1-viable conditions</h1>
+<p><b>Asked by:</b> Susan Stepney, 23 Dec 2026 (step 10). <b>Question:</b> classify the founder reactions that occur
+in the viable conditions. Are there more than two (copy to the end of side 1, copy to the end of side 0)? Draw a
+representative CEP diagram for each class, each in a separate PDF.<br>
+<b>Status:</b> exploratory (descriptive, in vitro). Scripts in the tango-claude project:
+<code>analyses/viable_founder_traces.sh</code> (run on aida), <code>analyses/viable_founder_classes.py</code>
+(classification; per-run table <code>analyses/data/viable_founder_classes.tsv</code>), <code>analyses/cep_viable.py</code>
+(diagrams, using the CEP code in <code>exec_paths_compressed.py</code>).</p>
+
+<p><b>Method.</b> I used every T1-viable founder × condition pair (report <code>build.py</code> <code>viable_sets()</code>):
+orig 16, P16 26, S16 28, pi1 28, sr4 36 and sr4pad 36, 170 in total, with simon3 excluded. Each founder's
+self-reaction was traced for seeds 1–20, as in T1 (<code>smol-react MOL 20000 --self --seed S --steptrace --pointers
+DIGITS</code>, the same binary as <code>nv_P16S16/selfcheck.sh</code>; binding forced, mutation off). From each trace:</p>
+<ul>
+<li>where the copy is read (R's side at the <code>=</code> copy steps);</li>
+<li>where it is written (W's side);</li>
+<li>where <code>%</code> cuts (F's side);</li>
+<li>what is released, the final strings, and the ordered pointer events (side changes and R/W/F jumps, the events
+labelled in CEP diagrams).</li>
+</ul>
+
+<h2>Answer</h2>
+<p><b>By destination, there are exactly two classes.</b> In all 3,400 runs, the copy is written onto the end of the
+strand the code is running on, and <code>%</code> cuts it off from that same strand. When I starts on side 1 (I1, I2)
+the copy goes on the end of side 1; when I is on side 0 (I0) it goes on the end of side 0. No viable reaction writes
+onto the other strand. That is what the non-viable dimer does: it writes onto side 1 while running on side 0, and
+then has nothing to cut. This fits the step-1 envelope rule: a condition is viable only if W and F are not fixed on
+the side opposite I's start.</p>
+<p><b>By template, each splits in two, so there are four classes in all.</b> The copy is read either from the strand
+the code is on or from the other strand. In a self-reaction both strands are the same sequence, so the product is the
+same either way. The difference would matter when the partner differs: classes 2 and 4 copy the partner, while
+classes 1 and 3 copy the executing molecule itself. That last point is an inference from the pointer paths and was
+not tested here.</p>
+<table>
+<tr><th>class</th><th>code on</th><th>reads</th><th>writes / cuts</th><th>orig</th><th>P16</th><th>S16</th><th>pi1</th><th>sr4</th><th>sr4pad</th><th>all</th></tr>
+<tr><td>1</td><td>side 1</td><td>side 1 (own strand)</td><td>side 1</td><td>0</td><td>8</td><td>16</td><td>16</td><td>16</td><td>16</td><td>72</td></tr>
+<tr><td>2</td><td>side 1</td><td>side 0 (partner)</td><td>side 1</td><td>16</td><td>16</td><td>8</td><td>8</td><td>8</td><td>8</td><td>64</td></tr>
+<tr><td>3</td><td>side 0</td><td>side 0 (own strand)</td><td>side 0</td><td>0</td><td>2</td><td>4</td><td>4</td><td>4</td><td>4</td><td>18</td></tr>
+<tr><td>4</td><td>side 0</td><td>side 1 (other strand)</td><td>side 0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>8</td><td>8</td><td>16</td></tr>
+</table>
+<p>Counts are founder × condition pairs. Each pair is in the same class in all 20 seeds. I0 is viable only for pi1,
+S16, P16, sr4 and sr4pad. Only sr4 and sr4pad read side 1 from I0 (class 4): in their I0R1 and I0R2 conditions R stays
+on side 1. For S16 and pi1 in I0R2, the <code>&gt;</code> jump moves R to side 0.</p>
+<p><b>Which digit decides the reading side.</b> With R fixed (R0 or R1), R reads the side it is fixed on. With R2
+(toggleable), it depends on the founder's code. orig and P16 in I1/I2 send R to side 0 with their
+<code>^B</code> (class 2). S16, pi1, sr4 and sr4pad have no such toggle and read side 1 (class 1).</p>
+<p><b>Variants within a class</b> change the route, not the outcome:</p>
+<ul>
+<li>In F2 conditions, sr4 and sr4pad toggle F to side 0 and back with <code>^</code> and <code>$</code>.</li>
+<li>Under I0, W2 crosses from side 1 to side 0 at <code>&gt;</code>, while W0 just jumps along side 0.</li>
+<li>P16 in I1R2 toggles R with <code>^</code>.</li>
+</ul>
+<p>The full event lists are in the per-run table.</p>
+<p><b>Seeds.</b> 3,372 of the 3,400 runs release an exact copy and pass the T1 test. The other 28 are all S16 with
+seed 5, in every one of its 28 conditions. Those runs release an 80-symbol near copy instead of the 81-symbol founder
+(probabilistic template matching), with the same pointer path and class. S16 still passes 19 of 20 seeds there.</p>
+
+<h2>CEP diagrams (one PDF per class)</h2>
+<p>The representative is sr4, the only founder (with sr4pad) that has viable conditions in all four classes. I used
+its variant with F fixed, so no F toggling, and seed 1. The four paths are identical apart from which side I and R
+are on: classes 1 and 3 mirror each other, as do 2 and 4. PDFs: <a href="cep_class1.pdf">class 1</a>,
+<a href="cep_class2.pdf">class 2</a>, <a href="cep_class3.pdf">class 3</a>, <a href="cep_class4.pdf">class 4</a>.</p>
+<p><img src="cep_class1.png" alt="CEP class 1"></p>
+<p><img src="cep_class2.png" alt="CEP class 2"></p>
+<p><img src="cep_class3.png" alt="CEP class 3"></p>
+<p><img src="cep_class4.png" alt="CEP class 4"></p>
+</main></body></html>
