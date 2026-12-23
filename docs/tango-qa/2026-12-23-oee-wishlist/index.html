@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stringmol implementation wish list for open-ended dynamics</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+</head>
+<body>
+<main>
+<h1>Stringmol implementation wish list for open-ended dynamics</h1>
+<p><b>Asked by:</b> Simon Hickinbotham, 23 Dec 2026. <b>Question:</b> what changes to the
+implementation might improve the open-ended dynamics? Collect the suggestions made in the
+literature over the years as a maintained wish list.<br>
+<b>Status:</b> a living list, not a result. Nothing here is confirmatory. Last updated 23 Dec 2026.</p>
+<p>Status key: <b>built</b> = a <code>smol</code> switch exists (off by default, output
+byte-identical to baseline when off; see <code>docs/switches.md</code> in the smol repo);
+<b>spec</b> = specified, not built; <b>new</b> = not yet proposed or built in smol.</p>
+<p>Sources are cited by short name: <i>Adjacent Possible</i> = Hickinbotham et al., Artificial
+Life 22(1) 2016 (artl_a_00180); <i>Detecting OE</i> = Stepney &amp; Hickinbotham, Artificial
+Life 30(3) 2024 (artl_a_00399); <i>Plazzmid</i> = ALife 12 paper on mutation-on-copy;
+<i>What is a Parasite?</i> = Stepney &amp; Hickinbotham, ISAL 2021; <i>Status notes</i> =
+Stringmol project status notes, version 20 (22 Dec 2026); <i>Conservation</i> = the
+conservation-of-matter chapter (MIT Press, ch024).</p>
+
+<h2>A. Space and placement</h2>
+<ol>
+<li><b>New molecules replace a neighbour when there is no empty cell.</b> <i>New</i>; suggested
+in team discussion, 23 Dec 2026. Variants: replace a random neighbour, replace only unbound
+neighbours, or replace with a probability. Risk: copies overwrite their makers' own partners.</li>
+<li><b>Arena of buckets:</b> each site holds a small well-mixed bucket, children are always placed
+locally, and buckets exchange contents by slow diffusion (Status notes &sect;8.4, SS). Closest
+built mechanism: <code>VESICLES</code> (Part B2, smol-gpu only).</li>
+<li><b>Moving molecules (diffusion).</b> <i>Spec</i> (<code>DIFFUSE</code>).</li>
+<li><b>MetaChem reaction graphs:</b> general arrangements of containers and controls, eventually
+evolvable themselves (Rainford et al. 2020; Status notes &sect;8.4). <i>New</i> in smol.</li>
+</ol>
+
+<h2>B. Death and matter</h2>
+<ol start="5">
+<li><b>Length-dependent decay.</b> <i>Spec</i> (<code>LENDECAY</code>).</li>
+<li><b>Molecules break into fragments instead of vanishing</b>, or "curator" molecules in the
+chemistry that bind and disassemble others (Adjacent Possible &sect;8.2.3). <i>New</i>.</li>
+<li><b>Conserved, recycled material</b>: opcodes are reused, not created freely (Conservation;
+Status notes &sect;8.2, SS: matter recycles, energy is a flux). Partly covered by Part B1.</li>
+</ol>
+
+<h2>C. Energy</h2>
+<ol start="8">
+<li><b>A limited energy flux, with an opcode that reads energy availability</b>, so costly
+actions such as copying can be regulated (Adjacent Possible &sect;8.2.2). Status notes &sect;8.2
+(SS) adds non-steady fluxes (day/night, seasons) and energy storage. <i>Built</i> as Part B1
+(<code>CELL_ENERGY</code> with lysis), without an energy-sensing opcode.</li>
+</ol>
+
+<h2>D. Language: making more of the machinery evolvable</h2>
+<ol start="9">
+<li><b>Split coarse opcodes (<code>=</code>, <code>&gt;</code>) into smaller micro-operations</b>
+(Adjacent Possible &sect;8.2.1; Nellis &amp; Stepney 2011; Detecting OE &sect;5.2). The
+language-variant switches (<code>L_COPY</code>, <code>L_ARGS</code>, <code>L_LABEL</code>,
+<code>L_ORDER</code>: 36 variants) are a first step.</li>
+<li><b>Mutation rate / copy fidelity encoded on the string and evolvable</b> (Plazzmid, future
+work; Detecting OE &sect;5.2). <i>New</i>.</li>
+<li><b>Pointer settings written in the string</b>, or no pointers at all with strings sliding past
+each other like a ribosome (Adjacent Possible &sect;8.2.1). The Two to Tango pointer locks
+(<code>POINTERS</code>) are a small step.</li>
+<li><b>MetaStringmol:</b> macro-ops defined as sequences of fixed micro-ops carried on the
+string, as in Physis (Status notes &sect;8.3). <i>New</i>.</li>
+<li><b>Complexes of more than two molecules</b> (Plazzmid; Status notes &sect;8.3). <i>New</i>.</li>
+<li><b>Copying variants:</b> complementary copy (<i>spec</i>, <code>COMPCOPY</code>); separate
+nascent strand (<i>built</i>, <code>STRANDCOPY</code>); both partners executing (<i>built</i>,
+<code>TWOSIDED</code>); translation through a codon table (<i>built</i>,
+<code>TRANSLATE</code>).</li>
+</ol>
+
+<h2>E. Binding and start conditions</h2>
+<ol start="15">
+<li><b>Absolute-score binding</b> (<i>built</i>, <code>BIND_T</code>); <b>random-soup start</b>
+(<i>spec</i>, <code>SOUP</code>); <b>cap on reaction length</b> (<i>spec</i>,
+<code>MAXRXN</code>).</li>
+</ol>
+
+<h2>F. Analysis infrastructure (not physics, but speeds evaluation)</h2>
+<ol start="16">
+<li><b>Symbolic Stringmol:</b> reactions replaced by their classes with rates attached, for large
+fast runs (What is a Parasite?, future work).</li>
+<li><b>Stringmol zoo:</b> exhaustively react all short molecules to map the reaction space
+(Status notes &sect;8.5).</li>
+</ol>
+
+<h2>Notes from recent Q&amp;A (exploratory, one world)</h2>
+<ul>
+<li>P16 worlds are flooded: 79 of the 80 surviving P16 worlds in conditions I2R1W2F2 and
+I2R2W2F2 average at least 88% occupancy over 0.5&ndash;2M steps, against a median of about 0.67
+for the original founder's survivors (all reach high occupancy eventually, the original much
+later). In P16 I2R2W2F2 W1 RND04 only 21&ndash;36% of products are placed. Placement rules (A1,
+A2) therefore change directly what selection sees, and are the first candidates to test.</li>
+<li>In the same world, extended to 4M steps, a length-63 and a length-65 lineage coexist; their
+cross-reaction ends in 4 steps with no product. Rules on reaction cost (<code>MAXRXN</code>,
+energy) would affect which lineages can coexist.</li>
+</ul>
+<p>Any implemented item must follow the existing smol rule: off by default, with default output
+byte-identical to the current runs (checked by md5). The progress of Part B1/B2 is recorded in
+the smol repo's <code>docs/findings.md</code> (&sect;46, &sect;49) and <code>docs/part_b.md</code>.</p>
+<p>Compiled by hand from the sources above (no script). Maintained in the tango-claude Q&amp;A
+project.</p>
+<p><a href="../">All Q&amp;A pages</a></p>
+</main>
+</body>
+</html>
