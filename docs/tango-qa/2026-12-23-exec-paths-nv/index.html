@@ -17,13 +17,13 @@ I0R2W0F0 (truncated copy), I0R0W0F2 (overwrite). In vitro: <code>smol-react --se
 <p><b>Reading the diagrams.</b> x = symbol position, at the same scale in every panel; y = reaction step,
 downwards. Left = side 1, right = side 0; a pointer is drawn on whichever side it is on. In these I0 cases the code
 being executed is on side 0. Coincident pointers are drawn side by side (I, R, W, F from left to right). A circled
-cross marks where a pointer leaves a side, a filled dot where it arrives. Initial strings (coloured by opcode) are
-above each panel and final strings below; a released product is drawn below the final string of the side it was cut
-from. Grey bands are compressed stretches: no pointer changes side, R, W and F move by at most one position per step,
-and I either walks forward (through the label) or stays in a short loop body (the copy loop). Each band keeps 3 steps
-at either end; dotted lines join the pointer positions across it, and the note on the right gives its length and the
-net moves. Labels mark the instructions that move a pointer to the other side or make R, W or F jump. The plot data
-are cached in <code>analyses/data/exec_paths_nv.json</code>.</p>
+cross marks where a pointer leaves a side, a filled dot where it arrives. The opcode beside the I line marks each
+instruction that moves a pointer to the other side or makes R, W or F jump. Initial strings (coloured by opcode) are
+above each panel and final strings below; a released product is drawn below that, at the positions where it was
+written. Compressed stretches (grey bands, and grey on the step axis, which gives their first and last step): no
+pointer changes side, R, W and F move by at most one position per step, and I either walks forward through the label
+(drawn dotted) or stays in a short loop body, the copy loop (drawn dashed). Each keeps 3 steps at either end. The plot
+data are cached in <code>analyses/data/exec_paths_nv.json</code>.</p>
 <p>PDF: <a href="exec_all3.pdf">all three on one page</a>; separately <a href="exec_dimer.pdf">dimer</a>,
 <a href="exec_truncation.pdf">truncation</a>, <a href="exec_overwrite.pdf">overwrite</a>.</p>
 <p><a href="exec_all3.png"><img src="exec_all3.png" alt="all three execution paths"></a></p>
