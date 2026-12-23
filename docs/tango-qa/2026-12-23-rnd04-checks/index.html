@@ -17,25 +17,37 @@ new host, with and without the short parasite <code>$OYHOB</code>.<br>
 
 <h2>1. The other 39 P16 I2R2W2F2 worlds (0&ndash;2M)</h2>
 <p><img src="phases_all.png" alt="Six panels, 40 worlds over time" style="max-width:100%"></p>
+<p>Panels: (a) founder motif <code>^B&gt;C</code>; (b) short products; (c) "copy partner" reactions;
+(d) in-vitro copy time; (e) the <code>$==?</code> copy loop; (f) copy attempts and placed products per
+step. Grey lines are single worlds, red is RND04, and the dotted line is the median.</p>
 <ul>
-<li><b>Phases 1&ndash;2 are universal.</b> In every world the founder's <code>^B&gt;C</code> motif is
-below 10% of placed products by 100k (150k at the latest). "Copy partner" reactions peak before 300k at
-15&ndash;70% of attempts (median 37%) and then vanish. Short products (under 20 symbols) exceed 2% of
-placed products in some 50k bin before 300k in 36 of 40 worlds, usually in the first 50k. Births reach
-the decay cap (about 5.5&ndash;5.9 placed per step) by about 200k everywhere and stay there.</li>
-<li><b>The founder's <code>^B</code> is lost by different mutations in different worlds.</b> At 2M the
-top species carry at least 13 different forms at that site (<code>^C</code>, <code>B</code>,
+<li><b>Phase 1 happens in every world.</b> The founder's <code>^B&gt;C</code> motif is below 10% of placed
+products by 100k in all 40 worlds, and by 150k at the latest (a). "Copy partner" reactions start at
+15&ndash;70% of attempts (median 37%) and are gone by 150k (c). Short products (under 20 symbols)
+exceed 2% of placed products in some 50k bin before 300k in 36 of 40 worlds, usually in the first 50k
+(b). Several worlds have later, smaller short-product episodes (b, 200k&ndash;600k) that RND04 does not
+have.</li>
+<li><b>Births hit the decay cap everywhere.</b> Placed products per step reach about 5.5&ndash;5.9 by
+about 200k and stay there in all worlds (f, dashed blue). Copy attempts per step keep rising (f,
+grey), so the vacancy race of phases 3&ndash;4 is general. RND04 has the most attempts per step by
+2M (f, red), which fits its being one of the fastest worlds.</li>
+<li><b>The founder's <code>^B</code> is lost by different mutations in different worlds.</b> The top
+species at 2M carry many different forms at that site (<code>^C</code>, <code>B</code>,
 <code>C</code>, <code>IB</code>, <code>HB</code>, <code>HC</code> and others).</li>
-<li><b>The speed race happens everywhere, but at different times.</b> The median in-vitro copy time
-of the top pairs falls from 277 steps at 100k to 188 at 2M (IQR 160&ndash;211). The <code>$==?</code>
-copy loop is above half of placed products in 20 of 40 worlds at 2M. RND04 is one of the earliest.</li>
-<li><b>The floor is shared.</b> The ten fastest worlds at 2M sit at 151&ndash;160 steps, with top
-species of length 63&ndash;67. All of them carry the same core, <code>$Z&gt;B$B&hellip;&gt;C$==?UBO&gt;?UBO&gt;?UB(O)&gt;&hellip;===%}&hellip;HOB</code>,
-reached independently. None is faster than 151. RND04's 153 is a common limit, not a quirk of one
-run. Most other worlds were still above it at 2M and would need longer runs to show whether they
-reach it.</li>
-<li>Caveat: copy time here is from the top (actor, partner) pairs covering up to 80% of attempts, at
-most 30 pairs. That covers only 35&ndash;51% of attempts (median), so it is a rough estimate.</li>
+<li><b>Every world speeds up, at different rates.</b> The median copy time of the top pairs falls
+from 277 steps at 100k to 188 at 2M, IQR 160&ndash;211 (d). The <code>$==?</code> loop arises
+independently in most worlds, at times from about 0.5M to after 1.5M (e). At 2M it is above half of
+placed products in 20 of 40 worlds. RND04's sweep is among the fastest (e, red) and it reaches the
+floor first (d).</li>
+<li><b>The floor is shared.</b> The ten fastest worlds at 2M sit at 151&ndash;160 steps (d, bottom
+lines), and none is faster than 151. Nine of them have top species of length 63&ndash;67 with the
+same core, <code>$Z&gt;B$B&hellip;&gt;C$==?UBO&gt;?UBO&gt;?UB(O)&gt;&hellip;===%}&hellip;HOB</code>, reached
+independently. The tenth (WORLD1 RND02, 156 steps) gets there differently: its top species is a
+46-mer that keeps the old <code>$=?</code> loop but has lost most of its head. So RND04's 153 is a
+common limit, not a quirk of one run. Most worlds were still above it at 2M (d), and longer runs
+would show whether they all reach it.</li>
+<li>Caveat for (d): copy time is from the top (actor, partner) pairs covering up to 80% of attempts,
+at most 30 pairs. That covers only 35&ndash;51% of attempts (median), so it is a rough estimate.</li>
 </ul>
 
 <h2>2. Deletion scan of the 63-mer</h2>
