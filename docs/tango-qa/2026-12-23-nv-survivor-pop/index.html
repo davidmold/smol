@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-viable survivors: population over time</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>img { max-width: 100%; }</style></head>
+<body><main>
+<h1>Non-viable survivors: population over time</h1>
+<p><b>Asked by:</b> Susan Stepney, 23 Dec 2026. <b>Question:</b> for each of the 12 conditions with non-viable survivors
+(<a href="../2026-12-23-nonviable-survivors/">step 2</a>), plot molecules in the arena against time, coloured by founder.
+Is there a point where a struggle to survive turns into a bloom, or does the struggle last all 2M steps?<br>
+<b>Status:</b> exploratory (descriptive). simon3 excluded. Script: <code>analyses/nv_survivor_pop.py</code> in the
+tango-claude project; per-run table <code>analyses/data/nv_survivor_takeoff.tsv</code>.</p>
+<p>All 421 runs that are alive at 2M in a condition where their founder is not T1-viable (P16 80, S16 33, pi1 308).
+Molecule count from each world's <code>log.txt</code> every 1,000 steps (aida). The arena has 12,500 cells; each world
+starts with 121 founder copies. <b>Takeoff</b> = the first logged step with ≥ 2,000 molecules; the threshold is my
+choice, and the curves are steep there, so the takeoff steps change little with it.</p>
+<p><a href="pop_2M.png"><img src="pop_2M.png" alt="molecules vs step, 0 to 2M, log scale, 12 panels"></a></p>
+<p><a href="pop_500k.png"><img src="pop_500k.png" alt="molecules vs step, first 0.5M, linear scale"></a></p>
+<p><a href="takeoff.png"><img src="takeoff.png" alt="takeoff step per run by condition and founder"></a></p>
+<h2>What the curves show</h2>
+<ul>
+<li><b>Every run blooms, and early.</b> No surviving run stays low for 2M steps. Takeoff median 45k, 90% by 99k,
+latest 401k (S16, I0R1W2F2).</li>
+<li><b>A visible struggle phase only in S16.</b> In I0R0W1F2, I0R0W2F2 and I0R2W2F2, S16 runs hover around 10–300
+molecules (some dip near 10) for 50–200k steps before taking off; in I0R1W2F2 and I0R2W1F2 the slow phase lasts to
+250–400k. These are the sporadic conditions (S16 survives in 1–16 of 40), so the struggle usually ends in extinction
+and occasionally in a bloom. P16 and pi1 rise from the start with no flat phase.</li>
+<li><b>Two kinds of bloom.</b> (a) Saturation: P16, S16 and pi1 with W2 or F2 and R0/R2 fill the arena to ~11–12k and
+stay there. (b) pi1 with R1, or W1: an overshoot to ~10k near 120k steps then a fall to ~5–7k, or a slower rise to
+~5–7k, with large fluctuations for the rest of the run (I0R1W0F0, I0R1W2F0, I0R1W1F2, I0R1W2F2, I0R2W1F2).</li>
+<li><b>Late crises in pi1.</b> 56 of 421 runs fall back below 2,000 after takeoff,
+nearly all pi1. The deepest: I0R1W0F0 slot RND12 to 85 molecules at 1.795M (recovered to 4,875); I0R1W2F2 box RND03
+falls to 307 at 2M itself, so its “survival” is marginal.</li>
+</ul>
+<h2>Per founder and condition</h2>
+<ul><li>P16 I0R0W0F2: 1 runs, takeoff 25k / 25k / 25k (min / median / max); 0 dip below 2,000 later; lowest final count 11,663</li><li>P16 I0R0W2F2: 3 runs, takeoff 28k / 49k / 95k (min / median / max); 0 dip below 2,000 later; lowest final count 10,191</li><li>P16 I0R2W0F0: 39 runs, takeoff 20k / 45k / 75k (min / median / max); 0 dip below 2,000 later; lowest final count 8,395</li><li>P16 I0R2W2F0: 37 runs, takeoff 25k / 51k / 84k (min / median / max); 1 dip below 2,000 later; lowest final count 9,552</li><li>S16 I0R0W1F2: 3 runs, takeoff 56k / 75k / 110k (min / median / max); 0 dip below 2,000 later; lowest final count 9,749</li><li>S16 I0R0W2F2: 9 runs, takeoff 24k / 46k / 138k (min / median / max); 0 dip below 2,000 later; lowest final count 11,334</li><li>S16 I0R1W2F2: 2 runs, takeoff 254k / 328k / 401k (min / median / max); 2 dip below 2,000 later; lowest final count 9,005</li><li>S16 I0R2W0F2: 2 runs, takeoff 23k / 27k / 31k (min / median / max); 0 dip below 2,000 later; lowest final count 11,849</li><li>S16 I0R2W1F2: 1 runs, takeoff 368k / 368k / 368k (min / median / max); 0 dip below 2,000 later; lowest final count 10,167</li><li>S16 I0R2W2F2: 16 runs, takeoff 25k / 63k / 180k (min / median / max); 0 dip below 2,000 later; lowest final count 11,327</li><li>pi1 I0R0W1F2: 33 runs, takeoff 33k / 44k / 52k (min / median / max); 4 dip below 2,000 later; lowest final count 6,452</li><li>pi1 I0R0W2F2: 38 runs, takeoff 22k / 42k / 47k (min / median / max); 4 dip below 2,000 later; lowest final count 7,177</li><li>pi1 I0R1W0F0: 40 runs, takeoff 69k / 97k / 185k (min / median / max); 21 dip below 2,000 later; lowest final count 1,844</li><li>pi1 I0R1W1F2: 39 runs, takeoff 40k / 43k / 48k (min / median / max); 2 dip below 2,000 later; lowest final count 2,632</li><li>pi1 I0R1W2F0: 40 runs, takeoff 64k / 97k / 363k (min / median / max); 18 dip below 2,000 later; lowest final count 1,786</li><li>pi1 I0R1W2F2: 40 runs, takeoff 40k / 44k / 52k (min / median / max); 3 dip below 2,000 later; lowest final count 307</li><li>pi1 I0R2W1F2: 38 runs, takeoff 38k / 44k / 83k (min / median / max); 1 dip below 2,000 later; lowest final count 6,108</li><li>pi1 I0R2W2F2: 40 runs, takeoff 26k / 43k / 48k (min / median / max); 0 dip below 2,000 later; lowest final count 7,611</li></ul>
+</main></body></html>
