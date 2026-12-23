@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The three I0 conditions without non-viable survivors</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css"></head>
+<body><main>
+<h1>The three I0 conditions without non-viable survivors</h1>
+<p><b>Asked by:</b> Susan Stepney, 23 Dec 2026. <b>Question:</b> of the 15-condition region
+<code>I0 ∧ (F2 ∨ (F0 ∧ W∈{0,2}))</code> found in <a href="../2026-12-23-nonviable-survivors/">step 2</a>, 3 conditions
+had no non-viable survivor. Examine all runs of all founders in those 3, and for each founder and condition say when the
+longest-lived run went extinct.<br>
+<b>Status:</b> exploratory (descriptive). Script: <code>analyses/three_conditions.py</code> in the tango-claude project.</p>
+<p>Batches 1–2: 40 worlds per founder and condition (box and slot layouts × 20 seeds); simon3 has 10 box worlds per
+condition (seeds 1–10), and its slot worlds have no logs. “Alive at 2M” = alive at step 2,000,000.</p>
+<h3><code>I0R0W0F0</code></h3><ul><li>orig (not viable): 40 extinct, latest at 19,270 (box RND10), median 9,506</li><li>sr4 (T1-viable): 39 alive at 2M; 1 extinct, latest at 1,485,046 (slot RND07); 1,485,046</li><li>sr4pad (T1-viable): 39 alive at 2M; 1 extinct, latest at 1,517,739 (box RND09); 1,517,739</li><li>P16 (T1-viable): 39 alive at 2M; 1 extinct, latest at 1,158,426 (slot RND05); 1,158,426</li><li>S16 (T1-viable): 40 alive at 2M</li><li>pi1 (T1-viable): 39 alive at 2M; 1 extinct, latest at 1,966,246 (box RND01); 1,966,246</li><li>simon3 (not viable): 10 unfinished, all alive at 1,907,000 (12,339–12,387 molecules)</li></ul><h3><code>I0R0W2F0</code></h3><ul><li>orig (not viable): 40 extinct, latest at 19,270 (box RND10), median 9,506</li><li>sr4 (T1-viable): 37 alive at 2M; 3 extinct, latest at 1,697,414 (slot RND01); 1,307,280, 1,338,602, 1,697,414</li><li>sr4pad (T1-viable): 36 alive at 2M; 4 extinct, latest at 1,595,560 (slot RND02); 834,894, 978,291, 1,018,026, 1,595,560</li><li>P16 (T1-viable): 40 alive at 2M</li><li>S16 (T1-viable): 39 alive at 2M; 1 extinct, latest at 1,946,625 (slot RND11); 1,946,625</li><li>pi1 (T1-viable): 39 alive at 2M; 1 extinct, latest at 1,289,762 (slot RND16); 1,289,762</li><li>simon3 (not viable): 10 unfinished, all alive at 1,907,000 (9,322–12,221 molecules)</li></ul><h3><code>I0R1W0F2</code></h3><ul><li>orig (not viable): 40 extinct, latest at 20,260 (box RND03), median 13,264</li><li>sr4 (T1-viable): 39 alive at 2M; 1 extinct, latest at 1,934,496 (box RND02); 1,934,496</li><li>sr4pad (T1-viable): 39 alive at 2M; 1 extinct, latest at 1,584,286 (slot RND15); 1,584,286</li><li>P16 (not viable): 40 extinct, latest at 17,173 (box RND06), median 10,133</li><li>S16 (not viable): 40 extinct, latest at 24,041 (box RND01), median 9,440</li><li>pi1 (not viable): 40 extinct, latest at 18,227 (slot RND04), median 10,424</li><li>simon3 (not viable): 10 unfinished, all alive at 1,907,000 (7,953–12,112 molecules)</li></ul>
+<h2>Summary</h2>
+<ul>
+<li><b>Correction to step 2.</b> simon3's runs in all three conditions are <i>unfinished</i>, not dead: the batch stopped at
+step 1,907,000 with every world alive and holding 7,953–12,387 molecules. Step 2 counted only finished worlds, so it
+missed them. Counting them as survivors, <b>all 15 conditions in the region have non-viable survivors</b>, and the
+region is an exact description in these data. (The same applies to simon3's unfinished worlds in I0R0W0F2, I0R0W2F2
+and I0R1W0F0, which are already among the 12, and to 20 simon3 worlds in five I1 conditions alive at 418,000 when that batch stopped,
+which do not fit “all non-viable survivors are I0” if they would have lasted to 2M.)</li>
+<li>Every <b>non-viable</b> run by a full founder set in these three conditions died early: orig in all three, and P16, S16
+and pi1 in I0R1W0F2, all by step 24,041.</li>
+<li>orig's runs in I0R0W0F0 and I0R0W2F0 are identical seed for seed (same extinction steps).</li>
+<li>The <b>T1-viable</b> founders mostly survive (36–40 of 40); their few extinctions are late (834,894 to 1,966,246).</li>
+</ul>
+</main></body></html>
