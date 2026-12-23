@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Execution paths: the three non-viable-survivor behaviour types</title>
+<title>CEP diagrams: the three non-viable-survivor behaviour types</title>
 <link rel="stylesheet" href="../../tango-report/assets/report.css">
 <style>img { max-width: 100%; }</style></head>
 <body><main>
-<h1>Execution paths: the three non-viable-survivor behaviour types</h1>
+<h1>Compressed Execution Path (CEP) diagrams: the three non-viable-survivor behaviour types</h1>
 <p><b>Asked by:</b> Susan Stepney, 23 Dec 2026. <b>Question:</b> draw a representative execution-path diagram for each
 of the three behaviour types (dimer, truncated copy, in-place overwrite), with all four pointers, compressing stretches
 where pointers move smoothly or regularly so that the changes in pointer behaviour stand out.<br>
@@ -14,13 +14,14 @@ project (extends <code>exec_paths.py</code>, made for Simon on 22 Dec).</p>
 I0R2W0F0 (truncated copy), I0R0W0F2 (overwrite). In vitro: <code>smol-react --self --seed 1 --steptrace
 --pointers COND</code>, binding forced, mutation off (traces from the 20 Dec probe, smol
 <code>experiments/tango/t2b2/nv_P16S16/traces/</code>). Every seed gives the same outcome in these conditions.</p>
+<p>This style is called a <b>Compressed Execution Path (CEP) diagram</b> (name and conventions agreed with Susan, 23 Dec 2026); later CEP diagrams follow the same conventions.</p>
 <p><b>Reading the diagrams.</b> x = symbol position, at the same scale in every panel; y = reaction step,
 downwards. Left = side 1, right = side 0; a pointer is drawn on whichever side it is on. In these I0 cases the code
 being executed is on side 0. Coincident pointers are drawn side by side (I, R, W, F from left to right). A circled
-cross marks where a pointer leaves a side, a filled dot where it arrives. The opcode beside the I line, with its step number, marks each
+cross marks where a pointer leaves a side, a filled dot where it arrives. The opcode beside the I line marks each
 instruction that moves a pointer to the other side or makes R, W or F jump. Initial strings (coloured by opcode) are
 above each panel and final strings below; a released product is drawn below that, at the positions where it was
-written. Compressed stretches (grey bands, and grey on the step axis, which gives their first and last step): no
+written. The step axis gives step 0, the last step, the step of each labelled instruction, and the first and last step of each compressed stretch. Compressed stretches (light grey bands, and light grey on the step axis): no
 pointer changes side, R, W and F move by at most one position per step, and I either walks forward through the label
 or stays in a short loop body, the copy loop. Across a stretch, R, W and F (moving smoothly) are dotted; I is
 dotted when walking and dashed when in the loop. Each keeps 3 steps at either end. The plot
