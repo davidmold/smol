@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The story of one P16 run: selection pressures and phase changes (RND04, 0&ndash;4M)</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+</head>
+<body>
+<main>
+<h1>The story of one P16 run: selection pressures and phase changes</h1>
+<p><b>Asked by:</b> Simon Hickinbotham, 23 Dec 2026. <b>Question:</b> build a "story" for the run we
+have been studying (P16 founder, I2R2W2F2, WORLD1 125&times;100, RND04, extended from 2M to 4M
+steps), with the emphasis on the selection pressures that drive the phase changes, and speculate
+on whether and why the system has converged.<br>
+<b>Status: exploratory and interpretive.</b> One run, descriptive measures, no tests. The
+mechanisms proposed below are hypotheses to check, not findings.</p>
+
+<h2>The run in one paragraph</h2>
+<p>The founder fills the grid in about 60k steps. Once full, births are capped by the rate at which
+decay opens cells (about 6 per step), and they stay pinned to that cap for the rest of the run.
+From then on a molecule's success depends only on how it competes with its neighbours for vacancies,
+and the run reads as a sequence of answers to that pressure. First, a tiny parasite cut from the
+founder's tail exploits the founder's habit of copying its partner, and the hosts escape it by
+switching to copying their own strand. Then the population shortens and speeds up its copy
+loop, from about 290 to about 153 in-vitro steps per copy. When the speed gains run out, at about
+1.75M, the chemistry settles into a quasi-stationary state. In that state a molecule's fate is
+mostly a lottery decided by where it sits, and parasites hold a steady 12&ndash;15% minority by
+sitting next to the free space.</p>
+
+<p><img src="story.png" alt="Story figure: six panels over log time with four shaded phases" style="max-width:100%"></p>
+<p><i>Figure 1.</i> Log time axis; 20k-step bins from the run's own copies log. Panels: (1)
+occupancy, placement success, placed products per step against the decay vacancy rate; (2)
+attempt-weighted product length and in-vitro copy time; (3) reaction types by species identity;
+(4) sequence markers; (5) parasites (rule B labels from the 2021 in-vitro classes, as on the
+<a href="../2026-12-23-parasite-space/">parasite-space page</a>); (6) new reactions, effective
+number of product species, top species share.</p>
+
+<h2>Phase 1: bloom and parasite burst (0&ndash;100k)</h2>
+<ul>
+<li><b>Pressure: none at first, then space.</b> The 83-symbol founder (R reads the partner via
+<code>^B&gt;C</code>) spreads into empty space. The grid is 80&ndash;90% full by about 50k, and placed
+products reach the decay cap of about 6 per step by 60k.</li>
+<li><b>The parasite burst.</b> At about 60k the six-symbol <code>$OYHOB</code>, the founder's own
+last six symbols cut off, is the most common product (6% of placed products). It is copied in
+about 32 steps, against 290 for the founder. Mean product length dips to 60 and "copy partner"
+reactions peak at 44% of attempts. Its patches are the largest of the run (about 400 cells). Its
+copies are placed less often than others (0.15 against 0.4), which fits a short molecule copied
+inside a dense patch of hosts.</li>
+<li><b>Escape (hypothesis).</b> Between 40k and 80k the founder's <code>^B&gt;C</code> motif goes
+from 90% to 0% of placed products. It is replaced by variants such as <code>HB&gt;C</code>, in
+which R stays on the molecule's own strand. "Copy partner" reactions vanish by 80k, and with them
+the short parasite. A host that copies its own strand cannot be used by a fragment that brings no
+code of its own, so this looks like resistance evolving under parasite pressure. We have the
+timing and no test. A competition probe (old against new host, with and without
+<code>$OYHOB</code>) would test it.</li>
+</ul>
+
+<h2>Phase 2: crowded drift (100k&ndash;600k)</h2>
+<ul>
+<li><b>Pressure: vacancies, weakly felt.</b> Births are at the cap. Copy time drifts down slowly,
+from about 275 to 240 steps, and length from 80 to 72, mostly through deletions in the
+non-functional head (the 36 symbols before <code>$Z&gt;B</code> in the founder).</li>
+<li><b>A messy chemistry.</b> This is the most diverse phase: about 300 effective product species,
+about 1000 new reactions per 1000 steps, and no species above 4% of placed products. "New
+product" reactions, where the product is neither partner, reaches 35% of attempts at about 350k.
+These are mutants, and much of this effort is wasted.</li>
+<li><b>Parasites (rule B) are 10&ndash;20% of placed products</b>, already patchy (2&ndash;3%
+isolated) and at the fringes (enrichment about 1.4&ndash;1.5). Their copies are placed more often
+than others' (0.43 against 0.35 over 100k&ndash;500k).</li>
+</ul>
+
+<h2>Phase 3: speed race (600k&ndash;1.75M)</h2>
+<ul>
+<li><b>Pressure: relative copy speed.</b> With births fixed at the cap, fitness is purely relative.
+A molecule that finishes a copy sooner gets more attempts next to each new vacancy. Copy attempts
+per step rise from about 18 to 29 while placed products stay at about 6. Each speed gain is
+absorbed by more failed attempts, and placement success falls from 0.32 to 0.20. This is a Red
+Queen race: every lineage gets faster, but the population's birth rate does not change.</li>
+<li><b>Two steps.</b> (a) 600k&ndash;1.1M: more head deletions, length 72 to about 65, copy time 240
+to about 215. (b) 1.2M&ndash;1.6M: the <code>$==?</code> copy-loop variant (the founder has
+<code>$=?</code>) sweeps from 0 to 89% of placed products, and copy time drops from about 210 to
+155 while length stays about the same. This sweep is the sharpest event in the run. Effective
+species fall from about 250 to 50, and the top species briefly reaches 20%.</li>
+<li><b>Cleaner chemistry.</b> "New product" reactions fall from about 30% to 3%, and self-copy
+reactions (actor, partner and product all the same species) rise to about 75%. Part of this is
+spatial: offspring sit next to their parents, so most pairs are kin. With most species near one
+design, a cross-species pair also often gives a faithful copy, and the types are defined by
+species identity, so "copy self" and "self-copy" partly measure kinship.</li>
+</ul>
+
+<h2>Phase 4: vacancy lottery (1.75M&ndash;4M)</h2>
+<ul>
+<li><b>Speed has hit a floor.</b> Length is 63&ndash;65 and copy time 153&ndash;155 steps for 2.2M
+steps, about 1100 molecule lifetimes at decay 0.0005. Parasite and non-parasite products now copy
+equally fast (154 against 154 steps).</li>
+<li><b>What still differs is position.</b> Parasite products are placed 15&ndash;20% more often
+(0.23 against 0.20) and so return about 1.5 placed copies per 1000 host steps, against about 1.3
+for others (Figure 2). Parasites stay 12&ndash;15% of placed products, in patches (about 2% isolated
+against 20&ndash;40% expected at random), and next to free space (enrichment 1.4&ndash;1.65). Which
+causes which is open: being near vacancies helps a lineage, and a lineage that is placed into
+vacancies stays near them.</li>
+<li><b>Turnover continues without change of design.</b> About 400 new reactions per 1000 steps, about
+80 effective species, and the top species never above 10%. The top species keeps changing (e.g.
+<code>X=UDZ&hellip;</code>, then <code>XTUEZ&hellip;</code>, all with the same core
+<code>$Z&gt;B$BLLUBOHB&gt;C$==?UBO&gt;?UBO&gt;?UBO&gt;$AHLUBO===%}OZHOB</code>). By 4M the
+<code>HB&gt;C</code> marker has slipped to about 60%, mostly to <code>GB&gt;C</code>/<code>GC&gt;C</code>
+single substitutions. That looks like drift at a degenerate site, not a new function.</li>
+<li><b>One open thread: the length-65 lineage.</b> A family 2 symbols longer (a <code>J</code>
+inserted in the third <code>?UBO&gt;</code> repeat, <code>Y=</code> start, <code>$CLL</code>)
+grows from 0 at 2.2M to about 17% at 3M and 31% of placed products in the last 20k steps. It is
+slightly slower in vitro (about 158 steps). Earlier probes found that 63 and 65 bind with P = 1
+but their cross-reaction is a four-step null with no product. If it is winning, it is not by
+speed. Possibilities: drift; a benefit from not being copied by, or not copying, the 63s (a
+reproductive barrier); or something about its partners. This is the one sign that the run has not
+fully settled.</li>
+</ul>
+<p><img src="budget.png" alt="Placement success and host-time budget, parasite vs other products" style="max-width:100%"></p>
+<p><i>Figure 2.</i> Placement success, copy time and placed products per 1000 steps of host time for
+parasite (rule B) and other products, 20k-step bins. Host time = copy attempts &times; in-vitro steps
+of that (actor, partner, product) reaction (smol-react, median of 3 seeds; 73% of attempts covered
+before 500k, 95% after 2M).</p>
+
+<h2>Has it converged? (speculation)</h2>
+<ul>
+<li><b>At the level of design and phenotype, yes, since about 1.75M.</b> Copy time, length, reaction
+mix, diversity, parasite share and placement are all flat for the last 2.2M steps.</li>
+<li><b>At the level of sequence, no.</b> Mutation keeps producing new reactions at a steady rate,
+species turn over, and one lineage (length 65) is still rising at 4M. The run is in a
+quasi-stationary state, not frozen.</li>
+<li><b>Why it stalls.</b> Since 60k the only selection axis has been relative speed in the race for
+vacancies. Decay does not depend on the chemistry, energy does not limit, and the grid is full,
+so nothing else is rewarded. Once the copy loop and head are as short as the design allows, there
+is no gradient left. Our guess is that the remaining 13-symbol head and 50-symbol core are needed
+for binding and copying, so shortening further breaks the molecule. A one-symbol deletion would
+save about 2&ndash;3 steps (about 2%), which should be selectable at this population size, so the
+floor is more likely a functional limit than weak selection. A deletion scan of the 63-mer in
+vitro would test this.</li>
+<li><b>What would move it.</b> New axes of selection, not more time: placement by replacement
+instead of by vacancy, decay that depends on the molecule, a payoff for processive copying, or
+more structure in space. Several of these are on the
+<a href="../2026-12-23-oee-wishlist/">wish list</a>. Under the current rules, a fully flooded P16
+world becomes a lottery for vacancies, so we would expect most P16 worlds to stall in a similar
+way. Checking whether the other P16 survivors show the same four phases and the same floor is
+cheap and would tell us if this run is typical.</li>
+</ul>
+
+<h2>Spatial detail</h2>
+<p><img src="parasite_space.png" alt="Single-run parasite spatial measures and maps" style="max-width:100%"></p>
+<p><i>Figure 3.</i> The single-run parasite measures (every 10k steps) and grid maps at 100k, 500k,
+1M, 2M, 3M and 4M (red = parasite, grey = other, black = empty).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>One run, no replicates: the phase boundaries are read off the figure, not estimated.</li>
+<li>Copy times are in-vitro single-pair numbers (smol-react tango-v1, POINTERS 2222), not the
+reaction's actual duration in the run, which is not logged.</li>
+<li>Reaction types are by species identity; with mutation and kin structure they mix up function
+and relatedness.</li>
+<li>Rule B parasite labels depend on the in-vitro classification and cover 70&ndash;96% of products,
+rising over time.</li>
+<li>The 2&ndash;4M extension was resumed from the 1.9M checkpoint; the resumed 1.9&ndash;2.0M window
+matched the original byte for byte.</li>
+</ul>
+<p>Scripts (tango-claude project): <code>analyses/rnd04_story.py</code> (Figure 1),
+<code>analyses/parasite_budget.py</code> (Figure 2), <code>analyses/parasite_space.py</code> and
+<code>analyses/parasite_space_run.py</code> (Figure 3), <code>analyses/reaction_speed.py</code>
+(in-vitro copy times). Data: <code>out/story/</code>, <code>out/par_rnd04/</code>.</p>
+<p><a href="../">All Q&amp;A pages</a></p>
+</main>
+</body>
+</html>
