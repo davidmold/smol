@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three follow-up checks on the RND04 story</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+</head>
+<body>
+<main>
+<h1>Three follow-up checks on the RND04 story</h1>
+<p><b>Asked by:</b> Simon Hickinbotham, 23 Dec 2026. <b>Question:</b> carry out the three cheap checks
+suggested at the end of <a href="../2026-12-23-rnd04-story/">the RND04 story</a>: (1) do the other P16
+worlds show the same phases and floor; (2) an in-vitro deletion scan of the 63-mer; (3) old against
+new host, with and without the short parasite <code>$OYHOB</code>.<br>
+<b>Status: exploratory.</b> Descriptive and in-vitro only; no tests.</p>
+
+<h2>1. The other 39 P16 I2R2W2F2 worlds (0&ndash;2M)</h2>
+<p><img src="phases_all.png" alt="Six panels, 40 worlds over time" style="max-width:100%"></p>
+<ul>
+<li><b>Phases 1&ndash;2 are universal.</b> In every world the founder's <code>^B&gt;C</code> motif is
+below 10% of placed products by 100k (150k at the latest). "Copy partner" reactions peak before 300k at
+15&ndash;70% of attempts (median 37%) and then vanish. Short products (under 20 symbols) exceed 2% of
+placed products in some 50k bin before 300k in 36 of 40 worlds, usually in the first 50k. Births reach
+the decay cap (about 5.5&ndash;5.9 placed per step) by about 200k everywhere and stay there.</li>
+<li><b>The founder's <code>^B</code> is lost by different mutations in different worlds.</b> At 2M the
+top species carry at least 13 different forms at that site (<code>^C</code>, <code>B</code>,
+<code>C</code>, <code>IB</code>, <code>HB</code>, <code>HC</code> and others).</li>
+<li><b>The speed race happens everywhere, but at different times.</b> The median in-vitro copy time
+of the top pairs falls from 277 steps at 100k to 188 at 2M (IQR 160&ndash;211). The <code>$==?</code>
+copy loop is above half of placed products in 20 of 40 worlds at 2M. RND04 is one of the earliest.</li>
+<li><b>The floor is shared.</b> The ten fastest worlds at 2M sit at 151&ndash;160 steps, with top
+species of length 63&ndash;67. All of them carry the same core, <code>$Z&gt;B$B&hellip;&gt;C$==?UBO&gt;?UBO&gt;?UB(O)&gt;&hellip;===%}&hellip;HOB</code>,
+reached independently. None is faster than 151. RND04's 153 is a common limit, not a quirk of one
+run. Most other worlds were still above it at 2M and would need longer runs to show whether they
+reach it.</li>
+<li>Caveat: copy time here is from the top (actor, partner) pairs covering up to 80% of attempts, at
+most 30 pairs. That covers only 35&ndash;51% of attempts (median), so it is a rough estimate.</li>
+</ul>
+
+<h2>2. Deletion scan of the 63-mer</h2>
+<p><img src="deletion_scan.png" alt="Outcome of deleting each symbol" style="max-width:100%"></p>
+<ul>
+<li>Wild type <code>X=UDZHHJIRWVE$Z&gt;B$BLLUBOHB&gt;C$==?UBO&gt;?UBO&gt;?UBO&gt;$AHLUBO===%}OZHOB</code> (top species
+at 1.8M) self-copies in 153 steps. Each of the 63 one-symbol deletions was reacted with itself and with
+the wild type (smol-react, POINTERS 2222, 3 seeds).</li>
+<li><b>Only one deletion keeps a working self-copier:</b> removing one <code>=</code> of
+<code>$==</code>. That gives back the older <code>$=?</code> loop and is slower (212 steps). Every
+other deletion, including all 13 head positions, gives a molecule that makes a wrong product, makes
+nothing, or rewrites itself.</li>
+<li>With the wild type as the active partner, the wild type copies itself, not the mutant, so the
+mutants cannot live as its parasites either.</li>
+<li>So the 63-mer is at a local optimum against shortening: <b>the floor is a functional limit</b>,
+as the story guessed. The head turns out to be needed too, probably for the binding alignment. Not
+tested: insertions, substitutions and double mutants. The length-65 lineage got there by
+insertion.</li>
+</ul>
+
+<h2>3. Old and new hosts against the short parasite</h2>
+<p>In vitro (smol-react, 3 seeds, median steps), host as active and <code>$OYHOB</code> as passive:</p>
+<ul>
+<li><b>Founder (<code>^B&gt;C</code>):</b> binds with P = 1 and makes a faithful copy of
+<code>$OYHOB</code> in 32 steps, against 290 steps for copying itself. The same holds for
+<code>$OYHO</code> and <code>$OYDHOB</code>.</li>
+<li><b>Every early variant tested</b> (<code>^C&gt;C</code>, <code>IB&gt;C</code>, <code>HB&gt;C</code>,
+a shortened <code>HB&gt;C</code> 76-mer) still binds <code>$OYHOB</code> with P = 1, but in 144 steps
+it makes a 42&ndash;43-symbol fragment of its own strand. It never makes the parasite.
+<b>The variants are immune.</b> The late 63-mer is also immune: it makes long junk in about 1800 steps.</li>
+<li><b>In the run (RND04):</b> at 50&ndash;70k, hosts carrying <code>^B&gt;C</code> made 99,000 attempts
+at short products, 65% of all their attempts in the 50&ndash;60k window. Hosts carrying
+<code>HB&gt;C</code> made 25.</li>
+<li><b>But the variants also beat the founder without any parasite.</b> In founder &times; variant
+pairs, the founder as active copies the variant (it copies its partner), while <code>HB</code> or
+<code>IB</code> as active copy themselves. <code>^C</code> always ends as the passive and gets
+copied. Either way the variant gets the copy, so in the 2021 sense the variants are parasites of
+the founder.</li>
+<li><b>Revised reading.</b> The founder's habit of copying its partner made it exploitable twice:
+by the short fragment and by its own selfish variants. The variants would have won anyway. The
+<code>$OYHOB</code> burst probably sped up the founder's collapse by tying up its copying, and the
+variants' immunity is why the burst ended. "Resistance evolved under parasite pressure" is too
+strong. It is better put as: the escape from copying the partner was selected for on two counts at
+once. Separating the two needs a small grid competition (founder against variant, with and without
+<code>$OYHOB</code>). That is a new simulation, so it is not done here.</li>
+</ul>
+<p>Scripts (tango-claude project): <code>analyses/p16_phases_aida.py</code> (check 1, on aida),
+<code>analyses/invitro_pairs_aida.py</code> (checks 2 and 3, on aida), <code>analyses/checks_plot.py</code>
+(figures). Data: <code>out/checks/</code>.</p>
+<p><a href="../">All Q&amp;A pages</a></p>
+</main>
+</body>
+</html>
