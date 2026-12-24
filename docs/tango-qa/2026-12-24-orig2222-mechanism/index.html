@@ -82,8 +82,13 @@ writes are merged into runs (w, σ). The reaction then reduces to a short sequen
 <ul><li>K1(σ, f): append and cut (σ ≠ ε): 1,409</li><li>Rb0: cut, then rebuild the stub: 451</li><li>no change (null, or writes that change nothing): 269</li><li>K1(ε, f): cut only: 196</li><li>one cycle, W writes on both strands: 116</li><li>two or more cycles, other: 89</li><li>K0(σ, f): append and cut (σ ≠ ε): 71</li><li>one cycle, write one strand, cut the other: 48</li><li>one cycle, overwrite (w &lt; |Y|) then cut: 46</li><li>K0(ε, f): cut only: 34</li><li>Rb1: cut, then rebuild the stub: 2</li></ul>
 
 <h2>2. The basic cycle</h2>
-<p><a href="kappa_cycle.pdf">PDF</a> · <a href="kappa_cycle.svg">SVG</a></p>
-<p><img src="kappa_cycle.png" alt="copy-and-cut cycle"></p>
+<p>The figure below was redrawn on 24 Dec 2026 in the <a href="../2026-12-24-orig2222-notation/">step 4 notation</a>,
+which Susan adopted. Pointers are in typewriter type (<code>W</code>, <code>F</code>); <i>R</i> and <i>W</i> are the
+strings read and written. W, which was dropped in step 3, is now shown: the hatched stretch is rewritten in place and
+can mutate in vivo. The text of this page still uses the step 3 notation (f = F, and σ is $R$ after its in-place
+prefix). <a href="kappa_cycle2.pdf">PDF</a> · <a href="kappa_cycle2.svg">SVG</a> · original figure:
+<a href="kappa_cycle.png">PNG</a></p>
+<p><img src="kappa_cycle2.png" alt="copy-and-cut cycle in the step 4 notation"></p>
 <pre class="def">
 <b>Append-and-cut on string1</b>
   K1(σ, f)  ≜  wr_1(|A|, σ) ; cut_1(f)
