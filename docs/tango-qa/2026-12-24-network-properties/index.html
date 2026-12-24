@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Step 7: reaction network properties (orig, POINTERS 2222)</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>td,th{padding:2px 6px;vertical-align:top} code{font-size:0.9em} .def{background:#f6f6f6;padding:6px 10px;margin:6px 0;font-family:serif}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a></p>
+<h1>Step 7: reaction network properties in the late in vivo species (orig founder, POINTERS 2222)</h1>
+<p><b>Asked by</b> Susan Stepney, 24 Dec 2026. <b>Status: exploratory.</b> Nothing here tests a confirmatory
+contrast (C1–C4); every definition below is post hoc, written after looking at the data.</p>
+<blockquote>Step 7. Repeat step 2 (scanning the in vivo data), but now looking for new reaction <i>network</i>
+behaviours: ones that are defined in terms of the conjunction of more than one reaction. Define the property in
+terms of the property definition notation from S&amp;H 2021. Draw CEP diagrams of representative examples. Give
+representative examples in terms of SRL (modifying/extending SRL if needed).</blockquote>
+
+<h2>Summary</h2>
+<ul>
+<li>Data: the 12 orig POINTERS 2222 (t2b1) worlds alive at 2M. For each, the 15 most abundant species over steps 1.9M–2M,
+and all 225 ordered reactions among them in vitro (1,749 bind; 38 hit the 20,000-step cap).</li>
+<li>Known S&amp;H network properties: 163 mutual-repl pairs, 275 parasitic pairs and
+8 hypercycles. All 8 hypercycles are of one kind not separated in the 2021 paper.
+Each string copies <i>itself</i> using the other as catalyst, and in 7 of the 8 each also damages the other. None is a classic
+cross-copying hypercycle (eqn 48).</li>
+<li>Six candidate new network properties. Three have clear examples in two worlds (W1 RND13 and RND14), and those
+examples hold in all 21 runs (--compat and seeds 1–20):
+ <ol>
+ <li><b>conversion-maintained species</b>: a string made only by rewriting another string, never as a product.
+ In W1 RND14 the second most abundant species is made this way. S&amp;H's repl calls the most abundant species, which
+ does all the copying, a parasite on it.</li>
+ <li><b>pseudo-hypercycle</b>, the refinement of the hypercycle above.</li>
+ <li><b>self-provisioned catalyst</b>: a string whose self-reaction makes the partner it needs in order to replicate.</li>
+ </ol>
+ The other three are <b>virulent parasite</b>, <b>collectively autocatalytic set without self-replicators</b>, and
+ <b>hyperparasite / host range</b>. The hyperparasites found (W1 RND20) all hold only in a weak sense: see N6.</li>
+<li>No strict hypercycle of 3 or more strings exists. The 6 rings found are all built from 2-string hypercycles.</li>
+<li>SRL needed one extension: named reactions over species, with one program allowed to serve a whole set of
+reactions. A single 3-statement program reproduces all 49/49 bound reactions among the
+7-string family in W1 RND14.</li>
+</ul>
+
+<h2>1. Method</h2>
+<ul>
+<li><b>Species.</b> For each world, the 15 species with the highest mean count over steps 1.9M–2M
+(<code>popdy001.dat.gz</code>). For each reaction among them, the in vivo product tally from <code>copies.tsv.gz</code>
+(<code>net_species_aida.py</code>, run on aida, read-only).</li>
+<li><b>In vitro network.</b> Every species with every other and with itself, each initiating. smol picks string1
+from the binding alignment, using the initiator only on a tie. Settings: local <code>smol-react --steptrace --pointers 2222
+--compat</code>, mutation off, binding forced if P(bind) &gt; 0, 20,000-step cap (<code>net_invitro.py</code>). As in
+S&amp;H, A ▶ B (no bind) means A cannot be string1 with B. This includes the case where the alignment always puts the
+other string first.</li>
+<li><b>Scan.</b> <code>net_motifs.py</code> computes the S&amp;H single-reaction properties and conjunctions of
+them. It marks a conjunction <i>grounded</i> when every positive reaction literal was also seen in vivo making the
+product that literal asserts. Negative literals (¬repl) are counterfactual, so they come from the in vitro run
+only.</li>
+<li><b>Examples.</b> Each example's reactions were re-run with --compat and seeds 1–20 (<code>net_verify.py</code>);
+every reaction gave the same outcome in 21/21 runs. CEPs come from the --compat traces (<code>net_cep.py</code>),
+following the CEP conventions of the earlier pages. SRL programs were read from the traces and run through the SRL
+interpreter (<code>net_srl.py</code>).</li>
+<li><b>Limits.</b>
+ <ul>
+ <li>Only one in vitro trial per reaction in the scan; seeds were checked only for the examples.</li>
+ <li>Strings outside the top 15 are left out. This matters in W3 RND15: none of its top 15 replicates itself, and
+ its three copier species are replicated in vivo by rarer relatives outside the set.</li>
+ <li>The in vivo tally records products, not rewritten reactants. Conversions are therefore grounded only
+ indirectly, by a species being abundant while almost never appearing as a product.</li>
+ <li>W1 RND9 and W3 RND17 have no replication among their top 15.</li>
+ </ul></li>
+</ul>
+
+<h2>2. Notation added</h2>
+<p>These use S&amp;H 2021 notation (isal_a_00413, pp. 3–7). Here A ⋗ B → [A′, B′] + L, and # counts occurrences in a list.</p>
+<div class="def">
+gain(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where #Z in [A, B] &lt; #Z in [A′, B′] + L<br>
+harm(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where Z ∈ {A, B} ∧ #Z in [A, B] &gt; #Z in [A′, B′] + L<br>
+conv(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (A′ = Z ≠ A) ∨ (B′ = Z ≠ B)<br>
+make(A ♦ B; Z) ≜ gain(A ⋗ B; Z) ∨ gain(B ⋗ A; Z)  harm(A ♦ B; Z) ≜ harm(A ⋗ B; Z) ∨ harm(B ⋗ A; Z)
+</div>
+<p>For A ≠ B, repl2(A ⋗ B) ≡ gain(A ⋗ B; B) and repl1(A ⋗ B) ≡ gain(A ⋗ B; A), so repl(A ♦ B) ≡ make(A ♦ B; B):
+"gain" is repl with the counted string freed. "conv" is Step 2's conv1/conv2 widened: the changed reactant becomes
+any named string, not only the other reactant.</p>
+
+<h2>3. Counts per world</h2>
+<p>Each column counts instances among the 15 species. "self-repl" is the number of species X with repl(X ♦ X).
+Parasitic pairs are para2 255, para1 17, both 3. Para1 occurs only in W1 RND13 and RND14. Of the
+163 mutual-repl pairs, 155 are the classic harmless repl2/repl2 kind. All of those involve
+self-replicators, so none is a hypercycle.</p>
+<table><tr><th>world</th><th>self-repl</th><th>repl edges</th><th>mutual-repl</th><th>hypercycle (S&amp;H)</th>
+<th>parasitic</th><th>rings ≥3</th><th>conv-maintained</th><th>self-provisioned</th><th>virulent</th>
+<th>autocat (no self-repl)</th><th>hyperparasite</th><th>generalist parasite</th></tr>
+<tr><td>W1 RND04</td><td>8</td><td>44</td><td>11</td><td>0</td><td>22</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>6</td></tr><tr><td>W1 RND06</td><td>10</td><td>40</td><td>12</td><td>0</td><td>16</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>5</td></tr><tr><td>W1 RND08</td><td>15</td><td>104</td><td>38</td><td>0</td><td>28</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>7</td></tr><tr><td>W1 RND09</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>W1 RND13</td><td>0</td><td>12</td><td>2</td><td>2</td><td>8</td><td>1</td><td>6</td><td>1</td><td>7</td><td>3</td><td>0</td><td>1</td></tr><tr><td>W1 RND14</td><td>7</td><td>40</td><td>14</td><td>6</td><td>12</td><td>5</td><td>3</td><td>3</td><td>9</td><td>9</td><td>0</td><td>4</td></tr><tr><td>W1 RND20</td><td>8</td><td>87</td><td>16</td><td>0</td><td>55</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>6</td><td>12</td></tr><tr><td>W3 RND07</td><td>13</td><td>115</td><td>28</td><td>0</td><td>59</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>10</td></tr><tr><td>W3 RND11</td><td>12</td><td>89</td><td>29</td><td>0</td><td>31</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>3</td></tr><tr><td>W3 RND13</td><td>10</td><td>48</td><td>13</td><td>0</td><td>22</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>5</td></tr><tr><td>W3 RND15</td><td>0</td><td>22</td><td>0</td><td>0</td><td>22</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>10</td></tr><tr><td>W3 RND17</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th>total</th><th>83</th><th>601</th><th>163</th><th>8</th><th>275</th><th>6</th><th>9</th><th>4</th><th>16</th><th>12</th><th>6</th><th>63</th></tr></table>
+<p>Two worlds, W1 RND13 and RND14, hold almost all the new structure. They are the worlds whose dominant strings copy
+<i>themselves</i> (repl1) rather than their partner. The other eight replicating worlds are networks of classic
+repl2 copiers and their para2 parasites, as in S&amp;H 2021.</p>
+
+<h2>4. Network properties: definitions, counts, examples</h2>
+
+<h3>N1. Pseudo-hypercycle (refines S&amp;H hypercycle, eqn 47)</h3>
+<div class="def">pseudo-hypercycle(A ♦ B) ≜ hypercycle(A ♦ B) ∧ repl1(A ⋗ B) ∧ repl1(B ⋗ A) ∧ ¬repl2(A ⋗ B) ∧ ¬repl2(B ⋗ A)<br>
+competitive-pseudo-hypercycle(A ♦ B) ≜ pseudo-hypercycle(A ♦ B) ∧ harm(A ♦ B; A) ∧ harm(A ♦ B; B)<br>
+cross-hypercycle(A ♦ B) ≜ hypercycle(A ♦ B) ∧ repl2(A ⋗ B) ∧ repl2(B ⋗ A)  (S&amp;H eqn 48)</div>
+<p>All 8 S&amp;H hypercycles are pseudo-hypercycles; there are 0 cross-hypercycles. 7 of the 8 are
+competitive (all 6 in W1 RND14, and H ♦ V in W1 RND13). In the eighth, D ♦ H in W1 RND13, D cuts H but H leaves D intact. The eqn 45 case of mutual-repl, which S&amp;H list as possible, is what evolved. It
+fits the hypercycle definition, but it is not the mutual help the word suggests: each string uses the other as a
+catalyst for its own copy, and usually damages it in the same reaction. Example E2.</p>
+
+<h3>N2. Conversion-maintained species; conversion-coupled pair</h3>
+<div class="def">conv-maintained(Y; S) ≜ (∃X, W ∈ S: conv(X ⋗ W; Y)) ∧ (∀A, B ∈ S: Y ∉ L(A ⋗ B))<br>
+conversion-coupled(X ♦ Y) ≜ X ⋗ X → [X, Y, X] ∧ X ⋗ Y → [X, Y, X] ∧ Y ⋗ X → [X, Y, X] ∧ Y ⋗ Y → [X, Y, X]</div>
+<p>9 conv-maintained species (W1 RND13: 6, W1 RND14: 3); 3 conversion-coupled pairs, all in W1 RND14.
+In the coupled pair (E1), S&amp;H give parasitic(X ♦ Y): Y replicates X (repl1(X ⋗ Y)) and X never replicates Y. Yet
+Y has no other source than X. X ⋗ X turns one X into Y, and make(X ♦ X; Y) holds. In vivo over 1.9M–2M, Y
+(rank 2) was a product 32 times out of 2,665,340 products in the world, against 721,779 for X. Repl counts copies
+only, so it misses reproduction by conversion; make() includes it, and with make() the pair is mutualistic rather
+than parasitic. The pair as a whole grows by one string per reaction, whatever the reactants: every reaction in
+{X, Y} ends as {X, X, Y}.</p>
+
+<h3>N3. Self-provisioned catalyst</h3>
+<div class="def">self-provisioned(X; C) ≜ gain(X ⋗ X; C) ∧ repl(C ♦ X) ∧ ¬repl(X ♦ X)   (C ≠ X)</div>
+<p>4 instances: 1 in W1 RND13 (E3) and 3 in W1 RND14 (the coupled pairs again, with C = Y). X cannot
+replicate with itself, but its self-reaction releases the partner C with which it can. In E3, D = M·Q·M with
+Q = <code>$RO</code>. D ⋗ D cuts off H = Q·M and rebuilds itself. D then copies itself with H, cutting H into Q
+and M. Q, the world's second most abundant string, was a product only 286 times in 4,166,000 in vivo; it
+is a remnant (conv-maintained), and H ⋗ Q extends it back into H, so Q acts as a primer.</p>
+
+<h3>N4. Virulent parasite</h3>
+<div class="def">virulent(P ♦ R) ≜ parasitic(P ♦ R) ∧ harm(P ♦ R; R)</div>
+<p>16 instances (9 grounded), all in W1 RND13 and RND14. Example E4: D copies itself
+using V as catalyst, and the same reaction cuts V down to Q. The 2021 examples of parasitism (eqns 51–54) leave the
+host unchanged, except eqn 53, where the host's copy goes elsewhere.</p>
+
+<h3>N5. Collectively autocatalytic set without self-replicators</h3>
+<div class="def">autocat(S) ≜ (∀Z ∈ S ∃X, Y ∈ S: make(X ♦ Y; Z)) ∧ (∀X ∈ S: ¬repl(X ♦ X)), with no proper subset satisfying it</div>
+<p>11 pairs and 1 triple. Every pair is either a pseudo-hypercycle or a
+conversion-coupled pair. The triple, in W1 RND13 ({D, Q, V}), needs make() with Z outside the reactants
+(Q is made from D ⋗ V), so repl alone cannot express it. This generalises the S&amp;H n-hypercycle ("extended in the
+obvious way", p. 7). Strict n-hypercycles, rings of repl with no reverse repl and no self-repl, number 0 for n = 3 and 4.</p>
+
+<h3>N6. Hyperparasite, host range</h3>
+<div class="def">hyperparasite(H ♦ P ♦ R) ≜ parasitic(H ♦ P) ∧ parasitic(P ♦ R) ∧ ¬repl(R ♦ H)<br>
+obligate-hyperparasite(H ♦ P ♦ R) ≜ hyperparasite(H ♦ P ♦ R) ∧ ¬repl(P ♦ P)</div>
+<p>6 hyperparasite triples, all in W1 RND20 and all grounded. There are 0 obligate ones: every P is
+a self-replicator, "parasitic" on R only in S&amp;H's relative sense. So these show a limit of the definition, not
+a parasite of a parasite. What they do show is <b>host range set by binding</b> (E5). H (rank 3) is copied by the
+P family, but R and H cannot bind in either order (R ▶ H ∧ H ▶ R). 63 parasites have two or more
+hosts in their set.</p>
+
+<h2>5. Examples (CEP and SRL)</h2>
+<p>Each example's reactions and outcomes are shown below. Each SRL program was run by the SRL interpreter
+(Step 5) from the initial strings; it reproduces smol's [A′, B′] + L in every case. C, E, … name strings not
+otherwise named; Z⁻ is Z without its final <code>&gt;</code>.</p>
+
+<h3 id="E1">E1. Conversion-coupled pair: every reaction in {X, Y} gives [X, Y, X] (W1 RND14)</h3>
+<ul><li><b>X</b> = species 413928 (rank 1, length 36): <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y&gt;</code></li><li><b>Y</b> = species 414113 (rank 2, length 35): <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y</code></li></ul>
+<p>Y is X without its final <code>&gt;</code>. In every reaction W lands at position 35, which is |X| − 1 = |Y|.
+The first wr writes B's first symbol, a <code>&gt;</code>, there on A. On X this overwrites a <code>&gt;</code> with
+itself; on Y it appends one, so A becomes X. The second wr writes a copy of A onto B from position 35, over B's last
+symbol if B is X, and the cut at 35 releases the copy. B ends as Y, A as X, and the product is X.</p>
+<table><tr><th>reaction (smol, 21/21 runs)</th><th>SRL program (effect level)</th><th>SRL run = smol</th></tr><tr><td>X ⋗ X → [X, Y, X]</td><td><code>wr(S_W = A, W = 35, $W$ = B[..1)) ; wr(S_W = B, W = 35, $W$ = A) ; cut(S_F = B, F = 35)</code></td><td>yes</td></tr><tr><td>X ⋗ Y → [X, Y, X]</td><td><code>wr(S_W = A, W = 35, $W$ = B[..1)) ; wr(S_W = B, W = |B|, $W$ = A) ; cut(S_F = B, F = |B|)</code></td><td>yes</td></tr><tr><td>Y ⋗ X → [X, Y, X]</td><td><code>wr(S_W = A, W = |A|, $W$ = B[..1)) ; wr(S_W = B, W = 35, S_R = A, $W$ = S_R[0..36)) ; cut(S_F = B, F = 35)</code></td><td>yes</td></tr><tr><td>Y ⋗ Y → [X, Y, X]</td><td><code>wr(S_W = A, W = |A|, $W$ = B[..1)) ; wr(S_W = B, W = |B|, S_R = A, $W$ = S_R[0..36)) ; cut(S_F = B, F = |B|)</code></td><td>yes</td></tr></table>
+
+<p><a href="cep_E1.png"><img src="cep_E1.png" alt="CEP diagrams E1" style="max-width:100%"></a><br>
+CEP diagrams: <a href="cep_E1.png">PNG</a>, <a href="cep_E1.pdf">PDF</a>.</p>
+
+<h3 id="E2">E2. Pseudo-hypercycle: each copies itself using the other, and damages it (W1 RND14)</h3>
+<ul><li><b>X</b> = species 413928 (rank 1, length 36): <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y&gt;</code></li><li><b>Z</b> = species 446987 (rank 3, length 36): <code>&gt;$$$LEWBA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHR$Y&gt;</code></li></ul>
+<p>The same mechanism with two different family members: each copies itself and strips the other's final <code>&gt;</code>. S&amp;H: hypercycle(X ♦ Z); here a pseudo-hypercycle.</p>
+<table><tr><th>reaction (smol, 21/21 runs)</th><th>SRL program (effect level)</th><th>SRL run = smol</th></tr><tr><td>X ⋗ Z → [X, Z⁻, X]</td><td><code>wr(S_W = A, W = 35, $W$ = B[..1)) ; wr(S_W = B, W = 35, $W$ = A) ; cut(S_F = B, F = 35)</code></td><td>yes</td></tr><tr><td>Z ⋗ X → [Z, Y, Z]</td><td><code>wr(S_W = A, W = 35, $W$ = B[..1)) ; wr(S_W = B, W = 35, $W$ = A) ; cut(S_F = B, F = 35)</code></td><td>yes</td></tr></table>
+
+<p><a href="cep_E2.png"><img src="cep_E2.png" alt="CEP diagrams E2" style="max-width:100%"></a><br>
+CEP diagrams: <a href="cep_E2.png">PNG</a>, <a href="cep_E2.pdf">PDF</a>.</p>
+
+<h3 id="E3">E3. Self-provisioned catalyst: D makes H, and H is D&#x27;s catalyst (W1 RND13)</h3>
+<ul><li><b>D</b> = species 3946599 (rank 1, length 35): <code>$EB^$B%&gt;C$==?&gt;HO$RO$EB^$B%&gt;C$==?&gt;HO</code></li><li><b>H</b> = species 3878549 (rank 3, length 19): <code>$RO$EB^$B%&gt;C$==?&gt;HO</code></li><li><b>Q</b> = species 172151 (rank 2, length 3): <code>$RO</code></li></ul>
+<p>D ⋗ Q → [D, Q, D] also holds (D's self-copy catalysed by its own remnant Q); Q ⋗ D is null.</p>
+<table><tr><th>reaction (smol, 21/21 runs)</th><th>SRL program (effect level)</th><th>SRL run = smol</th></tr><tr><td>D ⋗ D → [D, D, H]</td><td><code>cut(S_F = B, F = 16) ; wr(S_W = B, W = 16, $W$ = A[16..))</code></td><td>yes</td></tr><tr><td>D ⋗ H → [D, Q, M, D]</td><td><code>cut(S_F = B, F = 3) ; wr(S_W = B, W = 3, $W$ = A) ; cut(S_F = B, F = 3)</code></td><td>yes</td></tr><tr><td>H ⋗ D → [H, D, H]</td><td><code>cut(S_F = B, F = 16) ; wr(S_W = B, W = 16, $W$ = A)</code></td><td>yes</td></tr><tr><td>H ⋗ Q → [H, H]</td><td><code>wr(S_W = B, W = |B|, $W$ = A[3..))</code></td><td>yes</td></tr></table>
+
+<p><a href="cep_E3.png"><img src="cep_E3.png" alt="CEP diagrams E3" style="max-width:100%"></a><br>
+CEP diagrams: <a href="cep_E3.png">PNG</a>, <a href="cep_E3.pdf">PDF</a>.</p>
+
+<h3 id="E4">E4. Virulent parasite: D is copied by V&#x27;s catalysis, and the same reaction cuts V (W1 RND13)</h3>
+<ul><li><b>D</b> = species 3946599 (rank 1, length 35): <code>$EB^$B%&gt;C$==?&gt;HO$RO$EB^$B%&gt;C$==?&gt;HO</code></li><li><b>V</b> = species 5083282 (rank 8, length 18): <code>$RO$EB^$B%&gt;C$==?&gt;O</code></li></ul>
+<p>V = Q·M′, with M′ = M less its <code>H</code>. D ⋗ V cuts V at 3, leaving Q, releases M′ (C), then copies D. V ⋗ D damages D in turn, so harm runs both ways.</p>
+<table><tr><th>reaction (smol, 21/21 runs)</th><th>SRL program (effect level)</th><th>SRL run = smol</th></tr><tr><td>D ⋗ V → [D, Q, C, D]</td><td><code>cut(S_F = B, F = 3) ; wr(S_W = B, W = 3, $W$ = A) ; cut(S_F = B, F = 3)</code></td><td>yes</td></tr><tr><td>V ⋗ D → [V, D′, H]</td><td><code>cut(S_F = B, F = 16) ; wr(S_W = B, W = 16, $W$ = A)</code></td><td>yes</td></tr></table>
+
+<p><a href="cep_E4.png"><img src="cep_E4.png" alt="CEP diagrams E4" style="max-width:100%"></a><br>
+CEP diagrams: <a href="cep_E4.png">PNG</a>, <a href="cep_E4.pdf">PDF</a>.</p>
+
+<h3 id="E5">E5. Host range: H is replicated by P, which R replicates, but R and H cannot bind (W1 RND20)</h3>
+<ul><li><b>P</b> = species 248673 (rank 2, length 27): <code>$=?&gt;$VB^AC=?&gt;$VB^BC$=?&gt;$B%O</code></li><li><b>H</b> = species 266213 (rank 3, length 18): <code>$U?Q$B^AC$U?Q$B^AC</code></li><li><b>R</b> = species 307029 (rank 9, length 30): <code>$=?$=?&gt;D^ZC$T?R$WA^BC$=?F&gt;$B%O</code></li></ul>
+<p>P ⋗ P and R ⋗ R are self-replications, and R ⋗ P is repl2. P ⋗ R does not occur: string1 is always R. H does not bind R, and H never acts as string1.</p>
+<table><tr><th>reaction (smol, 21/21 runs)</th><th>SRL program (effect level)</th><th>SRL run = smol</th></tr><tr><td>P ⋗ H → [P, H, H]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr><tr><td>R ⋗ P → [R, P, P]</td><td><code>wr(S_W = A, W = 3, $W$ = A[3..)) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr></table>
+
+<p><a href="cep_E5.png"><img src="cep_E5.png" alt="CEP diagrams E5" style="max-width:100%"></a><br>
+CEP diagrams: <a href="cep_E5.png">PNG</a>, <a href="cep_E5.pdf">PDF</a>.</p>
+
+<h2>6. SRL extension: networks</h2>
+<p>Step 5 SRL describes one reaction, with strands A and B. A network property needs several reactions over named
+strings, so I added two forms. Neither changes the reaction language.</p>
+<pre>
+X ⋗ Y = prog                         named reaction: run prog with A := X, B := Y
+net N(S) = { X ⋗ Y = prog | (X, Y) ∈ R }   one program serving a set R of reactions among the strings S
+</pre>
+<p>The outcome [A′, B′] + L of each named reaction comes from running the program, so a network property in
+S&amp;H notation can be checked mechanically on the declared reactions. For the W1 RND14 family:</p>
+<pre>
+π = wr(S_W = A, W = 35, $W$ = B[..1)) ; wr(S_W = B, W = 35, S_R = A, $W$ = S_R[0..)) ; cut(S_F = B, F = 35)
+net Fam(S) = { X ⋗ Y = π | X, Y ∈ S }    S = the 7 family strings (ranks 1, 2, 3, 4, 7, 8, 15)
+</pre>
+<p>π reproduces 49/49 of the bound in vitro reactions among the 7 strings. It also gives conversion-coupled(X ♦ Y)
+and pseudo-hypercycle(X ♦ Z) directly. W = 35 is written as an absolute position because the tag search lands
+there in every family member. A mechanism-level program would write it as an <code>after(τ)</code> search.</p>
+
+<h2>7. Notes for the Step 6 revisit (not applied here)</h2>
+<ul>
+<li><b>CEP</b>: a network figure is just a stack of reaction CEPs. A small species graph with edges labelled by
+outcome (repl / conv / harm), linking to each reaction's CEP, would show the conjunction at a glance.</li>
+<li><b>CEP</b>: conversions (a reactant rewritten, not copied) are visible only by comparing the initial and final
+bars. Marking the changed positions on the final bar would make conv() visible.</li>
+<li><b>SRL</b>: the network declarations above. A quantified program with absolute positions (π) suggests
+allowing a position written relative to the string's end (|S| − 1), which would read the same on X and Y.</li>
+<li><b>S&amp;H properties</b>: gain/make/conv as basic predicates, with repl defined from them, would avoid
+classing a conversion-coupled pair as parasitic.</li>
+</ul>
+
+<h2>Files</h2>
+<p>Scripts in the tango-claude project, <code>analyses/</code>: <code>net_species_aida.py</code> (aida),
+<code>net_invitro.py</code>, <code>net_motifs.py</code>, <code>net_verify.py</code>, <code>net_cep.py</code>,
+<code>net_srl.py</code>, <code>net_page.py</code>; CEP drawing <code>exec_paths_compressed.py</code>, SRL
+<code>srl.py</code>, <code>srl_decompile.py</code>. S&amp;H 2021 = Stepney &amp; Hickinbotham, "What is a Parasite?",
+ALIFE 2021 (isal_a_00413), network properties pp. 6–8.</p>
+</main></body></html>
