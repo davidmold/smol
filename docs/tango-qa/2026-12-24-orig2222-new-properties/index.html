@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New single-reaction properties of evolved products: orig, POINTERS 2222</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>img { max-width: 100%; } table.c td { vertical-align: top; font-size: 0.82em; padding: 4px 6px; }
+table.c code { font-size: 0.9em; word-break: break-all; } pre.def { font-size: 0.9em; line-height: 1.5; }</style>
+</head>
+<body><main>
+<h1>New single-reaction properties of evolved products: orig founder, POINTERS 2222</h1>
+<p><b>Asked by:</b> Susan Stepney, 24 Dec 2026 (step 2 of the evolved-products classification).
+<b>Question:</b> "Scan the in vivo data to find NEW types of single reaction behaviours (or the disjunction of multiple
+single reactions, such as the 'repl' definition). For each one found, check it still holds in vitro. If it does, give a
+formal definition (following the S&amp;H 2021 notation) and draw a CAP diagram." I took "CAP diagram" to mean a CEP
+(Compressed Execution Path) diagram.<br>
+<b>Status:</b> exploratory throughout. Nothing here bears on C1–C4. The paper's string1/string2 are side 1/side 0 here.
+Step 1 is <a href="../2026-12-24-orig2222-properties/">here</a>.</p>
+<p>Scripts (tango-claude <code>analyses/</code>):</p>
+<ul>
+<li><code>orig2222_relscan.py</code> (aida): the in vivo scan;</li>
+<li><code>orig2222_invitro_seq.py</code> (aida) and <code>orig2222_relclass.py</code>: in vitro rerun with full output
+strings;</li>
+<li><code>orig2222_newprops.py</code> (first pass), <code>orig2222_newprops_examples.py</code> (picks the examples),
+<code>orig2222_examples.py</code> (aida: in vivo counts and 21 in vitro runs),
+<code>orig2222_newprops_eval.py</code> (the definitions as code) and
+<code>orig2222_newprops_prevalence.py</code>;</li>
+<li><code>cep_orig2222_new.py</code> (diagrams) and this page's <code>orig2222_newprops_page.py</code>.</li>
+</ul>
+
+<h2>Summary</h2>
+<ul>
+<li>The 2021 properties are blind to sequence. They only ask whether an output <i>equals</i> a reactant. In vivo, most
+non-copy products are related to their reactants in a structured way: they are pieces of a reactant, pieces of
+both joined together, or a reactant doubled. To describe these I add two relations on strings, proper substring ⊏ and
+concatenation ·, and define 9 new property families (§2).</li>
+<li>Each has an in vivo example that makes the same product in vitro. Each property holds in <b>21/21</b> in vitro
+runs (--compat and seeds 1–20). That makes 17 examples and 17 CEP PDFs (§3).</li>
+<li>All of them come from three things the copy machinery does in this chemistry (§4):
+<ul>
+<li>where R starts and stops reading, and whether it crosses strands mid-copy;</li>
+<li>whether W appends past a strand's end or overwrites inside it;</li>
+<li>where F cuts. A cut releases F's strand from F to its end.</li>
+</ul></li>
+<li>One finding feeds back into step 1. Some reactions replicate a reactant by <b>rewriting the other reactant</b>, so
+the copy is never a released product. The 2021 count-based repl1/repl2 already covers this, and the paper anticipates
+it (p. 5: "even if one of the reactants is modified to be a copy of the other with no product produced"). But a scan of
+products in <code>copies.tsv</code>, as in step 1, cannot see it. Among the screened reactions, conv1 (side 1 rewritten
+as side 0) occurs in 55 of 610 screened reactions, 8 of 12 worlds.</li>
+</ul>
+
+<h2>1. Scan and in vitro check</h2>
+<p>The in vivo scan covered every reaction after step 1.5M that made at least 50 products, in the 12 surviving worlds
+(t2b1, I2R2W2F2; simon3 not involved). It classed each product against its two reactants:</p>
+<ul>
+<li>equal;</li>
+<li>a 1–2 edit mutant;</li>
+<li>a concatenation (AA, BB, AB, BA);</li>
+<li>extends a reactant;</li>
+<li>a proper prefix, suffix or infix of a reactant;</li>
+<li>other.</li>
+</ul>
+<p>I left out the equal and mutant classes (Step 1 covered those). From what remained I took the top 8 reactions per
+world and class, 640 in all, and reran each in vitro with full output strings. All 640 bind as A ⋗ B, and 613 make the
+in vivo product. On those, the definitions below were evaluated (610 distinct reactions after removing duplicates). The
+in vivo log records only side 1, side 0 and product species, not what happens to the reactants. So A′ and B′ come only
+from the in vitro runs.</p>
+
+<h2>2. Definitions</h2>
+<p>The notation is as in S&amp;H 2021: <code>A ⋗ B → [A′, B′] + L</code>, with A = string1 (side 1), B = string2
+(side 0), L the released products, and ⊥ a destroyed (empty) string. I add three things:</p>
+<ul>
+<li><b>X ⊏ Y</b>: X is a non-empty proper substring of Y (∃U, V · Y = U·X·V, X ≠ Y);</li>
+<li><b>X ⊑ Y</b>: X ⊏ Y ∨ X = Y;</li>
+<li><b>L<sub>new</sub></b> = L \ {A, B}, the 2021 new-product list.</li>
+</ul>
+<p>Prefix and suffix variants are the cases U = ε and V = ε. Each property has a string1 form (1) and a string2 form
+(2). As with repl (2021 eqn 36), the disjunctive form names the string acted upon, whichever side it binds on.</p>
+<pre class="def">
+<b>Fragment</b> (partial copy)
+  frag1(A⋗B)  ≜ A⋗B → [A′,B′] + L  where ∃C ∈ L_new · C ⊏ A
+  frag2(A⋗B)  ≜ A⋗B → [A′,B′] + L  where ∃C ∈ L_new · C ⊏ B
+  frag(A♦B)   ≜ frag2(A⋗B) ∨ frag1(B⋗A)                 'A makes a fragment of B'
+  (variants: frag-pre, frag-suf, frag-in by where C sits; partial-repl ≜ frag ∧ self-pres)
+
+<b>Cleavage</b> (a reactant is cut and the piece released)
+  cleave1(A⋗B) ≜ A⋗B → [A′,B′] + L  where A′ ≠ ⊥ ∧ ∃C ∈ L · A = A′·C ∨ A = C·A′
+  cleave2(A⋗B) ≜ A⋗B → [A′,B′] + L  where B′ ≠ ⊥ ∧ ∃C ∈ L · B = B′·C ∨ B = C·B′
+  cleave(A♦B)  ≜ cleave2(A⋗B) ∨ cleave1(B⋗A)             'A cleaves B'
+
+<b>Chimera</b> (a product joins material from both reactants)
+  chimera(A⋗B) ≜ A⋗B → [A′,B′] + L  where ∃C ∈ L_new, U ≠ ε, V ≠ ε ·
+                 C ⋢ A ∧ C ⋢ B ∧ C = U·V ∧ ((U ⊑ A ∧ V ⊑ B) ∨ (U ⊑ B ∧ V ⊑ A))
+  (symmetric in A and B, so chimera(A♦B) ≜ chimera(A⋗B) ∨ chimera(B⋗A))
+  special cases:
+  ligate(A⋗B)  ≜ A⋗B → [A′,B′] + L  where A·B ∈ L ∨ B·A ∈ L
+  rotate1(A⋗B) ≜ A⋗B → [A′,B′] + L  where ∃C ∈ L_new · |C| = |A| ∧ C ⊏ A·A     (C a rotation of A)
+
+<b>Dimer and overrun</b> (a reactant copied more than once into one product)
+  dimer2(A⋗B)   ≜ A⋗B → [A′,B′] + L  where B·B ∈ L         dimer1: A·A ∈ L
+  overrun2(A⋗B) ≜ A⋗B → [A′,B′] + L  where ∃C ∈ L, V ⊏ B · C = B·V     overrun1 likewise
+  dimer(A♦B)    ≜ dimer2(A⋗B) ∨ dimer1(B⋗A)               'A makes a dimer of B'
+
+<b>In-place growth and truncation</b> (the reactant changes length, without release of the difference)
+  grow1(A⋗B)  ≜ A⋗B → [A′,B′] + L  where A′ ≠ ⊥ ∧ A ⊏ A′
+  trunc1(A⋗B) ≜ A⋗B → [A′,B′] + L  where A′ ≠ ⊥ ∧ A′ ⊏ A ∧ ¬cleave1(A⋗B)
+  (grow2, trunc2 likewise; graft1 ≜ grow1 ∧ frag2 with A′ = A·U, B = U·V, V ∈ L)
+
+<b>Conversion</b> (one reactant rewritten as the other; already a 2021 replication, see summary)
+  conv1(A⋗B) ≜ A⋗B → [A′,B′] + L  where A ≠ B ∧ A′ = B      ⇒ repl2(A⋗B)
+  conv2(A⋗B) ≜ A⋗B → [A′,B′] + L  where A ≠ B ∧ B′ = A      ⇒ repl1(A⋗B)
+</pre>
+<p><b>Place in the 2021 hierarchies</b> (each line follows directly from the definitions):</p>
+<ul>
+<li>frag, chimera, rotate, dimer, overrun ⇒ new-prod ⇒ product;</li>
+<li>cleave ⇒ self-mod ∧ product;</li>
+<li>grow, trunc, conv ⇒ self-mod;</li>
+<li>ligate ⇒ new-prod (A·B differs from A and B when both are non-empty);</li>
+</ul>
+<p>So the new properties refine the new-prod and self-mod branches, not the replicator branch. Conversion is the
+exception: it is a replicator mechanism. The definitions are not exclusive:</p>
+<ul>
+<li>a rotation is a chimera;</li>
+<li>a dimer B·B is also a chimera whenever B ⊑ A (as in N13);</li>
+<li>cleave1 with C = B is also repl2 (N07).</li>
+</ul>
+<p>The examples list every property each one has.</p>
+<p><b>Prevalence in the screen</b> (610 reactions reproduced in vitro, top 8 per world and class, so these are counts in
+a sample, not population rates):</p>
+<ul>
+<li>frag1: 352 of 610 screened reactions, 12 of 12 worlds;</li>
+<li>frag2: 397 of 610 screened reactions, 12 of 12 worlds;</li>
+<li>cleave1: 62 of 610 screened reactions, 10 of 12 worlds;</li>
+<li>cleave2: 62 of 610 screened reactions, 9 of 12 worlds;</li>
+<li>chimera: 137 of 610 screened reactions, 10 of 12 worlds;</li>
+<li>rotate1: 27 of 610 screened reactions, 8 of 12 worlds;</li>
+<li>ligate: 4 of 610 screened reactions, 2 of 12 worlds;</li>
+<li>dimer2: 56 of 610 screened reactions, 8 of 12 worlds;</li>
+<li>overrun2: 7 of 610 screened reactions, 3 of 12 worlds;</li>
+<li>grow1: 51 of 610 screened reactions, 7 of 12 worlds;</li>
+<li>trunc1: 105 of 610 screened reactions, 9 of 12 worlds;</li>
+<li>conv1: 55 of 610 screened reactions, 8 of 12 worlds;</li>
+<li>conv2: 35 of 610 screened reactions, 5 of 12 worlds.</li>
+</ul>
+<p>frag1 and frag2 often both hold, because evolved partners often share long stretches of sequence.</p>
+<p>By in vivo product volume, the biggest new class is suffix fragments: about 4.6M products after 1.5M in the scan
+(classes subA_suf, pair and self). Self-preserving prefix fragments in the screen are almost all single symbols (about 0.11M in vivo products).</p>
+
+<h2>3. Examples and CEP diagrams</h2>
+<p>One PDF per example (click the key). In each, side 1 = A and side 0 = B, the in vitro run uses seed 1, and the
+outcome holds in all 21 runs. The in vivo column gives how often the example's product C was made by A ⋗ B after step
+1.5M, out of all that pair's products.
+All PDFs: <a href="new_properties_cep_pdfs.zip">zip</a>.</p>
+<table class="c"><tr><th>case</th><th>behaviour / properties</th><th>world, molecules</th><th>in vitro outcome, runs
+held</th><th>in vivo C / pair products</th><th>mechanism (seed-1 trace)</th></tr>
+<tr><td><a href="cep_N01.pdf">N01</a></td><td>Suffix fragment of a tandem self-replicator (copy starts at the repeat)<br><i>frag1(A⋗A), self-pres: A ⋗ A → [A, A, C], C ⊏ A (suffix)</i></td><td>W1 RND13<br>A (41): <code>$EB^$B%&gt;C$==?&gt;GCQDO$RO$EB^$B%&gt;C$==?&gt;GCQDO</code></td><td>A ⋗ A → [A, A, C]<br>21/21</td><td>57,680 of 57,680</td><td>Cut first: side 0 is cut at 19, releasing its suffix C. Then A[19:] is copied onto the stub, restoring B. Self-preserving overall, by cut and repair.</td></tr><tr><td><a href="cep_N02.pdf">N02</a></td><td>Suffix fragment of string1, pair reaction<br><i>frag1(A⋗B), self-pres: A ⋗ B → [A, B, C], C ⊏ A (suffix); frag(B♦A)</i></td><td>W1 RND04<br>A (56): <code>HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B&gt;C$^=?&gt;$DBLUO%}OY$OYHH</code><br>B (55): <code>HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B&gt;C$^=?&gt;$DBLUO%}OY$OYH</code></td><td>A ⋗ B → [A, B, C]<br>21/21</td><td>49,414 of 50,230</td><td>R starts reading A at 14. The copy is appended to side 0, and the cut at the old end of B releases A[14:].</td></tr><tr><td><a href="cep_N03.pdf">N03</a></td><td>One-symbol prefix scrap (copy ends after one symbol)<br><i>frag1(A⋗B), self-pres: A ⋗ B → [A, B, C], C ⊏ A (prefix, |C| = 1)</i></td><td>W1 RND20<br>A (17): <code>$=?&gt;$VB^BC$=?$B%O</code><br>B (18): <code>$=?&gt;$VB^BC$=?&gt;$B%O</code></td><td>A ⋗ B → [A, B, C]<br>21/21</td><td>5,174 of 5,185</td><td>W writes one symbol onto A&#x27;s end, and the cut at 17 releases it. The copy ends after one symbol.</td></tr><tr><td><a href="cep_N04.pdf">N04</a></td><td>Suffix fragment of string2<br><i>frag2(A⋗B), self-pres: A ⋗ B → [A, B, C], C ⊏ B (suffix); frag(A♦B)</i></td><td>W3 RND11<br>A (21): <code>=$=?&gt;Q$^AB&gt;B$=?&gt;$L%OY</code><br>B (22): <code>=$=?&gt;Q$^AB&gt;^B$=?&gt;$L%OY</code></td><td>A ⋗ B → [A, B, C]<br>21/21</td><td>198 of 202</td><td>R reads A in place, then crosses to side 0 at B[6] and appends B[6:] to A. The cut at A&#x27;s old end releases B[6:].</td></tr><tr><td><a href="cep_N05.pdf">N05</a></td><td>String1 cuts off its own tail<br><i>cleave1(A⋗B): A ⋗ B → [A′, B, C], A = A′·C; cleave(B♦A)</i></td><td>W1 RND14<br>A (36): <code>&gt;$$$LEWBA^B&gt;CP$^B$=?&gt;$U%HAO%}QXHR$Y&gt;</code><br>B (17): <code>&gt;=?&gt;$P$^B$=?&gt;$U%H</code></td><td>A ⋗ B → [A′, B, C]<br>21/21</td><td>784 of 787</td><td>Only a no-change in-place copy, then F cuts side 1 at 25.</td></tr><tr><td><a href="cep_N06.pdf">N06</a></td><td>String1 cuts off string2&#x27;s tail<br><i>cleave2(A⋗B): A ⋗ B → [A, B′, C], B = B′·C; cleave(A♦B)</i></td><td>W3 RND11<br>A (104): <code>%%%%%%%FFFFF%%FFFFF%%%FFFZFF%%%EFFFF%%FFF%F%%%FFVFFQFG%%%FFFFF%%FFFFF%%%FFFF$=?&gt;$U^^ZCC&gt;B^C$=?&gt;M$LUO^%OY</code><br>B (25): <code>$=?&gt;$^AB=K&gt;EB^BP$=?&gt;$LO%Y</code></td><td>A ⋗ B → [A, B′, C]<br>21/21</td><td>210 of 210</td><td>Only a no-change in-place copy, then F cuts side 0 at 15.</td></tr><tr><td><a href="cep_N07.pdf">N07</a></td><td>String1 = B·X cuts itself into B and X (replication of B by excision)<br><i>cleave1(A⋗B) ∧ repl2(A⋗B) ∧ conv1: A ⋗ B → [B, B, C], A = B·C</i></td><td>W3 RND15<br>A (27): <code>$=?&gt;A^BA$=?&gt;$BU%O$=?$U^^ANO</code><br>B (17): <code>$=?&gt;A^BA$=?&gt;$BU%O</code></td><td>A ⋗ B → [B, B, C]<br>21/21</td><td>674 of 675</td><td>A = B·C. A no-change in-place copy, then a cut at 17 = |B| leaves B and releases C.</td></tr><tr><td><a href="cep_N08.pdf">N08</a></td><td>String2 is cut, and string1 copied<br><i>cleave2(A⋗B) ∧ repl1(A⋗B): A ⋗ B → [A, B′, C, A], B = B′·C</i></td><td>W1 RND13<br>A (35): <code>$EB^$B%&gt;C$==?&gt;HO$RO$EB^$B%&gt;C$==?&gt;HO</code><br>B (19): <code>$RO$EB^$B%&gt;C$==?&gt;HO</code></td><td>A ⋗ B → [A, B′, C, A]<br>21/21</td><td>11,001 of 21,556</td><td>B is cut at 3, which releases B&#x27;s tail C. A is copied onto the stub, and a second cut at 3 releases the copy of A. B′ is the 3-symbol stub.</td></tr><tr><td><a href="cep_N09.pdf">N09</a></td><td>Rotation: A = B·X becomes B, and X·B is released<br><i>rotate1(A⋗B) ∧ chimera ∧ conv1 (⇒ repl2): A ⋗ B → [B, B, C], A = B·X, C = X·B</i></td><td>W3 RND15<br>A (28): <code>=?CU^^AO=?PD=?&gt;$^BA$=?&gt;$$B%O</code><br>B (8): <code>=?CU^^AO</code></td><td>A ⋗ B → [B, B, C]<br>21/21</td><td>13,850 of 13,964</td><td>R reads A in place from 8, then crosses to side 0 and appends a copy of B to A, so A becomes B·X·B. The cut at 8 leaves B and releases X·B.</td></tr><tr><td><a href="cep_N10.pdf">N10</a></td><td>Chimera: tail of string1 joined to a copy of string2<br><i>chimera(A⋗B): A ⋗ B → [A′, B, C], C = U·B, U ⊏ A</i></td><td>W1 RND04<br>A (50): <code>$=?&gt;$$$MM=CP^B$=?&gt;$DLU%PY$=?&gt;$$$MM=CP^B$=?&gt;$DLU%PY</code><br>B (31): <code>$=?&gt;$LA=B^A$=?RDM=P^B$=?&gt;$DLU%Y</code></td><td>A ⋗ B → [A′, B, C]<br>21/21</td><td>77 of 81</td><td>B is appended to A, and the cut falls inside A, at 25. This releases A[25:]·B and leaves A truncated.</td></tr><tr><td><a href="cep_N11.pdf">N11</a></td><td>Chimera with string1 rewritten as string2<br><i>chimera(A⋗B) ∧ conv1 (⇒ repl2): A ⋗ B → [B, B, C], C = U·B, U ⊏ A</i></td><td>W3 RND07<br>A (56): <code>==?&gt;$EAN^Z^A=RN^BC=?&gt;$LBVP%NY==?&gt;$EA^A^A=RN^$=?&gt;$LBVP%NY</code><br>B (29): <code>==?&gt;$EAN^Z^A=RN^BC=?&gt;$LBVP%NY</code></td><td>A ⋗ B → [B, B, C]<br>21/21</td><td>122 of 124</td><td>The same mechanism with the cut at 29 = |B|. A begins with B, so A′ = B.</td></tr><tr><td><a href="cep_N12.pdf">N12</a></td><td>Ligation: string1 destroyed, A·B released<br><i>ligate(A⋗B): A ⋗ B → [⊥, B, A·B]</i></td><td>W3 RND11<br>A (27): <code>$=?&gt;DU^ABB&gt;B^B=?&gt;D$BLUOJ%OY</code><br>B (17): <code>$=?&gt;OV^AB=K&gt;EO%OY</code></td><td>A ⋗ B → [⊥, B, C]<br>21/21</td><td>290 of 292</td><td>B is appended to A, and the cut is at 0. The whole of A·B is released and side 1 is left empty.</td></tr><tr><td><a href="cep_N13.pdf">N13</a></td><td>Dimer: two joined copies of string2 released; string1 shortened<br><i>dimer2(A⋗B) ∧ trunc1: A ⋗ B → [A′, B, B·B], A′ ⊏ A</i></td><td>W3 RND15<br>A (30): <code>$=?$U^^ANO$=?&gt;$=^BA$=?&gt;$EBU%NO</code><br>B (20): <code>$=?&gt;$=^BA$=?&gt;$EBU%NO</code></td><td>A ⋗ B → [A′, B, C]<br>21/21</td><td>5,133 of 5,180</td><td>A = P·B. B is appended to A, and the cut at 10 = |P| releases B·B.</td></tr><tr><td><a href="cep_N14.pdf">N14</a></td><td>Overrun: a copy of string2 runs on into a second, partial copy<br><i>overrun2(A⋗B): A ⋗ B → [A′, B, B·V], V ⊏ B</i></td><td>W1 RND20<br>A (46): <code>$=?&gt;$$VB^AC$=?&gt;VB^$$=?&gt;$B%O$=?&gt;$$VB^BB$=?&gt;$B%O</code><br>B (19): <code>$=?&gt;$$VB^BB$=?&gt;$B%O</code></td><td>A ⋗ B → [A′, B, C]<br>21/21</td><td>675 of 679</td><td>A = Q·B. R crosses to side 0 at B[10], so only B[10:] is appended. The cut at |Q| releases B·B[10:].</td></tr><tr><td><a href="cep_N15.pdf">N15</a></td><td>Graft: string1 grows by part of string2&#x27;s copy; the rest released<br><i>grow1(A⋗B) ∧ frag2(A⋗B): A ⋗ B → [A·U, B, V], B = U·V</i></td><td>W3 RND13<br>A (33): <code>$=?&gt;$UCDO^AQ=?RCUA^B&gt;C$=?&gt;$CCLU%H</code><br>B (11): <code>$=?$VVPE^AC</code></td><td>A ⋗ B → [A′, B, C]<br>21/21</td><td>861 of 867</td><td>B is appended to A, and the cut falls inside the appended copy, at 40. A keeps B&#x27;s first 7 symbols, and B[7:] is released.</td></tr><tr><td><a href="cep_N16.pdf">N16</a></td><td>Conversion: string1 is rewritten as string2 (2021 repl2 with B ∉ L)<br><i>conv1(A⋗B) ⇒ repl2(A⋗B): A ⋗ B → [B, B, C]</i></td><td>W1 RND06<br>A (31): <code>$=?&gt;$O^A$CPCO^BBB$=?&gt;$OBLUO%}YH</code><br>B (14): <code>$=?&gt;$O^A$CCPBO</code></td><td>A ⋗ B → [B, B, C]<br>21/21</td><td>420 of 420</td><td>R reads B[10:14] and W overwrites A[10:14] with it. A&#x27;s first 10 symbols already equal B&#x27;s. The cut at 14 leaves A′ = B and releases A[14:].</td></tr><tr><td><a href="cep_N17.pdf">N17</a></td><td>Conversion: string2 is rewritten as string1 (2021 repl1 with A ∉ L)<br><i>conv2(A⋗B) ⇒ repl1(A⋗B): A ⋗ B → [A, A, C]</i></td><td>W1 RND13<br>A (18): <code>$RO$EB^$B%&gt;C$==?&gt;O</code><br>B (24): <code>$RO$RO?$O$EB^$B%&gt;C$==?&gt;O</code></td><td>A ⋗ B → [A, A, C]<br>21/21</td><td>634 of 634</td><td>B is cut at 3, which releases B&#x27;s tail. A[3:] is copied onto the stub, and the shared prefix makes B′ = A.</td></tr>
+</table>
+<p><img src="cep_N09.png" alt="CEP N09 rotation"></p>
+
+<h2>4. One mechanism behind all of them</h2>
+<p>In these 17 traces (POINTERS 2222, original Stringmol pointer placement), copy (<code>=</code>) writes at W. Inside
+a strand it overwrites, and past the end it appends. Cleave (<code>%</code>) cuts F's strand at F and releases
+everything from F to the end. In an ordinary copy, R reads the whole template, W appends to a strand, and F sits at that
+strand's old end, so exactly the copy is released. Each new behaviour moves one of these:</p>
+<ul>
+<li><b>R starts late</b> (suffix fragment, N02, N04) or <b>stops after one symbol</b> (prefix scrap, N03).</li>
+<li><b>F before the appended region:</b> the product takes the strand's own tail too. The result is a chimera (N10,
+N11), a rotation (N09), a dimer or overrun when that tail is itself a copy of B (N13, N14), or ligation when F = 0
+(N12).</li>
+<li><b>F inside the appended region:</b> the strand keeps part of the copy (graft, N15).</li>
+<li><b>Cut with no effective copy:</b> cleavage (N05–N07).</li>
+<li><b>W overwrites instead of appending:</b> conversion (N16).</li>
+<li><b>Cut before copying:</b> the stub is then rebuilt, either back to itself (N01, self-preserving overall) or into
+the other reactant (N17). N08 does this twice.</li>
+</ul>
+<p>This is my reading of 17 traces. I have not shown it holds for every reaction in the screen.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Exploratory, one founder (orig), one condition (2222), 12 live worlds. The examples are the highest-volume
+cases found, not a random sample.</li>
+<li>In vitro means binding forced (P &gt; 0), mutation off and no decay, which is the same set-up as step 1. The 21
+runs differ only in RNG seed. All 17 outcomes were identical across seeds.</li>
+<li>Reactant changes (A′, B′) are not logged in vivo, so the self-mod side of each property is checked only in vitro.
+The product side is checked in both.</li>
+<li>Adding sequence relations goes beyond the 2021 formalism, which explicitly sets aside "the specific sequence".
+The names (frag, cleave, chimera, ...) are my suggestions.</li>
+</ul>
+</main></body></html>
