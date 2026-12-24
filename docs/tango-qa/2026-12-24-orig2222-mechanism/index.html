@@ -2,198 +2,206 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One mechanism: copy-and-cut (orig, POINTERS 2222)</title>
 <link rel="stylesheet" href="../../tango-report/assets/report.css">
-<style>img { max-width: 100%; } table.c td { vertical-align: top; font-size: 0.85em; padding: 3px 6px; }
-pre.def { font-size: 0.9em; line-height: 1.55; }</style></head>
+<style>img { max-width: 100%; } table.c td { vertical-align: top; font-size: 0.83em; padding: 3px 6px; }
+pre.def { font-size: 0.9em; line-height: 1.55; } .upd { border-left: 4px solid #e6a817; padding: 4px 10px; }</style>
+</head>
 <body><main>
 <h1>One mechanism behind every reaction property: copy-and-cut (orig founder, POINTERS 2222)</h1>
+<p class="upd"><b>Updated 24 Dec 2026</b> to the notation agreed in <a href="../2026-12-24-orig2222-notation/">step 4</a>,
+at Susan's request. What changed:</p>
+<ul>
+<li>Pointers are now named directly (<code>W</code>, <code>F</code>, <code>R</code>), as are the strings they act on
+(S<sub><code>W</code></sub>, S<sub><code>F</code></sub>).</li>
+<li>Writes that change nothing in vitro are no longer dropped, because in vivo they can mutate.</li>
+<li>The reaction grammar is widened.</li>
+<li>The figure and the case table are redrawn.</li>
+</ul>
+<p>The results are unchanged in vitro. The <a href="index_v1.html">first version of this page</a> is kept, with its
+<a href="kappa_cycle.png">figure</a>.</p>
 <p><b>Asked by:</b> Susan Stepney, 24 Dec 2026 (step 3). <b>Question:</b> "Formalise this mechanism, and redefine
-all the previous cases as specific cases of this one mechanism." Notation as she asked: AB is concatenation (no dot),
-and L<sub>ν</sub> is the new-product list.<br>
+all the previous cases as specific cases of this one mechanism." AB is concatenation, and L<sub>ν</sub> is the
+new-product list.<br>
 <b>Status:</b> exploratory. Nothing here bears on C1–C4. String1 = side 1 = A, and string2 = side 0 = B, as in
 S&amp;H 2021. Previous steps: <a href="../2026-12-24-orig2222-properties/">step 1</a> (2021 properties),
 <a href="../2026-12-24-orig2222-new-properties/">step 2</a> (new properties).</p>
 <p>Scripts (tango-claude <code>analyses/</code>):</p>
 <ul>
-<li><code>kappa_replay.py</code>: the model, replay and normal form;</li>
-<li><code>kappa_screen.py</code> (aida): validation over the screen;</li>
-<li><code>kappa_rules.py</code>: the property characterisations, tested;</li>
-<li><code>kappa_census.py</code>, <code>kappa_cases.py</code> and <code>kappa_figure.py</code>;</li>
+<li><code>kappa_raw.py</code>: the notation applied to traces;</li>
+<li><code>kappa_screen2.py</code> (aida): validation;</li>
+<li><code>kappa_rules.py</code>: the characterisations, tested;</li>
+<li><code>kappa_notation.py</code>: the cases;</li>
+<li><code>kappa_figure2.py</code>;</li>
 <li>this page's <code>kappa_page.py</code>.</li>
 </ul>
 
 <h2>Summary</h2>
 <ul>
-<li>A reaction changes strings only through two primitives: <b>write</b> (overwrite, or append past the end) and
-<b>cut</b> (release the tail). A reaction is a sequence of cycles, each one some writes followed by one cut. Every
-2021 property and every Step 2 property is a condition on three cycle parameters:
-<ul>
-<li>which strand is written;</li>
-<li>what R read (σ);</li>
-<li>where F cuts (f).</li>
-</ul>
-Most of the conditions depend only on whether f is at, before or after the old end of the strand.</li>
-<li>Validation:
-<ul>
+<li>A reaction changes strings only through two primitives: <b>wr</b> (write, overwriting or appending) and
+<b>cut</b> (release the tail). A reaction is a sequence of cycles (runs of writes) separated by cuts.</li>
+<li>Every 2021 and step 2 property is a condition on where <code>F</code> cuts relative to the old end of the strand, and on
+what <code>R</code> read after the strand's own in-place stretch. The in-place start <code>W</code> matters only in vivo.</li>
 <li>Replaying the two primitives reproduces smol-react's final strings and products for <b>2,731/2,731</b>
-screened reactions. That is 1,055 species pairs, all initiation orders, in 12 worlds: the step 1 candidates plus the
-step 2 examples.</li>
-<li>The reduced normal form alone reproduces <b>2,731/2,731</b>.</li>
-<li>It also reproduces 47/47 of the reactions drawn in the step 1 and step 2 CEP diagrams.</li>
-</ul></li>
-<li>For the four common cycle forms (2,432 reactions, 89% of the screen), the mechanism-level characterisations below
-agree exactly with the outcome-level definitions of all 21 properties tested.</li>
-<li>This corrects step 1:
-<ul>
-<li><b>C06</b> involves no copying. A = A[..10)B, its writes change nothing, and the reaction is a pure excision,
-cut<sub>1</sub>(10). That is the same mechanism as N07. Step 1's text ("A copies B and releases it") is wrong on
-mechanism, though its properties (repl2, self-mod) stand.</li>
-<li>Likewise, the "one symbol copied in place" in <b>C13</b> changes nothing, so C13 and C14 have the same normal form,
-cut<sub>1</sub>(0).</li>
-</ul></li>
+screened reactions. These are 1,055 species pairs, all initiation orders, in 12 worlds: the step 1 candidates plus
+the step 2 examples.</li>
+<li>The mechanism-level characterisations (§3) agree exactly with the outcome-level definitions of 21 properties on
+all 2,432 reactions in the common forms.</li>
+<li>The typical replication cycle is "rewrite yourself, then append". 42.3% of all copy ops rewrite a
+symbol of string1 in place, and in 1,085 of 1,576 single-cycle reactions on string1 the
+rewrite starts at <code>W</code> = 0.</li>
+<li>Correction to step 1, C06: it makes no copy. It rewrites A[19..) in place, which changes nothing in vitro, then
+cuts at <code>F</code> = 10, releasing the embedded B. That is an excision, the same mechanism as N07. Its properties (repl2,
+self-mod) stand.</li>
 </ul>
 
 <h2>1. The mechanism</h2>
 <p>Notation:</p>
 <ul>
-<li>strings are over the symbol alphabet; |X| is the length of X and ε the empty string;</li>
+<li>|X| is the length of X and ε the empty string;</li>
 <li>XY is concatenation;</li>
-<li>X[i..j) is the substring from i up to but not including j, X[..f) = X[0..f) and X[f..) = X[f..|X|);</li>
+<li>X[i..j) is a substring, X[..i) = X[0..i) and X[i..) = X[i..|X|);</li>
 <li>⊥ is a destroyed (empty) reactant.</li>
 </ul>
-<p>The state of a reaction is ⟨S<sub>1</sub>, S<sub>0</sub>; L⟩, starting at ⟨A, B; []⟩.</p>
+<p>For a pointer X ∈ {<code>I</code>, <code>R</code>, <code>W</code>, <code>F</code>}, S<sub>X</sub> is the current
+string on X's side, and X also stands for X's current position there (smol keeps a position per pointer per side). A
+and B, and |A| and |B|, always mean the strings before the reaction. <i>R</i> is the sequence of symbols <code>R</code>
+reads, and <i>W</i> the sequence <code>W</code> writes.</p>
 <pre class="def">
 <b>Primitives</b> (smol src/reaction.rs: Strand::put, copy, cleave)
-  wr_Y(w, σ)   S_Y := S_Y[..w) σ S_Y[w+|σ|..)          0 ≤ w ≤ |S_Y|
-               σ is the sequence of symbols R reads, each from the current S_1 or S_0.
-               Positions below |S_Y| are overwritten, and the rest append. Nothing is written once
-               W or R reaches MAXLEN (2000).
-  cut_Y(f)     if f &lt; |S_Y|:  L := L + [S_Y[f..)],  S_Y := S_Y[..f)        (else no effect)
+  wr(W, <i>W</i>)   S_W := S_W[..W) <i>W</i> S_W[W+|<i>W</i>|..)      0 ≤ W ≤ |S_W|
+                <i>W</i> = <i>R</i> in vitro;  <i>W</i> = μ(<i>R</i>) in vivo (substitution, insertion, deletion; smol copy)
+  cut(F)        if F &lt; |S_F|:  L := L + [S_F[F..)],  S_F := S_F[..F)       (otherwise nothing; not a separator)
+
+  One wr is a maximal run of copies in which W stays on one strand and moves up one position per symbol
+  written. W and S_W are taken at the start of the run, and a cut ends it. R may read from both strands
+  within one wr.
 
 <b>Reaction</b>
-  A ⋗ B  =  κ_1 ; κ_2 ; … ; κ_k       each cycle κ = wr … wr ; cut   (the last cycle may have no cut)
-  A ⋗ B → [S_1, S_0] + L           at the end;  L_ν = L \ {A, B}
+  reaction ::= cut* (cycle cut⁺)* [cycle]        cycle ::= wr⁺
+  A ⋗ B → [S_1, S_0] + L  at the end;   L_ν = L \ {A, B}
 </pre>
-<p>All other opcodes only move pointers, test, or end the reaction. So the Stringmol program in A and B decides
-<i>which</i> w, σ and f occur, and the two primitives decide <i>what</i> they do.</p>
-<p><b>Normal form.</b> A write that puts a symbol over an identical symbol changes nothing. This is very common in
-2222, where R and W often start together on string1 and copy it onto itself. Such writes are dropped, and consecutive
-writes are merged into runs (w, σ). The reaction then reduces to a short sequence of cycles.</p>
-<p>Census of normal forms over the screen (2,731 reactions):</p>
-<ul><li>K1(σ, f): append and cut (σ ≠ ε): 1,409</li><li>Rb0: cut, then rebuild the stub: 451</li><li>no change (null, or writes that change nothing): 269</li><li>K1(ε, f): cut only: 196</li><li>one cycle, W writes on both strands: 116</li><li>two or more cycles, other: 89</li><li>K0(σ, f): append and cut (σ ≠ ε): 71</li><li>one cycle, write one strand, cut the other: 48</li><li>one cycle, overwrite (w &lt; |Y|) then cut: 46</li><li>K0(ε, f): cut only: 34</li><li>Rb1: cut, then rebuild the stub: 2</li></ul>
+<p>All other opcodes only move pointers, test, or end the reaction. The Stringmol program decides <i>which</i> wr and
+cut steps occur, and the two primitives decide <i>what</i> they do. A copy that reads past the end of a string writes
+nothing. A copy with <code>W</code> or <code>R</code> at MAXLEN (2000) ends the reaction.</p>
+<p><b>Writes that change nothing are kept.</b> When <code>R</code> and <code>W</code> are at the same position of the same strand, a
+write puts a symbol back over itself. That changes nothing in vitro, but in vivo it can mutate the strand (see
+<a href="../2026-12-24-orig2222-notation/">step 4</a> §3). In the screen, of 104,942 copy ops:</p>
+<ul>
+<li>42.3% are in place, all of them on string1;</li>
+<li>1.0% overwrite a symbol with an identical one from elsewhere;</li>
+<li>0.5% change a symbol;</li>
+<li>56.3% append.</li>
+</ul>
+<p><b>Shapes in the grammar</b> (screen, 2,731 reactions):</p>
+<ul><li><code>wc</code> cycle ; cut  (one copy-and-cut): 1,852</li><li><code>cw</code> cut ; cycle  (cut, then rebuild): 450</li><li><code>w</code> cycle only (no cut): 219</li><li><code>c</code> cut only: 62</li><li><code>(empty)</code> nothing (null): 60</li><li><code>cwc</code> cut ; cycle ; cut: 34</li><li><code>wcw</code> cycle ; cut ; cycle: 22</li><li><code>wcwc</code> : 12</li><li>other shapes: 20</li></ul>
+<p>Where <code>W</code> starts, for the 1,576 reactions of the form wr ; cut with both on string1:</p>
+<ul><li><code>W</code> = 0: 1,085</li><li>0 &lt; <code>W</code> &lt; |A|: 488</li><li><code>W</code> = |A|: 3</li></ul>
 
 <h2>2. The basic cycle</h2>
-<p>The figure below was redrawn on 24 Dec 2026 in the <a href="../2026-12-24-orig2222-notation/">step 4 notation</a>,
-which Susan adopted. Pointers are in typewriter type (<code>W</code>, <code>F</code>); <i>R</i> and <i>W</i> are the
-strings read and written. W, which was dropped in step 3, is now shown: the hatched stretch is rewritten in place and
-can mutate in vivo. The text of this page still uses the step 3 notation (f = F, and σ is $R$ after its in-place
-prefix). <a href="kappa_cycle2.pdf">PDF</a> · <a href="kappa_cycle2.svg">SVG</a> · original figure:
-<a href="kappa_cycle.png">PNG</a></p>
-<p><img src="kappa_cycle2.png" alt="copy-and-cut cycle in the step 4 notation"></p>
+<p><a href="kappa_cycle2.pdf">PDF</a> · <a href="kappa_cycle2.svg">SVG</a></p>
+<p><img src="kappa_cycle2.png" alt="copy-and-cut cycle"></p>
 <pre class="def">
-<b>Append-and-cut on string1</b>
-  K1(σ, f)  ≜  wr_1(|A|, σ) ; cut_1(f)
-           A ⋗ B → [(Aσ)[..f), B] + [(Aσ)[f..)]          (L = [] if f ≥ |Aσ|)
-<b>Append-and-cut on string2</b>  (the mirror: swap A↔B and 1↔2 in everything below)
-  K0(σ, f)  ≜  wr_0(|B|, σ) ; cut_0(f)
-           A ⋗ B → [A, (Bσ)[..f)] + [(Bσ)[f..)]
-<b>Cut and rebuild</b>
-  Rb0(f, σ) ≜  cut_0(f) ; wr_0(f, σ)
-           A ⋗ B → [A, B[..f)σ] + [B[f..)]                  (Rb1 likewise)
-<b>General</b>: overwrite (w &lt; |Y|), writes on both strands, or several cycles: compose the primitives.
+<b>K1, copy-and-cut on string1</b>
+  wr(W, <i>R</i>) ; cut(F)      S_W = S_F = string1 at the start,   <i>R</i> = A[W..) σ
+  The first |A| − W symbols are rewritten in place; σ (read from either strand) is appended.
+           in vitro:  A ⋗ B → [(Aσ)[..F), B] + [(Aσ)[F..)]          (L = [] if F ≥ |Aσ|)
+           in vivo:   S_W = A[..W) μ(A[W..) σ) before the cut
+<b>K0, copy-and-cut on string2</b>  the mirror: swap A↔B and string1↔string2 in everything below
+<b>Rb, cut and rebuild</b> (on string2)
+  cut(F) ; wr(W, <i>R</i>)     S_F = S_W = string2,  W = F:   A ⋗ B → [A, B[..F) <i>R</i>] + [B[F..)]
+<b>General</b>: overwrites, writes on both strands, several cycles — compose the primitives.
 </pre>
 
 <h2>3. Every property as a case of the mechanism</h2>
-<p>Each line below is a characterisation of an outcome-level property (2021 or step 2), within a given cycle form.
-Write C for the released string. For K1, C = (Aσ)[f..) and A′ = (Aσ)[..f). There are three regimes:</p>
+<p>For K1, write C for the released string. C = (Aσ)[F..) and A′ = (Aσ)[..F). There are three regimes:</p>
 <ul>
-<li><b>f = |A|</b>: the cut is at the join, so A′ = A and C = σ;</li>
-<li><b>f &lt; |A|</b>: the cut is inside A, so A′ = A[..f) and C = A[f..)σ;</li>
-<li><b>f &gt; |A|</b>: the cut is inside the copy, so A′ = Aσ[..f−|A|) and C = σ[f−|A|..).</li>
+<li><b>F = |A|</b>: the cut is at the join, so A′ = A and C = σ;</li>
+<li><b>F &lt; |A|</b>: the cut is inside A, so A′ = A[..F) and C = A[F..)σ;</li>
+<li><b>F &gt; |A|</b>: the cut is inside the copy, so A′ = Aσ[..F−|A|) and C = σ[F−|A|..).</li>
 </ul>
+<p>The conditions below are the in vitro ones. In vivo, add the mutation of the rewritten stretch A[W..min(F, |A|)),
+which stays in A′.</p>
 <pre class="def">
-<b>Lemma properties (2021)</b>                                       for K1(σ, f)
-  null(A⋗B)       ⇔  σ = ε ∧ f ≥ |A|                (nothing written, nothing cut)
-  self-pres(A⋗B)  ⇔  f = |A|   ∨ null
-  self-mod(A⋗B)   ⇔  f ≠ |A| ∧ ¬null
-  product(A⋗B)    ⇔  f &lt; |Aσ|
-  new-prod(A⋗B)   ⇔  product ∧ (Aσ)[f..) ∉ {A, B}
+<b>Lemma properties (2021)</b>                                       for K1
+  null(A⋗B)       ⇔  σ = ε ∧ F ≥ |A|      (in vivo: only if also no in-place writes, W = |A|)
+  self-pres(A⋗B)  ⇔  F = |A|  ∨  null      (in vivo: with probability ≈ (1 − 2m)^(|A|−W))
+  self-mod(A⋗B)   ⇔  F ≠ |A| ∧ ¬null
+  product(A⋗B)    ⇔  F &lt; |Aσ|
+  new-prod(A⋗B)   ⇔  product ∧ (Aσ)[F..) ∉ {A, B}
 
 <b>Replication (2021)</b>
-  repl2(A⋗B)   ⇔  f = |A| ∧ σ = B                    the ordinary copy (C04, C05, C07, C08, C09)
-               ∨  f &lt; |A| ∧ A[..f) = B             excision of an embedded B, or conversion (C06, N07, N09, N11)
-               ∨  f &lt; |A| ∧ A[f..)σ = B
-  repl1(A⋗B)   ⇔  f = |A| ∧ σ = A                    self-copy (C01–C03 on A⋗A)
-                   K0 mirror:  f = |B| ∧ σ = A        copy of string1 onto string2 (C10, C11, C15)
-  jumper1(A⋗B) ⇔  f &lt; |A| ∧ A[f..)σ = A             simplest: f = 0, σ = ε, i.e. cut_1(0) (C13, C14)
-  jumper2(A⋗B) ⇔  the K0 mirror: f &lt; |B| ∧ B[f..)σ = B   (C15 A⋗A: f = 35 = |A| − 1, σ = A[1..))
+  repl2(A⋗B)   ⇔  F = |A| ∧ σ = B                   the ordinary copy (C04, C05, C07, C08, C09)
+               ∨  F &lt; |A| ∧ A[..F) = B            excision of an embedded B, or conversion (C06, N07, N09, N11)
+               ∨  F &lt; |A| ∧ A[F..)σ = B
+  repl1(A⋗B)   ⇔  F = |A| ∧ σ = A                   self-copy (C01–C03 on A⋗A)
+                   K0 mirror: F = |B| ∧ σ = A       copy of string1 onto string2 (C10, C11, C15)
+  jumper1(A⋗B) ⇔  F &lt; |A| ∧ A[F..)σ = A            simplest: F = 0, σ = ε (C13, C14)
+  jumper2(A⋗B) ⇔  the K0 mirror: F &lt; |B| ∧ B[F..)σ = B   (C15 A⋗A)
   repl(A♦B), jumper(A♦B), mutual-repl, hypercycle, parasitic: unchanged in form (2021 eqns 36, 42, 43, 47, 50),
-               now with each repl term read through the lines above.
+               with each repl term read through the lines above.
 
 <b>Step 2 properties</b>
-  frag1(A⋗B)    ⇔  C ⊏ A ∧ C ≠ B;   at f = |A|: σ ⊏ A        R starts late or stops early (N02, N03)
-  frag2(A⋗B)    ⇔  C ⊏ B ∧ C ≠ A;   at f = |A|: σ ⊏ B        (N04)
-  cleave1(A⋗B)  ⇔  0 &lt; f &lt; |A| ∧ σ = ε                       cut only (N05, N07)
-  cleave2(A⋗B)  ⇔  K0 mirror, or Rb0 with σ = ε              (N06)
-  chimera(A⋗B)  ⇔  f &lt; |A| ∧ σ ≠ ε ∧ A[f..)σ ⋢ A, B         U = A[f..), V = σ (N10, N11)
-  rotate1(A⋗B)  ⇔  0 &lt; f &lt; |A| ∧ σ = A[..f)                C = A[f..)A[..f) (N09, where A[..f) = B)
-  ligate(A⋗B)   ⇔  f = 0 ∧ σ = B                            C = AB, A′ = ⊥ (N12)
-  dimer2(A⋗B)   ⇔  (Aσ)[f..) = BB;  usually A[f..) = B ∧ σ = B (N13)
-  overrun2(A⋗B) ⇔  A[f..) = B ∧ σ ⊏ B                       C = Bσ (N14)
-  trunc1(A⋗B)   ⇔  0 &lt; f &lt; |A| ∧ σ ≠ ε
-  grow1(A⋗B)    ⇔  f &gt; |A|,  or no cut with σ ≠ ε           (C07 P⋗R, N15)
-  graft1        ⇔  f &gt; |A| ∧ σ = B                         (N15)
-  conv1(A⋗B)    ⇔  A′ = B:  A[..f) = B (f &lt; |A|), or Aσ[..f−|A|) = B (f &gt; |A|),
-                   or an overwrite wr_1(w, σ) with A[..w)σ… = B (N16)
-  conv2(A⋗B)    ⇔  Rb0 with B[..f)σ = A                       (N17)
+  frag1(A⋗B)    ⇔  C ⊏ A ∧ C ≠ B;   at F = |A|: σ ⊏ A       R starts late or stops early (N02, N03)
+  frag2(A⋗B)    ⇔  C ⊏ B ∧ C ≠ A;   at F = |A|: σ ⊏ B       (N04)
+  cleave1(A⋗B)  ⇔  0 &lt; F &lt; |A| ∧ σ = ε                      (N05, N07)
+  cleave2(A⋗B)  ⇔  K0 mirror, or Rb with <i>R</i> = ε             (N06)
+  chimera(A⋗B)  ⇔  F &lt; |A| ∧ σ ≠ ε ∧ A[F..)σ ⋢ A, B        (N10, N11)
+  rotate1(A⋗B)  ⇔  0 &lt; F &lt; |A| ∧ σ = A[..F)               (N09, where A[..F) = B)
+  ligate(A⋗B)   ⇔  F = 0 ∧ σ = B                           C = AB, A′ = ⊥ (N12)
+  dimer2(A⋗B)   ⇔  (Aσ)[F..) = BB;  usually A[F..) = B ∧ σ = B (N13)
+  overrun2(A⋗B) ⇔  A[F..) = B ∧ σ ⊏ B                      (N14)
+  trunc1(A⋗B)   ⇔  0 &lt; F &lt; |A| ∧ σ ≠ ε
+  grow1(A⋗B)    ⇔  F &gt; |A|,  or no cut with σ ≠ ε          (C07 P⋗R, N15)
+  graft1        ⇔  F &gt; |A| ∧ σ = B                        (N15)
+  conv1(A⋗B)    ⇔  A′ = B: A[..F) = B (F &lt; |A|), or Aσ[..F−|A|) = B (F &gt; |A|),
+                   or an overwrite (W &lt; |A| with R reading B) leaving A[..F) = B (N16)
+  conv2(A⋗B)    ⇔  Rb with B[..F) <i>R</i> = A                    (N17)
 
-<b>Cut and rebuild</b>                                           for Rb0(f, σ): B′ = B[..f)σ, C = B[f..)
-  self-pres  ⇔  σ = B[f..)                           cut and repair (N01; C16 B⋗B)
-  repl1      ⇔  B[..f)σ = A  ∨  B[f..) = A  (A ≠ B)  rebuilt as A (conv2), or the cut-off tail is A (C12, C16)
-  cleave2    ⇔  σ = ε (then it is just K0(ε, f))
-  two cycles  cut_0(f) ; wr_0(f, A) ; cut_0(f)  →  [A, B[..f)] + [B[f..), A]: cleave2 ∧ repl1 (N08, C16 B⋗A)
+<b>Cut and rebuild</b>                                    for Rb: B′ = B[..F) <i>R</i>, C = B[F..)
+  self-pres  ⇔  <i>R</i> = B[F..)                          cut and repair (N01; C16 B⋗B)
+  repl1      ⇔  B[..F) <i>R</i> = A  ∨  B[F..) = A  (A ≠ B)   rebuilt as A (conv2), or the cut-off tail is A (C12, C16)
+  two cycles  cut(F) ; wr(W = F, <i>R</i> = A) ; cut(F), all on string2  →  [A, B[..F)] + [B[F..), A]:
+             cleave2 ∧ repl1 (N08, C16 B⋗A)
 </pre>
-<p><b>How these were checked.</b> <code>kappa_rules.py</code> evaluates the characterisations from (σ, f) alone and
+<p><b>How these were checked.</b> <code>kappa_rules.py</code> evaluates the characterisations from σ and F alone and
 compares them with the outcome definitions on every screened reaction in the four main forms:</p>
 <ul>
 <li>K1: 1,605 reactions;</li>
 <li>K0: 105;</li>
 <li>Rb: 453;</li>
-<li>no change: 269.</li>
+<li>no change in vitro: 269.</li>
 </ul>
-<p>All 21 properties agree on every reaction. There were two exceptions on the way, both fixed in the rules above:</p>
-<ul>
-<li>dimer2 at f = 0 with A = BB, which is a jumper1 whose string happens to be a dimer;</li>
-<li>repl1 in Rb0 when the cut-off tail is a copy of A.</li>
-</ul>
+<p>All 21 properties agree on every reaction. For this in vitro test, writes that change nothing were set aside,
+which is exactly what taking σ = <i>R</i> after its in-place prefix does.</p>
 
-<h2>4. Every earlier case in normal form</h2>
-<p>Step 1 cases C01–C16 and step 2 cases N01–N17, from their seed-1 traces. Each normal form is checked to reproduce
-the trace's outcome. Names follow each case's molecules. σ is named by the strand R read, up to string equality.</p>
-<table class="c"><tr><th>case</th><th>reaction</th><th>normal form</th><th>reproduces</th></tr><tr><td>C01</td><td>A ⋗ A → [A, A, A]</td><td><code>wr1(|A|, A) ; cut1(|A|)</code></td><td>✓</td></tr><tr><td>C02</td><td>A ⋗ A → [A, A, A]</td><td><code>wr1(|A|, A) ; cut1(|A|)</code></td><td>✓</td></tr><tr><td>C03</td><td>A ⋗ A → [A, A, A]</td><td><code>wr1(|A|, A) ; cut1(|A|)</code></td><td>✓</td></tr><tr><td>C04</td><td>R ⋗ P → [R, P, P]</td><td><code>wr1(|R|, P) ; cut1(|R|)</code></td><td>✓</td></tr><tr><td>C05</td><td>A ⋗ B → [A, B, B]</td><td><code>wr1(|A|, B) ; cut1(|A|)</code></td><td>✓</td></tr><tr><td>C05</td><td>B ⋗ A → [B, A]</td><td><code>(nothing)</code></td><td>✓</td></tr><tr><td>C06</td><td>A ⋗ B → [A′, B, B]</td><td><code>cut1(10)</code></td><td>✓</td></tr><tr><td>C06</td><td>A ⋗ A → [A′, A, B]</td><td><code>cut1(10)</code></td><td>✓</td></tr><tr><td>C07</td><td>R ⋗ P → [R, P, P]</td><td><code>wr1(|R|, P) ; cut1(|R|)</code></td><td>✓</td></tr><tr><td>C07</td><td>P ⋗ R → [P′, R]</td><td><code>wr1(|P|, R)</code></td><td>✓</td></tr><tr><td>C08</td><td>A ⋗ B → [A, B, B]</td><td><code>wr1(|A|, B) ; cut1(|A|)</code></td><td>✓</td></tr><tr><td>C08</td><td>B ⋗ A → [B, A, A]</td><td><code>wr1(|B|, A) ; cut1(|B|)</code></td><td>✓</td></tr><tr><td>C09</td><td>A ⋗ B → [A, B, B]</td><td><code>wr1(|A|, B) ; cut1(|A|)</code></td><td>✓</td></tr><tr><td>C09</td><td>B ⋗ A → [B, A, A]</td><td><code>wr1(|B|, A) ; cut1(|B|)</code></td><td>✓</td></tr><tr><td>C10</td><td>A ⋗ B → [A, B, A]</td><td><code>wr0(|B|, A) ; cut0(|B|)</code></td><td>✓</td></tr><tr><td>C10</td><td>B ⋗ A → [B, A]</td><td><code>(nothing)</code></td><td>✓</td></tr><tr><td>C11</td><td>A ⋗ B → [A, B, A]</td><td><code>wr0(|B|, A) ; cut0(|B|)</code></td><td>✓</td></tr><tr><td>C12</td><td>A ⋗ B → [A, B, A]</td><td><code>cut0(4) ; wr0(4, A)</code></td><td>✓</td></tr><tr><td>C12</td><td>A ⋗ B → [A, B′, A]</td><td><code>cut0(4) ; wr0(4, A[6..))</code></td><td>✓</td></tr><tr><td>C12</td><td>B ⋗ B → [B, B, A]</td><td><code>cut0(4) ; wr0(4, B[4..))</code></td><td>✓</td></tr><tr><td>C13</td><td>A ⋗ A → [⊥, A, A]</td><td><code>cut1(0)</code></td><td>✓</td></tr><tr><td>C14</td><td>A ⋗ A → [⊥, A, A]</td><td><code>cut1(0)</code></td><td>✓</td></tr><tr><td>C14</td><td>A ⋗ B → [⊥, B, A]</td><td><code>cut1(0)</code></td><td>✓</td></tr><tr><td>C15</td><td>A ⋗ A → [A, B, A]</td><td><code>wr0(|A|, A[1..)) ; cut0(35)</code></td><td>✓</td></tr><tr><td>C15</td><td>A ⋗ B → [A, B, A]</td><td><code>wr0(|B|, A) ; cut0(|B|)</code></td><td>✓</td></tr><tr><td>C15</td><td>B ⋗ A → [A, B, A]</td><td><code>wr1(|B|, A[..1)) ; wr0(|A|, A[1..)) ; cut0(35)</code></td><td>✓</td></tr><tr><td>C16</td><td>A ⋗ B → [A, B, A]</td><td><code>cut0(19) ; wr0(19, A)</code></td><td>✓</td></tr><tr><td>C16</td><td>B ⋗ A → [B, A′, C, B]</td><td><code>cut0(3) ; wr0(3, B) ; cut0(3)</code></td><td>✓</td></tr><tr><td>C16</td><td>A ⋗ A → [A, A, C]</td><td><code>cut0(3) ; wr0(3, A[3..))</code></td><td>✓</td></tr><tr><td>C16</td><td>B ⋗ B → [B, B, A]</td><td><code>cut0(19) ; wr0(19, B[19..))</code></td><td>✓</td></tr><tr><td>N01</td><td>A ⋗ A → [A, A, C]</td><td><code>cut0(19) ; wr0(19, A[19..))</code></td><td>✓</td></tr><tr><td>N02</td><td>A ⋗ B → [A, B, C]</td><td><code>wr0(|B|, A[14..)) ; cut0(|B|)</code></td><td>✓</td></tr><tr><td>N03</td><td>A ⋗ B → [A, B, C]</td><td><code>wr1(|A|, B[..1)) ; cut1(|A|)</code></td><td>✓</td></tr><tr><td>N04</td><td>A ⋗ B → [A, B, C]</td><td><code>wr1(|A|, B[6..)) ; cut1(|A|)</code></td><td>✓</td></tr><tr><td>N05</td><td>A ⋗ B → [A′, B, C]</td><td><code>cut1(25)</code></td><td>✓</td></tr><tr><td>N06</td><td>A ⋗ B → [A, B′, C]</td><td><code>cut0(15)</code></td><td>✓</td></tr><tr><td>N07</td><td>A ⋗ B → [B, B, C]</td><td><code>cut1(17)</code></td><td>✓</td></tr><tr><td>N08</td><td>A ⋗ B → [A, B′, C, A]</td><td><code>cut0(3) ; wr0(3, A) ; cut0(3)</code></td><td>✓</td></tr><tr><td>N09</td><td>A ⋗ B → [B, B, C]</td><td><code>wr1(|A|, B) ; cut1(8)</code></td><td>✓</td></tr><tr><td>N10</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr1(|A|, B) ; cut1(25)</code></td><td>✓</td></tr><tr><td>N11</td><td>A ⋗ B → [B, B, C]</td><td><code>wr1(|A|, B) ; cut1(29)</code></td><td>✓</td></tr><tr><td>N12</td><td>A ⋗ B → [⊥, B, C]</td><td><code>wr1(|A|, B) ; cut1(0)</code></td><td>✓</td></tr><tr><td>N13</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr1(|A|, B) ; cut1(10)</code></td><td>✓</td></tr><tr><td>N14</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr1(|A|, B[10..)) ; cut1(27)</code></td><td>✓</td></tr><tr><td>N15</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr1(|A|, B) ; cut1(40)</code></td><td>✓</td></tr><tr><td>N16</td><td>A ⋗ B → [B, B, C]</td><td><code>wr1(10, B[10..)) ; cut1(14)</code></td><td>✓</td></tr><tr><td>N17</td><td>A ⋗ B → [A, A, C]</td><td><code>cut0(3) ; wr0(3, A[3..))</code></td><td>✓</td></tr></table>
+<h2>4. Every earlier case</h2>
+<p>Step 1 cases C01–C16 and step 2 cases N01–N17, from their seed-1 traces with every write kept. 47/47
+replay exactly. <i>R</i> is written as the pieces <code>R</code> reads, named by the strand read: A[8..) B means <code>R</code> reads A
+from 8 to its end, then all of B. "n in place" counts symbols rewritten over themselves.</p>
+<table class="c"><tr><th>case</th><th>reaction</th><th>in the agreed notation</th></tr><tr><td>C01</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(W = 0, $R$ = AA)  [S_W = A; 18 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C02</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(W = 0, $R$ = AA)  [S_W = A; 26 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C03</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(W = 0, $R$ = AA)  [S_W = A; 24 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C04</td><td>R ⋗ P → [R, P, P]</td><td><code>wr(W = 0, $R$ = RP)  [S_W = R; 18 in place] ; cut(F = |R|)  [S_F = R]</code></td></tr><tr><td>C05</td><td>A ⋗ B → [A, B, B]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 24 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C05</td><td>B ⋗ A → [B, A]</td><td><code>wr(W = 0, $R$ = B)  [S_W = B; 14 in place]</code></td></tr><tr><td>C06</td><td>A ⋗ B → [A′, B, B]</td><td><code>wr(W = 19, $R$ = A[19..))  [S_W = A; 10 in place] ; cut(F = 10)  [S_F = A]</code></td></tr><tr><td>C06</td><td>A ⋗ A → [A′, A, B]</td><td><code>wr(W = 19, $R$ = A[19..))  [S_W = A; 10 in place] ; cut(F = 10)  [S_F = A]</code></td></tr><tr><td>C07</td><td>R ⋗ P → [R, P, P]</td><td><code>wr(W = 0, $R$ = RP)  [S_W = R; 19 in place] ; cut(F = |R|)  [S_F = R]</code></td></tr><tr><td>C07</td><td>P ⋗ R → [P′, R]</td><td><code>wr(W = 0, $R$ = PR)  [S_W = P; 9 in place] ; cut(F = |R|)  [S_F = R, no effect]</code></td></tr><tr><td>C08</td><td>A ⋗ B → [A, B, B]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 18 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C08</td><td>B ⋗ A → [B, A, A]</td><td><code>wr(W = 0, $R$ = BA)  [S_W = B; 27 in place] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>C09</td><td>A ⋗ B → [A, B, B]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 32 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C09</td><td>B ⋗ A → [B, A, A]</td><td><code>wr(W = 0, $R$ = BA)  [S_W = B; 25 in place] ; cut(F = |B|)  [S_F = B] ; cut(F = |B|)  [S_F = B, no effect]</code></td></tr><tr><td>C10</td><td>A ⋗ B → [A, B, A]</td><td><code>cut(F = |B|)  [S_F = B, no effect] ; wr(W = 3, $R$ = A)  [S_W = B] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>C10</td><td>B ⋗ A → [B, A]</td><td><code>(no writes, no cut)</code></td></tr><tr><td>C11</td><td>A ⋗ B → [A, B, A]</td><td><code>wr(W = 55, $R$ = B[..1))  [S_W = A] ; wr(W = 41, $R$ = A)  [S_W = B] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>C12</td><td>A ⋗ B → [A, B, A]</td><td><code>cut(F = 4)  [S_F = B] ; wr(W = 4, $R$ = A)  [S_W = B]</code></td></tr><tr><td>C12</td><td>A ⋗ B → [A, B′, A]</td><td><code>cut(F = 4)  [S_F = B] ; wr(W = 4, $R$ = A[6..))  [S_W = B]</code></td></tr><tr><td>C12</td><td>B ⋗ B → [B, B, A]</td><td><code>cut(F = 4)  [S_F = B] ; wr(W = 4, $R$ = B[4..))  [S_W = B]</code></td></tr><tr><td>C13</td><td>A ⋗ A → [⊥, A, A]</td><td><code>wr(W = 0, $R$ = A[..1))  [S_W = A; 1 in place] ; cut(F = 0)  [S_F = A]</code></td></tr><tr><td>C14</td><td>A ⋗ A → [⊥, A, A]</td><td><code>cut(F = 0)  [S_F = A]</code></td></tr><tr><td>C14</td><td>A ⋗ B → [⊥, B, A]</td><td><code>cut(F = 0)  [S_F = A]</code></td></tr><tr><td>C15</td><td>A ⋗ A → [A, B, A]</td><td><code>wr(W = 35, $R$ = A[..1))  [S_W = A] ; wr(W = 35, $R$ = A)  [S_W = A] ; cut(F = 35)  [S_F = A]</code></td></tr><tr><td>C15</td><td>A ⋗ B → [A, B, A]</td><td><code>wr(W = 35, $R$ = B[..1))  [S_W = A] ; wr(W = 35, $R$ = A)  [S_W = B] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>C15</td><td>B ⋗ A → [A, B, A]</td><td><code>wr(W = |B|, $R$ = A[..1))  [S_W = B] ; wr(W = 35, $R$ = A)  [S_W = A] ; cut(F = 35)  [S_F = A]</code></td></tr><tr><td>C16</td><td>A ⋗ B → [A, B, A]</td><td><code>cut(F = 19)  [S_F = B] ; wr(W = 19, $R$ = A)  [S_W = B]</code></td></tr><tr><td>C16</td><td>B ⋗ A → [B, A′, C, B]</td><td><code>cut(F = 3)  [S_F = A] ; wr(W = 3, $R$ = B)  [S_W = A] ; cut(F = 3)  [S_F = A]</code></td></tr><tr><td>C16</td><td>A ⋗ A → [A, A, C]</td><td><code>cut(F = 3)  [S_F = A] ; wr(W = 3, $R$ = A[3..))  [S_W = A]</code></td></tr><tr><td>C16</td><td>B ⋗ B → [B, B, A]</td><td><code>cut(F = 19)  [S_F = B] ; wr(W = 19, $R$ = B[19..))  [S_W = B]</code></td></tr><tr><td>N01</td><td>A ⋗ A → [A, A, C]</td><td><code>cut(F = 19)  [S_F = A] ; wr(W = 19, $R$ = A[19..))  [S_W = A]</code></td></tr><tr><td>N02</td><td>A ⋗ B → [A, B, C]</td><td><code>wr(W = 55, $R$ = B[..1))  [S_W = A] ; wr(W = 55, $R$ = A[14..))  [S_W = B] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>N03</td><td>A ⋗ B → [A, B, C]</td><td><code>wr(W = 0, $R$ = A B[..1))  [S_W = A; 17 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>N04</td><td>A ⋗ B → [A, B, C]</td><td><code>wr(W = 0, $R$ = A B[6..))  [S_W = A; 21 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>N05</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 17, $R$ = A[17..))  [S_W = A; 19 in place] ; cut(F = 25)  [S_F = A]</code></td></tr><tr><td>N06</td><td>A ⋗ B → [A, B′, C]</td><td><code>wr(W = 90, $R$ = A[90..))  [S_W = A; 14 in place] ; cut(F = 15)  [S_F = B]</code></td></tr><tr><td>N07</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(W = 8, $R$ = A[8..))  [S_W = A; 19 in place] ; cut(F = 17)  [S_F = A]</code></td></tr><tr><td>N08</td><td>A ⋗ B → [A, B′, C, A]</td><td><code>cut(F = 3)  [S_F = B] ; wr(W = 3, $R$ = A)  [S_W = B] ; cut(F = 3)  [S_F = B]</code></td></tr><tr><td>N09</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(W = 8, $R$ = A[8..) B)  [S_W = A; 20 in place] ; cut(F = 8)  [S_F = A]</code></td></tr><tr><td>N10</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 50 in place] ; cut(F = 25)  [S_F = A]</code></td></tr><tr><td>N11</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 56 in place] ; cut(F = 29)  [S_F = A]</code></td></tr><tr><td>N12</td><td>A ⋗ B → [⊥, B, C]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 27 in place] ; cut(F = 0)  [S_F = A]</code></td></tr><tr><td>N13</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 10, $R$ = A[10..) B)  [S_W = A; 20 in place] ; cut(F = 10)  [S_F = A]</code></td></tr><tr><td>N14</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 26, $R$ = A[26..) B[10..))  [S_W = A; 20 in place] ; cut(F = 27)  [S_F = A]</code></td></tr><tr><td>N15</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 33 in place] ; cut(F = 40)  [S_F = A]</code></td></tr><tr><td>N16</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(W = 10, $R$ = B[10..))  [S_W = A] ; cut(F = 14)  [S_F = A]</code></td></tr><tr><td>N17</td><td>A ⋗ B → [A, A, C]</td><td><code>cut(F = 3)  [S_F = B] ; wr(W = 3, $R$ = A[3..))  [S_W = B]</code></td></tr></table>
 <p>Reading the table:</p>
 <ul>
 <li>Every replicator in steps 1 and 2 is one of these:
 <ul>
-<li>an append at the join, K(σ = the copied string, f = |Y|);</li>
-<li>an excision, a cut that releases an embedded copy;</li>
-<li>a conversion, a cut or overwrite that leaves the strand equal to the other reactant;</li>
+<li>a copy-and-cut at the join (F = |S<sub>F</sub>| before the copy);</li>
+<li>an excision (a cut releases an embedded copy);</li>
+<li>a conversion (the strand is left equal to the other reactant);</li>
 <li>a cut and rebuild.</li>
 </ul></li>
+<li>C01–C05 and C07–C09 rewrite the whole of their string1 (W = 0) before appending.</li>
+<li>C13 and C14 have the same outcome, but C13 first rewrites one symbol in place. That makes no difference in vitro
+and a possible one in vivo.</li>
 <li>The "parasite defences" of step 1 are cycles that never reach a cut, such as C07 P⋗R, which only grows P, or
-that never start one, such as C05 B⋗A.</li>
+reactions that only rewrite in place, such as C05 B⋗A.</li>
 </ul>
 
 <h2>Caveats</h2>
 <ul>
-<li>This is exploratory, for one founder (orig), one condition (2222) and 12 worlds. The screen is the highest-volume
-reactions plus the step 2 examples, all in vitro (--compat, mutation off, binding forced).</li>
-<li>The primitives come from the simulator's code, and the replay confirms them on every reaction tried. The cycle
-forms and their frequencies are empirical for this screen.</li>
-<li>With mutation on, copy can also insert or substitute a symbol (smol <code>copy</code>). That changes σ but not
-the form of the mechanism.</li>
-<li>Other pointer conditions (other POINTERS digits) change which (w, σ, f) a molecule can produce, not the
-primitives.</li>
-<li>The characterisations are stated for the common forms. Rarer forms (writes on both strands, three or more cycles,
-11% of the screen) are covered by composing the primitives, but I have not written per-property rules for them.</li>
+<li>This is exploratory, for one founder (orig), one condition (2222) and 12 worlds. The screen is in vitro
+(--compat, mutation off, binding forced).</li>
+<li>The primitives come from the simulator's code, and the replay confirms them on every reaction tried. The forms
+and their frequencies are empirical for this screen.</li>
+<li>Other POINTERS conditions change which wr and cut steps a molecule produces, not the primitives.</li>
+<li>Rarer forms (writes on both strands, three or more cycles, about 11% of the screen) are covered by composing
+the primitives. I have not written per-property rules for them.</li>
 </ul>
 </main></body></html>
