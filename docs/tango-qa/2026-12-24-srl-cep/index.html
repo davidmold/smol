@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 6: CEP diagrams and SRL, two descriptions of one reaction</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css"></head>
+<body><main>
+<h1>Step 6: CEP diagrams and SRL as two descriptions of one reaction</h1>
+<p><b>Asked by:</b> Susan Stepney, 24 Dec 2026 (step 6). <b>Question:</b> consider the CEP diagrams and SRL together
+as alternative ways of describing a given reaction. Does either suggest simplifying or unifying changes in the
+other?</p>
+<p><b>Status:</b> exploratory. Nothing here bears on C1–C4. Nothing published earlier is changed: the CEP code
+(<code>exec_paths_compressed.py</code>) and SRL (<a href="../2026-12-24-rl-language/">step 5</a>) are used as they
+are, and the proposals below are proposals only. Scripts (tango-claude <code>analyses/</code>):
+<code>srl_cep_compare.py</code> (the measurements), <code>srl_diagram.py</code> (the SRL diagrams), and this page's
+<code>srl_cep_page.py</code>.</p>
+
+<h2>Summary</h2>
+<ul>
+<li><b>They cut a trace into the same pieces.</b>
+<ul>
+<li>A CEP grey band is, almost always, one SRL wr: all 170 founder wr's and 61 of
+69 case wr's lie in exactly one band.</li>
+<li>The labelled stretch between bands is the SRL move block: every R or W move SRL records between two actions is
+a labelled CEP instruction (230/230 founders, 52/54
+cases; the 2 exceptions are a binding mismatch in one case trace, not a CEP gap).</li>
+<li>So the two descriptions are the same reaction at two zoom levels: CEP per step, SRL per statement.</li>
+</ul></li>
+<li><b>SRL suggests three changes to CEP.</b>
+<ol>
+<li>Compress by SRL statements: one band per wr, using SRL's parameter-free rule, instead of the current tuned
+rule.</li>
+<li>Always mark cuts. Today a cut shows up only if it happens to move a pointer.</li>
+<li>Number the statements, and give the SRL program in the caption.</li>
+</ol></li>
+<li><b>CEP suggests two changes to SRL.</b>
+<ol>
+<li>A normal form for move blocks read off a trace: per pointer, <code>toggle X</code> or <code>X := p</code>. This
+is what a CEP label and its line show.</li>
+<li>A way to say where a copy loop ends and how. CEP shows this (I dashed in a loop, F as the loop's return
+address, the stop tests), and SRL lacks it. That gap is exactly why step 5's interpreter declined 3,240 runs.</li>
+</ol></li>
+<li><b>Unifying them:</b> one diagram family at two zooms. The SRL diagram (new, below) has one row per statement;
+the CEP has one row per step, compressed by statement. They share panels, scale, colours and markers, and the
+statement numbers link the two.</li>
+</ul>
+
+<h2>1. How the two line up (measured)</h2>
+<p>Every case trace from steps 1–4 (47 reactions, orig, POINTERS 2222) and every founder × T1-viable condition
+(170 traces, seed 1). CEP bands and labels are computed with the CEP code as it is; SRL actions with
+<code>srl.py</code>.</p>
+<ul>
+<li><b>wr ↔ band.</b>
+<ul>
+<li>Founders: 170/170 wr's in one band.</li>
+<li>Cases: 61/69. 7 more are too short to be compressed (a handful of
+copies, below CEP's 14-step minimum), so they show only as unbanded lines; 1 is split across two
+bands.</li>
+</ul></li>
+<li><b>Move block ↔ labelled instructions.</b> Every SRL move of R or W between actions appears as a CEP label (a
+side change or a jump): founders 230/230, cases 52/54.
+The 2 case exceptions are in C12 (A ⋗ B′), whose trace starts at position 6 while smol-react --align gives 0, so that
+case was probably made with a different binding start.</li>
+<li><b>Cuts.</b> A cut is one of SRL's two primitives, but CEP has no cut mark: it labels the <code>%</code> only when
+the cut pulls a pointer back from beyond the new end. That happens for every founder cut (W is clamped back), but for
+only 29 of 46 case cuts; the other 17 are visible only
+through the product bar below the panels.</li>
+<li><b>Labels inside a wr.</b> CEP labels F's moves inside copy loops: founders 254
+(all <code>$</code>: the stop-test searches), cases 74 (<code>^</code> 42,
+<code>&gt;</code> 32: F toggled or moved within evolved loops). SRL ignores F during a wr (it is a loop
+register there) and checks it only at cuts.</li>
+<li><b>Bands with no write.</b> 74 of 244 founder bands contain no copy at all. I is
+walking through inert code: the leading <code>WWGEW…JJJRJX…</code> of orig, P16 and S16 (70), and
+pi1's prefix (4). SRL has nothing there, because nothing happens to any string.</li>
+<li><b>What only CEP has.</b> Time (steps), the I pointer, and loop structure (I dashed when looping).</li>
+<li><b>What only SRL has.</b> The effect stated as a value (W = |A|, $W$ = B[R..)), schemas, and the ability to run
+the description.</li>
+</ul>
+
+<h2>2. What SRL suggests for CEP</h2>
+<ol>
+<li><b>Compress by statement.</b>
+<ul>
+<li>Now: CEP's rule has five tuned parameters (minimum 14 steps, keep 3 at each end, loop window 20, period ≤ 12, at
+least 4 periods). Its bands mostly coincide with wr's, but not by definition.</li>
+<li>Proposal: one band per SRL wr (every wr, however short), with SRL's rule: W and R each on one strand, each
+advancing by one. Effect-free walks get a different, lighter band, or a single "walks n symbols" step.</li>
+<li>Gains: a band then means one write, the 7 short wr's become visible, and the parameters go.</li>
+<li>Cost: a loop that writes nothing (such as a long search loop) would no longer be compressed by the wr rule, so
+it would need its own band type.</li>
+</ul></li>
+<li><b>Always mark cuts.</b> A short green bar over S<sub>F</sub>[F..) at the cut step, with <code>%</code>
+labelled, so the second primitive is as visible as the first. The product bar stays as it is.</li>
+<li><b>Link the diagram to its program.</b>
+<ul>
+<li>Number the SRL statements, and give the program in the caption (it is short: 3–5 statements here).</li>
+<li>Put each statement's number with the step tick where it starts.</li>
+<li>This keeps your rule that effects are read from the lines, not from text near them.</li>
+</ul></li>
+<li><b>Optional: F inside a wr.</b> Drop the labels of F moves inside a wr band (they are loop control, not effect),
+but keep F's line. Against this: the stop-test searches are how S16 seed 5 failed (step 5), so they are sometimes the
+interesting part. I'd leave this as a per-figure choice.</li>
+</ol>
+
+<h2>3. What CEP suggests for SRL</h2>
+<ol>
+<li><b>A normal form for move blocks.</b>
+<ul>
+<li>A CEP label plus its line says, per pointer, where it went: to the other side (circled cross, dot) or a jump.</li>
+<li>The SRL equivalent, read off a trace, is: <code>toggle X</code> if X lands where it last was on the other strand,
+<code>X → k:p</code> for another side change, <code>X := p</code> for a jump on the same strand.</li>
+<li>This is the move block SRL can always derive from a trace, without knowing the code. I used it for the diagrams
+below; for C01 and N15 it gives exactly Susan's <code>{toggle R}</code>.</li>
+<li>Proposal: adopt it as SRL's canonical "trace" form. Hand-written mechanism blocks (step 5's
+<code>{F := after(OYHOB); toggle R; W := F; F := I}</code>) remain, as the code-level form.</li>
+</ul></li>
+<li><b>Say how a copy ends.</b>
+<ul>
+<li>CEP shows each wr as a loop (I dashed), with F holding its return address, and the stop tests as labelled F
+searches.</li>
+<li>SRL already encodes the exit in the slice's end: <code>S_R[R..)</code> is "stop at the end of R's strand" (a
+<code>?</code> test), and <code>S_R[R..after(τ))</code> is "stop at tag τ".</li>
+<li>But SRL has no way to say the loop needs F as its return address. That is why it declines runs where a fixed F
+breaks the loop (3,240 in step 5).</li>
+<li>Smallest change: an optional loop annotation on a wr, e.g. <code>wr(...)⟲</code>, whose run rule is "needs
+<code>F := I</code> to have succeeded just before". Anything larger, such as a loop with a test, makes SRL a
+programming language and loses the lightness.</li>
+</ul></li>
+<li><b>Optional timing.</b> CEP's step axis matters for fitness (steps per copy). SRL could carry steps as an
+annotation (for example, wr@3–51), not as semantics.</li>
+</ol>
+
+<h2>4. Mock-up: the same reaction at two zooms</h2>
+<p>Left, the SRL diagram: one row per statement of the trace's SRL program, with the move blocks in the normal form of
+§3.1.</p>
+<ul>
+<li>wr rows: R's read range (blue) and W's write range (red), side by side when R and W coincide (in place).</li>
+<li>Move rows: the CEP's side-change markers, or an arrow for a jump.</li>
+<li>Cut rows: F and the released part, in green.</li>
+<li>A thin grey line in each row is each strand's extent at the start of the statement.</li>
+</ul>
+<p>Right, the CEP of the same trace. The bands of the CEP are rows 1 and 3 (C01, N15) or row 2 (sr4) of the SRL
+diagram. Click an image for its PDF.</p>
+<h3>C01 (repl, F = |A|)</h3>
+<p><code>wr(S_W=A, W=0, $W$=A[0..18))  in place ; {toggle R} ; wr(S_W=A, W=18, $W$=B[0..18)) ; {F := 18} ; cut(S_F=A, F=18)  releases 18</code></p>
+<div style="display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start">
+<figure style="margin:0"><a href="srl_C01.pdf"><img src="srl_C01.png" style="max-width:460px"></a>
+<figcaption>SRL diagram (new): one row per statement.</figcaption></figure>
+<figure style="margin:0"><a href="../2026-12-24-orig2222-properties/cep_C01.png"><img src="../2026-12-24-orig2222-properties/cep_C01.png" style="max-width:460px"></a>
+<figcaption>CEP diagram of the same trace (from its earlier page, unchanged).</figcaption></figure>
+</div>
+<h3>N15 (Susan&#x27;s example: cut inside the copy, F &gt; |A|)</h3>
+<p><code>wr(S_W=A, W=0, $W$=A[0..33))  in place ; {toggle R} ; wr(S_W=A, W=33, $W$=B[0..11)) ; {F := 40} ; cut(S_F=A, F=40)  releases 4</code></p>
+<div style="display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start">
+<figure style="margin:0"><a href="srl_N15.pdf"><img src="srl_N15.png" style="max-width:460px"></a>
+<figcaption>SRL diagram (new): one row per statement.</figcaption></figure>
+<figure style="margin:0"><a href="../2026-12-24-orig2222-new-properties/cep_N15.png"><img src="../2026-12-24-orig2222-new-properties/cep_N15.png" style="max-width:460px"></a>
+<figcaption>CEP diagram of the same trace (from its earlier page, unchanged).</figcaption></figure>
+</div>
+<h3>sr4 in I0R1W0F0 (code on side 0; class 4)</h3>
+<p><code>{W := 51} ; wr(S_W=B, W=51, $W$=A[0..51)) ; {F := 51} ; cut(S_F=B, F=51)  releases 51</code></p>
+<div style="display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start">
+<figure style="margin:0"><a href="srl_sr4_I0R1W0F0.pdf"><img src="srl_sr4_I0R1W0F0.png" style="max-width:460px"></a>
+<figcaption>SRL diagram (new): one row per statement.</figcaption></figure>
+<figure style="margin:0"><a href="../2026-12-23-viable-classes/cep_class4.png"><img src="../2026-12-23-viable-classes/cep_class4.png" style="max-width:460px"></a>
+<figcaption>CEP diagram of the same trace (from its earlier page, unchanged).</figcaption></figure>
+</div>
+</main></body></html>
