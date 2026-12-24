@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 5: RL, a small language for Stringmol reactions</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>table.c td, table.c th { vertical-align: top; font-size: 0.83em; padding: 3px 6px; }
+pre.def { font-size: 0.88em; line-height: 1.5; }</style></head>
+<body><main>
+<h1>Step 5: RL, a small language for Stringmol reactions, with the founders written in it</h1>
+<p><b>Asked by:</b> Susan Stepney, 24 Dec 2026 (step 5). <b>Question:</b> the primitives wr and cut take
+parameters, so a program can be written by giving values or constraints to them. For example, the basic cycle with
+the cut inside the copy is</p>
+<pre class="def">wr(W=W_1, $W$=A[W..)) ; {toggle R} ; wr(W=_, $W$=B[R..)) ; cut(F>|A|)</pre>
+<p>where <code>{toggle R}</code> describes how the pointers change between writes and <code>W=_</code> means W has
+not moved since the previous statement. Develop a more rigorous but still lightweight language for Stringmol
+programs, and write the founder replicators in it to validate it.</p>
+<p><b>Status:</b> exploratory. Nothing here bears on C1–C4. Notation as agreed in
+<a href="../2026-12-24-orig2222-notation/">step 4</a> (with the later rule that an R jump starts a new wr). Previous
+steps: <a href="../2026-12-24-orig2222-mechanism/">step 3</a>, step 4.</p>
+<p>Files: <a href="rl_programs.txt"><code>rl_programs.txt</code></a> (every program on this page) and
+<a href="rl.py"><code>rl.py</code></a> (parser, interpreter, trace matcher). Scripts (tango-claude
+<code>analyses/</code>): <code>rl_validate.py</code> (founders and cases), <code>rl_predict.py</code> (all 81
+conditions), <code>rl_decompile.py</code> and <code>rl_screen_match.py</code> (the step 4 screen), and this page's
+<code>rl_page.py</code>. Simulator: smol-react, local build, whose traces are byte-identical to the aida runs
+(checked on the T1 traces). In vitro throughout.</p>
+
+<h2>Summary</h2>
+<ul>
+<li><b>The language (RL).</b> Susan's proposal works almost as it stands. Pinning it down needs five things:
+<ul>
+<li>arguments are <i>constraints on the state at the statement's start</i>. An equality with a known value places a
+pointer; a relation (<code>F&gt;|A|</code>) or a fresh name (<code>W=W_1</code>) makes the program a schema;</li>
+<li>a <i>strand</i> assertion <code>S_X=A</code> that compares identity, not content (in a self-reaction A and B
+are the same string);</li>
+<li>a reading rule: <code>$W$=A[W..)</code> also says where R reads (strand A, from W), so it states "in place";</li>
+<li>a small set of pointer moves for <code>{...}</code>, with smol's POINTERS rules built in, and a frame rule;</li>
+<li>a pointer has a position on each strand, so <code>toggle R</code> returns R to where it last was on the other
+strand.</li>
+</ul></li>
+<li><b>The founders, at two levels.</b>
+<ul>
+<li>Effect level: every founder, in every condition where T1 found it viable, runs one of four programs,
+<code>copyoff(Y, X)</code> = <code>wr(S_W=Y, W=|Y|, $W$=X) ; cut(S_F=Y, F=|Y|)</code>, for the four step 10
+classes. The founders differ only in how their code places the pointers.</li>
+<li>Mechanism level: one program per founder, transcribed from its code, with the same text in every condition.</li>
+</ul></li>
+<li><b>Validated on 3,400 founder traces</b> (6 founders, 170 founder–condition pairs, seeds 1–20):
+<ul>
+<li>3,372 traces fit exactly one class program, which is the step 10 class in every case
+(3,372/3,372);</li>
+<li>the mechanism programs match 3,372 traces. Run from the binding state, they give smol's pointers at the start
+of every write and cut in all 3,400, and smol's final strands and products in 3,372;</li>
+<li>the misses are all S16 seed 5, in all 28 of its conditions. One of its probabilistic stop tests
+(<code>?UBO</code>) passed spuriously mid-copy, at R = 41 (step 154). That advanced the loop's chain of three stop
+tests by one, so the loop exited one symbol early and released an 80-symbol copy of the 81-symbol molecule. T1 had
+already scored that seed as a failed copy. That run follows a
+different program, <code>wr(S_W=A, W=|A|, $W$=B[..80)) ; cut(S_F=A, F=|A|)</code>.</li>
+</ul></li>
+<li><b>Prediction outside the conditions the programs were checked in.</b> I ran the six mechanism programs in all
+81 conditions (9,720 runs):
+<ul>
+<li>in the 316 non-viable founder–condition pairs, where the programs make a prediction it is exact in
+3,068 of 3,080 runs: stopped copies, missing cuts, and
+runaways to MAXLEN, all predicted;</li>
+<li>the program declines to predict in 3,240 runs, where a fixed F blocks the copy loop's
+return address and the code's control flow breaks. RL leaves control flow out, so this is the one place it can't
+follow;</li>
+<li>all the remaining misses are single stochastic seeds (S16 seed 5, P16 seed 19).</li>
+</ul></li>
+<li><b>Evolved reactions.</b>
+<ul>
+<li>Every reaction of the step 4 screen (2,731) and every step 1–4 case (47) can be written
+as an RL program that, run from the reactants, reproduces smol's strands and products exactly
+(2,731/2,731 and 47/47).</li>
+<li>Susan's basic cycle, written as three schemas (F = |A|, F &lt; |A|, F &gt; |A|), fits
+1,111 of the 1,630 screen reactions of shape wr ; wr ; cut, including the
+<code>{toggle R}</code> check.</li>
+</ul></li>
+</ul>
+
+<h2>1. The language</h2>
+<h3>1.1 State</h3>
+<ul>
+<li>Two strands: strand 1, the executing molecule's own, called <b>A</b>, and strand 0, the partner's, called
+<b>B</b>. As strings, A and B are their contents <i>before</i> the reaction; S<sub>1</sub> and S<sub>0</sub> are their
+current contents.</li>
+<li>Pointers R, W, F. Each is on one strand, and has a position on each strand (smol keeps <code>pos[X][side]</code>).
+S<sub>X</sub> is X's strand and X its position there.</li>
+<li>L, the list of cut-off products.</li>
+<li>I, the code pointer, is not modelled. RL describes what a reaction does to strings, not how the code decides
+it (§1.6).</li>
+</ul>
+<p><b>Binding.</b> The alignment gives start positions a on A and b on B. Every pointer has position a on A and b on
+B, and is on A unless POINTERS fixes it on B. For example, orig binding orig has a = 16 and b = 0.</p>
+
+<h3>1.2 Syntax</h3>
+<pre class="def">
+prog   ::= stmt ( ; stmt )*
+stmt   ::= wr( cons ) | cut( cons ) | { move ( ; move )* } | name( args )       -- name: a def'd abbreviation
+cons   ::= [ con ( , con )* ]
+con    ::= S_X = k                 X ∈ {R, W, F}, k ∈ {A, B}: X is on strand k (identity, not content)
+         | X ρ pos                 ρ ∈ {=, &lt;, &lt;=, &gt;, &gt;=}
+         | X = _                   X is where the previous statement left it (same strand, same position)
+         | X = v                   v a fresh name (W_1): binds v; later uses refer to it
+         | $W$ = str               the symbols W writes (in vitro the symbols R reads)
+move   ::= toggle X | X := Y | F := I | X := pos
+pos    ::= term ( (+|-) term )*
+term   ::= n | |str| | X | v | after(τ)
+str    ::= atom+                   atom ::= k [ slice ] | S_X [ slice ]      slice ::= [ [pos] .. [pos] )
+def    ::= def name(p, ...) = prog
+</pre>
+<p>Positions in a statement's arguments are evaluated at the statement's start. <code>after(τ)</code> is the position
+just after the first occurrence of the tag τ. Inside a slice it is searched from the slice's start, in the sliced
+string; elsewhere it is searched in the strand of the pointer it is assigned to or compared with.</p>
+
+<h3>1.3 Actions</h3>
+<pre class="def">
+wr(cons):   W writes n symbols, starting at W on S_W:   S_W := S_W[..W) $W$ S_W[W+n..),   W += n,  R += n
+            $W$ = S_R[R..R+n) in vitro, read one symbol at a time; μ($W$) in vivo.
+            One wr is a maximal run of copies with W and R each on one strand, each advancing by one (step 4).
+cut(cons):  if F &lt; |S_F|:  L := L + [S_F[F..)],  S_F := S_F[..F)                  (else not an action)
+            then every pointer past the end of a strand is pulled back to its end (smol's rewind rule)
+</pre>
+<p><b>What <code>$W$ = str</code> says.</b></p>
+<ul>
+<li>It says what is written, compared symbol by symbol.</li>
+<li>When str is a single piece <code>k[lo..hi)</code> or <code>S_R[lo..hi)</code>, it also says where R reads: on
+strand k (or R's own) from lo, for hi − lo symbols. So <code>$W$=A[W..)</code> with <code>S_W=A</code> means R and W
+start together: an in-place rewrite of A from W to its end.</li>
+<li><code>k[...]</code> is the content before the reaction. Use <code>S_R[...]</code> when R reads a part this
+reaction has already changed.</li>
+<li><b>Open end.</b> <code>S_R[lo..)</code> means "until R reaches the end of its strand", checked as the copy goes,
+as smol's <code>?</code> test does. If W is appending to the strand R reads, that end keeps moving, and the wr runs on
+until MAXLEN ends the reaction.</li>
+<li><b>Self-overlap.</b> If W writes ahead of R on R's strand, R reads symbols this wr has itself written, and the
+slice refers to the strand after the write. Each position there is written once, before it is read.</li>
+</ul>
+
+<h3>1.4 Moves</h3>
+<pre class="def">
+toggle X     X goes to the other strand, at the position it had there           (^X; nothing if X is fixed)
+X := Y       X goes to Y's strand and position                                 (&gt;B: R := F, &gt;C: W := F;
+                                                                                nothing if X is fixed and Y is not on X's strand)
+F := I       F goes to the code's strand (position not modelled)               (an empty $; nothing if F is fixed elsewhere)
+X := pos     X moves to pos on its strand                                       (e.g. F := after(τ) for a search $τ̄)
+</pre>
+<p><b>Frame rule.</b> A block <code>{...}</code> is run in order from the state the previous statement left. R and W
+must then be exactly where the next action starts, so any pointer the block doesn't move must not have moved. F is
+compared only when the next action is a cut, because the code also uses F as a loop address between statements.
+With no block, the moves between two actions are left unspecified, and <code>X = _</code> can still say that X didn't
+move.</p>
+
+<h3>1.5 Meaning of a program</h3>
+<ul>
+<li><b>Matching.</b> A program matches a reaction when:
+<ul>
+<li>its actions pair one to one, in order, with the reaction's wr's and effective cuts;</li>
+<li>each action's constraints hold on the state at its start;</li>
+<li>each block takes the previous end state to the next start state, by the frame rule.</li>
+</ul>
+A program with relations or free names is therefore a <b>schema</b>: it denotes a set of reactions.</li>
+<li><b>Running.</b> When every action's start is fixed, the program can be run from the binding state, either by
+equalities or by the moves before it. An equality places a pointer only when no block precedes it; after a block, it
+must agree with where the block put the pointer. <code>rl.py</code> runs such programs; §2–§3 compare the runs with
+smol.</li>
+<li><b>Abbreviations.</b> <code>def name(p, ...) = prog</code> stands for its body with the parameters substituted.
+Adjacent blocks compose.</li>
+</ul>
+
+<h3>1.6 What RL leaves out, deliberately</h3>
+<ul>
+<li><b>Control flow.</b> There are no loops or tests. A program is the straight-line effect of one reaction. A
+molecule whose <code>?</code> and <code>$</code> tests are stochastic runs different programs on different draws:
+S16 seed 5 is an example. RL also can't follow a reaction whose code loses its own control flow (§3.2).</li>
+<li><b>Mutation.</b> Programs describe in vitro reactions. In vivo each wr writes μ($W$), and the program still
+describes the run as long as no mutation hits code that this reaction executes later (step 4's N09 is a knock-on
+case).</li>
+<li><b>Step counts</b> and binding probabilities.</li>
+</ul>
+
+<h2>2. The founders in RL</h2>
+<h3>2.1 Effect level: four programs</h3>
+<pre class="def">
+def copyoff(Y, X) = wr(S_W = Y, W = |Y|, $W$ = X) ; cut(S_F = Y, F = |Y|)
+
+class1: copyoff(A, A)      R reads A, W appends to A      A ⋗ B → [A, B] + [A]
+class2: copyoff(A, B)      R reads B, W appends to A      A ⋗ B → [A, B] + [B]
+class3: copyoff(B, B)      R reads B, W appends to B      A ⋗ B → [A, B] + [B]
+class4: copyoff(B, A)      R reads A, W appends to B      A ⋗ B → [A, B] + [A]
+</pre>
+<p>"Copy X onto the end of Y and cut it off." These are the step 10 classes. Class 3 and 4 founders run their code on
+strand 0, but the effect level doesn't see I.</p>
+
+<h3>2.2 Mechanism level: one program per founder</h3>
+<p>Each move transcribes the code: a search <code>$τ</code> is <code>F := after(τ̄)</code> (τ̄ the complement tag);
+<code>$Z</code> (no M anywhere) is <code>F := 0</code>; <code>&gt;B</code> is <code>R := F</code>; <code>&gt;C</code>
+is <code>W := F</code>; <code>^B</code> is <code>toggle R</code>; an empty <code>$</code> is <code>F := I</code>. The
+copy loop becomes one wr. Its extent comes from its stop test:</p>
+<ul>
+<li>orig's loop stops only at the end of R's strand: <code>S_R[R..)</code>;</li>
+<li>the stop-tested loops of P16, S16, pi1, sr4 and sr4pad stop after the end tag:
+<code>S_R[R..after(τ))</code>.</li>
+</ul>
+<pre class="def">
+orig:   {F := after(OYHOB); toggle R; W := F; F := I} ; wr($W$ = S_R[R..)) ; {F := after(OYHOB)} ; cut()
+P16:    {F := 0; R := F; F := after(OYHOB); toggle R; W := F; F := I} ;
+wr($W$ = S_R[R..after(OYHOB))) ; {F := after(OYHOB)} ; cut()
+S16:    {F := 0; R := F; F := after(OYHOB); W := F; F := I} ;
+wr($W$ = S_R[R..after(OYHOB))) ; {F := after(OYHOB)} ; cut()
+pi1:    {F := 0; R := F; F := after(OYH); W := F; F := I} ;
+wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()
+sr4:    {F := I; F := after(OYH); W := F; F := I} ;
+wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()
+sr4pad: {F := I; F := after(OYH); W := F; F := I} ;
+wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()
+</pre>
+<ul>
+<li>The last move before each wr, <code>F := I</code>, is the copy loop's return address (the <code>$</code> of
+<code>$=?</code>). It is kept because it moves F to the code's strand, where the final search then looks.</li>
+<li>sr4's prelude <code>$^$?$^$?$$</code> (empty searches and F toggles) nets to <code>F := I</code>.</li>
+<li>sr4pad is sr4 with inert letters after the code, so its program text is the same.</li>
+</ul>
+<p><b>The language explains a viability difference.</b> Run orig's program with R fixed on its own strand
+(1111): R reads A while W appends to A, so <code>S_R[R..)</code> never reaches its end. RL predicts one wr of 1,936
+symbols, then MAXLEN, with no product, and that is what smol does. P16 differs from orig mainly in its stop tests,
+which bound the read at the end tag, so the same arrangement gives a correct copy. That is why P16 is viable with R
+on the own strand and orig is not.</p>
+
+<h2>3. Validation</h2>
+<h3>3.1 Founders, T1-viable conditions</h3>
+<p>Traces: smol-react --self --steptrace, seeds 1–20, plain start, mutation off (data/vtr_traces.tgz, step 10).
+Binding starts are from smol-react --align and agree with every trace's first row (3,400
+/3,400).</p>
+<table class="c"><tr><th>founder</th><th>conditions</th><th>traces</th><th>class program that fits</th>
+<th>exactly one class fits</th><th>mechanism program matches</th><th>run reproduces smol</th></tr>
+<tr><td>P16</td><td>26</td><td>520</td><td>1: 160, 2: 320, 3: 40</td><td>520</td><td>520</td><td>520</td></tr>
+<tr><td>S16</td><td>28</td><td>560</td><td>1: 304, 2: 152, 3: 76</td><td>532</td><td>532</td><td>532</td></tr>
+<tr><td>orig</td><td>16</td><td>320</td><td>2: 320</td><td>320</td><td>320</td><td>320</td></tr>
+<tr><td>pi1</td><td>28</td><td>560</td><td>1: 320, 2: 160, 3: 80</td><td>560</td><td>560</td><td>560</td></tr>
+<tr><td>sr4</td><td>36</td><td>720</td><td>1: 320, 2: 160, 3: 80, 4: 160</td><td>720</td><td>720</td><td>720</td></tr>
+<tr><td>sr4pad</td><td>36</td><td>720</td><td>1: 320, 2: 160, 3: 80, 4: 160</td><td>720</td><td>720</td><td>720</td></tr>
+</table>
+<p>"Run reproduces smol" means the program, run from the binding state, gives the trace's pointers at the start of
+each action, and its final strands and products. Every miss is S16 seed 5 (§Summary).</p>
+
+<h3>3.2 Founders, all 81 conditions</h3>
+<p>The same six programs, unchanged, run in all 81 conditions (seeds 1–20) and compared with smol:</p>
+<ul>
+<li><b>T1-viable pairs</b> (170): exact 3,372, wrong 28 (S16 seed 5).</li>
+<li><b>Non-viable pairs</b> (316): exact 3,068; declined
+3,240; wrong 12.</li>
+</ul>
+<p>Every wrong run is a single stochastic seed in a condition where the other 19 seeds are exact:
+P16 seed 19 (4 conditions); S16 seed 5 (36 conditions). In each, the copy ends one symbol
+short. For S16 seed 5 I traced the cause (above); P16 has the same three-test stop chain, but for seed 19 I checked
+only that its copy is one symbol short.</p>
+<ul>
+<li><b>Why it declines.</b> It declines exactly when an empty search can't move a fixed F to the code's strand. The
+code is on strand 0 and F is fixed on strand 1, so the loop's return jump (<code>&gt;$</code>, I := F) takes I off
+the code and the copy stops after one to four symbols. RL has no control flow, so its interpreter refuses these runs
+rather than guess.</li>
+<li><b>An earlier version</b> left the loop's <code>F := I</code> out as a mere loop marker, and mispredicted the
+conditions where F is toggleable. There the loop moves F to the code's strand, and the final search then finds the
+end of the wrong strand, so the cut does nothing.</li>
+</ul>
+
+<h3>3.3 Evolved reactions</h3>
+<ul>
+<li><b>Expressiveness.</b> Each reaction was turned into an effect-level program from its step 4 event list
+(<code>rl_decompile.py</code>); the program text was parsed and run, and compared with smol.
+<ul>
+<li>Screen: 2,731/2,731 reproduce smol exactly. 155 programs need the
+<code>S_R[...)</code> form, because they read a part the same reaction has already changed (including runaways where
+R reads its own copy).</li>
+<li>Shapes: wr ; wr ; cut 1,630, cut ; wr 450, wr 194, wr ; cut 190, cut 62, (empty) 60, cut ; wr ; cut 34, wr ; wr 24.</li>
+<li>The 47 cases: all reproduce smol (table below).</li>
+</ul></li>
+<li><b>Susan's basic cycle as schemas</b> (in <code>rl_programs.txt</code>):
+<pre class="def">
+cycle_eq: wr(S_W = A, W = W_1, $W$ = A[W..)) ; {toggle R} ; wr(W = _, $W$ = B[R..)) ; cut(S_F = A, F = |A|)
+cycle_lt: wr(S_W = A, W = W_1, $W$ = A[W..)) ; {toggle R} ; wr(W = _, $W$ = B[R..)) ; cut(S_F = A, F &lt; |A|)
+cycle_gt: wr(S_W = A, W = W_1, $W$ = A[W..)) ; {toggle R} ; wr(W = _, $W$ = B[R..)) ; cut(S_F = A, F &gt; |A|)
+</pre>
+<ul>
+<li><b>Cases:</b> cycle_eq fits C01 A ⋗ A, C02 A ⋗ A, C03 A ⋗ A, C04 R ⋗ P, C05 A ⋗ B, C07 R ⋗ P, C08 A ⋗ B, C08 B ⋗ A, C09 A ⋗ B, C09 B ⋗ A; cycle_lt fits N09 A ⋗ B, N10 A ⋗ B, N11 A ⋗ B, N12 A ⋗ B, N13 A ⋗ B, N14 A ⋗ B;
+cycle_gt fits N15 A ⋗ B. Susan's example is N15. The other cases have other shapes (cut and
+rebuild, a single wr, writes on both strands).</li>
+<li><b>Screen</b> (traces regenerated locally; all 2,731 event lists equal the screen's): cycle_eq
+795, cycle_lt 315, cycle_gt 1, so
+1,111 of the 1,630 wr ; wr ; cut reactions. The other 519:
+<ul>
+<li>251: the second wr stops before the end of B (for example N03, <code>B[..1)</code>);</li>
+<li>219: the two wr's are on different strands (the C11/C15 form);</li>
+<li>37: the cut is on the other strand;</li>
+<li>5: the first wr is not an in-place rewrite of A to its end;</li>
+<li>5: R reaches B other than by the toggle (next point);</li>
+<li>2: W moves between the writes, so <code>W=_</code> fails.</li>
+</ul></li>
+<li><b>The toggle check matters.</b> 5 more reactions would fit without
+<code>{toggle R}</code>. In those, R reaches B by another route (for example N04, where R starts reading B at 6, not
+at its binding position).</li>
+</ul></li>
+</ul>
+<p>Case programs (effect level). In RL, A is always the executing molecule's strand, so for a case written
+B ⋗ A, read A as B's strand.</p>
+<table class="c"><tr><th>case</th><th>reaction</th><th>RL program</th><th>run = smol</th></tr>
+<tr><td>C01</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C02</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C03</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C04</td><td>R ⋗ P → [R, P, P]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C05</td><td>A ⋗ B → [A, B, B]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C05</td><td>B ⋗ A → [B, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A)</code></td><td>yes</td></tr>
+<tr><td>C06</td><td>A ⋗ B → [A′, B, B]</td><td><code>wr(S_W = A, W = 19, $W$ = A[19..)) ; cut(S_F = A, F = 10)</code></td><td>yes</td></tr>
+<tr><td>C06</td><td>A ⋗ A → [A′, A, B]</td><td><code>wr(S_W = A, W = 19, $W$ = A[19..)) ; cut(S_F = A, F = 10)</code></td><td>yes</td></tr>
+<tr><td>C07</td><td>R ⋗ P → [R, P, P]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C07</td><td>P ⋗ R → [P′, R]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B)</code></td><td>yes</td></tr>
+<tr><td>C08</td><td>A ⋗ B → [A, B, B]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C08</td><td>B ⋗ A → [B, A, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C09</td><td>A ⋗ B → [A, B, B]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C09</td><td>B ⋗ A → [B, A, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>C10</td><td>A ⋗ B → [A, B, A]</td><td><code>wr(S_W = B, W = |B|, $W$ = A) ; cut(S_F = B, F = |B|)</code></td><td>yes</td></tr>
+<tr><td>C10</td><td>B ⋗ A → [B, A]</td><td><code>(empty program)</code></td><td>yes</td></tr>
+<tr><td>C11</td><td>A ⋗ B → [A, B, A]</td><td><code>wr(S_W = A, W = 55, $W$ = B[..1)) ; wr(S_W = B, W = |B|, $W$ = A) ; cut(S_F = B, F = |B|)</code></td><td>yes</td></tr>
+<tr><td>C12</td><td>A ⋗ B → [A, B, A]</td><td><code>cut(S_F = B, F = 4) ; wr(S_W = B, W = 4, $W$ = A)</code></td><td>yes</td></tr>
+<tr><td>C12</td><td>A ⋗ B → [A, B′, A]</td><td><code>cut(S_F = B, F = 4) ; wr(S_W = B, W = 4, $W$ = A[6..))</code></td><td>yes</td></tr>
+<tr><td>C12</td><td>B ⋗ B → [B, B, A]</td><td><code>cut(S_F = B, F = 4) ; wr(S_W = B, W = 4, $W$ = A[4..))</code></td><td>yes</td></tr>
+<tr><td>C13</td><td>A ⋗ A → [⊥, A, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A[..1)) ; cut(S_F = A, F = 0)</code></td><td>yes</td></tr>
+<tr><td>C14</td><td>A ⋗ A → [⊥, A, A]</td><td><code>cut(S_F = A, F = 0)</code></td><td>yes</td></tr>
+<tr><td>C14</td><td>A ⋗ B → [⊥, B, A]</td><td><code>cut(S_F = A, F = 0)</code></td><td>yes</td></tr>
+<tr><td>C15</td><td>A ⋗ A → [A, B, A]</td><td><code>wr(S_W = A, W = 35, $W$ = B[..1)) ; wr(S_W = B, W = 35, $W$ = A) ; cut(S_F = B, F = 35)</code></td><td>yes</td></tr>
+<tr><td>C15</td><td>A ⋗ B → [A, B, A]</td><td><code>wr(S_W = A, W = 35, $W$ = B[..1)) ; wr(S_W = B, W = |B|, $W$ = A) ; cut(S_F = B, F = |B|)</code></td><td>yes</td></tr>
+<tr><td>C15</td><td>B ⋗ A → [A, B, A]</td><td><code>wr(S_W = A, W = |A|, $W$ = B[..1)) ; wr(S_W = B, W = 35, S_R = A, $W$ = S_R[0..36)) ; cut(S_F = B, F = 35)</code></td><td>yes</td></tr>
+<tr><td>C16</td><td>A ⋗ B → [A, B, A]</td><td><code>cut(S_F = B, F = 19) ; wr(S_W = B, W = 19, $W$ = A)</code></td><td>yes</td></tr>
+<tr><td>C16</td><td>B ⋗ A → [B, A′, C, B]</td><td><code>cut(S_F = B, F = 3) ; wr(S_W = B, W = 3, $W$ = A) ; cut(S_F = B, F = 3)</code></td><td>yes</td></tr>
+<tr><td>C16</td><td>A ⋗ A → [A, A, C]</td><td><code>cut(S_F = B, F = 3) ; wr(S_W = B, W = 3, $W$ = A[3..))</code></td><td>yes</td></tr>
+<tr><td>C16</td><td>B ⋗ B → [B, B, A]</td><td><code>cut(S_F = B, F = 19) ; wr(S_W = B, W = 19, $W$ = A[19..))</code></td><td>yes</td></tr>
+<tr><td>N01</td><td>A ⋗ A → [A, A, C]</td><td><code>cut(S_F = B, F = 19) ; wr(S_W = B, W = 19, $W$ = A[19..))</code></td><td>yes</td></tr>
+<tr><td>N02</td><td>A ⋗ B → [A, B, C]</td><td><code>wr(S_W = A, W = 55, $W$ = B[..1)) ; wr(S_W = B, W = |B|, $W$ = A[14..)) ; cut(S_F = B, F = |B|)</code></td><td>yes</td></tr>
+<tr><td>N03</td><td>A ⋗ B → [A, B, C]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B[..1)) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>N04</td><td>A ⋗ B → [A, B, C]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B[6..)) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
+<tr><td>N05</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(S_W = A, W = 17, $W$ = A[17..)) ; cut(S_F = A, F = 25)</code></td><td>yes</td></tr>
+<tr><td>N06</td><td>A ⋗ B → [A, B′, C]</td><td><code>wr(S_W = A, W = 90, $W$ = A[90..)) ; cut(S_F = B, F = 15)</code></td><td>yes</td></tr>
+<tr><td>N07</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(S_W = A, W = 8, $W$ = A[8..)) ; cut(S_F = A, F = 17)</code></td><td>yes</td></tr>
+<tr><td>N08</td><td>A ⋗ B → [A, B′, C, A]</td><td><code>cut(S_F = B, F = 3) ; wr(S_W = B, W = 3, $W$ = A) ; cut(S_F = B, F = 3)</code></td><td>yes</td></tr>
+<tr><td>N09</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(S_W = A, W = 8, $W$ = A[8..)) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = 8)</code></td><td>yes</td></tr>
+<tr><td>N10</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = 25)</code></td><td>yes</td></tr>
+<tr><td>N11</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = 29)</code></td><td>yes</td></tr>
+<tr><td>N12</td><td>A ⋗ B → [⊥, B, C]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = 0)</code></td><td>yes</td></tr>
+<tr><td>N13</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(S_W = A, W = 10, $W$ = A[10..)) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = 10)</code></td><td>yes</td></tr>
+<tr><td>N14</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(S_W = A, W = 26, $W$ = A[26..)) ; wr(S_W = A, W = |A|, $W$ = B[10..)) ; cut(S_F = A, F = 27)</code></td><td>yes</td></tr>
+<tr><td>N15</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = 40)</code></td><td>yes</td></tr>
+<tr><td>N16</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(S_W = A, W = 10, $W$ = B[10..)) ; cut(S_F = A, F = 14)</code></td><td>yes</td></tr>
+<tr><td>N17</td><td>A ⋗ B → [A, A, C]</td><td><code>cut(S_F = B, F = 3) ; wr(S_W = B, W = 3, $W$ = A[3..))</code></td><td>yes</td></tr>
+</table>
+
+<h2>4. Where this departs from the proposal, and open questions</h2>
+<ul>
+<li><b>Strands.</b> <code>S_X = A</code> is needed alongside positions, because a position alone doesn't say which
+strand. In <code>$W$=B[R..)</code>, B now names a strand as well as a content: R reads strand B, from R.</li>
+<li><b><code>W=_</code></b> keeps Susan's meaning. After a block the frame rule implies it, so it is only needed when
+there is no block.</li>
+<li><b><code>{toggle R}</code></b> needs pointers to have a position on each strand. After a toggle, R is where it
+last was on the other strand: at binding that is b. The screen confirms this is the right reading.</li>
+<li><b>F</b> is a register as well as the cut site: the code uses it as a loop address. RL tracks it in the moves
+but checks it only at cuts.</li>
+<li><b>Open questions.</b>
+<ul>
+<li>Should RL gain control flow: a loop for the copy (with its stop test) and a branch for <code>?</code>? That would
+let it describe the 3,240 declined runs and stochastic outcomes, at the cost of no longer being lightweight.</li>
+<li>Should μ be part of the language, for in vivo programs?</li>
+<li>RL programs could be a design language: write the program, then find code that compiles to it.</li>
+</ul></li>
+</ul>
+</main></body></html>

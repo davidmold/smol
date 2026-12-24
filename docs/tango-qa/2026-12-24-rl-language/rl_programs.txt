@@ -1,0 +1,38 @@
+-- RL programs, step 5 (Susan Stepney, 24 Dec 2026; exploratory). Checked by analyses/rl_validate.py.
+-- A = strand 1 (executing molecule's own), B = strand 0 (partner's); A and B as strings: contents before the reaction.
+
+-- Abbreviation: copy X onto the end of Y, then cut the copy off.
+def copyoff(Y, X) = wr(S_W = Y, W = |Y|, $W$ = X) ; cut(S_F = Y, F = |Y|)
+
+-- Effect level: what is written and cut. One program per behaviour class (step 10 classes 1-4).
+class1: copyoff(A, A)                       -- R reads A, W appends to A:   A ⋗ B → [A, B] + [A]
+class2: copyoff(A, B)                       -- R reads B, W appends to A:   A ⋗ B → [A, B] + [B]
+class3: copyoff(B, B)                       -- R reads B, W appends to B:   A ⋗ B → [A, B] + [B]
+class4: copyoff(B, A)                       -- R reads A, W appends to B:   A ⋗ B → [A, B] + [A]
+
+-- Mechanism level: one program per founder, the same text in every POINTERS condition. Moves follow the
+-- code: $τ is F := after(τ̄) (τ̄ the complement tag), an empty $ is F := I, a search for an absent tag is
+-- F := 0, >B is R := F, >C is W := F, ^B is toggle R. Fixed pointers obey the POINTERS rules. The empty $ just
+-- before each copy loop ($=?...) is the loop's return address (F := I): it is kept because it can move F to the
+-- code's strand. If a fixed F blocks it, the loop's return jump goes elsewhere: RL declines to predict that run.
+-- orig     ...$BLUBO ^B >C $=?>$ $BLUBO % }OYHOB
+orig:   {F := after(OYHOB); toggle R; W := F; F := I} ; wr($W$ = S_R[R..)) ; {F := after(OYHOB)} ; cut()
+-- P16      ...$Z >B $BLUBO ^B >C $=?UBO>?UBO>?UBO> $BLUBO === % }OYHOB
+P16:    {F := 0; R := F; F := after(OYHOB); toggle R; W := F; F := I} ; \
+        wr($W$ = S_R[R..after(OYHOB))) ; {F := after(OYHOB)} ; cut()
+-- S16      P16 without ^B
+S16:    {F := 0; R := F; F := after(OYHOB); W := F; F := I} ; \
+        wr($W$ = S_R[R..after(OYHOB))) ; {F := after(OYHOB)} ; cut()
+-- pi1      ...$Z >B $BLU >C $=?BLU>?BLU>?BLU>?BLU> $$BLU === % }OYH
+pi1:    {F := 0; R := F; F := after(OYH); W := F; F := I} ; \
+        wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()
+-- sr4      $^$?$^$?$$ $BLU >C $=?BLU>?BLU>?BLU>?BLU> $$BLU === % }OYH   (the prelude nets to F := I)
+sr4:    {F := I; F := after(OYH); W := F; F := I} ; \
+        wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()
+sr4pad: {F := I; F := after(OYH); W := F; F := I} ; \
+        wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()
+
+-- Susan's basic cycle (step 3 figure), as schemas: W_1 is free; the three regimes differ only in the cut.
+cycle_eq: wr(S_W = A, W = W_1, $W$ = A[W..)) ; {toggle R} ; wr(W = _, $W$ = B[R..)) ; cut(S_F = A, F = |A|)
+cycle_lt: wr(S_W = A, W = W_1, $W$ = A[W..)) ; {toggle R} ; wr(W = _, $W$ = B[R..)) ; cut(S_F = A, F < |A|)
+cycle_gt: wr(S_W = A, W = W_1, $W$ = A[W..)) ; {toggle R} ; wr(W = _, $W$ = B[R..)) ; cut(S_F = A, F > |A|)
