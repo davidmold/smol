@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction properties of evolved products: orig, POINTERS 2222</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>img { max-width: 100%; } table.c td { vertical-align: top; font-size: 0.85em; padding: 4px 6px; }
+table.c code { font-size: 0.9em; word-break: break-all; }</style></head>
+<body><main>
+<h1>Reaction properties of evolved products: orig founder, POINTERS 2222</h1>
+<p><b>Asked by:</b> Susan Stepney, 24 Dec 2026 (step 1 of the evolved-products classification). <b>Question:</b> review
+the property definitions of Stepney &amp; Hickinbotham (2021), <i>What is a parasite?</i> (ISAL 2021), and arrange them
+into inclusion hierarchies. For each interesting property, find specific and distinct examples in the in vivo data of
+the exploratory orig founder in condition 2222 (the original Stringmol setup). Check each holds in vitro, and draw a CEP
+diagram for each, in its own PDF.<br>
+<b>Status:</b> exploratory throughout. Nothing here bears on C1–C4. The paper's string1/string2 are side 1/side 0 here.
+Scripts (tango-claude <code>analyses/</code>):
+<ul>
+<li><code>orig2222_candidates.py</code> and <code>orig2222_invitro.py</code> (both run on aida);</li>
+<li><code>orig2222_properties.py</code> (the screen);</li>
+<li><code>orig2222_examples.py</code> (aida) and <code>orig2222_examples_eval.py</code> (examples, in vivo counts,
+21-run check);</li>
+<li><code>cep_orig2222.py</code> (diagrams, with the CEP code in <code>exec_paths_compressed.py</code>);</li>
+<li><code>property_hierarchy.py</code> and this page's <code>orig2222_properties_page.py</code>.</li>
+</ul></p>
+
+<h2>1. Inclusion hierarchies</h2>
+<p><a href="hierarchy.pdf">PDF</a> · <a href="hierarchy.svg">SVG</a></p>
+<p><img src="hierarchy.png" alt="property inclusion hierarchies"></p>
+<p><b>Lemma properties</b> (the paper's sections before "Replicator properties"):</p>
+<ul>
+<li>react / no-bind (eqns 6–8);</li>
+<li>self-pres / self-mod (9, 12; a partition, 17);</li>
+<li>product / no-product (20, 21; a partition, 22);</li>
+<li>null = self-pres ∧ no-product (23, 24);</li>
+<li>new-prod ⊂ product (25).</li>
+</ul>
+<p>The two partitions cut across each other, so react splits four ways:</p>
+<ul>
+<li>null;</li>
+<li>self-pres with product;</li>
+<li>self-mod without product;</li>
+<li>self-mod with product.</li>
+</ul>
+<p><b>The interesting properties</b> form two hierarchies.</p>
+<ol>
+<li><b>Single reactions.</b>
+<ul>
+<li>repl1 and repl2 each imply ¬null, since a copy needs a product or a changed reactant. They do not imply product:
+the paper allows "one of the reactants is modified to be a copy of the other with no product produced".</li>
+<li>jumper1 and jumper2 each imply self-mod ∧ product.</li>
+<li>repl and jumper can hold together (eqns 40, 41; C15).</li>
+<li>For A = B, repl1(A ⋗ A) ≡ repl2(A ⋗ A).</li>
+</ul></li>
+<li><b>Pairs and networks.</b>
+<ul>
+<li>repl(A ♦ B) is the disjunction repl2(A ⋗ B) ∨ repl1(B ⋗ A), and self-replication is its case B = A.</li>
+<li>repl(A ♦ B) splits exactly into mutual-repl(A ♦ B) XOR parasitic(B ♦ A) (eqn 60).</li>
+<li>hypercycle ⊂ mutual-repl.</li>
+<li>parasitic = para1 ∨ para2 (57). The two can hold together (C15).</li>
+<li>jumper(A ♦ B) is the disjunction jumper2(A ⋗ B) ∨ jumper1(B ⋗ A).</li>
+</ul></li>
+</ol>
+<p>Every ¬ term (in ¬repl, and the ▶ no-binds in the examples) is counterfactual. It is tested in vitro, never read off
+the in vivo log.</p>
+
+<h2>2. Data and method</h2>
+<p><b>In vivo data.</b> The run is t2b1, orig, I2R2W2F2: 40 worlds, 12 of them alive at 2M (report
+<code>world_fates.tsv</code>). For each live world I summed every product in <code>copies.tsv.gz</code> after step 1.5M.
+That file is a complete per-1000-step tally of (side 1 species, side 0 species, product species, products, placed). It
+does not record changes to the reactants, so self-mod, jumper and ⊥ can only be seen in vitro.</p>
+<p><b>Candidates.</b> I took the top 40 reactions per world by products, plus every pair among each world's top 8
+self-copying species, to look for mutual replication between replicators.</p>
+<p><b>In vitro.</b> Every pair and every species alone was run through <code>smol-react --steptrace --pointers 2222</code>,
+with each molecule taking a turn as initiator (string1 is set by the binding alignment):</p>
+<ul>
+<li>mutation off, no decay, products always kept;</li>
+<li>binding forced when P(bind) &gt; 0, and a reaction with P(bind) = 0 counted as a no-bind (smol-react still runs
+it);</li>
+<li>a step cap of 20,000.</li>
+</ul>
+<p>The screen covered 546 species and 374 pairs in 12 worlds:</p>
+<ul>
+<li>257 species self-replicate in vitro;</li>
+<li>85 pairs are mutual-repl, 4 of them hypercycles (all in W1 RND13);</li>
+<li>128 directed parasitic relations;</li>
+<li>30 jumper relations.</li>
+</ul>
+<p><b>Checks on the 16 cases.</b> Each case's molecules were run again with <code>--compat</code> and
+<code>--seed 1..20</code>. Every property listed for a case held in <b>21/21</b> runs, and outcomes did not change
+with seed. The only variation is with which molecule initiates (C12). Every reaction drawn also occurs in vivo in that
+world; counts below are whole-run products.</p>
+
+<h2>3. Examples</h2>
+<p>Each property, with its distinct mechanisms:</p>
+<ul>
+<li><b>repl2(A ⋗ B)</b> (string2 copied): C04 (code side 1), C05 (I alternating), C06 (string1 modified), C07, C08, C09 (code side 0), C15</li><li><b>repl1(A ⋗ B)</b> (string1 copied, partner as catalyst): C10 (own code, 3-mer partner), C11 (partner&#x27;s code), C12 (partner modified), C15, C16</li><li><b>self-replication repl(A ♦ A)</b>: C01 (code side 1), C02 (code side 0), C03 (I alternating)</li><li><b>jumper1(A ⋗ B)</b> (string1 moves): C13 (copy one symbol, then cut), C14 (cut at once)</li><li><b>jumper2(A ⋗ B)</b> (string2 moves): C15 (partner shortened, copy released)</li><li><b>mutual-repl(A ♦ B)</b>: C08 (code side 1), C09 (code side 0), C16 (via repl1 both ways)</li><li><b>hypercycle(A ♦ B)</b>: C16 (W1 RND13; the only world with any)</li><li><b>para2(P ♦ R)</b> (P copied as string2): C04 (P ▶ R, eqn 51), C05 (P ⋗ R null), C06/C07 (P ⋗ R changes P), C15</li><li><b>para1(P ♦ R)</b> (P copies itself on R): C10 (R ⋗ P null), C11 (R ▶ P, eqn 54; partner&#x27;s code), C12 (R ▶ P), C15</li>
+</ul>
+<p>Two general findings in these worlds:</p>
+<ul>
+<li>Every repl1 case with A ≠ B is also para1. The partner is never copied back.</li>
+<li>Every repl2 case between non-mutual pairs is para2.</li>
+</ul>
+<table class="c">
+<tr><th>case</th><th>property</th><th>world</th><th>molecules</th><th>in vitro (seed 1)</th><th>in vivo products</th><th>mechanism (from the CEP)</th></tr>
+<tr><td><b>C01</b><br><a href='cep_C01.pdf'>PDF</a> · <a href='cep_C01.png'>PNG</a></td><td>Self-replication, code on side 1<br><i>repl(A♦A) [≡ repl1(A⋗A) ≡ repl2(A⋗A)]</i></td><td>W1 RND20</td><td>A (18): <code>$=?&gt;$VB^BC$=?&gt;$B%O</code></td><td>A ⋗ A → [A, A, A]</td><td>A⋗A: →A 1,259,319, →new 10,450</td><td>Code on side 1 throughout. A first loop rewrites side 1 over itself in place (no change). Then <code>^B</code> moves R to side 0, and a second loop appends a copy of side 0 to side 1's tail. <code>%</code> cuts it off side 1.</td></tr><tr><td><b>C02</b><br><a href='cep_C02.pdf'>PDF</a> · <a href='cep_C02.png'>PNG</a></td><td>Self-replication, code on side 0<br><i>repl(A♦A)</i></td><td>W1 RND08</td><td>A (26): <code>^=?==?&gt;UTBJC^BQ$=?A&gt;^$BB%O</code></td><td>A ⋗ A → [A, A, A]</td><td>A⋗A: →A 129,663, →new 1,393</td><td>I leaves side 1 at step 6 and the copy loops run on side 0 (the partner's code). R and W are on side 1, first rewriting it in place. Then R is toggled to side 0, and side 0 is copied onto side 1's tail and cut off there.</td></tr><tr><td><b>C03</b><br><a href='cep_C03.pdf'>PDF</a> · <a href='cep_C03.png'>PNG</a></td><td>Self-replication, I alternating between the strands<br><i>repl(A♦A)</i></td><td>W1 RND04</td><td>A (24): <code>=^=?&gt;DD?M=BP^B$=?&gt;$LU%}Y</code></td><td>A ⋗ A → [A, A, A]</td><td>A⋗A: →A 583,155, →new 6,139</td><td>The copy loop <code>=^=?&gt;</code> is split across the strands: each pass copies a symbol, then toggles I to the other strand, which runs the rest of the loop. I alternates sides every few steps (compressed as a periodic loop). Side 0 is read, the copy is written on side 1's tail and cut off there.</td></tr><tr><td><b>C04</b><br><a href='cep_C04.pdf'>PDF</a> · <a href='cep_C04.png'>PNG</a></td><td>Partner copied by code on side 1; the partner cannot bind as string1<br><i>repl2(R⋗P), repl(R♦P), para2(P♦R) with P ▶ R (2021 eqn 51)</i></td><td>W1 RND20</td><td>R (18): <code>$=?&gt;$VB^BC$=?&gt;$B%O</code><br>P (10): <code>$=K&gt;$VA^BC</code></td><td>R ⋗ P → [R, P, P]</td><td>R⋗P: →P 105,608, →new 554</td><td>As C01 with a partner P (10 symbols, close to R's first 10) as side 0: R's code copies P onto R's tail and releases it. P cannot bind as string1 to R.</td></tr><tr><td><b>C05</b><br><a href='cep_C05.pdf'>PDF</a> · <a href='cep_C05.png'>PNG</a></td><td>Partner copied with I alternating; the partner binds but does nothing<br><i>repl2(A⋗B), para2(B♦A) with B ⋗ A null</i></td><td>W1 RND04</td><td>A (24): <code>=^=?&gt;DD?M=BP^B$=?&gt;$LU%}Y</code><br>B (14): <code>=^=?&gt;DD?M=BP^B</code></td><td>A ⋗ B → [A, B, B]<br>B ⋗ A → [B, A]</td><td>A⋗B: →B 59,505, →new 411<br>B⋗A: none</td><td>A (as C03) copies B (14 symbols, A's first half). As string1, B runs A's alternating loop but has no <code>%</code>: nothing is released and both strands end unchanged (null).</td></tr><tr><td><b>C06</b><br><a href='cep_C06.pdf'>PDF</a> · <a href='cep_C06.png'>PNG</a></td><td>Partner copied while string1 is modified<br><i>repl2(A⋗B) with self-mod(A⋗B): A ⋗ B → [A′, B, B]; para2(B♦A)</i></td><td>W3 RND15</td><td>A (29): <code>$=?&gt;$U^ANO$=?&gt;$A^BA$=?&gt;$$BU%O</code><br>B (19): <code>$=?&gt;$A^BA$=?&gt;$$BU%O</code></td><td>A ⋗ B → [A′, B, B]<br>A ⋗ A → [A′, A, B]</td><td>A⋗B: →B 55,617, →new 117<br>A⋗A: →B 625, →new 2</td><td>A (29) = B (19) behind a 10-symbol head. A copies B and releases it, but its own strand is changed in the process (self-modifying). In A ⋗ A, A makes B, not A: A is not a self-replicator.</td></tr><tr><td><b>C07</b><br><a href='cep_C07.pdf'>PDF</a> · <a href='cep_C07.png'>PNG</a></td><td>Partner copied; the partner, as string1, only modifies itself<br><i>repl2(R⋗P), para2(P♦R) with P ⋗ R → [P′, R]</i></td><td>W3 RND15</td><td>R (19): <code>$=?&gt;$A^BA$=?&gt;$$BU%O</code><br>P (9): <code>$=?$U^^AO</code></td><td>R ⋗ P → [R, P, P]<br>P ⋗ R → [P′, R]</td><td>R⋗P: →P 30,493, →new 131<br>P⋗R: none</td><td>R copies P (9 symbols). As string1, P changes its own strand and releases nothing: P ⋗ R → [P′, R].</td></tr><tr><td><b>C08</b><br><a href='cep_C08.pdf'>PDF</a> · <a href='cep_C08.png'>PNG</a></td><td>Mutual replication of two self-replicators, code on side 1<br><i>mutual-repl(A♦B) via repl2 both ways (2021 eqn 44); both also self-replicate</i></td><td>W1 RND20</td><td>A (18): <code>$=?&gt;$VB^BC$=?&gt;$B%O</code><br>B (27): <code>$=?&gt;D^ZC$=?R$VA^BC$=?F&gt;$B%O</code></td><td>A ⋗ B → [A, B, B]<br>B ⋗ A → [B, A, A]</td><td>A⋗B: →B 12<br>B⋗A: →A 9</td><td>Two close variants. Each copies the other with the C01 two-loop code (code on side 1), and each also self-replicates. In vivo the cross reactions are rare (12 and 9 products) against 10<sup>5</sup>–10<sup>6</sup> self-copies.</td></tr><tr><td><b>C09</b><br><a href='cep_C09.pdf'>PDF</a> · <a href='cep_C09.png'>PNG</a></td><td>Mutual replication, code on side 0<br><i>mutual-repl(A♦B) via repl2 both ways; both also self-replicate</i></td><td>W1 RND08</td><td>A (32): <code>^=?&gt;UDN=?&gt;UNTBBJ^B$=?L&gt;^$B%TBG%O</code><br>B (25): <code>^=?==?&gt;VM$B^B$=?K&gt;^$BTB%O</code></td><td>A ⋗ B → [A, B, B]<br>B ⋗ A → [B, A, A]</td><td>A⋗B: →B 11<br>B⋗A: →A 12</td><td>As C08, but the copying code runs on side 0 (as C02). Cross reactions are again rare in vivo (11 and 12).</td></tr><tr><td><b>C10</b><br><a href='cep_C10.pdf'>PDF</a> · <a href='cep_C10.png'>PNG</a></td><td>String1 copies itself, with a 3-symbol partner as catalyst<br><i>repl1(A⋗B), repl(B♦A), para1(A♦B); B ⋗ A null</i></td><td>W1 RND13</td><td>A (41): <code>$EB^$B%&gt;C$==?&gt;GCQDO$RO$EB^$B%&gt;C$==?&gt;GCQDO</code><br>B (3): <code>$RO</code></td><td>A ⋗ B → [A, B, A]<br>B ⋗ A → [B, A]</td><td>A⋗B: →A 57,258, →new 930<br>B⋗A: none</td><td>A (41) copies itself with its own code (I stays on side 1, R reads side 1), writing the copy onto the tail of a 3-symbol partner <code>$RO</code>, and cuts it off there. As string1, <code>$RO</code> does nothing.</td></tr><tr><td><b>C11</b><br><a href='cep_C11.pdf'>PDF</a> · <a href='cep_C11.png'>PNG</a></td><td>String1 copies itself with I moving between the strands<br><i>repl1(A⋗B), para1(A♦B) with B ▶ A (2021 eqn 54)</i></td><td>W1 RND04</td><td>A (56): <code>HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B&gt;C$^=?&gt;$DBLUO%}OY$OYHU</code><br>B (41): <code>UUVDGHLSWXRE$BLUBO^B&gt;C$^=?&gt;$DBLUO%}OY$OYH</code></td><td>A ⋗ B → [A, B, A]</td><td>A⋗B: →A 175,789, →new 3,987</td><td>A (56) = header + B + 1 symbol. A's code moves I onto B, and B's code (which A also carries) then runs the loop with I alternating between the strands. R reads A's own strand, the copy is written on B's tail and cut off there: A copies itself partly with the partner's code. B cannot bind as string1 to A.</td></tr><tr><td><b>C12</b><br><a href='cep_C12.pdf'>PDF</a> · <a href='cep_C12.png'>PNG</a></td><td>String1 copies itself, and in one binding also modifies the partner<br><i>repl1(A⋗B), para1(A♦B) with B ▶ A; A ⋗ B → [A, B, A] or [A, B′, A]; B ⋗ B → [B, B, A]</i></td><td>W1 RND09</td><td>A (21): <code>U?IRVOHJVO^$B%&gt;C$=?Q&gt;</code><br>B (25): <code>HJVOU?IRVOHJVO^$B%&gt;C$=?Q&gt;</code></td><td>A ⋗ B → [A, B, A]<br>A ⋗ B → [A, B′, A]<br>B ⋗ B → [B, B, A]</td><td>A⋗B: →A 14,776<br>A⋗B: →A 14,776<br>B⋗B: →A 6,206</td><td>A (21) copies itself onto B's tail (B = a 4-symbol head + A). With A initiating, B is unchanged; with B initiating, the same binding also changes B (B′). B ⋗ B makes A: B is not a self-replicator.</td></tr><tr><td><b>C13</b><br><a href='cep_C13.pdf'>PDF</a> · <a href='cep_C13.png'>PNG</a></td><td>String1 copies one symbol in place, then cuts itself free<br><i>jumper1(A⋗A): A ⋗ A → [⊥, A, A]</i></td><td>W1 RND20</td><td>A (9): <code>$=?DDBB%O</code></td><td>A ⋗ A → [⊥, A, A]</td><td>A⋗A: →A 194,036, →new 42</td><td><code>$=?DDBB%O</code>: <code>=</code> copies one symbol onto itself in place, then <code>%</code> at F = 0 cuts the whole of side 1 off. String1 is destroyed and released as the product: it has moved. In vivo 99.7% of these products are placed, against 19–37% for the copies in C01–C05 (presumably because the destroyed reactant frees a site).</td></tr><tr><td><b>C14</b><br><a href='cep_C14.pdf'>PDF</a> · <a href='cep_C14.png'>PNG</a></td><td>String1 cuts itself free at once (no copying)<br><i>jumper1(A⋗A), jumper1(A⋗B): A ⋗ B → [⊥, B, A]</i></td><td>W3 RND11</td><td>A (29): <code>%$=?&gt;$U^^ZBC&gt;B^C$=?&gt;D$LUOI%OY</code><br>B (29): <code>%$=?&gt;$U^^ZCC&gt;B^C$=?&gt;D$LUOI%OY</code></td><td>A ⋗ A → [⊥, A, A]<br>A ⋗ B → [⊥, B, A]</td><td>A⋗A: →A 144,403<br>A⋗B: →A 2,237</td><td><code>%</code> is the first instruction run: the whole of side 1 is cut off at once, with no copying. The same with a different partner (A ⋗ B → [⊥, B, A]).</td></tr><tr><td><b>C15</b><br><a href='cep_C15.pdf'>PDF</a> · <a href='cep_C15.png'>PNG</a></td><td>The partner is shortened and a copy of A released<br><i>jumper2(A⋗A), jumper2(B⋗A), repl1(A⋗B), repl2(B⋗A), para1(A♦B) and para2(A♦B)</i></td><td>W1 RND14</td><td>A (36): <code>&gt;$$$LMVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y&gt;</code><br>B (35): <code>&gt;$$$LMVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y</code></td><td>A ⋗ A → [A, B, A]<br>A ⋗ B → [A, B, A]<br>B ⋗ A → [A, B, A]</td><td>A⋗A: →A 130,551, →new 1,934<br>A⋗B: →A 280,524, →new 4,117<br>B⋗A: →A 255,292, →new 3,803</td><td>The copy of A is written into side 0 from position 35. With A (36) as side 0, that position already holds A's last symbol <code>&gt;</code>, which is rewritten as the copy's first. <code>%</code> then cuts side 0 at 35, so the copy (a complete A) takes that symbol with it and the partner is left one symbol short, as B. With B (35) as side 0 the copy is simply appended. Whichever of A, B is string1, the outputs are [A, B, A].</td></tr><tr><td><b>C16</b><br><a href='cep_C16.pdf'>PDF</a> · <a href='cep_C16.png'>PNG</a></td><td>Hypercycle: each copies itself using the other; neither self-replicates<br><i>hypercycle(A♦B): repl1(A⋗B) ∧ repl1(B⋗A), ¬repl(A♦A), ¬repl(B♦B) (2021 eqns 45, 47)</i></td><td>W1 RND13</td><td>A (22): <code>$RO$EB^$B%&gt;C$==?&gt;GCQDO</code><br>B (41): <code>$EB^$B%&gt;C$==?&gt;GCQDO$RO$EB^$B%&gt;C$==?&gt;GCQDO</code></td><td>A ⋗ B → [A, B, A]<br>B ⋗ A → [B, A′, C, B]<br>A ⋗ A → [A, A, C]<br>B ⋗ B → [B, B, A]</td><td>A⋗B: →A 12,531<br>B⋗A: →new 11,146, →B 10,218<br>A⋗A: →new 39,556<br>B⋗B: →A 57,687</td><td>B = Y + A and A = <code>$RO</code> + Y. A ⋗ B: A copies itself onto B's tail. B ⋗ A: B copies itself, and also changes A and makes a new string C. A ⋗ A makes C; B ⋗ B makes A. So each copies itself only with the other: a hypercycle by the 2021 definition. But B also copies itself with the 3-mer <code>$RO</code> (C10), so B does not depend on A alone.</td></tr>
+</table>
+<p><b>Caveats.</b></p>
+<ul>
+<li>The candidates are the most frequent late reactions, so rarer mechanisms will be missed.</li>
+<li>"Distinct" here means the high-level property is reached by a different route through the code. That is judged from
+the pointer paths, not from a formal classification.</li>
+<li>The hypercycle (C16) meets the 2021 definition, but B also copies itself with a 3-mer catalyst (C10). It is not the
+classic case of strict mutual dependence.</li>
+<li>The two mutual-repl examples between self-replicators are real in vitro but rare in vivo.</li>
+</ul>
+</main></body></html>
