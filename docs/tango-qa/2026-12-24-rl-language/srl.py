@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Step 5 (Susan Stepney, 24 Dec 2026; exploratory). RL, a small reaction language for Stringmol, built on the
+"""Step 5 (Susan Stepney, 24 Dec 2026; exploratory). SRL, a small reaction language for Stringmol, built on the
 step 4 primitives wr and cut. This module has the parser, an interpreter (run a program from the binding state)
 and a matcher (check a program against a smol-react --steptrace trace). Language definition: the step 5 page
-(smol-pages/docs/tango-qa/2026-12-24-rl-language/) and rl_programs.txt.
+(smol-pages/docs/tango-qa/2026-12-24-rl-language/) and srl_programs.txt.
 
 ASCII syntax (W is the pointer, $W$ the string written):
   prog  ::= stmt (';' stmt)*                      comments: '--' to end of line; 'def name(p, ...) = prog' macros
@@ -389,7 +389,7 @@ def apply_moves(st, moves, env):
                 st.pos[X][st.s_I] = None          # I's position is not modelled
             else:
                 # an empty search that cannot move a fixed F: the code's loop address is lost, and with it the
-                # control flow RL abstracts away (rule 4 of POINTERS); the program no longer describes the run
+                # control flow SRL abstracts away (rule 4 of POINTERS); the program no longer describes the run
                 raise RLError("control: F := I blocked by a fixed F (loop address lost)")
         elif m[0] == "set":
             X = m[1]

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Step 5: RL, a small language for Stringmol reactions</title>
+<title>Step 5: SRL, a small language for Stringmol reactions</title>
 <link rel="stylesheet" href="../../tango-report/assets/report.css">
 <style>table.c td, table.c th { vertical-align: top; font-size: 0.83em; padding: 3px 6px; }
 pre.def { font-size: 0.88em; line-height: 1.5; }</style></head>
 <body><main>
-<h1>Step 5: RL, a small language for Stringmol reactions, with the founders written in it</h1>
+<h1>Step 5: SRL, a small language for Stringmol reactions, with the founders written in it</h1>
 <p><b>Asked by:</b> Susan Stepney, 24 Dec 2026 (step 5). <b>Question:</b> the primitives wr and cut take
 parameters, so a program can be written by giving values or constraints to them. For example, the basic cycle with
 the cut inside the copy is</p>
@@ -13,19 +13,22 @@ the cut inside the copy is</p>
 <p>where <code>{toggle R}</code> describes how the pointers change between writes and <code>W=_</code> means W has
 not moved since the previous statement. Develop a more rigorous but still lightweight language for Stringmol
 programs, and write the founder replicators in it to validate it.</p>
+<p class="upd"><b>Renamed 24 Dec 2026</b> at Susan's request: the language was first called RL; it is now
+<b>SRL</b> (Stringmol Reaction Language). Nothing else changed. Its files are now <code>srl.py</code> and
+<code>srl_programs.txt</code>.</p>
 <p><b>Status:</b> exploratory. Nothing here bears on C1–C4. Notation as agreed in
 <a href="../2026-12-24-orig2222-notation/">step 4</a> (with the later rule that an R jump starts a new wr). Previous
 steps: <a href="../2026-12-24-orig2222-mechanism/">step 3</a>, step 4.</p>
-<p>Files: <a href="rl_programs.txt"><code>rl_programs.txt</code></a> (every program on this page) and
-<a href="rl.py"><code>rl.py</code></a> (parser, interpreter, trace matcher). Scripts (tango-claude
-<code>analyses/</code>): <code>rl_validate.py</code> (founders and cases), <code>rl_predict.py</code> (all 81
-conditions), <code>rl_decompile.py</code> and <code>rl_screen_match.py</code> (the step 4 screen), and this page's
-<code>rl_page.py</code>. Simulator: smol-react, local build, whose traces are byte-identical to the aida runs
+<p>Files: <a href="srl_programs.txt"><code>srl_programs.txt</code></a> (every program on this page) and
+<a href="srl.py"><code>srl.py</code></a> (parser, interpreter, trace matcher). Scripts (tango-claude
+<code>analyses/</code>): <code>srl_validate.py</code> (founders and cases), <code>srl_predict.py</code> (all 81
+conditions), <code>srl_decompile.py</code> and <code>srl_screen_match.py</code> (the step 4 screen), and this page's
+<code>srl_page.py</code>. Simulator: smol-react, local build, whose traces are byte-identical to the aida runs
 (checked on the T1 traces). In vitro throughout.</p>
 
 <h2>Summary</h2>
 <ul>
-<li><b>The language (RL).</b> Susan's proposal works almost as it stands. Pinning it down needs five things:
+<li><b>The language (SRL).</b> Susan's proposal works almost as it stands. Pinning it down needs five things:
 <ul>
 <li>arguments are <i>constraints on the state at the statement's start</i>. An equality with a known value places a
 pointer; a relation (<code>F&gt;|A|</code>) or a fresh name (<code>W=W_1</code>) makes the program a schema;</li>
@@ -62,14 +65,14 @@ different program, <code>wr(S_W=A, W=|A|, $W$=B[..80)) ; cut(S_F=A, F=|A|)</code
 3,068 of 3,080 runs: stopped copies, missing cuts, and
 runaways to MAXLEN, all predicted;</li>
 <li>the program declines to predict in 3,240 runs, where a fixed F blocks the copy loop's
-return address and the code's control flow breaks. RL leaves control flow out, so this is the one place it can't
+return address and the code's control flow breaks. SRL leaves control flow out, so this is the one place it can't
 follow;</li>
 <li>all the remaining misses are single stochastic seeds (S16 seed 5, P16 seed 19).</li>
 </ul></li>
 <li><b>Evolved reactions.</b>
 <ul>
 <li>Every reaction of the step 4 screen (2,731) and every step 1–4 case (47) can be written
-as an RL program that, run from the reactants, reproduces smol's strands and products exactly
+as an SRL program that, run from the reactants, reproduces smol's strands and products exactly
 (2,731/2,731 and 47/47).</li>
 <li>Susan's basic cycle, written as three schemas (F = |A|, F &lt; |A|, F &gt; |A|), fits
 1,111 of the 1,630 screen reactions of shape wr ; wr ; cut, including the
@@ -86,7 +89,7 @@ current contents.</li>
 <li>Pointers R, W, F. Each is on one strand, and has a position on each strand (smol keeps <code>pos[X][side]</code>).
 S<sub>X</sub> is X's strand and X its position there.</li>
 <li>L, the list of cut-off products.</li>
-<li>I, the code pointer, is not modelled. RL describes what a reaction does to strings, not how the code decides
+<li>I, the code pointer, is not modelled. SRL describes what a reaction does to strings, not how the code decides
 it (§1.6).</li>
 </ul>
 <p><b>Binding.</b> The alignment gives start positions a on A and b on B. Every pointer has position a on A and b on
@@ -160,24 +163,24 @@ move.</p>
 A program with relations or free names is therefore a <b>schema</b>: it denotes a set of reactions.</li>
 <li><b>Running.</b> When every action's start is fixed, the program can be run from the binding state, either by
 equalities or by the moves before it. An equality places a pointer only when no block precedes it; after a block, it
-must agree with where the block put the pointer. <code>rl.py</code> runs such programs; §2–§3 compare the runs with
+must agree with where the block put the pointer. <code>srl.py</code> runs such programs; §2–§3 compare the runs with
 smol.</li>
 <li><b>Abbreviations.</b> <code>def name(p, ...) = prog</code> stands for its body with the parameters substituted.
 Adjacent blocks compose.</li>
 </ul>
 
-<h3>1.6 What RL leaves out, deliberately</h3>
+<h3>1.6 What SRL leaves out, deliberately</h3>
 <ul>
 <li><b>Control flow.</b> There are no loops or tests. A program is the straight-line effect of one reaction. A
 molecule whose <code>?</code> and <code>$</code> tests are stochastic runs different programs on different draws:
-S16 seed 5 is an example. RL also can't follow a reaction whose code loses its own control flow (§3.2).</li>
+S16 seed 5 is an example. SRL also can't follow a reaction whose code loses its own control flow (§3.2).</li>
 <li><b>Mutation.</b> Programs describe in vitro reactions. In vivo each wr writes μ($W$), and the program still
 describes the run as long as no mutation hits code that this reaction executes later (step 4's N09 is a knock-on
 case).</li>
 <li><b>Step counts</b> and binding probabilities.</li>
 </ul>
 
-<h2>2. The founders in RL</h2>
+<h2>2. The founders in SRL</h2>
 <h3>2.1 Effect level: four programs</h3>
 <pre class="def">
 def copyoff(Y, X) = wr(S_W = Y, W = |Y|, $W$ = X) ; cut(S_F = Y, F = |Y|)
@@ -220,7 +223,7 @@ wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()
 <li>sr4pad is sr4 with inert letters after the code, so its program text is the same.</li>
 </ul>
 <p><b>The language explains a viability difference.</b> Run orig's program with R fixed on its own strand
-(1111): R reads A while W appends to A, so <code>S_R[R..)</code> never reaches its end. RL predicts one wr of 1,936
+(1111): R reads A while W appends to A, so <code>S_R[R..)</code> never reaches its end. SRL predicts one wr of 1,936
 symbols, then MAXLEN, with no product, and that is what smol does. P16 differs from orig mainly in its stop tests,
 which bound the read at the end tag, so the same arrangement gives a correct copy. That is why P16 is viable with R
 on the own strand and orig is not.</p>
@@ -256,7 +259,7 @@ only that its copy is one symbol short.</p>
 <ul>
 <li><b>Why it declines.</b> It declines exactly when an empty search can't move a fixed F to the code's strand. The
 code is on strand 0 and F is fixed on strand 1, so the loop's return jump (<code>&gt;$</code>, I := F) takes I off
-the code and the copy stops after one to four symbols. RL has no control flow, so its interpreter refuses these runs
+the code and the copy stops after one to four symbols. SRL has no control flow, so its interpreter refuses these runs
 rather than guess.</li>
 <li><b>An earlier version</b> left the loop's <code>F := I</code> out as a mere loop marker, and mispredicted the
 conditions where F is toggleable. There the loop moves F to the code's strand, and the final search then finds the
@@ -266,7 +269,7 @@ end of the wrong strand, so the cut does nothing.</li>
 <h3>3.3 Evolved reactions</h3>
 <ul>
 <li><b>Expressiveness.</b> Each reaction was turned into an effect-level program from its step 4 event list
-(<code>rl_decompile.py</code>); the program text was parsed and run, and compared with smol.
+(<code>srl_decompile.py</code>); the program text was parsed and run, and compared with smol.
 <ul>
 <li>Screen: 2,731/2,731 reproduce smol exactly. 155 programs need the
 <code>S_R[...)</code> form, because they read a part the same reaction has already changed (including runaways where
@@ -274,7 +277,7 @@ R reads its own copy).</li>
 <li>Shapes: wr ; wr ; cut 1,630, cut ; wr 450, wr 194, wr ; cut 190, cut 62, (empty) 60, cut ; wr ; cut 34, wr ; wr 24.</li>
 <li>The 47 cases: all reproduce smol (table below).</li>
 </ul></li>
-<li><b>Susan's basic cycle as schemas</b> (in <code>rl_programs.txt</code>):
+<li><b>Susan's basic cycle as schemas</b> (in <code>srl_programs.txt</code>):
 <pre class="def">
 cycle_eq: wr(S_W = A, W = W_1, $W$ = A[W..)) ; {toggle R} ; wr(W = _, $W$ = B[R..)) ; cut(S_F = A, F = |A|)
 cycle_lt: wr(S_W = A, W = W_1, $W$ = A[W..)) ; {toggle R} ; wr(W = _, $W$ = B[R..)) ; cut(S_F = A, F &lt; |A|)
@@ -300,9 +303,9 @@ rebuild, a single wr, writes on both strands).</li>
 at its binding position).</li>
 </ul></li>
 </ul>
-<p>Case programs (effect level). In RL, A is always the executing molecule's strand, so for a case written
+<p>Case programs (effect level). In SRL, A is always the executing molecule's strand, so for a case written
 B ⋗ A, read A as B's strand.</p>
-<table class="c"><tr><th>case</th><th>reaction</th><th>RL program</th><th>run = smol</th></tr>
+<table class="c"><tr><th>case</th><th>reaction</th><th>SRL program</th><th>run = smol</th></tr>
 <tr><td>C01</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
 <tr><td>C02</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
 <tr><td>C03</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(S_W = A, W = 0, $W$ = A) ; wr(S_W = A, W = |A|, $W$ = B) ; cut(S_F = A, F = |A|)</code></td><td>yes</td></tr>
@@ -360,14 +363,14 @@ strand. In <code>$W$=B[R..)</code>, B now names a strand as well as a content: R
 there is no block.</li>
 <li><b><code>{toggle R}</code></b> needs pointers to have a position on each strand. After a toggle, R is where it
 last was on the other strand: at binding that is b. The screen confirms this is the right reading.</li>
-<li><b>F</b> is a register as well as the cut site: the code uses it as a loop address. RL tracks it in the moves
+<li><b>F</b> is a register as well as the cut site: the code uses it as a loop address. SRL tracks it in the moves
 but checks it only at cuts.</li>
 <li><b>Open questions.</b>
 <ul>
-<li>Should RL gain control flow: a loop for the copy (with its stop test) and a branch for <code>?</code>? That would
+<li>Should SRL gain control flow: a loop for the copy (with its stop test) and a branch for <code>?</code>? That would
 let it describe the 3,240 declined runs and stochastic outcomes, at the cost of no longer being lightweight.</li>
 <li>Should μ be part of the language, for in vivo programs?</li>
-<li>RL programs could be a design language: write the program, then find code that compiles to it.</li>
+<li>SRL programs could be a design language: write the program, then find code that compiles to it.</li>
 </ul></li>
 </ul>
 </main></body></html>

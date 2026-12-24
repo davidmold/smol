@@ -1,4 +1,4 @@
--- RL programs, step 5 (Susan Stepney, 24 Dec 2026; exploratory). Checked by analyses/rl_validate.py.
+-- SRL programs, step 5 (Susan Stepney, 24 Dec 2026; exploratory). Checked by analyses/srl_validate.py.
 -- A = strand 1 (executing molecule's own), B = strand 0 (partner's); A and B as strings: contents before the reaction.
 
 -- Abbreviation: copy X onto the end of Y, then cut the copy off.
@@ -14,7 +14,7 @@ class4: copyoff(B, A)                       -- R reads A, W appends to B:   A �
 -- code: $τ is F := after(τ̄) (τ̄ the complement tag), an empty $ is F := I, a search for an absent tag is
 -- F := 0, >B is R := F, >C is W := F, ^B is toggle R. Fixed pointers obey the POINTERS rules. The empty $ just
 -- before each copy loop ($=?...) is the loop's return address (F := I): it is kept because it can move F to the
--- code's strand. If a fixed F blocks it, the loop's return jump goes elsewhere: RL declines to predict that run.
+-- code's strand. If a fixed F blocks it, the loop's return jump goes elsewhere: SRL declines to predict that run.
 -- orig     ...$BLUBO ^B >C $=?>$ $BLUBO % }OYHOB
 orig:   {F := after(OYHOB); toggle R; W := F; F := I} ; wr($W$ = S_R[R..)) ; {F := after(OYHOB)} ; cut()
 -- P16      ...$Z >B $BLUBO ^B >C $=?UBO>?UBO>?UBO> $BLUBO === % }OYHOB
