@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 4: the copy-and-cut results in pointer notation (orig, POINTERS 2222)</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>table.c td { vertical-align: top; font-size: 0.83em; padding: 3px 6px; }
+pre.def { font-size: 0.9em; line-height: 1.55; }</style></head>
+<body><main>
+<h1>Step 4: the copy-and-cut results in pointer notation (orig founder, POINTERS 2222)</h1>
+<p><b>Asked by:</b> Susan Stepney, 24 Dec 2026 (step 4). <b>Question:</b> recast step 3 in a lighter notation, or
+say why the notation is ambiguous:</p>
+<ul>
+<li>S<sub>X</sub> is the current string under active pointer X, and X also stands for its position;</li>
+<li><code>$R$</code> is the sequence of symbols R reads;</li>
+<li>wr(W, $R$) and cut(F) are the primitives;</li>
+<li>a reaction is cut-separated cycles, with an optional cut at the start and end;</li>
+<li>a cycle is a non-empty sequence of writes;</li>
+<li>writes that change nothing are kept, because in vivo they can mutate.</li>
+</ul>
+<p><b>Status:</b> exploratory. Nothing here bears on C1–C4. String1 = side 1, string2 = side 0. Previous step:
+<a href="../2026-12-24-orig2222-mechanism/">step 3</a>.</p>
+<p>Scripts (tango-claude <code>analyses/</code>):</p>
+<ul>
+<li><code>kappa_raw.py</code>: the notation applied to traces, with every write kept;</li>
+<li><code>kappa_screen2.py</code> (aida): the screen;</li>
+<li><code>kappa_notation.py</code>: the cases;</li>
+<li><code>kappa_mutation.py</code> (aida): the mutation test;</li>
+<li>this page's <code>kappa4_page.py</code>.</li>
+</ul>
+
+<h2>Summary</h2>
+<ul>
+<li><b>The notation works.</b> Every screened reaction (2,731) replays exactly in it. Four points need pinning down
+(§1), and one formula needs a change for in vivo use: with mutation, what W writes is not what R reads.</li>
+<li><b>The grammar needs widening.</b> As written it fits 2,608/2,731 reactions when cuts that do nothing are
+ignored. The misfits are:
+<ul>
+<li>cut-only reactions (such as jumper1, cut(F = 0));</li>
+<li>reactions with no writes and no cut;</li>
+<li>one reaction with two cuts in a row.</li>
+</ul>
+reaction ::= cut* (cycle cut<sup>+</sup>)* [cycle] fits all 2,731.</li>
+<li><b>Susan is right about the no-change writes, and they are most of the story in 2222.</b>
+<ul>
+<li>42.3% of all 104,942 copy ops rewrite a symbol of string1 in place.</li>
+<li>In the commonest reaction form (1,085 of 1,576 single-cycle reactions on string1), W starts at 0:
+the molecule rewrites the whole of itself, and then R carries on into the template, so the copy is appended. Only
+3 start with a pure append.</li>
+<li>So the in vivo copy cycle is "rewrite yourself, then append". String1 is exposed to mutation about as much as
+its product.</li>
+</ul></li>
+<li>A test at the in vivo rate (m = 2×10⁻⁴) confirms this (§3). For example, C01's replicator changes itself in
+0.74% of reactions, against 0.72% predicted from its 18 in-place writes. A reaction that never writes string1 (N01)
+changed it in 0 of 20,000.</li>
+<li>In vitro, all step 3 results carry over unchanged once σ is read as $R$ minus its in-place prefix (§4).</li>
+</ul>
+
+<h2>1. Where the notation needs pinning down</h2>
+<ol>
+<li><b>The extent of one wr.</b> W, S<sub>W</sub> and R all change while a write proceeds, so a wr's arguments must
+be taken at its start.
+<ul>
+<li>I define one wr as a maximal run of copy ops in which W stays on one strand and moves up one position per symbol
+written.</li>
+<li>A cut ends a run. Other ops in between do not end it, and nor do copies that read nothing.</li>
+<li>W and S<sub>W</sub> are taken at the start of the run, and $R$ is everything read during it.</li>
+</ul>
+In the screen there are 2,984 wr's. R reads from both strands inside one wr in 1,441 of them. That is the
+normal case: the in-place rewrite of string1 runs straight on into reading string2. It is harmless, since $R$ is just
+a sequence. W itself writes on both strands within one cycle in 229 of 2,748 cycles, which gives two wr's in
+that cycle. That fits "a cycle is a sequence of writes".</li>
+<li><b>S<sub>X</sub> is well defined.</b>
+<ul>
+<li>smol keeps a position for each pointer on each strand (<code>pos[X][side]</code>). The "current position" of
+X is the one on its current side, and S<sub>X</sub> is that side's string.</li>
+<li>One side effect to note: after a cut, positions past the new end are clamped to it. If a strand is emptied,
+unpinned pointers move to the other strand (<code>cleave</code> in <code>src/reaction.rs</code>), so S<sub>X</sub>
+can switch strand because of a cut.</li>
+</ul></li>
+<li><b>Reactant names and pointer positions.</b> A[X..) mixes the reactant as it was before the reaction with X's
+position in the current string. The two agree only while S<sub>X</sub> still begins with A[..X).
+<ul>
+<li>Suggestion: keep A, B, |A| and |B| for the strings before the reaction, and write S<sub>X</sub>[X..) for current
+ones.</li>
+<li>In the forms below they agree, because a cycle's writes only touch positions ≥ W.</li>
+</ul></li>
+<li><b>In vivo, what W writes is not what R reads.</b> smol's <code>copy</code> with mutation rate m works as follows:
+<ul>
+<li>with probability m it makes an indel. Half of these are an insertion: R's symbol is written, then a random symbol
+after it, and W advances by 2. The other half are a deletion: R advances and nothing is written.</li>
+<li>with probability m it makes a substitution: a neighbouring symbol is written instead.</li>
+</ul>
+So S<sub>W</sub>[W+|$R$|..) is wrong in vivo. Let <code>$W$</code> be the sequence W writes:
+<pre class="def">  wr(W, $W$)   S_W := S_W[..W) $W$ S_W[W+|$W$|..)     $W$ = $R$ in vitro;  $W$ = μ($R$) in vivo</pre>
+The run definition in point 1 still holds with mutation, because an insertion writes at W and W+1.</li>
+<li><b>Small print.</b>
+<ul>
+<li>A copy whose R reads past the end (a 0) writes nothing and adds nothing to $R$.</li>
+<li>A copy with W or R at MAXLEN (2000) ends the reaction.</li>
+<li>cut(F) with F ≥ |S<sub>F</sub>| does nothing, in vitro and in vivo: 197 of 2,770 cuts, in 138
+reactions.</li>
+<li>I suggest such cuts are not counted as cycle separators. If they were, the reactions "wcc" and "cc" would occur
+and break the grammar.</li>
+</ul></li>
+</ol>
+
+<h2>2. The grammar</h2>
+<p>Susan's grammar, reaction ::= [cut] cycle (cut cycle)* [cut] with cycle ::= wr<sup>+</sup>, fits:</p>
+<ul>
+<li>2,585/2,731 reactions if cuts that do nothing are counted;</li>
+<li>2,608/2,731 if they are ignored.</li>
+</ul>
+<p>The remaining misfits (w = cycle, c = cut) are:
+<code>c</code> 62, <code>(empty)</code> 60, <code>wcc</code> 1. These are:</p>
+<ul>
+<li>a reaction that is only a cut (C14, A ⋗ A → [⊥, A, A]);</li>
+<li>a reaction with no writes and no cut (a null reaction, C10 B ⋗ A);</li>
+<li>one reaction whose two cuts are on different strands with no write between.</li>
+</ul>
+<pre class="def">
+  reaction ::= cut* (cycle cut⁺)* [cycle]        cycle ::= wr⁺        (fits 2,731/2,731)
+</pre>
+<p>Equivalently, a reaction is any sequence of cycles and cuts in which no two cycles are adjacent (adjacent cycles
+would merge). Commonest shapes, with cuts that do nothing ignored:</p>
+<ul><li><code>wc</code>: 1,852</li><li><code>cw</code>: 450</li><li><code>w</code>: 219</li><li><code>c</code>: 62</li><li><code>(empty)</code>: 60</li><li><code>cwc</code>: 34</li><li><code>wcw</code>: 22</li><li><code>wcwc</code>: 12</li><li><code>cwcw</code>: 11</li><li><code>cwcwcw</code>: 5</li></ul>
+
+<h2>3. The writes that change nothing, and mutation</h2>
+<p>Of 104,942 copy ops in the screen:</p>
+<ul>
+<li><b>42.3%</b> are in place: R and W are at the same position of the same strand, so the symbol is
+rewritten with itself. All of these are on string1.</li>
+<li>1.0% overwrite a symbol with an identical one from elsewhere.</li>
+<li>0.5% change a symbol.</li>
+<li>56.3% append.</li>
+</ul>
+<p>33.6% of all copy ops write a position that is still part of string1 after the reaction.</p>
+<p>Among single-cycle reactions on string1 (wr ; cut, both on string1; 1,576 reactions), W starts as follows:</p>
+<ul><li>W = 0: 1,085</li><li>0 < W < |A|: 488</li><li>W = |A|: 3</li></ul>
+<p>The typical 2222 replication cycle is therefore not "append a copy". It is wr(W = 0, $R$ = A σ): string1 is
+rewritten in place from position 0 while I is executing it, and then σ is appended.</p>
+<p><b>Test at the in vivo rate</b> (m = 0.0002, as in t2b1's config; smol-react --mutate 0.0002, 20,000 seeds per
+reaction, compared with the mutation-free outcome). A mutation event hits each copied symbol with probability 2m:</p>
+<ul><li><b>C01</b> (A ⋗ A, wr(W = 0, $R$ = AA) ; cut(F = |A|)). In place and staying in string1: 18; written to the product: 18. String1 changed in 147/20,000 reactions (0.7%; predicted from in-place writes alone, 1 − (1 − 2m)<sup>18</sup> = 0.72%). 55 of these ran away to MAXLEN. Only the products changed in 133 (0.7%).</li><li><b>C05</b> (A ⋗ B, wr(W = 0, $R$ = AB) ; cut(F = |A|)). In place and staying in string1: 24; written to the product: 14. String1 changed in 198/20,000 reactions (1.0%; predicted from in-place writes alone, 1 − (1 − 2m)<sup>24</sup> = 0.96%). 41 of these ran away to MAXLEN. Only the products changed in 99 (0.5%).</li><li><b>N09</b> (A ⋗ B, wr(W = 8, $R$ = A[8..)B) ; cut(F = 8)). In place and staying in string1: 0; written to the product: 28. String1 changed in 69/20,000 reactions (0.3%; predicted from in-place writes alone, 1 − (1 − 2m)<sup>0</sup> = 0.00%). 29 of these ran away to MAXLEN. Only the products changed in 153 (0.8%).</li><li><b>N01</b> (A ⋗ A, cut(F = 19) ; wr(W = 19, $R$ = A[19..)) on string2). In place and staying in string1: 0; written to the product: 22. String1 changed in 0/20,000 reactions (0.0%; predicted from in-place writes alone, 1 − (1 − 2m)<sup>0</sup> = 0.00%). 0 of these ran away to MAXLEN. Only the products changed in 0 (0.0%).</li></ul>
+<p>So in vivo, the parent is changed about as often as its offspring.</p>
+<ul>
+<li>A substitution in the in-place stretch gives a point mutant of string1 itself.</li>
+<li>Indels there shift the rest of the rewrite.</li>
+<li>Because I executes string1 while it is being rewritten, a mutation ahead of I changes the rest of the reaction.
+This is the likely cause of the runaways, where string1 copies itself to MAXLEN, and of N09's changed string1:
+N09 never rewrites the part of string1 that it keeps.</li>
+</ul>
+<p>Consequences for the property definitions:</p>
+<ul>
+<li>In vivo, self-pres(A⋗B) holds only with probability about (1−2m)<sup>n<sub>i</sub></sup>, where
+n<sub>i</sub> is the number of in-place writes on positions that stay in A′.</li>
+<li>A "self-preserving" replicator such as C01 is a self-modifying reaction about 0.7% of the time.</li>
+</ul>
+<p>The in vivo log (<code>copies.tsv</code>) records only products, so this mutation of parents has not been visible in
+the run data.</p>
+
+<h2>4. Step 3 recast</h2>
+<pre class="def">
+<b>Primitives</b>
+  wr(W, $W$)   S_W := S_W[..W) $W$ S_W[W+|$W$|..),   0 ≤ W ≤ |S_W|,   $W$ = $R$ in vitro
+  cut(F)       if F &lt; |S_F|:  L := L + [S_F[F..)],  S_F := S_F[..F)
+<b>Reaction</b>  cut* (cycle cut⁺)* [cycle],  cycle ::= wr⁺;   A ⋗ B → [S_1, S_0] + L at the end,  L_ν = L \ {A, B}
+
+<b>Forms</b> (Step 3's K1, K0, Rb; here with every write kept)
+  K1:  wr(W, $R$) ; cut(F)    S_W = S_F = string1 at the start,  $R$ = A[W..) σ
+       The first |A| − W symbols are rewritten in place, and σ is appended.
+       in vitro:  A ⋗ B → [(Aσ)[..F), B] + [(Aσ)[F..)]          (Step 3 with f := F)
+       in vivo:   S_W = A[..W) μ(A[W..) σ) before the cut; positions [W, min(F, |A|)) are rewritten and stay in A′
+  K0:  the mirror on string2 (swap A↔B, 1↔2)
+  Rb:  cut(F) ; wr(W, $R$)    S_F = S_W = string2,  W = F:   A ⋗ B → [A, B[..F) $R$] + [B[F..)]
+</pre>
+<p>All the characterisations of step 3 §3 carry over word for word, with f replaced by F and σ the appended part of
+$R$. For example:</p>
+<ul>
+<li>repl2 ⇔ F = |A| ∧ σ = B, ∨ F &lt; |A| ∧ (A[..F) = B ∨ A[F..)σ = B);</li>
+<li>cleave1 ⇔ 0 &lt; F &lt; |A| ∧ σ = ε;</li>
+<li>rotate1 ⇔ 0 &lt; F &lt; |A| ∧ σ = A[..F).</li>
+</ul>
+<p>The one addition is W, which says how much of string1 the reaction rewrites. The W = 0 and W &gt; 0 versions of a
+property are identical in vitro and differ in vivo.</p>
+<p><b>Every earlier case in this notation</b>, from its seed-1 trace with all writes kept (47/47 replay
+exactly). $R$ is written as the pieces R reads, named by the strand read, so A[8..) B means R reads A from 8 to its
+end and then the whole of B.</p>
+<table class="c"><tr><th>case</th><th>reaction</th><th>in the new notation</th></tr><tr><td>C01</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(W = 0, $R$ = AA)  [S_W = A; 18 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C02</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(W = 0, $R$ = AA)  [S_W = A; 26 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C03</td><td>A ⋗ A → [A, A, A]</td><td><code>wr(W = 0, $R$ = AA)  [S_W = A; 24 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C04</td><td>R ⋗ P → [R, P, P]</td><td><code>wr(W = 0, $R$ = RP)  [S_W = R; 18 in place] ; cut(F = |R|)  [S_F = R]</code></td></tr><tr><td>C05</td><td>A ⋗ B → [A, B, B]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 24 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C05</td><td>B ⋗ A → [B, A]</td><td><code>wr(W = 0, $R$ = B)  [S_W = B; 14 in place]</code></td></tr><tr><td>C06</td><td>A ⋗ B → [A′, B, B]</td><td><code>wr(W = 19, $R$ = A[19..))  [S_W = A; 10 in place] ; cut(F = 10)  [S_F = A]</code></td></tr><tr><td>C06</td><td>A ⋗ A → [A′, A, B]</td><td><code>wr(W = 19, $R$ = A[19..))  [S_W = A; 10 in place] ; cut(F = 10)  [S_F = A]</code></td></tr><tr><td>C07</td><td>R ⋗ P → [R, P, P]</td><td><code>wr(W = 0, $R$ = RP)  [S_W = R; 19 in place] ; cut(F = |R|)  [S_F = R]</code></td></tr><tr><td>C07</td><td>P ⋗ R → [P′, R]</td><td><code>wr(W = 0, $R$ = PR)  [S_W = P; 9 in place] ; cut(F = |R|)  [S_F = R, no effect]</code></td></tr><tr><td>C08</td><td>A ⋗ B → [A, B, B]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 18 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C08</td><td>B ⋗ A → [B, A, A]</td><td><code>wr(W = 0, $R$ = BA)  [S_W = B; 27 in place] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>C09</td><td>A ⋗ B → [A, B, B]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 32 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>C09</td><td>B ⋗ A → [B, A, A]</td><td><code>wr(W = 0, $R$ = BA)  [S_W = B; 25 in place] ; cut(F = |B|)  [S_F = B] ; cut(F = |B|)  [S_F = B, no effect]</code></td></tr><tr><td>C10</td><td>A ⋗ B → [A, B, A]</td><td><code>cut(F = |B|)  [S_F = B, no effect] ; wr(W = 3, $R$ = A)  [S_W = B] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>C10</td><td>B ⋗ A → [B, A]</td><td><code>(no writes, no cut)</code></td></tr><tr><td>C11</td><td>A ⋗ B → [A, B, A]</td><td><code>wr(W = 55, $R$ = B[..1))  [S_W = A] ; wr(W = 41, $R$ = A)  [S_W = B] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>C12</td><td>A ⋗ B → [A, B, A]</td><td><code>cut(F = 4)  [S_F = B] ; wr(W = 4, $R$ = A)  [S_W = B]</code></td></tr><tr><td>C12</td><td>A ⋗ B → [A, B′, A]</td><td><code>cut(F = 4)  [S_F = B] ; wr(W = 4, $R$ = A[6..))  [S_W = B]</code></td></tr><tr><td>C12</td><td>B ⋗ B → [B, B, A]</td><td><code>cut(F = 4)  [S_F = B] ; wr(W = 4, $R$ = B[4..))  [S_W = B]</code></td></tr><tr><td>C13</td><td>A ⋗ A → [⊥, A, A]</td><td><code>wr(W = 0, $R$ = A[..1))  [S_W = A; 1 in place] ; cut(F = 0)  [S_F = A]</code></td></tr><tr><td>C14</td><td>A ⋗ A → [⊥, A, A]</td><td><code>cut(F = 0)  [S_F = A]</code></td></tr><tr><td>C14</td><td>A ⋗ B → [⊥, B, A]</td><td><code>cut(F = 0)  [S_F = A]</code></td></tr><tr><td>C15</td><td>A ⋗ A → [A, B, A]</td><td><code>wr(W = 35, $R$ = A[..1))  [S_W = A] ; wr(W = 35, $R$ = A)  [S_W = A] ; cut(F = 35)  [S_F = A]</code></td></tr><tr><td>C15</td><td>A ⋗ B → [A, B, A]</td><td><code>wr(W = 35, $R$ = B[..1))  [S_W = A] ; wr(W = 35, $R$ = A)  [S_W = B] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>C15</td><td>B ⋗ A → [A, B, A]</td><td><code>wr(W = |B|, $R$ = A[..1))  [S_W = B] ; wr(W = 35, $R$ = A)  [S_W = A] ; cut(F = 35)  [S_F = A]</code></td></tr><tr><td>C16</td><td>A ⋗ B → [A, B, A]</td><td><code>cut(F = 19)  [S_F = B] ; wr(W = 19, $R$ = A)  [S_W = B]</code></td></tr><tr><td>C16</td><td>B ⋗ A → [B, A′, C, B]</td><td><code>cut(F = 3)  [S_F = A] ; wr(W = 3, $R$ = B)  [S_W = A] ; cut(F = 3)  [S_F = A]</code></td></tr><tr><td>C16</td><td>A ⋗ A → [A, A, C]</td><td><code>cut(F = 3)  [S_F = A] ; wr(W = 3, $R$ = A[3..))  [S_W = A]</code></td></tr><tr><td>C16</td><td>B ⋗ B → [B, B, A]</td><td><code>cut(F = 19)  [S_F = B] ; wr(W = 19, $R$ = B[19..))  [S_W = B]</code></td></tr><tr><td>N01</td><td>A ⋗ A → [A, A, C]</td><td><code>cut(F = 19)  [S_F = A] ; wr(W = 19, $R$ = A[19..))  [S_W = A]</code></td></tr><tr><td>N02</td><td>A ⋗ B → [A, B, C]</td><td><code>wr(W = 55, $R$ = B[..1))  [S_W = A] ; wr(W = 55, $R$ = A[14..))  [S_W = B] ; cut(F = |B|)  [S_F = B]</code></td></tr><tr><td>N03</td><td>A ⋗ B → [A, B, C]</td><td><code>wr(W = 0, $R$ = A B[..1))  [S_W = A; 17 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>N04</td><td>A ⋗ B → [A, B, C]</td><td><code>wr(W = 0, $R$ = A B[6..))  [S_W = A; 21 in place] ; cut(F = |A|)  [S_F = A]</code></td></tr><tr><td>N05</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 17, $R$ = A[17..))  [S_W = A; 19 in place] ; cut(F = 25)  [S_F = A]</code></td></tr><tr><td>N06</td><td>A ⋗ B → [A, B′, C]</td><td><code>wr(W = 90, $R$ = A[90..))  [S_W = A; 14 in place] ; cut(F = 15)  [S_F = B]</code></td></tr><tr><td>N07</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(W = 8, $R$ = A[8..))  [S_W = A; 19 in place] ; cut(F = 17)  [S_F = A]</code></td></tr><tr><td>N08</td><td>A ⋗ B → [A, B′, C, A]</td><td><code>cut(F = 3)  [S_F = B] ; wr(W = 3, $R$ = A)  [S_W = B] ; cut(F = 3)  [S_F = B]</code></td></tr><tr><td>N09</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(W = 8, $R$ = A[8..) B)  [S_W = A; 20 in place] ; cut(F = 8)  [S_F = A]</code></td></tr><tr><td>N10</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 50 in place] ; cut(F = 25)  [S_F = A]</code></td></tr><tr><td>N11</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 56 in place] ; cut(F = 29)  [S_F = A]</code></td></tr><tr><td>N12</td><td>A ⋗ B → [⊥, B, C]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 27 in place] ; cut(F = 0)  [S_F = A]</code></td></tr><tr><td>N13</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 10, $R$ = A[10..) B)  [S_W = A; 20 in place] ; cut(F = 10)  [S_F = A]</code></td></tr><tr><td>N14</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 26, $R$ = A[26..) B[10..))  [S_W = A; 20 in place] ; cut(F = 27)  [S_F = A]</code></td></tr><tr><td>N15</td><td>A ⋗ B → [A′, B, C]</td><td><code>wr(W = 0, $R$ = AB)  [S_W = A; 33 in place] ; cut(F = 40)  [S_F = A]</code></td></tr><tr><td>N16</td><td>A ⋗ B → [B, B, C]</td><td><code>wr(W = 10, $R$ = B[10..))  [S_W = A] ; cut(F = 14)  [S_F = A]</code></td></tr><tr><td>N17</td><td>A ⋗ B → [A, A, C]</td><td><code>cut(F = 3)  [S_F = B] ; wr(W = 3, $R$ = A[3..))  [S_W = B]</code></td></tr></table>
+<p>Reading the table:</p>
+<ul>
+<li>Most of the one-cycle reactions from the step 3 table now show W = 0 or W &gt; 0 with symbols rewritten in
+place. C01–C05 and C07–C09 rewrite their whole string1 first.</li>
+<li>C06, N05 and N07 (excision) still change nothing in vitro before the cut, but they rewrite 10–19 symbols in
+place. In N05 and N07 part of that stretch stays in string1, and in C06 all of it goes into the product.</li>
+<li>C11 and N02 overwrite one symbol of string1 with string2's first symbol (identical by coincidence) before
+copying, a place where an in vivo mutation would change string1.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Exploratory, for one founder and condition. The screen is in vitro (--compat, binding forced).</li>
+<li>The mutation test covers 4 reactions at one rate. The prediction uses only the count of in-place writes
+and ignores knock-on effects on execution, which is why N09 changes string1 even though it rewrites none of it.</li>
+<li>The definition of a wr's extent (point 1) is my choice. Any rule that takes W and S<sub>W</sub> at the start of
+a run of contiguous writes gives the same results.</li>
+</ul>
+</main></body></html>
