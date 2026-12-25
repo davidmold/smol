@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Step 8: a declarative SRL (SRL-D)</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>td,th{padding:2px 6px;vertical-align:top} code{font-size:0.88em} pre{font-size:0.88em}
+.def{background:#f6f6f6;padding:6px 10px;margin:6px 0}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a></p>
+<h1>Step 8: a declarative SRL (SRL-D): move, wr, cut, and three description levels</h1>
+<p><b>Asked by</b> Susan Stepney, 25 Dec 2026. <b>Status: exploratory</b> (language design and checks against
+smol traces; no confirmatory contrast is involved).</p>
+<blockquote>Step 8. Remember the original SRL, and the suggested extensions in step 7, as we may come back to them
+later. But now, reconsider SRL in the following manner. The existing SRL is a very procedural language, especially in
+its move sections. [...] We want a more declarative style, that abstracts away from detailed pointer movements. Try
+designing a new SRL with the following 3 constructs: 1. move(I,R,W,F) [...] 2. wr($W$) [...] 3. cut() [...] the
+language should not include implementation-specific templates like "OYHOB" [...] Test the resulting language against
+the same cases as before. Compare the new version against the original for readability and expressiveness. We should
+then have 3 languages: 1. specification [...] 2. design: SRL [...] 3. implementation: stringmol code.</blockquote>
+<p>Names used here: <b>SRL-P</b> is the Step 5 SRL (procedural), kept unchanged with the Step 7 network
+declarations (<a href="../2026-12-24-rl-language/">Step 5</a>, <a href="../2026-12-24-network-properties/">Step 7 §6</a>);
+<b>SRL-D</b> is the new declarative SRL. The names are placeholders.</p>
+
+<h2>Summary</h2>
+<ul>
+<li><b>Constructs.</b> SRL-D has <code>move(...)</code>, <code>wr(slice)</code> and <code>cut()</code>, as asked, plus
+one more: <code>where A = U·V</code>, which names parts of a reactant. Moves set only W and F; wr places R, and I does
+not appear. Positions are <code>start</code>, <code>end</code>, <code>end0</code> (end before the reaction),
+<code>bind</code> / <code>bindend</code> (the binding site), lengths of named parts, and numbers as a last resort.
+There are no tags.</li>
+<li><b>Same cases as before: every one reproduces smol.</b> Trace → SRL-D program → run gives smol's [A′, B′] + L in
+3,400/3,400 viable founder traces, 9,720/9,720 founder traces in all 81 POINTERS conditions,
+2,731/2,731 screen reactions, and 61/61 case reactions (the 47 Step 1–4 cases and 14 Step 7
+reactions). The hand-written Step 7 programs reproduce smol in 12/12 reactions.</li>
+<li><b>Readability.</b> The six founder codes reduce to two designs: copy the partner onto my end (orig, P16) and copy
+myself onto my end (S16, pi1, sr4, sr4pad). Each is 23 tokens, against 43–55 for SRL-P. On the screen, programs
+average 26.5 tokens against 46.2, and there are 230 distinct programs
+against 456. 1,984 in-place writes that change nothing are dropped; with them goes the first wr of
+Susan's basic cycle, which becomes the same design as founder class 2.</li>
+<li><b>Expressiveness lost.</b>
+ <ul>
+ <li>SRL-D cannot predict behaviour across POINTERS conditions. SRL-P's founder programs predicted the 81 conditions,
+ but in SRL-D orig and P16 share one design and still differ in their viable conditions (16 vs 26). That difference
+ lives in the code, so it is an implementation property.</li>
+ <li>Positions set by tag matches have no structural name. Of 7,629 screen positions,
+ 4,380 are plain words, 1,350 are a word ± 1–2, and 1,899 need a number (or a named part).</li>
+ </ul></li>
+<li><b>Three levels.</b> The specification (S&amp;H properties) is reached from the design by running it on any two
+strings; the design is reached from the code by decompiling its trace. SRL-P sits between design and code, as an
+abstract implementation.</li>
+</ul>
+
+<h2>1. The language</h2>
+<div class="def"><pre>
+prog  ::= stmt (';' stmt)*                       (the empty program: nothing changes)
+stmt  ::= move(asg, ...) | wr(slice) | cut() | where k = Part·Part·...
+asg   ::= X := [k.]pos          X ∈ {W, F}; k ∈ {A, B} (default: the strand X is on)
+slice ::= k | k[lo..hi) | k[lo..) | k[..hi)
+pos   ::= term (± term)*        term ::= start | end | end0 | bind | bindend | |Part| | NUM
+</pre></div>
+<ul>
+<li><b>move</b> gives each named pointer's place at the end of the move. All targets are evaluated on the state
+before the move, so their order does not matter. A pointer not named stays where it is.</li>
+<li><b>wr(k[lo..hi))</b> copies hi − lo symbols of strand k, starting at lo, to W. Symbols are copied one at a time,
+so a copy that overlaps its own output reads the new symbols. Slice bounds are evaluated when the wr starts. R is
+placed by the slice, so no move mentions R. W continues from the previous wr unless a move sets it.</li>
+<li><b>cut()</b> releases F's strand from F to its end. Pointers past the new end are clamped; a strand cut to
+nothing is destroyed.</li>
+<li><b>where k = U·V·…</b> states that reactant k, as it was before the reaction, splits into the named parts. The
+split must be unique, and a part used twice is the same string. It is a fact about the strings, not an action;
+<code>|U|</code> is then a length usable as a position.</li>
+<li>All of R, W and F start at A.bind, as in smol.</li>
+</ul>
+<p>Code: <code>analyses/srl2.py</code> (parser, interpreter), <code>srl2_programs.txt</code> (hand-written programs),
+<code>srl2_decompile.py</code> (trace → program, and the checks), <code>srl2_validate.py</code>,
+<code>srl2_page.py</code>.</p>
+
+<h2>2. Design choices, against the brief</h2>
+<ul>
+<li><b>move(I, R, W, F) became move(W, F).</b> Susan's example <code>move(W:=after(OYHOB), toggle R, F:=I)</code>
+becomes <code>move(W := A.end, F := A.end)</code>.
+ <ul>
+ <li><code>toggle R</code> is implied by the next <code>wr(B)</code>: the copy says where it reads.</li>
+ <li><code>F := I</code> is the copy loop's return address, so it belongs to the implementation. At design level F
+ matters only at the cut, and it can be set together with W, since a write does not move F.</li>
+ <li>I is the execution pointer, so it is all control flow.</li>
+ </ul>
+ R, W and F as position terms are allowed by the grammar but never needed; W and F could be dropped.</li>
+<li><b>No templates.</b> <code>after(OYHOB)</code> on the founder's own strand is its end, so it becomes
+<code>end</code>. Read on the grown strand after the copy, it is the old end, so it becomes <code>end0</code>, or
+<code>end</code> when F is set before the copy. The binding site (smol's alignment; pointers start at its
+beginning) gives <code>bind</code> and <code>bindend</code>.</li>
+<li><b>One extra construct, where.</b> In evolved reactions most cut and copy points are where a tag search lands
+inside the string. No end or bind-site word names them (section 5), so the choice is between numbers and named parts.
+<code>where</code> lets a design say "D = M·Q·M; cut B after its first M" instead of "cut B at 16".</li>
+<li><b>Writes that change nothing are not part of the design.</b> In the Step 5 screen, 1,630 of 2,731 programs had
+the shape wr ; wr ; cut, where the first wr copies A over itself. That only moves W to A's end, which a move can
+state directly.</li>
+</ul>
+
+<h2>3. The founders: SRL-P mechanism programs, SRL-D designs, code</h2>
+<table><tr><th>founder</th><th>SRL-P (Step 5)</th><th>tokens</th><th>SRL-D design (POINTERS 2222)</th><th>tokens</th>
+<th>T1-viable conditions</th><th>code (replication part)</th></tr><tr><td>orig</td><td><code>{F := after(OYHOB); toggle R; W := F; F := I} ; wr($W$ = S_R[R..)) ; {F := after(OYHOB)} ; cut()</code></td><td>43</td><td><code>move(W := A.end, F := A.end) ; wr(B) ; cut()</code></td><td>23</td><td>16</td><td><code>$BLUBO^B&gt;C$=?&gt;$$BLUBO%}OYHOB</code></td></tr><tr><td>P16</td><td><code>{F := 0; R := F; F := after(OYHOB); toggle R; W := F; F := I} ;          wr($W$ = S_R[R..after(OYHOB))) ; {F := after(OYHOB)} ; cut()</code></td><td>55</td><td><code>move(W := A.end, F := A.end) ; wr(B) ; cut()</code></td><td>23</td><td>26</td><td><code>$Z&gt;B$BLUBO^B&gt;C$=?UBO&gt;?UBO&gt;?UBO&gt;$BLUBO===%}OYHOB</code></td></tr><tr><td>S16</td><td><code>{F := 0; R := F; F := after(OYHOB); W := F; F := I} ;          wr($W$ = S_R[R..after(OYHOB))) ; {F := after(OYHOB)} ; cut()</code></td><td>52</td><td><code>move(W := A.end, F := A.end) ; wr(A) ; cut()</code></td><td>23</td><td>28</td><td><code>$Z&gt;B$BLUBO&gt;C$=?UBO&gt;?UBO&gt;?UBO&gt;$BLUBO===%}OYHOB</code></td></tr><tr><td>pi1</td><td><code>{F := 0; R := F; F := after(OYH); W := F; F := I} ;          wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()</code></td><td>52</td><td><code>move(W := A.end, F := A.end) ; wr(A) ; cut()</code></td><td>23</td><td>28</td><td><code>$Z&gt;B$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH</code></td></tr><tr><td>sr4</td><td><code>{F := I; F := after(OYH); W := F; F := I} ;          wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()</code></td><td>48</td><td><code>move(W := A.end, F := A.end) ; wr(A) ; cut()</code></td><td>23</td><td>36</td><td><code>$^$?$^$?$$$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}OYH</code></td></tr><tr><td>sr4pad</td><td><code>{F := I; F := after(OYH); W := F; F := I} ;          wr($W$ = S_R[R..after(OYH))) ; {F := after(OYH)} ; cut()</code></td><td>48</td><td><code>move(W := A.end, F := A.end) ; wr(A) ; cut()</code></td><td>23</td><td>36</td><td><code>$^$?$^$?$$$BLU&gt;C$=?BLU&gt;?BLU&gt;?BLU&gt;?BLU&gt;$$BLU===%}KMDSDXCJDACRZCADTPWOYH</code></td></tr></table>
+<p>In SRL-D, <code>copyoff(Y, X) = move(W := Y.end, F := Y.end) ; wr(X) ; cut()</code>. The founders use
+<code>copyoff(A, B)</code> or <code>copyoff(A, A)</code>, and the four Step 10 behaviour classes are
+<code>copyoff(A, A)</code>, <code>(A, B)</code>, <code>(B, B)</code> and <code>(B, A)</code>. In 2222 each founder's
+20 traces decompile to its design text and the run reproduces smol (counts: {&#x27;P16|True|True&#x27;: 20, &#x27;S16|True|True&#x27;: 19, &#x27;S16|False|True&#x27;: 1, &#x27;orig|True|True&#x27;: 20, &#x27;pi1|True|True&#x27;: 20, &#x27;sr4|True|True&#x27;: 20, &#x27;sr4pad|True|True&#x27;: 20}). The one exception is
+S16 seed 5, where a spurious <code>?</code> pass leaves the copy one symbol short.</p>
+
+<h2>4. Tests on the same cases as before</h2>
+<table><tr><th>case set</th><th>SRL-P (Step 5)</th><th>SRL-D (this step)</th></tr>
+<tr><td>founders, T1-viable conditions, seeds 1–20 (3,400 traces)</td>
+<td>class programs: exactly one fits 3,372; mechanism programs match 3,372</td>
+<td>run = smol 3,400/3,400. Class text: class1 1424, class2 1272,
+class3 356, class4 320, none 28. The 28 are
+the one-symbol-short copies, which SRL-D writes as <code>wr(X[..end - 1))</code> ({&#x27;move(W := B.end, F := B.end) ; wr(B[..end - 1)) ; cut()&#x27;: 4, &#x27;move(W := A.end, F := A.end) ; wr(B[..end - 1)) ; cut()&#x27;: 8, &#x27;move(W := A.end, F := A.end) ; wr(A[..end - 1)) ; cut()&#x27;: 16}).</td></tr>
+<tr><td>founders, all 81 conditions, seeds 1–20 (9,720 traces)</td>
+<td>prediction from one program per founder: viable 3,372 exact, 28 wrong;
+non-viable 3,068 exact, 3,240 declined, 12 wrong</td>
+<td>described, not predicted: run = smol 9,720/9,720. Each founder needs a different program in many
+conditions: {&#x27;P16&#x27;: 17, &#x27;S16&#x27;: 22, &#x27;orig&#x27;: 17, &#x27;pi1&#x27;: 16, &#x27;sr4&#x27;: 11, &#x27;sr4pad&#x27;: 11} distinct programs. Many non-viable traces are the empty program; orig in 1111 is
+<code>move(W := A.end) ; wr(A[bind..1952))</code>, a copy that runs into MAXLEN.</td></tr>
+<tr><td>screen: 2,731 evolved reactions (12 orig 2222 worlds)</td>
+<td>effect-level programs reproduce 2,731/2,731; shapes wr ; wr ; cut 1630, cut ; wr 450, wr 194, wr ; cut 190, cut 62, (empty) 60</td>
+<td>run = smol 2,731/2,731; shapes wr ; cut 1533, cut ; wr 457, (empty) 269, cut 230, wr ; wr ; cut 126, cut ; wr ; cut 45</td></tr>
+<tr><td>Susan's basic cycle on the screen</td><td>cycle_eq 795, cycle_lt 315, cycle_gt 1</td>
+<td>schema <code>move(W := A.end) ; wr(B[bind..)) ; move(F := A.k) ; cut()</code>: eq (k = |A|)
+795, lt 315, gt 1; one product with B unchanged but
+another shape 943; other outcomes
+677</td></tr>
+<tr><td>47 Step 1–4 cases + 14 Step 7 reactions</td><td>47/47 reproduce smol</td>
+<td>run = smol 61/61</td></tr>
+<tr><td>Step 7 hand programs</td><td>π reproduces 49/49 family reactions</td>
+<td>12/12 example reactions; the family program
+<code>move(W := A.35, F := B.35) ; wr(B[..1)) ; move(W := B.35) ; wr(A) ; cut()</code> covers E1 and E2</td></tr>
+</table>
+<p>Decompiled SRL-D programs for some earlier cases:</p>
+<table><tr><th>case</th><th>SRL-D (decompiled, run = smol)</th></tr><tr><td>C01 A ⋗ A → [A, A, A]</td><td><code>move(W := A.end, F := A.end) ; wr(B) ; cut()</code></td></tr><tr><td>C06 A ⋗ B → [A′, B, B]</td><td><code>move(F := A.10) ; cut()</code></td></tr><tr><td>C12 A ⋗ B → [A, B, A]</td><td><code>move(F := B.bindend + 1) ; cut() ; move(W := B.end) ; wr(A)</code></td></tr><tr><td>N03 A ⋗ B → [A, B, C]</td><td><code>move(W := A.end, F := A.end) ; wr(B[..1)) ; cut()</code></td></tr><tr><td>N10 A ⋗ B → [A′, B, C]</td><td><code>move(W := A.end) ; wr(B) ; move(F := A.25) ; cut()</code></td></tr><tr><td>N14 A ⋗ B → [A′, B, C]</td><td><code>move(W := A.end, F := A.bind + 1) ; wr(B[bind..)) ; cut()</code></td></tr><tr><td>N17 A ⋗ B → [A, A, C]</td><td><code>move(F := B.bind) ; cut() ; move(W := B.end) ; wr(A[bind..))</code></td></tr><tr><td>E1 X ⋗ X → [X, Y, X]</td><td><code>move(W := B.end - 1, F := B.end - 1) ; wr(A) ; cut()</code></td></tr><tr><td>E1 Y ⋗ Y → [X, Y, X]</td><td><code>move(W := A.end, F := B.end) ; wr(B[..1)) ; move(W := B.end) ; wr(A) ; cut()</code></td></tr><tr><td>E3 D ⋗ D → [D, D, H]</td><td><code>move(F := B.16) ; cut() ; move(W := B.end) ; wr(A[bind..))</code></td></tr><tr><td>E3 D ⋗ H → [D, Q, M, D]</td><td><code>move(F := B.bindend) ; cut() ; move(W := B.end) ; wr(A) ; cut()</code></td></tr></table>
+<p>The decompiler uses numbers rather than parts. Hand-written with parts, E3's D ⋗ D reads
+<code>where B = M·Q·M ; move(F := B.|M|) ; cut() ; move(W := B.end) ; wr(A[bind..))</code>, and runs to smol's outcome.</p>
+
+<h2>5. Readability and expressiveness</h2>
+<h3>Readability</h3>
+<ul>
+<li><b>Size</b> (tokens per program): founders 23 vs 43–55; screen 26.5 vs 46.2.
+Statements per program rise slightly on the screen (3.33 vs 2.88), because a move is a
+statement in SRL-D, whereas SRL-P puts W and F inside wr(...) and cut(...).</li>
+<li><b>Fewer distinct programs</b> on the screen: 230 vs 456.</li>
+<li><b>One reading for one behaviour</b>: "copy B onto A's end, cut it off" is the same text for founder class 2, the
+basic cycle, C01–C09 and E5.</li>
+<li><b>Nothing about control</b>: no I, no loop return address, no tag searches, no toggles.</li>
+<li><b>Content positions</b>: 1,539 of 2,731 screen programs use only plain words, 596 more need a
+word ± 1–2, and 596 need at least one number. Of the numeric positions, a sample check found about 18% that
+relate to the other reactant (where B's copy sits inside A, a common prefix or suffix); the rest are tag
+positions.</li>
+</ul>
+<h3>Expressiveness</h3>
+<ul>
+<li><b>SRL-D can say everything that happened in every trace tested</b>, as a per-reaction program. That includes
+the non-viable conditions, the MAXLEN run (with a numeric length) and all 2,731 evolved reactions.</li>
+<li><b>SRL-D cannot say how a molecule responds to POINTERS.</b> SRL-P's procedural moves follow the pin rules, and
+its six founder programs predicted the 81 conditions. In SRL-D one founder needs 11–22
+different programs across the conditions, and two founders with one design (orig, P16) respond differently. P16's
+<code>$Z&gt;B</code> (R := 0 before the toggle) is a fallback: when R cannot reach B, P16 copies itself instead,
+which is why P16 is viable in 26 conditions and orig in 16. A design does not, and should not, show this.</li>
+<li><b>SRL-D cannot say "the same for any partner".</b> A tag search finds the same place in every partner that
+carries the tag, while a number or part only fits strings of that form. The E1 family needs the bare position 35:
+the strings end at 35 or 36, so no structural word names it. SRL-P wrote 35 too, so on this example neither language
+is better; only SRL-P's mechanism level (after(τ)) generalises.</li>
+<li><b>Dynamic copies</b> ("copy until R reaches the end", the Step 5 open S_R[R..)) become fixed lengths. This
+matters only for runaway copies.</li>
+</ul>
+
+<h2>6. Three languages</h2>
+<table><tr><th>level</th><th>language</th><th>says</th><th>example (founder class 2: orig, P16)</th></tr>
+<tr><td>specification</td><td>reaction properties (S&amp;H 2021 and Steps 2, 7)</td><td>what holds at the end</td>
+<td>repl2(A ⋗ B): A ⋗ B → [A, B, B]</td></tr>
+<tr><td>design</td><td>SRL-D</td><td>how to reach it: where W and F go, what is copied, where it is cut</td>
+<td><code>move(W := A.end, F := A.end) ; wr(B) ; cut()</code></td></tr>
+<tr><td>(abstract implementation)</td><td>SRL-P</td><td>the code's pointer moves, tags and loop address</td>
+<td><code>{F := after(OYHOB); toggle R; W := F; F := I} ; wr($W$ = S_R[R..)) ; {F := after(OYHOB)} ; cut()</code></td></tr>
+<tr><td>implementation</td><td>Stringmol code</td><td>the opcodes</td><td><code>$BLUBO^B&gt;C$=?&gt;$$BLUBO%}OYHOB</code> (orig),
+<code>$Z&gt;B$BLUBO^B&gt;C$=?UBO&gt;?UBO&gt;?UBO&gt;$BLUBO===%}OYHOB</code> (P16)</td></tr></table>
+<p><b>Checks between levels.</b></p>
+<ul>
+<li><b>Design ⊨ specification.</b> SRL-D has no tags, so a design runs on any strings. On two unrelated test strings
+it gives: class1: A ⋗ B → [A, B, A] (self-pres, product, repl1(A⋗B)); class2: A ⋗ B → [A, B, B] (self-pres, product, repl2(A⋗B)); class3: A ⋗ B → [A, B, B] (self-pres, product, repl2(A⋗B)); class4: A ⋗ B → [A, B, A] (self-pres, product, repl1(A⋗B)); cycle_eq: A ⋗ B → [A, B, B] (self-pres, product, repl2(A⋗B)).</li>
+<li><b>Implementation ⇒ design.</b> A trace of the code decompiles to the design text: 20/20 seeds for each founder
+in 2222, except S16 seed 5 (19/20).</li>
+<li><b>What the levels separate.</b> Six codes implement two designs, and one design (copyoff(A, B)) has two codes
+with different POINTERS robustness. In the other direction, one specification has several designs. repl1(A ⋗ B),
+A ⋗ B → [A, B, A], is met by class 1 and class 4. It is also met by C12's quite different design. There B = U·A,
+with U = <code>HJVO</code>, and the decompiler gives <code>move(F := B.bindend + 1) ; cut() ; move(W := B.end) ; wr(A)</code>
+(bindend + 1 = |U|). With a part, this reads <code>where B = U·A ; move(F := B.|U|) ; cut() ; move(W := B.end) ;
+wr(A)</code>: release B's own copy of A, then rebuild B by copying A onto U.</li>
+</ul>
+
+<h2>7. For later</h2>
+<ul>
+<li>The Step 7 network declarations carry over unchanged with SRL-D bodies: <code>X ⋗ Y = prog</code>,
+<code>net N(S) = { X ⋗ Y = prog | (X, Y) ∈ R }</code>.</li>
+<li>Of the Step 6 suggestions for SRL, the move-block normal form and the loop mark are no longer needed in SRL-D
+(no move order, no loop address); step annotations still apply. The CEP suggestions are unaffected.</li>
+<li>Possible next steps for SRL-D:
+ <ul>
+ <li>a symbolic interpreter that derives the S&amp;H outcome of a design for all strings, not just two test
+ strings;</li>
+ <li>a design-level way to state "for any partner with part U", which is what tags give the code;</li>
+ <li>dropping W and F as position terms, since they are never needed.</li>
+ </ul></li>
+</ul>
+</main></body></html>
