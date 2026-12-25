@@ -1,0 +1,194 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Step 9: D-SRL designs of the specified reactions and networks</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>td,th{padding:2px 6px;vertical-align:top} code{font-size:0.88em} small{color:#555}
+.def{background:#f6f6f6;padding:6px 10px;margin:6px 0;font-family:serif}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a></p>
+<h1>Step 9: D-SRL designs of the specified reactions and networks, and where one specification has several designs</h1>
+<p><b>Asked by</b> Susan Stepney, 25 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved.
+The designs and the proposed specifications were written after looking at the data.</p>
+<blockquote>Step 9. Use D-SRL to capture the design of the non-trivial reactions and reaction networks specified in
+S&amp;H 2021, and the new ones specified in Step 2 and Step 7. Highlight any cases found in the invivo data searches
+where different designs capture the same specification, and whether that suggests new specifications corresponding to
+the cases (for example, there are two designs that capture "repl", corresponding to "repl1" and repl2")</blockquote>
+
+<h2>Summary</h2>
+<ul>
+<li>A catalogue of <b>33 D-SRL designs</b>, at least one for each S&amp;H 2021 and Step 2 single-reaction
+specification, plus the replication routes found here. Each design was run on every one of the
+<b>3,197 distinct reactions</b> from the in vivo searches (Steps 2–7). A design <i>captures</i> a reaction when running
+it gives smol's end state exactly. Together the designs capture <b>2,992 / 3,197</b> (94%). For the
+S&amp;H properties they capture repl1 443/445, repl2
+1110/1114, jumper1 40/40,
+jumper2 21/22 and null 776/776.</li>
+<li><b>Some designs of the same specification differ in the end state.</b> These point to finer specifications.
+Within repl2 (and likewise repl1) three end-state routes occur: <b>copy</b> (the extra B is a product made by writing),
+<b>release</b> (the extra B was already inside A and is cut out; no symbol is written) and <b>conversion</b> (A is
+rewritten into B). Each comes either <b>clean</b> (the other reactant intact) or <b>harmful</b>. Jumpers split the same
+way, into release and copy. Two new predicates, <code>synth</code> and <code>intact</code>, plus Step 7's
+<code>conv</code>, separate all of these. Definitions are in §3.</li>
+<li><b>Other designs differ only in how the end state is reached.</b> These do not call for a new end-state
+specification. The largest case is <i>where the copy is built</i>: copyoff(A, B) and copyoff(B, B) capture exactly the
+same 716 reactions, and copyoff(B, A) and copyoff(A, A) the same
+48. So Step 8's four behaviour classes are two specifications.
+Another case, <i>release-and-rebuild</i>, gives the same end state as copying itself onto the partner but needs the
+precondition B = U·A. That is a predicate on the <i>start</i> state, not the end state.</li>
+<li><b>One design, swap, satisfies a different set of S&amp;H/Step 2 properties only because outcome lists are
+ordered.</b> A ⋗ B → [B, A, B] (B = A·x) meets jumper2, conv1 and conv2. As a multiset it is the classic copy
+[A, B, B]. I suggest a multiset “net effect” predicate for population-level properties (§3.4).</li>
+<li><b>Networks.</b> Each S&amp;H and Step 7 network property found in the Step 7 networks is written as a
+conjunction of catalogue designs (§4). The 8 S&amp;H hypercycles use <b>three</b> different designs. One of them
+replicates only by mutual conversion. Step 7's pseudo-hypercycle and virulent-parasite refinements were already
+end-state splits, and the designs confirm them.</li>
+</ul>
+
+<h2>1. Method</h2>
+<p><b>Reactions.</b> The Step 2/4/5 screen (pairs seen reacting in vivo late in the 12 orig POINTERS 2222 worlds) and
+every bound reaction among the 15 most abundant late species of each world (Step 7). 3,197 distinct
+(world, string1, string2) reactions. Each already has a D-SRL program decompiled from its smol trace that reproduces it
+(Step 8; <code>srl2_decompile.py</code>, <code>net_design.py</code>). Here A is string1 (the executing molecule's
+own strand, side 1) and B is string2 (the partner, side 0), as in Step 8.</p>
+<p><b>Catalogue.</b> The designs below were written by hand to capture each specification. A design may contain up to
+two free content positions, <code>k</code> and <code>j</code>. These are places where a tag search lands that no
+structural word (start, end, bind, …) names. For each reaction, k and j are tried at every number in that reaction's
+decompiled program, at its binding-site positions, and at 0–3. So positions are fitted per reaction, never per design.
+A design with free positions can collapse into a simpler one; for example, a partial copy with k = 0 is a full copy.
+So each reaction is credited to the catalogue designs <i>with the fewest free positions</i> that capture it. When
+several such designs tie, it is credited to all of them, and those ties are the design-only differences of §3.5.</p>
+<p><b>Specifications.</b> S&amp;H 2021 (isal_a_00413, pp. 3–7) and Step 2 (<code>orig2222_newprops.py</code>), computed on each
+reaction's end state by <code>spec_design.py</code>. As in S&amp;H, repl and jumper are counted for A ≠ B only: A = B
+is self-replication.</p>
+
+<h2>2. The catalogue</h2>
+<p>D-SRL as in Step 8. <code>move</code> sets W and F, with all targets evaluated before the move.
+<code>wr(X[lo..hi))</code> copies part of X to W. <code>cut()</code> cuts at F. <code>where</code> names parts of a
+strand. The macro is <code>copyoff(Y, X) = move(W := Y.end, F := Y.end) ; wr(X) ; cut()</code>.
+“Simplest for” counts reactions credited to the design (§1), first over all reactions, then over A ≠ B only.</p>
+<table><tr><th>design</th><th>written for</th><th>D-SRL</th><th>simplest for</th><th>A≠B</th><th>worlds</th><th>main outcomes (A≠B)</th></tr>
+<tr><th colspan="7" style="text-align:left">S&amp;H 2021 single-reaction specifications</th></tr><tr><td><b>null</b></td><td>null</td><td><code>(empty)</code><br><small>nothing happens</small></td><td>776</td><td>631</td><td>12</td><td>[A, B] 631</td></tr><tr><td><b>self-copy</b></td><td>repl1 = repl2 (A = B)</td><td><code>copyoff(A, A)</code><br><small>class 1; S16, pi1, sr4, sr4pad</small></td><td>385</td><td>48</td><td>12</td><td>[A, B, A] 48</td></tr><tr><td><b>copy-partner</b></td><td>repl2</td><td><code>copyoff(A, B)</code><br><small>class 2; orig, P16: the S&amp;H replicase</small></td><td>1053</td><td>716</td><td>9</td><td>[A, B, B] 716</td></tr><tr><td><b>copy-self-onto-partner</b></td><td>repl1</td><td><code>copyoff(B, A)</code><br><small>class 4: A writes itself on the end of B</small></td><td>385</td><td>48</td><td>12</td><td>[A, B, A] 48</td></tr><tr><td><b>copy-partner-onto-partner</b></td><td>repl2 (A = B) / dimer2-like</td><td><code>copyoff(B, B)</code><br><small>class 3</small></td><td>1053</td><td>716</td><td>9</td><td>[A, B, B] 716</td></tr><tr><td><b>release-self</b></td><td>jumper1</td><td><code>move(F := A.start) ; cut()</code><br><small>A leaves whole: no copying at all</small></td><td>35</td><td>6</td><td>7</td><td>[⊥, B, A] 6</td></tr><tr><td><b>release-partner</b></td><td>jumper2</td><td><code>move(F := B.start) ; cut()</code><br><small>B leaves whole</small></td><td>2</td><td>1</td><td>2</td><td>[A, ⊥, B] 1</td></tr>
+<tr><th colspan="7" style="text-align:left">Step 2 specifications</th></tr><tr><td><b>partial-copy-partner</b></td><td>part2</td><td><code>move(W := A.end, F := A.end) ; wr(B[k..)) ; cut()</code><br><small>a suffix of B</small></td><td>214</td><td>59</td><td>11</td><td>[A, B, C] 59</td></tr><tr><td><b>partial-copy-partner-head</b></td><td>part2</td><td><code>move(W := A.end, F := A.end) ; wr(B[..k)) ; cut()</code><br><small>a prefix of B</small></td><td>199</td><td>95</td><td>11</td><td>[A, B, C] 95</td></tr><tr><td><b>partial-copy-self</b></td><td>part1</td><td><code>move(W := A.end, F := A.end) ; wr(A[k..)) ; cut()</code><br><small>a suffix of A</small></td><td>208</td><td>53</td><td>10</td><td>[A, B, C] 53</td></tr><tr><td><b>cleave-self</b></td><td>cleave1 / trunc1</td><td><code>move(F := A.k) ; cut()</code><br><small>A splits at k</small></td><td>75</td><td>35</td><td>9</td><td>[A′, B, C] 35</td></tr><tr><td><b>cleave-partner</b></td><td>cleave2 / trunc2</td><td><code>move(F := B.k) ; cut()</code><br><small>B splits at k</small></td><td>16</td><td>13</td><td>2</td><td>[A, B′, C] 13</td></tr><tr><td><b>chimera</b></td><td>ext1 / ext2 / dimer2 / concat</td><td><code>move(W := A.end, F := A.k) ; wr(B) ; cut()</code><br><small>A&#x27;s tail from k, then a copy of B, leaves</small></td><td>120</td><td>91</td><td>9</td><td>[A′, B, C] 91</td></tr><tr><td><b>ligate</b></td><td>concat</td><td><code>move(W := A.end, F := A.start) ; wr(B) ; cut()</code><br><small>A·B leaves; A is used up</small></td><td>7</td><td>4</td><td>2</td><td>[⊥, B, C] 4</td></tr><tr><td><b>grow-self</b></td><td>grow1</td><td><code>move(W := A.end) ; wr(B)</code><br><small>B appended to A, nothing cut</small></td><td>80</td><td>80</td><td>7</td><td>[A′, B] 80</td></tr><tr><td><b>grow-self-part</b></td><td>grow1</td><td><code>move(W := A.end) ; wr(B[k..))</code><br><small>part of B appended to A</small></td><td>1</td><td>1</td><td>1</td><td>[A′, B] 1</td></tr><tr><td><b>grow-partner-part</b></td><td>grow2</td><td><code>move(W := B.end) ; wr(A[k..))</code><br><small>part of A appended to B</small></td><td>8</td><td>8</td><td>1</td><td>[A, B′] 8</td></tr><tr><td><b>graft-onto-partner</b></td><td>repl1 by conversion (conv2) when B.k = A.bind; else ext/part/trunc2</td><td><code>move(F := B.k) ; cut() ; move(W := B.end) ; wr(A[bind..))</code><br><small>B&#x27;s tail from k leaves; A from its binding site is written in its place</small></td><td>294</td><td>100</td><td>10</td><td>[A, B, C] 37, [A, A, C] 29</td></tr><tr><td><b>graft-onto-partner-recut</b></td><td>part2 + new-prod</td><td><code>move(F := B.k) ; cut() ; move(W := B.end) ; wr(A[bind..)) ; move(F := B.end0) ; cut()</code><br><small>as graft-onto-partner, then the graft is cut off where B used to end</small></td><td>203</td><td>48</td><td>10</td><td>[A, B, C] 38, [A, B, C, D] 8</td></tr><tr><td><b>chimera-tail</b></td><td>ext1 / trunc1 / conv1</td><td><code>move(W := A.end, F := A.k) ; wr(B[bind..)) ; cut()</code><br><small>A&#x27;s tail from k plus B from its binding site leaves</small></td><td>173</td><td>94</td><td>9</td><td>[A′, B, C] 93, [B, B, C] 1</td></tr><tr><td><b>chimera-late</b></td><td>trunc1 / grow1 / ext2</td><td><code>move(W := A.end) ; wr(B) ; move(F := A.k) ; cut()</code><br><small>B appended to A, then A+B cut at k (k may fall inside the copy)</small></td><td>122</td><td>93</td><td>9</td><td>[A′, B, C] 93</td></tr><tr><td><b>grow-self-cleave-partner</b></td><td>grow1 + cleave2</td><td><code>move(W := A.end) ; wr(B) ; move(F := B.k) ; cut()</code><br><small>B appended to A; B&#x27;s tail from k leaves</small></td><td>33</td><td>33</td><td>5</td><td>[A′, B′, C] 32, [A′, B′, A] 1</td></tr>
+<tr><th colspan="7" style="text-align:left">Routes found in Step 9 (and Step 7 examples)</th></tr><tr><td><b>rotate</b></td><td>repl2 by conversion (conv1)</td><td><code>where A = B·V ; move(W := A.end, F := A.|B|) ; wr(B) ; cut()</code><br><small>A = B·V becomes B; V·B leaves</small></td><td>26</td><td>26</td><td>8</td><td>[B, B, C] 26</td></tr><tr><td><b>excise-head</b></td><td>repl2 by conversion (conv1)</td><td><code>where A = B·V ; move(F := A.|B|) ; cut()</code><br><small>A = B·V becomes B; V leaves</small></td><td>13</td><td>13</td><td>5</td><td>[B, B, C] 13</td></tr><tr><td><b>excise-tail</b></td><td>repl2 by excision</td><td><code>where A = U·B ; move(F := A.|U|) ; cut()</code><br><small>A = U·B; B leaves</small></td><td>5</td><td>5</td><td>1</td><td>[A′, B, B] 5</td></tr><tr><td><b>exchange</b></td><td>self-mod both (E1 type)</td><td><code>move(W := A.end, F := B.end - j) ; wr(B[..k)) ; move(W := B.end - j) ; wr(A) ; cut()</code><br><small>B&#x27;s head appended to A; then the new A written over B&#x27;s last j symbols and cut off</small></td><td>23</td><td>15</td><td>1</td><td>[A′, B′, C] 9, [A′, B, C] 6</td></tr><tr><td><b>exchange-tail</b></td><td>self-mod both</td><td><code>move(W := A.end, F := B.end - j) ; wr(B[..k)) ; move(W := B.end - j) ; wr(A[bind..)) ; cut()</code><br><small>as exchange, copying the new A only from its binding site</small></td><td>52</td><td>28</td><td>2</td><td>[A′, B′, C] 9, [B, A, C] 8</td></tr><tr><td><b>extend-partner</b></td><td>repl1 by conversion (conv2, grow2)</td><td><code>where A = B·X ; move(W := B.end) ; wr(A[|B|..))</code><br><small>B, a prefix of A, is extended into A (primer extension)</small></td><td>6</td><td>6</td><td>1</td><td>[A, A] 6</td></tr><tr><td><b>release-and-rebuild</b></td><td>repl1</td><td><code>where B = U·A ; move(F := B.|U|) ; cut() ; move(W := B.end) ; wr(A)</code><br><small>B = U·A: the A-tail leaves, then is rebuilt from A</small></td><td>17</td><td>17</td><td>3</td><td>[A, B, A] 17</td></tr><tr><td><b>copy-self-damaging</b></td><td>repl1 (harmful)</td><td><code>move(W := B.end - k, F := B.end - k) ; wr(A) ; cut()</code><br><small>A copied over B&#x27;s last k symbols and cut off: B loses k</small></td><td>22</td><td>12</td><td>1</td><td>[A, B′, A] 12</td></tr><tr><td><b>cut-then-copy-self</b></td><td>repl1 + cleave2</td><td><code>move(F := B.k) ; cut() ; copyoff(B, A)</code><br><small>B split, then A copied onto the stump</small></td><td>12</td><td>11</td><td>1</td><td>[A, B′, C, A] 11</td></tr><tr><td><b>cut-then-copy-partner</b></td><td>repl2 + cleave1</td><td><code>move(F := A.k) ; cut() ; copyoff(A, B)</code><br><small>A split, then B copied onto the stump</small></td><td>8</td><td>4</td><td>1</td><td>[A′, B, C, B] 4</td></tr><tr><td><b>swap</b></td><td>repl2 (by swapping, B = A·x)</td><td><code>where B = A·X ; move(W := A.end, F := B.|A|) ; wr(B[|A|..)) ; move(W := B.|A|) ; wr(A) ; cut()</code><br><small>A grows into B, B is cut back to A, and the grown A is copied off: A + B -&gt; B + A + B</small></td><td>8</td><td>8</td><td>1</td><td>[B, A, B] 8</td></tr>
+</table>
+<p>Three more designs were tried and dropped, because every reaction they capture also has a simpler design:
+chimera-on-partner (<code>move(W := B.end, F := B.k) ; wr(A) ; cut()</code>, which only met copy-self cases) and
+overwrite-partner / overwrite-self (<code>move(W := B.k) ; wr(A[k..))</code> and its mirror, which only met no-ops).</p>
+<p>Coverage per specification (reactions meeting it that some catalogue design captures):</p>
+<table><tr><th>spec</th><th>captured</th></tr><tr><td>null</td><td>776 / 776</td></tr><tr><td>new-prod</td><td>947 / 1131</td></tr><tr><td>repl1</td><td>443 / 445</td></tr><tr><td>repl2</td><td>1110 / 1114</td></tr><tr><td>jumper1</td><td>40 / 40</td></tr><tr><td>jumper2</td><td>21 / 22</td></tr><tr><td>part1</td><td>523 / 585</td></tr><tr><td>part2</td><td>497 / 530</td></tr><tr><td>cleave1</td><td>101 / 114</td></tr><tr><td>cleave2</td><td>61 / 81</td></tr><tr><td>ext1</td><td>92 / 96</td></tr><tr><td>ext2</td><td>146 / 164</td></tr><tr><td>dimer1</td><td>4 / 4</td></tr><tr><td>dimer2</td><td>60 / 60</td></tr><tr><td>concat</td><td>7 / 7</td></tr><tr><td>conv1</td><td>56 / 65</td></tr><tr><td>conv2</td><td>55 / 62</td></tr><tr><td>trunc1</td><td>199 / 215</td></tr><tr><td>trunc2</td><td>79 / 105</td></tr><tr><td>grow1</td><td>167 / 184</td></tr><tr><td>grow2</td><td>21 / 26</td></tr></table>
+<p>Most of the 205 uncaptured reactions need three or more free positions, or repeat a cut–write step many
+times. The most common shapes are:</p><ul><li><code>cut(B) ; wr(A→B) [A, B′, C]</code>: 29</li><li><code>wr(B→A) ; cut(A) [A′, B, C]</code>: 18</li><li><code>wr(B→A) ; wr(A→B) ; cut(B) [A′, B′, C]</code>: 8</li><li><code>wr(B→A) [A′, B]</code>: 8</li><li><code>cut(B) ; wr(A→B) [A, B, C]</code>: 7</li><li><code>cut(A) [A′, A, C]</code>: 7</li></ul>
+
+<h2>3. Same specification, different designs</h2>
+<p>A ⋗ B → [A′, B′] + L, A ≠ B. Counts are reactions (with worlds) among the 3,197. New predicates:</p>
+<div class="def">synth(A ⋗ B) ≜ |A′| + |B′| + Σ<sub>x∈L</sub>|x| &gt; |A| + |B|   (symbols are written, not only cut)<br>
+intact(A ⋗ B; Z) ≜ Z′ = Z,  for Z ∈ {A, B}<br>
+conv(A ⋗ B; Z) as in Step 7: (A′ = Z ≠ A) ∨ (B′ = Z ≠ B)</div>
+
+<h3>3.1 repl2: three routes</h3>
+<div class="def">repl2-copy(A ⋗ B) ≜ repl2(A ⋗ B) ∧ B ∈ L ∧ synth(A ⋗ B)<br>
+repl2-release(A ⋗ B) ≜ repl2(A ⋗ B) ∧ B ∈ L ∧ ¬synth(A ⋗ B)<br>
+repl2-conv(A ⋗ B) ≜ repl2(A ⋗ B) ∧ conv(A ⋗ B; B) ∧ B ∉ L   (here always A′ = B: Step 2's conv1)</div>
+<ul>
+<li><b>repl2-copy, clean</b> (∧ intact A ∧ intact B), 716 reactions, 9 worlds: [A, B, B], design copy-partner. This is the S&amp;H
+replicase (orig, P16).</li>
+<li><b>repl2-copy, harmful</b>, 13 reactions, 3 worlds: swap [B, A, B] (8, see 3.4) and
+cut-then-copy-partner [A′, B, C, B] (4).</li>
+<li><b>repl2-release</b>, 5 reactions, 1 world (W3 RND15):
+excise-tail, <code>where A = U·B ; move(F := A.|U|) ; cut()</code> → [U, B, B]. A already carries B and drops it.
+S&amp;H's repl2 counts this as replication, but nothing is copied. Equivalent to cleave1 with B as the product.</li>
+<li><b>repl2-conv</b>, 43 reactions, 8 worlds: [B, B, C], with two designs that synth separates. <b>rotate</b> (26 in
+8 worlds; synth) has A = B·V become B, and V·B leaves. <b>excise-head</b> (13 in 5 worlds; ¬synth) has A = B·V
+become B, and V leaves. Step 2's conv1 already holds for both.</li>
+</ul>
+<p><b>Suggestion:</b> repl2 is three properties, and only repl2-copy is copying. repl2-release and the excise
+designs belong with cleave (material rearranged, not made). Conversion replicates B at A's expense, so it is
+predatory rather than catalytic.</p>
+
+<h3>3.2 repl1: the same three routes, plus harm</h3>
+<ul>
+<li><b>repl1-copy, clean</b>, 48 reactions, 5 worlds: [A, B, A]. Two designs with the same end state: copy-self-onto-partner
+(31) and release-and-rebuild (17, 3 worlds; B = U·A, the A-tail of B is cut off and rebuilt). See 3.5.</li>
+<li><b>repl1-copy, harmful</b> (¬intact B), 25 reactions, 2 worlds: copy-self-damaging
+<code>move(W := B.end - k, F := B.end - k) ; wr(A) ; cut()</code> → [A, B′, A] (12; B loses its last k symbols), and
+cut-then-copy-self → [A, B′, C, A] (11). These make the pseudo-hypercycles and virulent parasites of Step 7.</li>
+<li><b>repl1-conv</b>, 35 reactions, 2 worlds: B is rewritten into A. graft-onto-partner
+<code>move(F := B.k) ; cut() ; move(W := B.end) ; wr(A[bind..))</code> → [A, A, C] when B[..k) = A[..bind), and
+extend-partner <code>where A = B·X ; move(W := B.end) ; wr(A[|B|..))</code> → [A, A] (B a prefix of A: primer
+extension, as H ⋗ Q in E3).</li>
+</ul>
+<p>No repl1-release (A cut out of B, no writing) was found.</p>
+
+<h3>3.3 jumpers: release or copy</h3>
+<div class="def">jumper1-release(A ⋗ B) ≜ jumper1(A ⋗ B) ∧ ¬synth(A ⋗ B)    jumper1-copy(A ⋗ B) ≜ jumper1(A ⋗ B) ∧ synth(A ⋗ B)</div>
+<ul>
+<li>jumper1-release, 6 reactions, 2 worlds: release-self <code>move(F := A.start) ; cut()</code> → [⊥, B, A]. A
+leaves whole and nothing is copied. This is the S&amp;H jumper. (With A = B, the same design gives [⊥, A, A] 29 times.)</li>
+<li>jumper1-copy, 1 reactions, 1 world: grow-self-cleave-partner → [A′, B′, A]. B is appended to A, and B's tail, which equals A, is cut off.</li>
+<li>jumper2-release, 1 reactions, 1 world: release-partner → [A, ⊥, B]. jumper2 with copying is the swap
+(8 reactions, 1 world).</li>
+</ul>
+
+<h3>3.4 Order: the swap</h3>
+<p>swap, <code>where B = A·X ; move(W := A.end, F := B.|A|) ; wr(B[|A|..)) ; move(W := B.|A|) ; wr(A) ; cut()</code>
+(8 reactions, W1 RND14; Y ⋗ X in Step 7's E1). A grows into B, B is cut back to A, and the grown A is copied off,
+giving [B, A, B]. In the ordered outcome list this meets repl2, jumper2, conv1, conv2 and self-mod. As a multiset it is
+{A, B, B}, the same as the clean copy. Smol releases both reactants into the same pool, so the order does not change the
+population.</p>
+<div class="def">net(A ⋗ B) ≜ ⟅A′, B′⟆ ⊎ L ∖ ⟅A, B⟆   (multiset difference)<br>
+net(A ⋗ B) = ⟅B⟆ holds for every clean repl2-copy and every swap.</div>
+<p><b>Suggestion:</b> state population-level properties (repl, parasitic, hypercycle) on the multiset net effect, and
+keep the ordered list for the strand-level ones (jumper, conv, self-mod). Step 7's gain/harm counts already work this
+way.</p>
+
+<h3>3.5 Design-only differences (same end state, same specifications)</h3>
+<ul>
+<li><b>Where the copy is built.</b> copy-partner = copyoff(A, B) and copy-partner-onto-partner = copyoff(B, B)
+capture exactly the same 716 A ≠ B reactions. So do
+copyoff(B, A) and copyoff(A, A), which capture the same 48.
+The copy is built on the end of one strand and then cut off, so which strand it was built on leaves no trace. smol's
+traces build on A, so the decompiler writes copyoff(A, ·). Step 8's classes 1–4 are therefore two specifications (copy
+the partner, copy oneself), each with two designs.</li>
+<li><b>Release-and-rebuild vs copying.</b> [A, B, A] by copy-self-onto-partner (31) or by release-and-rebuild (17:
+W1 RND09 8, W1 RND13 8, W3 RND17 1), <code>where B = U·A ; move(F := B.|U|) ; cut() ; move(W := B.end) ; wr(A)</code>. The end
+state is the same; the second needs B to end with a copy of A already. This suggests a start-state predicate,
+carries(B; A) ≜ ∃U: B = U·A, not a new end-state property. It would matter at network level: a carrier of A releases
+A on contact and repairs itself.</li>
+<li><b>Order of cut and write.</b> chimera, chimera-tail and chimera-late tie on 91 reactions [A′, B, C]. When the cut
+falls in A's original part, cutting before or after writing gives the same result.</li>
+<li><b>dimer2 is a chimera.</b> 56 of the 60 dimer2 reactions are chimera designs whose cut lands where A's tail
+equals B (precondition A = U·B), so the released A-tail plus the new copy is B·B. dimer2 is a specification with no
+design of its own.</li>
+</ul>
+
+<h2>4. Networks as conjunctions of designs</h2>
+<p>Each instance found in the Step 7 networks (<code>net_spec_design.py</code>). The designs are those of the reactions
+that make the property's positive literals true.</p>
+<table><tr><th>property</th><th>end-state pattern</th><th>instances</th><th>worlds</th><th>designs</th></tr><tr><td>mutual-repl, classic (S&amp;H eqn 44); every pair here also has a self-replicator</td><td>A ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A]</td><td>155</td><td>8</td><td>copy-partner, both ways (all 155)</td></tr><tr><td>hypercycle (eqn 47); all are Step 7's pseudo-hypercycles (eqn 45 type)</td><td>repl1(A ⋗ B) ∧ repl1(B ⋗ A)</td><td>8</td><td>2</td><td>copy-self-damaging both ways: 6 (W1 RND14, E2)<br>cut-then-copy-self | release-and-rebuild: 1 (D ♦ H, W1 RND13, E3)<br>graft-onto-partner both ways: 1 (H ♦ V, W1 RND13): each converts the other into itself</td></tr><tr><td>para2 (eqn 55)</td><td>R ⋗ P → [R, P, P]</td><td>253</td><td>8</td><td>copy-partner (all 253)</td></tr><tr><td>para1 (eqn 56), host unharmed</td><td>P ⋗ R → [P, R, P]</td><td>10</td><td>2</td><td>copy-self-onto-partner (all 10)</td></tr><tr><td>para1, virulent (Step 7 N4)</td><td>P ⋗ R → [P, P] or [P, R′, C, P]</td><td>7</td><td>1</td><td>extend-partner: 6 (R, a prefix of P, is extended into P)<br>cut-then-copy-self: 1 (E4, D ⋗ V)</td></tr><tr><td>para1 and para2 together, virulent</td><td>P ⋗ R → [P, R, P] ∧ R ⋗ P → [P, R, P]</td><td>3</td><td>1</td><td>copy-self-onto-partner | swap: 3 (W1 RND14, the E1 family)</td></tr></table>
+<p>The 8 hypercycles have three designs. In H ♦ V (W1 RND13) both reactions are graft-onto-partner: H ⋗ V turns V into H, and V ⋗ H turns H into V. The pair
+meets eqn 47, yet each member's "copy" is the other member rewritten, so these reactions never increase the pair's
+total count.
+This suggests a <b>conversion cycle</b>, mutual-conv(A ♦ B) ≜ conv(A ⋗ B; A) ∧ conv(B ⋗ A; B), separate from
+replication. With one instance it is a candidate only. No classic cross-copying hypercycle (eqn 48, copy-partner both
+ways without self-replication) occurs.</p>
+<p>The Step 7 examples, reaction by reaction, with the simplest catalogue designs that capture each:</p>
+<table><tr><th>example</th><th>reaction</th><th>decompiled D-SRL (Step 8)</th><th>catalogue design(s)</th></tr><tr><td>E1 W1 RND14</td><td>X ⋗ X → [X, Y, X]</td><td><code>move(W := B.end - 1, F := B.end - 1) ; wr(A) ; cut()</code></td><td>copy-self-damaging</td></tr><tr><td>E1 W1 RND14</td><td>X ⋗ Y → [X, Y, X]</td><td><code>move(W := B.end, F := B.end) ; wr(A) ; cut()</code></td><td>self-copy, copy-self-onto-partner</td></tr><tr><td>E1 W1 RND14</td><td>Y ⋗ X → [X, Y, X]</td><td><code>move(W := A.end, F := B.end - 1) ; wr(B[..1)) ; move(W := B.end - 1) ; wr(A) ; cut()</code></td><td>swap</td></tr><tr><td>E1 W1 RND14</td><td>Y ⋗ Y → [X, Y, X]</td><td><code>move(W := A.end, F := B.end) ; wr(B[..1)) ; move(W := B.end) ; wr(A) ; cut()</code></td><td>exchange, exchange-tail</td></tr><tr><td>E2 W1 RND14</td><td>X ⋗ Z → [X, Z′, X]</td><td><code>move(W := B.end - 1, F := B.end - 1) ; wr(A) ; cut()</code></td><td>copy-self-damaging</td></tr><tr><td>E2 W1 RND14</td><td>Z ⋗ X → [Z, X′, Z]</td><td><code>move(W := B.end - 1, F := B.end - 1) ; wr(A) ; cut()</code></td><td>copy-self-damaging</td></tr><tr><td>E3 W1 RND13</td><td>D ⋗ D → [D, D, H]</td><td><code>move(F := B.16) ; cut() ; move(W := B.end) ; wr(A[bind..))</code></td><td>partial-copy-partner, partial-copy-self, graft-onto-partner, graft-onto-partner-recut</td></tr><tr><td>E3 W1 RND13</td><td>D ⋗ H → [D, Q, C, D]</td><td><code>move(F := B.bindend) ; cut() ; move(W := B.end) ; wr(A) ; cut()</code></td><td>cut-then-copy-self</td></tr><tr><td>E3 W1 RND13</td><td>H ⋗ D → [H, D, H]</td><td><code>move(F := B.16) ; cut() ; move(W := B.end) ; wr(A)</code></td><td>self-copy, copy-self-onto-partner, release-and-rebuild</td></tr><tr><td>E3 W1 RND13</td><td>H ⋗ Q → [H, H]</td><td><code>move(W := B.end) ; wr(A[bind..))</code></td><td>extend-partner</td></tr><tr><td>E4 W1 RND13</td><td>D ⋗ V → [D, V′, C, D]</td><td><code>move(F := B.bindend) ; cut() ; move(W := B.end) ; wr(A) ; cut()</code></td><td>cut-then-copy-self</td></tr><tr><td>E4 W1 RND13</td><td>V ⋗ D → [V, D′, C]</td><td><code>move(F := B.16) ; cut() ; move(W := B.end) ; wr(A)</code></td><td>graft-onto-partner</td></tr><tr><td>E5 W1 RND20</td><td>P ⋗ H → [P, H, H]</td><td><code>move(W := A.end, F := A.end) ; wr(B) ; cut()</code></td><td>copy-partner, copy-partner-onto-partner</td></tr><tr><td>E5 W1 RND20</td><td>R ⋗ P → [R, P, P]</td><td><code>move(W := A.end, F := A.end) ; wr(B) ; cut()</code></td><td>copy-partner, copy-partner-onto-partner</td></tr></table>
+<p>All four E1 reactions are captured by the single design <i>exchange</i>, with k and j fitted per reaction. This
+matches the single SRL program Step 7 found for the whole family. E3's D ⋗ D (self-provisioning) is
+graft-onto-partner: D = M·Q·M cuts its partner after the first M and rebuilds it from its own binding site, releasing
+H = Q·M.</p>
+
+<h2>5. Limits</h2>
+<ul><li>The catalogue was written after inspecting the decompiled programs, so its coverage measures how well a small
+set of designs summarises the data. It is not a prediction.</li>
+<li>Free positions are fitted per reaction, from a short candidate list. A design with free positions is weaker than one
+without, which is why reactions are credited to the simplest designs.</li>
+<li>Counts are distinct reactions, not how often they happen in vivo. Many come from 2–3 worlds (W1 RND13, RND14).</li>
+<li>Each reaction's end state comes from one in vitro smol run (mutation off). Step 7 checked seeds only for its examples.</li></ul>
+
+<h2>Scripts</h2>
+<p>In the tango-claude project, <code>analyses/</code>: <code>srl2.py</code> (D-SRL interpreter),
+<code>srl2_decompile.py</code> and <code>net_design.py</code> (decompiled programs), <code>spec_design.py</code>
+(specifications and routes), <code>spec_catalogue.py</code> (the catalogue and its test on every reaction),
+<code>spec_variants.py</code> (§3), <code>net_spec_design.py</code> and <code>net_catalogue.py</code> (§4),
+<code>dsrl_designs_page.py</code> (this page).</p>
+</main></body></html>
