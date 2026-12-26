@@ -1,0 +1,221 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Step 10: SRL across POINTERS conditions, in vivo, and refinement from D-SRL to P-SRL</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>td,th{padding:2px 6px;vertical-align:top} code{font-size:0.88em} pre{font-size:0.86em}
+.def{background:#f6f6f6;padding:6px 10px;margin:6px 0}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a></p>
+<h1>Step 10: SRL in other POINTERS conditions, in vivo, and one language for refining D-SRL into P-SRL</h1>
+<p><b>Asked by</b> Susan Stepney, 26 Dec 2026. <b>Status: exploratory.</b> This page covers language design and checks
+against smol runs; no confirmatory contrast (C1–C4) is involved.</p>
+<blockquote>step 10. A few checks on the current state of progress.<br>
+a. Are the SRLs also applicable to other (fixed) pointer condition systems: are they high enough level that all the
+details for how to achieve their designs in these other conditions are implementation/code level details)?<br>
+b. Are they applicable in vivo, that is, where what is written is a mutation of what is read: $W = μ(R)$. If not,
+what changes are needed?<br>
+c. Can the two SRLs be unified, maybe with D-SRL using some king of "assert" or "pre-condition" for pointer positions,
+and P-SRL replacing these with a procedural description of how to move pointer to achieve this. The idea is to allow
+a continuous refinement process from high level D-SRL that clearly captures a reaction property, to lower level P-DSL
+that is close to a Stringmol implementation. C Morgan's 1992 book "Programming from Specifications" and his
+"Refinement Calculus" are motivating ideas (although much more complicated than is needed here)</blockquote>
+
+<h2>Summary</h2>
+<ul>
+<li><b>(a) Mostly yes, with two qualifications.</b> D-SRL's meaning does not depend on the condition, and nothing in a
+design says how the pointers get where they go. In the founders' runs over all 81 conditions, none of the
+9,720 decompiled programs puts a pointer on a strand its condition forbids. What the condition decides is
+<i>which</i> designs are possible. For example, the self-replication [A, A, A] is copyoff(A, B) when W and F are fixed
+on A and R on B, and copyoff(B, B) when all three are fixed on B. Step 9 showed that these designs have the same end
+state, so the <i>specification</i> is condition-independent and the <i>design</i> is not. The two qualifications:
+(1) a design can be realisable in a condition only by "walking" a pointer, writing symbols back over themselves, which
+happens in 2,700 of the 9,720 runs; (2) D-SRL fixes A as the strand that starts with the pointers, so in I0 conditions
+(the partner's code runs) the designs come out mirrored. P-SRL is the other way round: one text per founder fits all 81
+conditions, but its meaning changes with the condition.</li>
+<li><b>(b) Yes, with one change and one limit.</b> The change: <b>keep every write.</b> Steps 8–9 dropped writes that
+change no symbol in vitro. In vivo each of those is a copy, W = μ(R), so it can mutate the strand it rewrites. With
+every write kept and W = μ(R), D-SRL predicts smol's per-reaction mutation outcomes well: per-case correlation
+0.90–0.99 over 150 reactions. With the dropped writes, D-SRL misses most strand mutations: it predicts no change at all
+in 74 of 120 in vivo screen reactions and 12 of 30 founder cases where smol changes a strand in more than
+3% of runs. The limit: in reactions that rewrite their own strand in place, which includes the evolved replicators'
+basic cycle, a mutation can change the rest of the same reaction. That happens because the rewritten symbols are
+executed or searched later. It accounts for 5.6% of runs at mutation rate 0.002
+(0.0% in reactions without in-place writes), and D-SRL cannot express it.</li>
+<li><b>(c) Yes.</b> One language, in which a D-SRL <code>move</code> is a specification statement and a P-SRL
+<code>{...}</code> block, followed by an <code>assert</code> of the move's targets, is a refinement of it. With
+<code>where</code> (a precondition on the strings) and P-SRL's tag terms it covers both languages. All
+15,851 Step 8 D-SRL programs and all six Step 5 P-SRL programs (in all 81 conditions) run unchanged in it. Three
+refinement chains, from <code>copyoff(·,·)</code> down to the Step 5 program, reach smol's end state at every level in
+every condition where the design holds. The asserts also make the condition dependence explicit: the same P16 code
+refines copyoff(A, B) in 16 conditions and copyoff(B, B) in 2, and each chain's asserts fail in the other's
+conditions.</li>
+</ul>
+
+<h2>a. Other POINTERS conditions</h2>
+<p><b>Data.</b> The six founders reacting with themselves in all 81 conditions, 20 seeds each, decompiled to D-SRL in
+Step 8 (<code>srl2_decompile.py</code>; 9,720 runs, all reproducing smol). The script is
+<code>cond_realise.py</code>.</p>
+<p><b>No design breaks its condition.</b> For each program, I listed the strands on which R, W and F are set or used and
+checked them against the condition's digits (0 = fixed on B, 1 = fixed on A, 2 = toggleable). There were
+0 violations. So a design, as written, already respects the condition. The only thing a
+condition adds is a static check: <b>a design is realisable in a condition only if every pointer it uses is
+allowed on the strands it uses it on.</b> For the Step 9 catalogue designs:</p>
+<ul><li>every copyoff-type design needs R on one strand and W and F together on one strand: 24 of the 81 conditions;</li>
+<li>cut-only designs (cleave, release, excise) need only F: 54 of 81;</li>
+<li>exchange and swap need R and W on both strands: 6 of 81.</li></ul>
+<p><b>The condition picks the design, not the specification.</b> Self-replication [A, A, A] in the founders, by
+the R, W and F digits (runs over founders and I settings):</p>
+<table><tr><th>R W F</th><th>copyoff design used (runs)</th></tr><tr><td>R0W0F0</td><td>copyoff(B, B) (99)</td></tr><tr><td>R0W0F2</td><td>copyoff(B, B) (40)</td></tr><tr><td>R0W1F1</td><td>copyoff(A, B) (238)</td></tr><tr><td>R0W1F2</td><td>copyoff(A, B) (238)</td></tr><tr><td>R0W2F0</td><td>copyoff(B, B) (99)</td></tr><tr><td>R0W2F1</td><td>copyoff(A, B) (238)</td></tr><tr><td>R0W2F2</td><td>copyoff(A, B) (238), copyoff(B, B) (40)</td></tr><tr><td>R1W0F0</td><td>copyoff(B, A) (40)</td></tr><tr><td>R1W0F2</td><td>copyoff(B, A) (40)</td></tr><tr><td>R1W1F1</td><td>copyoff(A, A) (198)</td></tr><tr><td>R1W1F2</td><td>copyoff(A, A) (198)</td></tr><tr><td>R1W2F0</td><td>copyoff(B, A) (40)</td></tr><tr><td>R1W2F1</td><td>copyoff(A, A) (198)</td></tr><tr><td>R1W2F2</td><td>copyoff(A, A) (198), copyoff(B, A) (40)</td></tr><tr><td>R2W0F0</td><td>copyoff(B, A) (40), copyoff(B, B) (39)</td></tr><tr><td>R2W0F2</td><td>copyoff(B, A) (40)</td></tr><tr><td>R2W1F1</td><td>copyoff(A, A) (158), copyoff(A, B) (80)</td></tr><tr><td>R2W1F2</td><td>copyoff(A, A) (158), copyoff(A, B) (80)</td></tr><tr><td>R2W2F0</td><td>copyoff(B, A) (40), copyoff(B, B) (39)</td></tr><tr><td>R2W2F1</td><td>copyoff(A, A) (158), copyoff(A, B) (80)</td></tr><tr><td>R2W2F2</td><td>copyoff(A, A) (158), copyoff(A, B) (80), copyoff(B, A) (40)</td></tr></table>
+<p>The copy is built on the strand W and F are fixed on, and read from the strand R is fixed on. Where a pointer is
+toggleable, the founder's code decides. This is the Step 9 design-only difference, "where the copy is built",
+showing up as a condition effect. A design level above D-SRL could abstract it away (e.g.
+<code>release(copy(B))</code>, leaving the strand to the refinement). That is just the end-state specification
+[A, B, B] again.</p>
+<p><b>Qualification 1: walks.</b> When W is fixed on one strand and F on the other, W cannot jump (<code>&gt;C</code>
+moves a fixed W only to an F on its own strand). It can only advance by copying, so to get somewhere it writes the
+strand back over itself. In vitro this changes nothing, and Steps 8–9 dropped such writes, so D-SRL shows only the
+move. In these runs (all of them empty D-SRL programs, i.e. "null" in vitro):</p>
+<table><tr><th>W, F digits</th><th>runs with a walk</th></tr><tr><td>W0F1</td><td>1020 / 1080</td></tr><tr><td>W0F2</td><td>900 / 1080</td></tr><tr><td>W1F0</td><td>660 / 1080</td></tr><tr><td>W1F2</td><td>120 / 1080</td></tr></table>
+<p>In vitro a walk is an implementation detail, as the question hopes. In vivo it is a write (part b), so the
+condition changes the end state, and the design has to say <code>wr</code>.</p>
+<p><b>Qualification 2: strand names.</b> D-SRL names strands by side: A is side 1, where the pointers start. With I
+fixed on side 0, the partner's code runs, and the same code's design comes out mirrored (copyoff(B, B) instead of
+copyoff(A, A)). Naming strands by role ("the strand I runs on" and "the other") would make those designs read the same
+across I settings. This is a choice of convention, not a change to the language. I have not changed it here.</p>
+<p><b>A third, smaller one.</b> A pointer that a D-SRL program never moves is taken to be where binding left it: on A,
+at the binding site. Hand-written designs that rely on this are condition-specific. The decompiler always writes the
+move when a pointer starts elsewhere, so the 9,720 programs are safe. In the unified language (c) the start state is
+smol's real one for the condition, and an <code>assert</code> can state it.</p>
+<p><b>P-SRL, for comparison.</b> The Step 5 founder programs are one text per founder, applied under the POINTERS rules.
+In Step 5's test they predicted smol exactly in 6,440 of 9,720 seed runs, wrongly in 40, and declined in 3,240 where a
+fixed F loses the loop's return address (<code>srl_predict.py</code>). So P-SRL's text is condition-free and its
+meaning condition-dependent, while D-SRL is the reverse. That is the usual split between an implementation, which runs
+on a machine, and a specification, which says what the machine achieved. The condition belongs to the refinement
+relation (c).</p>
+
+<h2>b. In vivo: W = μ(R)</h2>
+<p><b>What smol does</b> (<code>src/reaction.rs</code>, <code>fn copy</code>; MUTATE 0.0002 in the Tango runs): for each
+symbol copied, with probability m an indel (half insertion: the symbol then a random one; half deletion: nothing
+written), with probability m a substitution by one of the symbol's two neighbours in the classic order, else an exact
+copy. With <code>COMPAT_DELETION 1</code> (the Tango setting), a deletion also skips the next instruction.</p>
+<p><b>Change 1: every <code>wr</code> writes μ of what it reads.</b> D-SRL's semantics becomes a distribution over end
+states, and the in vitro semantics is the case μ = id. I implemented this in <code>srl2_mu.py</code> with smol's model
+(not the deletion skip). It matches smol's per-copy mutation rate: 0.27–0.28 against 0.283 expected for an 83-symbol
+copy at m = 0.002.</p>
+<p><b>Change 2: keep in-place writes.</b> A write that changes nothing in vitro still copies, so in vivo it can mutate
+the strand. Dropping them (Steps 8–9) is an in vitro simplification only: it hid a write in 72% of the in vivo screen
+reactions and in all 2,700 "null" founder runs above. This also qualifies Step 9: the overwrite designs dropped there as
+"only no-ops" are real mutating reactions in vivo.</p>
+<p><b>Test</b> (<code>invivo_test.py</code>). 150 reactions: the six founders in 2222, 1212, 2201, 2202 and 2210, and
+120 random in vivo screen reactions (2222). For each, I ran smol 300 times with mutation 0.002 (10 × the Tango
+rate), with seeds 100001 and up, both without <code>--compat</code> (W = μ(R) only) and with it (adds the deletion
+skip). I also ran D-SRL 1000 times under μ, as decompiled with in-place writes dropped (D) and kept (D+). The
+table shows the share of runs in which each thing differs from the in vitro result. "Gross" means the number of
+products differs, or a length differs by more than 2 (more than one indel).</p>
+<table><tr><th></th><th>smol</th><th>smol --compat</th><th>D-SRL, all writes</th><th>D-SRL, in-place dropped</th></tr><tr><td>founders: B′ changes</td><td>8.6%</td><td>10.6%</td><td>9.2%</td><td>0.0%</td></tr><tr><td>founders: products change</td><td>9.0%</td><td>11.1%</td><td>9.4%</td><td>9.7%</td></tr><tr><td>founders: gross change</td><td>0.7%</td><td>0.9%</td><td>0.0%</td><td>0.0%</td></tr><tr><td>screen: A′ changes</td><td>6.8%</td><td>9.3%</td><td>6.0%</td><td>0.5%</td></tr><tr><td>screen: B′ changes</td><td>1.7%</td><td>2.4%</td><td>1.6%</td><td>1.5%</td></tr><tr><td>screen: products change</td><td>10.2%</td><td>12.9%</td><td>9.6%</td><td>6.0%</td></tr><tr><td>screen: gross change</td><td>4.6%</td><td>6.2%</td><td>0.3%</td><td>0.0%</td></tr></table>
+<p><img src="invivo.png" alt="per-case scatter of smol against D-SRL mutation shares" style="max-width:100%"></p>
+<ul>
+<li>With all writes kept, per-case agreement is close (correlation of the per-case rates, smol against D-SRL):
+founders B′ 0.99 and products 1.00; screen A′ 0.90, B′ 0.97 and
+products 0.94.</li>
+<li>Gross changes are what D-SRL cannot produce: 4.6% of screen runs against
+0.3% predicted. They occur only in reactions with in-place writes: 5.6% in
+those 98, and 0.0% in the other 22. The reactions with the most gross
+changes run the basic cycle (<code>wr(A) ; wr(B) ; cut()</code> with all writes kept), which rewrites A's own code, so a mutation can change code that runs
+later in the same reaction, or a tag that is searched for later.</li>
+<li>The <code>--compat</code> runs, which add the deletion skip, differ from the plain runs by about as much as two
+seed blocks differ (a check of 600-seed blocks gave 0.27–0.35 for one rate). I can't separate the deletion skip's effect
+reliably here; separating it needs more seeds.</li>
+</ul>
+<p><b>Change 3: write positions after a copy relative to the copy.</b> A number such as <code>A.72</code>, or
+<code>end0 + |X|</code>, that lands inside freshly written material moves when an indel changes the copy's length.
+<code>end</code>, W and F (wherever the mutated copy ended) move with it. Content positions (k, tag searches) can
+also move or fail when the copy is mutated.</p>
+<p><b>The limit.</b> D-SRL has no instructions, so it cannot describe a mutation that changes control. That needs the
+P level or the code. A cheap guard is to mark, in a design, every write over the executing strand's own code
+(self-rewriting designs). Those are the designs whose in vivo behaviour is not "the in vitro design with μ applied to
+its writes".</p>
+
+<h2>c. One language: D-SRL refined into P-SRL</h2>
+<p><code>srlu.py</code> (programs in <code>srlu_programs.txt</code>) has one state and one statement list. The state
+is smol's binding state: every pointer has a position on each strand and is on its fixed strand where the condition
+fixes it, otherwise on A. The statements:</p>
+<pre>move(X := [k.]p, ...)   D  specification statement: afterwards X is on strand k at p (targets evaluated before the move).
+                           Realisable only if the condition allows X on k.
+{m ; m ; ...}           P  the code's pointer moves under the POINTERS rules: toggle X | X := Y | F := I | X := p
+assert(c, ...)             X = [k.]p | X on k | p = p      (a check; fails -> the refinement step is wrong)
+where k = U·V·...          precondition on a strand's form; names its parts
+wr(k[lo..hi))           D  copy k[lo..hi) to W (R := k.lo)
+wr(R..[hi])             P  copy from where R is, up to hi (fixed when the write starts)
+cut()                      cut at F
+positions                  start end end0 bind bindend R W F |U| numbers, and after(TAG) (P only)</pre>
+<p><b>Refinement steps used</b>, each an equality on the states tested:</p>
+<ol>
+<li>expand a macro (copyoff);</li>
+<li><code>wr(k[lo..hi))</code> ⊑ <code>move(R := k.lo) ; wr(R..hi)</code>, with hi fixed when the write starts.
+Not <code>wr(R..)</code> ("until R reaches the end"): when W extends R's own strand, the copy chases its own
+end to MAXLEN. This is why the code needs a terminating tag;</li>
+<li>move a pointer assignment past a statement that neither reads nor moves that pointer, renaming positions the
+statement changes (A.end before an append is A.end0 after it);</li>
+<li>replace a structural position by a tag search under a precondition:
+<code>wr(R..end)</code> ⊑ <code>assert(B.after(OYHOB) = B.end) ; wr(R..after(OYHOB))</code>;</li>
+<li><code>move(M)</code> ⊑ <code>{block} ; assert(M)</code>: replace a move by the code's pointer moves, then assert
+the move's targets;</li>
+<li>drop the asserts that have been checked: the result is the Step 5 P-SRL program.</li>
+</ol>
+<p>In Morgan's terms, <code>move</code> is a specification statement <i>w</i>: [true, post] with frame <i>w</i>,
+<code>where</code> and <code>assert</code> are an assumption and a coercion, and step 5 is his law for refining a
+specification statement by code that establishes its postcondition. Here the laws are checked by running the
+program on the cases, not proved. In vivo, step 5 needs one more condition from part b: the block must write no
+symbols, or the design must show the write.</p>
+<p><b>Checks</b> (<code>srlu_validate.py</code>):</p>
+<ul><li>V1: all 15,851 Step 8 D-SRL programs (founders 3,400, all 81 conditions 9,720, in vivo screen 2,731) give the
+same end state under the unified language, each in its own condition.</li>
+<li>V2: the six Step 5 P-SRL programs in all 81 conditions: same end state as the Step 5 interpreter in
+324 founder–condition runs, and both decline in the other 162.</li>
+<li>V3: the refinement chains below. Every level reaches smol's end state in every condition where smol's run has
+the chain's design.</li></ul>
+
+<h3>Chain 1: P16 copying its partner, 16 conditions (I1R0W1F1, I1R0W1F2, I1R0W2F1, …, I2R2W2F2)</h3>
+<table><tr><th>level</th><th>program</th><th>reaches smol</th></tr><tr><td>P16.1</td><td><code>copyoff(A, B)</code></td><td>16/16</td></tr><tr><td>P16.2</td><td><code>move(W := A.end, F := A.end) ; wr(B) ; cut()</code></td><td>16/16</td></tr><tr><td>P16.3</td><td><code>move(W := A.end, F := A.end, R := B.start) ; wr(R..end) ; cut()</code></td><td>16/16</td></tr><tr><td>P16.4</td><td><code>move(W := A.end, R := B.start) ; wr(R..end) ; move(F := A.end0) ; cut()</code></td><td>16/16</td></tr><tr><td>P16.5</td><td><code>move(W := A.end, R := B.start) ; assert(B.after(OYHOB) = B.end) ; wr(R..after(OYHOB)) ;  move(F := A.end0) ; assert(A.after(OYHOB) = A.end0) ; cut()</code></td><td>16/16</td></tr><tr><td>P16.6</td><td><code>{F := 0; R := F; F := after(OYHOB); toggle R; W := F; F := I} ; assert(W = A.end, R = B.start) ;  assert(B.after(OYHOB) = B.end) ; wr(R..after(OYHOB)) ;  {F := after(OYHOB)} ; assert(F = A.end0) ; cut()</code></td><td>16/16</td></tr><tr><td>P16.7</td><td><code>{F := 0; R := F; F := after(OYHOB); toggle R; W := F; F := I} ; wr(R..after(OYHOB)) ;  {F := after(OYHOB)} ; cut()</code></td><td>16/16</td></tr></table>
+<h3>Chain 2: the same P16 code with I, R, W and F fixed on B (I0R0W0F0, I0R0W2F0)</h3>
+<table><tr><th>level</th><th>program</th><th>reaches smol</th></tr><tr><td>P16b.1</td><td><code>copyoff(B, B)</code></td><td>2/2</td></tr><tr><td>P16b.2</td><td><code>move(W := B.end, F := B.end) ; wr(B) ; cut()</code></td><td>2/2</td></tr><tr><td>P16b.3</td><td><code>move(W := B.end, F := B.end, R := B.start) ; wr(R..end) ; cut()</code></td><td>2/2</td></tr><tr><td>P16b.4</td><td><code>move(W := B.end, R := B.start) ; wr(R..end) ; move(F := B.end0) ; cut()</code></td><td>2/2</td></tr><tr><td>P16b.6</td><td><code>{F := 0; R := F; F := after(OYHOB); toggle R; W := F; F := I} ; assert(W = B.end, R = B.start) ;  assert(B.after(OYHOB) = B.end) ; wr(R..after(OYHOB)) ;  {F := after(OYHOB)} ; assert(F = B.end0) ; cut()</code></td><td>2/2</td></tr></table>
+<p>P16.7 is the bottom of both chains. Its text is the same, but it refines copyoff(A, B) in chain 1's conditions and
+copyoff(B, B) in chain 2's. The asserted level shows which: P16.6 runs in chain 1's 16 conditions and fails its
+<code>assert(W = A.end, ...)</code> in chain 2's 2, and P16b.6 does the reverse. So refinement here is relative to the
+condition, ⊑<sub>c</sub>, as refinement is relative to the target machine in Morgan's calculus.</p>
+<h3>Chain 3: S16 (P16 without ^B) copying itself, 16 conditions</h3>
+<table><tr><th>level</th><th>program</th><th>reaches smol</th></tr><tr><td>S16.1</td><td><code>copyoff(A, A)</code></td><td>16/16</td></tr><tr><td>S16.2</td><td><code>move(W := A.end, F := A.end) ; wr(A) ; cut()</code></td><td>16/16</td></tr><tr><td>S16.3</td><td><code>move(W := A.end, F := A.end, R := A.start) ; wr(R..end) ; cut()</code></td><td>16/16</td></tr><tr><td>S16.6</td><td><code>{F := 0; R := F; F := after(OYHOB); W := F; F := I} ; assert(W = A.end, R = A.start) ;  assert(A.after(OYHOB) = A.end) ; wr(R..after(OYHOB)) ;  {F := after(OYHOB)} ; assert(F = A.end0) ; cut()</code></td><td>16/16</td></tr></table>
+
+<h3>Levels, as proposed</h3>
+<ol>
+<li><b>Specification</b>: S&amp;H / Step 9 predicates on the end state, e.g. A ⋗ B → [A, B, B] (repl2-copy, intact),
+in vitro; in vivo, the same predicate up to μ (part b).</li>
+<li><b>D-SRL design</b>: moves, writes, cuts and preconditions (<code>copyoff(A, B)</code>), choosing the strands,
+which the condition constrains (part a).</li>
+<li><b>D-SRL with every write and every pointer explicit</b> (P16.3–P16.5): in vivo this is the level to analyse, since
+every write is a μ.</li>
+<li><b>P-SRL with asserts</b> (P16.6): the code's pointer moves, checked against the design at each step.</li>
+<li><b>P-SRL</b> (P16.7), then <b>Stringmol code</b>: the step from P-SRL to code is Step 5's correspondence
+($τ, &gt;X, ^X, the copy loop), which still abstracts control.</li>
+</ol>
+
+<h2>Limits</h2>
+<ul>
+<li>Refinement is checked by running the cases (founder self-reactions in the conditions listed, and the in vivo screen
+for V1), not proved. Chain 2 has only 2 conditions.</li>
+<li>Part b uses 10 × the Tango mutation rate and 300 smol seeds per case. Rates of order 1% have standard errors of
+about 0.5 points per case. The deletion skip's effect is not resolved.</li>
+<li>All of this concerns single reactions. Step 7's networks are conjunctions of these and inherit the same
+conclusions.</li>
+<li>Step 6's pending SRL/CEP suggestions are not applied here. Two of them bear on (c): the normal form for move blocks,
+which P-level <code>{...}</code> blocks already are, and the loop mark on a wr, which step 2 above makes necessary for
+<code>wr(R..)</code>.</li>
+</ul>
+
+<h2>Scripts</h2>
+<p>In the tango-claude project, <code>analyses/</code>: <code>cond_realise.py</code> (a), <code>srl2_mu.py</code>,
+<code>invivo_test.py</code> and <code>invivo_fig.py</code> (b), <code>srlu.py</code>, <code>srlu_programs.txt</code>
+and <code>srlu_validate.py</code> (c), <code>srlu_page.py</code> (this page). They rely on <code>srl2.py</code>,
+<code>srl2_decompile.py</code>, <code>srl.py</code>, <code>srl_programs.txt</code> and <code>srl_predict.py</code>
+(Steps 5 and 8).</p>
+</main></body></html>
