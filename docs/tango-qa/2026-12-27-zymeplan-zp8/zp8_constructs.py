@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ZP Step 8 (Susan Stepney, 27 Dec 2026; exploratory). Runs the small examples in zymeplan_constructs.txt with the
+"""ZP Step 8 (Susan Stepney, 27 Dec 2026; exploratory). Runs the small examples in zymeplan_constructs_zp8.txt with the
 ZP Step 8 interpreter (zymeplan_zp8.py), on the P16 and Par strings with smol's binding sites, and shows the static
 checks rejecting some mistakes. These are interpreter outputs only (no smol comparison: the examples are not real
 molecules' code, apart from the strings they run on). Writes data/zp8_constructs.json.
@@ -12,7 +12,7 @@ import zymeplan_zp8 as Z  # noqa: E402
 import srl2_decompile as SDc  # noqa: E402
 import zp3_parasite as P3  # noqa: E402
 
-TEXT = open(os.path.join(HERE, "zymeplan_constructs.txt"), encoding="utf-8").read()
+TEXT = open(os.path.join(HERE, "zymeplan_constructs_zp8.txt"), encoding="utf-8").read()
 DEFS, TXT = Z.load(TEXT)
 P16, PAR = P3.SEQ["P16"], P3.SEQ["Par"]
 HEAD = P16[:P16.index("WWRE") + 4]

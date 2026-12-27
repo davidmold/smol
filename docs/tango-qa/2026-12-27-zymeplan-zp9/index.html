@@ -1,0 +1,218 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 9: Arguments are names; one move form; def_name for plans and tables</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 9: Arguments are names; one move form; def_name for plans and tables</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-27 16:22 UTC</p>
+<blockquote>Susan Stepney: ---
+ZP step 9.  Almost there.
+18. &lt;args&gt; is just a name list.  Is there ever a need to provide a &lt;name&gt; { &quot;+&quot; &lt;name&gt; } rather than a name?  Eg, pass in the structure of a string.  If yes, make the change, and suggest a use.  If no, unify params and args as names.
+19. Procedural, merge the first two move cases as &lt;ptt&gt; -&gt; ( &lt;ptr&gt; | &lt;place&gt; )
+20. Merge plan_name and table_name -- suggest a meaningful name for these
+
+Make these revisions, and repeat the parasite example in the revised syntax.
+Also, repeat the small examples of other constructs not illustrated by the parasite example.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-27 16:22 UTC; reply 2026-12-27 16:22 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>An argument is always a whole strand, so a single name; parameters and arguments are both a name list (part parameters, the only thing that might want structure, are parked). The two move forms merge into X -&gt; ( Y | PLACE ). Plans and tables share one kind of name, def_name, with a table made a kind of definition; names must be unique and a use must name a plan. The parasite example and the construct examples are unchanged and give the same results.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 9: name lists, one move form, def_name</strong></p>
+<p>All three items are done. The parasite example and the construct examples haven't changed and give the same results (exploratory).</p>
+<p><strong>18. Arguments: no need for concatenations.</strong> I found no case that needs one. A parameter stands for a strand, and an argument is a whole strand, so it's always a single name: A, B, or a parameter of the enclosing definition. A concatenation such as <code>H + T</code> describes the structure of a string. It isn't a strand that pointers can sit on.</p>
+<p>Passing structure would only make sense with <em>part</em> parameters, which ZymePlan doesn't have. For example, <code>cutat(S, X) ≜ F -&gt; X.end ; cleave</code>, used as <code>cutat(B, K)</code>. Even then the argument is a single name, and <code>cutat(B, H + T)</code> would only abbreviate <code>{K = H + T} ; cutat(B, K)</code>.</p>
+<p>So parameters and arguments are now both <code>&lt;names&gt;</code>, and <code>copyoff(A, B + C)</code> is a syntax error. I've parked part parameters, since nothing needs them yet.</p>
+<p><strong>19. One move form.</strong> <code>&lt;ptr&gt; "-&gt;" ( &lt;ptr&gt; | &lt;place&gt; )</code>. It's unambiguous: a place always contains a <code>.</code>, and a <code>&lt;name&gt;</code> is never R, W or F. The interpreter already read both forms this way.</p>
+<p><strong>20. <code>&lt;def_name&gt;</code>.</strong> That's my suggested name for both: "the name of a definition". In the grammar, a table is now one kind of definition. Three new checks:</p>
+<ul>
+<li>A name is defined only once, as either a plan or a table.</li>
+<li>
+<p>A plan and a table can't share a name.</p>
+</li>
+<li>
+<p>A use must name a plan, not a table.</p>
+</li>
+</ul>
+<p><strong>The syntax now</strong> (full grammar on the page and in <code>zymeplan_steps.md</code>):</p>
+<pre><code>&lt;plans&gt;      := { &lt;definition&gt; }
+&lt;definition&gt; := &lt;def_name&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ] &quot;≜&quot; &lt;chain&gt;
+              | &quot;table&quot; &lt;def_name&gt; &lt;entry&gt; { &lt;entry&gt; } &quot;end&quot;
+&lt;entry&gt;      := &lt;name&gt; &quot;⋗&quot; &lt;name&gt; &quot;≜&quot; &lt;chain&gt; | &lt;name&gt; &quot;▶&quot; &lt;name&gt;
+&lt;chain&gt;      := &lt;plan&gt; { &quot;⊑&quot; &lt;plan&gt; }
+&lt;plan&gt;       := &lt;step&gt; { &quot;;&quot; &lt;step&gt; }
+&lt;step&gt;       := &lt;assertion&gt; | &lt;action&gt; | &lt;use&gt;
+&lt;use&gt;        := &lt;def_name&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ]
+&lt;names&gt;      := &lt;name&gt; { &quot;,&quot; &lt;name&gt; }
+&lt;assertion&gt;  := &quot;{&quot; &lt;fact&gt; { &quot;,&quot; &lt;fact&gt; } &quot;}&quot;
+&lt;fact&gt;       := &lt;ptr&gt; &quot;@&quot; &lt;place&gt; | &lt;ptr&gt; &quot;on&quot; &lt;name&gt; | &lt;place&gt; &quot;=&quot; &lt;place&gt;
+              | &lt;name&gt; &quot;=&quot; &lt;name&gt; { &quot;+&quot; &lt;name&gt; }
+&lt;place&gt;      := &lt;name&gt; &quot;.&quot; ( &quot;start&quot; | &quot;end&quot; | &quot;bind&quot; )
+&lt;action&gt;     := &lt;ptr&gt; &quot;-&gt;&quot; ( &lt;ptr&gt; | &lt;place&gt; ) | &quot;toggle&quot; &lt;ptr&gt;
+              | &quot;copy&quot; [ &quot;to&quot; &lt;place&gt; ] | &quot;cleave&quot; | &quot;skip&quot;
+&lt;ptr&gt;        := &quot;R&quot; | &quot;W&quot; | &quot;F&quot;
+&lt;name&gt;       := upper { upper | digit }
+&lt;def_name&gt;   := lower { lower | digit | &quot;-&quot; }
+</code></pre>
+<p><strong>Parasite example</strong> (<code>zymeplan_example_zp9.txt</code>). None of this step's changes affect it, so it's the same as Step 8:</p>
+<pre><code>copyoff(Y, X) ≜ {Y = P} ; W -&gt; Y.end ; R -&gt; X.start ; copy to X.end ; {Y = P + C} ; F -&gt; C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {A = P, B = V + T} ; W -&gt; A.end ; R -&gt; B.start ; copy to T.end ; {A = P + C} ; F -&gt; C.start ; cleave
+  ⊑ {A = P, B = V + T, B.bind = B.start} ; F -&gt; A.end ; W -&gt; F ; toggle R ; {R @ B.start} ;
+    copy to T.end ; {A = P + C} ; F -&gt; C.start ; cleave
+
+virulent ≜ {B = K + U} ; F -&gt; K.end ; cleave
+  ⊑ {B = H + T + U} ; F -&gt; T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+</code></pre>
+<p><code>zp9_example.py</code> gives:</p>
+<ul>
+<li>Every level matches smol's most common outcome: 94/100 seeds for P16 ⋗ PAR and 100/100 for PAR ⋗ P16.</li>
+<li>
+<p>Parasitic and virulent are true.</p>
+</li>
+<li>
+<p>Self-replication is undetermined.</p>
+</li>
+<li>Hypercycle is false.</li>
+</ul>
+<p><strong>Other constructs</strong> (<code>zymeplan_constructs_zp9.txt</code>). The outputs below come from the interpreter only, not from smol:</p>
+<pre><code>copyall ≜ {A = P} ; R -&gt; B.start ; W -&gt; A.end ; {R on B, W on A} ; copy ; {A = P + C} ; F -&gt; C.start ; cleave
+copyback(Y, X) ≜ copyoff(X, Y)
+copycut ≜ copyoff(A, B) ; {B = K + U} ; F -&gt; K.end ; cleave
+cut ≜ {B = K + U} ; F -&gt; K.end ; cleave
+  ⊑ {B = K + U, K = H + T, K.end = T.end} ; F -&gt; T.end ; cleave
+park ≜ {A = P} ; F -&gt; B.end ; R -&gt; F ; {R @ B.end} ; F -&gt; A.start ; toggle F ; {F @ B.end} ; toggle F ; {F @ P.start}
+mine(P) ≜ copyoff(P, B)
+
+table demo
+  M1 ⋗ M2 ≜ copyoff(A, B)
+  M2 ⋗ M1 ≜ skip
+  M1 ▶ M1
+end
+</code></pre>
+<ul>
+<li><strong>copyall:</strong> a bare <code>copy</code>, plus <code>on</code>. With P16 as A and Par as B, the product is Par.</li>
+<li>
+<p><strong>copyback(A, B):</strong> passes its parameters on. B copies A, so the product is P16.</p>
+</li>
+<li>
+<p><strong>copycut:</strong> a use followed by more steps. It produces Par, then cuts Par before its end tag, leaving a 45-symbol B and a 5-symbol product.</p>
+</li>
+<li>
+<p><strong>cut:</strong> splits a part and states two places are equal. With Par as A and P16 as B, both levels leave P16's head and release the 47-symbol tail.</p>
+</li>
+<li>
+<p><strong>park:</strong> pointer to pointer, and toggle there and back. All its facts hold and nothing changes.</p>
+</li>
+<li>
+<p><strong>mine(A):</strong> shows that names don't capture. Same outcome as <code>copyoff(A, B)</code>.</p>
+</li>
+<li>
+<p><strong>table demo:</strong> made-up M1 and M2, showing <code>skip</code>, <code>▶</code>, and the pair M2 ⋗ M2 left out.</p>
+</li>
+</ul>
+<p><strong>What the static check rejects.</strong> These are unchanged from Step 8:</p>
+<ul>
+<li><code>{R = A.start}</code></li>
+<li>
+<p><code>copyoff(P, B)</code> without a parameter P</p>
+</li>
+<li>
+<p><code>{A = B + C}</code></p>
+</li>
+<li>
+<p><code>{R on P}</code></p>
+</li>
+<li>
+<p><code>bad(X) ≜ {A = X + C}</code></p>
+</li>
+<li>
+<p>a part named M1 when a table names M1</p>
+</li>
+<li>
+<p><code>{A = P, P.bind = A.bind}</code></p>
+</li>
+</ul>
+<p>New in Step 9:</p>
+<ul>
+<li><code>demo ≜ skip</code> alongside <code>table demo</code>: a plan and a table share a name.</li>
+<li>
+<p><code>copyoff(A, B + C)</code>: an argument must be a name.</p>
+</li>
+<li>
+<p>the use <code>demo</code>: it names a table, not a plan.</p>
+</li>
+</ul>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_example_zp9.txt"><code>zymeplan_example_zp9.txt</code></a>, <a href="zp9_example.py"><code>zp9_example.py</code></a>, <a href="zymeplan_constructs_zp9.txt"><code>zymeplan_constructs_zp9.txt</code></a>, <a href="zp9_constructs.py"><code>zp9_constructs.py</code></a>, <a href="zymeplan_zp9.py"><code>zymeplan_zp9.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 9: names lists, one move, def_name</h2>
+<p>Susan, 27 Dec 2026. Exploratory throughout. Interpreter <code>zymeplan.py</code> (ZP Step 9 form; copy <code>zymeplan_zp9.py</code>).
+Parasite example <code>zymeplan_example_zp9.txt</code>, checked by <code>zp9_example.py</code>; other constructs
+<code>zymeplan_constructs_zp9.txt</code>, checked by <code>zp9_constructs.py</code>.</p>
+<ol start="18">
+<li><strong>Arguments are names, not concatenations.</strong> No need found. A parameter stands for a strand, and an argument
+    is a whole strand, which is always a single name: A, B, or a parameter of the enclosing definition. A
+    concatenation such as <code>H + T</code> describes the structure of a string; it is not a strand that pointers can be on.
+    The only use for passing structure would come with <em>part</em> parameters, which ZymePlan does not have, e.g.
+    <code>cutat(S, X) ≜ F -&gt; X.end ; cleave</code> used as <code>cutat(B, K)</code>. Even then the argument is a single name, and
+    <code>cutat(B, H + T)</code> would only abbreviate <code>{K = H + T} ; cutat(B, K)</code>. So parameters and arguments are both
+    <code>&lt;names&gt;</code>. Part parameters are parked: nothing needs them yet. <code>copyoff(A, B + C)</code> is a syntax error.</li>
+<li><strong>One move.</strong> <code>&lt;ptr&gt; "-&gt;" ( &lt;ptr&gt; | &lt;place&gt; )</code>. No ambiguity: a place always has a <code>.</code>, and a <code>&lt;name&gt;</code> is never
+    R, W or F. (The interpreter already read both forms this way.)</li>
+<li><strong><code>&lt;def_name&gt;</code>.</strong> Plans and tables share one kind of name. Suggested name: <code>&lt;def_name&gt;</code>, "the name of a
+    definition", with a table made a kind of definition in the grammar. A plan and a table may not share a name,
+    a name may not be defined twice, and a use must name a plan (not a table). All checked.</li>
+</ol>
+<p>The syntax now:</p>
+<pre><code>&lt;plans&gt;       := { &lt;definition&gt; }
+&lt;definition&gt;  := &lt;def_name&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ] &quot;≜&quot; &lt;chain&gt;         % a plan; the names are strand parameters
+               | &quot;table&quot; &lt;def_name&gt; &lt;entry&gt; { &lt;entry&gt; } &quot;end&quot;      % a reaction table
+&lt;entry&gt;       := &lt;name&gt; &quot;⋗&quot; &lt;name&gt; &quot;≜&quot; &lt;chain&gt;                     % molecule names; one entry per line;
+               | &lt;name&gt; &quot;▶&quot; &lt;name&gt;                                 % a pair may be left out (anything)
+&lt;chain&gt;       := &lt;plan&gt; { &quot;⊑&quot; &lt;plan&gt; }
+&lt;plan&gt;        := &lt;step&gt; { &quot;;&quot; &lt;step&gt; }
+&lt;step&gt;        := &lt;assertion&gt; | &lt;action&gt; | &lt;use&gt;
+&lt;use&gt;         := &lt;def_name&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ]                    % a plan; each name A, B or a strand parameter
+&lt;names&gt;       := &lt;name&gt; { &quot;,&quot; &lt;name&gt; }
+
+% ---- declarative
+&lt;assertion&gt;   := &quot;{&quot; &lt;fact&gt; { &quot;,&quot; &lt;fact&gt; } &quot;}&quot;
+&lt;fact&gt;        := &lt;ptr&gt; &quot;@&quot; &lt;place&gt;
+               | &lt;ptr&gt; &quot;on&quot; &lt;name&gt;
+               | &lt;place&gt; &quot;=&quot; &lt;place&gt;
+               | &lt;name&gt; &quot;=&quot; &lt;name&gt; { &quot;+&quot; &lt;name&gt; }                  % split
+&lt;place&gt;       := &lt;name&gt; &quot;.&quot; ( &quot;start&quot; | &quot;end&quot; | &quot;bind&quot; )           % bind: strands only
+
+% ---- procedural
+&lt;action&gt;      := &lt;ptr&gt; &quot;-&gt;&quot; ( &lt;ptr&gt; | &lt;place&gt; )
+               | &quot;toggle&quot; &lt;ptr&gt;
+               | &quot;copy&quot; [ &quot;to&quot; &lt;place&gt; ]
+               | &quot;cleave&quot;
+               | &quot;skip&quot;
+
+&lt;ptr&gt;         := &quot;R&quot; | &quot;W&quot; | &quot;F&quot;
+&lt;name&gt;        := upper { upper | digit }                           % not R, W, F; A, B are the strands
+&lt;def_name&gt;    := lower { lower | digit | &quot;-&quot; }
+</code></pre>
+<p>Name rules (as in ZP Step 8, plus): a <code>&lt;def_name&gt;</code> is defined once, as a plan or a table; a use names a plan.</p>
+<p>The parasite example is unchanged from ZP Step 8 (nothing in it used the changed parts), and so are its results
+(<code>zp9_example.py</code>): every level gives smol's modal outcome (94/100, 100/100), parasitic and virulent true,
+self-replication undetermined, hypercycle false. The other constructs (<code>zymeplan_constructs_zp9.txt</code>) are also
+unchanged and give the same interpreter outputs (<code>zp9_constructs.py</code>). New static errors: <code>demo ≜ skip</code> in a file
+with <code>table demo</code> (a plan and a table share a name), <code>copyoff(A, B + C)</code> (an argument is a name), and the use <code>demo</code>
+(not a defined plan).</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp9_example.py</code>, <code>analyses/zp9_constructs.py</code>, <code>analyses/zymeplan_zp9.py</code>.</p>
+</main></body></html>

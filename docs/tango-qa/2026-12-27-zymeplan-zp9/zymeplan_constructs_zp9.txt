@@ -1,0 +1,30 @@
+-- ZymePlan, ZP Step 9 (Susan Stepney, 27 Dec 2026; exploratory). Small examples of constructs that the parasite
+-- example (zymeplan_example.txt) does not use. Checked by zp9_constructs.py. Illustrative: the table at the end
+-- uses made-up molecules M1, M2 and claims nothing about real ones.
+
+copyoff(Y, X) ≜ {Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = P + C} ; F -> C.start ; cleave
+
+-- bare copy (to the end of R's strand), and "on"
+copyall ≜ {A = P} ; R -> B.start ; W -> A.end ; {R on B, W on A} ; copy ; {A = P + C} ; F -> C.start ; cleave
+
+-- a definition's parameters passed on as arguments: B copies A
+copyback(Y, X) ≜ copyoff(X, Y)
+
+-- a use followed by more steps: copy B off, then cut B
+copycut ≜ copyoff(A, B) ; {B = K + U} ; F -> K.end ; cleave
+
+-- splitting a part, and equal places
+cut ≜ {B = K + U} ; F -> K.end ; cleave
+  ⊑ {B = K + U, K = H + T, K.end = T.end} ; F -> T.end ; cleave
+
+-- pointer to pointer, and toggle there and back
+park ≜ {A = P} ; F -> B.end ; R -> F ; {R @ B.end} ; F -> A.start ; toggle F ; {F @ B.end} ; toggle F ; {F @ P.start}
+
+-- no capture: this definition's parameter P is not copyoff's part P
+mine(P) ≜ copyoff(P, B)
+
+table demo
+  M1 ⋗ M2 ≜ copyoff(A, B)
+  M2 ⋗ M1 ≜ skip
+  M1 ▶ M1
+end

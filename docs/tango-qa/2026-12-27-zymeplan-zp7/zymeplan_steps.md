@@ -710,3 +710,65 @@ The static check rejects (messages from the interpreter):
 `{A = B + C}` (B is reserved); `{R on P}` (P is not a strand); `bad(X) ≜ {A = X + C}` (a strand parameter cannot be a
 part); `{B = M1 + U}` in a file whose table names M1 (a part named like a molecule); `{A = P, P.bind = A.bind}` (bind
 is on strands only).
+
+## ZP Step 9: names lists, one move, def_name
+
+Susan, 27 Dec 2026. Exploratory throughout. Interpreter `zymeplan.py` (ZP Step 9 form; copy `zymeplan_zp9.py`).
+Parasite example `zymeplan_example_zp9.txt`, checked by `zp9_example.py`; other constructs
+`zymeplan_constructs_zp9.txt`, checked by `zp9_constructs.py`.
+
+18. **Arguments are names, not concatenations.** No need found. A parameter stands for a strand, and an argument
+    is a whole strand, which is always a single name: A, B, or a parameter of the enclosing definition. A
+    concatenation such as `H + T` describes the structure of a string; it is not a strand that pointers can be on.
+    The only use for passing structure would come with *part* parameters, which ZymePlan does not have, e.g.
+    `cutat(S, X) ≜ F -> X.end ; cleave` used as `cutat(B, K)`. Even then the argument is a single name, and
+    `cutat(B, H + T)` would only abbreviate `{K = H + T} ; cutat(B, K)`. So parameters and arguments are both
+    `<names>`. Part parameters are parked: nothing needs them yet. `copyoff(A, B + C)` is a syntax error.
+19. **One move.** `<ptr> "->" ( <ptr> | <place> )`. No ambiguity: a place always has a `.`, and a `<name>` is never
+    R, W or F. (The interpreter already read both forms this way.)
+20. **`<def_name>`.** Plans and tables share one kind of name. Suggested name: `<def_name>`, "the name of a
+    definition", with a table made a kind of definition in the grammar. A plan and a table may not share a name,
+    a name may not be defined twice, and a use must name a plan (not a table). All checked.
+
+The syntax now:
+
+```
+<plans>       := { <definition> }
+<definition>  := <def_name> [ "(" <names> ")" ] "≜" <chain>         % a plan; the names are strand parameters
+               | "table" <def_name> <entry> { <entry> } "end"      % a reaction table
+<entry>       := <name> "⋗" <name> "≜" <chain>                     % molecule names; one entry per line;
+               | <name> "▶" <name>                                 % a pair may be left out (anything)
+<chain>       := <plan> { "⊑" <plan> }
+<plan>        := <step> { ";" <step> }
+<step>        := <assertion> | <action> | <use>
+<use>         := <def_name> [ "(" <names> ")" ]                    % a plan; each name A, B or a strand parameter
+<names>       := <name> { "," <name> }
+
+% ---- declarative
+<assertion>   := "{" <fact> { "," <fact> } "}"
+<fact>        := <ptr> "@" <place>
+               | <ptr> "on" <name>
+               | <place> "=" <place>
+               | <name> "=" <name> { "+" <name> }                  % split
+<place>       := <name> "." ( "start" | "end" | "bind" )           % bind: strands only
+
+% ---- procedural
+<action>      := <ptr> "->" ( <ptr> | <place> )
+               | "toggle" <ptr>
+               | "copy" [ "to" <place> ]
+               | "cleave"
+               | "skip"
+
+<ptr>         := "R" | "W" | "F"
+<name>        := upper { upper | digit }                           % not R, W, F; A, B are the strands
+<def_name>    := lower { lower | digit | "-" }
+```
+
+Name rules (as in ZP Step 8, plus): a `<def_name>` is defined once, as a plan or a table; a use names a plan.
+
+The parasite example is unchanged from ZP Step 8 (nothing in it used the changed parts), and so are its results
+(`zp9_example.py`): every level gives smol's modal outcome (94/100, 100/100), parasitic and virulent true,
+self-replication undetermined, hypercycle false. The other constructs (`zymeplan_constructs_zp9.txt`) are also
+unchanged and give the same interpreter outputs (`zp9_constructs.py`). New static errors: `demo ≜ skip` in a file
+with `table demo` (a plan and a table share a name), `copyoff(A, B + C)` (an argument is a name), and the use `demo`
+(not a defined plan).

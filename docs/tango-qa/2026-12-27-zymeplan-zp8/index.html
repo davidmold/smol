@@ -20,7 +20,7 @@ Also, give small examples of other constructs not illustrated by the parasite ex
 <h2>Discord messages</h2>
 <p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
 <ul>
-<li>Prompt 2026-12-27 15:51 UTC; reply 2026-12-27 15:54 UTC</li>
+<li>Prompt 2026-12-27 15:51 UTC; reply 2026-12-27 15:57 UTC</li>
 </ul>
 <h2>Overview</h2>
 <p>A pointer's place is the fact X @ PLACE. Nonterminals renamed (plan_name, table_name, params). Strands, strand parameters, parts and molecule names become one class of names; what a name is comes from where it is introduced, and a static check enforces the rules (arguments are A, B or the enclosing definition's parameters; parts are not reserved, not parameters, not molecule names, and are local to their definition). The parasite example is unchanged apart from @, and small checked examples show the other constructs.</p>
@@ -136,7 +136,7 @@ end
 </li>
 </ul>
 <p><strong>One limitation:</strong> in <code>cut</code> level 2 the implementation has to supply both K and T. <code>B = K + U</code> comes first, and with only T known it can be split more than one way.</p>
-<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_example_zp8.txt"><code>zymeplan_example_zp8.txt</code></a>, <a href="zp8_example.py"><code>zp8_example.py</code></a>, <a href="zymeplan_constructs.txt"><code>zymeplan_constructs.txt</code></a>, <a href="zp8_constructs.py"><code>zp8_constructs.py</code></a>, <a href="zymeplan_zp8.py"><code>zymeplan_zp8.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_example_zp8.txt"><code>zymeplan_example_zp8.txt</code></a>, <a href="zp8_example.py"><code>zp8_example.py</code></a>, <a href="zymeplan_constructs_zp8.txt"><code>zymeplan_constructs_zp8.txt</code></a>, <a href="zp8_constructs.py"><code>zp8_constructs.py</code></a>, <a href="zymeplan_zp8.py"><code>zymeplan_zp8.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
 <h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
 <h2>ZP Step 8: names, and @ for pointer facts</h2>
 <p>Susan, 27 Dec 2026. Exploratory throughout. Interpreter <code>zymeplan.py</code> (ZP Step 8 form; copy <code>zymeplan_zp8.py</code>).
