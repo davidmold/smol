@@ -1,0 +1,348 @@
+[
+ {
+  "parts": {
+   "key": "copyoffpart",
+   "rows": [
+    "start",
+    "{Y = P, X = J + S + K} ; W -> Y.end ; R -> S.start ; copy to S.end",
+    "{Y = P + C} ; F -> C.start ; cleave"
+   ],
+   "result": [
+    "PPPP",
+    "JJSSSKK",
+    "S'S'S'"
+   ]
+  },
+  "code": {
+   "head": "Code level: ZPA2 pick #21, W3_07 subA_suf",
+   "head2": "side 1 = 6019 (43), side 0 = 6019 (43); A initiating; outcome in 20/20 seeds; 157 steps; seed 1",
+   "steps": 157
+  },
+  "plan": {
+   "use": "copyoffpart(A, B)",
+   "parts": {
+    "J~copyoffpart": "$BLUBO^>C",
+    "S~copyoffpart": "$==?>$$BLUNBOO^B>C$==?>$$BLUO%}OYH",
+    "K~copyoffpart": ""
+   },
+   "steps": [
+    "start",
+    "{Y = P, X = J + S + K}",
+    "W -> Y.end",
+    "R -> S.start",
+    "copy to S.end",
+    "{Y = P + C}",
+    "F -> C.start",
+    "cleave"
+   ]
+  }
+ },
+ {
+  "parts": {
+   "key": "graft",
+   "rows": [
+    "start",
+    "{Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end",
+    "{Y = P + C, C = J + K} ; F -> K.start ; cleave"
+   ],
+   "result": [
+    "PPPPJ'J'J'",
+    "JJJKKK",
+    "K'K'K'"
+   ]
+  },
+  "code": {
+   "head": "Code level: ZPA2 pick #2, W1_08 AA",
+   "head2": "side 1 = 99052 (28), side 0 = 99611 (101); A initiating; outcome in 20/20 seeds; 406 steps; seed 1",
+   "steps": 406
+  },
+  "plan": {
+   "use": "graft(A, B)",
+   "parts": {
+    "J~graft": "$=?>$ANTBBJB^AQ$=?>$ANTBBJB^BQ$=?>D$BLTBG%}OY"
+   },
+   "steps": [
+    "start",
+    "{Y = P}",
+    "W -> Y.end",
+    "R -> X.start",
+    "copy to X.end",
+    "{Y = P + C, C = J + K}",
+    "F -> K.start",
+    "cleave"
+   ]
+  }
+ },
+ {
+  "parts": {
+   "key": "spit2",
+   "rows": [
+    "start",
+    "{Y = P + G + Z, X = E + D} ; W -> Y.end ; R -> E.start ; copy to E.end",
+    "R -> G.start ; copy to G.end",
+    "{Y = P + G + Z + C} ; F -> C.start ; cleave"
+   ],
+   "result": [
+    "PPPGZZZ",
+    "EDDDD",
+    "E'G'"
+   ]
+  },
+  "code": {
+   "head": "Code level: ZPA2 pick #9, W1_08 subB_in",
+   "head2": "side 1 = 77541 (60), side 0 = 52439 (8); A initiating; outcome in 20/20 seeds; 204 steps; seed 1",
+   "steps": 204
+  },
+  "plan": {
+   "use": "spit2(A, B)",
+   "parts": {
+    "E~spit2": "$",
+    "P~spit2": "$=?>$ALTBBB^BQ",
+    "G~spit2": "$"
+   },
+   "steps": [
+    "start",
+    "{Y = P + G + Z, X = E + D}",
+    "W -> Y.end",
+    "R -> E.start",
+    "copy to E.end",
+    "R -> G.start",
+    "copy to G.end",
+    "{Y = P + G + Z + C}",
+    "F -> C.start",
+    "cleave"
+   ]
+  }
+ },
+ {
+  "parts": {
+   "key": "shedover",
+   "rows": [
+    "start",
+    "{Y = M + T} ; W -> T.start ; R -> X.start ; copy to X.end",
+    "{Y = H + V} ; F -> H.end ; cleave"
+   ],
+   "result": [
+    "MM",
+    "BBB",
+    "B'B'B'TTT"
+   ]
+  },
+  "code": {
+   "head": "Code level: ZPA2 pick #15, W1_20 supB",
+   "head2": "side 1 = 191881 (30), side 0 = 126321 (20); A initiating; outcome in 17/20 seeds; 150 steps; seed 1",
+   "steps": 150
+  },
+  "plan": {
+   "use": "shedover(A, B)",
+   "parts": {
+    "M~shedover": "O%OYH",
+    "H~shedover": "O%OYH"
+   },
+   "steps": [
+    "start",
+    "{Y = M + T}",
+    "W -> T.start",
+    "R -> X.start",
+    "copy to X.end",
+    "{Y = H + V}",
+    "F -> H.end",
+    "cleave"
+   ]
+  }
+ },
+ {
+  "parts": {
+   "key": "shedover-alt",
+   "rows": [
+    "start",
+    "{Y = M + T} ; W -> T.start ; R -> X.start ; copy to X.end",
+    "{Y = H + V} ; F -> H.end ; cleave"
+   ],
+   "result": [
+    "MMB'B'B'",
+    "BBB",
+    "TTT"
+   ]
+  },
+  "code": {
+   "head": "Code level: ZPA2 pick #15, W1_20 supB",
+   "head2": "side 1 = 191881 (30), side 0 = 126321 (20); A initiating; outcome in 3/20 seeds; 150 steps; seed 9",
+   "steps": 150
+  },
+  "plan": {
+   "use": "shedover(A, B)",
+   "parts": {
+    "M~shedover": "O%OYH",
+    "H~shedover": "O%OYH$=?>$LUB^B>C$=?>$BNU"
+   },
+   "steps": [
+    "start",
+    "{Y = M + T}",
+    "W -> T.start",
+    "R -> X.start",
+    "copy to X.end",
+    "{Y = H + V}",
+    "F -> H.end",
+    "cleave"
+   ]
+  }
+ },
+ {
+  "parts": {
+   "key": "pinch",
+   "rows": [
+    "start",
+    "{Y = H + T, X = E + M + D} ; W -> Y.end ; R -> E.start ; copy to E.end",
+    "F -> H.end ; cleave",
+    "W -> Y.end ; R -> M.start ; copy to M.end"
+   ],
+   "result": [
+    "HHHHM'M'",
+    "EMMDDD",
+    "TTE'"
+   ]
+  },
+  "code": {
+   "head": "Code level: ZPA2 pick #17, W1_20 other",
+   "head2": "side 1 = 230217 (21), side 0 = 226884 (21); A initiating; outcome in 20/20 seeds; 78 steps; seed 1",
+   "steps": 78
+  },
+  "plan": {
+   "use": "pinch(A, B)",
+   "parts": {
+    "E~pinch": "$",
+    "H~pinch": "$=?>$VA^BRC$=?$B%=}O",
+    "M~pinch": "="
+   },
+   "steps": [
+    "start",
+    "{Y = H + T, X = E + M + D}",
+    "W -> Y.end",
+    "R -> E.start",
+    "copy to E.end",
+    "F -> H.end",
+    "cleave",
+    "W -> Y.end",
+    "R -> M.start",
+    "copy to M.end"
+   ]
+  }
+ },
+ {
+  "parts": {
+   "key": "donateshed",
+   "rows": [
+    "start",
+    "{Y = H + T} ; W -> X.end ; R -> Y.start ; copy to Y.end",
+    "F -> H.end ; cleave"
+   ],
+   "result": [
+    "HH",
+    "BBBH'H'T'T'T'T'",
+    "TTTT"
+   ]
+  },
+  "code": {
+   "head": "Code level: ZPA2 pick #14, W3_17 supB",
+   "head2": "side 1 = 378393 (50), side 0 = 41706 (3); A initiating; outcome in 20/20 seeds; 187 steps; seed 1",
+   "steps": 187
+  },
+  "plan": {
+   "use": "donateshed(A, B)",
+   "parts": {
+    "H~donateshed": "LUBO"
+   },
+   "steps": [
+    "start",
+    "{Y = H + T}",
+    "W -> X.end",
+    "R -> Y.start",
+    "copy to Y.end",
+    "F -> H.end",
+    "cleave"
+   ]
+  }
+ },
+ {
+  "parts": {
+   "key": "regrow-over-onto",
+   "rows": [
+    "start",
+    "{X = E + D, X = Q, Y = Z + S, Y = V + U} ; W -> U.start ; R -> E.start ; copy to E.end",
+    "W -> Q.end ; R -> Z.end ; copy to Y.end",
+    "F -> Q.end ; cleave"
+   ],
+   "result": [
+    "ZZSSSE'",
+    "EDDD",
+    "S'S'S'E'"
+   ]
+  },
+  "code": {
+   "head": "Code level: ZPA2 pick #23, W1_04 subA_suf",
+   "head2": "side 1 = 35085 (56), side 0 = 35666 (55); B initiating; outcome in 20/20 seeds; 238 steps; seed 1",
+   "steps": 238
+  },
+  "plan": {
+   "use": "regrow-over-onto(A, B)",
+   "parts": {
+    "E~regrow-over-onto": "H",
+    "Z~regrow-over-onto": "HHHRLUYEWJKJRJ",
+    "V~regrow-over-onto": "HHHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH"
+   },
+   "steps": [
+    "start",
+    "{X = E + D, X = Q, Y = Z + S, Y = V + U}",
+    "W -> U.start",
+    "R -> E.start",
+    "copy to E.end",
+    "W -> Q.end",
+    "R -> Z.end",
+    "copy to Y.end",
+    "F -> Q.end",
+    "cleave"
+   ]
+  }
+ },
+ {
+  "parts": {
+   "key": "regrow-all",
+   "rows": [
+    "start",
+    "{X = E + D, Y = V + U} ; W -> U.start ; R -> E.start ; copy to E.end",
+    "W -> X.end ; R -> Y.start ; copy to Y.end",
+    "F -> X.start ; cleave"
+   ],
+   "result": [
+    "VVVVE'",
+    "",
+    "EDDDV'V'V'V'E'"
+   ]
+  },
+  "code": {
+   "head": "Code level: ZPA2 pick #1, W1_14 BA",
+   "head2": "side 1 = 416194 (36), side 0 = 409322 (35); A initiating; outcome in 20/20 seeds; 180 steps; seed 1",
+   "steps": 180
+  },
+  "plan": {
+   "use": "regrow-all(A, B)",
+   "parts": {
+    "E~regrow-all": ">",
+    "V~regrow-all": ">$$$LMVCA^B>C$^=?D>VD$A?UAO%}QXHQ$Y"
+   },
+   "steps": [
+    "start",
+    "{X = E + D, Y = V + U}",
+    "W -> U.start",
+    "R -> E.start",
+    "copy to E.end",
+    "W -> X.end",
+    "R -> Y.start",
+    "copy to Y.end",
+    "F -> X.start",
+    "cleave"
+   ]
+  }
+ }
+]

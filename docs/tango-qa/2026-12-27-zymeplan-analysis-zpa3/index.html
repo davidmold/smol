@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Using ZymePlan for analysis, Step ZPA 3: Diagrams of the new designs: where the parts go, and ZymeTrack at code and plan level</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 3: Diagrams of the new designs: where the parts go, and ZymeTrack at code and plan level</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-27 21:28 UTC</p>
+<blockquote>Susan Stepney: ZPA step 3.
+For each of the new designs you found, draw a diagram of what happens.
+Draw diagrams like https://davidmold.github.io/smol/tango-qa/2026-12-24-orig2222-mechanism/ #2 basic cycle,
+but with both strings, showing what part of each ends up where.
+Draw the CEP diagrams (now called ZymeTrack diagrams) of specific code-level reactions, and of the plan-level description, too.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-27 21:28 UTC; reply 2026-12-27 21:34 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>For each design new in Step 2 (shedover for both choices of split): a diagram of where each part of A and B ends up, made by running the design on schematic strings; a code-level ZymeTrack diagram of an observed reaction; and a plan-level ZymeTrack diagram of the design run on the same strings, which ends with smol's strings and products in every case.</p>
+<h2>Full response</h2>
+<p><strong>Using ZymePlan for analysis, ZPA Step 3: diagrams of the new designs</strong></p>
+<p>For each of the 8 designs that were new in Step 2 (shedover twice, once for each choice of split), there are three figures. All are exploratory.</p>
+<ul>
+<li><strong>Where the parts go</strong> (like the Step 3 basic-cycle figure, but with both strings). The design is run by the frozen ZymePlan interpreter on schematic strings in which every symbol is distinct, so each symbol of the result can be traced back to its part. There is one row after each copy and each cleave. Blue symbols come from A and orange from B, and hatched symbols were written by a copy. Arrows show where R and W (for a copy) or F (for a cleave) start.</li>
+<li><strong>Code-level ZymeTrack</strong>: one observed reaction under the design, from the smol-react trace (in vitro, binding forced, mutation off), drawn with the unchanged CEP conventions.</li>
+<li><strong>Plan-level ZymeTrack</strong>: the same reaction's strings, with the design run step by step by the interpreter, one row per ZymePlan step. It uses the same panels, scale, pointer colours and markers. There is no I, because a plan has no instruction pointer. A copy moves R and W diagonally across its row; every other step is drawn as instantaneous. Assertions are the grey labels. In all 9 cases the plan ends with exactly smol's strings and products.</li>
+</ul>
+<p>What the code level has that the plan level doesn't:</p>
+<ul>
+<li><strong>In-place copies.</strong> In 5 of the 9 reactions (copyoffpart #21, graft, spit2, shedover, pinch), the code first rewrites A over itself: the grey band where R and W run together down side 1. That copy is how the code gets W to A's end, and the plan writes it as <code>W -&gt; Y.end</code>.</li>
+<li><strong>Searches.</strong> Each <code>F -&gt; …</code> or <code>R -&gt; …</code> in the plan is a <code>$</code> search or a <code>^</code> toggle in the code (the labelled instructions), usually with I looping (dashed) while it searches.</li>
+<li><strong>The chance branch.</strong> The two shedover reactions have identical code-level traces up to the <code>$</code> search at step 143, where F lands in two different places. At the plan level, that difference is just the choice of H.</li>
+</ul>
+<p><strong>copyoffpart.</strong> Copy B's part S onto A's end and release the copy; A and B are unchanged. With S = B's first symbol this is the <code>$</code> emitter of W1_20. Reaction: pick #21, W3_07 self pair, S = B from position 9.</p>
+<p><img alt="parts copyoffpart" src="parts_copyoffpart.png" /></p>
+<p><img alt="code-level ZymeTrack copyoffpart" src="zt_code_copyoffpart.png" /> <img alt="plan-level ZymeTrack copyoffpart" src="zt_plan_copyoffpart.png" /></p>
+<p><strong>graft.</strong> Copy all of B onto A's end, then cut <em>inside</em> the copy: A keeps the copy's head J, and the copy's tail K is released. Reaction: pick #2, W1_08 (the AA product, because B's tail is A + A).</p>
+<p><img alt="parts graft" src="parts_graft.png" /></p>
+<p><img alt="code-level ZymeTrack graft" src="zt_code_graft.png" /> <img alt="plan-level ZymeTrack graft" src="zt_plan_graft.png" /></p>
+<p><strong>spit2.</strong> Copy B's first part E onto A's end, then A's own part G after it, and release the two together; A and B are unchanged. Reaction: pick #9, W1_08 (the <code>$$</code> product).</p>
+<p><img alt="parts spit2" src="parts_spit2.png" /></p>
+<p><img alt="code-level ZymeTrack spit2" src="zt_code_spit2.png" /> <img alt="plan-level ZymeTrack spit2" src="zt_plan_spit2.png" /></p>
+<p><strong>shedover, H = M (17 of 20 seeds).</strong> Copy B over the start of A's tail T (not onto A's end), then cut after A's head M: the released piece is the copy of B followed by the rest of T. Reaction: pick #15, W1_20, A initiating; here B equals the part of A it overwrites, so nothing visibly changes before the cut.</p>
+<p><img alt="parts shedover" src="parts_shedover.png" /></p>
+<p><img alt="code-level ZymeTrack shedover" src="zt_code_shedover.png" /> <img alt="plan-level ZymeTrack shedover" src="zt_plan_shedover.png" /></p>
+<p><strong>shedover, H = M + copy of B (3 of 20 seeds).</strong> The same design and the same reaction; the <code>$</code> search that places F stops later, so H includes the copy and only the rest of T (<code>O%OYH</code>) is released.</p>
+<p><img alt="parts shedover-alt" src="parts_shedover-alt.png" /></p>
+<p><img alt="code-level ZymeTrack shedover-alt" src="zt_code_shedover-alt.png" /> <img alt="plan-level ZymeTrack shedover-alt" src="zt_plan_shedover-alt.png" /></p>
+<p><strong>pinch.</strong> A releases its tail T with a copy of B's first symbol E on it, then regrows a tail copied from B's next part M. Reaction: pick #17, W1_20 (the <code>=$</code> product); there M equals T, so A ends as it began.</p>
+<p><img alt="parts pinch" src="parts_pinch.png" /></p>
+<p><img alt="code-level ZymeTrack pinch" src="zt_code_pinch.png" /> <img alt="plan-level ZymeTrack pinch" src="zt_plan_pinch.png" /></p>
+<p><strong>donateshed.</strong> A copies itself onto B's end (B grows into a full molecule), then sheds its own tail T. Reaction: pick #14, W3_17, B = <code>YHO</code>.</p>
+<p><img alt="parts donateshed" src="parts_donateshed.png" /></p>
+<p><img alt="code-level ZymeTrack donateshed" src="zt_code_donateshed.png" /> <img alt="plan-level ZymeTrack donateshed" src="zt_plan_donateshed.png" /></p>
+<p><strong>regrow-over-onto.</strong> B's first symbol E is copied over A's last symbol U; then A from after its head Z is copied onto B's end and released. Reaction: pick #23, W1_04, B initiating (one route to the 26108 sink).</p>
+<p><img alt="parts regrow-over-onto" src="parts_regrow-over-onto.png" /></p>
+<p><img alt="code-level ZymeTrack regrow-over-onto" src="zt_code_regrow-over-onto.png" /> <img alt="plan-level ZymeTrack regrow-over-onto" src="zt_plan_regrow-over-onto.png" /></p>
+<p><strong>regrow-all.</strong> As regrow-over-onto with no head, but F is placed at B's start, so all of B leaves with the copy of A and B is destroyed. Reaction: pick #1, W1_14 (the BA product).</p>
+<p><img alt="parts regrow-all" src="parts_regrow-all.png" /></p>
+<p><img alt="code-level ZymeTrack regrow-all" src="zt_code_regrow-all.png" /> <img alt="plan-level ZymeTrack regrow-all" src="zt_plan_regrow-all.png" /></p>
+<p>Scripts: <code>zpa3_diagrams.py</code> (all three kinds of figure, with checks), using <code>zymeplan_zp10.py</code>, <code>zpa2_designs.txt</code> and <code>exec_paths_compressed.py</code>.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zpa3_diagrams.py"><code>zpa3_diagrams.py</code></a>, <a href="zpa2_designs.txt"><code>zpa2_designs.txt</code></a>, <a href="zpa3.json"><code>zpa3.json</code></a>.</p>
+<h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
+<h2>ZPA Step 3: diagrams of the new designs</h2>
+<p>Susan Stepney asked for diagrams of the designs that were new in Step 2: copyoffpart, graft, spit2, shedover (both
+choices of H), pinch, donateshed, regrow-over-onto and regrow-all. <code>zpa3_diagrams.py</code> draws three figures for each:</p>
+<ul>
+<li><em>parts</em>: the design run by <code>zymeplan_zp10.py</code> on schematic strings with every symbol distinct, so that each symbol of
+  the result is traced to the part it came from. There is one row after each copy and each cleave; copies are
+  hatched.</li>
+<li><em>code-level ZymeTrack</em>: one observed reaction under the design (the ZPA2 picks #21, #2, #9, #15 in two seeds, #17,
+  #14, #23 and #1), traced by smol-react in vitro and drawn by <code>exec_paths_compressed.draw_case</code>.</li>
+<li><em>plan-level ZymeTrack</em>: the same strings, with the design run step by step by the interpreter, one row per step
+  and the same conventions. It has no I. A copy is one row, with R and W moving diagonally across it; other steps
+  are instantaneous.</li>
+</ul>
+<p>Checks: every code-level trace gives the ZPA2 outcome for its seed, and every plan-level run ends with smol's strings
+and products exactly.</p>
+<p>The code level adds:</p>
+<ul>
+<li>the in-place copies (in 5 of the 9 reactions), which the plan writes as <code>W -&gt; Y.end</code>;</li>
+<li>the <code>$</code> searches and <code>^</code> toggles, which the plan writes as moves.</li>
+</ul>
+<p>The two shedover traces are the same up to the <code>$</code> search at step 143. Their plan-level runs differ only in H.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa3_diagrams.py</code>.</p>
+</main></body></html>
