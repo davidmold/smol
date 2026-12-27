@@ -37,12 +37,8 @@ Also, repeat the small examples of other constructs not illustrated by the paras
 <p><strong>20. <code>&lt;def_name&gt;</code>.</strong> That's my suggested name for both: "the name of a definition". In the grammar, a table is now one kind of definition. Three new checks:</p>
 <ul>
 <li>A name is defined only once, as either a plan or a table.</li>
-<li>
-<p>A plan and a table can't share a name.</p>
-</li>
-<li>
-<p>A use must name a plan, not a table.</p>
-</li>
+<li>A plan and a table can't share a name.</li>
+<li>A use must name a plan, not a table.</li>
 </ul>
 <p><strong>The syntax now</strong> (full grammar on the page and in <code>zymeplan_steps.md</code>):</p>
 <pre><code>&lt;plans&gt;      := { &lt;definition&gt; }
@@ -83,12 +79,8 @@ end
 <p><code>zp9_example.py</code> gives:</p>
 <ul>
 <li>Every level matches smol's most common outcome: 94/100 seeds for P16 ⋗ PAR and 100/100 for PAR ⋗ P16.</li>
-<li>
-<p>Parasitic and virulent are true.</p>
-</li>
-<li>
-<p>Self-replication is undetermined.</p>
-</li>
+<li>Parasitic and virulent are true.</li>
+<li>Self-replication is undetermined.</li>
 <li>Hypercycle is false.</li>
 </ul>
 <p><strong>Other constructs</strong> (<code>zymeplan_constructs_zp9.txt</code>). The outputs below come from the interpreter only, not from smol:</p>
@@ -108,56 +100,28 @@ end
 </code></pre>
 <ul>
 <li><strong>copyall:</strong> a bare <code>copy</code>, plus <code>on</code>. With P16 as A and Par as B, the product is Par.</li>
-<li>
-<p><strong>copyback(A, B):</strong> passes its parameters on. B copies A, so the product is P16.</p>
-</li>
-<li>
-<p><strong>copycut:</strong> a use followed by more steps. It produces Par, then cuts Par before its end tag, leaving a 45-symbol B and a 5-symbol product.</p>
-</li>
-<li>
-<p><strong>cut:</strong> splits a part and states two places are equal. With Par as A and P16 as B, both levels leave P16's head and release the 47-symbol tail.</p>
-</li>
-<li>
-<p><strong>park:</strong> pointer to pointer, and toggle there and back. All its facts hold and nothing changes.</p>
-</li>
-<li>
-<p><strong>mine(A):</strong> shows that names don't capture. Same outcome as <code>copyoff(A, B)</code>.</p>
-</li>
-<li>
-<p><strong>table demo:</strong> made-up M1 and M2, showing <code>skip</code>, <code>▶</code>, and the pair M2 ⋗ M2 left out.</p>
-</li>
+<li><strong>copyback(A, B):</strong> passes its parameters on. B copies A, so the product is P16.</li>
+<li><strong>copycut:</strong> a use followed by more steps. It produces Par, then cuts Par before its end tag, leaving a 45-symbol B and a 5-symbol product.</li>
+<li><strong>cut:</strong> splits a part and states two places are equal. With Par as A and P16 as B, both levels leave P16's head and release the 47-symbol tail.</li>
+<li><strong>park:</strong> pointer to pointer, and toggle there and back. All its facts hold and nothing changes.</li>
+<li><strong>mine(A):</strong> shows that names don't capture. Same outcome as <code>copyoff(A, B)</code>.</li>
+<li><strong>table demo:</strong> made-up M1 and M2, showing <code>skip</code>, <code>▶</code>, and the pair M2 ⋗ M2 left out.</li>
 </ul>
 <p><strong>What the static check rejects.</strong> These are unchanged from Step 8:</p>
 <ul>
 <li><code>{R = A.start}</code></li>
-<li>
-<p><code>copyoff(P, B)</code> without a parameter P</p>
-</li>
-<li>
-<p><code>{A = B + C}</code></p>
-</li>
-<li>
-<p><code>{R on P}</code></p>
-</li>
-<li>
-<p><code>bad(X) ≜ {A = X + C}</code></p>
-</li>
-<li>
-<p>a part named M1 when a table names M1</p>
-</li>
-<li>
-<p><code>{A = P, P.bind = A.bind}</code></p>
-</li>
+<li><code>copyoff(P, B)</code> without a parameter P</li>
+<li><code>{A = B + C}</code></li>
+<li><code>{R on P}</code></li>
+<li><code>bad(X) ≜ {A = X + C}</code></li>
+<li>a part named M1 when a table names M1</li>
+<li><code>{A = P, P.bind = A.bind}</code></li>
 </ul>
 <p>New in Step 9:</p>
 <ul>
 <li><code>demo ≜ skip</code> alongside <code>table demo</code>: a plan and a table share a name.</li>
-<li>
-<p><code>copyoff(A, B + C)</code>: an argument must be a name.</p>
-</li>
-<li>
-<p>the use <code>demo</code>: it names a table, not a plan.</p>
-</li>
+<li><code>copyoff(A, B + C)</code>: an argument must be a name.</li>
+<li>the use <code>demo</code>: it names a table, not a plan.</li>
 </ul>
 <p>Files sent with this reply (copies, as they are now): <a href="zymeplan_example_zp9.txt"><code>zymeplan_example_zp9.txt</code></a>, <a href="zp9_example.py"><code>zp9_example.py</code></a>, <a href="zymeplan_constructs_zp9.txt"><code>zymeplan_constructs_zp9.txt</code></a>, <a href="zp9_constructs.py"><code>zp9_constructs.py</code></a>, <a href="zymeplan_zp9.py"><code>zymeplan_zp9.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
 <h3>Reply of 2026-12-27 16:25 UTC</h3>

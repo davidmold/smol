@@ -28,18 +28,10 @@ Consider your ZymePlan reaction plans and refinement chains in light of reaction
 <p><strong>N15, checked in smol</strong> (mutation off, seeds 1–3, all identical)</p>
 <ul>
 <li><strong>Steps 0–104</strong> run A's code. A copies itself in place, then A's <code>^A</code> hands I to B.</li>
-<li>
-<p><strong>Steps 105–111</strong> run B's code, <code>=?$VVPE</code>. It changes nothing here: the copy has nothing to copy, and a failed test skips B's search. Then B's own <code>^A</code> hands I back.</p>
-</li>
-<li>
-<p><strong>Steps 112–166</strong> run A's code again: toggle R, copy B onto A's end, cleave at A.40, which releases <code>E^AC</code>. At the end, I runs the copy of B that has just been written onto A, until it falls off the end.</p>
-</li>
-<li>
-<p><strong>With B′ = <code>$=?$VVPEXXC</code></strong> (B's <code>^A</code> replaced by no-ops), A runs exactly the same code, but I runs off the end of B′: A ⋗ B′ → [A, B′], with no product. So the reaction depends on B's code, as you said.</p>
-</li>
-<li>
-<p><strong>ZymePlan:</strong> the reaction plans <code>n15-chain</code> and <code>n15-without-return</code> give smol's end state for B and for B′.</p>
-</li>
+<li><strong>Steps 105–111</strong> run B's code, <code>=?$VVPE</code>. It changes nothing here: the copy has nothing to copy, and a failed test skips B's search. Then B's own <code>^A</code> hands I back.</li>
+<li><strong>Steps 112–166</strong> run A's code again: toggle R, copy B onto A's end, cleave at A.40, which releases <code>E^AC</code>. At the end, I runs the copy of B that has just been written onto A, until it falls off the end.</li>
+<li><strong>With B′ = <code>$=?$VVPEXXC</code></strong> (B's <code>^A</code> replaced by no-ops), A runs exactly the same code, but I runs off the end of B′: A ⋗ B′ → [A, B′], with no product. So the reaction depends on B's code, as you said.</li>
+<li><strong>ZymePlan:</strong> the reaction plans <code>n15-chain</code> and <code>n15-without-return</code> give smol's end state for B and for B′.</li>
 </ul>
 <p><strong>Conclusions that change</strong>
 1. <strong>ZP3's "a plan describes a molecule's behaviour as A" is wrong.</strong> The parasite results still stand, because each of the four reactions was run in smol. In all of them I happened to stay on the executing strand, but each outcome still depends on the partner's sequence: P16's copy stops at Par's OYHOB, and Par cuts P16 at P16's WWRE.
@@ -51,12 +43,8 @@ Consider your ZymePlan reaction plans and refinement chains in light of reaction
 <p><strong>Language changes</strong> (additive; every earlier plan still parses and runs the same)</p>
 <ul>
 <li><strong>I is now a pointer:</strong> <code>toggle I</code> (opcode <code>^A</code>: execution passes to the other strand's code), <code>move I to F</code> (opcode <code>&gt;A</code>, a jump), and the fact <code>{I on B}</code>. The interpreter tracks I's strand but not its position.</li>
-<li>
-<p><strong>Concrete steps run wherever I is.</strong> <code>{I on B}</code> assertions mark the stretches run by the partner's code. N15's second level, for example: <code>{R = A.start, W = A.start} ; copy ; toggle I ; {I on B} ; toggle I ; {I on A} ; toggle R ; {R = B.start, W = A.end} ; copy ; move F to A.|A₀| + 7 ; cleave</code></p>
-</li>
-<li>
-<p><strong>The full check suite gives identical results:</strong> 15,851 programs, 486 founder×condition runs, 3 chains and 33 designs.</p>
-</li>
+<li><strong>Concrete steps run wherever I is.</strong> <code>{I on B}</code> assertions mark the stretches run by the partner's code. N15's second level, for example: <code>{R = A.start, W = A.start} ; copy ; toggle I ; {I on B} ; toggle I ; {I on A} ; toggle R ; {R = B.start, W = A.end} ; copy ; move F to A.|A₀| + 7 ; cleave</code></li>
+<li><strong>The full check suite gives identical results:</strong> 15,851 programs, 486 founder×condition runs, 3 chains and 33 designs.</li>
 </ul>
 <p><strong>For you to decide</strong></p>
 <ul>

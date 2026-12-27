@@ -38,12 +38,8 @@ Placing F only before the copy now fails at the cleave, as it should.</p>
 <p><strong>5. What <code>past T from p</code> did.</strong> It meant the place just after the <em>first</em> occurrence of the string T at or after p, on p's strand. p could be a place or a pointer. It was the declarative partner of <code>search T</code>, which leaves F just past the first match. It was used in three ways:</p>
 <ul>
 <li>in facts: <code>{F = past WWRE from B.start}</code></li>
-<li>
-<p>as the stop of <code>copy through T</code>, which meant <code>copy to past T from R</code></p>
-</li>
-<li>
-<p>inside abstract moves</p>
-</li>
+<li>as the stop of <code>copy through T</code>, which meant <code>copy to past T from R</code></li>
+<li>inside abstract moves</li>
 </ul>
 <p>With item 1 it isn't needed: <code>{B = H·T·U} ; F &gt; T.end</code> says the same thing, and the split fixes which occurrence. One thing is lost, though: "first". A split can pick any occurrence, so a tag that occurs twice gives an ambiguous split. If "the first T" matters, we'd need a fact like "H contains no T". I haven't added one.</p>
 <p><strong>The grammar now</strong> (full version on the page and in <code>zymeplan_steps.md</code>):</p>
@@ -74,23 +70,15 @@ end
 <p>The implementation's choices in the check (<code>zp6_example.py</code>):</p>
 <ul>
 <li>replicase: T = <code>OYHOB</code>, Par's end tag</li>
-<li>
-<p>virulent level 1: K = P16's head, up to and including <code>WWRE</code></p>
-</li>
-<li>
-<p>virulent level 2: T = <code>WWRE</code></p>
-</li>
+<li>virulent level 1: K = P16's head, up to and including <code>WWRE</code></li>
+<li>virulent level 2: T = <code>WWRE</code></li>
 </ul>
 <p>Every level gives smol's most common outcome: 94/100 seeds for P16 ⋗ PAR and 100/100 for PAR ⋗ P16. ZymeSpec on the table is unchanged from Step 5: parasitic and virulent are true, the self-replications are undetermined, and hypercycle is false.</p>
 <p><strong>Consequences to note:</strong></p>
 <ul>
 <li>The bottom of a chain is no longer the molecule's code. Choosing the strings, searches and toggles is now the step from ZymePlan to ZymeCode.</li>
-<li>
-<p>So the earlier checks that ran concrete levels against smol (C2–C5) stay on the ZP Step 5 form until we have a ZymeCode.</p>
-</li>
-<li>
-<p>N15 (ZP Step 4) used <code>toggle I</code>. In this syntax it becomes <code>I &gt; F</code>, with F on the other strand. I haven't re-checked it.</p>
-</li>
+<li>So the earlier checks that ran concrete levels against smol (C2–C5) stay on the ZP Step 5 form until we have a ZymeCode.</li>
+<li>N15 (ZP Step 4) used <code>toggle I</code>. In this syntax it becomes <code>I &gt; F</code>, with F on the other strand. I haven't re-checked it.</li>
 </ul>
 <p>Files sent with this reply (copies, as they are now): <a href="zymeplan_example_zp6.txt"><code>zymeplan_example_zp6.txt</code></a>, <a href="zp6_example.py"><code>zp6_example.py</code></a>, <a href="zymeplan_zp6.py"><code>zymeplan_zp6.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
 <h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>

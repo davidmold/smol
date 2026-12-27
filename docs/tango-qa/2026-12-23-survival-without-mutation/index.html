@@ -31,24 +31,16 @@ Does the truncated copy contribute to survival, or does it need to mutate?</bloc
 <p><strong>Case 1, dimer: no mutation needed</strong></p>
 <ul>
 <li>A + A → AA + A. The copy is made but stays attached to side 1.</li>
-<li>
-<p>A + AA → AA + A + A. The dimer's code runs. It writes a copy onto A's tail, so A becomes the dimer, and <code>%</code> cuts the old dimer back to A, which releases a free A. Founder units go from 3 to 4.</p>
-</li>
-<li>
-<p>AA + AA → … + A. This is seen in vivo but I haven't traced it.</p>
-</li>
+<li>A + AA → AA + A + A. The dimer's code runs. It writes a copy onto A's tail, so A becomes the dimer, and <code>%</code> cuts the old dimer back to A, which releases a free A. Founder units go from 3 to 4.</li>
+<li>AA + AA → … + A. This is seen in vivo but I haven't traced it.</li>
 </ul>
 <p>So A and AA form a replicating pair with no mutation: the self-reaction makes the copy, and the dimer helps release it. In vivo, the exact unmutated reaction A + AA → A is the top placed reaction in every one of the 262 dimer runs by step 10,000, with D + D → A second in nearly all of them.</p>
 <p>Mutation does matter later. The 20 Dec sample (20 P16/S16 worlds, not pi1) found 15 of them carried by mutated self-copiers by 100k, typically with a gained <code>^</code> or a changed jump. 5 S16 dimer worlds were still carried by the helper at 100k, and 2 still are at 2M. A few dimer runs also produce the overwrite-style self-copier early, e.g. P16 I0R0W2F2 RND07 and S16 I0R0W2F2 RND10, where M28^ × M28^ is the second reaction. So the dimer sustains the world, and mutants later replace it in most runs.</p>
 <p><strong>Case 2, truncated copy: no mutation needed</strong></p>
 <ul>
 <li>A + A → A + A + T</li>
-<li>
-<p>A + T → A + T + A (side 0's code copies side 1)</p>
-</li>
-<li>
-<p>T + A → T + A + T</p>
-</li>
+<li>A + T → A + T + A (side 0's code copies side 1)</li>
+<li>T + A → T + A + T</li>
 <li>T + T → nothing: it binds but makes no copy, and T fails T1 in all 20 seeds.</li>
 </ul>
 <p>So A and T copy each other, like a two-member hypercycle. Neither copies itself, but together they replicate, all without mutation. In vivo, exact F × F → T and T × F → T (or F × T → F) are the top two placed reactions in all 156 truncation runs by 10,000 steps.</p>

@@ -37,23 +37,15 @@ One side effect: Step 7 had used <code>harm</code> in two shapes. The grammar st
 <p><strong>Items 7 and 8, written out in full:</strong></p>
 <ul>
 <li><code>synth(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where |A′| + |B′| + Σ_{x∈L}|x| &gt; |A| + |B|</code>. This needs the convention |⊥| = 0.</li>
-<li>
-<p><code>intact(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (Z = A ∧ A′ = A) ∨ (Z = B ∧ B′ = B)</code>. When A = B this is ambiguous. The positional forms avoid that and need no where clause: <code>intact1(A ⋗ B) ≜ A ⋗ B → [A, B′] + L</code> and <code>intact2(A ⋗ B) ≜ A ⋗ B → [A′, B] + L</code>.</p>
-</li>
-<li>
-<p><code>net(A ⋗ B; N) ≜ A ⋗ B → [A′, B′] + L where N = ⟅A′, B′⟆ ⊎ ⟅L⟆ ∖ ⟅A, B⟆</code>, with ⊥ dropped. This makes N a multiset. Names already stand for strings, lists (L) and sets (S), so a multiset is one more type the static rules don't track. Step 9's "net = ⟅B⟆" becomes <code>net1(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where ⟅A′, B′⟆ ⊎ ⟅L⟆ = ⟅A, B, Z⟆</code>.</p>
-</li>
+<li><code>intact(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (Z = A ∧ A′ = A) ∨ (Z = B ∧ B′ = B)</code>. When A = B this is ambiguous. The positional forms avoid that and need no where clause: <code>intact1(A ⋗ B) ≜ A ⋗ B → [A, B′] + L</code> and <code>intact2(A ⋗ B) ≜ A ⋗ B → [A′, B] + L</code>.</li>
+<li><code>net(A ⋗ B; N) ≜ A ⋗ B → [A′, B′] + L where N = ⟅A′, B′⟆ ⊎ ⟅L⟆ ∖ ⟅A, B⟆</code>, with ⊥ dropped. This makes N a multiset. Names already stand for strings, lists (L) and sets (S), so a multiset is one more type the static rules don't track. Step 9's "net = ⟅B⟆" becomes <code>net1(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where ⟅A′, B′⟆ ⊎ ⟅L⟆ = ⟅A, B, Z⟆</code>.</li>
 <li><code>repl2-copy</code> and the related definitions now use the reaction pattern, with <code>B ∈ L</code> in the where clause. <code>conv-maintained</code> needed a new <code>produces(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where Z ∈ L</code>.</li>
 </ul>
 <p><strong>Check.</strong> I wrote a small parser, <code>analyses/zymespec.py</code>. It checks 4 rules:</p>
 <ul>
 <li>S1: outcome length and where ⊥ appears.</li>
-<li>
-<p>S2: ▶ takes no outcome.</p>
-</li>
-<li>
-<p>S3: each name is used with the shape it was defined with.</p>
-</li>
+<li>S2: ▶ takes no outcome.</li>
+<li>S3: each name is used with the shape it was defined with.</li>
 <li>S4: every name in a where clause is bound.</li>
 </ul>
 <p>I ran it on <code>analyses/zymespec_defs.txt</code>, which rewrites every S&amp;H, Step 2, Step 7 and Step 9 definition, example and law in Step 13 form. There are 97 items (58 definitions, 39 examples and laws). All parse, including synth, intact and net. All pass the 4 rules with one exception: autocat's "no proper subset" clause quantifies over subsets of S. The formula language can't say that, so I left it as text in the where clause. A set of 8 deliberately wrong lines confirmed that each rule catches what it should.</p>
@@ -64,18 +56,10 @@ One side effect: Step 7 had used <code>harm</code> in two shapes. The grammar st
 <p>Done: the Step 13 syntax is now the fixed ZymeSpec grammar, and I'll use it from now on until you say otherwise.</p>
 <ul>
 <li>I've marked it as fixed in <code>analyses/zymespec_steps.md</code>, and the earlier Step 11 and 12 forms stay there as history.</li>
-<li>
-<p>I've saved it to memory, so later sessions will write all new ZymeSpec definitions this way. That means commas instead of ♦, reaction patterns with <code>where</code> clauses, the <code>[…] [+ L]</code> outcome, and one shape per property name.</p>
-</li>
-<li>
-<p>Where I can, I'll check new definitions with <code>analyses/zymespec.py</code>.</p>
-</li>
-<li>
-<p>Older pages stay in their original notation unless you want them rewritten. The Step 13 rewrites of every published definition are in <code>analyses/zymespec_defs.txt</code>.</p>
-</li>
-<li>
-<p>The parked items (carries, same-outcome, and autocat's "no proper subset" clause) are still on my list for when ZymeSpec is next extended.</p>
-</li>
+<li>I've saved it to memory, so later sessions will write all new ZymeSpec definitions this way. That means commas instead of ♦, reaction patterns with <code>where</code> clauses, the <code>[…] [+ L]</code> outcome, and one shape per property name.</li>
+<li>Where I can, I'll check new definitions with <code>analyses/zymespec.py</code>.</li>
+<li>Older pages stay in their original notation unless you want them rewritten. The Step 13 rewrites of every published definition are in <code>analyses/zymespec_defs.txt</code>.</li>
+<li>The parked items (carries, same-outcome, and autocat's "no proper subset" clause) are still on my list for when ZymeSpec is next extended.</li>
 </ul>
 <h2>The grammar at this step (from <code>analyses/zymespec_steps.md</code>)</h2>
 <h2>Step 13 (26 Dec 2026): ♦ becomes ",", general outcome, <code>&lt;property&gt;</code></h2>
@@ -98,22 +82,14 @@ One side effect: Step 7 had used <code>harm</code> in two shapes. The grammar st
 <ul>
 <li>S1: the first list of an <code>&lt;outcome&gt;</code> has at least 2 names. Names after the first two are products, so
   <code>[A, B, C]</code> is <code>[A, B] + [C]</code>. <code>⊥</code> appears only as one of the first two names.</li>
-<li>
-<p>S2: a <code>&lt;reaction&gt;</code> with <code>▶</code> has no outcome. <code>A ⋗ B</code> without an outcome means react.</p>
-</li>
-<li>
-<p>S3: each <code>&lt;pname&gt;</code> has one shape: a <code>⋗</code> pair, a <code>▶</code> pair, or n names; and k extra components.
+<li>S2: a <code>&lt;reaction&gt;</code> with <code>▶</code> has no outcome. <code>A ⋗ B</code> without an outcome means react.</li>
+<li>S3: each <code>&lt;pname&gt;</code> has one shape: a <code>⋗</code> pair, a <code>▶</code> pair, or n names; and k extra components.
   (The grammar would allow overloading by shape, e.g. <code>harm(A ⋗ B; Z)</code> and <code>harm(A, B; Z)</code>; Step 13 renames
-  the second <code>harm2</code> instead.)</p>
-</li>
-<li>
-<p>S4: every name in a where-predicate is bound by the head, a reaction pattern in the body, or a quantifier.</p>
-</li>
-<li>
-<p><code>?predicate over &lt;formula&gt;s?</code> is <code>¬ ∧ ∨ XOR ⇒ ≡</code>, parentheses, and <code>∀</code>/<code>∃</code> <code>&lt;rnames&gt;</code> <code>∈</code> <code>&lt;rname&gt;</code>
+  the second <code>harm2</code> instead.)</li>
+<li>S4: every name in a where-predicate is bound by the head, a reaction pattern in the body, or a quantifier.</li>
+<li><code>?predicate over &lt;formula&gt;s?</code> is <code>¬ ∧ ∨ XOR ⇒ ≡</code>, parentheses, and <code>∀</code>/<code>∃</code> <code>&lt;rnames&gt;</code> <code>∈</code> <code>&lt;rname&gt;</code>
   [<code>":"</code>] <code>&lt;formula&gt;</code> (the colon may be dropped before a nested quantifier). Precedence, tightest first:
-  <code>¬</code>, <code>∧</code>, <code>∨</code>, <code>XOR</code>/<code>⇒</code>, <code>≡</code>.</p>
-</li>
+  <code>¬</code>, <code>∧</code>, <code>∨</code>, <code>XOR</code>/<code>⇒</code>, <code>≡</code>.</li>
 </ul>
 <p>Changes from Step 12: <code>&lt;prop&gt;</code> renamed <code>&lt;property&gt;</code>; <code>♦</code> replaced by <code>","</code> (<code>repl(A, B)</code>, <code>hyperparasite(H, P, R)</code>);
 <code>&lt;outcome&gt;</code> generalised with <code>"+" &lt;prod_list&gt;</code> optional (S&amp;H's own <code>[A, B, C]</code> and <code>[A′, B′]</code> forms).</p>

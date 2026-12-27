@@ -28,12 +28,8 @@ ZPA step 1.
 <p>Summary (all exploratory):</p>
 <ul>
 <li><strong>Designs.</strong> All 20 observed reactions are described by 13 short ZymePlan designs in four families. Each design reproduces smol's in vitro outcome exactly.</li>
-<li>
-<p><strong>In vivo against in vitro.</strong> No reaction behaves very differently in vivo. For every pair, 98.4–100% of its in vivo products are exactly what it makes in vitro. Mutation at the Tango rate reproduces the rest.</p>
-</li>
-<li>
-<p><strong>The earlier mismatches.</strong> The reactions previously flagged as different in vivo differ because of <em>who initiates the encounter</em>, which changes the binding alignment. Neither mutation nor overwriting caused them.</p>
-</li>
+<li><strong>In vivo against in vitro.</strong> No reaction behaves very differently in vivo. For every pair, 98.4–100% of its in vivo products are exactly what it makes in vitro. Mutation at the Tango rate reproduces the rest.</li>
+<li><strong>The earlier mismatches.</strong> The reactions previously flagged as different in vivo differ because of <em>who initiates the encounter</em>, which changes the binding alignment. Neither mutation nor overwriting caused them.</li>
 </ul>
 <p><strong>1. The reactions.</strong> I took 15 in vivo examples from the preliminary orig 2222 runs (t2b1, after step 1.5M):</p>
 <ul>
@@ -59,39 +55,23 @@ ZPA step 1.
 <p><strong>3. In vivo against in vitro.</strong> On aida I collected every product each ordered pair made in vivo after 1.5M. I classed each one against the in vitro outputs of the pair's initiations:</p>
 <ul>
 <li><em>same</em>: a product of the in vitro reaction;</li>
-<li>
-<p><em>near</em>: within edit distance 3 of an output;</p>
-</li>
-<li>
-<p><em>other</em>: anything else.</p>
-</li>
+<li><em>near</em>: within edit distance 3 of an output;</li>
+<li><em>other</em>: anything else.</li>
 </ul>
 <p>I then ran each pair 2000 times in vitro with mutation at the Tango rate (<code>--mutate 0.0002 --compat</code>) and classed those products the same way.</p>
 <ul>
 <li><strong>In vivo matches in vitro.</strong> For every pair, 98.4–100% of its in vivo products are <em>same</em>. The <em>near</em> and <em>other</em> fractions in vivo (0–1.6%) are matched by the mutated in vitro runs to within 0.6 percentage points. For W1_14's replicase, for example, <em>near</em> is 1.39% in vivo and 1.4% in vitro with mutation.</li>
-<li>
-<p><strong>The Step 2 flags were about initiation.</strong> W1_09's A ⋗ B is <code>retail</code> when A initiates, which makes the in vivo product. When B initiates it is <code>inert</code>: a different binding site, no product. Step 2 had looked at the B-initiated encounter. W3_15 BB and W1_13 "other" are the same story: their two initiations are two different reactions, and only one of them makes the in vivo example's product.</p>
-</li>
-<li>
-<p><strong>Overwriting.</strong> Only regrow-from and regrow-over overwrite existing symbols, one symbol each.</p>
-</li>
-<li>
-<p><strong>Code written, then run.</strong> In several reactions, I executes symbols the reaction has just copied: the self-replicators, shed, shedall, and W1_09's B-initiated reaction. In those, a mutation can change the behaviour and not just the product: 17–27 of 2000 mutated runs (3 for W1_09's B-initiated reaction) took a different execution path after I ran written code. Everywhere else, mutation almost always just changes the copied symbols.</p>
-</li>
-<li>
-<p><strong>The rare product.</strong> The W1_04 self pair's rare 1-symbol in vivo product (171 of 92,582, 0.18%) is made in vitro only that way, with mutation <em>and</em> I running mutated code it has just written: 3 of 2000 runs, 0.15%. So for that product the answer to your "or both" is yes, both.</p>
-</li>
+<li><strong>The Step 2 flags were about initiation.</strong> W1_09's A ⋗ B is <code>retail</code> when A initiates, which makes the in vivo product. When B initiates it is <code>inert</code>: a different binding site, no product. Step 2 had looked at the B-initiated encounter. W3_15 BB and W1_13 "other" are the same story: their two initiations are two different reactions, and only one of them makes the in vivo example's product.</li>
+<li><strong>Overwriting.</strong> Only regrow-from and regrow-over overwrite existing symbols, one symbol each.</li>
+<li><strong>Code written, then run.</strong> In several reactions, I executes symbols the reaction has just copied: the self-replicators, shed, shedall, and W1_09's B-initiated reaction. In those, a mutation can change the behaviour and not just the product: 17–27 of 2000 mutated runs (3 for W1_09's B-initiated reaction) took a different execution path after I ran written code. Everywhere else, mutation almost always just changes the copied symbols.</li>
+<li><strong>The rare product.</strong> The W1_04 self pair's rare 1-symbol in vivo product (171 of 92,582, 0.18%) is made in vitro only that way, with mutation <em>and</em> I running mutated code it has just written: 3 of 2000 runs, 0.15%. So for that product the answer to your "or both" is yes, both.</li>
 </ul>
 <p><strong>For the language (not a change, since ZymePlan is frozen):</strong> a table entry can't yet say "one of these, depending on the binding". W1_09's A ⋗ B would need something like <code>retail(A, B)</code> or <code>inert</code>. I've parked it as a possible addition.</p>
 <p><strong>Caveats:</strong></p>
 <ul>
 <li>The in vitro outcomes rest on 20 seeds per reaction, though all 20 agreed every time.</li>
-<li>
-<p><em>Near</em> uses an edit-distance threshold of 3, which I chose.</p>
-</li>
-<li>
-<p>About 1–6 of each 2000 mutated runs changed path without I running written code. I think these are insertions or deletions changing a copy's length, but I haven't checked.</p>
-</li>
+<li><em>Near</em> uses an edit-distance threshold of 3, which I chose.</li>
+<li>About 1–6 of each 2000 mutated runs changed path without I running written code. I think these are insertions or deletions changing a copy's length, but I haven't checked.</li>
 </ul>
 <p>Files sent with this reply (copies, as they are now): <a href="zpa1_designs.txt"><code>zpa1_designs.txt</code></a>, <a href="zpa1_designs.py"><code>zpa1_designs.py</code></a>, <a href="zpa1_explore.py"><code>zpa1_explore.py</code></a>, <a href="zpa1_compare.py"><code>zpa1_compare.py</code></a>, <a href="zpa1_mutation.py"><code>zpa1_mutation.py</code></a>, <a href="zpa1_invivo_aida.py"><code>zpa1_invivo_aida.py</code></a>, <a href="zpa1_explore.json"><code>zpa1_explore.json</code></a>, <a href="zpa1_designs.json"><code>zpa1_designs.json</code></a>, <a href="zpa1_compare.json"><code>zpa1_compare.json</code></a>, <a href="zpa1_mutation.json"><code>zpa1_mutation.json</code></a>.</p>
 <h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
@@ -116,53 +96,25 @@ The designs leave out in-place copies that write a strand's own symbols back unc
 the 20 traces).</p>
 <ul>
 <li><code>copyoff(A, B)</code>: #2 W1_20 eqA (self); #15 W1_04 subA_suf (self)</li>
-<li>
-<p><code>shed(A, B)</code>: #3 W3_15 BB (both initiations); #7 W3_15 supB (both); #13 W3_15 BB (B initiates)</p>
-</li>
-<li>
-<p><code>shedpart(A, B)</code>: #13 W3_15 BB (A initiates)</p>
-</li>
-<li>
-<p><code>shedall(A, B)</code>: #8 W3_11 AB</p>
-</li>
-<li>
-<p><code>retail(A, B)</code>: #12 W1_09 subA_suf (A initiates); #10 W1_13 supA</p>
-</li>
-<li>
-<p><code>retailpart(A, B)</code>: #5 W1_13 subA_suf (self); #14 W1_13 other (B initiates)</p>
-</li>
-<li>
-<p><code>retail2(A, B)</code>: #4 W1_13 subA_pre</p>
-</li>
-<li>
-<p><code>retailpart2(A, B)</code>: #14 W1_13 other (A initiates)</p>
-</li>
-<li>
-<p><code>regrow(A, B)</code>: #1 W1_14 eqB</p>
-</li>
-<li>
-<p><code>regrow-onto(A, B)</code>: #11 W1_14 mutA (self)</p>
-</li>
-<li>
-<p><code>regrow-from(A, B)</code>: #6 W1_04 subB_suf (B initiates)</p>
-</li>
-<li>
-<p><code>regrow-over(A, B)</code>: #9 W1_04 other (self)</p>
-</li>
-<li>
-<p><code>inert</code>: #12 W1_09 subA_suf (B initiates)</p>
-</li>
+<li><code>shed(A, B)</code>: #3 W3_15 BB (both initiations); #7 W3_15 supB (both); #13 W3_15 BB (B initiates)</li>
+<li><code>shedpart(A, B)</code>: #13 W3_15 BB (A initiates)</li>
+<li><code>shedall(A, B)</code>: #8 W3_11 AB</li>
+<li><code>retail(A, B)</code>: #12 W1_09 subA_suf (A initiates); #10 W1_13 supA</li>
+<li><code>retailpart(A, B)</code>: #5 W1_13 subA_suf (self); #14 W1_13 other (B initiates)</li>
+<li><code>retail2(A, B)</code>: #4 W1_13 subA_pre</li>
+<li><code>retailpart2(A, B)</code>: #14 W1_13 other (A initiates)</li>
+<li><code>regrow(A, B)</code>: #1 W1_14 eqB</li>
+<li><code>regrow-onto(A, B)</code>: #11 W1_14 mutA (self)</li>
+<li><code>regrow-from(A, B)</code>: #6 W1_04 subB_suf (B initiates)</li>
+<li><code>regrow-over(A, B)</code>: #9 W1_04 other (self)</li>
+<li><code>inert</code>: #12 W1_09 subA_suf (B initiates)</li>
 </ul>
 <p><strong>In vivo against in vitro</strong> (<code>zpa1_invivo_aida.py</code> on aida, <code>zpa1_compare.py</code>, <code>zpa1_mutation.py</code>). Every product
 the ordered pair made in vivo after 1.5M was classed against the in vitro outputs of the pair's initiations:</p>
 <ul>
 <li><em>same</em>: a product of the in vitro reaction;</li>
-<li>
-<p><em>near</em>: within edit distance 3 of an output;</p>
-</li>
-<li>
-<p><em>other</em>: anything else.</p>
-</li>
+<li><em>near</em>: within edit distance 3 of an output;</li>
+<li><em>other</em>: anything else.</li>
 </ul>
 <p>For each pair, 2000 in vitro runs with mutation at the Tango rate (<code>--mutate 0.0002 --compat</code>) were classed the same
 way. In vivo, 98.4–100% of each pair's products are <em>same</em>. The mutated in vitro runs give <em>same</em>, <em>near</em> and <em>other</em>
@@ -179,13 +131,9 @@ what they have just copied: 17–27 of 2000 runs, and 3 for W1_09's B-initiated 
 <li><strong>Initiation.</strong> The Step 2 flags came from initiation, not mutation. Who initiates changes the binding alignment, and
   so the reaction: W1_09's A ⋗ B is <code>retail</code> when A initiates and <code>inert</code> when B does. The frozen table syntax has no
   way to say "one of these, by binding". Parked as a possible addition.</li>
-<li>
-<p><strong>Overwriting.</strong> Only <code>regrow-from</code> and <code>regrow-over</code> overwrite existing symbols, one symbol each.</p>
-</li>
-<li>
-<p><strong>The rare 1-symbol product.</strong> The W1_04 self pair's 1-symbol product (171 of 92,582 in vivo products, 0.18%) is made
-  in vitro only with mutation, and then only after I has executed code written in that reaction: 3 of 2000 runs, 0.15%.</p>
-</li>
+<li><strong>Overwriting.</strong> Only <code>regrow-from</code> and <code>regrow-over</code> overwrite existing symbols, one symbol each.</li>
+<li><strong>The rare 1-symbol product.</strong> The W1_04 self pair's 1-symbol product (171 of 92,582 in vivo products, 0.18%) is made
+  in vitro only with mutation, and then only after I has executed code written in that reaction: 3 of 2000 runs, 0.15%.</li>
 </ul>
 <h2>Scripts</h2>
 <p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa1_designs.py</code>, <code>analyses/zpa1_explore.py</code>, <code>analyses/zpa1_compare.py</code>, <code>analyses/zpa1_mutation.py</code>, <code>analyses/zpa1_invivo_aida.py</code>.</p>

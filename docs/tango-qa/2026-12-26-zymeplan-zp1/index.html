@@ -30,18 +30,10 @@ Suggest alternatives for parts of the definition to me, for discussion, if there
 <p>What we have now is the unified language from Step 10. It runs in <code>analyses/srlu.py</code>, and the programs that were checked with it are in <code>analyses/srlu_programs.txt</code>. Nobody has written a formal grammar for it yet; the parser in <code>srlu.py</code> is the only definition. Its pieces are:</p>
 <ul>
 <li><strong>Declarative (D) moves:</strong> specification statements that say what a step must achieve.</li>
-<li>
-<p><strong>Procedural (P) blocks:</strong> <code>{ … }</code> containing <code>toggle</code>, <code>X := Y</code>, <code>F := I</code> and <code>X := p</code>, which say how the pointers get moved.</p>
-</li>
-<li>
-<p><strong>Checks and conditions:</strong> <code>assert(X = [k.]p | X on k | p = p)</code>, the fixed pointer positions that come from the condition's digits, and <code>where</code>.</p>
-</li>
-<li>
-<p><strong>Strand operations:</strong> <code>wr(k[lo..hi))</code>, <code>wr(R..end)</code> and <code>cut()</code>.</p>
-</li>
-<li>
-<p><strong>Refinement:</strong> a D move is refined by a P block plus an <code>assert</code>, and each level can be checked against the one above it. I tested this on the replicase chains P16, P16b and S16.</p>
-</li>
+<li><strong>Procedural (P) blocks:</strong> <code>{ … }</code> containing <code>toggle</code>, <code>X := Y</code>, <code>F := I</code> and <code>X := p</code>, which say how the pointers get moved.</li>
+<li><strong>Checks and conditions:</strong> <code>assert(X = [k.]p | X on k | p = p)</code>, the fixed pointer positions that come from the condition's digits, and <code>where</code>.</li>
+<li><strong>Strand operations:</strong> <code>wr(k[lo..hi))</code>, <code>wr(R..end)</code> and <code>cut()</code>.</li>
+<li><strong>Refinement:</strong> a D move is refined by a P block plus an <code>assert</code>, and each level can be checked against the one above it. I tested this on the replicase chains P16, P16b and S16.</li>
 </ul>
 <p>If you'd like the same start as ZymeSpec, I can write up this current form as an EBNF in your notation for ZymePlan Step 1.</p>
 <h3>Reply of 2026-12-26 18:22 UTC</h3>
@@ -56,36 +48,20 @@ Suggest alternatives for parts of the definition to me, for discussion, if there
 <li>Step 10's <code>move(...)</code>, <code>assert(...)</code> and <code>where A = U·V</code> merge into one declarative step, for example <code>{A = B·V, W = A.end, F = A.|B|}</code>.</li>
 <li>The step moves only the pointers it names, so a fact that names no pointer is a precondition.</li>
 <li>Once procedural code has already put the pointers there, the step moves nothing, so it acts as the old assert. The interpreter reports which steps still move a pointer, which measures how far a plan has been refined.</li>
-<li>
-<p>The P blocks <code>{…}</code> are gone; procedural steps are ordinary steps.</p>
-</li>
-<li>
-<p>There is now one write, always from R. The old D write <code>wr(B[k..))</code> becomes <code>{R = B.k} ; write to B.end</code>.</p>
-</li>
-<li>
-<p><code>end0</code> becomes <code>A.|A|</code>. As in ZymeSpec, A names the reactant as it came into the reaction.</p>
-</li>
-<li>
-<p>Definitions use <code>≜</code>, and a refinement chain is a single definition with <code>⊑</code> between levels.</p>
-</li>
+<li>The P blocks <code>{…}</code> are gone; procedural steps are ordinary steps.</li>
+<li>There is now one write, always from R. The old D write <code>wr(B[k..))</code> becomes <code>{R = B.k} ; write to B.end</code>.</li>
+<li><code>end0</code> becomes <code>A.|A|</code>. As in ZymeSpec, A names the reactant as it came into the reaction.</li>
+<li>Definitions use <code>≜</code>, and a refinement chain is a single definition with <code>⊑</code> between levels.</li>
 </ul>
 <p><strong>Example: the P16 chain, top level and bottom level</strong>
 <code>p16-chain ≜ copyoff(A, B) ⊑ … ⊑ F to 0 ; R to F ; seek OYHOB ; toggle R ; W to F ; F to I ; write through OYHOB ; seek OYHOB ; cut</code></p>
 <p><strong>Checks</strong> (exploratory; the script is <code>zymeplan_check.py</code>)</p>
 <ul>
 <li><strong>Parsing:</strong> all 43 definitions (54 refinement levels) parse.</li>
-<li>
-<p><strong>Step 8 programs:</strong> I translated all 15,851 decompiled programs into the new syntax automatically. All 15,851 give the same end state as before.</p>
-</li>
-<li>
-<p><strong>Founders:</strong> the 6 founder programs in all 81 conditions: 324 give the same end state and 162 decline under both versions; none differ.</p>
-</li>
-<li>
-<p><strong>Refinement chains:</strong> every level of the 3 chains reaches smol's end state. Declarative steps that still move a pointer drop from 1–2 per case at the design level to 0 at the "code plus checks" level. Run in chain 2's conditions, chain 1's levels fail as not realisable, as they should.</p>
-</li>
-<li>
-<p><strong>Catalogue:</strong> the 33 Step 9 designs agree with their Step 9 forms on 12,206 fitted cases and on 422,004 extra test cases with other values of the free parameters k and j.</p>
-</li>
+<li><strong>Step 8 programs:</strong> I translated all 15,851 decompiled programs into the new syntax automatically. All 15,851 give the same end state as before.</li>
+<li><strong>Founders:</strong> the 6 founder programs in all 81 conditions: 324 give the same end state and 162 decline under both versions; none differ.</li>
+<li><strong>Refinement chains:</strong> every level of the 3 chains reaches smol's end state. Declarative steps that still move a pointer drop from 1–2 per case at the design level to 0 at the "code plus checks" level. Run in chain 2's conditions, chain 1's levels fail as not realisable, as they should.</li>
+<li><strong>Catalogue:</strong> the 33 Step 9 designs agree with their Step 9 forms on 12,206 fitted cases and on 422,004 extra test cases with other values of the free parameters k and j.</li>
 </ul>
 <p><strong>Open choices for you</strong>, with my pick first:
 1. Declarative brackets: <code>{ }</code>, <code>⟨ ⟩</code>, or Morgan's <code>[ ]</code>. ZymeSpec already uses <code>[ ]</code> for lists.
@@ -150,29 +126,17 @@ Suggest alternatives for parts of the definition to me, for discussion, if there
   first T on F's strand; <code>write to p</code>: copy from R to W, one symbol at a time, until R reaches p (p on R's strand,
   fixed when the write starts); <code>write through T</code>: until R is just past the next T; <code>write</code>: until R reaches the
   end of its strand; <code>cut</code>: cut at F, the tail becomes a product; <code>skip</code>: nothing.</li>
-<li>
-<p>A <code>&lt;use&gt;</code> stands for the first (most abstract) plan of the named definition, with its arguments substituted.</p>
-</li>
-<li>
-<p><code>p ⊑ q</code> (q refines p) holds on a set of test cases when q reaches the same end state as p on each of them.</p>
-</li>
+<li>A <code>&lt;use&gt;</code> stands for the first (most abstract) plan of the named definition, with its arguments substituted.</li>
+<li><code>p ⊑ q</code> (q refines p) holds on a set of test cases when q reaches the same end state as p on each of them.</li>
 </ul>
 <p>Changes from Step 10 (<code>srlu.py</code>):</p>
 <ul>
 <li><code>move(...)</code>, <code>assert(...)</code> and <code>where k = U·V</code> become one declarative step <code>{ ... }</code>.</li>
-<li>
-<p>The P blocks <code>{ m ; m }</code> go: procedural steps are ordinary steps.</p>
-</li>
-<li>
-<p>The two writes <code>wr(k[lo..hi))</code> (D) and <code>wr(R..hi)</code> (P) become one <code>write</code>, always from R:
-  <code>wr(B[k..))</code> is <code>{R = B.k} ; write to B.end</code>.</p>
-</li>
-<li>
-<p><code>X := Y</code>, <code>F := after(T)</code>, <code>F := I</code> become <code>X to Y</code>, <code>seek T</code>, <code>F to I</code>; <code>cut()</code> becomes <code>cut</code>; <code>end0</code> becomes <code>|A|</code>.</p>
-</li>
-<li>
-<p><code>def name(...) = ...</code> becomes <code>name(...) ≜ ...</code> (as ZymeSpec); a refinement chain is one definition with <code>⊑</code>.</p>
-</li>
+<li>The P blocks <code>{ m ; m }</code> go: procedural steps are ordinary steps.</li>
+<li>The two writes <code>wr(k[lo..hi))</code> (D) and <code>wr(R..hi)</code> (P) become one <code>write</code>, always from R:
+  <code>wr(B[k..))</code> is <code>{R = B.k} ; write to B.end</code>.</li>
+<li><code>X := Y</code>, <code>F := after(T)</code>, <code>F := I</code> become <code>X to Y</code>, <code>seek T</code>, <code>F to I</code>; <code>cut()</code> becomes <code>cut</code>; <code>end0</code> becomes <code>|A|</code>.</li>
+<li><code>def name(...) = ...</code> becomes <code>name(...) ≜ ...</code> (as ZymeSpec); a refinement chain is one definition with <code>⊑</code>.</li>
 </ul>
 <p>Checks (<code>zymeplan_check.py</code>, <code>data/zymeplan_check.json</code>):</p>
 <ul>

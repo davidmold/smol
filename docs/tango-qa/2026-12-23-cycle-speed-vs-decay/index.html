@@ -83,30 +83,18 @@ Make one pdf for each of the 3 behaviour types.</blockquote>
 <p><strong>Evidence: all 480 runs in the 12 dimer founder-conditions, survivors and dead, over the first 10,000 steps</strong> (from each run's <code>log.txt</code> on aida; every world starts with 121 strings)</p>
 <ul>
 <li><strong>pi1 (240 runs):</strong> every run has grown by 10k, median 289 strings (10th–90th percentile 237–336).</li>
-<li>
-<p><strong>P16 (40) and S16 (200):</strong> most runs are already shrinking, median 84 and 96. Only 7% of P16 runs and 14% of S16 runs are above 121.</p>
-</li>
-<li>
-<p><strong>Production rate:</strong> pi1 makes about 142 products per 1,000 steps per world, against 46 for P16 and 50 for S16.</p>
-</li>
-<li>
-<p><strong>Product per finished reaction:</strong> this is the same for all three (0.33), so the cycle itself is equally productive. The difference is how often reactions happen:</p>
-</li>
-<li>
-<p>Binding: per logged encounter, 0.53 of pi1 encounters bind, against 0.28 (P16) and 0.34 (S16). In vitro, P(bind) is 1.0 for pi1 and 0.723 for P16 and S16.</p>
-</li>
+<li><strong>P16 (40) and S16 (200):</strong> most runs are already shrinking, median 84 and 96. Only 7% of P16 runs and 14% of S16 runs are above 121.</li>
+<li><strong>Production rate:</strong> pi1 makes about 142 products per 1,000 steps per world, against 46 for P16 and 50 for S16.</li>
+<li><strong>Product per finished reaction:</strong> this is the same for all three (0.33), so the cycle itself is equally productive. The difference is how often reactions happen:</li>
+<li>Binding: per logged encounter, 0.53 of pi1 encounters bind, against 0.28 (P16) and 0.34 (S16). In vitro, P(bind) is 1.0 for pi1 and 0.723 for P16 and S16.</li>
 <li>Reaction length: a reaction takes about 190–210 steps for pi1, against about 300 for P16 and S16.</li>
 </ul>
 <p><strong>Break-even, roughly.</strong> DECAY is 0.0005 per step. Most strings are bound, and a bound pair decays together. That works out to about 0.5 deaths per string per 1,000 steps, so about 50 per 1,000 steps for a world of about 100 strings. P16 and S16 make about 46–50 products per 1,000 steps, and not all of those are useful founder units. So they sit at or just below break-even, while pi1, at 142 against about 100 deaths, grows clearly.</p>
 <p>This is a back-of-the-envelope estimate, not a fitted model, but it matches what we see:</p>
 <ul>
 <li>P16/S16 dimer worlds die early: median extinction at 52k–81k steps, all by 470k.</li>
-<li>
-<p>The survivors are the S16 runs that hover at 10–300 strings and then take off (step 4). That's what you'd expect if a cycle declining by drift is rescued by a faster mutant. Some of these runs do show the M28^ self-copier early.</p>
-</li>
-<li>
-<p>The few pi1 dimer runs that die do so late (0.89M–1.75M), after their boom, which is a different cause.</p>
-</li>
+<li>The survivors are the S16 runs that hover at 10–300 strings and then take off (step 4). That's what you'd expect if a cycle declining by drift is rescued by a faster mutant. Some of these runs do show the M28^ self-copier early.</li>
+<li>The few pi1 dimer runs that die do so late (0.89M–1.75M), after their boom, which is a different cause.</li>
 </ul>
 <p><strong>So, in your terms:</strong></p>
 <ul>
@@ -124,12 +112,8 @@ Make one pdf for each of the 3 behaviour types.</blockquote>
 <p><strong>First 10,000 steps, all runs</strong> (exploratory; same log counts as for the dimer)</p>
 <ul>
 <li><strong>P16 truncation (80 runs):</strong> every run has grown by 10k, median 256 strings. It makes about <strong>192 products per 1,000 steps</strong>, against 46 in P16's dimer condition.</li>
-<li>
-<p><strong>pi1 truncation (80):</strong> median 270, and 79 of 80 runs are above the starting 121. It makes 215 products per 1,000 steps.</p>
-</li>
-<li>
-<p><strong>For comparison, S16 copying itself</strong> in the same two conditions: median 926, and about 594 products per 1,000 steps.</p>
-</li>
+<li><strong>pi1 truncation (80):</strong> median 270, and 79 of 80 runs are above the starting 121. It makes 215 products per 1,000 steps.</li>
+<li><strong>For comparison, S16 copying itself</strong> in the same two conditions: median 926, and about 594 products per 1,000 steps.</li>
 </ul>
 <p>At about 0.5 deaths per string per 1,000 steps, P16's truncation worlds produce two to three times more than they lose. Its dimer worlds produce about as much as they lose. So the same founder, P16, is well above break-even in one cycle and at it in the other.</p>
 <p><strong>Why the truncation pair is so much faster, in simple terms</strong></p>
@@ -157,30 +141,18 @@ Make one pdf for each of the 3 behaviour types.</blockquote>
 <p><strong>How to read them:</strong></p>
 <ul>
 <li><strong>Pointers:</strong> I is black, R blue, W red and F green. Each is drawn on whichever strand it is on: side 1 on the left, side 0 on the right.</li>
-<li>
-<p><strong>Compressed stretches:</strong> these are the grey bands, with dotted lines joining the pointer positions across each band.</p>
-</li>
-<li>
-<p>A stretch counts as smooth when no pointer changes strand and R, W and F move at most one position per step.</p>
-</li>
+<li><strong>Compressed stretches:</strong> these are the grey bands, with dotted lines joining the pointer positions across each band.</li>
+<li>A stretch counts as smooth when no pointer changes strand and R, W and F move at most one position per step.</li>
 <li>Within it, I either walks forward through the label or stays inside a short loop body.</li>
 <li>Each band keeps 3 steps at each end. A note gives its length and the net moves, e.g. "238 steps, loop (I +1, R +79, W +79)".</li>
-<li>
-<p><strong>Labels:</strong> only the instructions that move a pointer to the other strand, or make R, W or F jump.</p>
-</li>
-<li>
-<p><strong>Length:</strong> each reaction compresses from about 260–300 steps to about 35 kept steps.</p>
-</li>
+<li><strong>Labels:</strong> only the instructions that move a pointer to the other strand, or make R, W or F jump.</li>
+<li><strong>Length:</strong> each reaction compresses from about 260–300 steps to about 35 kept steps.</li>
 </ul>
 <p><strong>What the pictures show:</strong> all three start the same way, with I on the partner walking through the label and then <code>$</code> moving F. They part at steps 36–50:</p>
 <ul>
 <li><strong>Dimer (I0R0W2F2):</strong> <code>&gt;</code> jumps W to the end of side 1 (16→83), and <code>$</code> puts F on side 0. The copy loop reads the partner and writes onto side 1's tail, so side 1 grows to 166. F then jumps to the partner's end, so <code>%</code> cuts off nothing.</li>
-<li>
-<p><strong>Truncated copy (I0R2W0F0):</strong> <code>&gt;</code> sends R to side 0, and P16's <code>^</code> sends it back to side 1 at position 16. <code>&gt;</code> jumps W to the partner's end. The loop copies side 1 from position 16 onto the partner's tail, and <code>%</code> releases a 67-symbol truncated copy.</p>
-</li>
-<li>
-<p><strong>Overwrite (I0R0W0F2):</strong> W is fixed on the partner at position 0, and nothing moves it. R and W run together over the partner, rewriting it over itself, so nothing new is made.</p>
-</li>
+<li><strong>Truncated copy (I0R2W0F0):</strong> <code>&gt;</code> sends R to side 0, and P16's <code>^</code> sends it back to side 1 at position 16. <code>&gt;</code> jumps W to the partner's end. The loop copies side 1 from position 16 onto the partner's tail, and <code>%</code> releases a 67-symbol truncated copy.</li>
+<li><strong>Overwrite (I0R0W0F2):</strong> W is fixed on the partner at position 0, and nothing moves it. R and W run together over the partner, rewriting it over itself, so nothing new is made.</li>
 </ul>
 <p>There's one display limitation. Pointers at the same position overlap. For example, in the truncation diagram R's short visit to side 0 sits under the W and F lines near position 0. If that matters for the document, I can offset coincident pointers more widely.</p>
 <p>The script is <code>analyses/exec_paths_compressed.py</code>.</p>
@@ -247,12 +219,8 @@ https://davidmold.github.io/smol/tango-qa/2026-12-23-exec-paths-nv/</p>
 3. T + A → T + A + T.</p>
 <ul>
 <li>All three have the same shape: <code>&gt;</code> sends R to side 0, <code>^</code> toggles it back to side 1, and W writes onto side 0's tail.</li>
-<li>
-<p>What differs is where R starts on side 1, which is where it returns to. In A + A it starts at 16, so the copy leaves out A's first 16 symbols. In both pair reactions it starts at 0, so the whole of side 1 is copied.</p>
-</li>
-<li>
-<p>I read the start positions from the traces' step-0 rows. I think they come from the binding alignment, but I haven't checked that in the code.</p>
-</li>
+<li>What differs is where R starts on side 1, which is where it returns to. In A + A it starts at 16, so the copy leaves out A's first 16 symbols. In both pair reactions it starts at 0, so the whole of side 1 is copied.</li>
+<li>I read the start positions from the traces' step-0 rows. I think they come from the binding alignment, but I haven't checked that in the code.</li>
 </ul>
 <p><strong>In-place overwrite (I0R0W0F2), 1 reaction</strong></p>
 <ul>
@@ -261,12 +229,8 @@ https://davidmold.github.io/smol/tango-qa/2026-12-23-exec-paths-nv/</p>
 <p><strong>Where the traces come from</strong></p>
 <ul>
 <li>The founder reactions use the same traces as the CEP design (<code>selfcheck.sh</code>, seed 1).</li>
-<li>
-<p>The cycle reactions come from the in vitro pair traces made by smol <code>nv_P16S16/invitro.sh</code> (<code>--compat</code>, seed 4357). All are in vitro, with binding forced and mutation off.</p>
-</li>
-<li>
-<p>I fixed one thing in the shared CEP code: the released product is now drawn starting at F's position on F's side, which is where <code>%</code> actually cuts (<code>cleave</code> in <code>src/reaction.rs</code>). Previously it was placed on W's side. This makes no difference to the earlier figures, but in A + AA the cut is on side 0 while W writes on side 1.</p>
-</li>
+<li>The cycle reactions come from the in vitro pair traces made by smol <code>nv_P16S16/invitro.sh</code> (<code>--compat</code>, seed 4357). All are in vitro, with binding forced and mutation off.</li>
+<li>I fixed one thing in the shared CEP code: the released product is now drawn starting at F's position on F's side, which is where <code>%</code> actually cuts (<code>cleave</code> in <code>src/reaction.rs</code>). Previously it was placed on W's side. This makes no difference to the earlier figures, but in A + AA the cut is on side 0 while W writes on side 1.</li>
 </ul>
 <p><strong>Sizes</strong>
 The position scale is the same in every figure, so the PDF widths differ. The dimer PDF is 10.3 in wide because both of its side-0 panels run to 166 positions, which is too wide for a portrait page at this scale. If you need it to fit a page, I can shrink that figure as a whole when placing it, or use a smaller scale for all CEP diagrams.</p>
@@ -280,18 +244,10 @@ The position scale is the same in every figure, so the PDF widths differ. The di
 <p><strong>Reading a diagram</strong></p>
 <ul>
 <li><strong>Layout:</strong> side 1 is the left panel and side 0 the right. x is symbol position, at the same scale in every panel; reaction step runs downwards. These are all I0 cases, so the code runs on side 0.</li>
-<li>
-<p><strong>Pointers:</strong> I is black, R blue, W red and F green. Each is drawn on whichever side it's on, and coincident pointers sit side by side. A circled cross marks where a pointer leaves a side, and a filled dot where it arrives.</p>
-</li>
-<li>
-<p><strong>Compressed stretches:</strong> these are the light grey bands, where no pointer changes side and R, W and F move by at most one position per step. Across a band, I is dotted while walking and dashed when in the copy loop; R, W and F are dotted.</p>
-</li>
-<li>
-<p><strong>Step axis:</strong> it shows each band's first and last step and the step of each labelled instruction. The labels on the I line are the opcodes that send a pointer to the other side or make R, W or F jump.</p>
-</li>
-<li>
-<p><strong>Strings:</strong> initial strings are above each panel and final strings below. A released product is drawn below those, starting at F, where <code>%</code> cut it.</p>
-</li>
+<li><strong>Pointers:</strong> I is black, R blue, W red and F green. Each is drawn on whichever side it's on, and coincident pointers sit side by side. A circled cross marks where a pointer leaves a side, and a filled dot where it arrives.</li>
+<li><strong>Compressed stretches:</strong> these are the light grey bands, where no pointer changes side and R, W and F move by at most one position per step. Across a band, I is dotted while walking and dashed when in the copy loop; R, W and F are dotted.</li>
+<li><strong>Step axis:</strong> it shows each band's first and last step and the step of each labelled instruction. The labels on the I line are the opcodes that send a pointer to the other side or make R, W or F jump.</li>
+<li><strong>Strings:</strong> initial strings are above each panel and final strings below. A released product is drawn below those, starting at F, where <code>%</code> cut it.</li>
 </ul>
 <p>Susan: the figures and pages say "Compressed Execution <strong>Path</strong>". Tell me if you'd rather have "Pattern" and I'll rename it throughout.</p>
 <h3>Reply of 2026-12-23 22:07 UTC</h3>

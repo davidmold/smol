@@ -31,12 +31,8 @@ Can ZymePlan be used to design conterfactuals? Eg,the two reactions that make a 
 <p><strong>Tested in smol</strong> (<code>smol-react</code>, POINTERS 2222, mutation off, 100 seeds; the binding decides which molecule executes):</p>
 <ul>
 <li><strong>P16 ⋗ Par:</strong> [P16, Par] + [Par] in 94 runs. In the other 6, the copy came out one symbol short.</li>
-<li>
-<p><strong>Par ⋗ P16:</strong> [Par, H] + [P16's code] in all 100. P16 is left as a bare head.</p>
-</li>
-<li>
-<p><strong>Par ⋗ Par:</strong> [Par, H] + [Par's code] in all 100. Par damages its own kind too.</p>
-</li>
+<li><strong>Par ⋗ P16:</strong> [Par, H] + [P16's code] in all 100. P16 is left as a bare head.</li>
+<li><strong>Par ⋗ Par:</strong> [Par, H] + [Par's code] in all 100. Par damages its own kind too.</li>
 <li><strong>P16 ⋗ P16:</strong> [P16, P16] + [P16] in 97.</li>
 </ul>
 <p><strong>ZymePlan's predictions.</strong> The interpreter, given only the two plans and smol's binding sites, gives smol's most common outcome for all four reactions, at every refinement level.</p>

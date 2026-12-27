@@ -22,47 +22,31 @@ Look particularly at the reactions occuring around the time of any obvious &quot
 <p>Summary (all exploratory):</p>
 <ul>
 <li><strong>Collapses are not strange.</strong> Die-offs and extinctions are dominated by plain copying. The strange reactions sit at takeovers and blooms.</li>
-<li>
-<p><strong>Every rare product has a clean in vitro reaction.</strong> All 27 rare or strange in vivo reactions I picked are made in vitro <em>without mutation</em>. 15 ZymePlan designs describe all of them exactly, 8 of them new.</p>
-</li>
-<li>
-<p><strong>Three strange things:</strong> sinks, where hundreds of different pairs make one product; fragment emitters; and a reaction that branches by chance without any mutation.</p>
-</li>
+<li><strong>Every rare product has a clean in vitro reaction.</strong> All 27 rare or strange in vivo reactions I picked are made in vitro <em>without mutation</em>. 15 ZymePlan designs describe all of them exactly, 8 of them new.</li>
+<li><strong>Three strange things:</strong> sinks, where hundreds of different pairs make one product; fragment emitters; and a reaction that branches by chance without any mutation.</li>
 </ul>
 <p><img alt="Number of molecules over time, with detected events and the picks" src="zpa2_series.png" /></p>
 <p><strong>1. Finding the phase changes.</strong> I scanned all 40 preliminary orig 2222 runs on aida, 12 alive at 2M and 28 extinct. From the molecule count and the most abundant species I found four kinds of event, with thresholds I chose:</p>
 <ul>
 <li><em>bloom</em>: N doubles within 50k steps (78 found);</li>
-<li>
-<p><em>die-off</em>: N halves within 50k steps (96);</p>
-</li>
-<li>
-<p><em>takeover</em>: the dominant species changes and holds for 20k steps (123);</p>
-</li>
+<li><em>die-off</em>: N halves within 50k steps (96);</li>
+<li><em>takeover</em>: the dominant species changes and holds for 20k steps (123);</li>
 <li><em>extinction</em>: the last 50k steps (28).</li>
 </ul>
 <p>For each event's window I collected every (side-1, side-0, product) triple.</p>
 <p><strong>2. Where the non-copies are.</strong> These are shares of all products in the windows of each kind, first the non-copies, then the rare classes (BA, AA, AB, BB, subB_in, subB_pre, supA, supB, other):</p>
 <ul>
 <li>takeover: 4.2% non-copies, 0.51% rare classes;</li>
-<li>
-<p>bloom: 2.9%, 0.11%;</p>
-</li>
-<li>
-<p>die-off: 2.0%, 0.10%;</p>
-</li>
+<li>bloom: 2.9%, 0.11%;</li>
+<li>die-off: 2.0%, 0.10%;</li>
 <li>extinction: 1.4%, 0.02%.</li>
 </ul>
 <p>In the extinction windows, copies are 94–99.9% of products. The reactions that rise just before the late collapses (W1_03 at 1.97M, W1_15, W1_02, W3_12, W1_05, W3_10, W1_17) are copies of new variants, not new kinds of reaction.</p>
 <p><strong>3. The picks.</strong> I took 27 triples:</p>
 <ul>
 <li>the two largest of each rare class;</li>
-<li>
-<p>the largest high-count mutA, mutB, subA_in and subA_suf;</p>
-</li>
-<li>
-<p>the top two pairs feeding each of the three biggest <em>sinks</em> (one product made by many different pairs in one window).</p>
-</li>
+<li>the largest high-count mutA, mutB, subA_in and subA_suf;</li>
+<li>the top two pairs feeding each of the three biggest <em>sinks</em> (one product made by many different pairs in one window).</li>
 </ul>
 <p>I ran each in vitro as in Step 1: mutation off, 20 seeds, both initiations, the trace written as a ZymePlan stage. That gives 33 reactions, all reproduced by their stages. Every pick's in vivo product is an in vitro outcome: the modal one in 26 picks, and a 1-in-20 outcome in one.</p>
 <p><strong>4. Designs.</strong> There are 15 designs, and all 36 cases pass against smol. These are the new ones (<code>zpa2_designs.txt</code>):</p>
@@ -78,12 +62,8 @@ regrow-all(Y, X) ≜ {X = E + D, Y = V + U} ; W -&gt; U.start ; R -&gt; E.start 
 <p>The rare classes mostly turn out to be ordinary designs applied to particular strings:</p>
 <ul>
 <li>AA, AB and BB are <code>shed</code>/<code>shedall</code>, where A's tail happens to equal A or B.</li>
-<li>
-<p>BA (W1_14) is the regrow replicase with F landing at B's start, so all of B leaves with the copy (<code>regrow-all</code>).</p>
-</li>
-<li>
-<p>W3_17's supB is <code>donateshed</code>: a tiny 3-symbol B (<code>YHO</code>) receives a whole copy of A and becomes a full-sized molecule, while A falls apart.</p>
-</li>
+<li>BA (W1_14) is the regrow replicase with F landing at B's start, so all of B leaves with the copy (<code>regrow-all</code>).</li>
+<li>W3_17's supB is <code>donateshed</code>: a tiny 3-symbol B (<code>YHO</code>) receives a whole copy of A and becomes a full-sized molecule, while A falls apart.</li>
 </ul>
 <p><strong>5. What's strange</strong></p>
 <ul>
@@ -91,12 +71,8 @@ regrow-all(Y, X) ≜ {X = E + D, Y = V + U} ; W -&gt; U.start ; R -&gt; E.start 
 <li>W1_04's 26108 is made by 1,207 different pairs, 817 of them in the 431k takeover window alone (120,662 products there).</li>
 <li>W1_14's 405077 is made by 357 pairs, and it is the species that takes over at 1.669M.</li>
 <li>These are labelled "mutA", "subA_suf" or "other", but no mutation is involved: some are made 20,000 times in a window.</li>
-<li>
-<p><strong>Fragment emitters.</strong> W1_20's 1-symbol <code>$</code> is made by 2,729 different pairs. <code>copyoffpart</code> copies and releases just B's first symbol, and most of the molecules there start with <code>$</code>. <code>pinch</code> releases 2–3 symbol bits and then regrows the tail it lost.</p>
-</li>
-<li>
-<p><strong>A chance branch with no mutation (W1_20).</strong></p>
-</li>
+<li><strong>Fragment emitters.</strong> W1_20's 1-symbol <code>$</code> is made by 2,729 different pairs. <code>copyoffpart</code> copies and releases just B's first symbol, and most of the molecules there start with <code>$</code>. <code>pinch</code> releases 2–3 symbol bits and then regrows the tail it lost.</li>
+<li><strong>A chance branch with no mutation (W1_20).</strong></li>
 <li>175720 ⋗ 175720 has the same alignment and execution path every time, up to the <code>$</code> search that places F. In 19 of 20 seeds it lands where it gives a copy; in 1 it lands 5 symbols earlier and releases <code>O%OYH</code> + A (191881) instead.</li>
 <li>In vivo that alternative is 6.5% of the pair's products (4,662 of 71,672). In vitro it is 1 in 20, and 4.4% of 1000 runs with mutation on.</li>
 <li>191881 ⋗ 126321 turns it back into 175720 (17/20) or releases <code>O%OYH</code> (3/20), so the two species form a small loop.</li>
@@ -106,12 +82,8 @@ regrow-all(Y, X) ≜ {X = E + D, Y = V + U} ; W -&gt; U.start ; R -&gt; E.start 
 <p><strong>Caveats:</strong></p>
 <ul>
 <li>The event thresholds and pick rules are mine.</li>
-<li>
-<p>There is no no-event baseline, so I've only compared kinds of event with each other.</p>
-</li>
-<li>
-<p>There are 20 seeds per in vitro reaction.</p>
-</li>
+<li>There is no no-event baseline, so I've only compared kinds of event with each other.</li>
+<li>There are 20 seeds per in vitro reaction.</li>
 <li>Unlike Step 1, I haven't compared full in vivo product distributions pair by pair.</li>
 </ul>
 <p>Page, with all the scripts and the full pick list: https://davidmold.github.io/smol/tango-qa/2026-12-27-zymeplan-analysis-zpa2/</p>
@@ -123,12 +95,8 @@ regrow-all(Y, X) ≜ {X = E + D, Y = V + U} ; W -&gt; U.start ; R -&gt; E.start 
 steps) and its most abundant species give four kinds of event, with thresholds I chose:</p>
 <ul>
 <li><em>extinction</em>: the last 50k steps before EXTINCT;</li>
-<li>
-<p><em>die-off</em>: N halves within 50k steps, from N ≥ 300;</p>
-</li>
-<li>
-<p><em>bloom</em>: N doubles within 50k steps, to N ≥ 600, after step 20k;</p>
-</li>
+<li><em>die-off</em>: N halves within 50k steps, from N ≥ 300;</li>
+<li><em>bloom</em>: N doubles within 50k steps, to N ≥ 600, after step 20k;</li>
 <li><em>takeover</em>: the most abundant species changes, and the new one stays most abundant for 20k steps.</li>
 </ul>
 <p>That gives 78 blooms, 96 die-offs, 123 takeovers and 28 extinctions, with at most 4, 4 and 6 per run, the largest
@@ -137,12 +105,8 @@ with at least 3 products was kept, with its product class (as in <code>orig2222_
 <p><strong>Where the non-copies are.</strong> These are product-weighted shares, out of all products in the windows of each kind:</p>
 <ul>
 <li>takeover: 4.2% non-copy products, 0.51% rare classes</li>
-<li>
-<p>bloom: 2.9%, 0.11%</p>
-</li>
-<li>
-<p>die-off: 2.0%, 0.10%</p>
-</li>
+<li>bloom: 2.9%, 0.11%</li>
+<li>die-off: 2.0%, 0.10%</li>
 <li>extinction: 1.4%, 0.02%</li>
 </ul>
 <p>A non-copy is anything but eqA/eqB. The rare classes are BA, AA, AB, BB, subB_in, subB_pre, supA, supB and other.</p>
@@ -155,135 +119,59 @@ of reaction. The strange reactions are at takeovers and blooms.</p>
 exploratory). There are 27 triples:</p>
 <ul>
 <li>the two largest of each rare class (in different runs where possible);</li>
-<li>
-<p>the largest mutA, mutB, subA_in and subA_suf;</p>
-</li>
-<li>
-<p>for the three largest <em>sinks</em> (a product made by ≥ 5 different pairs in one window), the two pairs that make most
-  of it.</p>
-</li>
+<li>the largest mutA, mutB, subA_in and subA_suf;</li>
+<li>for the three largest <em>sinks</em> (a product made by ≥ 5 different pairs in one window), the two pairs that make most
+  of it.</li>
 </ul>
 <p>Each pick is listed as class, then event, then products in that window / in the whole run:</p>
 <ul>
-<li>
-<h1>1 W1_14 BA, takeover 1.669M, 7 / 17</h1>
-</li>
-<li>
-<h1>2 W1_08 AA, bloom 0.721M, 9 / 9</h1>
-</li>
-<li>
-<h1>3 W1_06 AA (self), takeover 1.482M, 5 / 5</h1>
-</li>
-<li>
-<h1>4 W3_12 AB, bloom 0.483M, 110 / 113</h1>
-</li>
-<li>
-<h1>5 W1_03 AB, die-off 1.792M, 16 / 25</h1>
-</li>
-<li>
-<h1>6 W3_11 BB, die-off 0.687M, 745 / 745</h1>
-</li>
-<li>
-<h1>7 W1_04 BB, takeover 1.834M, 578 / 739</h1>
-</li>
-<li>
-<h1>8 W1_20 subB_in, bloom 1.461M, 46 / 52</h1>
-</li>
-<li>
-<h1>9 W1_08 subB_in, die-off 0.607M, 22 / 22</h1>
-</li>
-<li>
-<h1>10 W3_07 subB_pre, bloom 0.068M, 5,426 / 5,426</h1>
-</li>
-<li>
-<h1>11 W1_02 subB_pre, bloom 0.050M, 705 / 854</h1>
-</li>
-<li>
-<h1>12 W1_20 supA (self), die-off 1.172M, 4,662 / 5,382</h1>
-</li>
-<li>
-<h1>13 W1_09 supA, bloom 0.995M, 243 / 257</h1>
-</li>
-<li>
-<h1>14 W3_17 supB, takeover 0.468M, 549 / 639</h1>
-</li>
-<li>
-<h1>15 W1_20 supB, die-off 1.172M, 487 / 564</h1>
-</li>
-<li>
-<h1>16 W1_04 other (self), takeover 0.431M, 9,636 / 30,991</h1>
-</li>
-<li>
-<h1>17 W1_20 other, takeover 1.412M, 480 / 480</h1>
-</li>
-<li>
-<h1>18 W1_04 mutA, takeover 0.431M, 21,887 / 75,240</h1>
-</li>
-<li>
-<h1>19 W3_07 mutB, die-off 0.433M, 1,501 / 2,101</h1>
-</li>
-<li>
-<h1>20 W1_20 subA_in, takeover 1.412M, 1,495 / 1,495</h1>
-</li>
-<li>
-<h1>21 W3_07 subA_suf (self), bloom 0.068M, 11,151 / 16,077</h1>
-</li>
-<li>
-<h1>22, #23 W1_04 sink 26108 (mutA, subA_suf), takeover 0.431M, 17,201 / 58,398 and 10,884 / 34,458</h1>
-</li>
-<li>
-<h1>24, #25 W1_20 sink "$" (subA_pre), bloom 1.682M, 1,074 / 5,556 and 961 / 1,141</h1>
-</li>
-<li>
-<h1>26, #27 W1_14 sink 405077 (mutA), takeover 1.669M, 16,654 / 54,496 and 2,223 / 5,987</h1>
-</li>
+<li>#1 W1_14 BA, takeover 1.669M, 7 / 17</li>
+<li>#2 W1_08 AA, bloom 0.721M, 9 / 9</li>
+<li>#3 W1_06 AA (self), takeover 1.482M, 5 / 5</li>
+<li>#4 W3_12 AB, bloom 0.483M, 110 / 113</li>
+<li>#5 W1_03 AB, die-off 1.792M, 16 / 25</li>
+<li>#6 W3_11 BB, die-off 0.687M, 745 / 745</li>
+<li>#7 W1_04 BB, takeover 1.834M, 578 / 739</li>
+<li>#8 W1_20 subB_in, bloom 1.461M, 46 / 52</li>
+<li>#9 W1_08 subB_in, die-off 0.607M, 22 / 22</li>
+<li>#10 W3_07 subB_pre, bloom 0.068M, 5,426 / 5,426</li>
+<li>#11 W1_02 subB_pre, bloom 0.050M, 705 / 854</li>
+<li>#12 W1_20 supA (self), die-off 1.172M, 4,662 / 5,382</li>
+<li>#13 W1_09 supA, bloom 0.995M, 243 / 257</li>
+<li>#14 W3_17 supB, takeover 0.468M, 549 / 639</li>
+<li>#15 W1_20 supB, die-off 1.172M, 487 / 564</li>
+<li>#16 W1_04 other (self), takeover 0.431M, 9,636 / 30,991</li>
+<li>#17 W1_20 other, takeover 1.412M, 480 / 480</li>
+<li>#18 W1_04 mutA, takeover 0.431M, 21,887 / 75,240</li>
+<li>#19 W3_07 mutB, die-off 0.433M, 1,501 / 2,101</li>
+<li>#20 W1_20 subA_in, takeover 1.412M, 1,495 / 1,495</li>
+<li>#21 W3_07 subA_suf (self), bloom 0.068M, 11,151 / 16,077</li>
+<li>#22, #23 W1_04 sink 26108 (mutA, subA_suf), takeover 0.431M, 17,201 / 58,398 and 10,884 / 34,458</li>
+<li>#24, #25 W1_20 sink "$" (subA_pre), bloom 1.682M, 1,074 / 5,556 and 961 / 1,141</li>
+<li>#26, #27 W1_14 sink 405077 (mutA), takeover 1.669M, 16,654 / 54,496 and 2,223 / 5,987</li>
 </ul>
 <p><strong>In vitro</strong> (<code>zpa2_explore.py</code>, reusing <code>zpa1_explore</code>). The method is as in Step 1: <code>--pointers 2222</code>, mutation off,
 binding forced, 20 seeds, and the initiations in which side 1 executes on side 0. That gives 33 reactions, 6 picks
 with both initiations. 31 have one outcome in all 20 seeds. W1_20's #12 (19/1) and #15 (17/3, and 18/2 for the other
 initiation) have two. Every reaction's trace, written as one concrete ZymePlan stage, reproduces smol. <strong>Every pick's
-in vivo product is made in vitro without mutation</strong>: by the modal outcome in 26 picks, and by the 1-in-20 outcome in</p>
-<h1>12.</h1>
+in vivo product is made in vitro without mutation</strong>: by the modal outcome in 26 picks, and by the 1-in-20 outcome in
+#12.</p>
 <p><strong>Designs</strong> (<code>zpa2_designs.txt</code>, checked by <code>zpa2_designs.py</code>). There are 15 designs, 7 of them unchanged from Step 1.
 All 36 cases (33 reactions plus the 3 minority outcomes) give smol's outcome exactly.</p>
 <ul>
 <li><code>copyoff</code>: #12 (19/20)</li>
-<li>
-<p><code>copyoffpart</code> (new: copy and release only B's part S): #10, #11 (both initiations), #19, #20 (both), #21, #24, #25</p>
-</li>
-<li>
-<p><code>graft</code> (new: the cut falls inside the copy, so A keeps the copy's head): #2</p>
-</li>
-<li>
-<p><code>spit2</code> (new: copies from B and then from A, released together): #9</p>
-</li>
-<li>
-<p><code>shed</code>: #6, #7 (both), #12 (1/20)</p>
-</li>
-<li>
-<p><code>shedall</code>: #3, #4, #5</p>
-</li>
-<li>
-<p><code>shedover</code> (new: B is copied over the start of A's tail, then A sheds): #15 (both initiations, both outcomes)</p>
-</li>
-<li>
-<p><code>pinch</code> (new: A sheds its tail with a bit of B on it, then regrows the tail from B): #8, #17</p>
-</li>
-<li>
-<p><code>donateshed</code> (new: A copies itself onto B's end, then sheds its own tail): #14</p>
-</li>
-<li>
-<p><code>retailpart</code>: #13 (B initiates)</p>
-</li>
-<li>
-<p><code>regrow</code>: #18, #22, #27; <code>regrow-onto</code>: #26; <code>regrow-over</code>: #16</p>
-</li>
-<li>
-<p><code>regrow-over-onto</code> (new): #23 (B initiates)</p>
-</li>
-<li>
-<p><code>regrow-all</code> (new: as regrow, but F is put at B's start, so all of B goes with the copy): #1</p>
-</li>
+<li><code>copyoffpart</code> (new: copy and release only B's part S): #10, #11 (both initiations), #19, #20 (both), #21, #24, #25</li>
+<li><code>graft</code> (new: the cut falls inside the copy, so A keeps the copy's head): #2</li>
+<li><code>spit2</code> (new: copies from B and then from A, released together): #9</li>
+<li><code>shed</code>: #6, #7 (both), #12 (1/20)</li>
+<li><code>shedall</code>: #3, #4, #5</li>
+<li><code>shedover</code> (new: B is copied over the start of A's tail, then A sheds): #15 (both initiations, both outcomes)</li>
+<li><code>pinch</code> (new: A sheds its tail with a bit of B on it, then regrows the tail from B): #8, #17</li>
+<li><code>donateshed</code> (new: A copies itself onto B's end, then sheds its own tail): #14</li>
+<li><code>retailpart</code>: #13 (B initiates)</li>
+<li><code>regrow</code>: #18, #22, #27; <code>regrow-onto</code>: #26; <code>regrow-over</code>: #16</li>
+<li><code>regrow-over-onto</code> (new): #23 (B initiates)</li>
+<li><code>regrow-all</code> (new: as regrow, but F is put at B's start, so all of B goes with the copy): #1</li>
 </ul>
 <p><strong>Mutation and overwriting</strong> (<code>zpa2_explore.py</code>, 1000 runs per pick at <code>--mutate 0.0002 --compat</code>). No pick needs
 mutation. Paths change after I runs code written in the same reaction in 13–33 of 1000 runs, and only in reactions
@@ -308,9 +196,7 @@ overwrites a symbol with a different one, one symbol, as in Step 1.</p>
   1 (<code>shed</code>, releasing <code>O%OYH</code> + A = 191881).</li>
 <li>In vivo, 4,662 of the pair's 71,672 products in the window (6.5%) are 191881. In vitro it is 1 of 20 unmutated
     seeds, and 44 of 1000 with mutation on (4.4%), all from the unmutated alternative.</li>
-<li>
-<h1>15 (191881 ⋗ 126321, <code>shedover</code>) turns 191881 back into 175720 (17/20) or releases <code>O%OYH</code> (3/20).</h1>
-</li>
+<li>#15 (191881 ⋗ 126321, <code>shedover</code>) turns 191881 back into 175720 (17/20) or releases <code>O%OYH</code> (3/20).</li>
 <li>In ZymePlan these are one design with a different choice of split, chosen by the implementation run to run. This
     is the "choice" parked in Step 1, here caused by a search rather than by the binding.</li>
 </ul>

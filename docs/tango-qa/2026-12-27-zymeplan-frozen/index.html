@@ -29,18 +29,10 @@ Freeze this version as the definition of ZymePlan language (for now)</blockquote
 <p>ZymePlan is now <strong>frozen</strong> at this version until you say otherwise. The definition is <code>zymeplan_definition.md</code> (attached and on the page). It contains:</p>
 <ul>
 <li>the grammar</li>
-<li>
-<p>the name rules the static check enforces</p>
-</li>
-<li>
-<p>the meaning of every construct in plain English</p>
-</li>
-<li>
-<p>the parasite example, with its check against smol</p>
-</li>
-<li>
-<p>the parked items</p>
-</li>
+<li>the name rules the static check enforces</li>
+<li>the meaning of every construct in plain English</li>
+<li>the parasite example, with its check against smol</li>
+<li>the parked items</li>
 </ul>
 <p>Nothing else has changed. The frozen interpreter is <code>zymeplan_zp10.py</code>. Both example files pass the static check. The parasite example still gives smol's most common outcome at every stage: 94/100 seeds for P16 ⋗ PAR and 100/100 for PAR ⋗ P16. All of this is exploratory.</p>
 <p><strong>The frozen grammar:</strong></p>
@@ -66,18 +58,10 @@ Freeze this version as the definition of ZymePlan language (for now)</blockquote
 <p><strong>Parked, so not in the frozen language:</strong></p>
 <ul>
 <li>part parameters</li>
-<li>
-<p>a "first occurrence" fact</p>
-</li>
-<li>
-<p><code>.init</code></p>
-</li>
-<li>
-<p>the region-copy shorthand</p>
-</li>
-<li>
-<p>a header or pragma for variants</p>
-</li>
+<li>a "first occurrence" fact</li>
+<li><code>.init</code></li>
+<li>the region-copy shorthand</li>
+<li>a header or pragma for variants</li>
 <li>a ZymeCode grammar, and a translation between ZymeCode and ZymePlan</li>
 </ul>
 <p>Until a ZymeCode exists, the older checks against smol's own code (C2–C5) stay on the ZP Step 5 form.</p>

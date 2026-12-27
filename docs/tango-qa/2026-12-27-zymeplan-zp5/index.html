@@ -36,12 +36,8 @@ end
 <p><strong>How to read it</strong></p>
 <ul>
 <li><strong>Each line is one reaction.</strong> <code>P16 ⋗ PAR ≜ copyoff(A, B)</code> says that in the reaction where P16 is A (side 1) and PAR is B (side 0), the plan is <code>copyoff(A, B)</code>: copy B onto the end of A and cut the copy off.</li>
-<li>
-<p><strong>Inside each plan, A and B are that reaction's two strands,</strong> as everywhere in ZymePlan.</p>
-</li>
-<li>
-<p><strong>Molecule names follow ZymeSpec</strong> (upper case and digits), so Par is written PAR. They can't be A, B, R, W, F or I.</p>
-</li>
+<li><strong>Inside each plan, A and B are that reaction's two strands,</strong> as everywhere in ZymePlan.</li>
+<li><strong>Molecule names follow ZymeSpec</strong> (upper case and digits), so Par is written PAR. They can't be A, B, R, W, F or I.</li>
 <li><strong>Every ordered pair appears exactly once.</strong> That's either <code>X ⋗ Y ≜ plan</code>, or <code>X ▶ Y</code> when the pair doesn't bind with X as A. Note that <code>X ⋗ X ≜ skip</code> (binds, nothing happens) is not the same as <code>X ▶ X</code> (doesn't bind).</li>
 </ul>
 <p><strong>Grammar</strong></p>
@@ -52,12 +48,8 @@ end
 <p><strong>Check</strong> (<code>zp5_table.py</code>)</p>
 <ul>
 <li>I ran each line's plan on the two strings, using smol's binding sites. It gave smol's most common outcome for all four reactions, which smol produced in 97, 94, 100 and 100 of 100 seeds.</li>
-<li>
-<p>ZymeSpec evaluated on the table gives <code>parasitic(Par, P16)</code> and <code>virulent(Par, P16)</code>, as in ZP Step 3.</p>
-</li>
-<li>
-<p>A table that leaves out a pair is rejected.</p>
-</li>
+<li>ZymeSpec evaluated on the table gives <code>parasitic(Par, P16)</code> and <code>virulent(Par, P16)</code>, as in ZP Step 3.</li>
+<li>A table that leaves out a pair is rejected.</li>
 </ul>
 <p><strong>A second example:</strong> a hypercycle pair. It parses, but I haven't realised it as strings yet.</p>
 <pre><code>table hypercycle-pair
@@ -114,12 +106,8 @@ end
 <p><strong>Checks</strong> (<code>zp5_example.py</code>, exploratory). Every level of both chains gives smol's modal outcome: replicase matches 94/100 seeds of P16 ⋗ PAR and virulent matches 100/100 of PAR ⋗ P16. ZymeSpec on the table gives:</p>
 <ul>
 <li>parasitic(PAR, P16): true</li>
-<li>
-<p>virulent(PAR, P16): true</p>
-</li>
-<li>
-<p>repl(P16, P16) and repl(PAR, PAR): undetermined, because those pairs are left out</p>
-</li>
+<li>virulent(PAR, P16): true</li>
+<li>repl(P16, P16) and repl(PAR, PAR): undetermined, because those pairs are left out</li>
 <li>hypercycle(P16, PAR): false, already settled because PAR doesn't replicate P16</li>
 </ul>
 <p>So leaving out the self-pairs costs nothing for the properties we care about here.</p>
@@ -144,12 +132,8 @@ end
   copyoff(A, B). Inside each plan, A and B are the two strands of that reaction, as everywhere in ZymePlan.</li>
 <li>Molecule names are ZymeSpec names (upper case and digits; so Par is written PAR). They may not be A, B, R, W, F
   or I.</li>
-<li>
-<p>Static rule: every ordered pair of the table's molecules appears exactly once, as ⋗ with a plan or as ▶. (Superseded below: a pair may now be left out, meaning unspecified.)</p>
-</li>
-<li>
-<p>ZymeSpec network properties are evaluated on the table's outcomes.</p>
-</li>
+<li>Static rule: every ordered pair of the table's molecules appears exactly once, as ⋗ with a plan or as ▶. (Superseded below: a pair may now be left out, meaning unspecified.)</li>
+<li>ZymeSpec network properties are evaluated on the table's outcomes.</li>
 <li><code>X ⋗ X ≜ skip</code> (binds, nothing happens) differs from <code>X ▶ X</code> (no binding).</li>
 </ul>
 <p>Check (<code>zp5_table.py</code>): each entry's plan run on the two strings, with smol's binding sites, gives smol's modal

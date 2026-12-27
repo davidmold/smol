@@ -53,62 +53,34 @@ Notation here: I use &lt;production_name&gt; to denote productions, &quot;litera
 <p><strong>What I did with each item:</strong></p>
 <ul>
 <li><strong>head:</strong> made. The extra components after <code>;</code> are never pairs in any published definition (<code>gain(A ⋗ B; Z)</code>, <code>conv-maintained(Y; S)</code>, <code>self-provisioned(X; C)</code>). I added the missing closing <code>)</code>.</li>
-<li>
-<p><strong>reactants as one pair or a list of names:</strong> made. One definition needs rewriting: <code>hyperparasite(H ♦ P ♦ R)</code> becomes <code>hyperparasite(H, P, R)</code>. That loses nothing, since ♦ is only a visual cue. <code>autocat(S)</code> already fits.</p>
-</li>
-<li>
-<p><strong>apply is the same as head:</strong> made, and renamed to <code>&lt;prop&gt;</code>. It is used both as the head and as an atom of a formula.</p>
-</li>
-<li>
-<p><strong>formula:</strong> made. For the parser, the unexpanded predicate over formulas is ¬ ∧ ∨ XOR ⇒ ≡, parentheses, and <code>∀/∃ names ∈ name : formula</code> (as in <code>conv-maintained</code>).</p>
-</li>
-<li>
-<p><strong>reaction folding in no-bind:</strong> made. The static rules are:</p>
-</li>
+<li><strong>reactants as one pair or a list of names:</strong> made. One definition needs rewriting: <code>hyperparasite(H ♦ P ♦ R)</code> becomes <code>hyperparasite(H, P, R)</code>. That loses nothing, since ♦ is only a visual cue. <code>autocat(S)</code> already fits.</li>
+<li><strong>apply is the same as head:</strong> made, and renamed to <code>&lt;prop&gt;</code>. It is used both as the head and as an atom of a formula.</li>
+<li><strong>formula:</strong> made. For the parser, the unexpanded predicate over formulas is ¬ ∧ ∨ XOR ⇒ ≡, parentheses, and <code>∀/∃ names ∈ name : formula</code> (as in <code>conv-maintained</code>).</li>
+<li><strong>reaction folding in no-bind:</strong> made. The static rules are:</li>
 <li><code>▶</code> never takes an outcome;</li>
 <li><code>♦</code> appears only in a <code>&lt;prop&gt;</code>;</li>
 <li><code>A ⋗ B</code> with no outcome means "binds as string1", so <code>react(A ⋗ B) ≜ A ⋗ B</code>.</li>
-<li>
-<p><strong>outcome with an explicit <code>+</code>:</strong> made. Everything is still expressible, but wordier:</p>
-</li>
-<li>
-<p>S&amp;H's no-product (eqn 21) becomes <code>A ⋗ B → [A′, B′] + [ ]</code>;</p>
-</li>
+<li><strong>outcome with an explicit <code>+</code>:</strong> made. Everything is still expressible, but wordier:</li>
+<li>S&amp;H's no-product (eqn 21) becomes <code>A ⋗ B → [A′, B′] + [ ]</code>;</li>
 <li>examples such as <code>[A, B, B]</code> become <code>[A, B] + [B]</code>;</li>
 <li>each conjunct of conversion-coupled becomes <code>X ⋗ X → [X, Y] + [X]</code>.</li>
-<li>
-<p><strong><code>&lt;rnames&gt;</code>:</strong> fixed. As written, <code>{ "," &lt;rname&gt; }</code> starts with a comma, so I made it <code>&lt;rname&gt; { "," &lt;rname&gt; }</code> and let <code>&lt;prod_list&gt;</code> allow <code>[ ]</code>.</p>
-</li>
-<li>
-<p><strong><code>⊥</code> as a name:</strong> made. A static rule allows it only as one of the first two names of an outcome.</p>
-</li>
+<li><strong><code>&lt;rnames&gt;</code>:</strong> fixed. As written, <code>{ "," &lt;rname&gt; }</code> starts with a comma, so I made it <code>&lt;rname&gt; { "," &lt;rname&gt; }</code> and let <code>&lt;prod_list&gt;</code> allow <code>[ ]</code>.</li>
+<li><strong><code>⊥</code> as a name:</strong> made. A static rule allows it only as one of the first two names of an outcome.</li>
 </ul>
 <p><strong>One small suggestion.</strong> Make the <code>+ &lt;prod_list&gt;</code> optional, with a missing list meaning <code>[ ]</code>. That is exactly S&amp;H's eqn 21, and it reads better.</p>
 <p><strong>Definitions that fit neither form.</strong> I'd like your view on whether these are needed.</p>
 <ul>
 <li><code>carries(B; A) ≜ ∃U: B = U·A</code> (Step 9) is a pure string predicate with no reaction. It could be allowed if a body may be just <code>where</code> and a predicate.</li>
-<li>
-<p><code>synth(A ⋗ B)</code> and <code>intact(A ⋗ B; Z)</code> (Step 9) were written without a reaction pattern. They fit once one is added: <code>A ⋗ B → [A′, B′] + L where …</code>.</p>
-</li>
-<li>
-<p><code>net(A ⋗ B)</code> is a function (a multiset), not a property. I'd move it into the <code>where</code> predicate language.</p>
-</li>
+<li><code>synth(A ⋗ B)</code> and <code>intact(A ⋗ B; Z)</code> (Step 9) were written without a reaction pattern. They fit once one is added: <code>A ⋗ B → [A′, B′] + L where …</code>.</li>
+<li><code>net(A ⋗ B)</code> is a function (a multiset), not a property. I'd move it into the <code>where</code> predicate language.</li>
 </ul>
 <p><strong>Possible in Step 11 but not in Step 12:</strong></p>
 <ul>
 <li><strong>Several pairs, or a pair mixed with names, in the reactants.</strong> For example, a relation between two reactions, <code>same-outcome(A ⋗ B, C ⋗ D)</code>, or <code>hyperparasite(H ♦ P, P ♦ R)</code>. Nothing published uses this.</li>
-<li>
-<p><strong>A pair among the extras</strong>, e.g. <code>gain-from(Z; A ⋗ B)</code>. Not used.</p>
-</li>
-<li>
-<p><strong>Outcomes without <code>+</code></strong>, <code>[A′, B′]</code> and <code>[A, B, C]</code>. These are used throughout S&H; the suggestion above covers them.</p>
-</li>
-<li>
-<p><strong>More than one <code>+</code></strong>, e.g. <code>[A′, B′] + L + [B]</code> ("B is the last product"). Not used anywhere, and order within L hasn't mattered so far.</p>
-</li>
-<li>
-<p><strong>Quantifiers and connectives as explicit productions.</strong> Step 12 can express the same things through the unexpanded predicate.</p>
-</li>
+<li><strong>A pair among the extras</strong>, e.g. <code>gain-from(Z; A ⋗ B)</code>. Not used.</li>
+<li><strong>Outcomes without <code>+</code></strong>, <code>[A′, B′]</code> and <code>[A, B, C]</code>. These are used throughout S&H; the suggestion above covers them.</li>
+<li><strong>More than one <code>+</code></strong>, e.g. <code>[A′, B′] + L + [B]</code> ("B is the last product"). Not used anywhere, and order within L hasn't mattered so far.</li>
+<li><strong>Quantifiers and connectives as explicit productions.</strong> Step 12 can express the same things through the unexpanded predicate.</li>
 </ul>
 <h2>The grammar at this step (from <code>analyses/zymespec_steps.md</code>)</h2>
 <h2>Step 12 (26 Dec 2026): Susan's simplifications, with fixes</h2>

@@ -33,64 +33,36 @@ Open choices:
 <p><strong>About A: you're right, it was inconsistent.</strong> <code>A.end</code> meant the strand as it is now, but <code>|A|</code> and the splits meant the starting contents. The fix follows Morgan's convention for initial values (x₀):</p>
 <ul>
 <li><code>A</code> and <code>B</code> are always the strands now.</li>
-<li>
-<p><code>A₀</code> and <code>B₀</code> are what they held when the reaction began. So ZymeSpec's <code>A</code> is ZymePlan's <code>A₀</code>, and ZymeSpec's <code>A′</code> is <code>A</code> when the plan finishes.</p>
-</li>
-<li>
-<p><code>A.end</code> is where A ends now, and <code>A.|A₀|</code> is where it ended at the start. <code>end0</code> is gone.</p>
-</li>
+<li><code>A₀</code> and <code>B₀</code> are what they held when the reaction began. So ZymeSpec's <code>A</code> is ZymePlan's <code>A₀</code>, and ZymeSpec's <code>A′</code> is <code>A</code> when the plan finishes.</li>
+<li><code>A.end</code> is where A ends now, and <code>A.|A₀|</code> is where it ended at the start. <code>end0</code> is gone.</li>
 <li>The swap design shows why this matters. After the first copy, A has grown, so its second move has to say <code>B.|A₀|</code>.</li>
 </ul>
 <p><strong>What each step means</strong>
 Declarative (in braces, a statement of what is true; it changes nothing, and if it is false the plan is wrong for that case):</p>
 <ul>
 <li><code>{W = A.end}</code>: W is on A, at its end.</li>
-<li>
-<p><code>{R on B}</code>: R is somewhere on B.</p>
-</li>
-<li>
-<p><code>{B.end = past OYHOB from B.start}</code>: the first OYHOB in B ends at B's end.</p>
-</li>
+<li><code>{R on B}</code>: R is somewhere on B.</li>
+<li><code>{B.end = past OYHOB from B.start}</code>: the first OYHOB in B ends at B's end.</li>
 <li><code>{A = B·V}</code>: A is B followed by some string, called V from here on.</li>
 </ul>
 <p>Procedural, with verbs taken from the opcodes' names:</p>
 <ul>
 <li><code>move W to A.end, F to A.k</code>: put the pointers there by a route not yet given. This is the abstract step. Refining the plan replaces it with concrete steps plus an assertion of where the pointers ended up.</li>
-<li>
-<p><code>move R to F</code>: R jumps to F's position, changing strand if needed (opcode <code>&gt;</code>).</p>
-</li>
-<li>
-<p><code>toggle R</code>: R changes strand (opcode <code>^</code>).</p>
-</li>
-<li>
-<p><code>search OYHOB</code>: F goes to just past the first OYHOB on its strand. Plain <code>search</code> sends F to the instruction pointer (opcode <code>$</code>).</p>
-</li>
-<li>
-<p><code>copy to B.end</code>, <code>copy through OYHOB</code>, plain <code>copy</code>: copy one symbol at a time from R to W until R reaches the stop. Plain <code>copy</code> stops at the end of R's strand (opcode <code>=</code> in a loop).</p>
-</li>
-<li>
-<p><code>cleave</code>: cut F's strand at F, and the tail leaves as a product (opcode <code>%</code>).</p>
-</li>
-<li>
-<p><code>skip</code>: do nothing.
-A plan counts as concrete once it has no abstract moves left.</p>
-</li>
+<li><code>move R to F</code>: R jumps to F's position, changing strand if needed (opcode <code>&gt;</code>).</li>
+<li><code>toggle R</code>: R changes strand (opcode <code>^</code>).</li>
+<li><code>search OYHOB</code>: F goes to just past the first OYHOB on its strand. Plain <code>search</code> sends F to the instruction pointer (opcode <code>$</code>).</li>
+<li><code>copy to B.end</code>, <code>copy through OYHOB</code>, plain <code>copy</code>: copy one symbol at a time from R to W until R reaches the stop. Plain <code>copy</code> stops at the end of R's strand (opcode <code>=</code> in a loop).</li>
+<li><code>cleave</code>: cut F's strand at F, and the tail leaves as a product (opcode <code>%</code>).</li>
+<li><code>skip</code>: do nothing.
+A plan counts as concrete once it has no abstract moves left.</li>
 </ul>
 <p><strong>Your other items</strong></p>
 <ul>
 <li>1: braces kept.</li>
-<li>
-<p>2: I agree. Declarative steps are now pure predicates, and placing pointers is always a procedural <code>move</code>.</p>
-</li>
-<li>
-<p>3: no shorthand. I've noted it in case it becomes relevant later.</p>
-</li>
-<li>
-<p>5: the verbs are now <code>search</code>, <code>move</code>, <code>toggle</code>, <code>copy</code>, <code>cleave</code>. For "move", the abstract <code>move X to &lt;place&gt;</code> generalises the opcode, which is always <code>move X to F</code>. Refining therefore means: search to put F at the place, then <code>move X to F</code>. I think that makes "move" a good fit, but it's your call.</p>
-</li>
-<li>
-<p>6: POINTERS is not in the language; I've noted that a header or pragma may be needed for variants.</p>
-</li>
+<li>2: I agree. Declarative steps are now pure predicates, and placing pointers is always a procedural <code>move</code>.</li>
+<li>3: no shorthand. I've noted it in case it becomes relevant later.</li>
+<li>5: the verbs are now <code>search</code>, <code>move</code>, <code>toggle</code>, <code>copy</code>, <code>cleave</code>. For "move", the abstract <code>move X to &lt;place&gt;</code> generalises the opcode, which is always <code>move X to F</code>. Refining therefore means: search to put F at the place, then <code>move X to F</code>. I think that makes "move" a good fit, but it's your call.</li>
+<li>6: POINTERS is not in the language; I've noted that a header or pragma may be needed for variants.</li>
 </ul>
 <p><strong>Item 7, the shared search rule for you to decide.</strong> Every tag place would be written <code>past T from p</code>: just after the first T at or after p, on p's strand. The two verbs would then differ only in where the search starts:</p>
 <ul>
@@ -102,19 +74,11 @@ Assertions always write the starting point.</li>
 <p><strong>Checks</strong> (<code>zymeplan_check.py</code>), the same suite as ZP Step 1:</p>
 <ul>
 <li>All 43 definitions parse.</li>
-<li>
-<p>All 15,851 decompiled programs give the same end state as before.</p>
-</li>
-<li>
-<p>The 6 founders in all 81 conditions: 324 the same, 162 decline in both versions, none differ.</p>
-</li>
-<li>
-<p>All 3 refinement chains reach smol's end state at every level.</p>
-</li>
-<li>
-<p>The 33 catalogue designs agree on 434,210 cases.
-Because assertions now only state, running chain 1 in chain 2's conditions makes the code-plus-assertions level fail at <code>{W = A.end, …}</code>. That is the intended behaviour: the assertion catches that the code doesn't do what the design says in those conditions.</p>
-</li>
+<li>All 15,851 decompiled programs give the same end state as before.</li>
+<li>The 6 founders in all 81 conditions: 324 the same, 162 decline in both versions, none differ.</li>
+<li>All 3 refinement chains reach smol's end state at every level.</li>
+<li>The 33 catalogue designs agree on 434,210 cases.
+Because assertions now only state, running chain 1 in chain 2's conditions makes the code-plus-assertions level fail at <code>{W = A.end, …}</code>. That is the intended behaviour: the assertion catches that the code doesn't do what the design says in those conditions.</li>
 </ul>
 <p>I've kept the ZP Step 1 files as <code>zymeplan_zp1.py</code>, <code>zymeplan_programs_zp1.txt</code> and <code>zymeplan_check_zp1.py</code>.</p>
 <p>Files sent with this reply (copies, as they are now): <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>, <a href="zymeplan_programs_zp3.txt"><code>zymeplan_programs_zp3.txt</code></a>, <a href="zymeplan_zp2.py"><code>zymeplan_zp2.py</code></a>.</p>
@@ -172,49 +136,29 @@ Because assertions now only state, running chain 1 in chain 2's conditions makes
 <p>Declarative (an assertion; it changes nothing; if it is false the plan is wrong for this case)</p>
 <ul>
 <li><code>{W = A.end}</code>: W is on strand A, at its end.</li>
-<li>
-<p><code>{R on B}</code>: R is on strand B (anywhere).</p>
-</li>
-<li>
-<p><code>{B.end = past OYHOB from B.start}</code>: the first OYHOB in B is at B's end.</p>
-</li>
-<li>
-<p><code>{A = B·V}</code>: strand A is B followed by some string, called V from here on.</p>
-</li>
-<li>
-<p>Several facts in one pair of braces: all of them hold.</p>
-</li>
+<li><code>{R on B}</code>: R is on strand B (anywhere).</li>
+<li><code>{B.end = past OYHOB from B.start}</code>: the first OYHOB in B is at B's end.</li>
+<li><code>{A = B·V}</code>: strand A is B followed by some string, called V from here on.</li>
+<li>Several facts in one pair of braces: all of them hold.</li>
 </ul>
 <p>Procedural</p>
 <ul>
 <li><code>move W to A.end, F to A.k</code>: put W at the end of A and F at place k of A, by some route not yet given (an
   abstract step; places are worked out before anything moves). Refining the plan replaces it with concrete steps,
   and the assertion <code>{W = A.end, F = A.k}</code> records that they did the job.</li>
-<li>
-<p><code>move R to F</code>: R jumps to where F is, changing strand if F is on the other one (opcode <code>&gt;</code>).</p>
-</li>
-<li>
-<p><code>toggle R</code>: R changes strand, keeping its place on each strand (opcode <code>^</code>).</p>
-</li>
+<li><code>move R to F</code>: R jumps to where F is, changing strand if F is on the other one (opcode <code>&gt;</code>).</li>
+<li><code>toggle R</code>: R changes strand, keeping its place on each strand (opcode <code>^</code>).</li>
 <li><code>search OYHOB</code>: F moves to just past the first OYHOB on its strand (opcode <code>$</code>, written with the tag it finds,
   the complement of the code's label). If there is none, F goes to the start of its strand (Step 5's model of
   <code>$Z</code>, validated against smol for these founders). <code>search</code> with no tag: F goes to the instruction pointer.</li>
 <li><code>copy to B.end</code>: copy symbols one at a time from R to W, both moving on, until R reaches B.end (worked out when
   the copy starts; it must be on R's strand). <code>copy through OYHOB</code>: until R is just past the next OYHOB
   (= <code>copy to past OYHOB from R</code>). <code>copy</code>: until R reaches the end of its strand. (Opcode <code>=</code> in a loop.)</li>
-<li>
-<p><code>cleave</code>: cut F's strand at F; the part after F leaves as a product (opcode <code>%</code>).</p>
-</li>
-<li>
-<p><code>skip</code>: do nothing.</p>
-</li>
-<li>
-<p><code>name(args)</code>: the named plan (its first, most abstract form) with the arguments filled in.</p>
-</li>
-<li>
-<p><code>p ⊑ q</code>: q refines p, here meaning q reaches the same end state on the test cases. A plan is concrete when it has
-  no abstract <code>move</code>.</p>
-</li>
+<li><code>cleave</code>: cut F's strand at F; the part after F leaves as a product (opcode <code>%</code>).</li>
+<li><code>skip</code>: do nothing.</li>
+<li><code>name(args)</code>: the named plan (its first, most abstract form) with the arguments filled in.</li>
+<li><code>p ⊑ q</code>: q refines p, here meaning q reaches the same end state on the test cases. A plan is concrete when it has
+  no abstract <code>move</code>.</li>
 </ul>
 <p>Shared search rule (Susan's item 7, for decision): every tag place is <code>past T from p</code>. The two verbs then only fix
 where the search starts: <code>search T</code> is <code>move F to past T from S.start</code> (S = F's strand: opcode <code>$</code> looks over the
@@ -225,12 +169,8 @@ whole strand), and <code>copy through T</code> is <code>copy to past T from R</c
   <code>move X to &lt;place&gt;</code>, a procedural step.</li>
 <li>Verbs echo the opcodes' spoken names: <code>search</code> (was <code>seek</code>; <code>search</code> alone was <code>F to I</code>), <code>move R to F</code> (was
   <code>R to F</code>), <code>copy</code> (was <code>write</code>), <code>cleave</code> (was <code>cut</code>). <code>F to 0</code> became <code>search M</code> (see above).</li>
-<li>
-<p><code>A</code> is always the strand now; <code>A₀</code> its starting contents (was: <code>A</code> meant both, <code>|A|</code> the start).</p>
-</li>
-<li>
-<p><code>A.after(T)</code> became <code>past T from A.start</code>.</p>
-</li>
+<li><code>A</code> is always the strand now; <code>A₀</code> its starting contents (was: <code>A</code> meant both, <code>|A|</code> the start).</li>
+<li><code>A.after(T)</code> became <code>past T from A.start</code>.</li>
 </ul>
 <p>Not adopted (Susan, ZP Step 2): ZymeCode's symbols as verbs (unreadable); a region-copy shorthand <code>copy B[i..j)</code>
 (it hides an abstract move inside a procedural step); a POINTERS header. Plans are written for the standard
@@ -238,12 +178,8 @@ whole strand), and <code>copy through T</code> is <code>copy to past T from R</c
 <p>Checks of ZP Step 2 (<code>zymeplan_check.py</code>, <code>data/zymeplan_check.json</code>), the same as for ZP Step 1:</p>
 <ul>
 <li>C1: 43 definitions (54 plans) parse.</li>
-<li>
-<p>C2: 15,851/15,851 Step 8 D programs, translated, reach the same end state as before.</p>
-</li>
-<li>
-<p>C3: founders x 81 conditions: 324 same, 162 both decline, 0 differ.</p>
-</li>
+<li>C2: 15,851/15,851 Step 8 D programs, translated, reach the same end state as before.</li>
+<li>C3: founders x 81 conditions: 324 same, 162 both decline, 0 differ.</li>
 <li>C4: every level of the three chains reaches smol's end state. Abstract moves per case fall from 1-2 at the design
   levels to 0 at the level with code plus assertions. Chain 1 in chain 2's conditions: the design levels are not
   realisable, and at the code-plus-assertions level the assertion <code>{W = A.end, ...}</code> is false, as it should be.</li>
