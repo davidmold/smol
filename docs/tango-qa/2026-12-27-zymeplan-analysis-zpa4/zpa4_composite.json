@@ -1,0 +1,86 @@
+[
+ {
+  "case": "founder",
+  "variant": "A",
+  "steps": 231,
+  "stretches": 2,
+  "unchanged_skipped": 1,
+  "final": [
+   "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  ],
+  "products": [
+   "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  ]
+ },
+ {
+  "case": "founder",
+  "variant": "B",
+  "steps": 231,
+  "stretches": 2,
+  "unchanged_skipped": 1,
+  "final": [
+   "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  ],
+  "products": [
+   "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  ]
+ },
+ {
+  "case": "donateshed",
+  "variant": "A",
+  "steps": 187,
+  "stretches": 1,
+  "unchanged_skipped": 0,
+  "final": [
+   "LUBO",
+   "YHOLUBOYHOBOUU^DGHKLRWRE$BLUBOB>C$=?>V$$B?UCO%}OYRHPC"
+  ],
+  "products": [
+   "YHOBOUU^DGHKLRWRE$BLUBOB>C$=?>V$$B?UCO%}OYRHPC"
+  ]
+ },
+ {
+  "case": "donateshed",
+  "variant": "B",
+  "steps": 187,
+  "stretches": 1,
+  "unchanged_skipped": 0,
+  "final": [
+   "LUBO",
+   "YHOLUBOYHOBOUU^DGHKLRWRE$BLUBOB>C$=?>V$$B?UCO%}OYRHPC"
+  ],
+  "products": [
+   "YHOBOUU^DGHKLRWRE$BLUBOB>C$=?>V$$B?UCO%}OYRHPC"
+  ]
+ },
+ {
+  "case": "regrow-over-onto",
+  "variant": "A",
+  "steps": 238,
+  "stretches": 2,
+  "unchanged_skipped": 0,
+  "final": [
+   "HHHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+   "HHHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH"
+  ],
+  "products": [
+   "UUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+  ]
+ },
+ {
+  "case": "regrow-over-onto",
+  "variant": "B",
+  "steps": 238,
+  "stretches": 2,
+  "unchanged_skipped": 0,
+  "final": [
+   "HHHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+   "HHHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH"
+  ],
+  "products": [
+   "UUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+  ]
+ }
+]

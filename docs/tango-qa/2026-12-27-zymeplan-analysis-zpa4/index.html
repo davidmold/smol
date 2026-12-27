@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Using ZymePlan for analysis, Step ZPA 4: SStr diagrams, and a composite SStr + ZymeTrack diagram</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 4: SStr diagrams, and a composite SStr + ZymeTrack diagram</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-27 21:59 UTC</p>
+<blockquote>Susan Stepney: ZPA step 4.
+1. call the first type of diagram a &quot;schematic strings&quot;, or SStr diagram
+2. case regrow-over-onto -- the second E block on the SStr diagram should have double shading, as it is a copy of a copy
+3. Design a composite diagram incorporating both SStr and CEP components.
+The SStr diagram parts can be embedded in the CEP diagram at the beginning (start condition), end (final condition) and the end of each grey compressed block (because that&#x27;s the point where the new schematic strings are fully copied, and gives a nice visual cue of the progress of the changes.)  Then the pointer positions on the SStr diagram lines up with its position on the CEP diagram at the end of the compressed grey block.
+
+Show an example of a simple case (eg a simple founder replication), a medium complex case (eg, donate-shed) and the most complex case (regrow-over-onto) to find a design that works well in all cases without getting too busy.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-27 21:59 UTC; reply 2026-12-27 22:03 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>The 'where the parts go' diagrams are renamed schematic strings (SStr) diagrams and now cross-hatch a copy of a copy. A composite diagram embeds SStr strips in the code-level ZymeTrack diagram (start, end of each compressed stretch, end), shown in two variants for a simple, a medium and the most complex case.</p>
+<h2>Full response</h2>
+<p><strong>Using ZymePlan for analysis, ZPA Step 4: SStr diagrams and a composite SStr + ZymeTrack diagram</strong></p>
+<p>All exploratory.</p>
+<p><strong>1. Name.</strong> The Step 3 "where the parts go" diagrams are now <strong>schematic strings (SStr) diagrams</strong>. The ZPA Step 3 page is left as it was. The redrawn diagrams are below, with the classic founder's <code>copyoff</code> added.</p>
+<p><strong>2. Copy generations.</strong> Each written symbol now carries its copy generation: single hatching for a copy, and cross-hatching for a copy of a copy or more.</p>
+<ul>
+<li>In regrow-over-onto, the second E (on B, then released) is cross-hatched: it is a copy of the E that was copied over A's U.</li>
+<li>The same thing happens in regrow-all. Its released piece ends with E″.</li>
+</ul>
+<p><img alt="SStr regrow-over-onto" src="sstr_regrow-over-onto.png" /></p>
+<p><strong>3. Composite diagram.</strong> This is the code-level ZymeTrack (CEP) diagram, unchanged except for its strings. Wherever it shows strings, they are drawn as SStr strips: the actual strings, with each symbol coloured by the design part it came from.</p>
+<ul>
+<li>To follow where each symbol comes from, I track it through the trace itself. Every <code>=</code> row writes the symbol R reads at W, carrying its part and one more copy generation. Every <code>%</code> row cuts at F. In all three cases this simulation ends with exactly smol's final strings and products.</li>
+<li>Strips appear at the start, at the end of each grey compressed stretch, and at the end (final strings, then the released products). A strip at the end of a stretch shows the strings as they are when the stretch ends, so the pointer lines leaving the band meet the strip at the symbols they are on. You can see a copy's progress: the hatched block grows from one strip to the next.</li>
+<li><strong>One deviation from what you asked:</strong> I leave out a stretch-end strip when the strings haven't changed since the last strip (a stretch of I walking adds nothing). That removes one strip from the founder diagram and none from the other two. Tell me if you'd rather have every one.</li>
+<li>Parts too narrow to hold their label (single symbols such as E and U) are labelled just above the strip.</li>
+<li><strong>Two variants for you to choose from.</strong> <strong>A</strong> shows the SStr strips only. <strong>B</strong> adds a thin rim of opcode colours (the CEP's own string bars) to the start, final and product strips, so the code is still visible.</li>
+</ul>
+<p><em>Simple: the classic founder replicase (<code>designs/base.conf</code>) reacting with itself (copyoff).</em> 231 steps, 2 stretches.</p>
+<p><img alt="composite A founder" src="compA_founder.png" /> <img alt="composite B founder" src="compB_founder.png" /></p>
+<p><em>Medium: donateshed, ZPA2 pick #14 (W3_17).</em> 187 steps, 1 stretch. The strip at the stretch's end shows <code>YHO</code> (B) already carrying the hatched copy of H and T.</p>
+<p><img alt="composite A donateshed" src="compA_donateshed.png" /> <img alt="composite B donateshed" src="compB_donateshed.png" /></p>
+<p><em>Most complex: regrow-over-onto, ZPA2 pick #23 (W1_04, B initiating).</em> 238 steps, 2 stretches. The first strip shows E′ already over U. The second shows the copy of S onto B's end part done, and the released piece ends with E″.</p>
+<p><img alt="composite A regrow-over-onto" src="compA_regrow-over-onto.png" /> <img alt="composite B regrow-over-onto" src="compB_regrow-over-onto.png" /></p>
+<p><strong>My view:</strong> A is cleaner. B costs little height and keeps the code visible at the two points where you'd want to read it, so I'd lean to B. The weak spot in both is very short parts at this scale: a 1-symbol part is a sliver, and its label sits above the strip.</p>
+<p><strong>All SStr diagrams (redrawn):</strong></p>
+<p><img alt="SStr copyoff" src="sstr_copyoff.png" /></p>
+<p><img alt="SStr copyoffpart" src="sstr_copyoffpart.png" /></p>
+<p><img alt="SStr graft" src="sstr_graft.png" /></p>
+<p><img alt="SStr spit2" src="sstr_spit2.png" /></p>
+<p><img alt="SStr shedover" src="sstr_shedover.png" /></p>
+<p><img alt="SStr shedover-alt" src="sstr_shedover-alt.png" /></p>
+<p><img alt="SStr pinch" src="sstr_pinch.png" /></p>
+<p><img alt="SStr donateshed" src="sstr_donateshed.png" /></p>
+<p><img alt="SStr regrow-over-onto" src="sstr_regrow-over-onto.png" /></p>
+<p><img alt="SStr regrow-all" src="sstr_regrow-all.png" /></p>
+<p>Scripts: <code>zpa4_sstr.py</code> (SStr diagrams) and <code>zpa4_composite.py</code> (composite diagrams).</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zpa4_sstr.py"><code>zpa4_sstr.py</code></a>, <a href="zpa4_composite.py"><code>zpa4_composite.py</code></a>, <a href="zpa4_composite.json"><code>zpa4_composite.json</code></a>.</p>
+<h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
+<h2>ZPA Step 4: SStr diagrams and a composite SStr + ZymeTrack diagram</h2>
+<ul>
+<li><strong>Name:</strong> the "where the parts go" diagrams are now <em>schematic strings</em> (SStr) diagrams (<code>zpa4_sstr.py</code>, copied
+  from <code>zpa3_diagrams.py</code>).</li>
+<li><strong>Copy generation:</strong> single hatching for a copy, cross-hatching for a copy of a copy or more (regrow-over-onto's
+  and regrow-all's second E).</li>
+<li><strong>Composite</strong> (<code>zpa4_composite.py</code>): the code-level ZymeTrack with SStr strips in place of its strings. Strips are
+  at the start, at the end of each grey compressed stretch where the strings have changed since the last strip, and
+  at the end (final strings and released products). Provenance is followed through the trace (<code>=</code> writes, <code>%</code>
+  cuts) and checked against smol's final strings and products.</li>
+<li>Variant A: strips only.</li>
+<li>Variant B: strips with an opcode-colour rim at the start, the end and the products.</li>
+<li>Cases: the classic founder replicase's self-reaction (copyoff; 231 steps, 2 stretches, 1 strip left out as
+    unchanged), ZPA2 #14 donateshed (187 steps, 1 stretch) and ZPA2 #23 regrow-over-onto (238 steps, 2 stretches).</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa4_sstr.py</code>, <code>analyses/zpa4_composite.py</code>.</p>
+</main></body></html>
