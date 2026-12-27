@@ -1,0 +1,570 @@
+[
+ {
+  "world": "W1_14",
+  "rel": "eqB",
+  "side1": "414113",
+  "side0": "413928",
+  "n_example": 524232,
+  "invivo": {
+   "other": 293,
+   "same": 524232,
+   "near": 7405
+  },
+  "invivo_total": 531930,
+  "vitroM": {
+   "same": 1972,
+   "near": 28
+  },
+  "vitroM_total": 2000,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1972,
+  "invivo_top": [
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+    524232
+   ],
+   [
+    ">$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+    145
+   ],
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$YQ",
+    113
+   ],
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$YR",
+    106
+   ],
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$ALVAO%}QXHQ$Y>",
+    77
+   ]
+  ]
+ },
+ {
+  "world": "W1_20",
+  "rel": "eqA",
+  "side1": "210917",
+  "side0": "210917",
+  "n_example": 1122478,
+  "invivo": {
+   "near": 8128,
+   "other": 1179,
+   "same": 1122478
+  },
+  "invivo_total": 1131785,
+  "vitroM": {
+   "same": 1974,
+   "other": 1,
+   "near": 13
+  },
+  "vitroM_total": 1988,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1972,
+  "invivo_top": [
+   [
+    "$=?>$VB^BC$=?>$B%O",
+    1122478
+   ],
+   [
+    "$",
+    369
+   ],
+   [
+    "O",
+    221
+   ],
+   [
+    "$=?>$VB^BC$=?Q$B%O",
+    134
+   ],
+   [
+    "$=?>B%O$",
+    131
+   ]
+  ]
+ },
+ {
+  "world": "W3_15",
+  "rel": "BB",
+  "side1": "236393",
+  "side0": "191227",
+  "n_example": 5133,
+  "invivo": {
+   "other": 5,
+   "same": 5133,
+   "near": 42
+  },
+  "invivo_total": 5180,
+  "vitroM": {
+   "same": 3936,
+   "near": 46,
+   "other": 4
+  },
+  "vitroM_total": 3986,
+  "vitroM_runs": 4000,
+  "vitroM_unchanged": 3936,
+  "invivo_top": [
+   [
+    "$=?>$=^BA$=?>$EBU%NO$=?>$=^BA$=?>$EBU%NO",
+    5133
+   ],
+   [
+    "$=?>$=^BA$=?>$EBU%NO$=?>$=^BA$T?>$EBU%NO",
+    3
+   ],
+   [
+    "$=?>$=^BA$=?$EBU%NO$",
+    3
+   ],
+   [
+    "$=?>$=^BA$=?>$EBU%NP$=?>$=^BA$=?>$EBU%NO",
+    2
+   ],
+   [
+    "$=?>$=^BA$=?>$EBU%N$=?>$=^BA$=?>$EBU%NO",
+    2
+   ]
+  ]
+ },
+ {
+  "world": "W1_13",
+  "rel": "subA_pre",
+  "side1": "3946599",
+  "side0": "3878549",
+  "n_example": 11001,
+  "invivo": {
+   "same": 21411,
+   "near": 145
+  },
+  "invivo_total": 21556,
+  "vitroM": {
+   "same": 3973,
+   "near": 27
+  },
+  "vitroM_total": 4000,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1973,
+  "invivo_top": [
+   [
+    "$EB^$B%>C$==?>HO",
+    11001
+   ],
+   [
+    "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO",
+    10410
+   ],
+   [
+    "$EB^$B%>C$==?>HO$RO$EB^$B%>B$==?>HO",
+    4
+   ],
+   [
+    "CEB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO",
+    4
+   ],
+   [
+    "$EB^$B%>C$==?>HO$RO$EB^$B%>C$U=?>HO",
+    3
+   ]
+  ]
+ },
+ {
+  "world": "W1_13",
+  "rel": "subA_suf",
+  "side1": "2545097",
+  "side0": "2545097",
+  "n_example": 57680,
+  "invivo": {
+   "same": 57680
+  },
+  "invivo_total": 57680,
+  "vitroM": {
+   "same": 2000
+  },
+  "vitroM_total": 2000,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1979,
+  "invivo_top": [
+   [
+    "$RO$EB^$B%>C$==?>GCQDO",
+    57680
+   ]
+  ]
+ },
+ {
+  "world": "W1_04",
+  "rel": "subB_suf",
+  "side1": "301706",
+  "side0": "301929",
+  "n_example": 41161,
+  "invivo": {
+   "same": 41161,
+   "near": 681,
+   "other": 8
+  },
+  "invivo_total": 41850,
+  "vitroM": {
+   "same": 1969,
+   "near": 31
+  },
+  "vitroM_total": 2000,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1969,
+  "invivo_top": [
+   [
+    "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+    41161
+   ],
+   [
+    "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHG",
+    17
+   ],
+   [
+    "UUVDGHLSWXRE$BLUBP^B>C$^=?>$DBLUO%}OY$OYHH",
+    10
+   ],
+   [
+    "UUVDGHLSWXRE$BLUBO^B>C$=?>$DBLUO%}OY$OYHH",
+    10
+   ],
+   [
+    "UVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+    9
+   ]
+  ]
+ },
+ {
+  "world": "W3_15",
+  "rel": "supB",
+  "side1": "294401",
+  "side0": "289198",
+  "n_example": 13850,
+  "invivo": {
+   "same": 13850,
+   "other": 36,
+   "near": 78
+  },
+  "invivo_total": 13964,
+  "vitroM": {
+   "same": 3950,
+   "other": 10,
+   "near": 22
+  },
+  "vitroM_total": 3982,
+  "vitroM_runs": 4000,
+  "vitroM_unchanged": 3950,
+  "invivo_top": [
+   [
+    "=?PD=?>$^BA$=?>$$B%O=?CU^^AO",
+    13850
+   ],
+   [
+    "=?PD=?>$^BA$=?R$$B%O=",
+    6
+   ],
+   [
+    "=?PD=?>$^BA$=?>$$B%O?CU^^AO",
+    4
+   ],
+   [
+    "=?PD=?>$^BA$=?>$$B%O=?CU^^O",
+    4
+   ],
+   [
+    "=?PD=?>$^BA$=?>$$B%O=?$U^^AO",
+    3
+   ]
+  ]
+ },
+ {
+  "world": "W3_11",
+  "rel": "AB",
+  "side1": "231198",
+  "side0": "271727",
+  "n_example": 290,
+  "invivo": {
+   "same": 290,
+   "near": 2
+  },
+  "invivo_total": 292,
+  "vitroM": {
+   "same": 1966,
+   "near": 21,
+   "other": 4
+  },
+  "vitroM_total": 1991,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1966,
+  "invivo_top": [
+   [
+    "$=?>DU^ABB>B^B=?>D$BLUOJ%OY$=?>OV^AB=K>EO%OY",
+    290
+   ],
+   [
+    "$=?>DU^ABB>B^BU?>D$BLUOJ%OY$=?>OV^AB=K>EO%OY",
+    1
+   ],
+   [
+    "$=?>DU^ABB>B^B=?>D$BLUOJ%OZ$=?>OV^AB=K>EO%OY",
+    1
+   ]
+  ]
+ },
+ {
+  "world": "W1_04",
+  "rel": "other",
+  "side1": "301468",
+  "side0": "301468",
+  "n_example": 39399,
+  "invivo": {
+   "other": 9,
+   "same": 39399,
+   "near": 639
+  },
+  "invivo_total": 40047,
+  "vitroM": {
+   "same": 1969,
+   "near": 31
+  },
+  "vitroM_total": 2000,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1969,
+  "invivo_top": [
+   [
+    "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+    39399
+   ],
+   [
+    "UUVDGHLSWXRE$BLUBO^B>C$^=?$DBLUO%}OY$OYHH",
+    9
+   ],
+   [
+    "VUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+    8
+   ],
+   [
+    "UVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+    8
+   ],
+   [
+    "UUVDGHLSWXE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+    7
+   ]
+  ]
+ },
+ {
+  "world": "W1_13",
+  "rel": "supA",
+  "side1": "3878549",
+  "side0": "3998912",
+  "n_example": 390,
+  "invivo": {
+   "same": 390
+  },
+  "invivo_total": 390,
+  "vitroM": {
+   "same": 2000
+  },
+  "vitroM_total": 2000,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1982,
+  "invivo_top": [
+   [
+    "$RO$RO$EB^$B%>C$==?>HO",
+    390
+   ]
+  ]
+ },
+ {
+  "world": "W1_14",
+  "rel": "mutA",
+  "side1": "414113",
+  "side0": "414113",
+  "n_example": 114544,
+  "invivo": {
+   "other": 64,
+   "same": 114544,
+   "near": 1610
+  },
+  "invivo_total": 116218,
+  "vitroM": {
+   "same": 1972,
+   "near": 28
+  },
+  "vitroM_total": 2000,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1972,
+  "invivo_top": [
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+    114544
+   ],
+   [
+    ">$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+    35
+   ],
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$YR",
+    27
+   ],
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$AUAO%}QXHQ$Y>",
+    19
+   ],
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$YQ",
+    18
+   ]
+  ]
+ },
+ {
+  "world": "W1_09",
+  "rel": "subA_suf",
+  "side1": "2873868",
+  "side0": "2956297",
+  "n_example": 7825,
+  "invivo": {
+   "same": 7825
+  },
+  "invivo_total": 7825,
+  "vitroM": {
+   "same": 2000
+  },
+  "vitroM_total": 2000,
+  "vitroM_runs": 4000,
+  "vitroM_unchanged": 3975,
+  "invivo_top": [
+   [
+    "HJVO^$B%>C$=?P>",
+    7825
+   ]
+  ]
+ },
+ {
+  "world": "W3_15",
+  "rel": "BB",
+  "side1": "255054",
+  "side0": "254878",
+  "n_example": 1537,
+  "invivo": {
+   "other": 3,
+   "same": 3693,
+   "near": 40
+  },
+  "invivo_total": 3736,
+  "vitroM": {
+   "same": 3946,
+   "near": 33,
+   "other": 5
+  },
+  "vitroM_total": 3984,
+  "vitroM_runs": 4000,
+  "vitroM_unchanged": 3946,
+  "invivo_top": [
+   [
+    "$=?>=^BB$=?>$EBU%NOB$=?>$EBU%NO",
+    2156
+   ],
+   [
+    "$=?>=^BB$=?>$EBU%NO$=?>=^BB$=?>$EBU%NO",
+    1537
+   ],
+   [
+    "$=?>=^BB$=?>$EBU%NOB$=?>$EBU%}O",
+    2
+   ],
+   [
+    "$=?>=^BC$=?>$EBU%NO$=?>=^BB$=?>$EBU%NO",
+    2
+   ],
+   [
+    "$=?>=^BB$=?>$EBU%NOBC=?>$EBU%NO",
+    2
+   ]
+  ]
+ },
+ {
+  "world": "W1_13",
+  "rel": "other",
+  "side1": "6738467",
+  "side0": "6707519",
+  "n_example": 207,
+  "invivo": {
+   "same": 666,
+   "near": 5
+  },
+  "invivo_total": 671,
+  "vitroM": {
+   "same": 5975,
+   "near": 25
+  },
+  "vitroM_total": 6000,
+  "vitroM_runs": 4000,
+  "vitroM_unchanged": 3961,
+  "invivo_top": [
+   [
+    "B^$QB%>C$==?>HO",
+    240
+   ],
+   [
+    "^$QB%>C$==?>HO",
+    219
+   ],
+   [
+    "BO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+    207
+   ],
+   [
+    "BO^$BO%>C$==?>GCQZDOB^$QBG>C$==?>HO",
+    1
+   ],
+   [
+    "BO^$BO%>C$==?>GCQZDOB^$UQB%>C$==?>HO",
+    1
+   ]
+  ]
+ },
+ {
+  "world": "W1_04",
+  "rel": "subA_suf",
+  "side1": "556335",
+  "side0": "556335",
+  "n_example": 171,
+  "invivo": {
+   "other": 377,
+   "near": 842,
+   "same": 91363
+  },
+  "invivo_total": 92582,
+  "vitroM": {
+   "same": 1967,
+   "near": 16,
+   "other": 12
+  },
+  "vitroM_total": 1995,
+  "vitroM_runs": 2000,
+  "vitroM_unchanged": 1959,
+  "invivo_top": [
+   [
+    "$=?>$$CLMC%P^B$=?>$DLU%PY",
+    91363
+   ],
+   [
+    "Y",
+    171
+   ],
+   [
+    "^B$=?>$DLU%PY",
+    26
+   ],
+   [
+    "$=?>$CLMC%P^B$=?>$DLU%PY",
+    22
+   ],
+   [
+    "$",
+    18
+   ]
+  ]
+ }
+]

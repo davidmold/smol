@@ -1,0 +1,192 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Using ZymePlan for analysis, Step ZPA 1: Designs abstracted from observed orig 2222 reactions; in vivo against in vitro</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 1: Designs abstracted from observed orig 2222 reactions; in vivo against in vitro</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-27 18:24 UTC</p>
+<blockquote>Susan Stepney: Start a new topic: &quot;using ZymePlan for analysis&quot;
+We turn from using ZymePlan to refine a reaction specification towards an implementation.
+Here we use it in reverse, to abstract out a specification (or high level design) from observed reactions.
+
+ZPA step 1.
+1.Select several diverse reaction types from the preliminary 2222 runs.
+2. Analyse their behaviour in vitro, and abstract out a ZymePlan design for each, to define its high level behaviour.
+3. If their behaviour in vivo is very different, check why -- is code being overwritten, or are mutations changing the result (or both)</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-27 18:24 UTC; reply 2026-12-27 18:36 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Fifteen in vivo reaction examples of the preliminary orig POINTERS 2222 runs, one or more per product class, run in vitro and written as ZymePlan: every reaction (20, counting both initiations) is described by one of 13 short designs in four families (release a copy, shed, retail, regrow), each checked against smol. In vivo the pairs make what they make in vitro (98.4 to 100% of products), and mutation at the Tango rate reproduces the rest. Earlier 'different in vivo' flags came from who initiates the encounter, which changes the binding alignment and so the reaction.</p>
+<h2>Full response</h2>
+<p><strong>Using ZymePlan for analysis, ZPA Step 1</strong></p>
+<p>Summary (all exploratory):</p>
+<ul>
+<li><strong>Designs.</strong> All 20 observed reactions are described by 13 short ZymePlan designs in four families. Each design reproduces smol's in vitro outcome exactly.</li>
+<li>
+<p><strong>In vivo against in vitro.</strong> No reaction behaves very differently in vivo. For every pair, 98.4–100% of its in vivo products are exactly what it makes in vitro. Mutation at the Tango rate reproduces the rest.</p>
+</li>
+<li>
+<p><strong>The earlier mismatches.</strong> The reactions previously flagged as different in vivo differ because of <em>who initiates the encounter</em>, which changes the binding alignment. Neither mutation nor overwriting caused them.</p>
+</li>
+</ul>
+<p><strong>1. The reactions.</strong> I took 15 in vivo examples from the preliminary orig 2222 runs (t2b1, after step 1.5M):</p>
+<ul>
+<li>The most frequent example of each product class: eqB, eqA, BB, subA_pre, subA_suf, subB_suf, supB, AB, other, supA, mutA.</li>
+<li>4 that the Step 2 in vitro check had flagged as not making their in vivo product.</li>
+</ul>
+<p>I ran each pair in vitro with smol-react (<code>--pointers 2222</code>, mutation off, binding forced, seeds 1–20) and kept the initiations in which the example's side-1 molecule executes on its partner. Five pairs execute this way whichever one initiates, which gives 20 reactions in all. Every reaction had the same outcome in all 20 seeds.</p>
+<p><strong>2. From trace to design.</strong> For each reaction I first wrote its trace as one concrete ZymePlan stage: its copies and cuts, with the parts taken from the actual strings. All 20 stages reproduce smol. I then abstracted a design that leaves out the bookkeeping, mainly in-place copies that write a strand's own symbols back unchanged (10 of the 20 traces have them). All 20 reactions pass with their design. The four families (<code>zpa1_designs.txt</code>):</p>
+<p><em>Release a copy.</em> The two self-replicators, W1_20 eqA and W1_04 (A ⋗ A).</p>
+<pre><code>copyoff(Y, X) ≜ {Y = P} ; W -&gt; Y.end ; R -&gt; X.start ; copy to X.end ; {Y = P + C} ; F -&gt; C.start ; cleave
+</code></pre>
+<p><em>Shed.</em> A releases its own tail T, with a new copy of B added to it. In W3_15, A's tail <em>is</em> a copy of B, so the product is B·B ("BB"). With a different tail you get the supB product. In W3_11, A has no head, so A is destroyed and released as A·B ("AB", <code>shedall</code>). There is also a variant that copies only part of B (<code>shedpart</code>).</p>
+<pre><code>shed(Y, X) ≜ {Y = H + T} ; W -&gt; Y.end ; R -&gt; X.start ; copy to X.end ; F -&gt; H.end ; cleave
+</code></pre>
+<p><em>Retail.</em> B's tail is cut off and released, then B grows a new tail copied from A, or from part of A. In <code>retail2</code> the new tail is released as well. This covers W1_13's subA_pre, subA_suf, supA and other, and W1_09's subA_suf.</p>
+<pre><code>retail(Y, X) ≜ {X = K + T} ; F -&gt; K.end ; cleave ; W -&gt; X.end ; R -&gt; Y.start ; copy to Y.end
+</code></pre>
+<p><em>Regrow.</em> A takes B's first symbol E. Then a copy of A is written over B from B's last symbol G, and that copy is released. In W1_14, A (35 symbols) and B = A + <code>&gt;</code> swap: A′ = B, B′ = A, and a new B is released. At the molecule level that is "replicate B", even though B is never copied as a whole. W1_04's pair works the same way but copies A from its binding site, giving the subB_suf and "other" products.</p>
+<pre><code>regrow(Y, X) ≜ {X = E + D, X = Q + G} ; W -&gt; Y.end ; R -&gt; E.start ; copy to E.end ;
+  W -&gt; G.start ; R -&gt; Y.start ; copy to Y.end ; F -&gt; Q.end ; cleave
+</code></pre>
+<p>Plus <code>inert ≜ skip</code>: W1_09's A ⋗ B when B initiates.</p>
+<p><strong>3. In vivo against in vitro.</strong> On aida I collected every product each ordered pair made in vivo after 1.5M. I classed each one against the in vitro outputs of the pair's initiations:</p>
+<ul>
+<li><em>same</em>: a product of the in vitro reaction;</li>
+<li>
+<p><em>near</em>: within edit distance 3 of an output;</p>
+</li>
+<li>
+<p><em>other</em>: anything else.</p>
+</li>
+</ul>
+<p>I then ran each pair 2000 times in vitro with mutation at the Tango rate (<code>--mutate 0.0002 --compat</code>) and classed those products the same way.</p>
+<ul>
+<li><strong>In vivo matches in vitro.</strong> For every pair, 98.4–100% of its in vivo products are <em>same</em>. The <em>near</em> and <em>other</em> fractions in vivo (0–1.6%) are matched by the mutated in vitro runs to within 0.6 percentage points. For W1_14's replicase, for example, <em>near</em> is 1.39% in vivo and 1.4% in vitro with mutation.</li>
+<li>
+<p><strong>The Step 2 flags were about initiation.</strong> W1_09's A ⋗ B is <code>retail</code> when A initiates, which makes the in vivo product. When B initiates it is <code>inert</code>: a different binding site, no product. Step 2 had looked at the B-initiated encounter. W3_15 BB and W1_13 "other" are the same story: their two initiations are two different reactions, and only one of them makes the in vivo example's product.</p>
+</li>
+<li>
+<p><strong>Overwriting.</strong> Only regrow-from and regrow-over overwrite existing symbols, one symbol each.</p>
+</li>
+<li>
+<p><strong>Code written, then run.</strong> In several reactions, I executes symbols the reaction has just copied: the self-replicators, shed, shedall, and W1_09's B-initiated reaction. In those, a mutation can change the behaviour and not just the product: 17–27 of 2000 mutated runs (3 for W1_09's B-initiated reaction) took a different execution path after I ran written code. Everywhere else, mutation almost always just changes the copied symbols.</p>
+</li>
+<li>
+<p><strong>The rare product.</strong> The W1_04 self pair's rare 1-symbol in vivo product (171 of 92,582, 0.18%) is made in vitro only that way, with mutation <em>and</em> I running mutated code it has just written: 3 of 2000 runs, 0.15%. So for that product the answer to your "or both" is yes, both.</p>
+</li>
+</ul>
+<p><strong>For the language (not a change, since ZymePlan is frozen):</strong> a table entry can't yet say "one of these, depending on the binding". W1_09's A ⋗ B would need something like <code>retail(A, B)</code> or <code>inert</code>. I've parked it as a possible addition.</p>
+<p><strong>Caveats:</strong></p>
+<ul>
+<li>The in vitro outcomes rest on 20 seeds per reaction, though all 20 agreed every time.</li>
+<li>
+<p><em>Near</em> uses an edit-distance threshold of 3, which I chose.</p>
+</li>
+<li>
+<p>About 1–6 of each 2000 mutated runs changed path without I running written code. I think these are insertions or deletions changing a copy's length, but I haven't checked.</p>
+</li>
+</ul>
+<p>Files sent with this reply (copies, as they are now): <a href="zpa1_designs.txt"><code>zpa1_designs.txt</code></a>, <a href="zpa1_designs.py"><code>zpa1_designs.py</code></a>, <a href="zpa1_explore.py"><code>zpa1_explore.py</code></a>, <a href="zpa1_compare.py"><code>zpa1_compare.py</code></a>, <a href="zpa1_mutation.py"><code>zpa1_mutation.py</code></a>, <a href="zpa1_invivo_aida.py"><code>zpa1_invivo_aida.py</code></a>, <a href="zpa1_explore.json"><code>zpa1_explore.json</code></a>, <a href="zpa1_designs.json"><code>zpa1_designs.json</code></a>, <a href="zpa1_compare.json"><code>zpa1_compare.json</code></a>, <a href="zpa1_mutation.json"><code>zpa1_mutation.json</code></a>.</p>
+<h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
+<h2>ZPA Step 1: designs abstracted from observed orig 2222 reactions</h2>
+<p><strong>Reactions</strong> (<code>zpa1_explore.py</code>). There are 15 in vivo examples from the preliminary orig POINTERS 2222 runs (t2b1,
+after step 1.5M; <code>data/rel_examples*.tsv</code>):</p>
+<ul>
+<li>the most frequent example of each product class (eqB, eqA, BB, subA_pre, subA_suf, subB_suf, supB, AB, other,
+  supA, mutA);</li>
+<li>4 that the Step 2 in vitro check (<code>orig2222_relclass.tsv</code>) had flagged as not making their in vivo product.</li>
+</ul>
+<p>Each pair was run in vitro with smol-react: <code>--pointers 2222</code>, mutation off, binding forced, seeds 1–20. Only the
+initiations in which the example's side-1 molecule executes on its side-0 partner were kept. That gives 20 reactions:
+five pairs execute this way whichever molecule initiates, and their two alignments can differ. Every reaction had
+the same outcome in all 20 seeds.</p>
+<p><strong>Each reaction as a ZymePlan stage.</strong> The trace's actions (<code>srl.trace_actions</code>: maximal copy runs and effective
+cuts) were written as one concrete stage, with every part given from the actual strings. Run by
+<code>zymeplan_zp10.py</code>, all 20 stages give smol's outcome exactly.</p>
+<p><strong>Abstracted designs</strong> (<code>zpa1_designs.txt</code>, checked by <code>zpa1_designs.py</code>). There are 13 designs in 4 families. Each
+reaction is described by one design, with its parts read off the molecules, and all 20 give smol's outcome exactly.
+The designs leave out in-place copies that write a strand's own symbols back unchanged (these are present in 10 of
+the 20 traces).</p>
+<ul>
+<li><code>copyoff(A, B)</code>: #2 W1_20 eqA (self); #15 W1_04 subA_suf (self)</li>
+<li>
+<p><code>shed(A, B)</code>: #3 W3_15 BB (both initiations); #7 W3_15 supB (both); #13 W3_15 BB (B initiates)</p>
+</li>
+<li>
+<p><code>shedpart(A, B)</code>: #13 W3_15 BB (A initiates)</p>
+</li>
+<li>
+<p><code>shedall(A, B)</code>: #8 W3_11 AB</p>
+</li>
+<li>
+<p><code>retail(A, B)</code>: #12 W1_09 subA_suf (A initiates); #10 W1_13 supA</p>
+</li>
+<li>
+<p><code>retailpart(A, B)</code>: #5 W1_13 subA_suf (self); #14 W1_13 other (B initiates)</p>
+</li>
+<li>
+<p><code>retail2(A, B)</code>: #4 W1_13 subA_pre</p>
+</li>
+<li>
+<p><code>retailpart2(A, B)</code>: #14 W1_13 other (A initiates)</p>
+</li>
+<li>
+<p><code>regrow(A, B)</code>: #1 W1_14 eqB</p>
+</li>
+<li>
+<p><code>regrow-onto(A, B)</code>: #11 W1_14 mutA (self)</p>
+</li>
+<li>
+<p><code>regrow-from(A, B)</code>: #6 W1_04 subB_suf (B initiates)</p>
+</li>
+<li>
+<p><code>regrow-over(A, B)</code>: #9 W1_04 other (self)</p>
+</li>
+<li>
+<p><code>inert</code>: #12 W1_09 subA_suf (B initiates)</p>
+</li>
+</ul>
+<p><strong>In vivo against in vitro</strong> (<code>zpa1_invivo_aida.py</code> on aida, <code>zpa1_compare.py</code>, <code>zpa1_mutation.py</code>). Every product
+the ordered pair made in vivo after 1.5M was classed against the in vitro outputs of the pair's initiations:</p>
+<ul>
+<li><em>same</em>: a product of the in vitro reaction;</li>
+<li>
+<p><em>near</em>: within edit distance 3 of an output;</p>
+</li>
+<li>
+<p><em>other</em>: anything else.</p>
+</li>
+</ul>
+<p>For each pair, 2000 in vitro runs with mutation at the Tango rate (<code>--mutate 0.0002 --compat</code>) were classed the same
+way. In vivo, 98.4–100% of each pair's products are <em>same</em>. The mutated in vitro runs give <em>same</em>, <em>near</em> and <em>other</em>
+fractions within 0.6 percentage points of the in vivo ones.</p>
+<p>The mutated reactions were split by execution path, compared with the paths of the unmutated runs:</p>
+<ul>
+<li><em>copy only</em>: same path, so only the copied symbols changed;</li>
+<li><em>behaviour</em>: the path changed.</li>
+</ul>
+<p>A path change preceded by I executing a symbol written in the same reaction happens only in reactions whose code runs
+what they have just copied: 17–27 of 2000 runs, and 3 for W1_09's B-initiated reaction.</p>
+<p><strong>Results</strong></p>
+<ul>
+<li><strong>Initiation.</strong> The Step 2 flags came from initiation, not mutation. Who initiates changes the binding alignment, and
+  so the reaction: W1_09's A ⋗ B is <code>retail</code> when A initiates and <code>inert</code> when B does. The frozen table syntax has no
+  way to say "one of these, by binding". Parked as a possible addition.</li>
+<li>
+<p><strong>Overwriting.</strong> Only <code>regrow-from</code> and <code>regrow-over</code> overwrite existing symbols, one symbol each.</p>
+</li>
+<li>
+<p><strong>The rare 1-symbol product.</strong> The W1_04 self pair's 1-symbol product (171 of 92,582 in vivo products, 0.18%) is made
+  in vitro only with mutation, and then only after I has executed code written in that reaction: 3 of 2000 runs, 0.15%.</p>
+</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa1_designs.py</code>, <code>analyses/zpa1_explore.py</code>, <code>analyses/zpa1_compare.py</code>, <code>analyses/zpa1_mutation.py</code>, <code>analyses/zpa1_invivo_aida.py</code>.</p>
+</main></body></html>

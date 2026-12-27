@@ -1,0 +1,246 @@
+[
+ {
+  "example": 1,
+  "world": "W1_14",
+  "rel": "eqB",
+  "initiator": "A",
+  "design": "regrow(A, B)",
+  "parts": {
+   "E": ">",
+   "Q": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 11,
+  "world": "W1_14",
+  "rel": "mutA",
+  "initiator": "A",
+  "design": "regrow-onto(A, B)",
+  "parts": {
+   "E": ">",
+   "Q": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 6,
+  "world": "W1_04",
+  "rel": "subB_suf",
+  "initiator": "B",
+  "design": "regrow-from(A, B)",
+  "parts": {
+   "E": "H",
+   "Q": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+   "Z": "HHHR?UYFWJJJRJ"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 9,
+  "world": "W1_04",
+  "rel": "other",
+  "initiator": "A",
+  "design": "regrow-over(A, B)",
+  "parts": {
+   "E": "H",
+   "Q": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+   "Z": "HHHR?UYFWJJJRJ",
+   "V": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 2,
+  "world": "W1_20",
+  "rel": "eqA",
+  "initiator": "A",
+  "design": "copyoff(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 15,
+  "world": "W1_04",
+  "rel": "subA_suf",
+  "initiator": "A",
+  "design": "copyoff(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 3,
+  "world": "W3_15",
+  "rel": "BB",
+  "initiator": "A",
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "$=?$U^^ANO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 3,
+  "world": "W3_15",
+  "rel": "BB",
+  "initiator": "B",
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "$=?$U^^ANO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 7,
+  "world": "W3_15",
+  "rel": "supB",
+  "initiator": "A",
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "=?CU^^AO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 7,
+  "world": "W3_15",
+  "rel": "supB",
+  "initiator": "B",
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "=?CU^^AO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 13,
+  "world": "W3_15",
+  "rel": "BB",
+  "initiator": "B",
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "$=?$U^^ANO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 13,
+  "world": "W3_15",
+  "rel": "BB",
+  "initiator": "A",
+  "design": "shedpart(A, B)",
+  "parts": {
+   "H": "$=?$U^^ANO",
+   "S": "B$=?>$EBU%NO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 8,
+  "world": "W3_11",
+  "rel": "AB",
+  "initiator": "A",
+  "design": "shedall(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 12,
+  "world": "W1_09",
+  "rel": "subA_suf",
+  "initiator": "A",
+  "design": "retail(A, B)",
+  "parts": {
+   "K": "HJVO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 10,
+  "world": "W1_13",
+  "rel": "supA",
+  "initiator": "A",
+  "design": "retail(A, B)",
+  "parts": {
+   "K": "$EB^$B%>C$==?>HO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 5,
+  "world": "W1_13",
+  "rel": "subA_suf",
+  "initiator": "A",
+  "design": "retailpart(A, B)",
+  "parts": {
+   "K": "$EB^$B%>C$==?>GCQDO",
+   "S": "$RO$EB^$B%>C$==?>GCQDO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 14,
+  "world": "W1_13",
+  "rel": "other",
+  "initiator": "B",
+  "design": "retailpart(A, B)",
+  "parts": {
+   "K": "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDO",
+   "S": "B^$QB%>C$==?>HO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 4,
+  "world": "W1_13",
+  "rel": "subA_pre",
+  "initiator": "A",
+  "design": "retail2(A, B)",
+  "parts": {
+   "K": "$RO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 14,
+  "world": "W1_13",
+  "rel": "other",
+  "initiator": "A",
+  "design": "retailpart2(A, B)",
+  "parts": {
+   "K": "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDO",
+   "J": "B",
+   "S": "O^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 12,
+  "world": "W1_09",
+  "rel": "subA_suf",
+  "initiator": "B",
+  "design": "inert",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ }
+]

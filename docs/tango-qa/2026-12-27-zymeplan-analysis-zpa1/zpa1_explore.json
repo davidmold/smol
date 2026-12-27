@@ -1,0 +1,1644 @@
+[
+ {
+  "ex": {
+   "world": "W1_14",
+   "self": "pair",
+   "rel": "eqB",
+   "side1": "414113",
+   "side0": "413928",
+   "product": "413928",
+   "n": 524232,
+   "seq1": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+   "seq0": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+   "seqp": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+       ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+       [
+        ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+     ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+     [
+      ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 184,
+    "end": "unbound normally",
+    "p_bind": 0.69541,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 35,
+      "n": 1
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 0,
+      "ws": 0,
+      "wp": 35,
+      "n": 36
+     },
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 35,
+      "prod": 36
+     }
+    ],
+    "zp_stage": "{B = C1 + Q1} ; W -> A.end ; R -> C1.start ; copy to C1.end ;\n    {A = C2, B = U2 + V2} ; W -> V2.start ; R -> C2.start ; copy to C2.end ;\n    {B = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "C1": ">",
+     "Q1": "$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+     "C2": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+     "U2": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+     "V2": ">",
+     "K3": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+     "T3": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 0,
+    "bind": [
+     0,
+     0
+    ],
+    "bindend": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_20",
+   "self": "self",
+   "rel": "eqA",
+   "side1": "210917",
+   "side0": "210917",
+   "product": "210917",
+   "n": 1122478,
+   "seq1": "$=?>$VB^BC$=?>$B%O",
+   "seq0": "$=?>$VB^BC$=?>$B%O",
+   "seqp": "$=?>$VB^BC$=?>$B%O"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "$=?>$VB^BC$=?>$B%O",
+       "$=?>$VB^BC$=?>$B%O",
+       [
+        "$=?>$VB^BC$=?>$B%O"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "$=?>$VB^BC$=?>$B%O",
+     "$=?>$VB^BC$=?>$B%O",
+     [
+      "$=?>$VB^BC$=?>$B%O"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 119,
+    "end": "unbound normally",
+    "p_bind": 0.644995,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 0,
+      "ws": 1,
+      "wp": 0,
+      "n": 18
+     },
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 18,
+      "n": 18
+     },
+     {
+      "kind": "cut",
+      "fs": 1,
+      "fp": 18,
+      "prod": 18
+     }
+    ],
+    "zp_stage": "{A = C1} ; W -> A.start ; R -> C1.start ; copy to C1.end ;\n    {B = C2} ; W -> A.end ; R -> C2.start ; copy to C2.end ;\n    {A = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "C1": "$=?>$VB^BC$=?>$B%O",
+     "C2": "$=?>$VB^BC$=?>$B%O",
+     "K3": "$=?>$VB^BC$=?>$B%O",
+     "T3": "$=?>$VB^BC$=?>$B%O"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 110,
+    "bind": [
+     0,
+     0
+    ],
+    "bindend": [
+     5,
+     5
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W3_15",
+   "self": "pair",
+   "rel": "BB",
+   "side1": "236393",
+   "side0": "191227",
+   "product": "216116",
+   "n": 5133,
+   "seq1": "$=?$U^^ANO$=?>$=^BA$=?>$EBU%NO",
+   "seq0": "$=?>$=^BA$=?>$EBU%NO",
+   "seqp": "$=?>$=^BA$=?>$EBU%NO$=?>$=^BA$=?>$EBU%NO"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "$=?$U^^ANO",
+       "$=?>$=^BA$=?>$EBU%NO",
+       [
+        "$=?>$=^BA$=?>$EBU%NO$=?>$=^BA$=?>$EBU%NO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "$=?$U^^ANO",
+     "$=?>$=^BA$=?>$EBU%NO",
+     [
+      "$=?>$=^BA$=?>$EBU%NO$=?>$=^BA$=?>$EBU%NO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 131,
+    "end": "unbound normally",
+    "p_bind": 0.595643,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 10,
+      "ws": 1,
+      "wp": 10,
+      "n": 20
+     },
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 30,
+      "n": 20
+     },
+     {
+      "kind": "cut",
+      "fs": 1,
+      "fp": 10,
+      "prod": 40
+     }
+    ],
+    "zp_stage": "{A = P1 + C1, A = U1 + V1} ; W -> V1.start ; R -> C1.start ; copy to C1.end ;\n    {B = C2} ; W -> A.end ; R -> C2.start ; copy to C2.end ;\n    {A = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "P1": "$=?$U^^ANO",
+     "C1": "$=?>$=^BA$=?>$EBU%NO",
+     "U1": "$=?$U^^ANO",
+     "V1": "$=?>$=^BA$=?>$EBU%NO",
+     "C2": "$=?>$=^BA$=?>$EBU%NO",
+     "K3": "$=?$U^^ANO",
+     "T3": "$=?>$=^BA$=?>$EBU%NO$=?>$=^BA$=?>$EBU%NO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 122,
+    "bind": [
+     10,
+     0
+    ],
+    "bindend": [
+     17,
+     7
+    ]
+   },
+   "B": {
+    "outcomes": [
+     [
+      [
+       "$=?$U^^ANO",
+       "$=?>$=^BA$=?>$EBU%NO",
+       [
+        "$=?>$=^BA$=?>$EBU%NO$=?>$=^BA$=?>$EBU%NO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "$=?$U^^ANO",
+     "$=?>$=^BA$=?>$EBU%NO",
+     [
+      "$=?>$=^BA$=?>$EBU%NO$=?>$=^BA$=?>$EBU%NO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 131,
+    "end": "unbound normally",
+    "p_bind": 0.595643,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 10,
+      "ws": 1,
+      "wp": 10,
+      "n": 20
+     },
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 30,
+      "n": 20
+     },
+     {
+      "kind": "cut",
+      "fs": 1,
+      "fp": 10,
+      "prod": 40
+     }
+    ],
+    "zp_stage": "{A = P1 + C1, A = U1 + V1} ; W -> V1.start ; R -> C1.start ; copy to C1.end ;\n    {B = C2} ; W -> A.end ; R -> C2.start ; copy to C2.end ;\n    {A = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "P1": "$=?$U^^ANO",
+     "C1": "$=?>$=^BA$=?>$EBU%NO",
+     "U1": "$=?$U^^ANO",
+     "V1": "$=?>$=^BA$=?>$EBU%NO",
+     "C2": "$=?>$=^BA$=?>$EBU%NO",
+     "K3": "$=?$U^^ANO",
+     "T3": "$=?>$=^BA$=?>$EBU%NO$=?>$=^BA$=?>$EBU%NO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 122,
+    "bind": [
+     10,
+     0
+    ],
+    "bindend": [
+     17,
+     7
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_13",
+   "self": "pair",
+   "rel": "subA_pre",
+   "side1": "3946599",
+   "side0": "3878549",
+   "product": "3886932",
+   "n": 11001,
+   "seq1": "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO",
+   "seq0": "$RO$EB^$B%>C$==?>HO",
+   "seqp": "$EB^$B%>C$==?>HO"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO",
+       "$RO",
+       [
+        "$EB^$B%>C$==?>HO",
+        "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO",
+     "$RO",
+     [
+      "$EB^$B%>C$==?>HO",
+      "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 102,
+    "end": "unbound normally",
+    "p_bind": 1.0,
+    "actions": [
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 3,
+      "prod": 16
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 0,
+      "ws": 0,
+      "wp": 3,
+      "n": 35
+     },
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 3,
+      "prod": 35
+     }
+    ],
+    "zp_stage": "{B = K1 + T1} ; F -> K1.end ; cleave ;\n    {A = C2} ; W -> B.end ; R -> C2.start ; copy to C2.end ;\n    {B = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "K1": "$RO",
+     "T1": "$EB^$B%>C$==?>HO",
+     "C2": "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO",
+     "K3": "$RO",
+     "T3": "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 0,
+    "bind": [
+     0,
+     0
+    ],
+    "bindend": [
+     3,
+     3
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_13",
+   "self": "self",
+   "rel": "subA_suf",
+   "side1": "2545097",
+   "side0": "2545097",
+   "product": "2542823",
+   "n": 57680,
+   "seq1": "$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO",
+   "seq0": "$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO",
+   "seqp": "$RO$EB^$B%>C$==?>GCQDO"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO",
+       "$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO",
+       [
+        "$RO$EB^$B%>C$==?>GCQDO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO",
+     "$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO",
+     [
+      "$RO$EB^$B%>C$==?>GCQDO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 62,
+    "end": "unbound normally",
+    "p_bind": 1.0,
+    "actions": [
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 19,
+      "prod": 22
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 19,
+      "ws": 0,
+      "wp": 19,
+      "n": 22
+     }
+    ],
+    "zp_stage": "{B = K1 + T1} ; F -> K1.end ; cleave ;\n    {A = P2 + C2} ; W -> B.end ; R -> C2.start ; copy to C2.end",
+    "zp_given": {
+     "K1": "$EB^$B%>C$==?>GCQDO",
+     "T1": "$RO$EB^$B%>C$==?>GCQDO",
+     "P2": "$EB^$B%>C$==?>GCQDO",
+     "C2": "$RO$EB^$B%>C$==?>GCQDO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 0,
+    "bind": [
+     19,
+     0
+    ],
+    "bindend": [
+     22,
+     3
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_04",
+   "self": "pair",
+   "rel": "subB_suf",
+   "side1": "301706",
+   "side0": "301929",
+   "product": "104276",
+   "n": 41161,
+   "seq1": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+   "seq0": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+   "seqp": "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+  },
+  "by_initiator": {
+   "B": {
+    "outcomes": [
+     [
+      [
+       "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+       "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+       [
+        "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+     "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+     [
+      "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 217,
+    "end": "unbound normally",
+    "p_bind": 0.586097,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 55,
+      "n": 1
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 14,
+      "ws": 0,
+      "wp": 55,
+      "n": 42
+     },
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 55,
+      "prod": 42
+     }
+    ],
+    "zp_stage": "{B = C1 + Q1} ; W -> A.end ; R -> C1.start ; copy to C1.end ;\n    {A = P2 + C2, B = U2 + V2} ; W -> V2.start ; R -> C2.start ; copy to C2.end ;\n    {B = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "C1": "H",
+     "Q1": "HHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+     "P2": "HHHR?UYFWJJJRJ",
+     "C2": "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+     "U2": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+     "V2": "H",
+     "K3": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+     "T3": "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 1,
+    "exec_written": 0,
+    "bind": [
+     14,
+     0
+    ],
+    "bindend": [
+     22,
+     8
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W3_15",
+   "self": "pair",
+   "rel": "supB",
+   "side1": "294401",
+   "side0": "289198",
+   "product": "294321",
+   "n": 13850,
+   "seq1": "=?CU^^AO=?PD=?>$^BA$=?>$$B%O",
+   "seq0": "=?CU^^AO",
+   "seqp": "=?PD=?>$^BA$=?>$$B%O=?CU^^AO"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "=?CU^^AO",
+       "=?CU^^AO",
+       [
+        "=?PD=?>$^BA$=?>$$B%O=?CU^^AO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "=?CU^^AO",
+     "=?CU^^AO",
+     [
+      "=?PD=?>$^BA$=?>$$B%O=?CU^^AO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 109,
+    "end": "unbound normally",
+    "p_bind": 1.0,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 8,
+      "ws": 1,
+      "wp": 8,
+      "n": 20
+     },
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 28,
+      "n": 8
+     },
+     {
+      "kind": "cut",
+      "fs": 1,
+      "fp": 8,
+      "prod": 28
+     }
+    ],
+    "zp_stage": "{A = P1 + C1, A = U1 + V1} ; W -> V1.start ; R -> C1.start ; copy to C1.end ;\n    {B = C2} ; W -> A.end ; R -> C2.start ; copy to C2.end ;\n    {A = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "P1": "=?CU^^AO",
+     "C1": "=?PD=?>$^BA$=?>$$B%O",
+     "U1": "=?CU^^AO",
+     "V1": "=?PD=?>$^BA$=?>$$B%O",
+     "C2": "=?CU^^AO",
+     "K3": "=?CU^^AO",
+     "T3": "=?PD=?>$^BA$=?>$$B%O=?CU^^AO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 93,
+    "bind": [
+     8,
+     0
+    ],
+    "bindend": [
+     11,
+     3
+    ]
+   },
+   "B": {
+    "outcomes": [
+     [
+      [
+       "=?CU^^AO",
+       "=?CU^^AO",
+       [
+        "=?PD=?>$^BA$=?>$$B%O=?CU^^AO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "=?CU^^AO",
+     "=?CU^^AO",
+     [
+      "=?PD=?>$^BA$=?>$$B%O=?CU^^AO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 109,
+    "end": "unbound normally",
+    "p_bind": 1.0,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 8,
+      "ws": 1,
+      "wp": 8,
+      "n": 20
+     },
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 28,
+      "n": 8
+     },
+     {
+      "kind": "cut",
+      "fs": 1,
+      "fp": 8,
+      "prod": 28
+     }
+    ],
+    "zp_stage": "{A = P1 + C1, A = U1 + V1} ; W -> V1.start ; R -> C1.start ; copy to C1.end ;\n    {B = C2} ; W -> A.end ; R -> C2.start ; copy to C2.end ;\n    {A = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "P1": "=?CU^^AO",
+     "C1": "=?PD=?>$^BA$=?>$$B%O",
+     "U1": "=?CU^^AO",
+     "V1": "=?PD=?>$^BA$=?>$$B%O",
+     "C2": "=?CU^^AO",
+     "K3": "=?CU^^AO",
+     "T3": "=?PD=?>$^BA$=?>$$B%O=?CU^^AO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 93,
+    "bind": [
+     8,
+     0
+    ],
+    "bindend": [
+     11,
+     3
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W3_11",
+   "self": "pair",
+   "rel": "AB",
+   "side1": "231198",
+   "side0": "271727",
+   "product": "274574",
+   "n": 290,
+   "seq1": "$=?>DU^ABB>B^B=?>D$BLUOJ%OY",
+   "seq0": "$=?>OV^AB=K>EO%OY",
+   "seqp": "$=?>DU^ABB>B^B=?>D$BLUOJ%OY$=?>OV^AB=K>EO%OY"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "",
+       "$=?>OV^AB=K>EO%OY",
+       [
+        "$=?>DU^ABB>B^B=?>D$BLUOJ%OY$=?>OV^AB=K>EO%OY"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "",
+     "$=?>OV^AB=K>EO%OY",
+     [
+      "$=?>DU^ABB>B^B=?>D$BLUOJ%OY$=?>OV^AB=K>EO%OY"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 162,
+    "end": "active destroyed",
+    "p_bind": 0.69541,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 0,
+      "ws": 1,
+      "wp": 0,
+      "n": 27
+     },
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 27,
+      "n": 17
+     },
+     {
+      "kind": "cut",
+      "fs": 1,
+      "fp": 0,
+      "prod": 44
+     }
+    ],
+    "zp_stage": "{A = C1} ; W -> A.start ; R -> C1.start ; copy to C1.end ;\n    {B = C2} ; W -> A.end ; R -> C2.start ; copy to C2.end ;\n    F -> A.start ; cleave",
+    "zp_given": {
+     "C1": "$=?>DU^ABB>B^B=?>D$BLUOJ%OY",
+     "C2": "$=?>OV^AB=K>EO%OY"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 141,
+    "bind": [
+     0,
+     0
+    ],
+    "bindend": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_04",
+   "self": "self",
+   "rel": "other",
+   "side1": "301468",
+   "side0": "301468",
+   "product": "104276",
+   "n": 39399,
+   "seq1": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU",
+   "seq0": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU",
+   "seqp": "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+       "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+       [
+        "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+     "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+     [
+      "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 217,
+    "end": "unbound normally",
+    "p_bind": 0.586097,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 55,
+      "n": 1
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 14,
+      "ws": 0,
+      "wp": 55,
+      "n": 42
+     },
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 55,
+      "prod": 42
+     }
+    ],
+    "zp_stage": "{B = C1 + Q1, A = U1 + V1} ; W -> V1.start ; R -> C1.start ; copy to C1.end ;\n    {A = P2 + C2, B = U2 + V2} ; W -> V2.start ; R -> C2.start ; copy to C2.end ;\n    {B = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "C1": "H",
+     "Q1": "HHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU",
+     "U1": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+     "V1": "U",
+     "P2": "HHHR?UYFWJJJRJ",
+     "C2": "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH",
+     "U2": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+     "V2": "U",
+     "K3": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+     "T3": "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHH"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 1,
+    "exec_written": 0,
+    "bind": [
+     14,
+     0
+    ],
+    "bindend": [
+     22,
+     8
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_13",
+   "self": "pair",
+   "rel": "supA",
+   "side1": "3878549",
+   "side0": "3998912",
+   "product": "3947289",
+   "n": 390,
+   "seq1": "$RO$EB^$B%>C$==?>HO",
+   "seq0": "$EB^$B%>C$==?>HO$RO$RO$EB^$B%>C$==?>HO",
+   "seqp": "$RO$RO$EB^$B%>C$==?>HO"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "$RO$EB^$B%>C$==?>HO",
+       "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO",
+       [
+        "$RO$RO$EB^$B%>C$==?>HO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "$RO$EB^$B%>C$==?>HO",
+     "$EB^$B%>C$==?>HO$RO$EB^$B%>C$==?>HO",
+     [
+      "$RO$RO$EB^$B%>C$==?>HO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 55,
+    "end": "unbound normally",
+    "p_bind": 1.0,
+    "actions": [
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 16,
+      "prod": 22
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 0,
+      "ws": 0,
+      "wp": 16,
+      "n": 19
+     }
+    ],
+    "zp_stage": "{B = K1 + T1} ; F -> K1.end ; cleave ;\n    {A = C2} ; W -> B.end ; R -> C2.start ; copy to C2.end",
+    "zp_given": {
+     "K1": "$EB^$B%>C$==?>HO",
+     "T1": "$RO$RO$EB^$B%>C$==?>HO",
+     "C2": "$RO$EB^$B%>C$==?>HO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 0,
+    "bind": [
+     0,
+     0
+    ],
+    "bindend": [
+     3,
+     3
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_14",
+   "self": "self",
+   "rel": "mutA",
+   "side1": "414113",
+   "side0": "414113",
+   "product": "413928",
+   "n": 114544,
+   "seq1": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+   "seq0": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+   "seqp": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+       ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+       [
+        ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+     ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+     [
+      ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 184,
+    "end": "unbound normally",
+    "p_bind": 0.69541,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 35,
+      "n": 1
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 0,
+      "ws": 0,
+      "wp": 35,
+      "n": 36
+     },
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 35,
+      "prod": 36
+     }
+    ],
+    "zp_stage": "{B = C1 + Q1} ; W -> A.end ; R -> C1.start ; copy to C1.end ;\n    {A = C2} ; W -> B.end ; R -> C2.start ; copy to C2.end ;\n    {B = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "C1": ">",
+     "Q1": "$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+     "C2": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+     "K3": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+     "T3": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 0,
+    "bind": [
+     0,
+     0
+    ],
+    "bindend": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_09",
+   "self": "pair",
+   "rel": "subA_suf",
+   "side1": "2873868",
+   "side0": "2956297",
+   "product": "2774010",
+   "n": 7825,
+   "seq1": "U?IRVOHJVO^$B%>C$=?P>",
+   "seq0": "HJVOHJVO^$B%>C$=?P>",
+   "seqp": "HJVO^$B%>C$=?P>"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "U?IRVOHJVO^$B%>C$=?P>",
+       "HJVOU?IRVOHJVO^$B%>C$=?P>",
+       [
+        "HJVO^$B%>C$=?P>"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "U?IRVOHJVO^$B%>C$=?P>",
+     "HJVOU?IRVOHJVO^$B%>C$=?P>",
+     [
+      "HJVO^$B%>C$=?P>"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 72,
+    "end": "unbound normally",
+    "p_bind": 0.936567,
+    "actions": [
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 4,
+      "prod": 15
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 0,
+      "ws": 0,
+      "wp": 4,
+      "n": 21
+     }
+    ],
+    "zp_stage": "{B = K1 + T1} ; F -> K1.end ; cleave ;\n    {A = C2} ; W -> B.end ; R -> C2.start ; copy to C2.end",
+    "zp_given": {
+     "K1": "HJVO",
+     "T1": "HJVO^$B%>C$=?P>",
+     "C2": "U?IRVOHJVO^$B%>C$=?P>"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 0,
+    "bind": [
+     0,
+     0
+    ],
+    "bindend": [
+     3,
+     3
+    ]
+   },
+   "B": {
+    "outcomes": [
+     [
+      [
+       "U?IRVOHJVO^$B%>C$=?P>",
+       "HJVOHJVO^$B%>C$=?P>",
+       []
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "U?IRVOHJVO^$B%>C$=?P>",
+     "HJVOHJVO^$B%>C$=?P>",
+     []
+    ],
+    "nmode": 20,
+    "invivo_in_mode": false,
+    "invivo_in_any": false,
+    "steps": 16,
+    "end": "unbound normally",
+    "p_bind": 0.799574,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 16,
+      "ws": 1,
+      "wp": 16,
+      "n": 5
+     }
+    ],
+    "zp_stage": "{A = P1 + C1, A = U1 + V1} ; W -> V1.start ; R -> C1.start ; copy to C1.end",
+    "zp_given": {
+     "P1": "U?IRVOHJVO^$B%>C",
+     "C1": "$=?P>",
+     "U1": "U?IRVOHJVO^$B%>C",
+     "V1": "$=?P>"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 6,
+    "bind": [
+     16,
+     14
+    ],
+    "bindend": [
+     19,
+     17
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W3_15",
+   "self": "pair",
+   "rel": "BB",
+   "side1": "255054",
+   "side0": "254878",
+   "product": "255077",
+   "n": 1537,
+   "seq1": "$=?$U^^ANO$=?>=^BB$=?>$EBU%NO",
+   "seq0": "$=?>=^BB$=?>$EBU%NO",
+   "seqp": "$=?>=^BB$=?>$EBU%NO$=?>=^BB$=?>$EBU%NO"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "$=?$U^^ANO",
+       "$=?>=^BB$=?>$EBU%NO",
+       [
+        "$=?>=^BB$=?>$EBU%NOB$=?>$EBU%NO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "$=?$U^^ANO",
+     "$=?>=^BB$=?>$EBU%NO",
+     [
+      "$=?>=^BB$=?>$EBU%NOB$=?>$EBU%NO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": false,
+    "invivo_in_any": false,
+    "steps": 107,
+    "end": "unbound normally",
+    "p_bind": 0.773994,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 9,
+      "ws": 1,
+      "wp": 9,
+      "n": 20
+     },
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 7,
+      "ws": 1,
+      "wp": 29,
+      "n": 12
+     },
+     {
+      "kind": "cut",
+      "fs": 1,
+      "fp": 10,
+      "prod": 31
+     }
+    ],
+    "zp_stage": "{A = P1 + C1, A = U1 + V1} ; W -> V1.start ; R -> C1.start ; copy to C1.end ;\n    {B = P2 + C2} ; W -> A.end ; R -> C2.start ; copy to C2.end ;\n    {A = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "P1": "$=?$U^^AN",
+     "C1": "O$=?>=^BB$=?>$EBU%NO",
+     "U1": "$=?$U^^AN",
+     "V1": "O$=?>=^BB$=?>$EBU%NO",
+     "P2": "$=?>=^B",
+     "C2": "B$=?>$EBU%NO",
+     "K3": "$=?$U^^ANO",
+     "T3": "$=?>=^BB$=?>$EBU%NOB$=?>$EBU%NO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 94,
+    "bind": [
+     9,
+     7
+    ],
+    "bindend": [
+     14,
+     12
+    ]
+   },
+   "B": {
+    "outcomes": [
+     [
+      [
+       "$=?$U^^ANO",
+       "$=?>=^BB$=?>$EBU%NO",
+       [
+        "$=?>=^BB$=?>$EBU%NO$=?>=^BB$=?>$EBU%NO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "$=?$U^^ANO",
+     "$=?>=^BB$=?>$EBU%NO",
+     [
+      "$=?>=^BB$=?>$EBU%NO$=?>=^BB$=?>$EBU%NO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 124,
+    "end": "unbound normally",
+    "p_bind": 0.615258,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 10,
+      "ws": 1,
+      "wp": 10,
+      "n": 19
+     },
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 29,
+      "n": 19
+     },
+     {
+      "kind": "cut",
+      "fs": 1,
+      "fp": 10,
+      "prod": 38
+     }
+    ],
+    "zp_stage": "{A = P1 + C1, A = U1 + V1} ; W -> V1.start ; R -> C1.start ; copy to C1.end ;\n    {B = C2} ; W -> A.end ; R -> C2.start ; copy to C2.end ;\n    {A = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "P1": "$=?$U^^ANO",
+     "C1": "$=?>=^BB$=?>$EBU%NO",
+     "U1": "$=?$U^^ANO",
+     "V1": "$=?>=^BB$=?>$EBU%NO",
+     "C2": "$=?>=^BB$=?>$EBU%NO",
+     "K3": "$=?$U^^ANO",
+     "T3": "$=?>=^BB$=?>$EBU%NO$=?>=^BB$=?>$EBU%NO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 115,
+    "bind": [
+     10,
+     0
+    ],
+    "bindend": [
+     16,
+     6
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_13",
+   "self": "pair",
+   "rel": "other",
+   "side1": "6738467",
+   "side0": "6707519",
+   "product": "6708240",
+   "n": 207,
+   "seq1": "^$QB%>C$==?>HO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+   "seq0": "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+   "seqp": "BO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "^$QB%>C$==?>HO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+       "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDO",
+       [
+        "^$QB%>C$==?>HO",
+        "BO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "^$QB%>C$==?>HO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+     "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDO",
+     [
+      "^$QB%>C$==?>HO",
+      "BO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": true,
+    "invivo_in_any": true,
+    "steps": 97,
+    "end": "unbound normally",
+    "p_bind": 0.373611,
+    "actions": [
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 35,
+      "prod": 14
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 13,
+      "ws": 0,
+      "wp": 35,
+      "n": 34
+     },
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 34,
+      "prod": 35
+     }
+    ],
+    "zp_stage": "{B = K1 + T1} ; F -> K1.end ; cleave ;\n    {A = P2 + C2} ; W -> B.end ; R -> C2.start ; copy to C2.end ;\n    {B = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "K1": "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDOB",
+     "T1": "^$QB%>C$==?>HO",
+     "P2": "^$QB%>C$==?>H",
+     "C2": "O^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+     "K3": "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDO",
+     "T3": "BO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 0,
+    "bind": [
+     13,
+     0
+    ],
+    "bindend": [
+     26,
+     13
+    ]
+   },
+   "B": {
+    "outcomes": [
+     [
+      [
+       "^$QB%>C$==?>HO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+       "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+       [
+        "B^$QB%>C$==?>HO"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "^$QB%>C$==?>HO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+     "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO",
+     [
+      "B^$QB%>C$==?>HO"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": false,
+    "invivo_in_any": false,
+    "steps": 43,
+    "end": "unbound normally",
+    "p_bind": 0.373611,
+    "actions": [
+     {
+      "kind": "cut",
+      "fs": 0,
+      "fp": 34,
+      "prod": 15
+     },
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 32,
+      "ws": 0,
+      "wp": 34,
+      "n": 15
+     }
+    ],
+    "zp_stage": "{B = K1 + T1} ; F -> K1.end ; cleave ;\n    {A = P2 + C2} ; W -> B.end ; R -> C2.start ; copy to C2.end",
+    "zp_given": {
+     "K1": "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDO",
+     "T1": "B^$QB%>C$==?>HO",
+     "P2": "^$QB%>C$==?>HO^$BO%>C$==?>GCQZDO",
+     "C2": "B^$QB%>C$==?>HO"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 0,
+    "bind": [
+     32,
+     15
+    ],
+    "bindend": [
+     45,
+     28
+    ]
+   }
+  }
+ },
+ {
+  "ex": {
+   "world": "W1_04",
+   "self": "self",
+   "rel": "subA_suf",
+   "side1": "556335",
+   "side0": "556335",
+   "product": "12117",
+   "n": 171,
+   "seq1": "$=?>$$CLMC%P^B$=?>$DLU%PY",
+   "seq0": "$=?>$$CLMC%P^B$=?>$DLU%PY",
+   "seqp": "Y"
+  },
+  "by_initiator": {
+   "A": {
+    "outcomes": [
+     [
+      [
+       "$=?>$$CLMC%P^B$=?>$DLU%PY",
+       "$=?>$$CLMC%P^B$=?>$DLU%PY",
+       [
+        "$=?>$$CLMC%P^B$=?>$DLU%PY"
+       ]
+      ],
+      20
+     ]
+    ],
+    "nseed": 20,
+    "mode": [
+     "$=?>$$CLMC%P^B$=?>$DLU%PY",
+     "$=?>$$CLMC%P^B$=?>$DLU%PY",
+     [
+      "$=?>$$CLMC%P^B$=?>$DLU%PY"
+     ]
+    ],
+    "nmode": 20,
+    "invivo_in_mode": false,
+    "invivo_in_any": false,
+    "steps": 168,
+    "end": "unbound normally",
+    "p_bind": 0.615258,
+    "actions": [
+     {
+      "kind": "wr",
+      "rs": 1,
+      "rp": 0,
+      "ws": 1,
+      "wp": 0,
+      "n": 25
+     },
+     {
+      "kind": "wr",
+      "rs": 0,
+      "rp": 0,
+      "ws": 1,
+      "wp": 25,
+      "n": 25
+     },
+     {
+      "kind": "cut",
+      "fs": 1,
+      "fp": 25,
+      "prod": 25
+     }
+    ],
+    "zp_stage": "{A = C1} ; W -> A.start ; R -> C1.start ; copy to C1.end ;\n    {B = C2} ; W -> A.end ; R -> C2.start ; copy to C2.end ;\n    {A = K3 + T3} ; F -> K3.end ; cleave",
+    "zp_given": {
+     "C1": "$=?>$$CLMC%P^B$=?>$DLU%PY",
+     "C2": "$=?>$$CLMC%P^B$=?>$DLU%PY",
+     "K3": "$=?>$$CLMC%P^B$=?>$DLU%PY",
+     "T3": "$=?>$$CLMC%P^B$=?>$DLU%PY"
+    },
+    "zp_ok": true,
+    "zp_err": "",
+    "overwrites": 0,
+    "exec_written": 159,
+    "bind": [
+     0,
+     0
+    ],
+    "bindend": [
+     6,
+     6
+    ]
+   }
+  }
+ }
+]

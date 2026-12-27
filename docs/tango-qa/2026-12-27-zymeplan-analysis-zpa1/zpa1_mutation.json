@@ -1,0 +1,249 @@
+[
+ {
+  "world": "W1_14",
+  "rel": "eqB",
+  "side1": "414113",
+  "side0": "413928",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1972,
+    "copy only": 23,
+    "behaviour, other": 5
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_20",
+  "rel": "eqA",
+  "side1": "210917",
+  "side0": "210917",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1972,
+    "behaviour, ran written code": 17,
+    "copy only": 10,
+    "behaviour, other": 1
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W3_15",
+  "rel": "BB",
+  "side1": "236393",
+  "side0": "191227",
+  "by_initiator": {
+   "A": {
+    "behaviour, ran written code": 18,
+    "unchanged": 1968,
+    "copy only": 13,
+    "behaviour, other": 1
+   },
+   "B": {
+    "behaviour, ran written code": 18,
+    "unchanged": 1968,
+    "copy only": 13,
+    "behaviour, other": 1
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_13",
+  "rel": "subA_pre",
+  "side1": "3946599",
+  "side0": "3878549",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1973,
+    "copy only": 22,
+    "behaviour, other": 5
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_13",
+  "rel": "subA_suf",
+  "side1": "2545097",
+  "side0": "2545097",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1979,
+    "copy only": 17,
+    "behaviour, other": 4
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_04",
+  "rel": "subB_suf",
+  "side1": "301706",
+  "side0": "301929",
+  "by_initiator": {
+   "B": {
+    "copy only": 25,
+    "unchanged": 1969,
+    "behaviour, other": 6
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W3_15",
+  "rel": "supB",
+  "side1": "294401",
+  "side0": "289198",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1975,
+    "behaviour, ran written code": 18,
+    "copy only": 6,
+    "behaviour, other": 1
+   },
+   "B": {
+    "unchanged": 1975,
+    "behaviour, ran written code": 18,
+    "copy only": 6,
+    "behaviour, other": 1
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W3_11",
+  "rel": "AB",
+  "side1": "231198",
+  "side0": "271727",
+  "by_initiator": {
+   "A": {
+    "behaviour, ran written code": 22,
+    "unchanged": 1966,
+    "copy only": 11,
+    "behaviour, other": 1
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_04",
+  "rel": "other",
+  "side1": "301468",
+  "side0": "301468",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1969,
+    "copy only": 25,
+    "behaviour, other": 6
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_13",
+  "rel": "supA",
+  "side1": "3878549",
+  "side0": "3998912",
+  "by_initiator": {
+   "A": {
+    "copy only": 14,
+    "unchanged": 1982,
+    "behaviour, other": 4
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_14",
+  "rel": "mutA",
+  "side1": "414113",
+  "side0": "414113",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1972,
+    "copy only": 23,
+    "behaviour, other": 5
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_09",
+  "rel": "subA_suf",
+  "side1": "2873868",
+  "side0": "2956297",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1980,
+    "copy only": 16,
+    "behaviour, other": 4
+   },
+   "B": {
+    "unchanged": 1995,
+    "behaviour, ran written code": 3,
+    "copy only": 1,
+    "behaviour, other": 1
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W3_15",
+  "rel": "BB",
+  "side1": "255054",
+  "side0": "254878",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1976,
+    "behaviour, ran written code": 18,
+    "copy only": 5,
+    "behaviour, other": 1
+   },
+   "B": {
+    "unchanged": 1970,
+    "behaviour, ran written code": 18,
+    "copy only": 11,
+    "behaviour, other": 1
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_13",
+  "rel": "other",
+  "side1": "6738467",
+  "side0": "6707519",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1975,
+    "copy only": 21,
+    "behaviour, other": 4
+   },
+   "B": {
+    "unchanged": 1986,
+    "copy only": 12,
+    "behaviour, other": 2
+   }
+  },
+  "rare_product_made": {}
+ },
+ {
+  "world": "W1_04",
+  "rel": "subA_suf",
+  "side1": "556335",
+  "side0": "556335",
+  "by_initiator": {
+   "A": {
+    "unchanged": 1959,
+    "behaviour, ran written code": 27,
+    "copy only": 13,
+    "behaviour, other": 1
+   }
+  },
+  "rare_product_made": {
+   "A: behaviour, ran written code": 3
+  }
+ }
+]

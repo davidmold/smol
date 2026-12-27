@@ -1,0 +1,40 @@
+-- ZPA Step 1 (Susan Stepney, 27 Dec 2026; exploratory). ZymePlan (frozen syntax) designs abstracted from observed
+-- reactions of the preliminary orig POINTERS 2222 runs. Checked against smol in vitro by zpa1_designs.py: each
+-- design, with the parts the observed molecules give it, must give smol's outcome [A', B'] + L exactly.
+-- In every design A is the executing molecule's strand and B its partner's.
+
+-- ===== family 1: release a copy (replicase)
+-- B is copied onto A's end, and the copy is cut off.
+copyoff(Y, X) ≜ {Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = P + C} ; F -> C.start ; cleave
+
+-- ===== family 2: shed (A releases its own tail, carrying a new copy of B)
+-- A = H + T. B (or B's part S) is copied onto A's end; A is cut after its head H, so T + copy is released.
+shed(Y, X) ≜ {Y = H + T} ; W -> Y.end ; R -> X.start ; copy to X.end ; F -> H.end ; cleave
+shedpart(Y, X) ≜ {Y = H + T, X = Q + S} ; W -> Y.end ; R -> S.start ; copy to S.end ; F -> H.end ; cleave
+-- with no head: all of A goes, with the copy of B on it (A is destroyed)
+shedall(Y, X) ≜ W -> Y.end ; R -> X.start ; copy to X.end ; F -> Y.start ; cleave
+
+-- ===== family 3: retail (B's tail is cut off, and B regrows a tail copied from A)
+-- B = K + T: T is released; then A (or A's part S) is copied onto B's new end.
+retail(Y, X) ≜ {X = K + T} ; F -> K.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end
+retailpart(Y, X) ≜ {X = K + T, Y = H + S} ; F -> K.end ; cleave ; W -> X.end ; R -> S.start ; copy to S.end
+-- and the regrown tail is released as well
+retail2(Y, X) ≜ {X = K + T} ; F -> K.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end ;
+  F -> K.end ; cleave
+retailpart2(Y, X) ≜ {X = K + J + T, Y = H + S} ; F -> J.end ; cleave ; W -> X.end ; R -> S.start ; copy to S.end ;
+  F -> K.end ; cleave
+
+-- ===== family 4: regrow (A takes B's first symbol E; then A, from its part S, is copied over B from B's last
+-- symbol G, or onto B's end, and that copy is released, leaving B as Q)
+regrow(Y, X) ≜ {X = E + D, X = Q + G} ; W -> Y.end ; R -> E.start ; copy to E.end ;
+  W -> G.start ; R -> Y.start ; copy to Y.end ; F -> Q.end ; cleave
+regrow-onto(Y, X) ≜ {X = E + D, X = Q} ; W -> Y.end ; R -> E.start ; copy to E.end ;
+  W -> Q.end ; R -> Y.start ; copy to Y.end ; F -> Q.end ; cleave
+regrow-from(Y, X) ≜ {X = E + D, X = Q + G, Y = Z + S} ; W -> Y.end ; R -> E.start ; copy to E.end ;
+  W -> G.start ; R -> Z.end ; copy to Y.end ; F -> Q.end ; cleave
+-- E goes over A's last symbol U instead of onto A's end
+regrow-over(Y, X) ≜ {X = E + D, X = Q + G, Y = Z + S, Y = V + U} ; W -> U.start ; R -> E.start ; copy to E.end ;
+  W -> G.start ; R -> Z.end ; copy to Y.end ; F -> Q.end ; cleave
+
+-- ===== a reaction that changes nothing (its only copy writes A's own symbols back in place)
+inert ≜ skip
