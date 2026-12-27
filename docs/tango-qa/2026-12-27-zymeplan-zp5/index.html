@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 5: Reaction tables, one reaction per line</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 5: Reaction tables, one reaction per line</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-27 10:56 UTC</p>
+<blockquote>Susan Stepney: ZP Step 5. Reaction tables
+1. I don&#x27;t understand your reaction table example.  Use linebreaks to format it so that the separate reactions are clearly delimited.
+2. I agree that I&#x27;s position is not modelled in ZymePlan -- it is an implementation detail (for now)</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-27 10:56 UTC; reply 2026-12-27 10:58 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>A reaction table lists the plan of every ordered pair of a set of molecules, one reaction per line, between <code>table NAME</code> and <code>end</code>; every pair must appear once, as ⋗ with a plan or as ▶. The parasite-pair table, run on the two strings, gives smol's modal outcome for all four reactions, and ZymeSpec on it gives parasitic(Par, P16) and virulent(Par, P16). I's position stays unmodelled, as agreed.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 5.</strong> Sorry, the one-line version was unreadable. Here is the reaction table with one reaction per line. I've added it to the language, and it parses and runs. This is exploratory.</p>
+<pre><code>table parasite-pair
+  P16 ⋗ P16 ≜ copyoff(A, B)
+  P16 ⋗ PAR ≜ copyoff(A, B)
+  PAR ⋗ P16 ≜ par-chain
+  PAR ⋗ PAR ≜ par-chain
+end
+</code></pre>
+<p><strong>How to read it</strong></p>
+<ul>
+<li><strong>Each line is one reaction.</strong> <code>P16 ⋗ PAR ≜ copyoff(A, B)</code> says that in the reaction where P16 is A (side 1) and PAR is B (side 0), the plan is <code>copyoff(A, B)</code>: copy B onto the end of A and cut the copy off.</li>
+<li>
+<p><strong>Inside each plan, A and B are that reaction's two strands,</strong> as everywhere in ZymePlan.</p>
+</li>
+<li>
+<p><strong>Molecule names follow ZymeSpec</strong> (upper case and digits), so Par is written PAR. They can't be A, B, R, W, F or I.</p>
+</li>
+<li><strong>Every ordered pair appears exactly once.</strong> That's either <code>X ⋗ Y ≜ plan</code>, or <code>X ▶ Y</code> when the pair doesn't bind with X as A. Note that <code>X ⋗ X ≜ skip</code> (binds, nothing happens) is not the same as <code>X ▶ X</code> (doesn't bind).</li>
+</ul>
+<p><strong>Grammar</strong></p>
+<pre><code>&lt;table&gt; := &quot;table&quot; &lt;pname&gt; &lt;entry&gt; { &lt;entry&gt; } &quot;end&quot;
+&lt;entry&gt; := &lt;rname&gt; &quot;⋗&quot; &lt;rname&gt; &quot;≜&quot; &lt;chain&gt;
+         | &lt;rname&gt; &quot;▶&quot; &lt;rname&gt;
+</code></pre>
+<p><strong>Check</strong> (<code>zp5_table.py</code>)</p>
+<ul>
+<li>I ran each line's plan on the two strings, using smol's binding sites. It gave smol's most common outcome for all four reactions, which smol produced in 97, 94, 100 and 100 of 100 seeds.</li>
+<li>
+<p>ZymeSpec evaluated on the table gives <code>parasitic(Par, P16)</code> and <code>virulent(Par, P16)</code>, as in ZP Step 3.</p>
+</li>
+<li>
+<p>A table that leaves out a pair is rejected.</p>
+</li>
+</ul>
+<p><strong>A second example:</strong> a hypercycle pair. It parses, but I haven't realised it as strings yet.</p>
+<pre><code>table hypercycle-pair
+  X1 ⋗ X1 ≜ skip
+  X1 ⋗ X2 ≜ copyoff(A, B)
+  X2 ⋗ X1 ≜ copyoff(A, B)
+  X2 ⋗ X2 ≜ skip
+end
+</code></pre>
+<p><strong>Item 2:</strong> agreed. I's position stays out of ZymePlan, as an implementation detail for now. I've recorded that in <code>zymeplan_steps.md</code>.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zp5_table.py"><code>zp5_table.py</code></a>, <a href="zymeplan_programs.txt"><code>zymeplan_programs.txt</code></a>, <a href="zymeplan.py"><code>zymeplan.py</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 5 (27 Dec 2026): reaction tables</h2>
+<p>A reaction table gives the reaction plan of every ordered pair of a set of molecules, one reaction per line:</p>
+<pre><code>table parasite-pair
+  P16 ⋗ P16 ≜ copyoff(A, B)
+  P16 ⋗ PAR ≜ copyoff(A, B)
+  PAR ⋗ P16 ≜ par-chain
+  PAR ⋗ PAR ≜ par-chain
+end
+</code></pre>
+<pre><code>&lt;table&gt;  := &quot;table&quot; &lt;pname&gt; &lt;entry&gt; { &lt;entry&gt; } &quot;end&quot;
+&lt;entry&gt;  := &lt;rname&gt; &quot;⋗&quot; &lt;rname&gt; &quot;≜&quot; &lt;chain&gt;        % one line each
+          | &lt;rname&gt; &quot;▶&quot; &lt;rname&gt;                     % this pair does not bind with the first as A
+</code></pre>
+<p>Meaning:</p>
+<ul>
+<li><code>P16 ⋗ PAR ≜ copyoff(A, B)</code>: in the reaction where P16 is A (side 1) and PAR is B (side 0), the plan is
+  copyoff(A, B). Inside each plan, A and B are the two strands of that reaction, as everywhere in ZymePlan.</li>
+<li>Molecule names are ZymeSpec names (upper case and digits; so Par is written PAR). They may not be A, B, R, W, F
+  or I.</li>
+<li>
+<p>Static rule: every ordered pair of the table's molecules appears exactly once, as ⋗ with a plan or as ▶.</p>
+</li>
+<li>
+<p>ZymeSpec network properties are evaluated on the table's outcomes.</p>
+</li>
+<li><code>X ⋗ X ≜ skip</code> (binds, nothing happens) differs from <code>X ▶ X</code> (no binding).</li>
+</ul>
+<p>Check (<code>zp5_table.py</code>): each entry's plan run on the two strings, with smol's binding sites, gives smol's modal
+outcome for all four reactions (97, 94, 100 and 100 of 100 seeds). ZymeSpec on the table: parasitic(Par, P16) and
+virulent(Par, P16), as in ZP Step 3. A second table, <code>hypercycle-pair</code> (X1, X2: each binds itself and does
+nothing, each copies the other), parses and passes the static rule; it has no strings yet.</p>
+<p>Agreed (Susan, ZP Step 5): I's position is not modelled in ZymePlan; it is an implementation detail for now.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp5_table.py</code>, <code>analyses/zymeplan.py</code>.</p>
+</main></body></html>

@@ -286,3 +286,38 @@ Proposed for discussion:
   on the table.
 - I's position: not modelled. Plans that abstract loops as `copy` do not need it; a plan at the level of single
   opcodes would.
+
+## ZP Step 5 (27 Dec 2026): reaction tables
+
+A reaction table gives the reaction plan of every ordered pair of a set of molecules, one reaction per line:
+
+```
+table parasite-pair
+  P16 ⋗ P16 ≜ copyoff(A, B)
+  P16 ⋗ PAR ≜ copyoff(A, B)
+  PAR ⋗ P16 ≜ par-chain
+  PAR ⋗ PAR ≜ par-chain
+end
+```
+
+```
+<table>  := "table" <pname> <entry> { <entry> } "end"
+<entry>  := <rname> "⋗" <rname> "≜" <chain>        % one line each
+          | <rname> "▶" <rname>                     % this pair does not bind with the first as A
+```
+
+Meaning:
+- `P16 ⋗ PAR ≜ copyoff(A, B)`: in the reaction where P16 is A (side 1) and PAR is B (side 0), the plan is
+  copyoff(A, B). Inside each plan, A and B are the two strands of that reaction, as everywhere in ZymePlan.
+- Molecule names are ZymeSpec names (upper case and digits; so Par is written PAR). They may not be A, B, R, W, F
+  or I.
+- Static rule: every ordered pair of the table's molecules appears exactly once, as ⋗ with a plan or as ▶.
+- ZymeSpec network properties are evaluated on the table's outcomes.
+- `X ⋗ X ≜ skip` (binds, nothing happens) differs from `X ▶ X` (no binding).
+
+Check (`zp5_table.py`): each entry's plan run on the two strings, with smol's binding sites, gives smol's modal
+outcome for all four reactions (97, 94, 100 and 100 of 100 seeds). ZymeSpec on the table: parasitic(Par, P16) and
+virulent(Par, P16), as in ZP Step 3. A second table, `hypercycle-pair` (X1, X2: each binds itself and does
+nothing, each copies the other), parses and passes the static rule; it has no strings yet.
+
+Agreed (Susan, ZP Step 5): I's position is not modelled in ZymePlan; it is an implementation detail for now.

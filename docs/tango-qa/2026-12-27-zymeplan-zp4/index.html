@@ -19,7 +19,7 @@ Consider your ZymePlan reaction plans and refinement chains in light of reaction
 <h2>Discord messages</h2>
 <p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
 <ul>
-<li>Prompt 2026-12-27 10:24 UTC; reply 2026-12-27 10:27 UTC</li>
+<li>Prompt 2026-12-27 10:24 UTC; reply 2026-12-27 10:32 UTC</li>
 </ul>
 <h2>Overview</h2>
 <p>A plan is a reaction plan for A ⋗ B. In N15, I runs A's code, then B's (until B's ^A returns it), then A's again, and finally the copy of B just written onto A. With B's ^A removed, the same A gives [A, B′] with no product. Corrected: ZP Step 3's molecule-behaviour wording, its one-plan-per-molecule system (now a reaction table) and its guards (not needed at the plan level). Added: I as a pointer (toggle I, move I to F, {I on B}); all earlier checks unchanged.</p>
@@ -63,7 +63,7 @@ Consider your ZymePlan reaction plans and refinement chains in light of reaction
 <li><strong>A reaction table syntax:</strong> <code>par-reactions ≜ reactions P16 ⋗ Par: copyoff(A, B), Par ⋗ P16: par-chain, Par ⋗ Par: par-chain, P16 ⋗ P16: copyoff(A, B)</code>, with ZymeSpec network properties evaluated on the table.</li>
 <li><strong>Whether to model I's position.</strong> Plans that write loops as <code>copy</code> don't need it. Plans written opcode by opcode would.</li>
 </ul>
-<p>Files sent with this reply (copies, as they are now): <a href="zp4_n15.py"><code>zp4_n15.py</code></a>, <a href="zymeplan_programs.txt"><code>zymeplan_programs.txt</code></a>, <a href="zymeplan.py"><code>zymeplan.py</code></a>.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zp4_n15.py"><code>zp4_n15.py</code></a>, <a href="zymeplan_programs_zp4.txt"><code>zymeplan_programs_zp4.txt</code></a>, <a href="zymeplan_zp4.py"><code>zymeplan_zp4.py</code></a>.</p>
 <h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
 <h2>ZP Step 4 (27 Dec 2026): reaction plans; I across strands</h2>
 <p>Susan's correction: each <em>reaction</em> has one program, with code possibly on both strands. A molecule has no
@@ -112,5 +112,5 @@ A = <code>$=?&gt;$UCDO^AQ=?RCUA^B&gt;C$=?&gt;$CCLU%H</code>, B = <code>$=?$VVPE^
   opcodes would.</li>
 </ul>
 <h2>Scripts</h2>
-<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp4_n15.py</code>, <code>analyses/zymeplan.py</code>.</p>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp4_n15.py</code>, <code>analyses/zymeplan_zp4.py</code>.</p>
 </main></body></html>
