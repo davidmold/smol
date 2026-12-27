@@ -1,0 +1,104 @@
+-- ZymePlan (provisional name), ZP Step 2 form (Susan Stepney, 26 Dec 2026; exploratory). Checked by zymeplan_check.py.
+-- ZP Step 1 form: zymeplan_programs_zp1.txt.
+-- A = strand 1 (the executing molecule's own), B = strand 0 (the partner's): the strands now. A₀, B₀: their contents
+-- when the reaction began (ZymeSpec's A, B). { ... } is declarative (true here); everything else is procedural.
+-- "move X to <place>" is an abstract move (the route is left open); the other verbs echo the opcodes.
+-- k, j: numbers fitted per reaction (as in the Step 9 catalogue). Strand parameters: X, Y.
+
+copyoff(Y, X) ≜ move W to Y.end, F to Y.end, R to X.start ; copy to X.end ; cleave
+
+-- ===== Step 9 design catalogue (spec_catalogue.py) =====
+null ≜ skip
+self-copy ≜ copyoff(A, A)
+copy-partner ≜ copyoff(A, B)
+copy-self-onto-partner ≜ copyoff(B, A)
+copy-partner-onto-partner ≜ copyoff(B, B)
+release-self ≜ move F to A.start ; cleave
+release-partner ≜ move F to B.start ; cleave
+partial-copy-partner(k) ≜ move W to A.end, F to A.end, R to B.k ; copy to B.end ; cleave
+partial-copy-partner-head(k) ≜ move W to A.end, F to A.end, R to B.start ; copy to B.k ; cleave
+partial-copy-self(k) ≜ move W to A.end, F to A.end, R to A.k ; copy to A.end ; cleave
+cleave-self(k) ≜ move F to A.k ; cleave
+cleave-partner(k) ≜ move F to B.k ; cleave
+chimera(k) ≜ move W to A.end, F to A.k, R to B.start ; copy to B.end ; cleave
+ligate ≜ move W to A.end, F to A.start, R to B.start ; copy to B.end ; cleave
+grow-self ≜ move W to A.end, R to B.start ; copy to B.end
+grow-self-part(k) ≜ move W to A.end, R to B.k ; copy to B.end
+grow-partner-part(k) ≜ move W to B.end, R to A.k ; copy to A.end
+rotate ≜ {A = B·V} ; move W to A.end, F to A.|B|, R to B.start ; copy to B.end ; cleave
+excise-head ≜ {A = B·V} ; move F to A.|B| ; cleave
+excise-tail ≜ {A = U·B} ; move F to A.|U| ; cleave
+graft-onto-partner(k) ≜ move F to B.k ; cleave ; move W to B.end, R to A.bind ; copy to A.end
+graft-onto-partner-recut(k) ≜ move F to B.k ; cleave ; move W to B.end, R to A.bind ; copy to A.end ; \
+                              move F to B.|B₀| ; cleave
+chimera-tail(k) ≜ move W to A.end, F to A.k, R to B.bind ; copy to B.end ; cleave
+chimera-late(k) ≜ move W to A.end, R to B.start ; copy to B.end ; move F to A.k ; cleave
+grow-self-cleave-partner(k) ≜ move W to A.end, R to B.start ; copy to B.end ; move F to B.k ; cleave
+exchange(k, j) ≜ move W to A.end, F to B.end - j, R to B.start ; copy to B.k ; \
+                 move W to B.end - j, R to A.start ; copy to A.end ; cleave
+exchange-tail(k, j) ≜ move W to A.end, F to B.end - j, R to B.start ; copy to B.k ; \
+                      move W to B.end - j, R to A.bind ; copy to A.end ; cleave
+extend-partner ≜ {A = B·V} ; move W to B.end, R to A.|B| ; copy to A.end
+release-and-rebuild ≜ {B = U·A} ; move F to B.|U| ; cleave ; move W to B.end, R to A.start ; copy to A.end
+copy-self-damaging(k) ≜ move W to B.end - k, F to B.end - k, R to A.start ; copy to A.end ; cleave
+cut-then-copy-self(k) ≜ move F to B.k ; cleave ; copyoff(B, A)
+cut-then-copy-partner(k) ≜ move F to A.k ; cleave ; copyoff(A, B)
+swap ≜ {B = A·V} ; move W to A.end, F to B.|A|, R to B.|A| ; copy to B.end ; \
+       move W to B.|A₀|, R to A.start ; copy to A.end ; cleave
+
+-- ===== Step 5 founder programs (concrete: one text for every POINTERS condition) =====
+-- search M: P16, S16 and pi1 have $Z, whose complement M is on neither strand (Step 5 modelled this as F to the start)
+orig ≜ search OYHOB ; toggle R ; move W to F ; search ; copy ; search OYHOB ; cleave
+p16 ≜ search M ; move R to F ; search OYHOB ; toggle R ; move W to F ; search ; copy through OYHOB ; \
+      search OYHOB ; cleave
+s16 ≜ search M ; move R to F ; search OYHOB ; move W to F ; search ; copy through OYHOB ; search OYHOB ; cleave
+pi1 ≜ search M ; move R to F ; search OYH ; move W to F ; search ; copy through OYH ; search OYH ; cleave
+sr4 ≜ search ; search OYH ; move W to F ; search ; copy through OYH ; search OYH ; cleave
+sr4pad ≜ search ; search OYH ; move W to F ; search ; copy through OYH ; search OYH ; cleave
+
+-- ===== Step 10 refinement chains (⊑: "is refined by"); each abstract move is replaced by concrete steps,
+-- with an assertion of what the abstract move promised =====
+-- chain 1: P16 copies its partner onto itself. Spec: A ⋗ B → [A, B, B]
+p16-chain ≜ copyoff(A, B) \
+  ⊑ move W to A.end, F to A.end, R to B.start ; copy to B.end ; cleave \
+  ⊑ move W to A.end, R to B.start ; copy to B.end ; move F to A.|A₀| ; cleave \
+  ⊑ move W to A.end, R to B.start ; {B.end = past OYHOB from B.start} ; copy through OYHOB ; \
+    move F to A.|A₀| ; cleave \
+  ⊑ search M ; move R to F ; search OYHOB ; toggle R ; move W to F ; search ; \
+    {W = A.end, R = B.start, B.end = past OYHOB from B.start} ; copy through OYHOB ; \
+    search OYHOB ; {F = A.|A₀|} ; cleave \
+  ⊑ search M ; move R to F ; search OYHOB ; toggle R ; move W to F ; search ; copy through OYHOB ; \
+    search OYHOB ; cleave
+-- chain 2: the same code where R, W and F are fixed on the partner's strand: the design is copyoff(B, B)
+p16b-chain ≜ copyoff(B, B) \
+  ⊑ move W to B.end, R to B.start ; copy to B.end ; move F to B.|B₀| ; cleave \
+  ⊑ search M ; move R to F ; search OYHOB ; toggle R ; move W to F ; search ; \
+    {W = B.end, R = B.start, B.end = past OYHOB from B.start} ; copy through OYHOB ; \
+    search OYHOB ; {F = B.|B₀|} ; cleave \
+  ⊑ search M ; move R to F ; search OYHOB ; toggle R ; move W to F ; search ; copy through OYHOB ; \
+    search OYHOB ; cleave
+-- chain 3: S16 copies itself (R stays on A)
+s16-chain ≜ copyoff(A, A) \
+  ⊑ move W to A.end, R to A.start ; copy to A.end ; move F to A.|A₀| ; cleave \
+  ⊑ search M ; move R to F ; search OYHOB ; move W to F ; search ; \
+    {W = A.end, R = A.start, A.end = past OYHOB from A.start} ; copy through OYHOB ; \
+    search OYHOB ; {F = A.|A₀|} ; cleave \
+  ⊑ search M ; move R to F ; search OYHOB ; move W to F ; search ; copy through OYHOB ; search OYHOB ; cleave
+
+-- ===== ZP Step 3: a designed virulent parasite of P16 (zp3_parasite.py) =====
+-- Par = P16's binding head H, then ^D $JJER % } OYHOB. As the executing molecule it cleaves its partner at the end
+-- of the partner's head (WWRE); as the partner of P16 it is copied (it ends in OYHOB, where P16's copy stops).
+par-chain ≜ move F to past WWRE from B.start ; cleave \
+  ⊑ toggle F ; search WWRE ; {F = past WWRE from B.start} ; cleave \
+  ⊑ toggle F ; search WWRE ; cleave
+
+-- ===== ZP Step 4: reaction plans; the instruction pointer I as a pointer (zp4_n15.py) =====
+-- N15 (orig 2222, Step 2 page): A = $=?>$UCDO^AQ=?RCUA^B>C$=?>$CCLU%H, B = $=?$VVPE^AC. Spec: A ⋗ B → [A·U, B, V],
+-- B = U·V. Level 2 shows where execution is: A's ^A hands I to B, B's code (=?$VVPE: a copy with nothing to copy,
+-- a failed test) and then B's own ^A hand it back; without that ^A the reaction is n15-without-return.
+n15-chain ≜ move R to A.start, W to A.start ; copy ; move R to B.start ; copy to B.end ; \
+    move F to A.|A₀| + 7 ; cleave \
+  ⊑ {R = A.start, W = A.start} ; copy ; toggle I ; {I on B} ; toggle I ; {I on A} ; toggle R ; \
+    {R = B.start, W = A.end} ; copy ; move F to A.|A₀| + 7 ; cleave
+-- the same A with B′ = $=?$VVPEXXC (B's ^A replaced by no-ops): I runs off the end of B′ and the reaction ends
+n15-without-return ≜ {R = A.start, W = A.start} ; copy ; toggle I ; {I on B}

@@ -240,3 +240,49 @@ What is missing, proposed for discussion:
    with X carrying KX but not KY, and Y the reverse. Then X ⋗ X and Y ⋗ Y bind but do nothing, X ⋗ Y and
    Y ⋗ X copy: hypercycle(X, Y) without forbidding self-binding. At the concrete level the guard becomes a
    search plus `?`. Not yet built or checked in smol.
+
+## ZP Step 4 (27 Dec 2026): reaction plans; I across strands
+
+Susan's correction: each *reaction* has one program, with code possibly on both strands. A molecule has no
+behaviour of its own; a reaction does. ZymePlan plans reactions, as ZymeSpec specifies reaction properties.
+
+N15 (orig, 2222; `zp4_n15.py`, smol-react, mutation off, seeds 1-3, all identical):
+A = `$=?>$UCDO^AQ=?RCUA^B>C$=?>$CCLU%H`, B = `$=?$VVPE^AC`, A ⋗ B → [A·U, B, V] with B = U·V, |U| = 7.
+- Steps 0-104 run A's code: an in-place copy of A over itself, a search, then A's `^A` hands I to B.
+- Steps 105-111 run B's code: `=?$VVPE`, a copy with nothing to copy and a failed test that skips B's search,
+  and then B's own `^A` hands I back.
+- Steps 112-166 run A's code again: toggle R, the copy of B onto A's end, a search, the cleave at A.40 releasing
+  `E^AC`, and then I runs into the copy of B just written on A (`$=?$VVP`) until it falls off the end.
+- With B′ = `$=?$VVPEXXC` (B's `^A` replaced by no-ops) A runs the same code, but I runs off B′'s end at step 114:
+  A ⋗ B′ → [A, B′], no product.
+- ZymePlan: `n15-chain` (abstract, and a level that shows where I is) and `n15-without-return` give smol's end
+  state for B and B′.
+
+Conclusions that change:
+1. ZP Step 3's "a plan describes a molecule's behaviour as A against any partner" is wrong. A plan is a reaction
+   plan for an ordered pair A ⋗ B. The parasite results stand: each of the four reactions was run in smol, and in
+   all of them I stayed on the executing strand. Even so, each outcome depends on the partner's sequence (P16's
+   copy stops at Par's OYHOB; Par cuts P16 at P16's WWRE).
+2. ZP Step 3's "system" (one plan per molecule) becomes a reaction table: one plan per bound ordered pair. What
+   ties the reactions together is realisation: each molecule is one string, and it takes part in several reactions.
+3. ZP Step 3's guards are not needed at the plan level. A hypercycle's lack of self-replication is the reaction
+   plan `X ⋗ X ≜ skip` (with X ⋗ X bound). How one string gives different reactions with different partners is a
+   realisation question (ZymeCode); guards may help there.
+4. The founder plans (orig, p16, ...; "one text for every POINTERS condition") are reaction plans of A ⋗ A. In the I0
+   conditions all the code executed is the partner's copy. The checks are unchanged; only the wording was wrong.
+5. The catalogue designs and all abstract plans already were reaction plans: they say nothing about whose code
+   runs. Unchanged.
+6. Refinement ends at ZymeCode for the pair of strings (plus any code written during the reaction, as in N15's
+   last steps), not at one molecule's program.
+
+Language changes made (additive; all ZP Step 2 plans still parse and run the same):
+- `I` is a pointer for `toggle I` (opcode `^A`: execution passes to the other strand's code), `move I to F` (opcode
+  `>A`: a jump), and the fact `{I on B}`. The interpreter tracks I's strand (not its position).
+- Concrete steps run where I is. `{I on B}` assertions mark the stretches run by the partner's code.
+
+Proposed for discussion:
+- A reaction table: `par-reactions ≜ reactions P16 ⋗ Par: copyoff(A, B), Par ⋗ P16: par-chain, Par ⋗ Par: par-chain,
+  P16 ⋗ P16: copyoff(A, B)`. A, B in each plan are the pair's strands. ZymeSpec network properties are evaluated
+  on the table.
+- I's position: not modelled. Plans that abstract loops as `copy` do not need it; a plan at the level of single
+  opcodes would.

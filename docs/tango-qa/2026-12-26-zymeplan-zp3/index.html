@@ -18,6 +18,7 @@ Can ZymePlan be used to design conterfactuals? Eg,the two reactions that make a 
 </ul>
 <h2>Overview</h2>
 <p>Yes for parasites: a counterfactual such as ¬repl(P, R) is just two more entries in the reaction table. A virulent parasite of P16 was designed in ZymePlan and run in smol, which gave parasitic(Par, P16) and virulent(Par, P16); the plans predict smol's outcome for all four reactions. Proposed: a system definition with binding assumptions, and guards for plans that depend on the partner (for a hypercycle that binds itself but does not self-replicate).</p>
+<p><b>Correction:</b> the statement that a plan describes one molecule's behaviour as A is wrong: a plan is a <i>reaction</i> plan, and a reaction's code can be on both strands. See <a href="../2026-12-27-zymeplan-zp4/">ZP Step 4</a>. The parasite results stand.</p>
 <h2>Full response</h2>
 <p><strong>ZP Step 3:</strong> yes, ZymePlan can design a non-trivial parasite without any change. I've built a virulent one and tested it in smol. (This is exploratory work.)</p>
 <p><strong>Why it works.</strong> In Stringmol each molecule has one program, and it runs whenever that molecule is the one executing. So a plan describes a molecule's behaviour as A against any partner B, and the reaction X ⋗ Y is just X's plan run with Y as B.
