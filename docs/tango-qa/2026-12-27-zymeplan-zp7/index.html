@@ -1,0 +1,170 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 7: More syntax changes: toggle back, -&gt; for moves, + for concatenation, no I, no numbers</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 7: More syntax changes: toggle back, -&gt; for moves, + for concatenation, no I, no numbers</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-27 12:40 UTC</p>
+<blockquote>Susan Stepney: ZP Step 7. Some more mods to syntax 
+(making it a new step for ease of referencing).
+7. I think dropping toggle is a step too far.  Toggling a pointer changes strand rather than moving along a strand (I know some other Code operations can also change strand).  The point is it toggles to wherever the pointer was previously active, which could be important.  So, unless there&#x27;s a good reason not to, reinstate toggle.
+8. (v minor) I was reading &quot;&gt;&quot; as &quot;greater than&quot; rather than &quot;move&quot; -- change the symbol to, eg &quot;-&gt;&quot;
+9. In the example 6 rewrite, you have copyoff using  {Y = Y_0 . C} -- it is not clear if Y_0 is meant to mean the initial state of Y, or simply the part of the strand that is not C.  Either way, I don&#x27;t like the notation.  For cases where this means &quot;the part that is not C&quot;, we can just use a name like Y0; for cases that mean &quot;the initial value of Y&quot;, we might need new syntax, like Y.init (or something better)
+10. You convinced me the pointer I is not needed, so in Step 5 I suggested dropping it from the language (at least for now).  It is still in the step 6 syntax -- can it be safely dropped?
+11. Clarification: &lt;offset&gt; appears to allow numbers (and arithmetic) -- are these needed now that tags have become places?
+12. string concatenation appears to use a centre-line dot, whereas a lower level dot has a different meaning.  We need to distinguish these, and use a different symbol for concatenation  If we can remove arithmetic from offset (point 11), we could use &quot;+&quot; for concatenation.
+
+Make these revisions, and repeat the parasite example in the revised syntax</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-27 12:40 UTC; reply 2026-12-27 12:41 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>toggle returns (a pointer goes to where it last was on the other strand; at first, that strand's bind). Moves are written X -&gt; PLACE. Y₀ goes: earlier contents are named earlier with a split, {A = P} before a copy and {A = P + C} after it. I is dropped (it affected nothing else). Numbers and arithmetic go, since parts do their work; a place is S.start, S.end or S.bind. Concatenation is +. The parasite example, rewritten, still gives smol's modal outcome at every level.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 7: more changes to the syntax</strong></p>
+<p>All six are done, and the parasite example still matches smol at every level (exploratory).</p>
+<p><strong>7. toggle is back.</strong> Agreed, and there is a good reason to keep it: smol gives each pointer a position on <em>each</em> strand. <code>toggle X</code> sends X to the other strand, to wherever it last was there. At the start of a reaction every pointer is on A at <code>A.bind</code>, with its B position at <code>B.bind</code>, so a pointer's first toggle takes it to the other strand's bind. The example now uses toggle as P16's real code does. One detail: after a copy I forget F's position on both strands, so <code>toggle F</code> can't bring it back. A check confirms the "where it last was" behaviour: after <code>F -&gt; B.end ; F -&gt; A.start ; toggle F</code> we have <code>{F = B.end}</code>, and toggling again gives <code>A.start</code>.</p>
+<p><strong>8. <code>-&gt;</code>.</strong> Done: <code>W -&gt; Y.end</code>, and <code>R -&gt; F</code> to move one pointer to another's place.</p>
+<p><strong>9. <code>Y₀</code>.</strong> I meant the initial value of Y. I've removed it and haven't added <code>.init</code>, because it isn't needed so far. To refer to earlier contents, you name them earlier with a split. copyoff becomes:
+<code>copyoff(Y, X) ≜ {Y = P} ; W -&gt; Y.end ; R -&gt; X.start ; copy to X.end ; {Y = P + C} ; F -&gt; C.start ; cleave</code>
+A name always means the contents at the moment it was named, and a plan's first assertion can name anything as it was at the start. If a later case really needs "the initial value", <code>Y.init</code> is still available as an option.</p>
+<p><strong>10. Dropping I.</strong> Yes, it can be dropped safely, and I have. In the Step 6 rules, I's only effect was its own strand: <code>I &gt; F</code> set it, <code>{I on B}</code> read it, and no other step used it. The one step that did use it, a bare <code>search</code> that sent F to I, went with search in Step 6. So no plan's outcome changes. Only N15's plans (Step 4) used I, to record which strand's code was running, and that is now a ZymeCode matter.</p>
+<p><strong>11. Numbers and arithmetic.</strong> They're no longer needed, and I've removed them. They did two jobs:</p>
+<ul>
+<li>The Step 9 catalogue's fitted numbers, e.g. <code>cleave-self(k) ≜ move F to A.k ; cleave</code>. Now: <code>{A = H + T} ; F -&gt; H.end ; cleave</code>, with the implementation choosing H (H has length k).</li>
+<li>Lengths of earlier contents, <code>A.|A₀|</code>. Now: <code>{A = P}</code> … <code>P.end</code>.</li>
+</ul>
+<p>A place is now <code>S.start</code> or <code>S.end</code> (S a strand or a part), or <code>S.bind</code> (S a strand). I kept <code>bind</code> because it is where a pointer's first toggle sends it. <code>bindend</code> was unused, so it's gone.</p>
+<p><strong>12. <code>+</code> for concatenation.</strong> Done: <code>{B = H + T + U}</code>. Now <code>.</code> only builds places.</p>
+<p><strong>The syntax now</strong> (full grammar on the page and in <code>zymeplan_steps.md</code>):</p>
+<pre><code>&lt;fact&gt;   := &lt;ptr&gt; &quot;=&quot; &lt;place&gt; | &lt;ptr&gt; &quot;on&quot; &lt;strand&gt; | &lt;place&gt; &quot;=&quot; &lt;place&gt;
+          | &lt;string&gt; &quot;=&quot; &lt;part&gt; { &quot;+&quot; &lt;part&gt; }          % split
+&lt;place&gt;  := &lt;string&gt; &quot;.&quot; ( &quot;start&quot; | &quot;end&quot; ) | &lt;strand&gt; &quot;.&quot; &quot;bind&quot;
+&lt;string&gt; := &lt;strand&gt; | &lt;part&gt;
+&lt;action&gt; := &lt;ptr&gt; &quot;-&gt;&quot; &lt;place&gt; | &lt;ptr&gt; &quot;-&gt;&quot; &lt;ptr&gt; | &quot;toggle&quot; &lt;ptr&gt;
+          | &quot;copy&quot; [ &quot;to&quot; &lt;place&gt; ] | &quot;cleave&quot; | &quot;skip&quot;  % after copy, F is unknown
+&lt;ptr&gt;    := R | W | F
+</code></pre>
+<p>Removed since Step 6: I, <code>₀</code>, numbers, arithmetic, <code>|…|</code>, <code>bindend</code> and <code>·</code>. Added back: toggle. Tables, chains, uses and layout are unchanged. Definition parameters are now strands only.</p>
+<p><strong>The parasite example, revised:</strong></p>
+<pre><code>copyoff(Y, X) ≜ {Y = P} ; W -&gt; Y.end ; R -&gt; X.start ; copy to X.end ; {Y = P + C} ; F -&gt; C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {A = P, B = V + T} ; W -&gt; A.end ; R -&gt; B.start ; copy to T.end ; {A = P + C} ; F -&gt; C.start ; cleave
+  ⊑ {A = P, B = V + T, B.bind = B.start} ; F -&gt; A.end ; W -&gt; F ; toggle R ; {R = B.start} ;
+    copy to T.end ; {A = P + C} ; F -&gt; C.start ; cleave
+
+virulent ≜ {B = K + U} ; F -&gt; K.end ; cleave
+  ⊑ {B = H + T + U} ; F -&gt; T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+</code></pre>
+<p>In replicase level 3, R has never been on B, so <code>toggle R</code> takes it to <code>B.bind</code>. P16 binds Par at Par's start, so <code>B.bind = B.start</code>; the check confirms both facts.</p>
+<p>The implementation's choices are as in Step 6: T = <code>OYHOB</code> for replicase; K = P16's head up to <code>WWRE</code>, then T = <code>WWRE</code>, for virulent.</p>
+<p><strong>Checks</strong> (<code>zp7_example.py</code>):</p>
+<ul>
+<li>Every level gives smol's most common outcome: 94/100 seeds for P16 ⋗ PAR and 100/100 for PAR ⋗ P16.</li>
+<li>
+<p>ZymeSpec on the table is unchanged: parasitic and virulent are true, self-replication is undetermined, and hypercycle is false.</p>
+</li>
+<li>
+<p>Placing F only before the copy is still an error at the cleave.</p>
+</li>
+</ul>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_example_zp7.txt"><code>zymeplan_example_zp7.txt</code></a>, <a href="zp7_example.py"><code>zp7_example.py</code></a>, <a href="zymeplan_zp7.py"><code>zymeplan_zp7.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 7: more changes to the syntax</h2>
+<p>Susan, 27 Dec 2026. Exploratory throughout. Interpreter <code>zymeplan.py</code> (ZP Step 7 form; copy <code>zymeplan_zp7.py</code>; the
+ZP Step 6 form is <code>zymeplan_zp6.py</code>). Example <code>zymeplan_example.txt</code> (copy <code>zymeplan_example_zp7.txt</code>), checked by
+<code>zp7_example.py</code>.</p>
+<ol start="7">
+<li><strong>toggle is back.</strong> <code>toggle X</code> (X = R, W or F) sends X to the other strand, to the place where it last was on that
+   strand. At the start of a reaction every pointer is on A at <code>A.bind</code>, and its place on B is <code>B.bind</code>, so the first
+   toggle of a pointer takes it to the other strand's bind. (This is smol's model: each pointer keeps a position on
+   each strand.) After a copy, F's place is forgotten on both strands, so <code>toggle F</code> does not recover it.</li>
+<li><strong><code>-&gt;</code> for a move.</strong> <code>X -&gt; PLACE</code>, and <code>X -&gt; Y</code> for "to Y's place".</li>
+<li><strong>No <code>Y₀</code>.</strong> In ZP Step 6's copyoff, <code>Y₀</code> meant Y's contents when the reaction began. It is gone, and no <code>.init</code>
+   is needed so far: to refer to earlier contents, name them earlier with a split. In copyoff, <code>{Y = P}</code> before the
+   copy names Y's contents then, and <code>{Y = P + C}</code> after it names the copy C. A name always means the contents when it
+   was named, which is what the plan needs; and the first assertion of a plan can name anything as it was at the start.</li>
+<li><strong>I is dropped.</strong> It was safe to drop. In the ZP Step 6 semantics I's only effect was its own strand: <code>I &gt; F</code>
+    set it and <code>{I on B}</code> read it, and no other step used it (the one that did, a bare <code>search</code> sending F to I, went
+    with <code>search</code> in ZP Step 6). So no plan's outcome changes. The only plans that used I were N15's (ZP Step 4),
+    where it recorded which strand's code was running; that is now a ZymeCode matter.</li>
+<li><strong>No numbers or arithmetic.</strong> They were used for two things: the Step 9 catalogue's fitted numbers (e.g.
+    <code>cleave-self(k) ≜ move F to A.k ; cleave</code>) and lengths of earlier contents (<code>A.|A₀|</code>). Both are now parts:
+    <code>cleave-self ≜ {A = H + T} ; F -&gt; H.end ; cleave</code>, with the implementation choosing H (of length k), and
+    <code>{A = P} … P.end</code>. A place is now <code>S.start</code> or <code>S.end</code> (S a strand or a part) or <code>S.bind</code> (S a strand). <code>bind</code> is
+    kept because it is where toggle first sends a pointer; <code>bindend</code> was not used and is gone.</li>
+<li><strong><code>+</code> for concatenation.</strong> <code>{B = H + T + U}</code>. <code>.</code> now only builds places.</li>
+</ol>
+<p>The syntax now:</p>
+<pre><code>&lt;plans&gt;       := { &lt;definition&gt; | &lt;table&gt; }
+&lt;definition&gt;  := &lt;pname&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ] &quot;≜&quot; &lt;chain&gt;    % parameters are strands
+&lt;table&gt;       := &quot;table&quot; &lt;pname&gt; &lt;entry&gt; { &lt;entry&gt; } &quot;end&quot;
+&lt;entry&gt;       := &lt;rname&gt; &quot;⋗&quot; &lt;rname&gt; &quot;≜&quot; &lt;chain&gt;          % one per line; a pair may be left out (anything)
+               | &lt;rname&gt; &quot;▶&quot; &lt;rname&gt;
+&lt;chain&gt;       := &lt;plan&gt; { &quot;⊑&quot; &lt;plan&gt; }
+&lt;plan&gt;        := &lt;step&gt; { &quot;;&quot; &lt;step&gt; }
+&lt;step&gt;        := &lt;assertion&gt; | &lt;action&gt; | &lt;use&gt;
+&lt;use&gt;         := &lt;pname&gt; [ &quot;(&quot; &lt;args&gt; &quot;)&quot; ]
+
+% ---- declarative
+&lt;assertion&gt;   := &quot;{&quot; &lt;fact&gt; { &quot;,&quot; &lt;fact&gt; } &quot;}&quot;
+&lt;fact&gt;        := &lt;ptr&gt; &quot;=&quot; &lt;place&gt;
+               | &lt;ptr&gt; &quot;on&quot; &lt;strand&gt;
+               | &lt;place&gt; &quot;=&quot; &lt;place&gt;
+               | &lt;string&gt; &quot;=&quot; &lt;part&gt; { &quot;+&quot; &lt;part&gt; }        % split: names the parts (for some split)
+&lt;place&gt;       := &lt;string&gt; &quot;.&quot; ( &quot;start&quot; | &quot;end&quot; )
+               | &lt;strand&gt; &quot;.&quot; &quot;bind&quot;
+&lt;string&gt;      := &lt;strand&gt; | &lt;part&gt;
+
+% ---- procedural
+&lt;action&gt;      := &lt;ptr&gt; &quot;-&gt;&quot; &lt;place&gt;                        % move a pointer
+               | &lt;ptr&gt; &quot;-&gt;&quot; &lt;ptr&gt;                          % to another pointer's place
+               | &quot;toggle&quot; &lt;ptr&gt;                            % to the other strand, where it last was there
+               | &quot;copy&quot; [ &quot;to&quot; &lt;place&gt; ]                   % afterwards F is unknown
+               | &quot;cleave&quot;
+               | &quot;skip&quot;
+
+&lt;ptr&gt;         := &quot;R&quot; | &quot;W&quot; | &quot;F&quot;
+&lt;strand&gt;      := &quot;A&quot; | &quot;B&quot; | &lt;sparam&gt;
+&lt;rname&gt;       := upper { upper | digit }                  % molecule names; not A, B, R, W or F
+&lt;part&gt;        := upper { upper | digit }                  % not A, B, R, W or F
+&lt;pname&gt;       := lower { lower | digit | &quot;-&quot; }
+</code></pre>
+<p>Removed since ZP Step 6: <code>I</code>, <code>₀</code>, numbers, <code>+</code>/<code>-</code> arithmetic, <code>|…|</code> lengths, <code>bindend</code>, <code>·</code>. Added back: <code>toggle</code>.</p>
+<p>Example (the parasite pair, revised):</p>
+<pre><code>copyoff(Y, X) ≜ {Y = P} ; W -&gt; Y.end ; R -&gt; X.start ; copy to X.end ; {Y = P + C} ; F -&gt; C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {A = P, B = V + T} ; W -&gt; A.end ; R -&gt; B.start ; copy to T.end ; {A = P + C} ; F -&gt; C.start ; cleave
+  ⊑ {A = P, B = V + T, B.bind = B.start} ; F -&gt; A.end ; W -&gt; F ; toggle R ; {R = B.start} ;
+    copy to T.end ; {A = P + C} ; F -&gt; C.start ; cleave
+
+virulent ≜ {B = K + U} ; F -&gt; K.end ; cleave
+  ⊑ {B = H + T + U} ; F -&gt; T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+</code></pre>
+<p>Replicase level 3 uses toggle as P16's code does: R has never been on B, so <code>toggle R</code> takes it to <code>B.bind</code>, and P16
+binds Par at Par's start (<code>B.bind = B.start</code>, checked). The implementation's choices are as in ZP Step 6 (T = <code>OYHOB</code>
+for replicase; K = P16's head up to <code>WWRE</code>, then T = <code>WWRE</code>, for virulent). Results (<code>zp7_example.py</code>): every level
+gives smol's modal outcome (P16 ⋗ PAR 94/100 seeds, PAR ⋗ P16 100/100); ZymeSpec on the table is unchanged
+(parasitic and virulent true, self-replication undetermined, hypercycle false); placing F only before the copy is an
+error at the cleave; an unfixed split is reported as ambiguous; and <code>F -&gt; B.end ; F -&gt; A.start ; toggle F</code> gives
+<code>{F = B.end}</code>, and a second toggle gives back <code>A.start</code>.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp7_example.py</code>, <code>analyses/zymeplan_zp7.py</code>.</p>
+</main></body></html>

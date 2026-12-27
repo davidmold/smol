@@ -491,3 +491,96 @@ Consequences: the bottom of a chain is no longer the molecule's code. Choosing t
 toggles is now the step from ZymePlan to ZymeCode, so the earlier checks that ran concrete levels against smol (C2–C5)
 stay on the ZP Step 5 form until there is a ZymeCode, or a translation from ZymeCode to ZymePlan. N15's plan
 (ZP Step 4) used `toggle I`; in this syntax it is `I > F` with F on the other strand (not re-checked here).
+
+## ZP Step 7: more changes to the syntax
+
+Susan, 27 Dec 2026. Exploratory throughout. Interpreter `zymeplan.py` (ZP Step 7 form; copy `zymeplan_zp7.py`; the
+ZP Step 6 form is `zymeplan_zp6.py`). Example `zymeplan_example.txt` (copy `zymeplan_example_zp7.txt`), checked by
+`zp7_example.py`.
+
+7. **toggle is back.** `toggle X` (X = R, W or F) sends X to the other strand, to the place where it last was on that
+   strand. At the start of a reaction every pointer is on A at `A.bind`, and its place on B is `B.bind`, so the first
+   toggle of a pointer takes it to the other strand's bind. (This is smol's model: each pointer keeps a position on
+   each strand.) After a copy, F's place is forgotten on both strands, so `toggle F` does not recover it.
+8. **`->` for a move.** `X -> PLACE`, and `X -> Y` for "to Y's place".
+9. **No `Y₀`.** In ZP Step 6's copyoff, `Y₀` meant Y's contents when the reaction began. It is gone, and no `.init`
+   is needed so far: to refer to earlier contents, name them earlier with a split. In copyoff, `{Y = P}` before the
+   copy names Y's contents then, and `{Y = P + C}` after it names the copy C. A name always means the contents when it
+   was named, which is what the plan needs; and the first assertion of a plan can name anything as it was at the start.
+10. **I is dropped.** It was safe to drop. In the ZP Step 6 semantics I's only effect was its own strand: `I > F`
+    set it and `{I on B}` read it, and no other step used it (the one that did, a bare `search` sending F to I, went
+    with `search` in ZP Step 6). So no plan's outcome changes. The only plans that used I were N15's (ZP Step 4),
+    where it recorded which strand's code was running; that is now a ZymeCode matter.
+11. **No numbers or arithmetic.** They were used for two things: the Step 9 catalogue's fitted numbers (e.g.
+    `cleave-self(k) ≜ move F to A.k ; cleave`) and lengths of earlier contents (`A.|A₀|`). Both are now parts:
+    `cleave-self ≜ {A = H + T} ; F -> H.end ; cleave`, with the implementation choosing H (of length k), and
+    `{A = P} … P.end`. A place is now `S.start` or `S.end` (S a strand or a part) or `S.bind` (S a strand). `bind` is
+    kept because it is where toggle first sends a pointer; `bindend` was not used and is gone.
+12. **`+` for concatenation.** `{B = H + T + U}`. `.` now only builds places.
+
+The syntax now:
+
+```
+<plans>       := { <definition> | <table> }
+<definition>  := <pname> [ "(" <names> ")" ] "≜" <chain>    % parameters are strands
+<table>       := "table" <pname> <entry> { <entry> } "end"
+<entry>       := <rname> "⋗" <rname> "≜" <chain>          % one per line; a pair may be left out (anything)
+               | <rname> "▶" <rname>
+<chain>       := <plan> { "⊑" <plan> }
+<plan>        := <step> { ";" <step> }
+<step>        := <assertion> | <action> | <use>
+<use>         := <pname> [ "(" <args> ")" ]
+
+% ---- declarative
+<assertion>   := "{" <fact> { "," <fact> } "}"
+<fact>        := <ptr> "=" <place>
+               | <ptr> "on" <strand>
+               | <place> "=" <place>
+               | <string> "=" <part> { "+" <part> }        % split: names the parts (for some split)
+<place>       := <string> "." ( "start" | "end" )
+               | <strand> "." "bind"
+<string>      := <strand> | <part>
+
+% ---- procedural
+<action>      := <ptr> "->" <place>                        % move a pointer
+               | <ptr> "->" <ptr>                          % to another pointer's place
+               | "toggle" <ptr>                            % to the other strand, where it last was there
+               | "copy" [ "to" <place> ]                   % afterwards F is unknown
+               | "cleave"
+               | "skip"
+
+<ptr>         := "R" | "W" | "F"
+<strand>      := "A" | "B" | <sparam>
+<rname>       := upper { upper | digit }                  % molecule names; not A, B, R, W or F
+<part>        := upper { upper | digit }                  % not A, B, R, W or F
+<pname>       := lower { lower | digit | "-" }
+```
+
+Removed since ZP Step 6: `I`, `₀`, numbers, `+`/`-` arithmetic, `|…|` lengths, `bindend`, `·`. Added back: `toggle`.
+
+Example (the parasite pair, revised):
+
+```
+copyoff(Y, X) ≜ {Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = P + C} ; F -> C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {A = P, B = V + T} ; W -> A.end ; R -> B.start ; copy to T.end ; {A = P + C} ; F -> C.start ; cleave
+  ⊑ {A = P, B = V + T, B.bind = B.start} ; F -> A.end ; W -> F ; toggle R ; {R = B.start} ;
+    copy to T.end ; {A = P + C} ; F -> C.start ; cleave
+
+virulent ≜ {B = K + U} ; F -> K.end ; cleave
+  ⊑ {B = H + T + U} ; F -> T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+```
+
+Replicase level 3 uses toggle as P16's code does: R has never been on B, so `toggle R` takes it to `B.bind`, and P16
+binds Par at Par's start (`B.bind = B.start`, checked). The implementation's choices are as in ZP Step 6 (T = `OYHOB`
+for replicase; K = P16's head up to `WWRE`, then T = `WWRE`, for virulent). Results (`zp7_example.py`): every level
+gives smol's modal outcome (P16 ⋗ PAR 94/100 seeds, PAR ⋗ P16 100/100); ZymeSpec on the table is unchanged
+(parasitic and virulent true, self-replication undetermined, hypercycle false); placing F only before the copy is an
+error at the cleave; an unfixed split is reported as ambiguous; and `F -> B.end ; F -> A.start ; toggle F` gives
+`{F = B.end}`, and a second toggle gives back `A.start`.
