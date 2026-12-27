@@ -1,0 +1,196 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 6: Tidying the syntax: tags as parts, &gt; for every move, copy leaves F unknown</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 6: Tidying the syntax: tags as parts, &gt; for every move, copy leaves F unknown</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-27 11:55 UTC</p>
+<blockquote>Susan Stepney: ZP Step 6. Tidy up the syntax
+Let&#x27;s try a few experiments to tidy up the syntax.
+1. I don&#x27;t think ZymePlan should have tags being specific strings of characters -- which strings are chosen is an implementation decision.  Tags should be arbitrary substrings of a strand, eg an end tag specified something like A = A0 . T.  So a &lt;tag&gt; is just a &lt;part&gt;?
+2. search is an implementation detail, one way to move a pointer to a &lt;tag&gt; or &lt;part&gt; -- just use move for all pointer movements -- so, eg,  F = T.end (declarative fact) or  move F to T.end (procedural)
+3. Recognise that &lt;copy&gt; action will (almost certainly) move F  -- so facts about F need to be re-established after a copy (eg in the definition of copyoff).
+4. I&#x27;m rethinking some use of stringmol characters now, particularly for move: change syntax of &quot;move W to Y.end, R to X.start&quot; to &quot;W &gt; Y.end ; R &gt; X.start&quot; (so no need to allow one move to address multiple pointers).
+5. Explain how the the syntax `&quot;past&quot; &lt;tag&gt; &quot;from&quot; ( &lt;place&gt; | &lt;ptr&gt; )` is used
+6. Repeat the Example 3 Parasite from step 5 in the revised syntax
+
+This is the first set of changes in this step.  Probably more to come; maybe some to roll back.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-27 11:55 UTC; reply 2026-12-27 11:59 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>First set of tidying changes. Plans no longer contain Stringmol strings: a tag is a part named by a split such as {B = H·T·U}, and the actual strings are the implementation's choice. search and toggle are gone; every pointer movement is X &gt; PLACE (or X &gt; Y), one pointer per step. After a copy F is unknown and must be placed again. past T from p is explained and replaced by part places such as T.end. The ZP Step 5 parasite example, rewritten, still gives smol's modal outcome at every level.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 6: tidying the syntax (first set)</strong></p>
+<p>All six items are done, and the parasite example still matches smol at every level (exploratory). The ZP Step 5 interpreter is kept as <code>zymeplan_zp5.py</code>, so the old check suite still runs.</p>
+<p><strong>1. Tags are parts.</strong> Yes, a tag is now just a <code>&lt;part&gt;</code>, and plans contain no Stringmol strings. You name a tag with a split: <code>{B = V·T}</code> makes T an end tag of B, and <code>{B = H·T·U}</code> marks a site inside B. A split means "for <em>some</em> way of splitting". The actual strings are the implementation's choice. In the check I pass them in as given values (T = <code>OYHOB</code>, say). Without them the interpreter reports an ambiguous split.</p>
+<p>A part split from A or B <em>now</em> has a place, so it can be used as a place base: <code>T.start</code>, <code>T.end</code>, <code>T.2</code>. If the strand later changes so the part is no longer there, using its place is an error. Your form <code>A = A₀·T</code> works as well: after a copy onto the end of A, <code>{A = A₀·C}</code> names the copy C.</p>
+<p><strong>2. One verb for all pointer movement.</strong> <code>search</code> is gone. I also dropped <code>toggle</code>. Moving a pointer to the other strand is just another way of moving it, so by your argument it belongs to the implementation. That's my extension of your item and easy to roll back. <code>copy through T</code> is gone too; it's now <code>copy to T.end</code>.</p>
+<p><strong>3. copy leaves F unknown.</strong> Agreed, and the reason is concrete: in Stringmol a copy is a loop <code>= ? &gt;</code> that jumps back to F, so during the copy F sits at the loop's head. The interpreter now makes F unknown after every copy. Using F again (to cleave, or in <code>R &gt; F</code>) is an error until a step or fact places it. copyoff now places F after the copy:
+<code>copyoff(Y, X) ≜ W &gt; Y.end ; R &gt; X.start ; copy to X.end ; {Y = Y₀·C} ; F &gt; C.start ; cleave</code>
+Placing F only before the copy now fails at the cleave, as it should.</p>
+<p><strong>4. <code>X &gt; PLACE</code>.</strong> Done: <code>W &gt; Y.end ; R &gt; X.start</code>, one pointer per step, in sequence. The old simultaneous form only mattered when one target depended on another pointer being moved (<code>past T from R</code>), and item 5 removes that. <code>X &gt; Y</code>, pointer to pointer (the old <code>move R to F</code>), stays. For I only <code>I &gt; F</code> is allowed, because I's position isn't modelled.</p>
+<p><strong>5. What <code>past T from p</code> did.</strong> It meant the place just after the <em>first</em> occurrence of the string T at or after p, on p's strand. p could be a place or a pointer. It was the declarative partner of <code>search T</code>, which leaves F just past the first match. It was used in three ways:</p>
+<ul>
+<li>in facts: <code>{F = past WWRE from B.start}</code></li>
+<li>
+<p>as the stop of <code>copy through T</code>, which meant <code>copy to past T from R</code></p>
+</li>
+<li>
+<p>inside abstract moves</p>
+</li>
+</ul>
+<p>With item 1 it isn't needed: <code>{B = H·T·U} ; F &gt; T.end</code> says the same thing, and the split fixes which occurrence. One thing is lost, though: "first". A split can pick any occurrence, so a tag that occurs twice gives an ambiguous split. If "the first T" matters, we'd need a fact like "H contains no T". I haven't added one.</p>
+<p><strong>The grammar now</strong> (full version on the page and in <code>zymeplan_steps.md</code>):</p>
+<pre><code>&lt;fact&gt;   := &lt;ptr&gt; &quot;=&quot; &lt;place&gt; | &lt;xptr&gt; &quot;on&quot; &lt;strand&gt; | &lt;place&gt; &quot;=&quot; &lt;place&gt;
+          | &lt;string&gt; &quot;=&quot; &lt;piece&gt; { &quot;·&quot; &lt;piece&gt; }        % split; &lt;piece&gt; := &lt;part&gt; | &lt;strand&gt;₀
+&lt;place&gt;  := ( &lt;strand&gt; | &lt;part&gt; ) &quot;.&quot; &lt;offset&gt;
+&lt;action&gt; := &lt;ptr&gt; &quot;&gt;&quot; &lt;place&gt; | &lt;xptr&gt; &quot;&gt;&quot; &lt;xptr&gt;       % I: only I &gt; F
+          | &quot;copy&quot; [ &quot;to&quot; &lt;place&gt; ] | &quot;cleave&quot; | &quot;skip&quot;  % after copy, F is unknown
+</code></pre>
+<p>Removed: <code>&lt;tag&gt;</code>, <code>past … from …</code>, <code>search</code>, <code>toggle</code>, <code>copy through</code>, and <code>move … to …</code> with several pointers. Tables, chains, uses and layout are unchanged.</p>
+<p><strong>6. The example, revised:</strong></p>
+<pre><code>copyoff(Y, X) ≜ W &gt; Y.end ; R &gt; X.start ; copy to X.end ; {Y = Y₀·C} ; F &gt; C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {B = V·T} ; W &gt; A.end ; R &gt; B.start ; copy to T.end ; {A = A₀·C} ; F &gt; C.start ; cleave
+  ⊑ {B = V·T} ; F &gt; B.start ; R &gt; F ; F &gt; A.end ; W &gt; F ;
+    {R = B.start, W = A.end} ; copy to T.end ; {A = A₀·C} ; F &gt; C.start ; cleave
+
+virulent ≜ {B = K·U} ; F &gt; K.end ; cleave
+  ⊑ {B = H·T·U} ; F &gt; T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+</code></pre>
+<p>Replicase level 3 routes R and W through F, as Stringmol has to: only F moves freely, and R, W and I can only jump to F.</p>
+<p>The implementation's choices in the check (<code>zp6_example.py</code>):</p>
+<ul>
+<li>replicase: T = <code>OYHOB</code>, Par's end tag</li>
+<li>
+<p>virulent level 1: K = P16's head, up to and including <code>WWRE</code></p>
+</li>
+<li>
+<p>virulent level 2: T = <code>WWRE</code></p>
+</li>
+</ul>
+<p>Every level gives smol's most common outcome: 94/100 seeds for P16 ⋗ PAR and 100/100 for PAR ⋗ P16. ZymeSpec on the table is unchanged from Step 5: parasitic and virulent are true, the self-replications are undetermined, and hypercycle is false.</p>
+<p><strong>Consequences to note:</strong></p>
+<ul>
+<li>The bottom of a chain is no longer the molecule's code. Choosing the strings, searches and toggles is now the step from ZymePlan to ZymeCode.</li>
+<li>
+<p>So the earlier checks that ran concrete levels against smol (C2–C5) stay on the ZP Step 5 form until we have a ZymeCode.</p>
+</li>
+<li>
+<p>N15 (ZP Step 4) used <code>toggle I</code>. In this syntax it becomes <code>I &gt; F</code>, with F on the other strand. I haven't re-checked it.</p>
+</li>
+</ul>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_example_zp6.txt"><code>zymeplan_example_zp6.txt</code></a>, <a href="zp6_example.py"><code>zp6_example.py</code></a>, <a href="zymeplan_zp6.py"><code>zymeplan_zp6.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 6: tidying the syntax (first set of changes)</h2>
+<p>Susan, 27 Dec 2026. Exploratory throughout. Interpreter <code>zymeplan.py</code> (ZP Step 6 form; the ZP Step 5 form is kept as
+<code>zymeplan_zp5.py</code>, which the check suite <code>zymeplan_check.py</code> and <code>zymeplan_programs.txt</code> still use). Example
+<code>zymeplan_example.txt</code>, checked by <code>zp6_example.py</code>.</p>
+<ol>
+<li><strong>Tags are parts.</strong> A plan no longer contains Stringmol strings. A tag is a substring named by a split, e.g.
+   <code>{B = V·T}</code> (T is an end tag of B) or <code>{B = H·T·U}</code>. A split names its parts <em>for some way of splitting</em>; which
+   way, i.e. the actual strings, is the implementation's choice. In the checks the implementation's choice is given
+   to the interpreter (<code>run(..., given={"T": "OYHOB"})</code>); without it a split such as <code>B = H·T·U</code> has many solutions
+   and the interpreter says so. A part split from A or B <em>now</em> has a place, so it can be a place base: <code>T.start</code>,
+   <code>T.end</code>, <code>T.2</code>. If the strand later changes so that the part is no longer there, using its place is an error.
+   Susan's form <code>A = A₀·T</code> works too: after a copy onto the end of A, <code>{A = A₀·C}</code> names the copy C.</li>
+<li><strong><code>move</code> for every pointer movement.</strong> <code>search</code> is gone (it is one way to get F to a place). So is <code>toggle</code>: it
+   is another way of moving a pointer (to the other strand), so by the same argument it belongs to the
+   implementation; this is my extension of the item, easily rolled back. <code>copy through T</code> is gone too: it is now
+   <code>copy to T.end</code>.</li>
+<li><strong>copy leaves F unknown.</strong> In Stringmol a copy is a loop <code>= ? &gt;</code> that jumps back to F, so F holds the loop's
+   head. The interpreter makes F unknown after every copy, and a later use of F (cleave, <code>R &gt; F</code>) is an error until a
+   step or fact places it again. In copyoff, F is now placed after the copy: <code>{Y = Y₀·C} ; F &gt; C.start ; cleave</code>.</li>
+<li><strong><code>X &gt; PLACE</code>.</strong> <code>move W to Y.end, R to X.start</code> becomes <code>W &gt; Y.end ; R &gt; X.start</code>: one pointer per step, in
+   sequence. The old simultaneous form only mattered when one target depended on a pointer being moved (<code>past T
+   from R</code>), which item 5 removes. <code>X &gt; Y</code> (pointer to pointer, the old <code>move R to F</code>) stays; for I only <code>I &gt; F</code> is
+   allowed, as I's position is not modelled.</li>
+<li><strong>What <code>past T from p</code> did.</strong> <code>past T from p</code> was the place just after the <em>first</em> occurrence of the string T at
+   or after p on p's strand (p a place, or a pointer's place). It was the declarative partner of <code>search T</code>, which
+   leaves F just past the first match. It was used in three ways: in facts (<code>{F = past WWRE from B.start}</code>), as the
+   stop of <code>copy through T</code> (= <code>copy to past T from R</code>), and inside abstract moves. With item 1 it is not needed:
+   <code>{B = H·T·U} ; F &gt; T.end</code> says the same, and the split fixes which occurrence. One thing is lost: <em>first</em>
+   occurrence. A split picks any occurrence, so if the chosen tag occurs more than once the split is ambiguous. If
+   "the first T" matters, the language would need a fact such as "H contains no T" (not added).</li>
+</ol>
+<p>The syntax now:</p>
+<pre><code>&lt;plans&gt;       := { &lt;definition&gt; | &lt;table&gt; }
+&lt;definition&gt;  := &lt;pname&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ] &quot;≜&quot; &lt;chain&gt;
+&lt;table&gt;       := &quot;table&quot; &lt;pname&gt; &lt;entry&gt; { &lt;entry&gt; } &quot;end&quot;
+&lt;entry&gt;       := &lt;rname&gt; &quot;⋗&quot; &lt;rname&gt; &quot;≜&quot; &lt;chain&gt;       % one per line; a pair may be left out (anything)
+               | &lt;rname&gt; &quot;▶&quot; &lt;rname&gt;
+&lt;chain&gt;       := &lt;plan&gt; { &quot;⊑&quot; &lt;plan&gt; }
+&lt;plan&gt;        := &lt;step&gt; { &quot;;&quot; &lt;step&gt; }
+&lt;step&gt;        := &lt;assertion&gt; | &lt;action&gt; | &lt;use&gt;
+&lt;use&gt;         := &lt;pname&gt; [ &quot;(&quot; &lt;args&gt; &quot;)&quot; ]
+
+% ---- declarative
+&lt;assertion&gt;   := &quot;{&quot; &lt;fact&gt; { &quot;,&quot; &lt;fact&gt; } &quot;}&quot;
+&lt;fact&gt;        := &lt;ptr&gt; &quot;=&quot; &lt;place&gt;
+               | &lt;xptr&gt; &quot;on&quot; &lt;strand&gt;
+               | &lt;place&gt; &quot;=&quot; &lt;place&gt;
+               | &lt;string&gt; &quot;=&quot; &lt;piece&gt; { &quot;·&quot; &lt;piece&gt; }    % split: names the parts (for some split)
+&lt;piece&gt;       := &lt;part&gt; | &lt;strand&gt; &quot;₀&quot;
+&lt;place&gt;       := ( &lt;strand&gt; | &lt;part&gt; ) &quot;.&quot; &lt;offset&gt;
+&lt;offset&gt;      := &lt;term&gt; { ( &quot;+&quot; | &quot;-&quot; ) &lt;term&gt; }
+&lt;term&gt;        := &lt;number&gt; | &lt;nparam&gt; | &quot;start&quot; | &quot;end&quot; | &quot;bind&quot; | &quot;bindend&quot;
+               | &quot;|&quot; &lt;string&gt; { &quot;·&quot; &lt;string&gt; } &quot;|&quot;
+&lt;string&gt;      := &lt;strand&gt; | &lt;strand&gt; &quot;₀&quot; | &lt;part&gt;
+
+% ---- procedural
+&lt;action&gt;      := &lt;ptr&gt; &quot;&gt;&quot; &lt;place&gt;                       % move a pointer
+               | &lt;xptr&gt; &quot;&gt;&quot; &lt;xptr&gt;                       % to another pointer's place (I: only I &gt; F)
+               | &quot;copy&quot; [ &quot;to&quot; &lt;place&gt; ]                 % afterwards F is unknown
+               | &quot;cleave&quot;
+               | &quot;skip&quot;
+
+&lt;ptr&gt;         := &quot;R&quot; | &quot;W&quot; | &quot;F&quot;
+&lt;xptr&gt;        := &lt;ptr&gt; | &quot;I&quot;
+&lt;strand&gt;      := &quot;A&quot; | &quot;B&quot; | &lt;sparam&gt;
+&lt;rname&gt;       := upper { upper | digit }                 % molecule names; not A, B, R, W, F or I
+&lt;part&gt;        := upper { upper | digit }                 % not A, B, R, W, F or I
+&lt;pname&gt;       := lower { lower | digit | &quot;-&quot; }
+</code></pre>
+<p>Removed since ZP Step 5: <code>&lt;tag&gt;</code>, <code>past … from …</code>, <code>search</code>, <code>toggle</code>, <code>copy through</code>, <code>move … to …</code> with several
+pointers. Layout and comments unchanged.</p>
+<p>Example (ZP Step 5's parasite pair, revised):</p>
+<pre><code>copyoff(Y, X) ≜ W &gt; Y.end ; R &gt; X.start ; copy to X.end ; {Y = Y₀·C} ; F &gt; C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {B = V·T} ; W &gt; A.end ; R &gt; B.start ; copy to T.end ; {A = A₀·C} ; F &gt; C.start ; cleave
+  ⊑ {B = V·T} ; F &gt; B.start ; R &gt; F ; F &gt; A.end ; W &gt; F ;
+    {R = B.start, W = A.end} ; copy to T.end ; {A = A₀·C} ; F &gt; C.start ; cleave
+
+virulent ≜ {B = K·U} ; F &gt; K.end ; cleave
+  ⊑ {B = H·T·U} ; F &gt; T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+</code></pre>
+<p>Replicase level 3 routes R and W through F, as Stringmol must (only F moves freely; R, W and I move to F). The
+implementation's choices used in the check: replicase T = <code>OYHOB</code> (Par's end tag); virulent level 1 K = P16's head up
+to and including <code>WWRE</code>, level 2 T = <code>WWRE</code>. Results (<code>zp6_example.py</code>): every level gives smol's modal outcome
+(P16 ⋗ PAR 94/100 seeds, PAR ⋗ P16 100/100). ZymeSpec on the table is as in ZP Step 5: parasitic(PAR, P16) and
+virulent(PAR, P16) true, the self-replications undetermined, hypercycle false. Placing F only before the copy is
+now an error at the cleave, and virulent level 2 with no parts given is reported as an ambiguous split.</p>
+<p>Consequences: the bottom of a chain is no longer the molecule's code. Choosing the strings and the searches and
+toggles is now the step from ZymePlan to ZymeCode, so the earlier checks that ran concrete levels against smol (C2–C5)
+stay on the ZP Step 5 form until there is a ZymeCode, or a translation from ZymeCode to ZymePlan. N15's plan
+(ZP Step 4) used <code>toggle I</code>; in this syntax it is <code>I &gt; F</code> with F on the other strand (not re-checked here).</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp6_example.py</code>, <code>analyses/zymeplan_zp6.py</code>.</p>
+</main></body></html>

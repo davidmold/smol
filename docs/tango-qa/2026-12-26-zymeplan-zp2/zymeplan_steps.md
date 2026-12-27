@@ -384,3 +384,110 @@ Example: `zymeplan_example.txt`, checked by `zp5_example.py`. Every level of `re
 modal outcome (94 and 100 of 100 seeds). On the table with the two self-reactions left out: parasitic(PAR, P16)
 true, virulent(PAR, P16) true, repl(P16, P16) and repl(PAR, PAR) undetermined, hypercycle(P16, PAR) false (it is
 already false because PAR does not replicate P16).
+
+## ZP Step 6: tidying the syntax (first set of changes)
+
+Susan, 27 Dec 2026. Exploratory throughout. Interpreter `zymeplan.py` (ZP Step 6 form; the ZP Step 5 form is kept as
+`zymeplan_zp5.py`, which the check suite `zymeplan_check.py` and `zymeplan_programs.txt` still use). Example
+`zymeplan_example.txt`, checked by `zp6_example.py`.
+
+1. **Tags are parts.** A plan no longer contains Stringmol strings. A tag is a substring named by a split, e.g.
+   `{B = V·T}` (T is an end tag of B) or `{B = H·T·U}`. A split names its parts *for some way of splitting*; which
+   way, i.e. the actual strings, is the implementation's choice. In the checks the implementation's choice is given
+   to the interpreter (`run(..., given={"T": "OYHOB"})`); without it a split such as `B = H·T·U` has many solutions
+   and the interpreter says so. A part split from A or B *now* has a place, so it can be a place base: `T.start`,
+   `T.end`, `T.2`. If the strand later changes so that the part is no longer there, using its place is an error.
+   Susan's form `A = A₀·T` works too: after a copy onto the end of A, `{A = A₀·C}` names the copy C.
+2. **`move` for every pointer movement.** `search` is gone (it is one way to get F to a place). So is `toggle`: it
+   is another way of moving a pointer (to the other strand), so by the same argument it belongs to the
+   implementation; this is my extension of the item, easily rolled back. `copy through T` is gone too: it is now
+   `copy to T.end`.
+3. **copy leaves F unknown.** In Stringmol a copy is a loop `= ? >` that jumps back to F, so F holds the loop's
+   head. The interpreter makes F unknown after every copy, and a later use of F (cleave, `R > F`) is an error until a
+   step or fact places it again. In copyoff, F is now placed after the copy: `{Y = Y₀·C} ; F > C.start ; cleave`.
+4. **`X > PLACE`.** `move W to Y.end, R to X.start` becomes `W > Y.end ; R > X.start`: one pointer per step, in
+   sequence. The old simultaneous form only mattered when one target depended on a pointer being moved (`past T
+   from R`), which item 5 removes. `X > Y` (pointer to pointer, the old `move R to F`) stays; for I only `I > F` is
+   allowed, as I's position is not modelled.
+5. **What `past T from p` did.** `past T from p` was the place just after the *first* occurrence of the string T at
+   or after p on p's strand (p a place, or a pointer's place). It was the declarative partner of `search T`, which
+   leaves F just past the first match. It was used in three ways: in facts (`{F = past WWRE from B.start}`), as the
+   stop of `copy through T` (= `copy to past T from R`), and inside abstract moves. With item 1 it is not needed:
+   `{B = H·T·U} ; F > T.end` says the same, and the split fixes which occurrence. One thing is lost: *first*
+   occurrence. A split picks any occurrence, so if the chosen tag occurs more than once the split is ambiguous. If
+   "the first T" matters, the language would need a fact such as "H contains no T" (not added).
+
+The syntax now:
+
+```
+<plans>       := { <definition> | <table> }
+<definition>  := <pname> [ "(" <names> ")" ] "≜" <chain>
+<table>       := "table" <pname> <entry> { <entry> } "end"
+<entry>       := <rname> "⋗" <rname> "≜" <chain>       % one per line; a pair may be left out (anything)
+               | <rname> "▶" <rname>
+<chain>       := <plan> { "⊑" <plan> }
+<plan>        := <step> { ";" <step> }
+<step>        := <assertion> | <action> | <use>
+<use>         := <pname> [ "(" <args> ")" ]
+
+% ---- declarative
+<assertion>   := "{" <fact> { "," <fact> } "}"
+<fact>        := <ptr> "=" <place>
+               | <xptr> "on" <strand>
+               | <place> "=" <place>
+               | <string> "=" <piece> { "·" <piece> }    % split: names the parts (for some split)
+<piece>       := <part> | <strand> "₀"
+<place>       := ( <strand> | <part> ) "." <offset>
+<offset>      := <term> { ( "+" | "-" ) <term> }
+<term>        := <number> | <nparam> | "start" | "end" | "bind" | "bindend"
+               | "|" <string> { "·" <string> } "|"
+<string>      := <strand> | <strand> "₀" | <part>
+
+% ---- procedural
+<action>      := <ptr> ">" <place>                       % move a pointer
+               | <xptr> ">" <xptr>                       % to another pointer's place (I: only I > F)
+               | "copy" [ "to" <place> ]                 % afterwards F is unknown
+               | "cleave"
+               | "skip"
+
+<ptr>         := "R" | "W" | "F"
+<xptr>        := <ptr> | "I"
+<strand>      := "A" | "B" | <sparam>
+<rname>       := upper { upper | digit }                 % molecule names; not A, B, R, W, F or I
+<part>        := upper { upper | digit }                 % not A, B, R, W, F or I
+<pname>       := lower { lower | digit | "-" }
+```
+
+Removed since ZP Step 5: `<tag>`, `past … from …`, `search`, `toggle`, `copy through`, `move … to …` with several
+pointers. Layout and comments unchanged.
+
+Example (ZP Step 5's parasite pair, revised):
+
+```
+copyoff(Y, X) ≜ W > Y.end ; R > X.start ; copy to X.end ; {Y = Y₀·C} ; F > C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {B = V·T} ; W > A.end ; R > B.start ; copy to T.end ; {A = A₀·C} ; F > C.start ; cleave
+  ⊑ {B = V·T} ; F > B.start ; R > F ; F > A.end ; W > F ;
+    {R = B.start, W = A.end} ; copy to T.end ; {A = A₀·C} ; F > C.start ; cleave
+
+virulent ≜ {B = K·U} ; F > K.end ; cleave
+  ⊑ {B = H·T·U} ; F > T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+```
+
+Replicase level 3 routes R and W through F, as Stringmol must (only F moves freely; R, W and I move to F). The
+implementation's choices used in the check: replicase T = `OYHOB` (Par's end tag); virulent level 1 K = P16's head up
+to and including `WWRE`, level 2 T = `WWRE`. Results (`zp6_example.py`): every level gives smol's modal outcome
+(P16 ⋗ PAR 94/100 seeds, PAR ⋗ P16 100/100). ZymeSpec on the table is as in ZP Step 5: parasitic(PAR, P16) and
+virulent(PAR, P16) true, the self-replications undetermined, hypercycle false. Placing F only before the copy is
+now an error at the cleave, and virulent level 2 with no parts given is reported as an ambiguous split.
+
+Consequences: the bottom of a chain is no longer the molecule's code. Choosing the strings and the searches and
+toggles is now the step from ZymePlan to ZymeCode, so the earlier checks that ran concrete levels against smol (C2–C5)
+stay on the ZP Step 5 form until there is a ZymeCode, or a translation from ZymeCode to ZymePlan. N15's plan
+(ZP Step 4) used `toggle I`; in this syntax it is `I > F` with F on the other strand (not re-checked here).

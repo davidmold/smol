@@ -8,7 +8,7 @@ import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import zymeplan as Z  # noqa: E402
+import zymeplan_zp5 as Z  # noqa: E402
 import srl2_decompile as SDc  # noqa: E402
 import zp3_parasite as P3  # noqa: E402
 

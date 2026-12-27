@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ZP Step 5 (Susan Stepney, 27 Dec 2026; exploratory). Checks the example zymeplan_example.txt: every level of each
+"""ZP Step 5 (Susan Stepney, 27 Dec 2026; exploratory). Checks the example zymeplan_example_zp5.txt: every level of each
 plan, run on the P16 / Par strings with smol's binding sites, against smol's modal outcome (zp3_parasite.smol, 100
 seeds); and the ZymeSpec network properties on the table, in three-valued (Kleene) logic, since a pair the table
 leaves out may do anything: a property is undetermined when it depends on an unspecified reaction.
@@ -9,11 +9,11 @@ import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import zymeplan as Z  # noqa: E402
+import zymeplan_zp5 as Z  # noqa: E402
 import srl2_decompile as SDc  # noqa: E402
 import zp3_parasite as P3  # noqa: E402
 
-TEXT = open(os.path.join(HERE, "zymeplan_example.txt"), encoding="utf-8").read()
+TEXT = open(os.path.join(HERE, "zymeplan_example_zp5.txt"), encoding="utf-8").read()
 DEFS, TXT = Z.load(TEXT)
 TABLE = Z.load_tables(TEXT)["parasite"]
 SEQ = {"P16": P3.SEQ["P16"], "PAR": P3.SEQ["Par"]}

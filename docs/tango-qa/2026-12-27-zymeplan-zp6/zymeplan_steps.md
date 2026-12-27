@@ -1,0 +1,493 @@
+# ZymePlan grammar: the form at each numbered ZP step (provisional name)
+
+Notation (as for ZymeSpec): `<production>`, `"literal"`, `?phrase?` (not expanded further), `[ ]` optional,
+`{ }` zero or more, `|` choice. Parser and interpreter: `zymeplan.py`; examples: `zymeplan_programs.txt`;
+checks: `zymeplan_check.py`. Before ZP Step 1 the language was the Step 10 unified SRL (`srlu.py`).
+
+## ZP Step 1 (26 Dec 2026): from scratch
+
+```
+<plans>       := { <definition> }
+<definition>  := <pname> [ "(" <names> ")" ] "≜" <chain>
+<chain>       := <plan> { "⊑" <plan> }                 % each plan refines the one before
+<plan>        := <step> { ";" <step> }
+<step>        := <declarative> | <procedural> | <use>
+<use>         := <pname> [ "(" <args> ")" ]
+
+% ---- declarative: where the pointers must be, and what must hold (always in braces)
+<declarative> := "{" <fact> { "," <fact> } "}"
+<fact>        := <ptr> "=" <place>                     % pointer is at that place
+               | <ptr> "on" <strand>                   % pointer is on that strand
+               | <place> "=" <place>                   % precondition on the strings
+               | <strand> "=" <part> { "·" <part> }    % precondition: the reactant splits so; names the parts
+<place>       := <strand> "." <offset>
+<offset>      := <term> { ( "+" | "-" ) <term> }
+<term>        := <number> | <nparam> | "start" | "end" | "bind" | "bindend"
+               | "|" <part> { "·" <part> } "|" | "after" "(" <tag> ")"
+
+% ---- procedural: how the pointers move, and what the molecule does (bare verbs)
+<procedural>  := "toggle" <ptr>
+               | <ptr> "to" ( <ptr> | "I" | <offset> )
+               | "seek" <tag>
+               | "write" [ "to" <place> | "through" <tag> ]
+               | "cut"
+               | "skip"
+
+<ptr>         := "R" | "W" | "F"
+<strand>      := "A" | "B" | <sparam>
+<part>        := upper { upper | digit }
+<tag>         := ?a string over the Stringmol alphabet?
+<pname>       := lower { lower | digit | "-" }
+<names>       := <name> { "," <name> }                 % <sparam> upper (strands), <nparam> lower (numbers)
+<args>        := <arg> { "," <arg> }                   % strands or numbers
+```
+
+Meaning (static and run-time):
+- `A` is the executing molecule's own strand (side 1), `B` the partner's (side 0). As in ZymeSpec, `A` and `B`
+  name the reactants as they came into the reaction: `|A|` and the parts of a split refer to those strings, while
+  `start`, `end`, `bind`, `bindend` are positions on the strand now. So `A.|A|` is where A ended at the start (was
+  `A.end0`).
+- A declarative step makes its facts true by moving only the pointers it names; all targets are evaluated on the
+  state before the step. A fact naming no pointer is a precondition and must already hold; a split must be unique.
+  If the POINTERS condition fixes a named pointer on the other strand, the plan is not realisable there.
+  After procedural steps that already put the pointers there, a declarative step moves nothing: it is a check
+  (the old `assert`). The interpreter reports, per step, whether it moved anything; a plan is fully refined for a
+  set of cases when none of its declarative steps moves a pointer, and then they may be dropped.
+- Procedural steps obey the POINTERS rules (docs/two_to_tango.md s.2), as in the Step 10 P blocks.
+  `toggle X`: X changes strand; `X to Y`: X jumps to Y's place (strand included); `F to I`: F to the instruction
+  pointer's strand (position not modelled); `X to n`: X to offset n on its own strand; `seek T`: F just past the
+  first T on F's strand; `write to p`: copy from R to W, one symbol at a time, until R reaches p (p on R's strand,
+  fixed when the write starts); `write through T`: until R is just past the next T; `write`: until R reaches the
+  end of its strand; `cut`: cut at F, the tail becomes a product; `skip`: nothing.
+- A `<use>` stands for the first (most abstract) plan of the named definition, with its arguments substituted.
+- `p ⊑ q` (q refines p) holds on a set of test cases when q reaches the same end state as p on each of them.
+
+Changes from Step 10 (`srlu.py`):
+- `move(...)`, `assert(...)` and `where k = U·V` become one declarative step `{ ... }`.
+- The P blocks `{ m ; m }` go: procedural steps are ordinary steps.
+- The two writes `wr(k[lo..hi))` (D) and `wr(R..hi)` (P) become one `write`, always from R:
+  `wr(B[k..))` is `{R = B.k} ; write to B.end`.
+- `X := Y`, `F := after(T)`, `F := I` become `X to Y`, `seek T`, `F to I`; `cut()` becomes `cut`; `end0` becomes `|A|`.
+- `def name(...) = ...` becomes `name(...) ≜ ...` (as ZymeSpec); a refinement chain is one definition with `⊑`.
+
+Checks (`zymeplan_check.py`, `data/zymeplan_check.json`):
+- C1: the 43 definitions in `zymeplan_programs.txt` (54 plans, counting each refinement level) all parse.
+- C2: all 15,851 Step 8 decompiled D programs (260 distinct texts: founders, all 81 conditions, in vivo screen),
+  translated mechanically, reach the same end state as before (srl2, which reproduces smol): 15,851/15,851.
+- C3: the six founder programs in all 81 conditions: 324 same end state as the Step 10 programs, 162 both decline,
+  0 differ.
+- C4: the three refinement chains (P16: 6 levels, 16 conditions; P16b: 4 levels, 2 conditions; S16: 4 levels,
+  16 conditions): every level reaches smol's end state in every condition. Declarative steps that still move a
+  pointer, per case: 1-2 at the design levels, 0 at the level with code plus checks, and none left at the last.
+  Chain 1 in chain 2's conditions: every level with a declarative step fails as not realisable; only the bare
+  code runs.
+- C5: the 33 Step 9 catalogue designs as hand-written agree with the Step 9 texts on 12,206 fitted cases and on
+  422,004 further cases with k, j in {1, 3}: same end state or both fail.
+
+Open choices for discussion (ZP Step 1):
+1. Brackets for declarative steps: `{ }` (chosen: Hoare's assertion braces, plain text) or `⟨ ⟩` or Morgan's `[ ]`
+   (but `[ ]` is used for lists in ZymeSpec).
+2. One declarative construct (chosen: "make it so", which is a check when already true) or two: `{ }` to move and a
+   separate check that only tests (closer to Morgan's specification statement vs assumption).
+3. A region-copy abbreviation: `copy B[i..j)` for `{R = B.i} ; write to B.j`. Without it, the long in vivo D programs
+   double in length (one write per region becomes two steps).
+4. Original lengths: `A.|A|` (chosen) or `A.end0` or a subscript `A.end₀`.
+5. Procedural verbs: words (`toggle`, `to`, `seek`, `write`, `cut`; chosen) or `:=` (Step 10) or ZymeCode's own
+   symbols (`^ > ? = %`).
+6. Optional header clauses linking a definition to its ZymeSpec spec and its POINTERS conditions, e.g.
+   `p16-chain for A ⋗ B → [A, B, B] in I2R2W2F2, ... ≜ ...`. Today both live in comments and in the checker.
+7. Search origin: `seek T` and `after(T)` search from the strand's start, `write through T` from R. One rule
+   (e.g. `after(T) from p`) would be more uniform but longer.
+
+## ZP Step 2 (26 Dec 2026): assertions only state; verbs echo the opcodes; A is the strand now
+
+```
+<plans>       := { <definition> }
+<definition>  := <pname> [ "(" <names> ")" ] "≜" <chain>
+<chain>       := <plan> { "⊑" <plan> }
+<plan>        := <step> { ";" <step> }
+<step>        := <assertion> | <action> | <use>
+<use>         := <pname> [ "(" <args> ")" ]
+
+% ---- declarative: what is true at this point (braces, as in Hoare logic)
+<assertion>   := "{" <fact> { "," <fact> } "}"
+<fact>        := <ptr> "=" <place>
+               | <ptr> "on" <strand>
+               | <place> "=" <place>
+               | <string> "=" <part> { "·" <part> }
+<place>       := <strand> "." <offset>
+               | "past" <tag> "from" ( <place> | <ptr> )
+<offset>      := <term> { ( "+" | "-" ) <term> }
+<term>        := <number> | <nparam> | "start" | "end" | "bind" | "bindend"
+               | "|" <string> { "·" <string> } "|"
+<string>      := <strand> | <strand> "₀" | <part>
+
+% ---- procedural: what is done (verbs)
+<action>      := "move" <ptr> "to" <place> { "," <ptr> "to" <place> }     % abstract: the route is left open
+               | "move" ( "R" | "W" ) "to" "F"                              % opcode >  (move)
+               | "toggle" <ptr>                                             % opcode ^  (toggle)
+               | "search" [ <tag> ]                                         % opcode $  (search)
+               | "copy" [ "to" <place> | "through" <tag> ]                  % opcode =  (copy), as a loop
+               | "cleave"                                                   % opcode %  (cleave)
+               | "skip"
+
+<ptr>         := "R" | "W" | "F"
+<strand>      := "A" | "B" | <sparam>
+<part>        := upper { upper }
+<tag>         := ?a string over the Stringmol alphabet?
+<pname>       := lower { lower | digit | "-" }
+<names>       := <name> { "," <name> }             % <sparam> upper (strands), <nparam> lower (numbers)
+<args>        := <arg> { "," <arg> }
+```
+
+What each step means, in plain English:
+
+Names
+- `A` is the strand on side 1 (the executing molecule's own) as it is now; `B` is the strand on side 0 (the
+  partner's). `A₀` and `B₀` are what they held when the reaction began: ZymeSpec's `A` and `B`. ZymeSpec's `A′` is
+  the strand `A` when the plan finishes. (ASCII: `A0`.)
+- `A.n` is the place n symbols from the start of strand A. `start` is 0, `end` is A's length now, `bind`/`bindend`
+  are where the binding site begins/ends on A, `|X|` is the length of string X. So `A.end` is where A ends now and
+  `A.|A₀|` is where A ended when the reaction began.
+- `past T from p` is the place just after the first copy of tag T at or after place p, on p's strand. `p` may be a
+  pointer: `past T from R`.
+
+Declarative (an assertion; it changes nothing; if it is false the plan is wrong for this case)
+- `{W = A.end}`: W is on strand A, at its end.
+- `{R on B}`: R is on strand B (anywhere).
+- `{B.end = past OYHOB from B.start}`: the first OYHOB in B is at B's end.
+- `{A = B·V}`: strand A is B followed by some string, called V from here on.
+- Several facts in one pair of braces: all of them hold.
+
+Procedural
+- `move W to A.end, F to A.k`: put W at the end of A and F at place k of A, by some route not yet given (an
+  abstract step; places are worked out before anything moves). Refining the plan replaces it with concrete steps,
+  and the assertion `{W = A.end, F = A.k}` records that they did the job.
+- `move R to F`: R jumps to where F is, changing strand if F is on the other one (opcode `>`).
+- `toggle R`: R changes strand, keeping its place on each strand (opcode `^`).
+- `search OYHOB`: F moves to just past the first OYHOB on its strand (opcode `$`, written with the tag it finds,
+  the complement of the code's label). If there is none, F goes to the start of its strand (Step 5's model of
+  `$Z`, validated against smol for these founders). `search` with no tag: F goes to the instruction pointer.
+- `copy to B.end`: copy symbols one at a time from R to W, both moving on, until R reaches B.end (worked out when
+  the copy starts; it must be on R's strand). `copy through OYHOB`: until R is just past the next OYHOB
+  (= `copy to past OYHOB from R`). `copy`: until R reaches the end of its strand. (Opcode `=` in a loop.)
+- `cleave`: cut F's strand at F; the part after F leaves as a product (opcode `%`).
+- `skip`: do nothing.
+- `name(args)`: the named plan (its first, most abstract form) with the arguments filled in.
+- `p ⊑ q`: q refines p, here meaning q reaches the same end state on the test cases. A plan is concrete when it has
+  no abstract `move`.
+
+Shared search rule (Susan's item 7, for decision): every tag place is `past T from p`. The two verbs then only fix
+where the search starts: `search T` is `move F to past T from S.start` (S = F's strand: opcode `$` looks over the
+whole strand), and `copy through T` is `copy to past T from R`. In assertions the start is always written.
+
+Changes from ZP Step 1:
+- A declarative step only states; it never moves a pointer. Placing pointers without saying how is the abstract
+  `move X to <place>`, a procedural step.
+- Verbs echo the opcodes' spoken names: `search` (was `seek`; `search` alone was `F to I`), `move R to F` (was
+  `R to F`), `copy` (was `write`), `cleave` (was `cut`). `F to 0` became `search M` (see above).
+- `A` is always the strand now; `A₀` its starting contents (was: `A` meant both, `|A|` the start).
+- `A.after(T)` became `past T from A.start`.
+
+Not adopted (Susan, ZP Step 2): ZymeCode's symbols as verbs (unreadable); a region-copy shorthand `copy B[i..j)`
+(it hides an abstract move inside a procedural step); a POINTERS header. Plans are written for the standard
+(2222) chemistry; a POINTERS condition, like any variant, would need a header or pragma.
+
+Checks of ZP Step 2 (`zymeplan_check.py`, `data/zymeplan_check.json`), the same as for ZP Step 1:
+- C1: 43 definitions (54 plans) parse.
+- C2: 15,851/15,851 Step 8 D programs, translated, reach the same end state as before.
+- C3: founders x 81 conditions: 324 same, 162 both decline, 0 differ.
+- C4: every level of the three chains reaches smol's end state. Abstract moves per case fall from 1-2 at the design
+  levels to 0 at the level with code plus assertions. Chain 1 in chain 2's conditions: the design levels are not
+  realisable, and at the code-plus-assertions level the assertion `{W = A.end, ...}` is false, as it should be.
+- C5: the 33 catalogue designs agree with Step 9 on 12,206 fitted and 422,004 further cases.
+
+## ZP Step 3 (26 Dec 2026): counterfactuals (question, no grammar change yet)
+
+Susan: can ZymePlan design counterfactuals, e.g. the two reactions of a parasitic pair, or the lack of
+self-replication in a hypercycle, other than by forbidding the binding?
+
+Answer: yes for parasites, with the ZP Step 2 language as it stands. In Stringmol each molecule has one program,
+which runs whenever that molecule is the executing one. So a plan is a molecule's behaviour as A against any
+partner B, and every reaction X ⋗ Y in a set is X's plan run with A = X, B = Y. A ZymeSpec network property such
+as `¬repl(P, R)` is "counterfactual" only to an observer who never sees that reaction; to a designer it is just
+two more entries in the reaction table (P's plan on R, R's plan on P), and they can be checked.
+
+Example (zp3_parasite.py, zymeplan_programs.txt `par-chain`), a virulent parasite of the P16 replicase:
+- `Par` = P16's binding head H + `^D$JJER%}OYHOB`. It binds P16 as P16 binds itself.
+- Plan of Par: `move F to past WWRE from B.start ; cleave` ⊑ `toggle F ; search WWRE ; {F = past WWRE from B.start}
+  ; cleave` ⊑ `toggle F ; search WWRE ; cleave`. It cuts the partner at the end of its head, removing the copy
+  machinery; it never copies anything.
+- smol (smol-react, 2222, mutation off, 100 seeds; the binding decides who executes):
+  P16 ⋗ Par 94: [P16, Par] + [Par] (6: a copy one symbol short); Par ⋗ P16 100: [Par, H] + [P16's code tail];
+  Par ⋗ Par 100: [Par, H] + [Par's code tail]; P16 ⋗ P16 97: [P16, P16] + [P16].
+- The ZymePlan interpreter, from the two plans and smol's binding sites, gives smol's modal outcome for all four
+  reactions at every refinement level.
+- ZymeSpec on that table: repl2(P16 ⋗ Par), ¬repl2(Par ⋗ P16), ¬repl1(P16 ⋗ Par), harm(Par ⋗ P16; P16),
+  ¬repl(Par, Par): so parasitic(Par, P16) and virulent(Par, P16). Par also damages its own kind.
+
+What is missing, proposed for discussion:
+1. A system definition: the members' plans plus the binding they assume, written with ZymeSpec's ⋗ / ▶, and
+   optionally the ZymeSpec property it is meant to satisfy:
+   `par-system ≜ system R: copyoff(A, B), P: par-chain ; binding R ⋗ P, P ⋗ R, P ⋗ P, R ⋗ R`
+   Whether two molecules bind, and which one executes, is decided by their sequences (binding sites), so the
+   binding clause is an assumption to be met at the ZymeCode level, as the shared head does here.
+2. Partner-dependent plans: a guard, echoing the `?` (if) opcode, with the braces still a pure predicate:
+   `if {fact} then <plan> else <plan> end`, and a new fact `<tag> in <strand>` (and its negation). This is what a
+   non-trivial hypercycle needs: X and Y each bind themselves but copy only a partner that carries the other's
+   mark, e.g.
+   `hx ≜ if {KY in B} then copyoff(A, B) else skip end`, `hy ≜ if {KX in B} then copyoff(A, B) else skip end`,
+   with X carrying KX but not KY, and Y the reverse. Then X ⋗ X and Y ⋗ Y bind but do nothing, X ⋗ Y and
+   Y ⋗ X copy: hypercycle(X, Y) without forbidding self-binding. At the concrete level the guard becomes a
+   search plus `?`. Not yet built or checked in smol.
+
+## ZP Step 4 (27 Dec 2026): reaction plans; I across strands
+
+Susan's correction: each *reaction* has one program, with code possibly on both strands. A molecule has no
+behaviour of its own; a reaction does. ZymePlan plans reactions, as ZymeSpec specifies reaction properties.
+
+N15 (orig, 2222; `zp4_n15.py`, smol-react, mutation off, seeds 1-3, all identical):
+A = `$=?>$UCDO^AQ=?RCUA^B>C$=?>$CCLU%H`, B = `$=?$VVPE^AC`, A ⋗ B → [A·U, B, V] with B = U·V, |U| = 7.
+- Steps 0-104 run A's code: an in-place copy of A over itself, a search, then A's `^A` hands I to B.
+- Steps 105-111 run B's code: `=?$VVPE`, a copy with nothing to copy and a failed test that skips B's search,
+  and then B's own `^A` hands I back.
+- Steps 112-166 run A's code again: toggle R, the copy of B onto A's end, a search, the cleave at A.40 releasing
+  `E^AC`, and then I runs into the copy of B just written on A (`$=?$VVP`) until it falls off the end.
+- With B′ = `$=?$VVPEXXC` (B's `^A` replaced by no-ops) A runs the same code, but I runs off B′'s end at step 114:
+  A ⋗ B′ → [A, B′], no product.
+- ZymePlan: `n15-chain` (abstract, and a level that shows where I is) and `n15-without-return` give smol's end
+  state for B and B′.
+
+Conclusions that change:
+1. ZP Step 3's "a plan describes a molecule's behaviour as A against any partner" is wrong. A plan is a reaction
+   plan for an ordered pair A ⋗ B. The parasite results stand: each of the four reactions was run in smol, and in
+   all of them I stayed on the executing strand. Even so, each outcome depends on the partner's sequence (P16's
+   copy stops at Par's OYHOB; Par cuts P16 at P16's WWRE).
+2. ZP Step 3's "system" (one plan per molecule) becomes a reaction table: one plan per bound ordered pair. What
+   ties the reactions together is realisation: each molecule is one string, and it takes part in several reactions.
+3. ZP Step 3's guards are not needed at the plan level. A hypercycle's lack of self-replication is the reaction
+   plan `X ⋗ X ≜ skip` (with X ⋗ X bound). How one string gives different reactions with different partners is a
+   realisation question (ZymeCode); guards may help there.
+4. The founder plans (orig, p16, ...; "one text for every POINTERS condition") are reaction plans of A ⋗ A. In the I0
+   conditions all the code executed is the partner's copy. The checks are unchanged; only the wording was wrong.
+5. The catalogue designs and all abstract plans already were reaction plans: they say nothing about whose code
+   runs. Unchanged.
+6. Refinement ends at ZymeCode for the pair of strings (plus any code written during the reaction, as in N15's
+   last steps), not at one molecule's program.
+
+Language changes made (additive; all ZP Step 2 plans still parse and run the same):
+- `I` is a pointer for `toggle I` (opcode `^A`: execution passes to the other strand's code), `move I to F` (opcode
+  `>A`: a jump), and the fact `{I on B}`. The interpreter tracks I's strand (not its position).
+- Concrete steps run where I is. `{I on B}` assertions mark the stretches run by the partner's code.
+
+Proposed for discussion:
+- A reaction table: `par-reactions ≜ reactions P16 ⋗ Par: copyoff(A, B), Par ⋗ P16: par-chain, Par ⋗ Par: par-chain,
+  P16 ⋗ P16: copyoff(A, B)`. A, B in each plan are the pair's strands. ZymeSpec network properties are evaluated
+  on the table.
+- I's position: not modelled. Plans that abstract loops as `copy` do not need it; a plan at the level of single
+  opcodes would.
+
+## ZP Step 5 (27 Dec 2026): reaction tables
+
+A reaction table gives the reaction plan of every ordered pair of a set of molecules, one reaction per line:
+
+```
+table parasite-pair
+  P16 ⋗ P16 ≜ copyoff(A, B)
+  P16 ⋗ PAR ≜ copyoff(A, B)
+  PAR ⋗ P16 ≜ par-chain
+  PAR ⋗ PAR ≜ par-chain
+end
+```
+
+```
+<table>  := "table" <pname> <entry> { <entry> } "end"
+<entry>  := <rname> "⋗" <rname> "≜" <chain>        % one line each
+          | <rname> "▶" <rname>                     % this pair does not bind with the first as A
+```
+
+Meaning:
+- `P16 ⋗ PAR ≜ copyoff(A, B)`: in the reaction where P16 is A (side 1) and PAR is B (side 0), the plan is
+  copyoff(A, B). Inside each plan, A and B are the two strands of that reaction, as everywhere in ZymePlan.
+- Molecule names are ZymeSpec names (upper case and digits; so Par is written PAR). They may not be A, B, R, W, F
+  or I.
+- Static rule: every ordered pair of the table's molecules appears exactly once, as ⋗ with a plan or as ▶. (Superseded below: a pair may now be left out, meaning unspecified.)
+- ZymeSpec network properties are evaluated on the table's outcomes.
+- `X ⋗ X ≜ skip` (binds, nothing happens) differs from `X ▶ X` (no binding).
+
+Check (`zp5_table.py`): each entry's plan run on the two strings, with smol's binding sites, gives smol's modal
+outcome for all four reactions (97, 94, 100 and 100 of 100 seeds). ZymeSpec on the table: parasitic(Par, P16) and
+virulent(Par, P16), as in ZP Step 3. A second table, `hypercycle-pair` (X1, X2: each binds itself and does
+nothing, each copies the other), parses and passes the static rule; it has no strings yet.
+
+Agreed (Susan, ZP Step 5): I's position is not modelled in ZymePlan; it is an implementation detail for now.
+
+### ZP Step 5, continued: unspecified pairs; recap of the syntax
+
+Susan: a pair the table does not list means "the reaction can do anything"; so `PAR ⋗ PAR` need not be given.
+Made: the static rule is now "each ordered pair at most once". A missing pair is unspecified: in refinement terms
+it is Morgan's `abort`, which any plan refines (so a table is refined by adding entries or refining them).
+ZymeSpec on a table uses three values: a property that depends on an unspecified reaction is undetermined
+(Kleene logic: `false ∧ undetermined = false`, `true ∨ undetermined = true`).
+
+The whole syntax as it now stands (ZP Steps 1-5):
+
+```
+<plans>       := { <definition> | <table> }
+<definition>  := <pname> [ "(" <names> ")" ] "≜" <chain>
+<table>       := "table" <pname> <entry> { <entry> } "end"
+<entry>       := <rname> "⋗" <rname> "≜" <chain>       % one per line; a pair may be left out (anything)
+               | <rname> "▶" <rname>                    % this pair does not bind with the first as A
+<chain>       := <plan> { "⊑" <plan> }                  % each plan refines the one before
+<plan>        := <step> { ";" <step> }
+<step>        := <assertion> | <action> | <use>
+<use>         := <pname> [ "(" <args> ")" ]
+
+% ---- declarative: what is true at this point
+<assertion>   := "{" <fact> { "," <fact> } "}"
+<fact>        := <ptr> "=" <place>
+               | <xptr> "on" <strand>
+               | <place> "=" <place>
+               | <string> "=" <part> { "·" <part> }
+<place>       := <strand> "." <offset>
+               | "past" <tag> "from" ( <place> | <ptr> )
+<offset>      := <term> { ( "+" | "-" ) <term> }
+<term>        := <number> | <nparam> | "start" | "end" | "bind" | "bindend"
+               | "|" <string> { "·" <string> } "|"
+<string>      := <strand> | <strand> "₀" | <part>
+
+% ---- procedural: what is done
+<action>      := "move" <ptr> "to" <place> { "," <ptr> "to" <place> }      % abstract
+               | "move" ( "R" | "W" | "I" ) "to" "F"                      % opcode >
+               | "toggle" <xptr>                                           % opcode ^
+               | "search" [ <tag> ]                                        % opcode $
+               | "copy" [ "to" <place> | "through" <tag> ]                 % opcode =, as a loop
+               | "cleave"                                                  % opcode %
+               | "skip"
+
+<ptr>         := "R" | "W" | "F"
+<xptr>        := <ptr> | "I"
+<strand>      := "A" | "B" | <sparam>
+<rname>       := upper { upper | digit }                % molecule names; not A, B, R, W, F or I
+<part>        := upper { upper }
+<tag>         := ?a string over the Stringmol alphabet?
+<pname>       := lower { lower | digit | "-" }
+<names>       := <name> { "," <name> }                  % <sparam> upper (strands), <nparam> lower (numbers)
+<args>        := <arg> { "," <arg> }
+```
+
+Layout: a definition may run over several lines; a line continues the one before when the one before ends in
+`;`, `,` or `≜`, or when it starts with `⊑` (`\` still works). Table entries are one per line. `--` starts a
+comment.
+
+Example: `zymeplan_example.txt`, checked by `zp5_example.py`. Every level of `replicase` and `virulent` gives smol's
+modal outcome (94 and 100 of 100 seeds). On the table with the two self-reactions left out: parasitic(PAR, P16)
+true, virulent(PAR, P16) true, repl(P16, P16) and repl(PAR, PAR) undetermined, hypercycle(P16, PAR) false (it is
+already false because PAR does not replicate P16).
+
+## ZP Step 6: tidying the syntax (first set of changes)
+
+Susan, 27 Dec 2026. Exploratory throughout. Interpreter `zymeplan.py` (ZP Step 6 form; the ZP Step 5 form is kept as
+`zymeplan_zp5.py`, which the check suite `zymeplan_check.py` and `zymeplan_programs.txt` still use). Example
+`zymeplan_example.txt`, checked by `zp6_example.py`.
+
+1. **Tags are parts.** A plan no longer contains Stringmol strings. A tag is a substring named by a split, e.g.
+   `{B = V·T}` (T is an end tag of B) or `{B = H·T·U}`. A split names its parts *for some way of splitting*; which
+   way, i.e. the actual strings, is the implementation's choice. In the checks the implementation's choice is given
+   to the interpreter (`run(..., given={"T": "OYHOB"})`); without it a split such as `B = H·T·U` has many solutions
+   and the interpreter says so. A part split from A or B *now* has a place, so it can be a place base: `T.start`,
+   `T.end`, `T.2`. If the strand later changes so that the part is no longer there, using its place is an error.
+   Susan's form `A = A₀·T` works too: after a copy onto the end of A, `{A = A₀·C}` names the copy C.
+2. **`move` for every pointer movement.** `search` is gone (it is one way to get F to a place). So is `toggle`: it
+   is another way of moving a pointer (to the other strand), so by the same argument it belongs to the
+   implementation; this is my extension of the item, easily rolled back. `copy through T` is gone too: it is now
+   `copy to T.end`.
+3. **copy leaves F unknown.** In Stringmol a copy is a loop `= ? >` that jumps back to F, so F holds the loop's
+   head. The interpreter makes F unknown after every copy, and a later use of F (cleave, `R > F`) is an error until a
+   step or fact places it again. In copyoff, F is now placed after the copy: `{Y = Y₀·C} ; F > C.start ; cleave`.
+4. **`X > PLACE`.** `move W to Y.end, R to X.start` becomes `W > Y.end ; R > X.start`: one pointer per step, in
+   sequence. The old simultaneous form only mattered when one target depended on a pointer being moved (`past T
+   from R`), which item 5 removes. `X > Y` (pointer to pointer, the old `move R to F`) stays; for I only `I > F` is
+   allowed, as I's position is not modelled.
+5. **What `past T from p` did.** `past T from p` was the place just after the *first* occurrence of the string T at
+   or after p on p's strand (p a place, or a pointer's place). It was the declarative partner of `search T`, which
+   leaves F just past the first match. It was used in three ways: in facts (`{F = past WWRE from B.start}`), as the
+   stop of `copy through T` (= `copy to past T from R`), and inside abstract moves. With item 1 it is not needed:
+   `{B = H·T·U} ; F > T.end` says the same, and the split fixes which occurrence. One thing is lost: *first*
+   occurrence. A split picks any occurrence, so if the chosen tag occurs more than once the split is ambiguous. If
+   "the first T" matters, the language would need a fact such as "H contains no T" (not added).
+
+The syntax now:
+
+```
+<plans>       := { <definition> | <table> }
+<definition>  := <pname> [ "(" <names> ")" ] "≜" <chain>
+<table>       := "table" <pname> <entry> { <entry> } "end"
+<entry>       := <rname> "⋗" <rname> "≜" <chain>       % one per line; a pair may be left out (anything)
+               | <rname> "▶" <rname>
+<chain>       := <plan> { "⊑" <plan> }
+<plan>        := <step> { ";" <step> }
+<step>        := <assertion> | <action> | <use>
+<use>         := <pname> [ "(" <args> ")" ]
+
+% ---- declarative
+<assertion>   := "{" <fact> { "," <fact> } "}"
+<fact>        := <ptr> "=" <place>
+               | <xptr> "on" <strand>
+               | <place> "=" <place>
+               | <string> "=" <piece> { "·" <piece> }    % split: names the parts (for some split)
+<piece>       := <part> | <strand> "₀"
+<place>       := ( <strand> | <part> ) "." <offset>
+<offset>      := <term> { ( "+" | "-" ) <term> }
+<term>        := <number> | <nparam> | "start" | "end" | "bind" | "bindend"
+               | "|" <string> { "·" <string> } "|"
+<string>      := <strand> | <strand> "₀" | <part>
+
+% ---- procedural
+<action>      := <ptr> ">" <place>                       % move a pointer
+               | <xptr> ">" <xptr>                       % to another pointer's place (I: only I > F)
+               | "copy" [ "to" <place> ]                 % afterwards F is unknown
+               | "cleave"
+               | "skip"
+
+<ptr>         := "R" | "W" | "F"
+<xptr>        := <ptr> | "I"
+<strand>      := "A" | "B" | <sparam>
+<rname>       := upper { upper | digit }                 % molecule names; not A, B, R, W, F or I
+<part>        := upper { upper | digit }                 % not A, B, R, W, F or I
+<pname>       := lower { lower | digit | "-" }
+```
+
+Removed since ZP Step 5: `<tag>`, `past … from …`, `search`, `toggle`, `copy through`, `move … to …` with several
+pointers. Layout and comments unchanged.
+
+Example (ZP Step 5's parasite pair, revised):
+
+```
+copyoff(Y, X) ≜ W > Y.end ; R > X.start ; copy to X.end ; {Y = Y₀·C} ; F > C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {B = V·T} ; W > A.end ; R > B.start ; copy to T.end ; {A = A₀·C} ; F > C.start ; cleave
+  ⊑ {B = V·T} ; F > B.start ; R > F ; F > A.end ; W > F ;
+    {R = B.start, W = A.end} ; copy to T.end ; {A = A₀·C} ; F > C.start ; cleave
+
+virulent ≜ {B = K·U} ; F > K.end ; cleave
+  ⊑ {B = H·T·U} ; F > T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+```
+
+Replicase level 3 routes R and W through F, as Stringmol must (only F moves freely; R, W and I move to F). The
+implementation's choices used in the check: replicase T = `OYHOB` (Par's end tag); virulent level 1 K = P16's head up
+to and including `WWRE`, level 2 T = `WWRE`. Results (`zp6_example.py`): every level gives smol's modal outcome
+(P16 ⋗ PAR 94/100 seeds, PAR ⋗ P16 100/100). ZymeSpec on the table is as in ZP Step 5: parasitic(PAR, P16) and
+virulent(PAR, P16) true, the self-replications undetermined, hypercycle false. Placing F only before the copy is
+now an error at the cleave, and virulent level 2 with no parts given is reported as an ambiguous split.
+
+Consequences: the bottom of a chain is no longer the molecule's code. Choosing the strings and the searches and
+toggles is now the step from ZymePlan to ZymeCode, so the earlier checks that ran concrete levels against smol (C2–C5)
+stay on the ZP Step 5 form until there is a ZymeCode, or a translation from ZymeCode to ZymePlan. N15's plan
+(ZP Step 4) used `toggle I`; in this syntax it is `I > F` with F on the other strand (not re-checked here).
