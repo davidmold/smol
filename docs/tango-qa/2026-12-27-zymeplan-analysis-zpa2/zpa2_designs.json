@@ -1,0 +1,529 @@
+[
+ {
+  "pick": 1,
+  "run": "W1_14",
+  "rel": "BA",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "regrow-all(A, B)",
+  "parts": {
+   "E": ">",
+   "V": ">$$$LMVCA^B>C$^=?D>VD$A?UAO%}QXHQ$Y"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 2,
+  "run": "W1_08",
+  "rel": "AA",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "graft(A, B)",
+  "parts": {
+   "J": "$=?>$ANTBBJB^AQ$=?>$ANTBBJB^BQ$=?>D$BLTBG%}OY"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 3,
+  "run": "W1_06",
+  "rel": "AA",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "shedall(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 4,
+  "run": "W3_12",
+  "rel": "AB",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "shedall(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 5,
+  "run": "W1_03",
+  "rel": "AB",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "shedall(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 6,
+  "run": "W3_11",
+  "rel": "BB",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "$=?>ODUO^AB$=?>DBP^$=?>D$BLVO%OY"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 6,
+  "run": "W3_11",
+  "rel": "BB",
+  "initiator": "B",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "$=?>ODUO^AB$=?>DBP^$=?>D$BLVO%OY"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 7,
+  "run": "W1_04",
+  "rel": "BB",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "$=?>$LA=B^A$=?RDM=P^B$=?>$DLU%Y"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 7,
+  "run": "W1_04",
+  "rel": "BB",
+  "initiator": "B",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "$=?>$LA=B^A$=?RDM=P^B$=?>$DLU%Y"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 8,
+  "run": "W1_20",
+  "rel": "subB_in",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "pinch(A, B)",
+  "parts": {
+   "E": "$",
+   "H": "$=?>$UB^BRC$=?R$B%=O",
+   "M": "=?"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 9,
+  "run": "W1_08",
+  "rel": "subB_in",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "spit2(A, B)",
+  "parts": {
+   "E": "$",
+   "P": "$=?>$ALTBBB^BQ",
+   "G": "$"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 10,
+  "run": "W3_07",
+  "rel": "subB_pre",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "",
+   "S": "$O"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 10,
+  "run": "W3_07",
+  "rel": "subB_pre",
+  "initiator": "B",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "",
+   "S": "$O"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 11,
+  "run": "W1_02",
+  "rel": "subB_pre",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "",
+   "S": "$O"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 11,
+  "run": "W1_02",
+  "rel": "subB_pre",
+  "initiator": "B",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "",
+   "S": "$O"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 12,
+  "run": "W1_20",
+  "rel": "supA",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 19,
+  "design": "copyoff(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 12,
+  "run": "W1_20",
+  "rel": "supA",
+  "initiator": "A",
+  "outcome": 1,
+  "seeds": 1,
+  "design": "shed(A, B)",
+  "parts": {
+   "H": "$=?>$LUB^B>C$=?>$BNU"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 13,
+  "run": "W1_09",
+  "rel": "supA",
+  "initiator": "B",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "retailpart(A, B)",
+  "parts": {
+   "K": "LUEVWJKJKXUGUSVYGRHLRVO",
+   "S": "YGRHJRWOLUCO^$B%>C$=?>$M?>$$MM"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 14,
+  "run": "W3_17",
+  "rel": "supB",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "donateshed(A, B)",
+  "parts": {
+   "H": "LUBO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 15,
+  "run": "W1_20",
+  "rel": "supB",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 17,
+  "design": "shedover(A, B)",
+  "parts": {
+   "M": "O%OYH",
+   "H": "O%OYH"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 15,
+  "run": "W1_20",
+  "rel": "supB",
+  "initiator": "A",
+  "outcome": 1,
+  "seeds": 3,
+  "design": "shedover(A, B)",
+  "parts": {
+   "M": "O%OYH",
+   "H": "O%OYH$=?>$LUB^B>C$=?>$BNU"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 15,
+  "run": "W1_20",
+  "rel": "supB",
+  "initiator": "B",
+  "outcome": 0,
+  "seeds": 18,
+  "design": "shedover(A, B)",
+  "parts": {
+   "M": "O%OYH",
+   "H": "O%OYH"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 15,
+  "run": "W1_20",
+  "rel": "supB",
+  "initiator": "B",
+  "outcome": 1,
+  "seeds": 2,
+  "design": "shedover(A, B)",
+  "parts": {
+   "M": "O%OYH",
+   "H": "O%OYH$=?>$LUB^B>C$=?>$BNU"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 16,
+  "run": "W1_04",
+  "rel": "other",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "regrow-over(A, B)",
+  "parts": {
+   "E": "H",
+   "Q": "HHHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+   "Z": "HHHRLUYEWJKJRJ",
+   "V": "HHHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 17,
+  "run": "W1_20",
+  "rel": "other",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "pinch(A, B)",
+  "parts": {
+   "E": "$",
+   "H": "$=?>$VA^BRC$=?$B%=}O",
+   "M": "="
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 18,
+  "run": "W1_04",
+  "rel": "mutA",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "regrow(A, B)",
+  "parts": {
+   "E": "U",
+   "Q": "UUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 19,
+  "run": "W3_07",
+  "rel": "mutB",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "",
+   "S": "="
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 20,
+  "run": "W1_20",
+  "rel": "subA_in",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "",
+   "S": "$"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 20,
+  "run": "W1_20",
+  "rel": "subA_in",
+  "initiator": "B",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "",
+   "S": "$"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 21,
+  "run": "W3_07",
+  "rel": "subA_suf",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "$BLUBO^>C",
+   "S": "$==?>$$BLUNBOO^B>C$==?>$$BLUO%}OYH",
+   "K": ""
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 22,
+  "run": "W1_04",
+  "rel": "mutA",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "regrow(A, B)",
+  "parts": {
+   "E": "H",
+   "Q": "HHHRLUYEWJJJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 23,
+  "run": "W1_04",
+  "rel": "subA_suf",
+  "initiator": "B",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "regrow-over-onto(A, B)",
+  "parts": {
+   "E": "H",
+   "Z": "HHHRLUYEWJKJRJ",
+   "V": "HHHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 24,
+  "run": "W1_20",
+  "rel": "subA_pre",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "",
+   "S": "$"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 25,
+  "run": "W1_20",
+  "rel": "subA_pre",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "copyoffpart(A, B)",
+  "parts": {
+   "J": "",
+   "S": "$"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 26,
+  "run": "W1_14",
+  "rel": "mutA",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "regrow-onto(A, B)",
+  "parts": {
+   "E": ">"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "pick": 27,
+  "run": "W1_14",
+  "rel": "mutA",
+  "initiator": "A",
+  "outcome": 0,
+  "seeds": 20,
+  "design": "regrow(A, B)",
+  "parts": {
+   "E": ">",
+   "Q": ">$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXH>$Y"
+  },
+  "ok": true,
+  "err": ""
+ }
+]

@@ -1,0 +1,52 @@
+-- ZPA Step 2 (Susan Stepney, 27 Dec 2026; exploratory). ZymePlan (frozen syntax) designs for the rare and strange
+-- reactions found around phase changes in the preliminary orig POINTERS 2222 runs (zpa2_select.py, zpa2_explore.py).
+-- Checked against smol in vitro by zpa2_designs.py. A is the executing molecule's strand and B its partner's.
+-- Designs marked (ZPA1) are unchanged from zpa1_designs.txt; the others are new.
+
+-- ===== family 1: release a copy
+-- (ZPA1) all of B is copied onto A's end and the copy is cut off
+copyoff(Y, X) ≜ {Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = P + C} ; F -> C.start ; cleave
+-- only B's part S is copied and released. With S a short prefix of B this emits a fragment, e.g. B's first symbol
+copyoffpart(Y, X) ≜ {Y = P, X = J + S + K} ; W -> Y.end ; R -> S.start ; copy to S.end ; {Y = P + C} ;
+  F -> C.start ; cleave
+-- the cut falls inside the copy: A keeps the copy's head J, and the copy's tail K is released
+graft(Y, X) ≜ {Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = P + C, C = J + K} ; F -> K.start ;
+  cleave
+-- two copies from two places (B's part E, then A's own part G) and both are released together
+spit2(Y, X) ≜ {Y = P + G + Z, X = E + D} ; W -> Y.end ; R -> E.start ; copy to E.end ; R -> G.start ;
+  copy to G.end ; {Y = P + G + Z + C} ; F -> C.start ; cleave
+
+-- ===== family 2: shed (A releases its own tail)
+-- (ZPA1) A = H + T; B is copied onto A's end; A is cut after its head H, so T + copy is released
+shed(Y, X) ≜ {Y = H + T} ; W -> Y.end ; R -> X.start ; copy to X.end ; F -> H.end ; cleave
+-- (ZPA1) no head: all of A goes, with the copy of B on it (A is destroyed)
+shedall(Y, X) ≜ W -> Y.end ; R -> X.start ; copy to X.end ; F -> Y.start ; cleave
+-- B is copied over the start of A's tail instead of onto A's end, then A is cut after H
+shedover(Y, X) ≜ {Y = M + T} ; W -> T.start ; R -> X.start ; copy to X.end ; {Y = H + V} ; F -> H.end ; cleave
+-- A releases its tail with a copy of B's E on it, then regrows a tail copied from B's M
+pinch(Y, X) ≜ {Y = H + T, X = E + M + D} ; W -> Y.end ; R -> E.start ; copy to E.end ; F -> H.end ; cleave ;
+  W -> Y.end ; R -> M.start ; copy to M.end
+-- A gives B a copy of itself, then sheds its own tail
+donateshed(Y, X) ≜ {Y = H + T} ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> H.end ; cleave
+
+-- ===== family 3: retail
+-- (ZPA1) B = K + T: T is released; then A's part S is copied onto B's new end
+retailpart(Y, X) ≜ {X = K + T, Y = H + S} ; F -> K.end ; cleave ; W -> X.end ; R -> S.start ; copy to S.end
+
+-- ===== family 4: regrow (A takes B's first symbol E; then A, from its part S, is copied onto or over B's end,
+-- and the copy is released)
+-- (ZPA1)
+regrow(Y, X) ≜ {X = E + D, X = Q + G} ; W -> Y.end ; R -> E.start ; copy to E.end ;
+  W -> G.start ; R -> Y.start ; copy to Y.end ; F -> Q.end ; cleave
+-- (ZPA1)
+regrow-onto(Y, X) ≜ {X = E + D, X = Q} ; W -> Y.end ; R -> E.start ; copy to E.end ;
+  W -> Q.end ; R -> Y.start ; copy to Y.end ; F -> Q.end ; cleave
+-- (ZPA1) E goes over A's last symbol U; A from after Z is copied over B's last symbol G
+regrow-over(Y, X) ≜ {X = E + D, X = Q + G, Y = Z + S, Y = V + U} ; W -> U.start ; R -> E.start ; copy to E.end ;
+  W -> G.start ; R -> Z.end ; copy to Y.end ; F -> Q.end ; cleave
+-- E goes over A's last symbol U; A from after Z is copied onto B's end
+regrow-over-onto(Y, X) ≜ {X = E + D, X = Q, Y = Z + S, Y = V + U} ; W -> U.start ; R -> E.start ;
+  copy to E.end ; W -> Q.end ; R -> Z.end ; copy to Y.end ; F -> Q.end ; cleave
+-- as regrow-over-onto with no Z, but F is placed at B's start: all of B goes, with the copy of A on it
+regrow-all(Y, X) ≜ {X = E + D, Y = V + U} ; W -> U.start ; R -> E.start ; copy to E.end ;
+  W -> X.end ; R -> Y.start ; copy to Y.end ; F -> X.start ; cleave
