@@ -16,14 +16,18 @@ ZP step 9.  Almost there.
 
 Make these revisions, and repeat the parasite example in the revised syntax.
 Also, repeat the small examples of other constructs not illustrated by the parasite example.</blockquote>
+<p class="when">Posted 2026-12-27 16:25 UTC</p>
+<blockquote>Susan Stepney: (I meant &lt;ptr&gt;, not &lt;ptt&gt;)</blockquote>
 <h2>Discord messages</h2>
 <p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
 <ul>
-<li>Prompt 2026-12-27 16:22 UTC; reply 2026-12-27 16:22 UTC</li>
+<li>Prompt 2026-12-27 16:22 UTC; reply 2026-12-27 16:25 UTC</li>
+<li>Prompt 2026-12-27 16:25 UTC; reply 2026-12-27 16:25 UTC</li>
 </ul>
 <h2>Overview</h2>
 <p>An argument is always a whole strand, so a single name; parameters and arguments are both a name list (part parameters, the only thing that might want structure, are parked). The two move forms merge into X -&gt; ( Y | PLACE ). Plans and tables share one kind of name, def_name, with a table made a kind of definition; names must be unique and a use must name a plan. The parasite example and the construct examples are unchanged and give the same results.</p>
 <h2>Full response</h2>
+<h3>Reply of 2026-12-27 16:25 UTC</h3>
 <p><strong>ZP Step 9: name lists, one move form, def_name</strong></p>
 <p>All three items are done. The parasite example and the construct examples haven't changed and give the same results (exploratory).</p>
 <p><strong>18. Arguments: no need for concatenations.</strong> I found no case that needs one. A parameter stands for a strand, and an argument is a whole strand, so it's always a single name: A, B, or a parameter of the enclosing definition. A concatenation such as <code>H + T</code> describes the structure of a string. It isn't a strand that pointers can sit on.</p>
@@ -156,6 +160,8 @@ end
 </li>
 </ul>
 <p>Files sent with this reply (copies, as they are now): <a href="zymeplan_example_zp9.txt"><code>zymeplan_example_zp9.txt</code></a>, <a href="zp9_example.py"><code>zp9_example.py</code></a>, <a href="zymeplan_constructs_zp9.txt"><code>zymeplan_constructs_zp9.txt</code></a>, <a href="zp9_constructs.py"><code>zp9_constructs.py</code></a>, <a href="zymeplan_zp9.py"><code>zymeplan_zp9.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h3>Reply of 2026-12-27 16:25 UTC</h3>
+<p>Yes, I read it as <code>&lt;ptr&gt;</code>. The grammar and the interpreter both use <code>&lt;ptr&gt; "-&gt;" ( &lt;ptr&gt; | &lt;place&gt; )</code>, so nothing needs changing.</p>
 <h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
 <h2>ZP Step 9: names lists, one move, def_name</h2>
 <p>Susan, 27 Dec 2026. Exploratory throughout. Interpreter <code>zymeplan.py</code> (ZP Step 9 form; copy <code>zymeplan_zp9.py</code>).

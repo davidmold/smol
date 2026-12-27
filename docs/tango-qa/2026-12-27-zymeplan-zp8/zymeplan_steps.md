@@ -772,3 +772,15 @@ self-replication undetermined, hypercycle false. The other constructs (`zymeplan
 unchanged and give the same interpreter outputs (`zp9_constructs.py`). New static errors: `demo ≜ skip` in a file
 with `table demo` (a plan and a table share a name), `copyoff(A, B + C)` (an argument is a name), and the use `demo`
 (not a defined plan).
+
+## ZP Step 10: renames, and the language frozen
+
+Susan, 27 Dec 2026. (She also confirmed that ZP Step 9's `<ptt>` meant `<ptr>`, as implemented.)
+
+- `<plans>` is renamed `<plan>`: the single overall plan to implement the reaction network in the table.
+- `<plan>` is renamed `<stage>`: one stage in the refinement chain from specification to code.
+
+Nothing else changes. The language is **frozen** at this version: the definition is `zymeplan_definition.md`
+(grammar, name rules, meaning in plain English, example, parked items). Interpreter `zymeplan_zp10.py` (the same as
+`zymeplan.py` at the freeze); examples `zymeplan_example_zp10.txt` and `zymeplan_constructs_zp10.txt`, checked by
+`zp10_example.py` and `zp10_constructs.py`, with the same results as at ZP Step 9.

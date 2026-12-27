@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 10: Renames (plan, stage); ZymePlan frozen</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 10: Renames (plan, stage); ZymePlan frozen</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-27 16:53 UTC</p>
+<blockquote>Susan Stepney: Finally:
+rename original &lt;plans&gt; to &lt;plan&gt; -- it is the single overall plan to implement the reaction network in the table
+rename original &lt;plan&gt; to &lt;stage&gt; -- it is one stage in the refinement chain from spec to code
+Freeze this version as the definition of ZymePlan language (for now)</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-27 16:53 UTC; reply 2026-12-27 16:54 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>&lt;plans&gt; becomes &lt;plan&gt; (the single overall plan for the reaction network in the table) and &lt;plan&gt; becomes &lt;stage&gt; (one stage of a refinement chain from specification to code). The language is frozen at this version; its definition, with the grammar, name rules, meaning in plain English, the parasite example and the parked items, is zymeplan_definition.md.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 10: renames, and ZymePlan frozen</strong></p>
+<p>Both renames are done:</p>
+<ul>
+<li><code>&lt;plans&gt;</code> → <code>&lt;plan&gt;</code>: the single overall plan for implementing the reaction network in the table.</li>
+<li><code>&lt;plan&gt;</code> → <code>&lt;stage&gt;</code>: one stage in the refinement chain from specification to code.</li>
+</ul>
+<p>ZymePlan is now <strong>frozen</strong> at this version until you say otherwise. The definition is <code>zymeplan_definition.md</code> (attached and on the page). It contains:</p>
+<ul>
+<li>the grammar</li>
+<li>
+<p>the name rules the static check enforces</p>
+</li>
+<li>
+<p>the meaning of every construct in plain English</p>
+</li>
+<li>
+<p>the parasite example, with its check against smol</p>
+</li>
+<li>
+<p>the parked items</p>
+</li>
+</ul>
+<p>Nothing else has changed. The frozen interpreter is <code>zymeplan_zp10.py</code>. Both example files pass the static check. The parasite example still gives smol's most common outcome at every stage: 94/100 seeds for P16 ⋗ PAR and 100/100 for PAR ⋗ P16. All of this is exploratory.</p>
+<p><strong>The frozen grammar:</strong></p>
+<pre><code>&lt;plan&gt;       := { &lt;definition&gt; }
+&lt;definition&gt; := &lt;def_name&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ] &quot;≜&quot; &lt;chain&gt;
+              | &quot;table&quot; &lt;def_name&gt; &lt;entry&gt; { &lt;entry&gt; } &quot;end&quot;
+&lt;entry&gt;      := &lt;name&gt; &quot;⋗&quot; &lt;name&gt; &quot;≜&quot; &lt;chain&gt; | &lt;name&gt; &quot;▶&quot; &lt;name&gt;
+&lt;chain&gt;      := &lt;stage&gt; { &quot;⊑&quot; &lt;stage&gt; }
+&lt;stage&gt;      := &lt;step&gt; { &quot;;&quot; &lt;step&gt; }
+&lt;step&gt;       := &lt;assertion&gt; | &lt;action&gt; | &lt;use&gt;
+&lt;use&gt;        := &lt;def_name&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ]
+&lt;names&gt;      := &lt;name&gt; { &quot;,&quot; &lt;name&gt; }
+&lt;assertion&gt;  := &quot;{&quot; &lt;fact&gt; { &quot;,&quot; &lt;fact&gt; } &quot;}&quot;
+&lt;fact&gt;       := &lt;ptr&gt; &quot;@&quot; &lt;place&gt; | &lt;ptr&gt; &quot;on&quot; &lt;name&gt; | &lt;place&gt; &quot;=&quot; &lt;place&gt;
+              | &lt;name&gt; &quot;=&quot; &lt;name&gt; { &quot;+&quot; &lt;name&gt; }
+&lt;place&gt;      := &lt;name&gt; &quot;.&quot; ( &quot;start&quot; | &quot;end&quot; | &quot;bind&quot; )
+&lt;action&gt;     := &lt;ptr&gt; &quot;-&gt;&quot; ( &lt;ptr&gt; | &lt;place&gt; ) | &quot;toggle&quot; &lt;ptr&gt;
+              | &quot;copy&quot; [ &quot;to&quot; &lt;place&gt; ] | &quot;cleave&quot; | &quot;skip&quot;
+&lt;ptr&gt;        := &quot;R&quot; | &quot;W&quot; | &quot;F&quot;
+&lt;name&gt;       := upper { upper | digit }
+&lt;def_name&gt;   := lower { lower | digit | &quot;-&quot; }
+</code></pre>
+<p><strong>Parked, so not in the frozen language:</strong></p>
+<ul>
+<li>part parameters</li>
+<li>
+<p>a "first occurrence" fact</p>
+</li>
+<li>
+<p><code>.init</code></p>
+</li>
+<li>
+<p>the region-copy shorthand</p>
+</li>
+<li>
+<p>a header or pragma for variants</p>
+</li>
+<li>a ZymeCode grammar, and a translation between ZymeCode and ZymePlan</li>
+</ul>
+<p>Until a ZymeCode exists, the older checks against smol's own code (C2–C5) stay on the ZP Step 5 form.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_definition.md"><code>zymeplan_definition.md</code></a>, <a href="zymeplan_zp10.py"><code>zymeplan_zp10.py</code></a>, <a href="zymeplan_example_zp10.txt"><code>zymeplan_example_zp10.txt</code></a>, <a href="zymeplan_constructs_zp10.txt"><code>zymeplan_constructs_zp10.txt</code></a>, <a href="zp10_example.py"><code>zp10_example.py</code></a>, <a href="zp10_constructs.py"><code>zp10_constructs.py</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 10: renames, and the language frozen</h2>
+<p>Susan, 27 Dec 2026. (She also confirmed that ZP Step 9's <code>&lt;ptt&gt;</code> meant <code>&lt;ptr&gt;</code>, as implemented.)</p>
+<ul>
+<li><code>&lt;plans&gt;</code> is renamed <code>&lt;plan&gt;</code>: the single overall plan to implement the reaction network in the table.</li>
+<li><code>&lt;plan&gt;</code> is renamed <code>&lt;stage&gt;</code>: one stage in the refinement chain from specification to code.</li>
+</ul>
+<p>Nothing else changes. The language is <strong>frozen</strong> at this version: the definition is <code>zymeplan_definition.md</code>
+(grammar, name rules, meaning in plain English, example, parked items). Interpreter <code>zymeplan_zp10.py</code> (the same as
+<code>zymeplan.py</code> at the freeze); examples <code>zymeplan_example_zp10.txt</code> and <code>zymeplan_constructs_zp10.txt</code>, checked by
+<code>zp10_example.py</code> and <code>zp10_constructs.py</code>, with the same results as at ZP Step 9.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zymeplan_zp10.py</code>, <code>analyses/zp10_example.py</code>, <code>analyses/zp10_constructs.py</code>.</p>
+</main></body></html>
