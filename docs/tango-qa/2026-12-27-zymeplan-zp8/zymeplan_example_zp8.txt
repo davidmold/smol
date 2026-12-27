@@ -1,0 +1,19 @@
+-- ZymePlan, ZP Step 8 syntax (Susan Stepney, 27 Dec 2026; exploratory). The parasite pair of ZP Steps 3 and 5-7.
+-- No Stringmol strings: tags are parts named by splits; the implementation chooses them (zp8_example.py).
+-- X -> PLACE moves a pointer; toggle X sends it to the other strand, where it last was there (at first, that
+-- strand's bind). X @ PLACE says where a pointer is. After a copy F is unknown, so F is placed again before cleave.
+
+copyoff(Y, X) ≜ {Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = P + C} ; F -> C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {A = P, B = V + T} ; W -> A.end ; R -> B.start ; copy to T.end ; {A = P + C} ; F -> C.start ; cleave
+  ⊑ {A = P, B = V + T, B.bind = B.start} ; F -> A.end ; W -> F ; toggle R ; {R @ B.start} ;
+    copy to T.end ; {A = P + C} ; F -> C.start ; cleave
+
+virulent ≜ {B = K + U} ; F -> K.end ; cleave
+  ⊑ {B = H + T + U} ; F -> T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end

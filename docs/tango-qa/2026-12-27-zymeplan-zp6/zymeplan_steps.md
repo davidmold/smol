@@ -584,3 +584,129 @@ gives smol's modal outcome (P16 ⋗ PAR 94/100 seeds, PAR ⋗ P16 100/100); Zyme
 (parasitic and virulent true, self-replication undetermined, hypercycle false); placing F only before the copy is an
 error at the cleave; an unfixed split is reported as ambiguous; and `F -> B.end ; F -> A.start ; toggle F` gives
 `{F = B.end}`, and a second toggle gives back `A.start`.
+
+## ZP Step 8: names, and @ for pointer facts
+
+Susan, 27 Dec 2026. Exploratory throughout. Interpreter `zymeplan.py` (ZP Step 8 form; copy `zymeplan_zp8.py`).
+Parasite example `zymeplan_example.txt` (copy `zymeplan_example_zp8.txt`), checked by `zp8_example.py`; other
+constructs `zymeplan_constructs.txt`, checked by `zp8_constructs.py`.
+
+13. **`X @ PLACE`.** A pointer's place is now the fact `R @ B.start`. `=` is left for splits and equal places;
+    `R = …` is rejected with a hint.
+14. **`<plan_name>`.** Done; also `<table_name>` for a table's name (same spelling rule) and `<params>` for a
+    definition's parameter list.
+15. **`<sparam>`** was a strand parameter, the X, Y of `copyoff(Y, X)`: inside the definition it stands for a strand,
+    and a use replaces it by the argument. In the unified grammar it is a `<name>` listed in `<params>`.
+16. **`<args>`** are the actual strands of a use, as in `copyoff(A, B)`. Each must be A, B, or a parameter of the
+    definition the use is in (so `copyback(Y, X) ≜ copyoff(X, Y)` passes its own parameters on). Nothing else is
+    allowed, and the check now enforces that.
+17. **One class of names.** Strands, strand parameters, parts and molecule names are all `<name>` (upper case and
+    digits). R, W, F (pointers) and A, B (strands) are reserved. What a name is comes from where it is introduced,
+    and the static check (`zymeplan.check`) enforces the rules:
+    - A, B are always the two strands.
+    - A definition's parameters are strands inside it. They must be distinct and not reserved.
+    - The arguments of a use must be A, B or the enclosing definition's parameters.
+    - `X on S` and `S.bind` need a strand S.
+    - The names on the right of a split are parts. A part may not be a reserved name, a strand parameter, or a
+      molecule name from a table in the same file. A part named again means the same part, so a later split must
+      agree with it.
+    - The left of a split is a strand or a part named earlier.
+    - Molecule names appear only in tables.
+    - A definition's parts are local to it: when it is used they are renamed, so they cannot capture the caller's
+      names (`mine(P) ≜ copyoff(P, B)` is fine, although copyoff has its own part P).
+    For typesetting, Susan's convention fits this well: pointers in courier with a wide hat (R̂, Ŵ, F̂), and every
+    `<name>` in math italic, since its role now comes from context rather than from its spelling.
+
+The syntax now:
+
+```
+<plans>       := { <definition> | <table> }
+<definition>  := <plan_name> [ "(" <params> ")" ] "≜" <chain>
+<params>      := <name> { "," <name> }                    % strand parameters
+<table>       := "table" <table_name> <entry> { <entry> } "end"
+<entry>       := <name> "⋗" <name> "≜" <chain>            % molecule names; one entry per line;
+               | <name> "▶" <name>                        % a pair may be left out (anything)
+<chain>       := <plan> { "⊑" <plan> }
+<plan>        := <step> { ";" <step> }
+<step>        := <assertion> | <action> | <use>
+<use>         := <plan_name> [ "(" <args> ")" ]
+<args>        := <name> { "," <name> }                    % each A, B or a strand parameter
+
+% ---- declarative
+<assertion>   := "{" <fact> { "," <fact> } "}"
+<fact>        := <ptr> "@" <place>                         % where a pointer is
+               | <ptr> "on" <name>                         % which strand it is on
+               | <place> "=" <place>
+               | <name> "=" <name> { "+" <name> }         % split: names the parts (for some split)
+<place>       := <name> "." ( "start" | "end" | "bind" )  % bind: strands only
+
+% ---- procedural
+<action>      := <ptr> "->" <place>                        % move a pointer
+               | <ptr> "->" <ptr>                          % to another pointer's place
+               | "toggle" <ptr>                            % to the other strand, where it last was there
+               | "copy" [ "to" <place> ]                   % bare: to the end of R's strand; afterwards F is unknown
+               | "cleave"
+               | "skip"
+
+<ptr>         := "R" | "W" | "F"                           % reserved
+<name>        := upper { upper | digit }                  % strands, strand parameters, parts, molecules
+<plan_name>   := lower { lower | digit | "-" }
+<table_name>  := lower { lower | digit | "-" }
+```
+
+Parasite example (as in ZP Step 7 with `@`):
+
+```
+copyoff(Y, X) ≜ {Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = P + C} ; F -> C.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {A = P, B = V + T} ; W -> A.end ; R -> B.start ; copy to T.end ; {A = P + C} ; F -> C.start ; cleave
+  ⊑ {A = P, B = V + T, B.bind = B.start} ; F -> A.end ; W -> F ; toggle R ; {R @ B.start} ;
+    copy to T.end ; {A = P + C} ; F -> C.start ; cleave
+
+virulent ≜ {B = K + U} ; F -> K.end ; cleave
+  ⊑ {B = H + T + U} ; F -> T.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+```
+
+Results (`zp8_example.py`) are unchanged from ZP Step 7: every level gives smol's modal outcome (94/100, 100/100),
+parasitic and virulent are true, self-replication undetermined, hypercycle false.
+
+Other constructs (`zymeplan_constructs.txt`; run on the P16 and Par strings by `zp8_constructs.py`; interpreter
+outputs, not smol comparisons):
+
+```
+copyall ≜ {A = P} ; R -> B.start ; W -> A.end ; {R on B, W on A} ; copy ; {A = P + C} ; F -> C.start ; cleave
+copyback(Y, X) ≜ copyoff(X, Y)
+copycut ≜ copyoff(A, B) ; {B = K + U} ; F -> K.end ; cleave
+cut ≜ {B = K + U} ; F -> K.end ; cleave
+  ⊑ {B = K + U, K = H + T, K.end = T.end} ; F -> T.end ; cleave
+park ≜ {A = P} ; F -> B.end ; R -> F ; {R @ B.end} ; F -> A.start ; toggle F ; {F @ B.end} ; toggle F ; {F @ P.start}
+mine(P) ≜ copyoff(P, B)
+
+table demo
+  M1 ⋗ M2 ≜ copyoff(A, B)
+  M2 ⋗ M1 ≜ skip
+  M1 ▶ M1
+end
+```
+
+- `copyall` (bare `copy`, `on`), with P16 as A and Par as B: P16 and Par unchanged, product Par.
+- `copyback(A, B)` (parameters passed on): B copies A, so the product is P16.
+- `copycut` (a use followed by more steps), with K = Par without its end tag: product Par, then Par is cut, giving a
+  45-symbol B and a 5-symbol product (the tag).
+- `cut` (a split of a part, equal places), with Par as A and P16 as B; level 1 given K = P16's head, level 2 given K
+  and T = `WWRE`: both leave P16's head as B and release the 47-symbol tail.
+- `park` (pointer to pointer, toggle there and back): all its facts hold; nothing changes.
+- `mine(A)` (no capture): same outcome as `copyoff(A, B)`.
+- `table demo` (made-up M1, M2): `skip` (binds, nothing changes), `▶` (no binding), and M2 ⋗ M2 left out.
+
+The static check rejects (messages from the interpreter):
+`{R = A.start}` (write `R @ PLACE`); `copyoff(P, B)` outside a definition with parameter P (P is not a strand);
+`{A = B + C}` (B is reserved); `{R on P}` (P is not a strand); `bad(X) ≜ {A = X + C}` (a strand parameter cannot be a
+part); `{B = M1 + U}` in a file whose table names M1 (a part named like a molecule); `{A = P, P.bind = A.bind}` (bind
+is on strands only).
