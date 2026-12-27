@@ -311,7 +311,7 @@ Meaning:
   copyoff(A, B). Inside each plan, A and B are the two strands of that reaction, as everywhere in ZymePlan.
 - Molecule names are ZymeSpec names (upper case and digits; so Par is written PAR). They may not be A, B, R, W, F
   or I.
-- Static rule: every ordered pair of the table's molecules appears exactly once, as ⋗ with a plan or as ▶.
+- Static rule: every ordered pair of the table's molecules appears exactly once, as ⋗ with a plan or as ▶. (Superseded below: a pair may now be left out, meaning unspecified.)
 - ZymeSpec network properties are evaluated on the table's outcomes.
 - `X ⋗ X ≜ skip` (binds, nothing happens) differs from `X ▶ X` (no binding).
 
@@ -321,3 +321,66 @@ virulent(Par, P16), as in ZP Step 3. A second table, `hypercycle-pair` (X1, X2: 
 nothing, each copies the other), parses and passes the static rule; it has no strings yet.
 
 Agreed (Susan, ZP Step 5): I's position is not modelled in ZymePlan; it is an implementation detail for now.
+
+### ZP Step 5, continued: unspecified pairs; recap of the syntax
+
+Susan: a pair the table does not list means "the reaction can do anything"; so `PAR ⋗ PAR` need not be given.
+Made: the static rule is now "each ordered pair at most once". A missing pair is unspecified: in refinement terms
+it is Morgan's `abort`, which any plan refines (so a table is refined by adding entries or refining them).
+ZymeSpec on a table uses three values: a property that depends on an unspecified reaction is undetermined
+(Kleene logic: `false ∧ undetermined = false`, `true ∨ undetermined = true`).
+
+The whole syntax as it now stands (ZP Steps 1-5):
+
+```
+<plans>       := { <definition> | <table> }
+<definition>  := <pname> [ "(" <names> ")" ] "≜" <chain>
+<table>       := "table" <pname> <entry> { <entry> } "end"
+<entry>       := <rname> "⋗" <rname> "≜" <chain>       % one per line; a pair may be left out (anything)
+               | <rname> "▶" <rname>                    % this pair does not bind with the first as A
+<chain>       := <plan> { "⊑" <plan> }                  % each plan refines the one before
+<plan>        := <step> { ";" <step> }
+<step>        := <assertion> | <action> | <use>
+<use>         := <pname> [ "(" <args> ")" ]
+
+% ---- declarative: what is true at this point
+<assertion>   := "{" <fact> { "," <fact> } "}"
+<fact>        := <ptr> "=" <place>
+               | <xptr> "on" <strand>
+               | <place> "=" <place>
+               | <string> "=" <part> { "·" <part> }
+<place>       := <strand> "." <offset>
+               | "past" <tag> "from" ( <place> | <ptr> )
+<offset>      := <term> { ( "+" | "-" ) <term> }
+<term>        := <number> | <nparam> | "start" | "end" | "bind" | "bindend"
+               | "|" <string> { "·" <string> } "|"
+<string>      := <strand> | <strand> "₀" | <part>
+
+% ---- procedural: what is done
+<action>      := "move" <ptr> "to" <place> { "," <ptr> "to" <place> }      % abstract
+               | "move" ( "R" | "W" | "I" ) "to" "F"                      % opcode >
+               | "toggle" <xptr>                                           % opcode ^
+               | "search" [ <tag> ]                                        % opcode $
+               | "copy" [ "to" <place> | "through" <tag> ]                 % opcode =, as a loop
+               | "cleave"                                                  % opcode %
+               | "skip"
+
+<ptr>         := "R" | "W" | "F"
+<xptr>        := <ptr> | "I"
+<strand>      := "A" | "B" | <sparam>
+<rname>       := upper { upper | digit }                % molecule names; not A, B, R, W, F or I
+<part>        := upper { upper }
+<tag>         := ?a string over the Stringmol alphabet?
+<pname>       := lower { lower | digit | "-" }
+<names>       := <name> { "," <name> }                  % <sparam> upper (strands), <nparam> lower (numbers)
+<args>        := <arg> { "," <arg> }
+```
+
+Layout: a definition may run over several lines; a line continues the one before when the one before ends in
+`;`, `,` or `≜`, or when it starts with `⊑` (`\` still works). Table entries are one per line. `--` starts a
+comment.
+
+Example: `zymeplan_example.txt`, checked by `zp5_example.py`. Every level of `replicase` and `virulent` gives smol's
+modal outcome (94 and 100 of 100 seeds). On the table with the two self-reactions left out: parasitic(PAR, P16)
+true, virulent(PAR, P16) true, repl(P16, P16) and repl(PAR, PAR) undetermined, hypercycle(P16, PAR) false (it is
+already false because PAR does not replicate P16).

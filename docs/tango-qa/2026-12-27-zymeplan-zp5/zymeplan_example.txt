@@ -1,0 +1,23 @@
+-- ZymePlan (provisional name): a small example in the current syntax (ZP Step 5, 27 Dec 2026; exploratory).
+-- Checked by zp5_example.py. A = side 1, B = side 0 (the strands now); A₀, B₀ = their contents at the start.
+
+-- copy strand X onto the end of strand Y, then cut the copy off
+copyoff(Y, X) ≜ move W to Y.end, F to Y.end, R to X.start ; copy to X.end ; cleave
+
+-- a replicase: copies its partner (P16's reaction, from the design down to the code)
+replicase ≜ copyoff(A, B)
+  ⊑ move W to A.end, R to B.start ; copy to B.end ; move F to A.|A₀| ; cleave
+  ⊑ search M ; move R to F ; search OYHOB ; toggle R ; move W to F ; search ;
+    {W = A.end, R = B.start, B.end = past OYHOB from B.start} ;
+    copy through OYHOB ; search OYHOB ; {F = A.|A₀|} ; cleave
+
+-- a virulent cut: cleave the partner just after its head (WWRE), copying nothing
+virulent ≜ move F to past WWRE from B.start ; cleave
+  ⊑ toggle F ; search WWRE ; {F = past WWRE from B.start} ; cleave
+  ⊑ toggle F ; search WWRE ; cleave
+
+-- the parasite pair: the two self-reactions are left unspecified (they may do anything)
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end

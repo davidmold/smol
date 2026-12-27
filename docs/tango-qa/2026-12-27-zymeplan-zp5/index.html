@@ -1,24 +1,30 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Defining ZymePlan, Step ZP 5: Reaction tables, one reaction per line</title>
+<title>Defining ZymePlan, Step ZP 5: Reaction tables, one reaction per line; unspecified pairs; recap of the syntax</title>
 <link rel="stylesheet" href="../../tango-report/assets/report.css">
 <style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
 </head><body><main>
 <p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
-<h1>Topic 4, Defining ZymePlan, Step ZP 5: Reaction tables, one reaction per line</h1>
+<h1>Topic 4, Defining ZymePlan, Step ZP 5: Reaction tables, one reaction per line; unspecified pairs; recap of the syntax</h1>
 <p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
 <h2>Prompts</h2>
 <p class="when">Posted 2026-12-27 10:56 UTC</p>
 <blockquote>Susan Stepney: ZP Step 5. Reaction tables
 1. I don&#x27;t understand your reaction table example.  Use linebreaks to format it so that the separate reactions are clearly delimited.
 2. I agree that I&#x27;s position is not modelled in ZymePlan -- it is an implementation detail (for now)</blockquote>
+<p class="when">Posted 2026-12-27 11:10 UTC</p>
+<blockquote>Susan Stepney: I see. Yes, add the table to the language -- allow a case where a particular pairing is not specified to mean &quot;the reaction can do anything&quot;.  For example, PAR .&gt; PAR does not need to be specified in the example given?
+
+Recap the current state of ZymePlan syntax, and write a small example plan using it.</blockquote>
 <h2>Discord messages</h2>
 <p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
 <ul>
-<li>Prompt 2026-12-27 10:56 UTC; reply 2026-12-27 10:58 UTC</li>
+<li>Prompt 2026-12-27 10:56 UTC; reply 2026-12-27 11:00 UTC</li>
+<li>Prompt 2026-12-27 11:10 UTC; reply 2026-12-27 11:11 UTC</li>
 </ul>
 <h2>Overview</h2>
-<p>A reaction table lists the plan of every ordered pair of a set of molecules, one reaction per line, between <code>table NAME</code> and <code>end</code>; every pair must appear once, as ⋗ with a plan or as ▶. The parasite-pair table, run on the two strings, gives smol's modal outcome for all four reactions, and ZymeSpec on it gives parasitic(Par, P16) and virulent(Par, P16). I's position stays unmodelled, as agreed.</p>
+<p>A reaction table lists the plan of every ordered pair of a set of molecules, one reaction per line, between <code>table NAME</code> and <code>end</code>; every pair must appear once, as ⋗ with a plan or as ▶. The parasite-pair table, run on the two strings, gives smol's modal outcome for all four reactions, and ZymeSpec on it gives parasitic(Par, P16) and virulent(Par, P16). I's position stays unmodelled, as agreed. Then (Susan): a pair left out of a table is unspecified, meaning the reaction may do anything; ZymeSpec on a table becomes three-valued (true, false, undetermined). A recap of the whole syntax and a small checked example (a replicase, a virulent cut, and a table with the self-reactions left out) close the step.</p>
 <h2>Full response</h2>
+<h3>Reply of 2026-12-27 11:00 UTC</h3>
 <p><strong>ZP Step 5.</strong> Sorry, the one-line version was unreadable. Here is the reaction table with one reaction per line. I've added it to the language, and it parses and runs. This is exploratory.</p>
 <pre><code>table parasite-pair
   P16 ⋗ P16 ≜ copyoff(A, B)
@@ -62,7 +68,62 @@ end
 end
 </code></pre>
 <p><strong>Item 2:</strong> agreed. I's position stays out of ZymePlan, as an implementation detail for now. I've recorded that in <code>zymeplan_steps.md</code>.</p>
-<p>Files sent with this reply (copies, as they are now): <a href="zp5_table.py"><code>zp5_table.py</code></a>, <a href="zymeplan_programs.txt"><code>zymeplan_programs.txt</code></a>, <a href="zymeplan.py"><code>zymeplan.py</code></a>.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zp5_table.py"><code>zp5_table.py</code></a>.</p>
+<h3>Reply of 2026-12-27 11:11 UTC</h3>
+<p><strong>ZP Step 5, continued: tables in the language, unspecified pairs, recap, example</strong></p>
+<p><strong>1. Unspecified pairs.</strong> Done. Yes, <code>PAR ⋗ PAR</code> (and <code>P16 ⋗ P16</code>) need not be given. The static rule is now "each ordered pair at most once". A pair the table leaves out is <em>unspecified</em>: the reaction may do anything. In refinement terms it is Morgan's <code>abort</code>, which every plan refines. So you refine a table by adding entries or by refining the ones it has.</p>
+<p>One result of this: ZymeSpec evaluated on a table becomes three-valued (true / false / undetermined). Any property that depends on a missing reaction is undetermined unless the rest settles it. This is Kleene logic: <code>false ∧ undetermined = false</code>, <code>true ∨ undetermined = true</code>.</p>
+<p><strong>2. Recap of the syntax (ZP Steps 1–5).</strong> The full grammar is on the page and in <code>zymeplan_steps.md</code> (attached). In outline:</p>
+<pre><code>&lt;plans&gt;      := { &lt;definition&gt; | &lt;table&gt; }
+&lt;definition&gt; := &lt;pname&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ] &quot;≜&quot; &lt;chain&gt;
+&lt;table&gt;      := &quot;table&quot; &lt;pname&gt; &lt;entry&gt; { &lt;entry&gt; } &quot;end&quot;
+&lt;entry&gt;      := &lt;rname&gt; &quot;⋗&quot; &lt;rname&gt; &quot;≜&quot; &lt;chain&gt;   % one per line; a pair may be left out
+              | &lt;rname&gt; &quot;▶&quot; &lt;rname&gt;                % no binding with the first as A
+&lt;chain&gt;      := &lt;plan&gt; { &quot;⊑&quot; &lt;plan&gt; }
+&lt;plan&gt;       := &lt;step&gt; { &quot;;&quot; &lt;step&gt; }
+&lt;step&gt;       := &lt;assertion&gt; | &lt;action&gt; | &lt;use&gt;
+&lt;assertion&gt;  := &quot;{&quot; &lt;fact&gt; { &quot;,&quot; &lt;fact&gt; } &quot;}&quot;      % pure predicates
+&lt;fact&gt;       := &lt;ptr&gt; &quot;=&quot; &lt;place&gt; | &lt;xptr&gt; &quot;on&quot; &lt;strand&gt;
+              | &lt;place&gt; &quot;=&quot; &lt;place&gt; | &lt;string&gt; &quot;=&quot; &lt;part&gt; { &quot;·&quot; &lt;part&gt; }
+&lt;place&gt;      := &lt;strand&gt; &quot;.&quot; &lt;offset&gt; | &quot;past&quot; &lt;tag&gt; &quot;from&quot; ( &lt;place&gt; | &lt;ptr&gt; )
+&lt;action&gt;     := &quot;move&quot; &lt;ptr&gt; &quot;to&quot; &lt;place&gt; { &quot;,&quot; &lt;ptr&gt; &quot;to&quot; &lt;place&gt; }   % abstract
+              | &quot;move&quot; (R|W|I) &quot;to&quot; &quot;F&quot; | &quot;toggle&quot; &lt;xptr&gt; | &quot;search&quot; [&lt;tag&gt;]
+              | &quot;copy&quot; [ &quot;to&quot; &lt;place&gt; | &quot;through&quot; &lt;tag&gt; ] | &quot;cleave&quot; | &quot;skip&quot;
+&lt;ptr&gt; := R | W | F      &lt;xptr&gt; := &lt;ptr&gt; | I      &lt;strand&gt; := A | B | &lt;sparam&gt;
+</code></pre>
+<p>Layout: a definition may run over several lines. A line continues the one before if that line ends in <code>;</code>, <code>,</code> or <code>≜</code>, or if the new line starts with <code>⊑</code>. Table entries go one per line, and <code>--</code> starts a comment.</p>
+<p><strong>3. Example</strong> (<code>zymeplan_example.txt</code>, attached):</p>
+<pre><code>copyoff(Y, X) ≜ move W to Y.end, F to Y.end, R to X.start ; copy to X.end ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ move W to A.end, R to B.start ; copy to B.end ; move F to A.|A₀| ; cleave
+  ⊑ search M ; move R to F ; search OYHOB ; toggle R ; move W to F ; search ;
+    {W = A.end, R = B.start, B.end = past OYHOB from B.start} ;
+    copy through OYHOB ; search OYHOB ; {F = A.|A₀|} ; cleave
+
+virulent ≜ move F to past WWRE from B.start ; cleave
+  ⊑ toggle F ; search WWRE ; {F = past WWRE from B.start} ; cleave
+  ⊑ toggle F ; search WWRE ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+</code></pre>
+<p>In words: P16 binds PAR and copies it off (the replicase chain refines down to P16's actual code). PAR binds P16 and cuts it just past <code>WWRE</code>, leaving P16's head without its tail. The self-reactions are left out.</p>
+<p><strong>Checks</strong> (<code>zp5_example.py</code>, exploratory). Every level of both chains gives smol's modal outcome: replicase matches 94/100 seeds of P16 ⋗ PAR and virulent matches 100/100 of PAR ⋗ P16. ZymeSpec on the table gives:</p>
+<ul>
+<li>parasitic(PAR, P16): true</li>
+<li>
+<p>virulent(PAR, P16): true</p>
+</li>
+<li>
+<p>repl(P16, P16) and repl(PAR, PAR): undetermined, because those pairs are left out</p>
+</li>
+<li>hypercycle(P16, PAR): false, already settled because PAR doesn't replicate P16</li>
+</ul>
+<p>So leaving out the self-pairs costs nothing for the properties we care about here.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_example.txt"><code>zymeplan_example.txt</code></a>, <a href="zp5_example.py"><code>zp5_example.py</code></a>, <a href="zymeplan_programs_zp5.txt"><code>zymeplan_programs_zp5.txt</code></a>, <a href="zymeplan_zp5.py"><code>zymeplan_zp5.py</code></a>.</p>
 <h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
 <h2>ZP Step 5 (27 Dec 2026): reaction tables</h2>
 <p>A reaction table gives the reaction plan of every ordered pair of a set of molecules, one reaction per line:</p>
@@ -84,7 +145,7 @@ end
 <li>Molecule names are ZymeSpec names (upper case and digits; so Par is written PAR). They may not be A, B, R, W, F
   or I.</li>
 <li>
-<p>Static rule: every ordered pair of the table's molecules appears exactly once, as ⋗ with a plan or as ▶.</p>
+<p>Static rule: every ordered pair of the table's molecules appears exactly once, as ⋗ with a plan or as ▶. (Superseded below: a pair may now be left out, meaning unspecified.)</p>
 </li>
 <li>
 <p>ZymeSpec network properties are evaluated on the table's outcomes.</p>
@@ -96,6 +157,62 @@ outcome for all four reactions (97, 94, 100 and 100 of 100 seeds). ZymeSpec on t
 virulent(Par, P16), as in ZP Step 3. A second table, <code>hypercycle-pair</code> (X1, X2: each binds itself and does
 nothing, each copies the other), parses and passes the static rule; it has no strings yet.</p>
 <p>Agreed (Susan, ZP Step 5): I's position is not modelled in ZymePlan; it is an implementation detail for now.</p>
+<h3>ZP Step 5, continued: unspecified pairs; recap of the syntax</h3>
+<p>Susan: a pair the table does not list means "the reaction can do anything"; so <code>PAR ⋗ PAR</code> need not be given.
+Made: the static rule is now "each ordered pair at most once". A missing pair is unspecified: in refinement terms
+it is Morgan's <code>abort</code>, which any plan refines (so a table is refined by adding entries or refining them).
+ZymeSpec on a table uses three values: a property that depends on an unspecified reaction is undetermined
+(Kleene logic: <code>false ∧ undetermined = false</code>, <code>true ∨ undetermined = true</code>).</p>
+<p>The whole syntax as it now stands (ZP Steps 1-5):</p>
+<pre><code>&lt;plans&gt;       := { &lt;definition&gt; | &lt;table&gt; }
+&lt;definition&gt;  := &lt;pname&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ] &quot;≜&quot; &lt;chain&gt;
+&lt;table&gt;       := &quot;table&quot; &lt;pname&gt; &lt;entry&gt; { &lt;entry&gt; } &quot;end&quot;
+&lt;entry&gt;       := &lt;rname&gt; &quot;⋗&quot; &lt;rname&gt; &quot;≜&quot; &lt;chain&gt;       % one per line; a pair may be left out (anything)
+               | &lt;rname&gt; &quot;▶&quot; &lt;rname&gt;                    % this pair does not bind with the first as A
+&lt;chain&gt;       := &lt;plan&gt; { &quot;⊑&quot; &lt;plan&gt; }                  % each plan refines the one before
+&lt;plan&gt;        := &lt;step&gt; { &quot;;&quot; &lt;step&gt; }
+&lt;step&gt;        := &lt;assertion&gt; | &lt;action&gt; | &lt;use&gt;
+&lt;use&gt;         := &lt;pname&gt; [ &quot;(&quot; &lt;args&gt; &quot;)&quot; ]
+
+% ---- declarative: what is true at this point
+&lt;assertion&gt;   := &quot;{&quot; &lt;fact&gt; { &quot;,&quot; &lt;fact&gt; } &quot;}&quot;
+&lt;fact&gt;        := &lt;ptr&gt; &quot;=&quot; &lt;place&gt;
+               | &lt;xptr&gt; &quot;on&quot; &lt;strand&gt;
+               | &lt;place&gt; &quot;=&quot; &lt;place&gt;
+               | &lt;string&gt; &quot;=&quot; &lt;part&gt; { &quot;·&quot; &lt;part&gt; }
+&lt;place&gt;       := &lt;strand&gt; &quot;.&quot; &lt;offset&gt;
+               | &quot;past&quot; &lt;tag&gt; &quot;from&quot; ( &lt;place&gt; | &lt;ptr&gt; )
+&lt;offset&gt;      := &lt;term&gt; { ( &quot;+&quot; | &quot;-&quot; ) &lt;term&gt; }
+&lt;term&gt;        := &lt;number&gt; | &lt;nparam&gt; | &quot;start&quot; | &quot;end&quot; | &quot;bind&quot; | &quot;bindend&quot;
+               | &quot;|&quot; &lt;string&gt; { &quot;·&quot; &lt;string&gt; } &quot;|&quot;
+&lt;string&gt;      := &lt;strand&gt; | &lt;strand&gt; &quot;₀&quot; | &lt;part&gt;
+
+% ---- procedural: what is done
+&lt;action&gt;      := &quot;move&quot; &lt;ptr&gt; &quot;to&quot; &lt;place&gt; { &quot;,&quot; &lt;ptr&gt; &quot;to&quot; &lt;place&gt; }      % abstract
+               | &quot;move&quot; ( &quot;R&quot; | &quot;W&quot; | &quot;I&quot; ) &quot;to&quot; &quot;F&quot;                      % opcode &gt;
+               | &quot;toggle&quot; &lt;xptr&gt;                                           % opcode ^
+               | &quot;search&quot; [ &lt;tag&gt; ]                                        % opcode $
+               | &quot;copy&quot; [ &quot;to&quot; &lt;place&gt; | &quot;through&quot; &lt;tag&gt; ]                 % opcode =, as a loop
+               | &quot;cleave&quot;                                                  % opcode %
+               | &quot;skip&quot;
+
+&lt;ptr&gt;         := &quot;R&quot; | &quot;W&quot; | &quot;F&quot;
+&lt;xptr&gt;        := &lt;ptr&gt; | &quot;I&quot;
+&lt;strand&gt;      := &quot;A&quot; | &quot;B&quot; | &lt;sparam&gt;
+&lt;rname&gt;       := upper { upper | digit }                % molecule names; not A, B, R, W, F or I
+&lt;part&gt;        := upper { upper }
+&lt;tag&gt;         := ?a string over the Stringmol alphabet?
+&lt;pname&gt;       := lower { lower | digit | &quot;-&quot; }
+&lt;names&gt;       := &lt;name&gt; { &quot;,&quot; &lt;name&gt; }                  % &lt;sparam&gt; upper (strands), &lt;nparam&gt; lower (numbers)
+&lt;args&gt;        := &lt;arg&gt; { &quot;,&quot; &lt;arg&gt; }
+</code></pre>
+<p>Layout: a definition may run over several lines; a line continues the one before when the one before ends in
+<code>;</code>, <code>,</code> or <code>≜</code>, or when it starts with <code>⊑</code> (<code>\</code> still works). Table entries are one per line. <code>--</code> starts a
+comment.</p>
+<p>Example: <code>zymeplan_example.txt</code>, checked by <code>zp5_example.py</code>. Every level of <code>replicase</code> and <code>virulent</code> gives smol's
+modal outcome (94 and 100 of 100 seeds). On the table with the two self-reactions left out: parasitic(PAR, P16)
+true, virulent(PAR, P16) true, repl(P16, P16) and repl(PAR, PAR) undetermined, hypercycle(P16, PAR) false (it is
+already false because PAR does not replicate P16).</p>
 <h2>Scripts</h2>
-<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp5_table.py</code>, <code>analyses/zymeplan.py</code>.</p>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp5_table.py</code>, <code>analyses/zp5_example.py</code>, <code>analyses/zymeplan_zp5.py</code>.</p>
 </main></body></html>
