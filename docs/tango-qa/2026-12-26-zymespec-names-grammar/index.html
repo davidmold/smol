@@ -1,0 +1,227 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Behaviour property classes, ZymeSpec, Step 11: Names for the three languages; ZymeSpec grammar, draft 1</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 3, Behaviour property classes, ZymeSpec, Step 11: Names for the three languages; ZymeSpec grammar, draft 1</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 26 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-26 12:32 UTC</p>
+<blockquote>Susan Stepney: Step 11.  We now have three languages:
+1. SmolSpecL -- Stringmol Specification Language -- the property specification language of S&amp;H 2021
+2. SmolDesL -- Stringmol Design Language -- the unified P-SDL and D-SDL
+3. SmolExecL -- Stringmol Execution Language -- the executable stringmol code language (with variant semantics according to pointer conditions)
+I have invented these language names to be (a) short; (b) memorable by being descriptive of their purpose; (c) pronounceable; (d) not clashing with other common names.
+Can you invent better ones that satisfy these criteria?</blockquote>
+<p class="when">Posted 2026-12-26 12:38 UTC</p>
+<blockquote>Susan Stepney: I like the Spec/Plan/Code triple; suggest another prefix or suffix that can be used for all three that suggests the Stringmol-specific Automata Chemistry, self-modifying assembly language, or other features of Stringmol</blockquote>
+<p class="when">Posted 2026-12-26 12:45 UTC</p>
+<blockquote>Susan Stepney: Okay, let&#x27;s provisionally go with ZymeSpec, ZymePlan and ZymeCode for the three textual laguages.
+I will wait for buyin from collaborators Simon  and @David betfore settling on these as the final names.</blockquote>
+<p class="when">Posted 2026-12-26 12:46 UTC</p>
+<blockquote>Susan Stepney: Good.  I am thinking of ZymeFlow for the name of the CEP diagram style.  Do you have a better idea?</blockquote>
+<p class="when">Posted 2026-12-26 12:48 UTC</p>
+<blockquote>Susan Stepney: Okay, go (provisionally, still) with ZymeTrack.</blockquote>
+<p class="when">Posted 2026-12-26 13:09 UTC</p>
+<blockquote>Susan Stepney: Step 11.  Let&#x27;s make all the Zyme* definitions solid.
+First, provide a (E)BNF of ZymeSpec.
+Include the &quot;dot&gt;&quot; notation, the &quot;diamond&quot; notation for reactants;
+include the extra component like you used in the definition of &quot;gain&quot;.
+Leave the full language in the &quot;where&quot; clause unspecified, just as &quot;predicate over parameters&quot;)</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-26 12:32 UTC; reply 2026-12-26 12:33 UTC</li>
+<li>Prompt 2026-12-26 12:38 UTC; reply 2026-12-26 12:39 UTC</li>
+<li>Prompt 2026-12-26 12:45 UTC; reply 2026-12-26 12:45 UTC</li>
+<li>Prompt 2026-12-26 12:46 UTC; reply 2026-12-26 12:47 UTC</li>
+<li>Prompt 2026-12-26 12:48 UTC; reply 2026-12-26 12:49 UTC</li>
+<li>Prompt 2026-12-26 13:09 UTC; reply 2026-12-26 13:11 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Names, provisional pending Simon's and David's agreement: <b>ZymeSpec</b> (property specification, S&amp;H 2021), <b>ZymePlan</b> (design: the unified D-SRL/P-SRL), <b>ZymeCode</b> (executable Stringmol code), and <b>ZymeTrack</b> for CEP diagrams. Then a first EBNF of ZymeSpec covering ⋗, ♦, ▶, extra components after ';', and an unexpanded where-predicate.</p>
+<h2>Full response</h2>
+<h3>Reply of 2026-12-26 12:33 UTC</h3>
+<p>A few candidates, ranked. I checked web results for clashes.</p>
+<p><strong>What's wrong with the current set.</strong></p>
+<ul>
+<li><strong>"Smol" is crowded, and one clash is a language:</strong> SMoL is already an established family of teaching languages in programming-language education. "Smol" is also Hugging Face's brand (smolagents, SmolLM).</li>
+<li>
+<p><strong>"ExecL" reads as Excel,</strong> and "DesL" can be said "dezzle" or "dee-ess-ell".</p>
+</li>
+<li>
+<p><strong>The obvious abbreviations clash:</strong> SSL (Secure Sockets Layer) and SDL (both the ITU <em>Specification and Description Language</em> and the SDL graphics library).</p>
+</li>
+</ul>
+<p><strong>1. Recommended: chemistry words.</strong></p>
+<ul>
+<li><strong>Stoich</strong> (specification). S&amp;H's properties are statements about what goes in and what comes out, and how many: <code>A ⋗ B → [A′, B′] + L</code>, plus counts (#). That is the stoichiometry of a reaction.</li>
+<li>
+<p><strong>Mech</strong> (design). Chemists call "how a reaction proceeds, step by step" its <em>mechanism</em>. A mechanism can be drawn coarse or in full detail, which matches D-level refined into P-level: say <em>Mech-D</em> and <em>Mech-P</em>.</p>
+</li>
+<li>
+<p><strong>Stringmol</strong> (execution). This language already has a name: Hickinbotham et al., <em>Specification of the stringmol chemical programming language</em> v0.2 (YCS-2010-458). Condition variants could be written <em>Stringmol[I1R0W1F2]</em>.</p>
+</li>
+</ul>
+<p>All three are one syllable or close to it ("stoyk", "mek"), descriptive to an ALife or chemistry audience, and I found no language with these names. "Stoich" is a stretch for the positional properties (jumper, conv), which say <em>where</em> strings end up, not just how many.</p>
+<p><strong>2. Your pattern, repaired:</strong> <strong>SmolSpec / SmolPlan / SmolCode.</strong> Dropping the "L" gives one pronounceable word each and none look like Excel. "Plan" suits a design that is refined, and "Code" covers the variant semantics. The Smol clash remains, and "smolspec" and "smol-plan" are already names of small coding-assistant plug-ins.</p>
+<p><strong>3. Plain words:</strong> <strong>What / How / Run</strong>, under the Stringmol family name: "a Stringmol What", "the How of P16". It is very memorable but too informal for a paper.</p>
+<p>So my suggestion is <strong>Stoich / Mech / Stringmol</strong>, with Mech-D and Mech-P for the two design levels.</p>
+<p>Sources:</p>
+<ul>
+<li><a href="https://www.cs.unb.ca/~bremner/teaching/cs4613/docs/smol/smol.html">The SMoL Language Family</a></li>
+<li>
+<p><a href="https://github.com/huggingface/smolagents">huggingface/smolagents</a></p>
+</li>
+<li>
+<p><a href="https://github.com/huggingface/smollm">huggingface/smollm</a></p>
+</li>
+<li>
+<p><a href="https://smithery.ai/skills/ArjenSchwarz/starwavesmolspec">Smolspec skill</a></p>
+</li>
+<li>
+<p><a href="https://claudskills.com/skills/smol-plan/">smol-plan skill</a></p>
+</li>
+<li><a href="https://sciety.org/articles/activity/10.21203/rs.3.rs-8881520/v1">SpecMol</a> (rules out a "-mol" suffix for the spec name)</li>
+</ul>
+<h3>Reply of 2026-12-26 12:39 UTC</h3>
+<p>My recommendation is the prefix <strong>Zyme-</strong>: <strong>ZymeSpec / ZymePlan / ZymeCode</strong>.</p>
+<ul>
+<li><strong>Why it fits Stringmol:</strong> every Stringmol string is a potential enzyme. Its code binds a partner and works on it by reading, writing and cutting. That is what the automata chemistry is, so "-zyme", as in enzyme and ribozyme, points straight at it.</li>
+<li>
+<p><strong>Your criteria:</strong> it is short (one syllable, "zime"), says unambiguously what each name is for (ZymeSpec is the spec), and the three names stay parallel.</p>
+</li>
+<li>
+<p><strong>Clashes:</strong> my search found no ZymeSpec, ZymePlan or ZymeCode. The nearest names are enzyme-design tools that use "Zym-" (ZymCTRL, ZymScan), which are different words in a neighbouring field.</p>
+</li>
+</ul>
+<p><strong>Alternatives I checked:</strong></p>
+<ul>
+<li><strong>Quine-</strong> (QuineSpec / QuinePlan / QuineCode): code that copies code, which a computer-science audience would recognise, and it suggests self-reference. But many Stringmol reactions don't replicate anything, and "Quine" is already an esoteric programming language.</li>
+<li>
+<p><strong>Ouro-</strong> (as in ouroboros, for self-modification): the most evocative, but "OuroCode" already exists, inside a spec-first AI coding workflow called Ouroboros. That is too close.</p>
+</li>
+<li>
+<p><strong>Ribo-</strong> (the RNA world, where molecules are both information and catalyst): "RiboCode" is an established ribosome-profiling tool in bioinformatics, so it clashes.</p>
+</li>
+<li><strong>-mol</strong> (SpecMol and so on, echoing Stringmol): "SpecMol" is taken by a molecular-modelling framework.</li>
+</ul>
+<p>The two design levels would then be ZymePlan-D and ZymePlan-P, or just "declarative" and "procedural" ZymePlan.</p>
+<p>Sources:</p>
+<ul>
+<li><a href="https://tamarind.bio/tools/zymctrl">ZymCTRL</a></li>
+<li>
+<p><a href="https://www.cphi-online.com/product/zymscan/">ZymScan</a></p>
+</li>
+<li>
+<p><a href="https://esolangs.org/wiki/Quine_%28programming_language%29">Quine (esolang)</a></p>
+</li>
+<li>
+<p><a href="https://github.com/Q00/ouroboros">Ouroboros / OuroCode</a></p>
+</li>
+<li>
+<p><a href="https://pypi.org/project/ribocode/">RiboCode</a></p>
+</li>
+<li><a href="https://sciety.org/articles/activity/10.21203/rs.3.rs-8881520/v1">SpecMol</a></li>
+</ul>
+<h3>Reply of 2026-12-26 12:45 UTC</h3>
+<p>Noted. I'll use <strong>ZymeSpec</strong>, <strong>ZymePlan</strong> and <strong>ZymeCode</strong> from now on, marked provisional until you confirm them with Simon and David. ZymePlan is the unified D-SRL/P-SRL language from Step 10, with its declarative and procedural levels.</p>
+<p>The pages and scripts already published keep their old names (SRL, D-SRL, SRL-P). When the names are final, I can add a short naming note to those pages.</p>
+<h3>Reply of 2026-12-26 12:47 UTC</h3>
+<p>I'd suggest <strong>ZymeTrack</strong> instead.</p>
+<p><strong>Why I'd move off ZymeFlow:</strong></p>
+<ul>
+<li><strong>The name is taken.</strong> ZYMEFLOW is a registered US trademark (2019) for industrial enzyme products, and a company of that name exists.</li>
+<li><strong>"Flow" suggests the wrong picture.</strong> Readers expect a flowchart or dataflow graph, boxes and arrows, which a CEP diagram isn't.</li>
+</ul>
+<p><strong>Why ZymeTrack:</strong></p>
+<ul>
+<li><strong>It describes the picture.</strong> A CEP diagram is a space–time plot: position along the strand on one axis, step on the other. Each pointer's line is its track, much like particle tracks in a bubble chamber.</li>
+<li>
+<p><strong>It fits biology.</strong> The closest relative is the kymograph, which cell biologists use to show motors or polymerases moving along a filament or DNA. So a ZymeTrack is a kymograph of I, R, W and F moving along the two strands.</p>
+</li>
+<li>
+<p><strong>It fits the set.</strong> ZymeSpec / ZymePlan / ZymeCode / ZymeTrack: all one syllable after "Zyme", and descriptive.</p>
+</li>
+<li><strong>No clash found.</strong> The nearest name is ZymTrap, an enzyme product with a different spelling.</li>
+</ul>
+<p>"Compressed" could stay in the definition rather than the name: "a ZymeTrack is a compressed execution-path diagram".</p>
+<p>One name to avoid: "Zymograph" sounds natural, but zymography is an existing enzyme-assay gel technique in biochemistry.</p>
+<p>Sources:</p>
+<ul>
+<li><a href="https://trademark.justia.com/870/28/zyme-87028137.html">ZYMEFLOW trademark</a></li>
+<li>
+<p><a href="https://www.cbinsights.com/company/zymeflow/alternatives-competitors">ZymeFlow company listing</a></p>
+</li>
+<li>
+<p><a href="https://ctl.cornell.edu/news/product/zymtrap/">ZymTrap</a></p>
+</li>
+</ul>
+<h3>Reply of 2026-12-26 12:49 UTC</h3>
+<p>Noted. I'll call CEP diagrams <strong>ZymeTrack</strong> from now on, marked provisional, with the same drawing conventions as before. The provisional set is now ZymeSpec, ZymePlan, ZymeCode and ZymeTrack, waiting on Simon's and David's buy-in.</p>
+<h3>Reply of 2026-12-26 13:11 UTC</h3>
+<p>Here is the ZymeSpec grammar, draft 1. It's attached as <code>zymespec.ebnf</code> (also in <code>analyses/</code>), with ASCII forms of the symbols at the end of the file.</p>
+<pre><code>spec       = { item } ;
+item       = definition | law | example ;
+definition = head , &quot;≜&quot; , body ;
+head       = pname , &quot;(&quot; , args , &quot;)&quot; ;
+args       = arg , { &quot;,&quot; , arg } , [ &quot;;&quot; , arg , { &quot;,&quot; , arg } ] ;
+arg        = pair | name ;
+pair       = name , ( &quot;⋗&quot; | &quot;▶&quot; | &quot;♦&quot; ) , name ;
+body       = formula , [ &quot;where&quot; , pred ] ;
+formula    = disj , { ( &quot;XOR&quot; | &quot;⇒&quot; ) , disj } ;
+disj       = conj , { &quot;∨&quot; , conj } ;
+conj       = unary , { &quot;∧&quot; , unary } ;
+unary      = &quot;¬&quot; , unary
+           | ( &quot;∀&quot; | &quot;∃&quot; ) , name , { &quot;,&quot; , name } , &quot;∈&quot; , name , &quot;:&quot; , unary
+           | atom ;
+atom       = reaction | nobind | apply | &quot;(&quot; , formula , &quot;)&quot; ;
+reaction   = name , &quot;⋗&quot; , name , &quot;→&quot; , outcome ;
+nobind     = name , &quot;▶&quot; , name ;
+apply      = pname , &quot;(&quot; , args , &quot;)&quot; ;
+outcome    = &quot;[&quot; , out , &quot;,&quot; , out , { &quot;,&quot; , name } , &quot;]&quot; , { &quot;+&quot; , plist } ;
+out        = name | &quot;⊥&quot; ;
+plist      = name | &quot;[&quot; , [ name , { &quot;,&quot; , name } ] , &quot;]&quot; ;
+law        = formula , &quot;≡&quot; , formula ;
+example    = formula ;
+pred       = ? predicate over parameters ? ;
+pname      = lower , { lower | digit | &quot;-&quot; } ;
+name       = upper , { upper | digit } , { &quot;′&quot; } ;
+</code></pre>
+<p><strong>Extra components.</strong> Names after <code>;</code> in a head are the extra components: the Z in <code>gain(A ⋗ B; Z)</code> and <code>make(A ♦ B; Z)</code>, or the set S in <code>conv-maintained(Y; S)</code>. Quantifiers range over a set component, as in <code>∃X, W ∈ S: conv(X ⋗ W; Y)</code>.</p>
+<p><strong>How to read it</strong> (from S&amp;H pp. 2–4):</p>
+<ul>
+<li><code>⋗</code> in a head means A is string1. <code>♦</code> means either may be string1 in the body. <code>▶</code> is no-bind.</li>
+<li>
+<p>In a reaction pattern, a name already bound must match: <code>[A, B]</code> means unchanged. A new name such as A′ or L is existentially bound. Different names may still denote the same string (S&amp;H footnote 1), except in examples.</p>
+</li>
+<li>
+<p>A reaction pattern is false when the pair does not bind (A ▶ B).</p>
+</li>
+<li>
+<p><code>[A′, B′, C]</code> is shorthand for <code>[A′, B′] + [C]</code>.</p>
+</li>
+<li>
+<p>The <code>where</code> predicate covers the whole body and can use the pattern's names (A′, B′, L) as well as the parameters.</p>
+</li>
+<li>
+<p>A law (<code>≡</code>) is a claim to be shown, not a definition.</p>
+</li>
+<li>
+<p>The semantics is in vitro: binding forced, no mutation.</p>
+</li>
+</ul>
+<p><strong>One rule I'd adopt, and two of my own definitions it corrects.</strong> Predicates appear only after <code>where</code>; anything else is first defined as a named property.</p>
+<ul>
+<li><strong>Step 9:</strong> I wrote <code>repl2-copy(A ⋗ B) ≜ repl2(A ⋗ B) ∧ B ∈ L ∧ synth(A ⋗ B)</code>, which leaves L unbound. Under the grammar it becomes <code>A ⋗ B → [A′, B′] + L where repl2(A ⋗ B) ∧ B ∈ L ∧ synth(A ⋗ B)</code>. That relies on the <code>where</code> language being allowed to use property names.</li>
+<li><strong>Step 7:</strong> <code>conv-maintained</code> used <code>Y ∉ L(A ⋗ B)</code> inside a formula. Under the rule it needs <code>produces(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where Z ∈ L</code>, then <code>∀A, B ∈ S: ¬produces(A ⋗ B; Y)</code>. The side condition "(C ≠ X)" in <code>self-provisioned</code> becomes a trailing <code>where C ≠ X</code>.</li>
+</ul>
+<p>I haven't yet checked the grammar mechanically. If you'd like, I'll write a small parser and run every S&amp;H, Step 2, Step 7 and Step 9 definition through it before moving on to ZymePlan.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymespec.ebnf"><code>zymespec.ebnf</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymespec_steps.md</code>)</h2>
+<h2>Step 11 (26 Dec 2026): first draft, ISO EBNF</h2>
+<p>See <code>zymespec.ebnf</code> (kept unchanged as the Step 11 form).</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

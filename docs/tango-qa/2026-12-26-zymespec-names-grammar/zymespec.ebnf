@@ -1,0 +1,57 @@
+(* ZymeSpec: the Stringmol reaction-property specification language (provisional name; Susan Stepney, Step 11,
+   26 Dec 2026; draft 1). The notation of Stepney & Hickinbotham 2021 (isal_a_00413, pp. 2-7), with the extra
+   components of Step 7 (gain, harm, conv, make, conv-maintained, self-provisioned). ISO 14977 EBNF:
+   "=" defines, "," sequence, "|" choice, "[ ]" optional, "{ }" zero or more, "? ?" left informal. *)
+
+spec        = { item } ;
+item        = definition | law | example ;
+
+(* prop-name(args) ≜ body                                          S&H eqns 4, 5 *)
+definition  = head , "≜" , body ;
+head        = pname , "(" , args , ")" ;
+args        = arg , { "," , arg } , [ ";" , arg , { "," , arg } ] ;
+                                    (* before ";": the reactants; after ";": extra components,
+                                       e.g. gain(A ⋗ B; Z), conv-maintained(Y; S) *)
+arg         = pair | name ;
+pair        = name , pairop , name ;
+pairop      = "⋗"                   (* string1 ⋗ string2: a bound pair, the first is string1      eqn 2 *)
+            | "▶"                   (* A ▶ B: A cannot bind as string1 with B                     eqn 7 *)
+            | "♦" ;                 (* A ♦ B: either may be string1 in the body's components      eqn 5 *)
+
+body        = formula , [ "where" , pred ] ;
+
+(* formulas: precedence ¬ > ∧ > ∨ > XOR > ⇒ *)
+formula     = disj , { ( "XOR" | "⇒" ) , disj } ;
+disj        = conj , { "∨" , conj } ;
+conj        = unary , { "∧" , unary } ;
+unary       = "¬" , unary
+            | ( "∀" | "∃" ) , name , { "," , name } , "∈" , name , ":" , unary     (* over a set component *)
+            | atom ;
+atom        = reaction | nobind | apply | "(" , formula , ")" ;
+
+reaction    = name , "⋗" , name , "→" , outcome ;                  (* A ⋗ B → [A′, B′] + L     eqn 3 *)
+nobind      = name , "▶" , name ;
+apply       = pname , "(" , args , ")" ;                           (* a property used as a predicate *)
+
+(* [A′, B′] + L, or the same written as one list, [A′, B′, C, ...] *)
+outcome     = "[" , out , "," , out , { "," , name } , "]" , { "+" , plist } ;
+out         = name | "⊥" ;                                         (* ⊥: a destroyed reactant  eqn 1 *)
+plist       = name                                                 (* a list variable, e.g. L *)
+            | "[" , [ name , { "," , name } ] , "]" ;
+
+(* a law states an equivalence to be shown, not a definition       e.g. eqns 8, 17, 57-60 *)
+law         = formula , "≡" , formula ;
+(* an example is a formula read with distinct names denoting distinct strings     e.g. eqns 10-11, 44-46 *)
+example     = formula ;
+
+pred        = ? a predicate over the definition's parameters and the reaction pattern's names ? ;
+
+(* lexical *)
+pname       = lower , { lower | digit | "-" } ;                    (* repl2, self-pres, mutual-repl *)
+name        = upper , { upper | digit } , { "′" } ;               (* A, B′, L, S, X1 *)
+lower       = "a" | "b" | ... | "z" ;
+upper       = "A" | "B" | ... | "Z" ;
+digit       = "0" | "1" | ... | "9" ;
+
+(* ASCII forms:  ⋗ ".>"   ▶ "|>"   ♦ "<>"   → "->"   ≜ "=def"   ≡ "=="   ¬ "not"   ∧ "and"   ∨ "or"
+   ⇒ "=>"   ∀ "forall"   ∃ "exists"   ∈ "in"   ⊥ "_|_"   ′ "'" *)

@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 3: Counterfactuals: a designed virulent parasite</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 3: Counterfactuals: a designed virulent parasite</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 26 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-26 23:14 UTC</p>
+<blockquote>Susan Stepney: While I am looking through and thinking about Step 2, have a go at step 3 here:
+ZP Step 3.
+Can ZymePlan be used to design conterfactuals? Eg,the two reactions that make a parasitic reaction, or the lack of self-replication in the hypercycle specification?  Trivially, these can be implemented by not allowing the relevant binding, but can it be used to design a non-trivial parasitic strand that can bind as strand A, and not copy strand B (but damage it, in the case of a virulent parasite)?  If so, give an example.  If not, suggest how this might be incorporated.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-26 23:14 UTC; reply 2026-12-26 23:18 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Yes for parasites: a counterfactual such as ¬repl(P, R) is just two more entries in the reaction table. A virulent parasite of P16 was designed in ZymePlan and run in smol, which gave parasitic(Par, P16) and virulent(Par, P16); the plans predict smol's outcome for all four reactions. Proposed: a system definition with binding assumptions, and guards for plans that depend on the partner (for a hypercycle that binds itself but does not self-replicate).</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 3:</strong> yes, ZymePlan can design a non-trivial parasite without any change. I've built a virulent one and tested it in smol. (This is exploratory work.)</p>
+<p><strong>Why it works.</strong> In Stringmol each molecule has one program, and it runs whenever that molecule is the one executing. So a plan describes a molecule's behaviour as A against any partner B, and the reaction X ⋗ Y is just X's plan run with Y as B.
+<code>¬repl(P, R)</code> is a counterfactual only to an observer who never sees that reaction. To a designer it is simply two more entries in the reaction table, P's plan on R and R's plan on P, and both can be designed and checked.</p>
+<p><strong>Example: Par, a virulent parasite of the P16 replicase</strong></p>
+<ul>
+<li><strong>Sequence:</strong> Par = P16's binding head H + <code>^D$JJER%}OYHOB</code>. Because it shares P16's head, it binds P16 the same way P16 binds itself.</li>
+<li><strong>Plan:</strong> <code>move F to past WWRE from B.start ; cleave</code> ⊑ <code>toggle F ; search WWRE ; {F = past WWRE from B.start} ; cleave</code> ⊑ <code>toggle F ; search WWRE ; cleave</code>. It cuts its partner at the end of the partner's head, which removes the copying code, and it never copies anything.</li>
+</ul>
+<p><strong>Tested in smol</strong> (<code>smol-react</code>, POINTERS 2222, mutation off, 100 seeds; the binding decides which molecule executes):</p>
+<ul>
+<li><strong>P16 ⋗ Par:</strong> [P16, Par] + [Par] in 94 runs. In the other 6, the copy came out one symbol short.</li>
+<li>
+<p><strong>Par ⋗ P16:</strong> [Par, H] + [P16's code] in all 100. P16 is left as a bare head.</p>
+</li>
+<li>
+<p><strong>Par ⋗ Par:</strong> [Par, H] + [Par's code] in all 100. Par damages its own kind too.</p>
+</li>
+<li><strong>P16 ⋗ P16:</strong> [P16, P16] + [P16] in 97.</li>
+</ul>
+<p><strong>ZymePlan's predictions.</strong> The interpreter, given only the two plans and smol's binding sites, gives smol's most common outcome for all four reactions, at every refinement level.</p>
+<p><strong>ZymeSpec on that table:</strong> repl2(P16 ⋗ Par), ¬repl2(Par ⋗ P16), ¬repl1(P16 ⋗ Par) and harm(Par ⋗ P16; P16) all hold. So parasitic(Par, P16) and virulent(Par, P16) both hold.</p>
+<p><strong>What's missing, for you to decide:</strong>
+1. <strong>A system definition.</strong> This would list each member's plan together with the binding it assumes, written in ZymeSpec's ⋗ / ▶:
+<code>par-system ≜ system R: copyoff(A, B), P: par-chain ; binding R ⋗ P, P ⋗ R, P ⋗ P, R ⋗ R</code>
+Whether two molecules bind, and which one executes, depends on their sequences, not on the plan. So the binding clause is an assumption that has to be met at the ZymeCode level, as the shared head does here.
+2. <strong>Plans that depend on the partner,</strong> for the hypercycle case. This would need a guard echoing the <code>?</code> (if) opcode, with the braces still a pure predicate: <code>if {fact} then … else … end</code>. It would also need a new fact, <code>&lt;tag&gt; in &lt;strand&gt;</code>, with its negation. For example:
+<code>hx ≜ if {KY in B} then copyoff(A, B) else skip end</code>, and <code>hy</code> the same with KX.
+If X carries KX but not KY, and Y the reverse, then X ⋗ X and Y ⋗ Y bind but do nothing, while X ⋗ Y and Y ⋗ X copy. That gives hypercycle(X, Y) without forbidding self-binding. This one is only a sketch so far; I haven't built or tested it in smol.</p>
+<p>The write-up is in the ZP Step 3 section of <code>zymeplan_steps.md</code>. The check script is <code>zp3_parasite.py</code>, and Par's plan is <code>par-chain</code> in <code>zymeplan_programs.txt</code>.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zp3_parasite.py"><code>zp3_parasite.py</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 3 (26 Dec 2026): counterfactuals (question, no grammar change yet)</h2>
+<p>Susan: can ZymePlan design counterfactuals, e.g. the two reactions of a parasitic pair, or the lack of
+self-replication in a hypercycle, other than by forbidding the binding?</p>
+<p>Answer: yes for parasites, with the ZP Step 2 language as it stands. In Stringmol each molecule has one program,
+which runs whenever that molecule is the executing one. So a plan is a molecule's behaviour as A against any
+partner B, and every reaction X ⋗ Y in a set is X's plan run with A = X, B = Y. A ZymeSpec network property such
+as <code>¬repl(P, R)</code> is "counterfactual" only to an observer who never sees that reaction; to a designer it is just
+two more entries in the reaction table (P's plan on R, R's plan on P), and they can be checked.</p>
+<p>Example (zp3_parasite.py, zymeplan_programs.txt <code>par-chain</code>), a virulent parasite of the P16 replicase:</p>
+<ul>
+<li><code>Par</code> = P16's binding head H + <code>^D$JJER%}OYHOB</code>. It binds P16 as P16 binds itself.</li>
+<li>Plan of Par: <code>move F to past WWRE from B.start ; cleave</code> ⊑ <code>toggle F ; search WWRE ; {F = past WWRE from B.start}
+  ; cleave</code> ⊑ <code>toggle F ; search WWRE ; cleave</code>. It cuts the partner at the end of its head, removing the copy
+  machinery; it never copies anything.</li>
+<li>smol (smol-react, 2222, mutation off, 100 seeds; the binding decides who executes):
+  P16 ⋗ Par 94: [P16, Par] + [Par] (6: a copy one symbol short); Par ⋗ P16 100: [Par, H] + [P16's code tail];
+  Par ⋗ Par 100: [Par, H] + [Par's code tail]; P16 ⋗ P16 97: [P16, P16] + [P16].</li>
+<li>The ZymePlan interpreter, from the two plans and smol's binding sites, gives smol's modal outcome for all four
+  reactions at every refinement level.</li>
+<li>ZymeSpec on that table: repl2(P16 ⋗ Par), ¬repl2(Par ⋗ P16), ¬repl1(P16 ⋗ Par), harm(Par ⋗ P16; P16),
+  ¬repl(Par, Par): so parasitic(Par, P16) and virulent(Par, P16). Par also damages its own kind.</li>
+</ul>
+<p>What is missing, proposed for discussion:
+1. A system definition: the members' plans plus the binding they assume, written with ZymeSpec's ⋗ / ▶, and
+   optionally the ZymeSpec property it is meant to satisfy:
+   <code>par-system ≜ system R: copyoff(A, B), P: par-chain ; binding R ⋗ P, P ⋗ R, P ⋗ P, R ⋗ R</code>
+   Whether two molecules bind, and which one executes, is decided by their sequences (binding sites), so the
+   binding clause is an assumption to be met at the ZymeCode level, as the shared head does here.
+2. Partner-dependent plans: a guard, echoing the <code>?</code> (if) opcode, with the braces still a pure predicate:
+   <code>if {fact} then &lt;plan&gt; else &lt;plan&gt; end</code>, and a new fact <code>&lt;tag&gt; in &lt;strand&gt;</code> (and its negation). This is what a
+   non-trivial hypercycle needs: X and Y each bind themselves but copy only a partner that carries the other's
+   mark, e.g.
+   <code>hx ≜ if {KY in B} then copyoff(A, B) else skip end</code>, <code>hy ≜ if {KX in B} then copyoff(A, B) else skip end</code>,
+   with X carrying KX but not KY, and Y the reverse. Then X ⋗ X and Y ⋗ Y bind but do nothing, X ⋗ Y and
+   Y ⋗ X copy: hypercycle(X, Y) without forbidding self-binding. At the concrete level the guard becomes a
+   search plus <code>?</code>. Not yet built or checked in smol.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp3_parasite.py</code>.</p>
+</main></body></html>

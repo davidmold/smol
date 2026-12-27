@@ -1,0 +1,301 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Viability and survival, Step 9: Why some hypercycle-like cases survive and others die: speed against decay; then CEP diagrams</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 2, Viability and survival, Step 9: Why some hypercycle-like cases survive and others die: speed against decay; then CEP diagrams</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 23 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-23 20:17 UTC</p>
+<blockquote>Susan Stepney: Step 9. Dimers and truncated cases form hypercycle-like cases with no need for mutation.
+Overwrite needs a mutation.
+This may explain why dimers (for pi1 founder) and truncated cases have high survival rates,
+and overwrites have low survival rates: overwrites need to find the right mutation by chance.
+However, the P16 and S16 dimer cases have low survival rates.
+Is there an easy explanation of why the hypercycles are still likely not to survive in these cases?</blockquote>
+<p class="when">Posted 2026-12-23 20:24 UTC</p>
+<blockquote>Susan Stepney: Apply this reasoning to the truncated case, and explain why the P16 and S16 cases do survive there.</blockquote>
+<p class="when">Posted 2026-12-23 20:39 UTC</p>
+<blockquote>Susan Stepney: For the three behaviour types of non-viable survivors,
+draw a representative &quot;execution-path diagram&quot; as you did for Simon yesterday (in the main discussion),
+to provide a visual overview of the kind of behaviour.
+Compress the diagrams by using ellipses (dotted lines) where the pointer position is changing smoothly or regularly, to highlight the places where pointer bevaiours changes.  Include all four pointers in the diagrams.</blockquote>
+<p class="when">Posted 2026-12-23 21:01 UTC</p>
+<blockquote>Susan Stepney: The displays are good, but need some small modifications.
+1. make the position axis the same scale on all diagrams -- the scale on the top diagram works well
+2. as you suggets, slightly offset coincident pointer lines (but no white space between them)
+3. put a small visual marker when a pointer changes side (eg a circled cross where it leaves, a filled circh where it lands) -- Not too big.
+4. remove the dotted grey line indicating the current end of the string
+5. place the initial strings above the figures, as now.  Also place the final strings below the figures, with a slight vertical offset of the product if it is cleaved.
+6. the labelling of side 1 says &quot;executing the molecule&#x27;s own strnad&quot; -- however, these are all I0 cases, so actually the code is being executed onthe other strand.  This is why we don&#x27;t say &quot;self&quot; and &quot;partner&quot;, but consistently say &quot;side 1&quot; and &quot;side 0&quot;.  Just label them side 1 and side 0
+Try that for now -- you may want to cache the plot data as there might be further tweaks needed.</blockquote>
+<p class="when">Posted 2026-12-23 21:15 UTC</p>
+<blockquote>Susan Stepney: Better.  A few more mods:
+1. The labels on the I line can interfere with the other lines.  Reduce then to the opcode only: their effect is clear from the behaviour of the lines.
+2. Use a dotted line for a point &quot;walking&quot; smoothly (as now), and a dashed line for when the instruction pointer is in a loop -- make the dotted and dashed lines less wide
+3. Label the y axis with the start/end step number of a compressed sone, and make the axis line itself grey for this stretch; remove the compressed lone labels on the right
+4. For the released string, place it further right in the position it would be when being written, but vertically displaced as now; remove the &quot;released&quot; label
+5. the pointer leaves symbol in the third plot, at timestep 50 is incomplete; the plot needs to extend further rightwards a couple of positions
+Let&#x27;s try that</blockquote>
+<p class="when">Posted 2026-12-23 21:27 UTC</p>
+<blockquote>Susan Stepney: We are nearly there. Next tweaks:
+1. yaxis: make the grey axis the same grey as the shaded compressed xone; add timesteps the the instructions shown on the I line
+2. The I line should be dashed when it is in a loop (as now) but the other pointer lines should be shown dotted, since they are moving smoothly at this time
+3. make the &quot;pointer leaves side&quot; a little smaller, visually the same radius as the &quot;pointer arrives&quot; blob</blockquote>
+<p class="when">Posted 2026-12-23 21:33 UTC</p>
+<blockquote>Susan Stepney: Final changes (for now!):
+1. go back to the light colour shding, and make the grey line on the y axis the same width as the black line, so that it doesn&#x27;t overflow to the left.
+2. move the reaction step numbers from thr opcodes onto the y axis; de-bolden them
+3. Call the resulting style a &quot;Compressed Execution Path diagram&quot; (CEP diagram) -- use the same style and conventions for future CEP diagrams.</blockquote>
+<p class="when">Posted 2026-12-23 21:45 UTC</p>
+<blockquote>Susan Stepney: Okay, now lets use the CEP.
+For each of the three behaviour types of non-viable survivors,
+draw CEP diagrams of a typical reaction. 
+(Choose the same cases as used when designing the CEP diagram type.)
+Both hypercycle behaviour types should include the full set of relevant reactions,
+the initial founder reaction, then the any other reaction(s) needed to complete the cycle below it in sequence.
+Make one pdf for each of the 3 behaviour types.</blockquote>
+<p class="when">Posted 2026-12-23 22:01 UTC</p>
+<blockquote>Susan Stepney: @Simon -- we have a design for a &quot;compressed execution pattern (CEP) diagrams -- see what you think</blockquote>
+<p class="when">Posted 2026-12-23 22:07 UTC</p>
+<blockquote>Susan Stepney: No, &quot;Path&quot; is correct -- my error.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-23 20:17 UTC; reply 2026-12-23 20:18 UTC</li>
+<li>Prompt 2026-12-23 20:24 UTC; reply 2026-12-23 20:25 UTC</li>
+<li>Prompt 2026-12-23 20:39 UTC; reply 2026-12-23 20:42 UTC</li>
+<li>Prompt 2026-12-23 21:01 UTC; reply 2026-12-23 21:03 UTC</li>
+<li>Prompt 2026-12-23 21:15 UTC; reply 2026-12-23 21:17 UTC</li>
+<li>Prompt 2026-12-23 21:27 UTC; reply 2026-12-23 21:28 UTC</li>
+<li>Prompt 2026-12-23 21:33 UTC; reply 2026-12-23 21:36 UTC</li>
+<li>Prompt 2026-12-23 21:45 UTC; reply 2026-12-23 21:49 UTC</li>
+<li>Prompt 2026-12-23 22:01 UTC; reply 2026-12-23 22:01 UTC</li>
+<li>Prompt 2026-12-23 22:07 UTC; reply 2026-12-23 22:07 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>P16/S16's dimer cycle runs at about break-even against decay (about 46–50 products per 1,000 steps against about 50 deaths), while pi1's runs about three times faster; P16's truncation pair makes about four times as many new molecules per step as its dimer cycle. The step then went on to execution-path and CEP diagrams of the three behaviour types, which have their own pages.</p>
+<p>Pages already published for this step: <a href="../2026-12-23-exec-paths-nv/">2026-12-23-exec-paths-nv</a>, <a href="../2026-12-23-cep-cycles/">2026-12-23-cep-cycles</a>.</p>
+<h2>Full response</h2>
+<h3>Reply of 2026-12-23 20:18 UTC</h3>
+<p>Yes, I think there's a simple explanation: <strong>the P16/S16 hypercycle runs too slowly to outpace decay, while pi1's runs about three times faster.</strong> It's the same kind of cycle in both. The difference is speed. This is exploratory.</p>
+<p><strong>Evidence: all 480 runs in the 12 dimer founder-conditions, survivors and dead, over the first 10,000 steps</strong> (from each run's <code>log.txt</code> on aida; every world starts with 121 strings)</p>
+<ul>
+<li><strong>pi1 (240 runs):</strong> every run has grown by 10k, median 289 strings (10th–90th percentile 237–336).</li>
+<li>
+<p><strong>P16 (40) and S16 (200):</strong> most runs are already shrinking, median 84 and 96. Only 7% of P16 runs and 14% of S16 runs are above 121.</p>
+</li>
+<li>
+<p><strong>Production rate:</strong> pi1 makes about 142 products per 1,000 steps per world, against 46 for P16 and 50 for S16.</p>
+</li>
+<li>
+<p><strong>Product per finished reaction:</strong> this is the same for all three (0.33), so the cycle itself is equally productive. The difference is how often reactions happen:</p>
+</li>
+<li>
+<p>Binding: per logged encounter, 0.53 of pi1 encounters bind, against 0.28 (P16) and 0.34 (S16). In vitro, P(bind) is 1.0 for pi1 and 0.723 for P16 and S16.</p>
+</li>
+<li>Reaction length: a reaction takes about 190–210 steps for pi1, against about 300 for P16 and S16.</li>
+</ul>
+<p><strong>Break-even, roughly.</strong> DECAY is 0.0005 per step. Most strings are bound, and a bound pair decays together. That works out to about 0.5 deaths per string per 1,000 steps, so about 50 per 1,000 steps for a world of about 100 strings. P16 and S16 make about 46–50 products per 1,000 steps, and not all of those are useful founder units. So they sit at or just below break-even, while pi1, at 142 against about 100 deaths, grows clearly.</p>
+<p>This is a back-of-the-envelope estimate, not a fitted model, but it matches what we see:</p>
+<ul>
+<li>P16/S16 dimer worlds die early: median extinction at 52k–81k steps, all by 470k.</li>
+<li>
+<p>The survivors are the S16 runs that hover at 10–300 strings and then take off (step 4). That's what you'd expect if a cycle declining by drift is rescued by a faster mutant. Some of these runs do show the M28^ self-copier early.</p>
+</li>
+<li>
+<p>The few pi1 dimer runs that die do so late (0.89M–1.75M), after their boom, which is a different cause.</p>
+</li>
+</ul>
+<p><strong>So, in your terms:</strong></p>
+<ul>
+<li>pi1's dimer cycle is above break-even and survives without mutation.</li>
+<li>P16/S16's dimer cycle exists but is below break-even. Like the overwrite case, survival needs a lucky mutation before the population drifts out. Here the mutation has to make the cycle faster, rather than create a replicator from nothing.</li>
+</ul>
+<p><strong>Caveats</strong></p>
+<ul>
+<li>The faster reaction comes from pi1 being shorter (61 symbols against 81–83) and always binding. I haven't separated how much each factor contributes.</li>
+<li>I haven't checked that the specific mutants in the P16/S16 survivors are the faster ones. I can do that from the existing logs, read-only, in a few minutes.</li>
+</ul>
+<p>The data are in <code>/tmp/dimer_early.txt</code>, which is temporary. If you want this kept, I'll save it with a script in <code>analyses/</code> and publish a page.</p>
+<h3>Reply of 2026-12-23 20:25 UTC</h3>
+<p>The same reasoning works. The truncation pair clears break-even easily, and the dimer cycle doesn't. One correction to the premise first: <strong>S16 has no truncation case.</strong> S16 is P16 without the <code>^B</code>. That <code>^B</code> is what sends R back to side 1 and makes the truncation. Without it, S16 copies itself exactly in the I0R2 F0 conditions, so they are T1-viable for S16. The truncation survivors are P16 (I0R2W0F0 39/40, I0R2W2F0 37/40) and pi1 (I0R1W0F0, I0R1W2F0, both 40/40).</p>
+<p><strong>First 10,000 steps, all runs</strong> (exploratory; same log counts as for the dimer)</p>
+<ul>
+<li><strong>P16 truncation (80 runs):</strong> every run has grown by 10k, median 256 strings. It makes about <strong>192 products per 1,000 steps</strong>, against 46 in P16's dimer condition.</li>
+<li>
+<p><strong>pi1 truncation (80):</strong> median 270, and 79 of 80 runs are above the starting 121. It makes 215 products per 1,000 steps.</p>
+</li>
+<li>
+<p><strong>For comparison, S16 copying itself</strong> in the same two conditions: median 926, and about 594 products per 1,000 steps.</p>
+</li>
+</ul>
+<p>At about 0.5 deaths per string per 1,000 steps, P16's truncation worlds produce two to three times more than they lose. Its dimer worlds produce about as much as they lose. So the same founder, P16, is well above break-even in one cycle and at it in the other.</p>
+<p><strong>Why the truncation pair is so much faster, in simple terms</strong></p>
+<ol>
+<li><strong>Every reaction in the pair makes a new free molecule.</strong> The truncation reactions are:</li>
+</ol>
+<ul>
+<li>A + A → A + A + T</li>
+<li>A + T → A + T + A</li>
+<li>T + A → T + A + T</li>
+</ul>
+<p>In the dimer cycle, the founder's own reaction A + A → AA + A makes a copy but no new molecule: it stays attached as the dimer, and AA occupies one cell and decays like any other string. Only A + AA → AA + A + A adds a molecule. Decay acts on molecules, not on founder units, so the dimer cycle gets about half as many births from the same number of reactions. The log agrees: 0.40 of P16's finished reactions release a product in the truncation case, against 0.33 in the dimer case. For pi1 it's 0.72 against 0.34.
+2. <strong>The truncation pair binds more often.</strong> 0.60 of P16's logged encounters bind in the truncation worlds, against 0.28 in its dimer worlds. A plausible reason is that the 166-symbol dimer is a poorer partner, and dimers make up a large share of those worlds, but I haven't checked binding probabilities pair by pair.
+3. <strong>T is shorter (67 symbols), so copying it is quicker.</strong> In vitro, T + A takes 256 steps against 290 for A + T.</p>
+<p>Taken together, P16's truncation pair makes about four times as many new molecules per step as its dimer cycle. That moves it from at break-even to clearly above it. This explains why P16 survives 39/40 and 37/40 with the truncation but only 3/40 with the dimer, without needing a lucky mutation early. Mutated self-copiers still take over later: by 100k, in the sampled P16 truncation worlds.</p>
+<p><strong>Caveats</strong></p>
+<ul>
+<li>This is a rate comparison from log counters, not a fitted model.</li>
+<li>I haven't separated how much each of the three factors contributes. Doing that would mean in vitro pairwise P(bind) and reaction lengths, which I can get with <code>smol-react</code> in minutes.</li>
+</ul>
+<p>The data are in <code>/tmp/trunc_early.txt</code> and <code>/tmp/dimer_early.txt</code>. Say if you'd like them kept in <code>analyses/</code> and a page published covering steps 8–10.</p>
+<h3>Reply of 2026-12-23 20:42 UTC</h3>
+<p>I've posted the diagrams above, all three on one portrait page. Each type also has its own PDF, linked from the page: https://davidmold.github.io/smol/tango-qa/2026-12-23-exec-paths-nv/ (exploratory).</p>
+<p><strong>What's drawn:</strong> P16 reacting with itself, because it's the one founder with all three types. The traces come from the 20 Dec probe: in vitro, binding forced, mutation off, seed 1. Every seed gives the same outcome in these conditions.</p>
+<p><strong>How to read them:</strong></p>
+<ul>
+<li><strong>Pointers:</strong> I is black, R blue, W red and F green. Each is drawn on whichever strand it is on: side 1 on the left, side 0 on the right.</li>
+<li>
+<p><strong>Compressed stretches:</strong> these are the grey bands, with dotted lines joining the pointer positions across each band.</p>
+</li>
+<li>
+<p>A stretch counts as smooth when no pointer changes strand and R, W and F move at most one position per step.</p>
+</li>
+<li>Within it, I either walks forward through the label or stays inside a short loop body.</li>
+<li>Each band keeps 3 steps at each end. A note gives its length and the net moves, e.g. "238 steps, loop (I +1, R +79, W +79)".</li>
+<li>
+<p><strong>Labels:</strong> only the instructions that move a pointer to the other strand, or make R, W or F jump.</p>
+</li>
+<li>
+<p><strong>Length:</strong> each reaction compresses from about 260–300 steps to about 35 kept steps.</p>
+</li>
+</ul>
+<p><strong>What the pictures show:</strong> all three start the same way, with I on the partner walking through the label and then <code>$</code> moving F. They part at steps 36–50:</p>
+<ul>
+<li><strong>Dimer (I0R0W2F2):</strong> <code>&gt;</code> jumps W to the end of side 1 (16→83), and <code>$</code> puts F on side 0. The copy loop reads the partner and writes onto side 1's tail, so side 1 grows to 166. F then jumps to the partner's end, so <code>%</code> cuts off nothing.</li>
+<li>
+<p><strong>Truncated copy (I0R2W0F0):</strong> <code>&gt;</code> sends R to side 0, and P16's <code>^</code> sends it back to side 1 at position 16. <code>&gt;</code> jumps W to the partner's end. The loop copies side 1 from position 16 onto the partner's tail, and <code>%</code> releases a 67-symbol truncated copy.</p>
+</li>
+<li>
+<p><strong>Overwrite (I0R0W0F2):</strong> W is fixed on the partner at position 0, and nothing moves it. R and W run together over the partner, rewriting it over itself, so nothing new is made.</p>
+</li>
+</ul>
+<p>There's one display limitation. Pointers at the same position overlap. For example, in the truncation diagram R's short visit to side 0 sits under the W and F lines near position 0. If that matters for the document, I can offset coincident pointers more widely.</p>
+<p>The script is <code>analyses/exec_paths_compressed.py</code>.</p>
+<h3>Reply of 2026-12-23 21:03 UTC</h3>
+<p>I've made all six changes and posted the revised diagrams above as a PNG and PDF. The page has the same PDFs, all three together and one per type: https://davidmold.github.io/smol/tango-qa/2026-12-23-exec-paths-nv/</p>
+<ol>
+<li><strong>Position scale:</strong> every panel now uses the same scale as the top (dimer) diagram, so panels differ only in width. For example, the truncation's side 0 panel is wider because the partner grows to 150.</li>
+<li><strong>Coincident pointers:</strong> they now sit side by side, one line width apart with no gap, in the order I, R, W, F from left to right. You can see this in the overwrite copy loop, where R and W run together.</li>
+<li><strong>Side changes:</strong> a small circled cross marks where a pointer leaves a side, and a filled dot where it lands, both in the pointer's colour. For example, the truncation shows R leaving at <code>&gt;</code> and coming back at <code>^</code>.</li>
+<li><strong>String-length line:</strong> removed.</li>
+<li><strong>Strings:</strong> the initial strings are above each panel and the final strings below. In the truncation the released 67-symbol product sits just below side 0's final string, labelled "released (67)". The dimer's final side 1 string shows the full 166-symbol AA.</li>
+<li><strong>Panel labels:</strong> now just "side 1" and "side 0". I've also corrected the page text and added a note that in these I0 cases the code being executed is on side 0.</li>
+</ol>
+<p>The parsed and compressed trace data are cached in <code>analyses/data/exec_paths_nv.json</code>. To redraw after a tweak, run <code>analyses/exec_paths_compressed.py plot</code>, which reads only that file. The full-page version is 9.3 × 14.1 inches, roughly A4 proportions, so it should scale onto a page.</p>
+<h3>Reply of 2026-12-23 21:17 UTC</h3>
+<p>I've posted the third version above. The page has all four PDFs too: https://davidmold.github.io/smol/tango-qa/2026-12-23-exec-paths-nv/</p>
+<ol>
+<li><strong>Labels:</strong> each label is now just the opcode (<code>$</code>, <code>&gt;</code>, <code>^</code>, <code>%</code>), in bold, just left of the I line at the step it runs.</li>
+<li><strong>Compressed lines:</strong> a pointer walking smoothly is dotted, and a stretch where I is in the copy loop is dashed. Both lines are thinner now (0.8 against 1.3 for the solid lines).</li>
+<li><strong>Step axis:</strong> the ticks now show the first and last step of each compressed stretch, plus steps 0 and the end (e.g. 0, 3, 33, 54, 290, 303). The axis line is grey across each stretch. The notes on the right are gone.</li>
+<li><strong>Released string:</strong> it now sits where it was written, at positions 83–150 of side 0, still offset below the final strings. The "released" label is gone.</li>
+<li><strong>Right edge:</strong> every panel now extends two more positions to the right, so the marker where F leaves side 1 at step 50 in the overwrite plot is no longer cut off.</li>
+</ol>
+<p>The figure is now 8.1 inches wide instead of 9.3, because the notes no longer need space on the right. I also fixed overlaps in the single-type figures and put the legend on two rows.</p>
+<h3>Reply of 2026-12-23 21:28 UTC</h3>
+<p>I've posted the fourth version above, and the page has the updated PDFs: https://davidmold.github.io/smol/tango-qa/2026-12-23-exec-paths-nv/</p>
+<ol>
+<li><strong>Grey and step numbers:</strong> the axis line across each compressed stretch is now the same grey as the shaded band. I darkened that grey slightly (#e6e6e6, was #f3f3f3), because at the old shade the axis segment was almost invisible. Each opcode on the I line now has its step number, e.g. "38 &gt;", "40 $", "46 ^", "255 %".</li>
+<li><strong>Compressed stretches:</strong> R, W and F are now always dotted. I is dotted while it walks through the label and dashed while it's in the copy loop. The legend now reads "compressed: smooth move" and "compressed: I in loop".</li>
+<li><strong>"Pointer leaves side" marker:</strong> it's now the same size as the "pointer arrives" dot (3.6 pt), with a smaller cross inside.</li>
+</ol>
+<p>If you'd rather keep the lighter band and accept a fainter axis segment, that's a one-line change.</p>
+<h3>Reply of 2026-12-23 21:36 UTC</h3>
+<p>I've made all three changes. The figures are attached above and the page is updated:
+https://davidmold.github.io/smol/tango-qa/2026-12-23-exec-paths-nv/</p>
+<ol>
+<li><strong>Shading:</strong> the compressed stretches are back to the light grey. The grey part of the y-axis line is now that same grey and the same width as the black line, so it no longer sticks out to the left.</li>
+<li><strong>Step numbers:</strong> they're now on the y axis instead of beside the opcodes, and the opcodes are no longer bold. The axis shows step 0, the last step, the step of each labelled instruction, and the first and last step of each compressed stretch. Where two ticks would overlap I drop one, which is why the truncation figure shows 255 but not the final step 256.</li>
+<li><strong>Name:</strong> the style is now called a <strong>Compressed Execution Path (CEP) diagram</strong> in the figure titles and on the page. I've saved its conventions as a reference, so future CEP diagrams will use the same layout:</li>
+</ol>
+<ul>
+<li>the side 1 and side 0 panels;</li>
+<li>one position scale across all panels and figures;</li>
+<li>the four pointer colours, with coincident lines offset;</li>
+<li>the leave and arrive markers;</li>
+<li>the compression rules and line styles;</li>
+<li>the y-axis ticks;</li>
+<li>initial strings above each panel, final strings below, and the product at its written position.</li>
+</ul>
+<p>The script is <code>analyses/exec_paths_compressed.py</code>. Its plot data is cached, so further tweaks are quick. These diagrams are exploratory.</p>
+<h3>Reply of 2026-12-23 21:49 UTC</h3>
+<p>I've made one PDF for each behaviour type, using the same P16 cases as the CEP design. They're attached above, and the page is here: https://davidmold.github.io/smol/tango-qa/2026-12-23-cep-cycles/</p>
+<p>In each reaction the order is side 1 + side 0 → final side 1 + final side 0 + released product. A = P16, AA = its dimer and T = the 67-symbol truncation. For each reaction the script checks that the final strings and the released product match the label.</p>
+<p><strong>Dimer hypercycle (I0R0W2F2), 2 reactions</strong>
+1. A + A → AA + A, with nothing released.
+2. A + AA → AA + A + A.</p>
+<ul>
+<li>Reaction 2 follows the same pointer path as reaction 1, one step later. That's because the code running on side 0 is the dimer's first copy of A.</li>
+<li>The difference is only at the end. Side 0 is now 166 symbols long, so the same <code>%</code> at F = 83 releases the dimer's second half as an A. W has meanwhile written a copy onto side 1's tail, so side 1 becomes AA.</li>
+</ul>
+<p><strong>Truncation hypercycle (I0R2W0F0), 3 reactions</strong>
+1. A + A → A + A + T.
+2. A + T → A + T + A.
+3. T + A → T + A + T.</p>
+<ul>
+<li>All three have the same shape: <code>&gt;</code> sends R to side 0, <code>^</code> toggles it back to side 1, and W writes onto side 0's tail.</li>
+<li>
+<p>What differs is where R starts on side 1, which is where it returns to. In A + A it starts at 16, so the copy leaves out A's first 16 symbols. In both pair reactions it starts at 0, so the whole of side 1 is copied.</p>
+</li>
+<li>
+<p>I read the start positions from the traces' step-0 rows. I think they come from the binding alignment, but I haven't checked that in the code.</p>
+</li>
+</ul>
+<p><strong>In-place overwrite (I0R0W0F2), 1 reaction</strong></p>
+<ul>
+<li>A + A → A + A. This isn't a cycle: side 0 is rewritten over itself and nothing new is made.</li>
+</ul>
+<p><strong>Where the traces come from</strong></p>
+<ul>
+<li>The founder reactions use the same traces as the CEP design (<code>selfcheck.sh</code>, seed 1).</li>
+<li>
+<p>The cycle reactions come from the in vitro pair traces made by smol <code>nv_P16S16/invitro.sh</code> (<code>--compat</code>, seed 4357). All are in vitro, with binding forced and mutation off.</p>
+</li>
+<li>
+<p>I fixed one thing in the shared CEP code: the released product is now drawn starting at F's position on F's side, which is where <code>%</code> actually cuts (<code>cleave</code> in <code>src/reaction.rs</code>). Previously it was placed on W's side. This makes no difference to the earlier figures, but in A + AA the cut is on side 0 while W writes on side 1.</p>
+</li>
+</ul>
+<p><strong>Sizes</strong>
+The position scale is the same in every figure, so the PDF widths differ. The dimer PDF is 10.3 in wide because both of its side-0 panels run to 166 positions, which is too wide for a portrait page at this scale. If you need it to fit a page, I can shrink that figure as a whole when placing it, or use a smaller scale for all CEP diagrams.</p>
+<p>These diagrams are exploratory. Scripts: <code>analyses/cep_cycles.py</code>, with the drawing code in <code>analyses/exec_paths_compressed.py</code>.</p>
+<h3>Reply of 2026-12-23 22:01 UTC</h3>
+<p>Simon, the CEP diagram conventions are explained on the first page, and the second has the full reaction cycles:</p>
+<ul>
+<li>Design, with all three behaviour types on one sheet: https://davidmold.github.io/smol/tango-qa/2026-12-23-exec-paths-nv/</li>
+<li>Reaction cycles, one PDF per type: https://davidmold.github.io/smol/tango-qa/2026-12-23-cep-cycles/</li>
+</ul>
+<p><strong>Reading a diagram</strong></p>
+<ul>
+<li><strong>Layout:</strong> side 1 is the left panel and side 0 the right. x is symbol position, at the same scale in every panel; reaction step runs downwards. These are all I0 cases, so the code runs on side 0.</li>
+<li>
+<p><strong>Pointers:</strong> I is black, R blue, W red and F green. Each is drawn on whichever side it's on, and coincident pointers sit side by side. A circled cross marks where a pointer leaves a side, and a filled dot where it arrives.</p>
+</li>
+<li>
+<p><strong>Compressed stretches:</strong> these are the light grey bands, where no pointer changes side and R, W and F move by at most one position per step. Across a band, I is dotted while walking and dashed when in the copy loop; R, W and F are dotted.</p>
+</li>
+<li>
+<p><strong>Step axis:</strong> it shows each band's first and last step and the step of each labelled instruction. The labels on the I line are the opcodes that send a pointer to the other side or make R, W or F jump.</p>
+</li>
+<li>
+<p><strong>Strings:</strong> initial strings are above each panel and final strings below. A released product is drawn below those, starting at F, where <code>%</code> cut it.</p>
+</li>
+</ul>
+<p>Susan: the figures and pages say "Compressed Execution <strong>Path</strong>". Tell me if you'd rather have "Pattern" and I'll rename it throughout.</p>
+<h3>Reply of 2026-12-23 22:07 UTC</h3>
+<p>OK, I'll keep "Compressed Execution Path (CEP) diagram" everywhere.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

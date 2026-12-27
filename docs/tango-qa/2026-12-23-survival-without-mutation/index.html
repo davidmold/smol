@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Viability and survival, Step 8: Does survival need mutation? Dimer, truncation and overwrite</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 2, Viability and survival, Step 8: Does survival need mutation? Dimer, truncation and overwrite</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 23 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-23 18:18 UTC</p>
+<blockquote>Susan Stepney: Step 8. You give a good example in case 3 (in place overwrite) of how mutation in vivo can allow survival:
+the overwrite can produce point mutants.  Possibly one of these mutants is, or may later become, a replicator?
+For the other 2 cases, give similar high level symbolic examples.
+Does the dimer contribute to survival, or does it need to mutate?  
+Does the truncated copy contribute to survival, or does it need to mutate?</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-23 18:18 UTC; reply 2026-12-23 18:19 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Only the in-place overwrite case needs a mutation to survive. In the dimer and truncation cases the founder and its own malformed product already form a replicating set; mutated self-copiers take over later in most runs.</p>
+<h2>Full response</h2>
+<p>Everything below is exploratory. It comes from the in vitro traces in David's earlier probes (<code>t2b2/nv_P16S16/README.md</code>, <code>t2b2/pi1_nv/</code>, both run with mutation off) and from the early in vivo reaction counts in step 7. Notation: A is the founder, AA the dimer, T the truncated copy and A′ a mutant. "X + Y →" means X is side 1 (the executing side) and Y is side 0.</p>
+<p><strong>Case 3, in-place overwrite (for comparison)</strong></p>
+<ul>
+<li>A + A → A + A′ (a mutation during the overwrite)</li>
+<li>A′ + A′ → A′ + A′ + A′</li>
+</ul>
+<p>The <code>^</code> mutant copies itself from the start: in vitro it passes the self-copy test in 19–20 of 20 seeds. So here survival needs mutation, but only one point mutation.</p>
+<p><strong>Case 1, dimer: no mutation needed</strong></p>
+<ul>
+<li>A + A → AA + A. The copy is made but stays attached to side 1.</li>
+<li>
+<p>A + AA → AA + A + A. The dimer's code runs. It writes a copy onto A's tail, so A becomes the dimer, and <code>%</code> cuts the old dimer back to A, which releases a free A. Founder units go from 3 to 4.</p>
+</li>
+<li>
+<p>AA + AA → … + A. This is seen in vivo but I haven't traced it.</p>
+</li>
+</ul>
+<p>So A and AA form a replicating pair with no mutation: the self-reaction makes the copy, and the dimer helps release it. In vivo, the exact unmutated reaction A + AA → A is the top placed reaction in every one of the 262 dimer runs by step 10,000, with D + D → A second in nearly all of them.</p>
+<p>Mutation does matter later. The 20 Dec sample (20 P16/S16 worlds, not pi1) found 15 of them carried by mutated self-copiers by 100k, typically with a gained <code>^</code> or a changed jump. 5 S16 dimer worlds were still carried by the helper at 100k, and 2 still are at 2M. A few dimer runs also produce the overwrite-style self-copier early, e.g. P16 I0R0W2F2 RND07 and S16 I0R0W2F2 RND10, where M28^ × M28^ is the second reaction. So the dimer sustains the world, and mutants later replace it in most runs.</p>
+<p><strong>Case 2, truncated copy: no mutation needed</strong></p>
+<ul>
+<li>A + A → A + A + T</li>
+<li>
+<p>A + T → A + T + A (side 0's code copies side 1)</p>
+</li>
+<li>
+<p>T + A → T + A + T</p>
+</li>
+<li>T + T → nothing: it binds but makes no copy, and T fails T1 in all 20 seeds.</li>
+</ul>
+<p>So A and T copy each other, like a two-member hypercycle. Neither copies itself, but together they replicate, all without mutation. In vivo, exact F × F → T and T × F → T (or F × T → F) are the top two placed reactions in all 156 truncation runs by 10,000 steps.</p>
+<p>The exception is P16 I0R2W0F0 slot RND01. By step 10,000 its top reaction is the self-pair of a point mutant (<code>%</code> changed at position 2) rather than the pair, so mutation took over very early there. By 100k, the sampled P16 truncation worlds are carried by mutated self-copiers, mostly with the <code>&gt;</code> of <code>&gt;B</code> replaced. So the pair carries the start and mutants take over.</p>
+<p><strong>Answer to your questions:</strong> in the dimer and truncation cases, the founder's reaction products help it replicate as they are, with no mutation. The founder plus its own malformed product is already a replicating set. Only the overwrite case needs a mutation to survive. In all three cases mutation then produces self-copiers that usually take over within about 100k steps. The 100k evidence is a sample of 20 P16/S16 worlds; I haven't classified pi1 or all runs at 100k.</p>
+<p><strong>What I haven't tested:</strong> "no mutation needed" is shown in vitro and by the early arena counts. The direct test would be arena runs with mutation off in these conditions. That means new simulation runs, so I'd need David's OK first. A modest version would be the 18 founder-conditions × 10 seeds × 200k steps on aida. I can also classify every run at 100k, not just the 20 sampled; that's a short read-only analysis.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

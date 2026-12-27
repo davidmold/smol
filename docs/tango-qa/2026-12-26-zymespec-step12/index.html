@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Behaviour property classes, ZymeSpec, Step 12: ZymeSpec grammar: Susan&#x27;s simplifications</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 3, Behaviour property classes, ZymeSpec, Step 12: ZymeSpec grammar: Susan&#x27;s simplifications</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 26 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-26 16:01 UTC</p>
+<blockquote>Susan Stepney: Step 12. Some suggested simplifications for the EBNF.
+(I am not worried if the notation is not exactly EBNF, eg nesting things that should be in separate lines, provided it can unambiguously be translated into EBNF to build a parser. The main criteria here are simplicity and readability.)
+For each suggested item change, either make it (and possible other changes needed to support it), or given an example of a current property definition that cannot be expressed in this form.
+(I expect several iterations before we reach a final form, so keep a note of the form at each numbered step.)
+Also give examples of definitions possible in your step 11 form but not mine here, so that I can check if these examples are plausibly needed.
+Notation here: I use &lt;production_name&gt; to denote productions, &quot;literal&quot; to denote keywords/literal characters, and ?phrase? to denote a term not further expanded.
+
+&lt;head&gt; := &lt;pname&gt; &quot;(&quot; &lt;reactants&gt; [ &quot;;&quot; &lt;rnames&gt; ] % so no &lt;pair&gt;s in the auxiliaries list
+&lt;reactants&gt; := &lt;pair&gt; | &lt;rnames&gt;         % so no list of &lt;pair&gt;s, no mix of pairs and rnames    
+&lt;pair&gt; := as before    
+&lt;body&gt; := &lt;formula&gt; [ &quot;where&quot;  ?predicate over &lt;rname&gt;s? ]
+&lt;formula&gt; := &lt;reaction&gt; | &lt;head&gt; | ?predicate over &lt;formula&gt;s?  % &lt;apply&gt; is same as &lt;head&gt; -- maybe rename?
+&lt;reaction&gt; := &lt;pair&gt; [ &quot;-&gt;&quot; &lt;outcome&gt; ]     % this folds together your reaction and nobind; use static semantics to stop nobinds having outcomes
+&lt;outcome&gt; := &quot;[&quot; &lt;rname&gt; &quot;,&quot; &lt;rname&gt; &quot;]&quot; &quot;+&quot; &lt;prod_list&gt;
+&lt;prod_list&gt; := &lt;rname&gt; | &quot;[&quot; &lt;r_names&gt; &quot;]&quot;
+&lt;pname&gt;  as before
+&lt;rname&gt; := upper  { upper | digit }  { &quot;′&quot; }  | &quot;bottom&quot;  % fold in &quot;bottom&quot; and let static semantics remove inappropriate uses 
+&lt;rnames&gt; := { &quot;,&quot; &lt;rname&gt; }</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-26 16:01 UTC; reply 2026-12-26 16:02 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Susan's simplifications made, with two fixes (the head's closing bracket, a non-empty &lt;rnames&gt;), and examples that the Step 11 form allowed but the Step 12 form does not.</p>
+<h2>Full response</h2>
+<p>I've made all your changes, with two small fixes. I'm keeping each step's form in <code>analyses/zymespec_steps.md</code>.</p>
+<p><strong>Step 12 form:</strong></p>
+<pre><code>&lt;spec&gt;       := { &lt;definition&gt; | &lt;formula&gt; }
+&lt;definition&gt; := &lt;prop&gt; &quot;≜&quot; &lt;body&gt;
+&lt;prop&gt;       := &lt;pname&gt; &quot;(&quot; &lt;reactants&gt; [ &quot;;&quot; &lt;rnames&gt; ] &quot;)&quot;
+&lt;reactants&gt;  := &lt;pair&gt; | &lt;rnames&gt;
+&lt;pair&gt;       := &lt;rname&gt; ( &quot;⋗&quot; | &quot;▶&quot; | &quot;♦&quot; ) &lt;rname&gt;
+&lt;body&gt;       := &lt;formula&gt; [ &quot;where&quot; ?predicate over &lt;rname&gt;s? ]
+&lt;formula&gt;    := &lt;reaction&gt; | &lt;prop&gt; | ?predicate over &lt;formula&gt;s?
+&lt;reaction&gt;   := &lt;pair&gt; [ &quot;→&quot; &lt;outcome&gt; ]
+&lt;outcome&gt;    := &quot;[&quot; &lt;rname&gt; &quot;,&quot; &lt;rname&gt; &quot;]&quot; &quot;+&quot; &lt;prod_list&gt;
+&lt;prod_list&gt;  := &lt;rname&gt; | &quot;[&quot; [ &lt;rnames&gt; ] &quot;]&quot;
+&lt;pname&gt;      := lower { lower | digit | &quot;-&quot; }
+&lt;rname&gt;      := upper { upper | digit } { &quot;′&quot; } | &quot;⊥&quot;
+&lt;rnames&gt;     := &lt;rname&gt; { &quot;,&quot; &lt;rname&gt; }
+</code></pre>
+<p><strong>What I did with each item:</strong></p>
+<ul>
+<li><strong>head:</strong> made. The extra components after <code>;</code> are never pairs in any published definition (<code>gain(A ⋗ B; Z)</code>, <code>conv-maintained(Y; S)</code>, <code>self-provisioned(X; C)</code>). I added the missing closing <code>)</code>.</li>
+<li>
+<p><strong>reactants as one pair or a list of names:</strong> made. One definition needs rewriting: <code>hyperparasite(H ♦ P ♦ R)</code> becomes <code>hyperparasite(H, P, R)</code>. That loses nothing, since ♦ is only a visual cue. <code>autocat(S)</code> already fits.</p>
+</li>
+<li>
+<p><strong>apply is the same as head:</strong> made, and renamed to <code>&lt;prop&gt;</code>. It is used both as the head and as an atom of a formula.</p>
+</li>
+<li>
+<p><strong>formula:</strong> made. For the parser, the unexpanded predicate over formulas is ¬ ∧ ∨ XOR ⇒ ≡, parentheses, and <code>∀/∃ names ∈ name : formula</code> (as in <code>conv-maintained</code>).</p>
+</li>
+<li>
+<p><strong>reaction folding in no-bind:</strong> made. The static rules are:</p>
+</li>
+<li><code>▶</code> never takes an outcome;</li>
+<li><code>♦</code> appears only in a <code>&lt;prop&gt;</code>;</li>
+<li><code>A ⋗ B</code> with no outcome means "binds as string1", so <code>react(A ⋗ B) ≜ A ⋗ B</code>.</li>
+<li>
+<p><strong>outcome with an explicit <code>+</code>:</strong> made. Everything is still expressible, but wordier:</p>
+</li>
+<li>
+<p>S&amp;H's no-product (eqn 21) becomes <code>A ⋗ B → [A′, B′] + [ ]</code>;</p>
+</li>
+<li>examples such as <code>[A, B, B]</code> become <code>[A, B] + [B]</code>;</li>
+<li>each conjunct of conversion-coupled becomes <code>X ⋗ X → [X, Y] + [X]</code>.</li>
+<li>
+<p><strong><code>&lt;rnames&gt;</code>:</strong> fixed. As written, <code>{ "," &lt;rname&gt; }</code> starts with a comma, so I made it <code>&lt;rname&gt; { "," &lt;rname&gt; }</code> and let <code>&lt;prod_list&gt;</code> allow <code>[ ]</code>.</p>
+</li>
+<li>
+<p><strong><code>⊥</code> as a name:</strong> made. A static rule allows it only as one of the first two names of an outcome.</p>
+</li>
+</ul>
+<p><strong>One small suggestion.</strong> Make the <code>+ &lt;prod_list&gt;</code> optional, with a missing list meaning <code>[ ]</code>. That is exactly S&amp;H's eqn 21, and it reads better.</p>
+<p><strong>Definitions that fit neither form.</strong> I'd like your view on whether these are needed.</p>
+<ul>
+<li><code>carries(B; A) ≜ ∃U: B = U·A</code> (Step 9) is a pure string predicate with no reaction. It could be allowed if a body may be just <code>where</code> and a predicate.</li>
+<li>
+<p><code>synth(A ⋗ B)</code> and <code>intact(A ⋗ B; Z)</code> (Step 9) were written without a reaction pattern. They fit once one is added: <code>A ⋗ B → [A′, B′] + L where …</code>.</p>
+</li>
+<li>
+<p><code>net(A ⋗ B)</code> is a function (a multiset), not a property. I'd move it into the <code>where</code> predicate language.</p>
+</li>
+</ul>
+<p><strong>Possible in Step 11 but not in Step 12:</strong></p>
+<ul>
+<li><strong>Several pairs, or a pair mixed with names, in the reactants.</strong> For example, a relation between two reactions, <code>same-outcome(A ⋗ B, C ⋗ D)</code>, or <code>hyperparasite(H ♦ P, P ♦ R)</code>. Nothing published uses this.</li>
+<li>
+<p><strong>A pair among the extras</strong>, e.g. <code>gain-from(Z; A ⋗ B)</code>. Not used.</p>
+</li>
+<li>
+<p><strong>Outcomes without <code>+</code></strong>, <code>[A′, B′]</code> and <code>[A, B, C]</code>. These are used throughout S&H; the suggestion above covers them.</p>
+</li>
+<li>
+<p><strong>More than one <code>+</code></strong>, e.g. <code>[A′, B′] + L + [B]</code> ("B is the last product"). Not used anywhere, and order within L hasn't mattered so far.</p>
+</li>
+<li>
+<p><strong>Quantifiers and connectives as explicit productions.</strong> Step 12 can express the same things through the unexpanded predicate.</p>
+</li>
+</ul>
+<h2>The grammar at this step (from <code>analyses/zymespec_steps.md</code>)</h2>
+<h2>Step 12 (26 Dec 2026): Susan's simplifications, with fixes</h2>
+<pre><code>&lt;spec&gt;       := { &lt;definition&gt; | &lt;formula&gt; }          % a bare formula is an example, or a law if it uses ≡
+&lt;definition&gt; := &lt;prop&gt; &quot;≜&quot; &lt;body&gt;
+&lt;prop&gt;       := &lt;pname&gt; &quot;(&quot; &lt;reactants&gt; [ &quot;;&quot; &lt;rnames&gt; ] &quot;)&quot;      % one production for both &lt;head&gt; and &lt;apply&gt;
+&lt;reactants&gt;  := &lt;pair&gt; | &lt;rnames&gt;
+&lt;pair&gt;       := &lt;rname&gt; ( &quot;⋗&quot; | &quot;▶&quot; | &quot;♦&quot; ) &lt;rname&gt;
+&lt;body&gt;       := &lt;formula&gt; [ &quot;where&quot; ?predicate over &lt;rname&gt;s? ]
+&lt;formula&gt;    := &lt;reaction&gt; | &lt;prop&gt; | ?predicate over &lt;formula&gt;s?
+&lt;reaction&gt;   := &lt;pair&gt; [ &quot;→&quot; &lt;outcome&gt; ]
+&lt;outcome&gt;    := &quot;[&quot; &lt;rname&gt; &quot;,&quot; &lt;rname&gt; &quot;]&quot; &quot;+&quot; &lt;prod_list&gt;
+&lt;prod_list&gt;  := &lt;rname&gt; | &quot;[&quot; [ &lt;rnames&gt; ] &quot;]&quot;
+&lt;pname&gt;      := lower { lower | digit | &quot;-&quot; }
+&lt;rname&gt;      := upper { upper | digit } { &quot;′&quot; } | &quot;⊥&quot;
+&lt;rnames&gt;     := &lt;rname&gt; { &quot;,&quot; &lt;rname&gt; }
+</code></pre>
+<p>Static semantics:</p>
+<ul>
+<li><code>⊥</code> appears only as one of the first two names of an <code>&lt;outcome&gt;</code>.</li>
+<li>A <code>&lt;reaction&gt;</code> with <code>⋗</code> may have an outcome; <code>A ⋗ B</code> without one means "A binds as string1 with B"
+  (S&amp;H's react). A <code>&lt;reaction&gt;</code> with <code>▶</code> has no outcome. <code>♦</code> appears only in a <code>&lt;prop&gt;</code>.</li>
+<li>For a parser, <code>?predicate over &lt;formula&gt;s?</code> is: <code>¬</code>, <code>∧</code>, <code>∨</code>, <code>XOR</code>, <code>⇒</code>, <code>≡</code>, parentheses, and
+  <code>∀</code> / <code>∃</code> <code>&lt;rnames&gt;</code> <code>∈</code> <code>&lt;rname&gt;</code> <code>":"</code> <code>&lt;formula&gt;</code>.</li>
+</ul>
+<p>Changes from Step 11: there is no list of pairs and no pairs among the extra components; <code>&lt;head&gt;</code> and
+<code>&lt;apply&gt;</code> become one production, <code>&lt;prop&gt;</code>; no-bind becomes a <code>&lt;reaction&gt;</code> without an outcome; <code>⊥</code> becomes a
+<code>&lt;rname&gt;</code>; connectives and quantifiers are left unexpanded; every outcome has an explicit <code>+ &lt;prod_list&gt;</code>.</p>
+<p>Fixes to the suggested form: <code>&lt;head&gt;</code> closes with <code>")"</code>. <code>&lt;rnames&gt;</code> is <code>&lt;rname&gt; { "," &lt;rname&gt; }</code> (as written,
+<code>{ "," &lt;rname&gt; }</code> starts with a comma), and <code>&lt;prod_list&gt;</code> allows the empty list <code>"[" "]"</code>.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

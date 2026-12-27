@@ -1,0 +1,77 @@
+-- ZymePlan (provisional name), ZP Step 1 form (Susan Stepney, 26 Dec 2026; exploratory). Checked by zymeplan_check.py.
+-- A = strand 1 (the executing molecule's own), B = strand 0 (the partner's).
+-- { ... } is declarative (where the pointers must be, what must hold); bare verbs are procedural.
+-- k, j: numbers fitted per reaction (as in the Step 9 catalogue). Strand parameters: X, Y.
+
+copyoff(Y, X) ≜ {W = Y.end, F = Y.end, R = X.start} ; write to X.end ; cut
+
+-- ===== Step 9 design catalogue (spec_catalogue.py), was D-SRL =====
+null ≜ skip
+self-copy ≜ copyoff(A, A)
+copy-partner ≜ copyoff(A, B)
+copy-self-onto-partner ≜ copyoff(B, A)
+copy-partner-onto-partner ≜ copyoff(B, B)
+release-self ≜ {F = A.start} ; cut
+release-partner ≜ {F = B.start} ; cut
+partial-copy-partner(k) ≜ {W = A.end, F = A.end, R = B.k} ; write to B.end ; cut
+partial-copy-partner-head(k) ≜ {W = A.end, F = A.end, R = B.start} ; write to B.k ; cut
+partial-copy-self(k) ≜ {W = A.end, F = A.end, R = A.k} ; write to A.end ; cut
+cleave-self(k) ≜ {F = A.k} ; cut
+cleave-partner(k) ≜ {F = B.k} ; cut
+chimera(k) ≜ {W = A.end, F = A.k, R = B.start} ; write to B.end ; cut
+ligate ≜ {W = A.end, F = A.start, R = B.start} ; write to B.end ; cut
+grow-self ≜ {W = A.end, R = B.start} ; write to B.end
+grow-self-part(k) ≜ {W = A.end, R = B.k} ; write to B.end
+grow-partner-part(k) ≜ {W = B.end, R = A.k} ; write to A.end
+rotate ≜ {A = B·V, W = A.end, F = A.|B|, R = B.start} ; write to B.end ; cut
+excise-head ≜ {A = B·V, F = A.|B|} ; cut
+excise-tail ≜ {A = U·B, F = A.|U|} ; cut
+graft-onto-partner(k) ≜ {F = B.k} ; cut ; {W = B.end, R = A.bind} ; write to A.end
+graft-onto-partner-recut(k) ≜ {F = B.k} ; cut ; {W = B.end, R = A.bind} ; write to A.end ; {F = B.|B|} ; cut
+chimera-tail(k) ≜ {W = A.end, F = A.k, R = B.bind} ; write to B.end ; cut
+chimera-late(k) ≜ {W = A.end, R = B.start} ; write to B.end ; {F = A.k} ; cut
+grow-self-cleave-partner(k) ≜ {W = A.end, R = B.start} ; write to B.end ; {F = B.k} ; cut
+exchange(k, j) ≜ {W = A.end, F = B.end - j, R = B.start} ; write to B.k ; \
+                 {W = B.end - j, R = A.start} ; write to A.end ; cut
+exchange-tail(k, j) ≜ {W = A.end, F = B.end - j, R = B.start} ; write to B.k ; \
+                      {W = B.end - j, R = A.bind} ; write to A.end ; cut
+extend-partner ≜ {A = B·V, W = B.end, R = A.|B|} ; write to A.end
+release-and-rebuild ≜ {B = U·A, F = B.|U|} ; cut ; {W = B.end, R = A.start} ; write to A.end
+copy-self-damaging(k) ≜ {W = B.end - k, F = B.end - k, R = A.start} ; write to A.end ; cut
+cut-then-copy-self(k) ≜ {F = B.k} ; cut ; copyoff(B, A)
+cut-then-copy-partner(k) ≜ {F = A.k} ; cut ; copyoff(A, B)
+swap ≜ {B = A·V, W = A.end, F = B.|A|, R = B.|A|} ; write to B.end ; {W = B.|A|, R = A.start} ; write to A.end ; cut
+
+-- ===== Step 5 founder programs, was P-SRL (one text for all 81 POINTERS conditions) =====
+orig ≜ seek OYHOB ; toggle R ; W to F ; F to I ; write ; seek OYHOB ; cut
+p16 ≜ F to 0 ; R to F ; seek OYHOB ; toggle R ; W to F ; F to I ; write through OYHOB ; seek OYHOB ; cut
+s16 ≜ F to 0 ; R to F ; seek OYHOB ; W to F ; F to I ; write through OYHOB ; seek OYHOB ; cut
+pi1 ≜ F to 0 ; R to F ; seek OYH ; W to F ; F to I ; write through OYH ; seek OYH ; cut
+sr4 ≜ F to I ; seek OYH ; W to F ; F to I ; write through OYH ; seek OYH ; cut
+sr4pad ≜ F to I ; seek OYH ; W to F ; F to I ; write through OYH ; seek OYH ; cut
+
+-- ===== Step 10 refinement chains, written as one definition each (⊑: "is refined by") =====
+-- chain 1: P16 copies its partner onto itself (24 conditions). Spec: A ⋗ B → [A, B, B]
+p16-chain ≜ copyoff(A, B) \
+  ⊑ {W = A.end, F = A.end, R = B.start} ; write to B.end ; cut \
+  ⊑ {W = A.end, R = B.start} ; write to B.end ; {F = A.|A|} ; cut \
+  ⊑ {W = A.end, R = B.start, B.after(OYHOB) = B.end} ; write through OYHOB ; \
+    {F = A.|A|, A.after(OYHOB) = A.|A|} ; cut \
+  ⊑ F to 0 ; R to F ; seek OYHOB ; toggle R ; W to F ; F to I ; \
+    {W = A.end, R = B.start, B.after(OYHOB) = B.end} ; write through OYHOB ; \
+    seek OYHOB ; {F = A.|A|} ; cut \
+  ⊑ F to 0 ; R to F ; seek OYHOB ; toggle R ; W to F ; F to I ; write through OYHOB ; seek OYHOB ; cut
+-- chain 2: the same code where R, W and F are fixed on the partner's strand: the design is copyoff(B, B)
+p16b-chain ≜ copyoff(B, B) \
+  ⊑ {W = B.end, R = B.start} ; write to B.end ; {F = B.|B|} ; cut \
+  ⊑ F to 0 ; R to F ; seek OYHOB ; toggle R ; W to F ; F to I ; \
+    {W = B.end, R = B.start, B.after(OYHOB) = B.end} ; write through OYHOB ; \
+    seek OYHOB ; {F = B.|B|} ; cut \
+  ⊑ F to 0 ; R to F ; seek OYHOB ; toggle R ; W to F ; F to I ; write through OYHOB ; seek OYHOB ; cut
+-- chain 3: S16 copies itself (R stays on A)
+s16-chain ≜ copyoff(A, A) \
+  ⊑ {W = A.end, R = A.start} ; write to A.end ; {F = A.|A|} ; cut \
+  ⊑ F to 0 ; R to F ; seek OYHOB ; W to F ; F to I ; \
+    {W = A.end, R = A.start, A.after(OYHOB) = A.end} ; write through OYHOB ; \
+    seek OYHOB ; {F = A.|A|} ; cut \
+  ⊑ F to 0 ; R to F ; seek OYHOB ; W to F ; F to I ; write through OYHOB ; seek OYHOB ; cut

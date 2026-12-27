@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Viability and survival, Step 6: The seed of the one surviving P16 run in POINTERS 0002</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 2, Viability and survival, Step 6: The seed of the one surviving P16 run in POINTERS 0002</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 23 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-23 17:09 UTC</p>
+<blockquote>Susan Stepney: P16, case 0002 survives in only one world in the exploratory batch runs -- which random seed was used in thr surviving run?</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-23 17:09 UTC; reply 2026-12-23 17:09 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>The one P16 run alive at 2M in I0R0W0F2 is RND13 (RANDSEED 30030), slot layout.</p>
+<h2>Full response</h2>
+<p>The one surviving P16 run in I0R0W0F2 (POINTERS 0002) is seed <strong>RND13, RANDSEED 30030</strong>, in the <strong>slot layout</strong> (250 × 50, WORLD3).</p>
+<ul>
+<li>It's the only one of P16's 40 runs in that condition alive at 2M, with 11,663 strings.</li>
+<li>
+<p>30030 matches the seed formula 18018 + 1001·(13 − 1).</p>
+</li>
+<li>
+<p>The run directory on aida is <code>~/gpuruns/tango/t2b2_P16/I0R0W0F2_WORLD3_RND13/</code>. Its <code>run.conf</code> reads <code>RANDSEED 30030</code> and <code>POINTERS 0002</code>.</p>
+</li>
+<li>Sources: <code>report/data/world_fates.tsv</code> for the survival record, the run's <code>run.conf</code> for the seed.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

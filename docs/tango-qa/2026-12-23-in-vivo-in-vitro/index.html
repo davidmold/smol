@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Terminology, Step 1: In vivo and in vitro: definitions for the report</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 1, Terminology, Step 1: In vivo and in vitro: definitions for the report</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 23 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-23 12:32 UTC</p>
+<blockquote>Susan Stepney: Great -- first, a small update to the Definitions page, if possible: Add the following terminology to the Definitions page, Design section:
+
+in vivo and in vitro : 
+**in vivo** experiments are runs of populations of strings reacting in an arena,
+with probabilistic binding, with mutation, and with probabilistic template matching.
+These experiments are used to examine the evolution of the system.
+**in vitro** analyses are single reactions with a pair of strings,
+with forced binding if p(bind) &gt; 0, with no mutation, but still with probabilistic template matching.
+These analyses are used to define reaction classes, viability, etc.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-23 12:32 UTC; reply 2026-12-23 12:32 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Susan asked for <i>in vivo</i> and <i>in vitro</i> to be added to the report's Definitions page. Claude can't edit the report, so it drafted the entry for the report's generator (<code>p8_definitions.py</code>) and noted that the report already uses <i>in vitro</i> in this sense but says "in the arena" rather than <i>in vivo</i>.</p>
+<h2>Full response</h2>
+<p>I can't make this change myself, Susan. The Definitions page is generated from <code>experiments/tango/report/pages/p8_definitions.py</code> in the smol repo, and I'm not allowed to edit that repo or publish to the report. David, or the agent working in smol, needs to add it and then run <code>build.py</code> and <code>publish.sh</code>. Here's the entry ready to paste. It goes in the "Design" list, right after the <code>"standard"</code> entry (around line 21):</p>
+<pre><code class="language-python">(&quot;in-vivo-vitro&quot;, &quot;In vivo and in vitro&quot;,
+ &quot;&lt;b&gt;In vivo&lt;/b&gt; experiments are runs of populations of strings reacting in an arena, with probabilistic &quot;
+ &quot;binding, with mutation, and with probabilistic template matching. These experiments are used to examine &quot;
+ &quot;the evolution of the system. &lt;b&gt;In vitro&lt;/b&gt; analyses are single reactions with a pair of strings, with &quot;
+ &quot;forced binding if P(bind) &amp;gt; 0, with no mutation, but still with probabilistic template matching. &quot;
+ &quot;These analyses are used to define reaction classes, viability, etc.&quot;,
+ &quot;Susan, 23 Dec 2026&quot;),
+</code></pre>
+<p>Some things to know about how it fits the rest of the report:</p>
+<ul>
+<li>The report already uses "in vitro" about 15 times, all meaning what you describe: T1 viability, the I–R level, reaction classes, and the rmix and death probes. Those mentions could link to <code>definitions.html#in-vivo-vitro</code>.</li>
+<li>
+<p>The report never says "in vivo". It says "in the arena". David may want to change some of those to "in vivo", or add "(in vivo)" the first time it appears, so the two terms are clearly paired.</p>
+</li>
+<li>
+<p>I haven't checked in <code>smol-react</code> that binding really is forced whenever P(bind) &gt; 0. If you'd like the page to say that without a hedge, I can read the code.</p>
+</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

@@ -1,0 +1,208 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 1: ZymePlan grammar from scratch</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 1: ZymePlan grammar from scratch</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 26 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-26 18:13 UTC</p>
+<blockquote>Susan Stepney: Okay, that&#x27;s ZymeSpec done for now.  We now turn to a similar exercise for ZymePlan.  I will restart the numbering scheme.</blockquote>
+<p class="when">Posted 2026-12-26 18:14 UTC</p>
+<blockquote>Susan Stepney: ZP Step 1.
+Give a EBNF-like syntax definition of ZymePlan that covers the old SDL-D and SDL-P, but start from scratch with the definition, to ensure the definition is clear, simple, and readable -- as are any concrete terms written in the syntax
+Think about how ZymeSpec was simplified over several steps, and use those ideas here.
+Check the syntax works for the various examples so far (they might look different in a new syntax).
+Visually distinguish procedural parts of the syntax (move pointers, write, cut) from declarative parts (eg, predicates that define places in the string, specify pointer positions without saying how to move the pointers there).
+Suggest alternatives for parts of the definition to me, for discussion, if there is no clear winner.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-26 18:13 UTC; reply 2026-12-26 18:14 UTC</li>
+<li>Prompt 2026-12-26 18:14 UTC; reply 2026-12-26 18:22 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>A new grammar covering the old D-SRL and P-SRL, with declarative steps in braces and procedural steps as bare verbs. It reproduces every earlier example: 15,851 decompiled programs, the founders in 81 conditions, the three refinement chains and the 33 catalogue designs. Seven open choices listed.</p>
+<h2>Full response</h2>
+<h3>Reply of 2026-12-26 18:14 UTC</h3>
+<p>Ready. To keep the two numbering schemes apart, I'll call these <strong>ZymePlan Step 1, 2, …</strong> and keep the grammar's history in a new <code>analyses/zymeplan_steps.md</code>, the same way <code>zymespec_steps.md</code> works.</p>
+<p>What we have now is the unified language from Step 10. It runs in <code>analyses/srlu.py</code>, and the programs that were checked with it are in <code>analyses/srlu_programs.txt</code>. Nobody has written a formal grammar for it yet; the parser in <code>srlu.py</code> is the only definition. Its pieces are:</p>
+<ul>
+<li><strong>Declarative (D) moves:</strong> specification statements that say what a step must achieve.</li>
+<li>
+<p><strong>Procedural (P) blocks:</strong> <code>{ … }</code> containing <code>toggle</code>, <code>X := Y</code>, <code>F := I</code> and <code>X := p</code>, which say how the pointers get moved.</p>
+</li>
+<li>
+<p><strong>Checks and conditions:</strong> <code>assert(X = [k.]p | X on k | p = p)</code>, the fixed pointer positions that come from the condition's digits, and <code>where</code>.</p>
+</li>
+<li>
+<p><strong>Strand operations:</strong> <code>wr(k[lo..hi))</code>, <code>wr(R..end)</code> and <code>cut()</code>.</p>
+</li>
+<li>
+<p><strong>Refinement:</strong> a D move is refined by a P block plus an <code>assert</code>, and each level can be checked against the one above it. I tested this on the replicase chains P16, P16b and S16.</p>
+</li>
+</ul>
+<p>If you'd like the same start as ZymeSpec, I can write up this current form as an EBNF in your notation for ZymePlan Step 1.</p>
+<h3>Reply of 2026-12-26 18:22 UTC</h3>
+<p><strong>ZP Step 1</strong> is a new ZymePlan grammar written from scratch. It covers the old D-SRL and P-SRL, and it reproduces every earlier example. The full grammar is in <code>zymeplan_steps.md</code>, which I've attached.</p>
+<p><strong>How the two kinds are told apart</strong></p>
+<ul>
+<li>Declarative parts always go in braces <code>{ }</code>. They say where the pointers must be and what must hold, but not how the pointers get there.</li>
+<li>Procedural parts are bare verbs: <code>toggle R</code>, <code>W to F</code>, <code>F to I</code>, <code>seek OYHOB</code>, <code>write to B.end</code>, <code>write through OYHOB</code>, <code>cut</code>.</li>
+</ul>
+<p><strong>Main simplifications</strong></p>
+<ul>
+<li>Step 10's <code>move(...)</code>, <code>assert(...)</code> and <code>where A = U·V</code> merge into one declarative step, for example <code>{A = B·V, W = A.end, F = A.|B|}</code>.</li>
+<li>The step moves only the pointers it names, so a fact that names no pointer is a precondition.</li>
+<li>Once procedural code has already put the pointers there, the step moves nothing, so it acts as the old assert. The interpreter reports which steps still move a pointer, which measures how far a plan has been refined.</li>
+<li>
+<p>The P blocks <code>{…}</code> are gone; procedural steps are ordinary steps.</p>
+</li>
+<li>
+<p>There is now one write, always from R. The old D write <code>wr(B[k..))</code> becomes <code>{R = B.k} ; write to B.end</code>.</p>
+</li>
+<li>
+<p><code>end0</code> becomes <code>A.|A|</code>. As in ZymeSpec, A names the reactant as it came into the reaction.</p>
+</li>
+<li>
+<p>Definitions use <code>≜</code>, and a refinement chain is a single definition with <code>⊑</code> between levels.</p>
+</li>
+</ul>
+<p><strong>Example: the P16 chain, top level and bottom level</strong>
+<code>p16-chain ≜ copyoff(A, B) ⊑ … ⊑ F to 0 ; R to F ; seek OYHOB ; toggle R ; W to F ; F to I ; write through OYHOB ; seek OYHOB ; cut</code></p>
+<p><strong>Checks</strong> (exploratory; the script is <code>zymeplan_check.py</code>)</p>
+<ul>
+<li><strong>Parsing:</strong> all 43 definitions (54 refinement levels) parse.</li>
+<li>
+<p><strong>Step 8 programs:</strong> I translated all 15,851 decompiled programs into the new syntax automatically. All 15,851 give the same end state as before.</p>
+</li>
+<li>
+<p><strong>Founders:</strong> the 6 founder programs in all 81 conditions: 324 give the same end state and 162 decline under both versions; none differ.</p>
+</li>
+<li>
+<p><strong>Refinement chains:</strong> every level of the 3 chains reaches smol's end state. Declarative steps that still move a pointer drop from 1–2 per case at the design level to 0 at the "code plus checks" level. Run in chain 2's conditions, chain 1's levels fail as not realisable, as they should.</p>
+</li>
+<li>
+<p><strong>Catalogue:</strong> the 33 Step 9 designs agree with their Step 9 forms on 12,206 fitted cases and on 422,004 extra test cases with other values of the free parameters k and j.</p>
+</li>
+</ul>
+<p><strong>Open choices for you</strong>, with my pick first:
+1. Declarative brackets: <code>{ }</code>, <code>⟨ ⟩</code>, or Morgan's <code>[ ]</code>. ZymeSpec already uses <code>[ ]</code> for lists.
+2. One declarative construct that moves pointers if needed, or two: one that moves them and a separate check-only one, closer to Morgan's split between a specification and an assumption.
+3. Shorthand <code>copy B[i..j)</code> for <code>{R = B.i} ; write to B.j</code>. Without it, the long in vivo programs double in length.
+4. Original length: <code>A.|A|</code>, <code>A.end0</code>, or <code>A.end₀</code>.
+5. Procedural verbs: words, Step 10's <code>:=</code>, or ZymeCode's own symbols <code>^ &gt; ? = %</code>.
+6. An optional header naming a definition's ZymeSpec spec and its POINTERS conditions, which currently live only in comments, e.g. <code>p16-chain for A ⋗ B → [A, B, B] in I2R2W2F2, … ≜ …</code>.
+7. Where searches start: <code>seek</code> and <code>after(T)</code> search from the start of the strand, but <code>write through T</code> searches from R. One shared rule would be more uniform but longer to write.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>, <a href="zymeplan_programs_zp1.txt"><code>zymeplan_programs_zp1.txt</code></a>, <a href="zymeplan_zp1.py"><code>zymeplan_zp1.py</code></a>, <a href="zymeplan_check_zp1.py"><code>zymeplan_check_zp1.py</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 1 (26 Dec 2026): from scratch</h2>
+<pre><code>&lt;plans&gt;       := { &lt;definition&gt; }
+&lt;definition&gt;  := &lt;pname&gt; [ &quot;(&quot; &lt;names&gt; &quot;)&quot; ] &quot;≜&quot; &lt;chain&gt;
+&lt;chain&gt;       := &lt;plan&gt; { &quot;⊑&quot; &lt;plan&gt; }                 % each plan refines the one before
+&lt;plan&gt;        := &lt;step&gt; { &quot;;&quot; &lt;step&gt; }
+&lt;step&gt;        := &lt;declarative&gt; | &lt;procedural&gt; | &lt;use&gt;
+&lt;use&gt;         := &lt;pname&gt; [ &quot;(&quot; &lt;args&gt; &quot;)&quot; ]
+
+% ---- declarative: where the pointers must be, and what must hold (always in braces)
+&lt;declarative&gt; := &quot;{&quot; &lt;fact&gt; { &quot;,&quot; &lt;fact&gt; } &quot;}&quot;
+&lt;fact&gt;        := &lt;ptr&gt; &quot;=&quot; &lt;place&gt;                     % pointer is at that place
+               | &lt;ptr&gt; &quot;on&quot; &lt;strand&gt;                   % pointer is on that strand
+               | &lt;place&gt; &quot;=&quot; &lt;place&gt;                   % precondition on the strings
+               | &lt;strand&gt; &quot;=&quot; &lt;part&gt; { &quot;·&quot; &lt;part&gt; }    % precondition: the reactant splits so; names the parts
+&lt;place&gt;       := &lt;strand&gt; &quot;.&quot; &lt;offset&gt;
+&lt;offset&gt;      := &lt;term&gt; { ( &quot;+&quot; | &quot;-&quot; ) &lt;term&gt; }
+&lt;term&gt;        := &lt;number&gt; | &lt;nparam&gt; | &quot;start&quot; | &quot;end&quot; | &quot;bind&quot; | &quot;bindend&quot;
+               | &quot;|&quot; &lt;part&gt; { &quot;·&quot; &lt;part&gt; } &quot;|&quot; | &quot;after&quot; &quot;(&quot; &lt;tag&gt; &quot;)&quot;
+
+% ---- procedural: how the pointers move, and what the molecule does (bare verbs)
+&lt;procedural&gt;  := &quot;toggle&quot; &lt;ptr&gt;
+               | &lt;ptr&gt; &quot;to&quot; ( &lt;ptr&gt; | &quot;I&quot; | &lt;offset&gt; )
+               | &quot;seek&quot; &lt;tag&gt;
+               | &quot;write&quot; [ &quot;to&quot; &lt;place&gt; | &quot;through&quot; &lt;tag&gt; ]
+               | &quot;cut&quot;
+               | &quot;skip&quot;
+
+&lt;ptr&gt;         := &quot;R&quot; | &quot;W&quot; | &quot;F&quot;
+&lt;strand&gt;      := &quot;A&quot; | &quot;B&quot; | &lt;sparam&gt;
+&lt;part&gt;        := upper { upper | digit }
+&lt;tag&gt;         := ?a string over the Stringmol alphabet?
+&lt;pname&gt;       := lower { lower | digit | &quot;-&quot; }
+&lt;names&gt;       := &lt;name&gt; { &quot;,&quot; &lt;name&gt; }                 % &lt;sparam&gt; upper (strands), &lt;nparam&gt; lower (numbers)
+&lt;args&gt;        := &lt;arg&gt; { &quot;,&quot; &lt;arg&gt; }                   % strands or numbers
+</code></pre>
+<p>Meaning (static and run-time):</p>
+<ul>
+<li><code>A</code> is the executing molecule's own strand (side 1), <code>B</code> the partner's (side 0). As in ZymeSpec, <code>A</code> and <code>B</code>
+  name the reactants as they came into the reaction: <code>|A|</code> and the parts of a split refer to those strings, while
+  <code>start</code>, <code>end</code>, <code>bind</code>, <code>bindend</code> are positions on the strand now. So <code>A.|A|</code> is where A ended at the start (was
+  <code>A.end0</code>).</li>
+<li>A declarative step makes its facts true by moving only the pointers it names; all targets are evaluated on the
+  state before the step. A fact naming no pointer is a precondition and must already hold; a split must be unique.
+  If the POINTERS condition fixes a named pointer on the other strand, the plan is not realisable there.
+  After procedural steps that already put the pointers there, a declarative step moves nothing: it is a check
+  (the old <code>assert</code>). The interpreter reports, per step, whether it moved anything; a plan is fully refined for a
+  set of cases when none of its declarative steps moves a pointer, and then they may be dropped.</li>
+<li>Procedural steps obey the POINTERS rules (docs/two_to_tango.md s.2), as in the Step 10 P blocks.
+  <code>toggle X</code>: X changes strand; <code>X to Y</code>: X jumps to Y's place (strand included); <code>F to I</code>: F to the instruction
+  pointer's strand (position not modelled); <code>X to n</code>: X to offset n on its own strand; <code>seek T</code>: F just past the
+  first T on F's strand; <code>write to p</code>: copy from R to W, one symbol at a time, until R reaches p (p on R's strand,
+  fixed when the write starts); <code>write through T</code>: until R is just past the next T; <code>write</code>: until R reaches the
+  end of its strand; <code>cut</code>: cut at F, the tail becomes a product; <code>skip</code>: nothing.</li>
+<li>
+<p>A <code>&lt;use&gt;</code> stands for the first (most abstract) plan of the named definition, with its arguments substituted.</p>
+</li>
+<li>
+<p><code>p ⊑ q</code> (q refines p) holds on a set of test cases when q reaches the same end state as p on each of them.</p>
+</li>
+</ul>
+<p>Changes from Step 10 (<code>srlu.py</code>):</p>
+<ul>
+<li><code>move(...)</code>, <code>assert(...)</code> and <code>where k = U·V</code> become one declarative step <code>{ ... }</code>.</li>
+<li>
+<p>The P blocks <code>{ m ; m }</code> go: procedural steps are ordinary steps.</p>
+</li>
+<li>
+<p>The two writes <code>wr(k[lo..hi))</code> (D) and <code>wr(R..hi)</code> (P) become one <code>write</code>, always from R:
+  <code>wr(B[k..))</code> is <code>{R = B.k} ; write to B.end</code>.</p>
+</li>
+<li>
+<p><code>X := Y</code>, <code>F := after(T)</code>, <code>F := I</code> become <code>X to Y</code>, <code>seek T</code>, <code>F to I</code>; <code>cut()</code> becomes <code>cut</code>; <code>end0</code> becomes <code>|A|</code>.</p>
+</li>
+<li>
+<p><code>def name(...) = ...</code> becomes <code>name(...) ≜ ...</code> (as ZymeSpec); a refinement chain is one definition with <code>⊑</code>.</p>
+</li>
+</ul>
+<p>Checks (<code>zymeplan_check.py</code>, <code>data/zymeplan_check.json</code>):</p>
+<ul>
+<li>C1: the 43 definitions in <code>zymeplan_programs.txt</code> (54 plans, counting each refinement level) all parse.</li>
+<li>C2: all 15,851 Step 8 decompiled D programs (260 distinct texts: founders, all 81 conditions, in vivo screen),
+  translated mechanically, reach the same end state as before (srl2, which reproduces smol): 15,851/15,851.</li>
+<li>C3: the six founder programs in all 81 conditions: 324 same end state as the Step 10 programs, 162 both decline,
+  0 differ.</li>
+<li>C4: the three refinement chains (P16: 6 levels, 16 conditions; P16b: 4 levels, 2 conditions; S16: 4 levels,
+  16 conditions): every level reaches smol's end state in every condition. Declarative steps that still move a
+  pointer, per case: 1-2 at the design levels, 0 at the level with code plus checks, and none left at the last.
+  Chain 1 in chain 2's conditions: every level with a declarative step fails as not realisable; only the bare
+  code runs.</li>
+<li>C5: the 33 Step 9 catalogue designs as hand-written agree with the Step 9 texts on 12,206 fitted cases and on
+  422,004 further cases with k, j in {1, 3}: same end state or both fail.</li>
+</ul>
+<p>Open choices for discussion (ZP Step 1):
+1. Brackets for declarative steps: <code>{ }</code> (chosen: Hoare's assertion braces, plain text) or <code>⟨ ⟩</code> or Morgan's <code>[ ]</code>
+   (but <code>[ ]</code> is used for lists in ZymeSpec).
+2. One declarative construct (chosen: "make it so", which is a check when already true) or two: <code>{ }</code> to move and a
+   separate check that only tests (closer to Morgan's specification statement vs assumption).
+3. A region-copy abbreviation: <code>copy B[i..j)</code> for <code>{R = B.i} ; write to B.j</code>. Without it, the long in vivo D programs
+   double in length (one write per region becomes two steps).
+4. Original lengths: <code>A.|A|</code> (chosen) or <code>A.end0</code> or a subscript <code>A.end₀</code>.
+5. Procedural verbs: words (<code>toggle</code>, <code>to</code>, <code>seek</code>, <code>write</code>, <code>cut</code>; chosen) or <code>:=</code> (Step 10) or ZymeCode's own
+   symbols (<code>^ &gt; ? = %</code>).
+6. Optional header clauses linking a definition to its ZymeSpec spec and its POINTERS conditions, e.g.
+   <code>p16-chain for A ⋗ B → [A, B, B] in I2R2W2F2, ... ≜ ...</code>. Today both live in comments and in the checker.
+7. Search origin: <code>seek T</code> and <code>after(T)</code> search from the strand's start, <code>write through T</code> from R. One rule
+   (e.g. <code>after(T) from p</code>) would be more uniform but longer.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zymeplan_zp1.py</code>, <code>analyses/zymeplan_check_zp1.py</code>.</p>
+</main></body></html>

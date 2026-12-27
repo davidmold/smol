@@ -1,0 +1,113 @@
+-- ZymeSpec (provisional name), Step 13 form: every published definition, example and law rewritten.
+-- Checked by zymespec.py. Sources: S&H 2021 (isal_a_00413) eqn numbers; Step 2 page (orig2222_newprops_page.py);
+-- Step 7 page (kappa_page_v1.py, net_page.py); Step 9 page (dsrl_designs_page.py).
+-- One item per line; '\' continues a line. ♦ is now ',' throughout.
+
+-- ===== S&H 2021, reaction properties =====
+react(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L                          -- 6
+no-bind(A ▶ B) ≜ A ▶ B                                        -- 7
+react(A ⋗ B) ≡ ¬no-bind(A ▶ B)                                -- 8
+self-pres(A ⋗ B) ≜ A ⋗ B → [A, B] + L                         -- 9
+A ⋗ B → [A, B]                                                -- 10
+A ⋗ B → [A, B, C]                                             -- 11
+self-mod(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ A′ ∨ B ≠ B′  -- 12
+A ⋗ B → [A′, B]                                               -- 13
+A ⋗ B → [A, B′, C]                                            -- 14
+A ⋗ B → [⊥, B, A]                                             -- 15
+A ⋗ B → [⊥, ⊥]                                                -- 16
+react(A ⋗ B) ≡ self-pres(A ⋗ B) XOR self-mod(A ⋗ B)           -- 17
+A ⋗ B → [A, B] + [C, D]                                       -- 18
+A ⋗ B → [C, D] + [A, B]                                       -- 19
+product(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where L ≠ [ ]           -- 20
+no-product(A ⋗ B) ≜ A ⋗ B → [A′, B′]                          -- 21
+react(A ⋗ B) ≡ product(A ⋗ B) XOR no-product(A ⋗ B)           -- 22
+null(A ⋗ B) ≜ self-pres(A ⋗ B) ∧ no-product(A ⋗ B)           -- 23
+new-prod(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where L \ {A, B} ≠ [ ] -- 25
+A ⋗ B → [A, B, C]                                             -- 26
+A ⋗ B → [A, B′, C, D]                                         -- 27
+A ⋗ B → [A′, B, B, C]                                         -- 28
+repl2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where #B in [A, B] < #B in [A′, B′] + L   -- 29
+repl1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where #A in [A, B] < #A in [A′, B′] + L   -- 30
+A ⋗ B → [A, B, B]                                             -- 31
+A ⋗ B → [A, B′, B, B]                                         -- 32
+A ⋗ B → [A′, B, B, B, B, C]                                   -- 33
+A ⋗ B → [B, B′, B]                                            -- 34
+A ⋗ B → [A, B, B, A]                                          -- 35
+repl(A, B) ≜ repl2(A ⋗ B) ∨ repl1(B ⋗ A)                      -- 36
+jumper2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where B′ ≠ B ∧ B ∈ L    -- 37
+jumper1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A′ ≠ A ∧ A ∈ L    -- 38
+A ⋗ B → [A, ⊥, B]                                             -- 39
+A ⋗ B → [A, B′, A, B]                                         -- 40
+A ⋗ B → [A, B′, B, B]                                         -- 41
+jumper(A, B) ≜ jumper1(B ⋗ A) ∨ jumper2(A ⋗ B)                -- 42
+
+-- ===== S&H 2021, network properties =====
+mutual-repl(A, B) ≜ repl(A, B) ∧ repl(B, A)                   -- 43
+A ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A]                         -- 44
+A ⋗ B → [A, B, A] ∧ B ⋗ A → [B, A, B]                         -- 45
+A ⋗ B → [A, B, A, B] ∧ B ▶ A                                  -- 46
+hypercycle(A, B) ≜ mutual-repl(A, B) ∧ ¬repl(A, A) ∧ ¬repl(B, B)                        -- 47
+A ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A] ∧ A ▶ A ∧ B ▶ B                                   -- 48
+A ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A] ∧ A ⋗ A → [A, A, A′] ∧ B ⋗ B → [B, B, B′]         -- 49
+parasitic(P, R) ≜ repl(R, P) ∧ ¬repl(P, R)                    -- 50
+R ⋗ P → [R, P, P] ∧ P ▶ R                                     -- 51
+R ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R, A]                         -- 52
+R ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R′, R]                        -- 53
+P ⋗ R → [P, R, P] ∧ R ▶ P                                     -- 54
+para2(P, R) ≜ repl2(R ⋗ P) ∧ ¬repl(P, R)                      -- 55
+para1(P, R) ≜ repl1(P ⋗ R) ∧ ¬repl(P, R)                      -- 56
+parasitic(P, R) ≡ para1(P, R) ∨ para2(P, R)                   -- 57
+para2(P, R) ≡ repl2(R ⋗ P) ∧ ¬repl(P, R)                      -- 58 (as printed, with the counterfactual)
+para1(P, R) ≡ repl1(P ⋗ R) ∧ ¬repl(P, R)                      -- 59
+repl(A, B) ≡ mutual-repl(A, B) XOR parasitic(B, A)            -- 60
+
+-- ===== Step 2 (string structure in the where clause: ·, ⊏, |C|, L_new = L \ {A, B}) =====
+cleave1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A′ ≠ ⊥ ∧ ∃C ∈ L: A = A′·C ∨ A = C·A′
+cleave2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where B′ ≠ ⊥ ∧ ∃C ∈ L: B = B′·C ∨ B = C·B′
+conv1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ A′ = B
+conv2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ B′ = A
+conv1(A ⋗ B) ⇒ repl2(A ⋗ B)
+conv2(A ⋗ B) ⇒ repl1(A ⋗ B)
+chimera(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L_new: ∃U, V: U ≠ ε ∧ V ≠ ε ∧ C = U·V ∧ \
+    ((U ⊏ A ∧ V ⊏ B) ∨ (U ⊏ B ∧ V ⊏ A))
+chimera2(A, B) ≜ chimera(A ⋗ B) ∨ chimera(B ⋗ A)             -- renamed: one pname, one shape
+overrun2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L: ∃V: V ⊏ B ∧ C = B·V
+rotate1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L_new: |C| = |A| ∧ C ⊏ A·A
+trunc1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L ∧ ¬cleave1(A ⋗ B) where A′ ≠ ⊥ ∧ A′ ⊏ A
+
+-- ===== Step 7 =====
+gain(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where #Z in [A, B] < #Z in [A′, B′] + L
+harm(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where Z ∈ {A, B} ∧ #Z in [A, B] > #Z in [A′, B′] + L
+conv(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (A′ = Z ∧ Z ≠ A) ∨ (B′ = Z ∧ Z ≠ B)
+make(A, B; Z) ≜ gain(A ⋗ B; Z) ∨ gain(B ⋗ A; Z)
+harm2(A, B; Z) ≜ harm(A ⋗ B; Z) ∨ harm(B ⋗ A; Z)             -- renamed from harm(A ♦ B; Z)
+produces(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where Z ∈ L       -- new, for conv-maintained
+conv-maintained(Y; S) ≜ (∃X, W ∈ S: conv(X ⋗ W; Y)) ∧ (∀A, B ∈ S: ¬produces(A ⋗ B; Y))
+conversion-coupled(X, Y) ≜ X ⋗ X → [X, Y, X] ∧ X ⋗ Y → [X, Y, X] ∧ Y ⋗ X → [X, Y, X] ∧ Y ⋗ Y → [X, Y, X]
+self-provisioned(X; C) ≜ gain(X ⋗ X; C) ∧ repl(C, X) ∧ ¬repl(X, X) where C ≠ X
+pseudo-hypercycle(A, B) ≜ hypercycle(A, B) ∧ repl1(A ⋗ B) ∧ repl1(B ⋗ A) ∧ ¬repl2(A ⋗ B) ∧ ¬repl2(B ⋗ A)
+competitive-pseudo-hypercycle(A, B) ≜ pseudo-hypercycle(A, B) ∧ harm2(A, B; A) ∧ harm2(A, B; B)
+cross-hypercycle(A, B) ≜ hypercycle(A, B) ∧ repl2(A ⋗ B) ∧ repl2(B ⋗ A)
+virulent(P, R) ≜ parasitic(P, R) ∧ harm2(P, R; R)
+autocat0(S) ≜ (∀Z ∈ S ∃X, Y ∈ S: make(X, Y; Z)) ∧ (∀X ∈ S: ¬repl(X, X))
+autocat(S) ≜ autocat0(S) where no proper subset T ⊂ S has autocat0(T)   -- minimality: outside the formula language
+hyperparasite(H, P, R) ≜ parasitic(H, P) ∧ parasitic(P, R) ∧ ¬repl(R, H)
+obligate-hyperparasite(H, P, R) ≜ hyperparasite(H, P, R) ∧ ¬repl(P, P)
+
+-- ===== Step 9, written out in full (Step 13 item 7, 8) =====
+synth(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where |A′| + |B′| + Σ_{x ∈ L} |x| > |A| + |B|   -- with |⊥| = 0
+intact(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (Z = A ∧ A′ = A) ∨ (Z = B ∧ B′ = B)
+intact1(A ⋗ B) ≜ A ⋗ B → [A, B′] + L                          -- positional forms: no where needed
+intact2(A ⋗ B) ≜ A ⋗ B → [A′, B] + L
+net(A ⋗ B; N) ≜ A ⋗ B → [A′, B′] + L where N = ⟅A′, B′⟆ ⊎ ⟅L⟆ ∖ ⟅A, B⟆   -- ⊥ dropped; N a multiset
+net1(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where ⟅A′, B′⟆ ⊎ ⟅L⟆ = ⟅A, B, Z⟆     -- net effect: exactly one more Z
+repl2-copy(A ⋗ B) ≜ repl2(A ⋗ B) ∧ synth(A ⋗ B) ∧ A ⋗ B → [A′, B′] + L where B ∈ L
+repl2-release(A ⋗ B) ≜ repl2(A ⋗ B) ∧ ¬synth(A ⋗ B) ∧ A ⋗ B → [A′, B′] + L where B ∈ L
+repl2-conv(A ⋗ B) ≜ repl2(A ⋗ B) ∧ conv(A ⋗ B; B) ∧ ¬produces(A ⋗ B; B)
+clean-repl2-copy(A ⋗ B) ≜ repl2-copy(A ⋗ B) ∧ intact1(A ⋗ B) ∧ intact2(A ⋗ B)
+jumper1-release(A ⋗ B) ≜ jumper1(A ⋗ B) ∧ ¬synth(A ⋗ B)
+jumper1-copy(A ⋗ B) ≜ jumper1(A ⋗ B) ∧ synth(A ⋗ B)
+mutual-conv(A, B) ≜ conv(A ⋗ B; A) ∧ conv(B ⋗ A; B)
+A ⋗ B → [A, B, B] ⇒ clean-repl2-copy(A ⋗ B) ∧ net1(A ⋗ B; B)  -- example check: the S&H replicase
+B ⋗ A → [B, A, B]                                             -- swap example
+-- parked (Step 13 items 6, 9): carries(B; A), same-outcome
