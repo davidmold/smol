@@ -20,14 +20,18 @@ Look for necessary and/or sufficient conditions.
 
 Then do a deep dive into the other founders in pointer case 2222.
 Do these have the same dynamics, the same phase change markers, the same reaction classes, or are there significant differences?</blockquote>
+<p class="when">Posted 2026-12-28 09:26 UTC</p>
+<blockquote>Susan Stepney: You mention an &quot;action signature&quot; used to label reactions.  Explain what this is, and give a few diverse examples of a reaction and its signature.</blockquote>
 <h2>Discord messages</h2>
 <p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
 <ul>
-<li>Prompt 2026-12-27 22:30 UTC; reply 2026-12-28 01:05 UTC</li>
+<li>Prompt 2026-12-27 22:30 UTC; reply 2026-12-28 01:09 UTC</li>
+<li>Prompt 2026-12-28 09:26 UTC; reply 2026-12-28 09:26 UTC</li>
 </ul>
 <h2>Overview</h2>
 <p>Every in vivo reaction pair of the six POINTERS 2222 founders is classified by its in vitro action signature, giving new designs (release, autocopyoff and variants, mirrors) checked 18/18 against smol, with SStr and ZymeTrack diagrams. orig's family mix over time and across arenas, around phase changes, and early predictors of extinction (low dominance and high diversity at 40k); the other five founders never go extinct and run on autocopyoff.</p>
 <h2>Full response</h2>
+<h3>Reply of 2026-12-28 01:09 UTC</h3>
 <p><strong>Using ZymePlan for analysis, ZPA Step 5: all the reactions, early warning of extinction, and the other founders</strong></p>
 <p>Everything here is exploratory. I made about 100 tests across the predictors, so treat any single p-value as a pointer, not as evidence.</p>
 <p><strong>0. Names.</strong> Composite variant B is now the <strong>ZymeTrack diagram</strong>: the code-level CEP with SStr strips and the thin opcode rim. It replaces the old form. The <strong>SStr diagram</strong> stays as the abstract picture of a ZymePlan stage. All new diagrams below use these names.</p>
@@ -163,6 +167,61 @@ Do these have the same dynamics, the same phase change markers, the same reactio
 <p><img alt="ZymeTrack regrow-over-onto-Z0" src="zt_regrow-over-onto-Z0.png" /></p>
 <p><strong>Files:</strong> scripts <code>zpa5_aida.py</code> (aida counting), <code>zpa5_signature.py</code>, <code>zpa5_classify.py</code>, <code>zpa5_designs_dist.py</code>, <code>zpa5_examples.py</code>, <code>zpa5_designs.py</code> + <code>zpa5_designs.txt</code>, <code>zpa5_diagrams.py</code>, <code>zpa5_predict.py</code>, <code>zpa5_predict_fig.py</code>, <code>zpa5_founders.py</code>, <code>zpa5_arenas_fig.py</code>. The raw tables (several GB of TSV) stay off the page.</p>
 <p>Files sent with this reply (copies, as they are now): <a href="zpa5_aida.py"><code>zpa5_aida.py</code></a>, <a href="zpa5_signature.py"><code>zpa5_signature.py</code></a>, <a href="zpa5_classify.py"><code>zpa5_classify.py</code></a>, <a href="zpa5_designs_dist.py"><code>zpa5_designs_dist.py</code></a>, <a href="zpa5_examples.py"><code>zpa5_examples.py</code></a>, <a href="zpa5_designs.py"><code>zpa5_designs.py</code></a>, <a href="zpa5_designs.txt"><code>zpa5_designs.txt</code></a>, <a href="zpa5_diagrams.py"><code>zpa5_diagrams.py</code></a>, <a href="zpa5_predict.py"><code>zpa5_predict.py</code></a>, <a href="zpa5_predict_fig.py"><code>zpa5_predict_fig.py</code></a>, <a href="zpa5_founders.py"><code>zpa5_founders.py</code></a>, <a href="zpa5_arenas_fig.py"><code>zpa5_arenas_fig.py</code></a>, <a href="zpa5_founders.png"><code>zpa5_founders.png</code></a>, <a href="zpa5_founders.json"><code>zpa5_founders.json</code></a>, <a href="zpa5_predict.json"><code>zpa5_predict.json</code></a>, <a href="zpa5_features.tsv"><code>zpa5_features.tsv</code></a>, <a href="zpa5_designs.json"><code>zpa5_designs.json</code></a>, <a href="zpa5_examples.json"><code>zpa5_examples.json</code></a>, <a href="zpa5_dist_orig.json"><code>zpa5_dist_orig.json</code></a>, <a href="zpa5_dist_sr4.json"><code>zpa5_dist_sr4.json</code></a>, <a href="zpa5_dist_pi1.json"><code>zpa5_dist_pi1.json</code></a>, <a href="zpa5_dist_P16.json"><code>zpa5_dist_P16.json</code></a>, <a href="zpa5_dist_S16.json"><code>zpa5_dist_S16.json</code></a>, <a href="zpa5_dist_padsr4.json"><code>zpa5_dist_padsr4.json</code></a>.</p>
+<h3>Reply of 2026-12-28 09:26 UTC</h3>
+<p><strong>Action signatures (ZPA Step 5 follow-up)</strong></p>
+<p>An action signature is a short label for <em>what a reaction does to the strings</em>. It ignores how the code gets there. I use it to sort hundreds of thousands of in vivo reactions into design classes automatically. Code: <code>analyses/zpa5_signature.py</code>.</p>
+<p><strong>How it's made</strong>
+1. Run the pair once in vitro (smol-react, POINTERS 2222, mutation off, binding forced, seed 1) and take the step trace.
+2. Split the trace into actions, with the Step 4 rule (<code>srl.trace_actions</code>):</p>
+<ul>
+<li>a <strong>wr</strong> is a maximal run of <code>=</code> copies in which R and W each advance by one symbol on a single strand;</li>
+<li>
+<p>a <strong>cut</strong> is a <code>%</code> that actually cuts.
+3. Write each action as a token, naming places by their role rather than by number:</p>
+</li>
+<li>
+<p><code>wr SRC[FROM..TO]-&gt;DST.PLACE</code></p>
+<ul>
+<li>SRC and DST are A (the executing molecule's strand, side 1) or B (its partner's).</li>
+<li>FROM is <code>start</code>, <code>bind</code> (the binding site) or <code>mid</code>.</li>
+<li>TO is <code>end</code>, <code>mid</code>, or <code>end+</code> (a copy onto its own strand that runs on into what it has just written). A trailing <code>1</code> means a single symbol.</li>
+<li>PLACE is <code>end</code> (append), <code>last</code> (over the last symbol), <code>start</code> or <code>mid</code>.</li>
+</ul>
+</li>
+<li><code>cut STRAND@AT</code>, where AT is <code>start</code>, <code>oldend</code> (the strand's length before the reaction), <code>bind</code>, <code>incopy</code> (inside symbols written in this reaction) or <code>mid</code>.</li>
+<li>An in-place identity copy (a strand's symbols written back where they already are) changes nothing, so it's dropped, as the designs drop it.
+4. Join the tokens with <code>;</code>. A reaction with no effective action is <code>inert</code>.</li>
+</ul>
+<p>Each in vivo product is then given the signature of the in vitro initiation that releases it, or <code>unmatched</code> if neither does. A design maps to a few signatures, because two instances can differ only where a part boundary falls (bind against mid). <code>calibrate()</code> checks that the 49 ZPA1–2 design reactions get distinct signatures.</p>
+<p><strong>Examples</strong> (real in vivo pairs; n = products from that pair)</p>
+<ul>
+<li><strong>Classic founder replicase, self-reaction</strong></li>
+<li>Actions: B copied whole onto A's end, then cut at A's old end.</li>
+<li>Signature: <code>wr B[start..end]-&gt;A.end ; cut A@oldend</code> → <strong>copyoff(A, B)</strong>.</li>
+<li>This class is 80.6% of orig products.</li>
+<li><strong>orig W1_02, a 16-mer with itself</strong> (1.34M products)</li>
+<li>Actions: the only effective action is a cut of B at position 0. The one copy (A[0] onto A[0]) is an identity copy and is dropped.</li>
+<li>Signature: <code>cut B@start</code> → <strong>releaseall(B, A)</strong>. The pair just comes apart; B is "released" unchanged.</li>
+<li><strong>orig W3_15, A (29) on B (19)</strong></li>
+<li>Actions: a 10-symbol identity copy at A's binding site (dropped), then a cut of A at 10, which releases A's last 19 symbols. Those 19 are the same string as B.</li>
+<li>Signature: <code>cut A@mid</code> → <strong>release(A, B)</strong>, with H = A[0..10).</li>
+<li><strong>orig W1_14, A (36) on B (35)</strong> (584k)</li>
+<li>Actions: B's first symbol over A's last symbol (position 35); then all 36 of A copied onto B's end; then B cut at its old end (35), releasing the 36-symbol copy.</li>
+<li>Signature: <code>wr B[start..mid 1]-&gt;A.last ; wr A[start..end]-&gt;B.end ; cut B@oldend</code> → <strong>regrow-over-onto(A, B)</strong> with Z empty.</li>
+<li><strong>sr4 W3_11, a 44-mer with itself</strong> (290k)</li>
+<li>Actions: A copies onto its own end, but the copy is 45 long: R runs on and copies the first symbol of the copy too. Then A is cut at 44, so it keeps its length and releases a 45-mer ending in a copy of a copy.</li>
+<li>Signature: <code>wr A[start..end+]-&gt;A.end ; cut A@oldend</code> → <strong>autocopyoff-run(A, B)</strong>.</li>
+<li><strong>orig W1_13, a 30-mer and a 3-mer <code>$QD</code>, B initiating</strong> (80k)</li>
+<li>Actions: A cut at 27, releasing its tail <code>$QD</code>; then B (<code>$QD</code>) copied onto A's new end, so A is rebuilt as it was.</li>
+<li>Signature: <code>cut A@mid ; wr B[start..end]-&gt;A.end</code> → <strong>retail(B, A)</strong>, the mirror of retail.</li>
+</ul>
+<p><strong>Limits</strong></p>
+<ul>
+<li>The signature records <em>where</em>, not <em>what</em>: two reactions with the same signature can copy different strings.</li>
+<li>It's read from one seed's trace (seed 1), so another seed's branch shows up as <code>unmatched</code>. This is 0.1% of classified products for orig and 1–4% for the others.</li>
+<li><code>mid</code> is coarse. For example, pi1's <code>wr A[start..end]-&gt;A.mid ; cut A@incopy</code> is a copy that starts two symbols before A's end, which is the same design (autocopyoff-over) as <code>-&gt;A.last</code> with |U| = 2.</li>
+</ul>
+<p>The examples are in <code>analyses/data/zpa5_examples.json</code> (from <code>zpa5_examples.py</code>) and checked against their designs in <code>zpa5_designs.py</code>. I've added this to the ZPA 5 page: https://davidmold.github.io/smol/tango-qa/2026-12-27-zymeplan-analysis-zpa5/</p>
 <h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
 <h2>ZPA Step 5: all reactions classified; early warning of extinction; the other 2222 founders</h2>
 <ul>
