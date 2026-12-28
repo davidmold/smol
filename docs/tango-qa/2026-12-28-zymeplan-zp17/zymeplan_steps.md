@@ -1143,3 +1143,25 @@ The compiled strands (from `data/zp21/results.json`):
 - **autocopyoff-shed** (design): Y = `EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$TUV%}LMLGHIMLMGHJ` , X = `RRSSRRSSLLL`. smol: as planned; 1999/2000 seeds exact
 - **shed-regrow** (design): Y = `EEFFEEFF$TUV%>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===}LMLGHIMLM` , X = `RRSSRRSSLLL`. smol: as planned; 2000/2000 seeds exact
 - **shedover-keep** (design): Y = `EEFFEEFF^B$TUV>C$=?>A$TUW%}LMLGHIMLMLMLMLMLMLMLLLL` , X = `RRSSRRSSMMMGHJ`. smol: as planned
+
+## ZP Step 22: a final stage with no actions is not implementable
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- **Item 4.** Susan loaded copyoff and deleted its last two stages, leaving only the specification and the design
+  (SStr lines only). The Problems tab said every final stage was implementable, but the ZymeCode tab correctly
+  refused to compile it.
+- **The fix.** `check_chain` in `zymeplan_zp15.py` now reports an *implementable* problem when a chain's final stage
+  has no actions and its SStr lines change the strands. Such a stage is a specification or a design, so there is
+  nothing for Stringmol to carry out. The suggested fix is to refine the stage (⊑) to a stage of actions.
+- **What is not flagged.** A stage whose lines are all the same is still implementable. The *inert* design is one
+  such stage, and the compiler gives it just `}`.
+- **Checks.**
+  - The worked examples and the 30 designs still have no problems.
+  - The only menu entry whose result changes is "new plan from a template". It now shows this problem, which is
+    correct, since its design stage has no actions yet.
+  - The editor copy of `zymeplan_zp15.py` is identical, and the build reports "LaTeX written for 46/46 plans" and
+    "pretty-printing kept the result for 46/46 plans".
+  - ZymeCode still compiles 62/62 menu definitions.
+  - In the browser, Susan's case now shows: "copyoff, final stage: it has no actions, only SStr lines (a
+    specification or design), so there is nothing for Stringmol to carry out".

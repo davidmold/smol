@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 22: A final stage with no actions is reported as not implementable</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 22: A final stage with no actions is reported as not implementable</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 22:03 UTC</p>
+<blockquote>[2026-12-28 22:03 UTC] Susan Stepney: ---
+tweak:
+
+4. Load copyoff -- delete the last two stages (so only SStr asserts remain).
+The Problems tab says: &quot;1 chain checked: every stage executes, meets its specification and keeps the earlier stage&#x27;s lines, and every final stage is implementable.&quot; -- however, it is not implementable!
+The ZymeCode tab says: &quot;cannot compile copyoff: the final stage has no actions (it is a specification or a design of SStr lines); refine it to a stage of actions first&quot; -- this is correct.
+The Problems tab needs updating to give the correct response here.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 22:03 UTC; reply 2026-12-28 22:04 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>The checker now reports an implementable problem when a chain's final stage has only SStr lines that change the strands (a specification or design): there is nothing for Stringmol to carry out. This matches what the ZymeCode tab already said.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 22 (item 4): fixed.</strong> The Problems tab now agrees with the ZymeCode tab.</p>
+<p><strong>The check.</strong> If a chain's final stage has only SStr lines that change the strands (so it is a specification or a design), the checker now reports an <em>implementable</em> problem:</p>
+<blockquote>
+<p>copyoff, final stage: it has no actions, only SStr lines (a specification or design), so there is nothing for Stringmol to carry out
+suggestion: refine it (⊑) to a stage of actions: pointer moves, toggles, copies and cleaves</p>
+</blockquote>
+<p><strong>Your case.</strong> I checked it in the browser: load copyoff and delete the last two stages, and you now get 1 implementable problem, at the design stage's line.</p>
+<p><strong>What is not flagged.</strong> A stage whose SStr lines are all the same, such as the <em>inert</em> design, is still implementable. It compiles to just <code>}</code>.</p>
+<p><strong>Nothing else changed.</strong> The worked examples and the 30 designs still have no problems. In the menu, the only plan whose result changes is "new plan from a template". It now shows this problem, which is correct, because its design stage has no actions yet. The editor copy of the interpreter is identical and ZymeCode still compiles 62/62.</p>
+<p>The fix is in <code>check_chain</code> in <code>zymeplan_zp15.py</code>, which is the same file the editor runs.</p>
+<p>Editor: https://davidmold.github.io/smol/tango-qa/zymeplan-editor/
+Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp22/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>, <a href="zp16_build_editor.py"><code>zp16_build_editor.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 22: a final stage with no actions is not implementable</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work.</p>
+<ul>
+<li><strong>Item 4.</strong> Susan loaded copyoff and deleted its last two stages, leaving only the specification and the design
+  (SStr lines only). The Problems tab said every final stage was implementable, but the ZymeCode tab correctly
+  refused to compile it.</li>
+<li><strong>The fix.</strong> <code>check_chain</code> in <code>zymeplan_zp15.py</code> now reports an <em>implementable</em> problem when a chain's final stage
+  has no actions and its SStr lines change the strands. Such a stage is a specification or a design, so there is
+  nothing for Stringmol to carry out. The suggested fix is to refine the stage (⊑) to a stage of actions.</li>
+<li><strong>What is not flagged.</strong> A stage whose lines are all the same is still implementable. The <em>inert</em> design is one
+  such stage, and the compiler gives it just <code>}</code>.</li>
+<li><strong>Checks.</strong></li>
+<li>The worked examples and the 30 designs still have no problems.</li>
+<li>The only menu entry whose result changes is "new plan from a template". It now shows this problem, which is
+    correct, since its design stage has no actions yet.</li>
+<li>The editor copy of <code>zymeplan_zp15.py</code> is identical, and the build reports "LaTeX written for 46/46 plans" and
+    "pretty-printing kept the result for 46/46 plans".</li>
+<li>ZymeCode still compiles 62/62 menu definitions.</li>
+<li>In the browser, Susan's case now shows: "copyoff, final stage: it has no actions, only SStr lines (a
+    specification or design), so there is nothing for Stringmol to carry out".</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zymeplan_zp15.py</code>, <code>analyses/zp16_build_editor.py</code>.</p>
+</main></body></html>

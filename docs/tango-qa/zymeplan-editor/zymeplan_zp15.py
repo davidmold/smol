@@ -889,6 +889,15 @@ def check_chain(chain, strands, defs, where):
         prev = lines
     last = chain[-1]
     if last["kind"] == "steps":
+        # ZP Step 22 (Susan, item 4): a final stage of SStr lines only (a specification or design) that changes the
+        # strands is not implementable: there are no actions for ZymeCode to carry out
+        acts = [s for s in last["steps"] if s["kind"] not in ("sstr", "sem", "req")]
+        ls = [s["strands"] for s in last["steps"] if s["kind"] == "sstr"]
+        if not acts and any(l != ls[0] for l in ls):
+            issues.append(Issue("implementable", f"{where}, final stage: it has no actions, only SStr lines (a "
+                                "specification or design), so there is nothing for Stringmol to carry out",
+                                last["line"], fix="refine it (⊑) to a stage of actions: pointer moves, toggles, "
+                                                  "copies and cleaves"))
         for k, why, low in magic(last, strands):
             fix = ("lower it to: " + " ; ".join(step_text(x) for x in low)) if low else None
             issues.append(Issue("implementable", f"{where}, final stage: {why}", last["steps"][k]["line"], fix=fix))

@@ -1,6 +1,6 @@
 {
  "interpreter": "zymeplan_zp15.py (ZP Step 15)",
- "sha256": "334a55d1bbe6a22ef856ad620de93740f1a69786d1721717e337aec6c351a196",
+ "sha256": "f15cdb6a8794b43d287bfb768c38c01d2072f0749507a71721bde84744b7dc81",
  "built": "2026-12-28",
  "plans": [
   {
@@ -236,7 +236,9 @@
  ],
  "expected": {
   "new plan (an empty editor)": {},
-  "new plan from a template": {},
+  "new plan from a template": {
+   "implementable": 1
+  },
   "copyoff, Susan's four stages": {},
   "the parasite pair, with its table": {},
   "copyback (copyoff with the strands swapped)": {},
