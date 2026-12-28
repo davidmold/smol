@@ -929,3 +929,24 @@ Susan, 28 Dec 2026. Exploratory design work.
 - **Length conditions:** each copy that writes over atoms needs a length condition. For example, shedover needs
   |X| = |Y<sub>2</sub>|, and regrow needs |Y + X<sub>1</sub><sup>1</sup>| ≥ |X<sub>3</sub>|. The interpreter reads
   these from the SStr lines and reports them for 8 designs.
+
+## ZP Step 16: a web editor and interpreter
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- **Editor** at `tango-qa/zymeplan-editor/` (sources in `analyses/web/zymeplan-editor/`, built by
+  `zp16_build_editor.py`).
+- **Interpreter:** the browser runs the same file, `zymeplan_zp15.py`, under Pyodide, so the stand-alone and web
+  interpreters cannot drift apart. The new functions `web_check`, `web_state` and `web_lower` (and `add_lowered`,
+  now also used by `zp15_make.py`) are the web app's interface. The stand-alone output is unchanged.
+- **Syntax-directed editing:**
+  - ZP15 highlighting.
+  - Problems in the gutter and in a tab, with suggested fixes.
+  - A palette offering only the steps that make sense at the cursor, given the interpreter's state there.
+  - After a copy or cleave, the SStr line is filled in when it is the only one possible.
+  - The state at the cursor, an automatic lowered stage, and a typeset view.
+- **Plans drop-down:** 45 plans (the worked examples, the ZPA designs, the 24 error cases, and a blank plan).
+- **Sync check:**
+  - The build records the interpreter's sha256.
+  - It also records the stand-alone checker's result for every plan.
+  - In the browser, all 45 web results matched those.

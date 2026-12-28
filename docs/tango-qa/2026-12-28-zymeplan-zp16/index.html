@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 16: A web ZymePlan editor and interpreter</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 16: A web ZymePlan editor and interpreter</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 17:47 UTC</p>
+<blockquote>[2026-12-28 17:47 UTC · https://discord.com/channels/1580620165568012362/1585267267061678261/1587165022939906102] Susan Stepney: Step ZP16. Web based ZymePlan editor and interpreter.
+
+1.  Develop a web-based &quot;ZymePlan editor and interpreter&quot;
+(like the Stroingmol reaction applet https://davidmold.github.io/smol/applet.html
+and live smol system https://davidmold.github.io/smol/live.html)
+
+2. Implement a syntax-directed editor for ZymePlan plans in the web app.
+Include a drop-down menu of selected existing plans.
+
+3. Port your Step ZP15 interpreter to the web app, and integrate it with the editor.
+
+4. In any subsequent changes, keep the step ZP15 stand-alone interpreter and web-based interpreter in sync</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 17:47 UTC; reply 2026-12-28 17:53 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>A browser editor for ZymePlan (tango-qa/zymeplan-editor/). It runs the same zymeplan_zp15.py under Pyodide, so the stand-alone and web interpreters stay in sync. Syntax-directed: a palette of steps valid at the cursor, auto-filled SStr lines, state at the cursor, automatic lowering, a typeset view, and a drop-down of 45 plans.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 16: a web ZymePlan editor and interpreter</strong> (exploratory design work)</p>
+<p>Editor: https://davidmold.github.io/smol/tango-qa/zymeplan-editor/
+Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp16/</p>
+<p><strong>1 and 3. Web app and interpreter.</strong> The browser runs the <em>same file</em>, <code>zymeplan_zp15.py</code>, under Pyodide (Python compiled to WebAssembly). I didn't port it to JavaScript, so there is only one interpreter and the two can't drift apart.</p>
+<ul>
+<li>I added a small web interface at the end of the file: <code>web_check</code>, <code>web_state</code>, <code>web_lower</code>. The stand-alone checker doesn't use them, and its results are unchanged (I diffed <code>zymeplan_examples_zp15.txt</code> before and after).</li>
+<li>The first visit downloads about 10 MB of Pyodide from a CDN, which takes a few seconds. After that the checker runs on every edit.</li>
+</ul>
+<p><strong>2. Syntax-directed editor.</strong></p>
+<ul>
+<li>Highlighting follows the ZP15 grammar. Problems show in the gutter and in a Problems tab, with the interpreter's message and suggested fix. Clicking a problem jumps to its line.</li>
+<li>A palette beside the editor offers only the steps that make sense after the cursor's line, given the state the interpreter has computed there:</li>
+<li>moves to places that exist on the right strands, plus R → F and W → F;</li>
+<li>toggles;</li>
+<li><code>copy to</code> the places on R's strand;</li>
+<li>cleave and skip;</li>
+<li>the sem: facts that are true at that point;</li>
+<li><code>req: … .bind = …</code>;</li>
+<li>a new stage.</li>
+<li>After a copy or cleave, the palette shows the SStr lines the interpreter can derive. If there is only one, it can be inserted automatically, which keeps your ZP14 rule.</li>
+<li>"State at cursor" shows the strands, where each pointer is, and the length conditions.</li>
+<li>"Add lowered stage" appends the smol-implementable lowering of the cursor's definition.</li>
+<li>"Typeset" shows the plan with sub/superscripts and pointer hats.</li>
+<li>The Plan drop-down has 45 plans:</li>
+<li>the 11 worked examples (copyoff in four stages, the parasite pair and table, copyback, twocopy, …);</li>
+<li>a selection of the 30 ZPA designs, plus all of them;</li>
+<li>the 24 error cases from ZP15;</li>
+<li>a blank plan.</li>
+<li>Your edits are kept in the browser, and Download saves a <code>.txt</code> file.</li>
+</ul>
+<p><strong>Test:</strong> I built copyoff from the blank plan using only the palette.</p>
+<ul>
+<li>The interpreter flagged two magic moves, with fixes.</li>
+<li>"Add lowered stage" then fixed both, and the plan checked clean.</li>
+</ul>
+<p><strong>4. Keeping them in sync.</strong> <code>zp16_build_editor.py</code> copies the interpreter into the page and records its sha256 (shown in the page footer). It also stores the stand-alone checker's result for every plan in the drop-down. In the browser, all 45 web results matched those stored results. From now on I'll rebuild the editor whenever I change <code>zymeplan_zp15.py</code>.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="index.html"><code>index.html</code></a>, <a href="app.js"><code>app.js</code></a>, <a href="app.css"><code>app.css</code></a>, <a href="zp16_build_editor.py"><code>zp16_build_editor.py</code></a>, <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 16: a web editor and interpreter</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work.</p>
+<ul>
+<li><strong>Editor</strong> at <code>tango-qa/zymeplan-editor/</code> (sources in <code>analyses/web/zymeplan-editor/</code>, built by
+  <code>zp16_build_editor.py</code>).</li>
+<li><strong>Interpreter:</strong> the browser runs the same file, <code>zymeplan_zp15.py</code>, under Pyodide, so the stand-alone and web
+  interpreters cannot drift apart. The new functions <code>web_check</code>, <code>web_state</code> and <code>web_lower</code> (and <code>add_lowered</code>,
+  now also used by <code>zp15_make.py</code>) are the web app's interface. The stand-alone output is unchanged.</li>
+<li><strong>Syntax-directed editing:</strong></li>
+<li>ZP15 highlighting.</li>
+<li>Problems in the gutter and in a tab, with suggested fixes.</li>
+<li>A palette offering only the steps that make sense at the cursor, given the interpreter's state there.</li>
+<li>After a copy or cleave, the SStr line is filled in when it is the only one possible.</li>
+<li>The state at the cursor, an automatic lowered stage, and a typeset view.</li>
+<li><strong>Plans drop-down:</strong> 45 plans (the worked examples, the ZPA designs, the 24 error cases, and a blank plan).</li>
+<li><strong>Sync check:</strong></li>
+<li>The build records the interpreter's sha256.</li>
+<li>It also records the stand-alone checker's result for every plan.</li>
+<li>In the browser, all 45 web results matched those.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp16_build_editor.py</code>, <code>analyses/zymeplan_zp15.py</code>.</p>
+</main></body></html>

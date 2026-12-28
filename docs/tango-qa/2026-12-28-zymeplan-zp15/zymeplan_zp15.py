@@ -581,6 +581,7 @@ def run_stage(sg, strands, where):
     first = next(k for k, s in enumerate(steps) if s["kind"] == "sstr")
     st = Sym(steps[first], strands)
     st.trace = []
+    st.pending = None
     issues, lines = [], []
     if not any(s["kind"] not in ("sstr", "sem", "req") for s in steps):   # a specification or design stage
         return [[list(map(tuple, x)) for x in s["strands"]] for s in steps if s["kind"] == "sstr"], [], st
@@ -631,7 +632,9 @@ def run_stage(sg, strands, where):
                 cleave(st, s, issues)
         except Issue as e:
             issues.append(e)
+            st.pending = None
             return lines, issues, st
+    st.pending = pending
     return lines, issues, st
 
 
@@ -720,18 +723,25 @@ def copy_start(st, s):
     return dict(rs=rs, ws=ws, r=r, w=w, b=b, C=C, Cn=Cn, line=s["line"])
 
 
-def copy_finish(st, c, want, s):
-    """The SStr line after a copy says how much the copy wrote over; check it is one the copy can make."""
-    ws, w, Cn, C = c["ws"], c["w"], c["Cn"], c["C"]
+def copy_options(st, c):
+    """The lines a copy can make: [(atoms written over, line)]. It writes over what is there, never inserts."""
+    ws, w, Cn = c["ws"], c["w"], c["Cn"]
     T = st.S[ws][w:]
     opts = []
     for j in range(len(T) + 1):
         if j == 0 and T:
-            continue                                     # a copy writes over what is there: never an insertion
-        new = st.S[ws][:w] + Cn + T[j:]
+            continue
         line = [list(st.S[0]), list(st.S[1])] + [list(x) for x in st.L]
-        line[ws] = new
+        line[ws] = st.S[ws][:w] + Cn + T[j:]
         opts.append((j, line))
+    return opts
+
+
+def copy_finish(st, c, want, s):
+    """The SStr line after a copy says how much the copy wrote over; check it is one the copy can make."""
+    ws, w, Cn, C = c["ws"], c["w"], c["Cn"], c["C"]
+    T = st.S[ws][w:]
+    opts = copy_options(st, c)
     hit = [(j, ln) for j, ln in opts if ln == want]
     if not hit:
         raise Issue("dynamic", f"this SStr line is not what the copy makes: {sstr_text(want)}", s["line"],
@@ -916,6 +926,119 @@ def summary(issues):
     for e in issues:
         k[e.kind] = k.get(e.kind, 0) + 1
     return k
+
+
+# ---------------------------------------------------------------- the web app's interface (ZP Step 16)
+# The web editor (tango-qa/zymeplan-editor) runs this same file in the browser (Pyodide), through these functions,
+# so the stand-alone interpreter and the web one cannot drift apart. They return JSON strings.
+def add_lowered(text, only=None):
+    """The text with a lowered last stage added to each definition (or only the one named `only`) whose final
+    stage has magic moves. Returns (new text, names of the definitions changed)."""
+    lines = text.split("\n")
+    defs = parse(text)
+    starts = sorted(d["line"] for d in defs)
+    ins, done = {}, []
+    for d in defs:
+        if d["kind"] != "def" or d["chain"][-1]["kind"] != "steps" or (only and d["name"] != only):
+            continue
+        low = lowered(d["chain"][-1], d["params"] or ["A", "B"])
+        if low and low["steps"] != d["chain"][-1]["steps"]:
+            nxt = [s for s in starts if s > d["line"]]
+            end = (nxt[0] - 1) if nxt else len(lines)
+            while end > d["line"] and (not lines[end - 1].strip() or re.match(r"\s*(%--|--)", lines[end - 1])):
+                end -= 1
+            ins[end] = "⊑ " + "\n  ".join(step_text(s) for s in low["steps"])
+            done.append(d["name"])
+    out = []
+    for k, ln in enumerate(lines, 1):
+        out.append(ln)
+        if k in ins:
+            out.append(ins[k])
+    return "\n".join(out), done
+
+
+def _issue_json(e):
+    return dict(kind=e.kind, msg=e.msg, line=e.line, fix=e.fix)
+
+
+def web_check(text):
+    import json
+    issues, res = check(text)
+    chains = []
+    for name, r in res.items():
+        st = r.get("stages", [])
+        chains.append(dict(name=name, stages=len(st),
+                           derived=sorted({d.split("  (")[0] for s in st for d in s.get("derived", [])})))
+    return json.dumps(dict(issues=[_issue_json(e) for e in issues], chains=chains, summary=summary(issues)))
+
+
+def _line_json(line):
+    return dict(tex=sstr_text(line), html=sstr_text(line, "html"))
+
+
+def web_state(text, line):
+    """The symbolic state just after the steps up to `line`, in the stage containing it: what the editor offers
+    (places, pointers, the possible lines after a copy)."""
+    import json
+    try:
+        defs = parse(text)
+    except Issue as e:
+        return json.dumps(dict(ok=False, error=_issue_json(e)))
+    where = None
+    for d in defs:
+        chains = [(d["name"], d["params"] or ["A", "B"], d["chain"])] if d["kind"] == "def" else \
+            [(f"{e['x']} ⋗ {e['y']}", ["A", "B"], e["chain"]) for e in d["entries"] if e["op"] == "⋗"]
+        for name, strands, chain in chains:
+            for si, sg in enumerate(chain):
+                if sg["line"] <= line:
+                    where = (d, name, strands, si, sg)
+    if where is None:
+        return json.dumps(dict(ok=False, error=dict(kind="none", msg="the cursor is not in a stage", line=line)))
+    d, name, strands, si, sg = where
+    base = dict(ok=True, definition=name, strands=strands, stage=si + 1, kind=sg["kind"])
+    if sg["kind"] == "use":
+        return json.dumps(dict(base, use=sg["name"]))
+    steps = [s for s in sg["steps"] if s["line"] <= line]
+    if not any(s["kind"] == "sstr" for s in steps):
+        return json.dumps(dict(base, before_initial=True))
+    try:
+        _, iss, st = run_stage(dict(sg, steps=steps), strands, name)
+    except Issue as e:
+        return json.dumps(dict(base, issues=[_issue_json(e)]))
+    init = next(s for s in sg["steps"] if s["kind"] == "sstr")
+    out = dict(base, line=_line_json(st.line()), initial=_line_json(init["strands"]), ended=st.ended,
+               derived=st.derived, issues=[_issue_json(e) for e in iss])
+    ptr = {}
+    for X in PTRS:
+        k = st.side[X]
+        v = st.pos[X][k]
+        ptr[X] = dict(on=strands[k], at=(f"{strands[k]}.bind" if v == "bind" else None if v is None else
+                                         edge_name(st, k, v)))
+    out["pointers"] = ptr
+    count = {}
+    for k in (0, 1):
+        for a in st.S[k]:
+            count[a] = count.get(a, 0) + 1
+    places = []
+    for k in (0, 1):
+        for a in st.S[k]:
+            if count[a] == 1:
+                for w in ("start", "end"):
+                    places.append(dict(tex=f"{aname(a)}.{w}", html=f"{aname(a, 'html')}.{w}", on=strands[k]))
+        places.append(dict(tex=f"{strands[k]}.bind", html=f"{strands[k]}.bind", on=strands[k]))
+    out["places"] = places
+    if st.pending:
+        out["pending"] = [_line_json(ln) for _, ln in copy_options(st, st.pending)]
+    return json.dumps(out)
+
+
+def web_lower(text, name=None):
+    import json
+    try:
+        new, done = add_lowered(text, name)
+    except Issue as e:
+        return json.dumps(dict(ok=False, error=_issue_json(e)))
+    return json.dumps(dict(ok=True, text=new, changed=done))
 
 
 if __name__ == "__main__":

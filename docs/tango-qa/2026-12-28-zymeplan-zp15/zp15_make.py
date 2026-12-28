@@ -158,28 +158,9 @@ if __name__ == "__main__":
     print(f"zp15_designs.txt: {len(res)} chains; problems: {Z.summary(iss) or 'none'}")
     # the worked examples: add a lowered final stage where it is needed
     src = open(os.path.join(HERE, "zp15_examples_src.txt"), encoding="utf-8").read()
-    lines = src.split("\n")
-    defs = Z.parse(src)
-    starts = sorted(d["line"] for d in defs)
-    ins = {}
-    for d in defs:
-        if d["kind"] != "def" or d["chain"][-1]["kind"] != "steps":
-            continue
-        strands = d["params"] or ["A", "B"]
-        low = Z.lowered(d["chain"][-1], strands)
-        if low and low["steps"] != d["chain"][-1]["steps"]:
-            nxt = [s for s in starts if s > d["line"]]
-            end = (nxt[0] - 1) if nxt else len(lines)
-            while end > d["line"] and (not lines[end - 1].strip() or lines[end - 1].lstrip().startswith("--")):
-                end -= 1
-            ins[end] = "⊑ " + "\n  ".join(Z.step_text(s) for s in low["steps"]) + \
-                       "                 %-- lowered by the ZP15 interpreter" * 0
-    out = []
-    for k, ln in enumerate(lines, 1):
-        out.append(ln)
-        if k in ins:
-            out.append(ins[k])
-    ex = "\n".join(out).replace("Source for zymeplan_examples_zp15.txt: zp15_make.py adds", "Made by zp15_make.py from "
+    ex, done = Z.add_lowered(src)
+    ins = done
+    ex = ex.replace("Source for zymeplan_examples_zp15.txt: zp15_make.py adds", "Made by zp15_make.py from "
                                 "zp15_examples_src.txt, which adds")
     open(os.path.join(HERE, "zymeplan_examples_zp15.txt"), "w", encoding="utf-8").write(ex)
     iss, res = Z.check(ex)
