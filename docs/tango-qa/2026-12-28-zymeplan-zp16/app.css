@@ -96,3 +96,22 @@ button:disabled{opacity:.5;cursor:default}
 .typeset .tl .kw{color:var(--kw)}
 .help p{font-size:14px}
 .foot{border-top:1px solid var(--line);font-size:13px}
+/* ZymeCode tab (ZP Step 21) */
+.zlegend{font-size:14px;margin:6px 0 10px}
+.zlegend span{padding:1px 6px;border-radius:4px}
+.zmol{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;margin:0 0 8px}
+.zmol .lab{font-weight:700}
+.zstr{overflow-wrap:anywhere;font-size:15px}
+.zatom{border-left:2px solid var(--mute);padding-left:1px;margin-left:1px}
+.zatom:first-child{border-left:0;margin-left:0}
+.zbind{background:light-dark(#dce8ff,#1d2b4a)}
+.zcode{background:light-dark(#ffe9c7,#3d2c10);font-weight:600}
+.zfill{color:var(--mute)}
+.ztag{background:light-dark(#d5f2df,#173a25);font-weight:600}
+.zops{border-collapse:collapse;font-size:14px;margin:0 0 10px}
+.zops td{border-top:1px solid var(--line);padding:3px 8px 3px 0;vertical-align:top}
+.zops td.mono{white-space:nowrap}
+.zres{font-size:14px}
+.zres .mono{overflow-wrap:anywhere}
+.zpairs{background:var(--panel);padding:8px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.zbad{color:var(--err)}

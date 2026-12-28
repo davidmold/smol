@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import zymeplan_zp15 as Z  # noqa: E402
 import zp15_errors as ERR  # noqa: E402
+import zymecode_zp21 as ZC  # noqa: E402
 
 EX = open(os.path.join(HERE, "zymeplan_examples_zp15.txt"), encoding="utf-8").read()
 DES = open(os.path.join(HERE, "zp15_designs.txt"), encoding="utf-8").read()
@@ -60,7 +61,7 @@ if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     for f in ("index.html", "app.js", "app.css"):
         shutil.copy(os.path.join(HERE, "web", "zymeplan-editor", f), os.path.join(out, f))
-    for f in ("zymeplan_zp15.py", "zymeplan_definition_zp15.md"):
+    for f in ("zymeplan_zp15.py", "zymeplan_definition_zp15.md", "zymecode_zp21.py"):    # ZP Step 21: the compiler
         shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
     plans = []
     ex = [("copyoff, Susan's four stages", ["copyoff"]),
@@ -125,6 +126,20 @@ if __name__ == "__main__":
     tex = sum(1 for p in plans if Z.latex_plan(p["text"]).count("\\begin{longtable}") == (1 if p["text"].strip() else 0))   # ZP Step 18
     print(f"LaTeX written for {tex}/{len(plans)} plans")
     print(f"pretty-printing kept the result (and is idempotent) for {kept}/{len(plans)} plans")
+    # ZP Step 21: the compiler copy is the same file, and every definition and table in the menu's error-free plans
+    # compiles to strands that the Python copy of smol runs as the final SStr line says
+    zsame = open(os.path.join(out, "zymecode_zp21.py"), "rb").read() == open(os.path.join(HERE, "zymecode_zp21.py"), "rb").read()
+    nz, okz = 0, 0
+    for p in plans:
+        if p["group"].startswith(("With an error", "Start")):          # errors, and the empty and template plans
+            continue
+        for d in Z.parse(p["text"]):
+            r = json.loads(ZC.web_compile(p["text"], d["name"]))
+            nz += 1
+            okz += bool(r["ok"] and all(e["ok"] for e in r["entries"]))
+            if not (r["ok"] and all(e["ok"] for e in r["entries"])):
+                print("  ZYMECODE:", p["name"], d["name"], r.get("error"))
+    print(f"compiler copy identical: {zsame}; ZymeCode compiled and ran as planned for {okz}/{nz} definitions in the menu")
     for p in plans:
         print(f"  [{p['group'][:22]:22s}] {p['name'][:60]:60s} {results[p['name']] or 'no problems'}")
     print("done")

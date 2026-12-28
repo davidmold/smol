@@ -1034,3 +1034,112 @@ Susan, 28 Dec 2026. Exploratory design work.
   page breaks in the multi-page plans falls after a ⊑ line or between definitions (checked with `pdftotext`).
 
 <p><img src="zp20_hats.png" alt="pointer hats in the Typeset tab, now ^ shaped" style="max-width:360px"></p>
+
+## ZP Step 21: the ZymeCode compiler
+
+Susan, 28 Dec 2026. Exploratory design work: a compiler from a ZymePlan final stage to Stringmol strands, checked in
+the real smol.
+
+**The compiler** (`zymecode_zp21.py`) takes the final stage of a definition, or every X ⋗ Y entry of a table. It
+works towards each copy and cleave, rather than translating each step:
+
+- Before a copy it puts R and W where the stage says, and before a cleave it puts F there. It uses the cheapest
+  opcodes: nothing if the pointer is already there; a toggle (`^B`, `^C`, `^D`) if the pointer's remembered place on
+  the other strand is right; otherwise a search (`$` + label, after `^D` if F must change strands) and then `>B` or
+  `>C`. So a pointer moves, or changes strands, only when the next copy or cleave needs it.
+- **A copy to the end of R's strand** is smol's loop `$=?>A`. It is exact for any length.
+- **A copy that stops inside a strand** is unrolled: one `=` per symbol. It is exact for the lengths the compiler
+  chose, and the length conditions the plan derives (such as |X| = |Y<sub>2</sub>|) are met by padding the fillers.
+- **A copy that includes the code itself** (the autocopyoff family) cannot be counted. It loops until R reaches a tag,
+  `$=?lab>A`, and then copies the tag with `===`, as Simon's replicase does.
+- **Strand layout.** Each strand has a binding site at its start (8 letters: `EEFFEEFF` and its complement
+  `RRSSRRSS`). Both sites start at index 0, so binding ties and the initiator executes, as X ⋗ Y says. The code
+  follows the executor's site. Each atom whose end a search must find gets a 3-letter tag there. A search lands one
+  past its tag.
+- **Alphabets.** Separate letter sets are used for code arguments (A–D), binding (E F / R S), tags (G–K), labels
+  (their complements T–X) and fillers (L M), so no stray match can occur.
+- **Strand starts.** A strand's start is reached through its binding site, or by `$L`, a search for a letter that is
+  absent (smol then sets F to 0 with P = 1).
+
+**Stochastic stops.** smol's `?lab` test passes with P = (score/len)<sup>len</sup>. When R is one symbol before a
+3-letter tag, P = (2/3)<sup>3</sup> ≈ 0.30, so a single test often stops the copy early. The compiler therefore
+repeats the test (`?lab>A?lab>A…`): a false stop then needs every repeat to pass at the same R. It adds repeats until
+the chance the whole reaction is exact is at least 0.999, which took 6 or 7. That chance is computed exactly in the
+Python copy of smol, by following every branch of every `?` test and merging branches that reach the same machine
+state.
+
+**Tested in smol** (`zp21_test.py`; smol-react, mutation off):
+
+- All 40 compiled definitions and tables do exactly what their final SStr line says (`--exact-p1 --final`). This
+  includes both entries of the parasite table and all 30 designs. The Python copy of smol gives the same strands and
+  products in every case.
+- **The five self-copies, over 2000 seeds:**
+  - with the repeated tests, 1998–2000 of 2000 were exact (predicted 0.9993);
+  - with a single test, autocopyoff gave 1321/2000 (predicted 0.678), autocopyoff-run 989/2000 (0.479),
+    autocopyoff-shed 625/2000 (0.311) and shed-regrow 1374/2000 (0.678).
+
+  The predictions agree with smol to within sampling error.
+- **Reactions the plan does not mention.** In 9 designs (the regrow family, retail2, spit2 and pinch), the executor
+  also binds a copy of itself, with P = 0.55–0.70. Long runs of `=` and other opcodes are self-complementary. In 5 of
+  these the self-reaction releases a product. The plans say nothing about such reactions; they would matter on the
+  grid.
+
+**In the editor:** a *ZymeCode strands* button and a *ZymeCode* tab. They compile the definition or table at the
+cursor and show:
+
+- the strands, coloured by binding site, code, filler and tag;
+- each piece of code with what it is for;
+- the result of running the strands in the Python copy of smol, with the chance of an exact result;
+- a smol-react pairs file to download.
+
+The editor runs `zymecode_zp21.py` itself (Pyodide). The build checks that the copy is identical, and that every
+definition in the menu compiles and runs as planned (62/62).
+
+**Limits.** In a table, each molecule may execute in only one entry, and only end-of-strand copies are compiled
+there. A binding site inside a strand (a `req:` that ties `.bind` to an interior edge) is laid out with padding, but
+none of the plans needs it.
+
+<p><img src="zp21_zymecode_tab.png" alt="the ZymeCode tab for the parasite table" style="max-width:760px"></p>
+
+The compiled strands (from `data/zp21/results.json`):
+
+- **copyoff** (worked example): Y = `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` , X = `RRSSRRSSMLM`. smol: as planned
+- **replicase** (worked example): A = `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` , B = `RRSSRRSSMLM`. smol: as planned
+- **virulent** (worked example): A = `EEFFEEFF^D$TUV%}LML` , B = `RRSSRRSSMLMGHILLL`. smol: as planned
+- **parasite** (worked example): P16 = `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHJMLMGHI` , PAR = `RRSSRRSS^D$TUW%}MMM`. smol: as planned
+- **copyback** (worked example): X = `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` , Y = `RRSSRRSSMLM`. smol: as planned
+- **twocopy** (worked example): A = `EEFFEEFF^B$TUV>C$=?>A^D>B$=?>A$TUX%$TUW>B^D$TUX>C$=?>A$TUV%}LMLGHI` , B = `RRSSRRSSMLMGHJLLLGHK`. smol: as planned
+- **copyall** (worked example): A = `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` , B = `RRSSRRSSMLM`. smol: as planned
+- **recopy** (worked example): A = `EEFFEEFF^B$TUV>C$=?>A$TUV>B^D$TUW>C$=?>A}LMLGHI` , B = `RRSSRRSSMLMGHJ`. smol: as planned
+- **copycut** (worked example): A = `EEFFEEFF^B$TUV>C$=?>A$TUV%^D$TUW%}LMLGHI` , B = `RRSSRRSSMLMGHJLLL`. smol: as planned
+- **park** (worked example): A = `EEFFEEFF}LML` , B = `RRSSRRSSMLM`. smol: as planned
+- **copyoff** (design): Y = `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` , X = `RRSSRRSSMLM`. smol: as planned
+- **shed** (design): Y = `EEFFEEFF^B$TUW>C$=?>A$TUV%}LMLGHIMLMGHJ` , X = `RRSSRRSSLLL`. smol: as planned
+- **shedpart** (design): Y = `EEFFEEFF^D$TUX>B^D$TUW>C$=?>A$TUV%}LMLGHIMLMGHJ` , X = `RRSSRRSSLLLGHKMMM`. smol: as planned
+- **shedall** (design): Y = `EEFFEEFF^B$TUV>C$=?>A$L%}LMLGHI` , X = `RRSSRRSSMLM`. smol: as planned
+- **retail** (design): Y = `EEFFEEFF^D$TUV%>C$=?>A}LML` , X = `RRSSRRSSMLMGHILLL`. smol: as planned
+- **retailpart** (design): Y = `EEFFEEFF^D$TUW%>C^D$TUV>B$=?>A}LMLGHIMLM` , X = `RRSSRRSSLLLGHJMMM`. smol: as planned
+- **retail2** (design): Y = `EEFFEEFF^D$TUV%>C$=?>A^D%}LML` , X = `RRSSRRSSMLMGHILLL`. smol: as planned
+- **retailpart2** (design): Y = `EEFFEEFF^D$TUX%>C^D$TUV>B$=?>A^D$TUW%}LMLGHIMLM` , X = `RRSSRRSSLLLGHJMMMGHKLML`. smol: as planned
+- **regrow** (design): Y = `EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHI` , X = `RRSSRRSSMLMLLLGHJMMM`. smol: as planned
+- **regrow-onto** (design): Y = `EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHI` , X = `RRSSRRSSMLMLLLGHJ`. smol: as planned
+- **regrow-from** (design): Y = `EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJ` , X = `RRSSRRSSLLLMMMGHKLML`. smol: as planned
+- **regrow-over** (design): Y = `EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJLLL` , X = `RRSSRRSSMMMLMLGHKMLM`. smol: as planned
+- **inert** (design): A = `EEFFEEFF}LML` , B = `RRSSRRSSMLM`. smol: as planned
+- **copyoffpart** (design): Y = `EEFFEEFF^D$TUW>B^D$TUV>C===%}LMLGHI` , X = `RRSSRRSSMLMGHJLLLMMM`. smol: as planned
+- **graft** (design): Y = `EEFFEEFF^B$TUV>C$=?>A$TUW%}LMLGHI` , X = `RRSSRRSSMLMGHJLLL`. smol: as planned
+- **spit2** (design): Y = `EEFFEEFF^B$TUW>C===========$TUV>B===$TUW%}LMLGHIMLMLLLGHJ` , X = `RRSSRRSSMMMLML`. smol: as planned
+- **shedover** (design): Y = `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHIMLMLMLMLMLMLLL` , X = `RRSSRRSSMMM`. smol: as planned
+- **pinch** (design): Y = `EEFFEEFF^B$TUW>C===========$TUV%===}LMLGHIMLMGHJ` , X = `RRSSRRSSLLLMMMLML`. smol: as planned
+- **donateshed** (design): Y = `EEFFEEFF^D$TUW>C$=?>A$TUV%}LMLGHIMLM` , X = `RRSSRRSSLLLGHJ`. smol: as planned
+- **regrow-over-onto** (design): Y = `EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJLLL` , X = `RRSSRRSSMMMLMLGHK`. smol: as planned
+- **regrow-all** (design): Y = `EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D$L%}LMLGHIMLM` , X = `RRSSRRSSLLLMMMGHJ`. smol: as planned
+- **release** (design): Y = `EEFFEEFF$TUV%}LMLGHIMLM` , X = `RRSSRRSSLLL`. smol: as planned
+- **releaseall** (design): Y = `EEFFEEFF%}LML` , X = `RRSSRRSSMLM`. smol: as planned
+- **autocopyoff** (design): Y = `EEFFEEFF$TUV>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUV%}LMLGHI` , X = `RRSSRRSSMLM`. smol: as planned; 1999/2000 seeds exact
+- **autocopyoffpart** (design): Y = `EEFFEEFF$TUV>B$TUW>C===%}LMLGHIMLMLLLGHJ` , X = `RRSSRRSSMMM`. smol: as planned
+- **autocopyoff-run** (design): Y = `EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJ` , X = `RRSSRRSSLLL`. smol: as planned; 1998/2000 seeds exact
+- **autocopyoff-over** (design): Y = `EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJLLL` , X = `RRSSRRSSMMM`. smol: as planned; 1998/2000 seeds exact
+- **autocopyoff-shed** (design): Y = `EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$TUV%}LMLGHIMLMGHJ` , X = `RRSSRRSSLLL`. smol: as planned; 1999/2000 seeds exact
+- **shed-regrow** (design): Y = `EEFFEEFF$TUV%>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===}LMLGHIMLM` , X = `RRSSRRSSLLL`. smol: as planned; 2000/2000 seeds exact
+- **shedover-keep** (design): Y = `EEFFEEFF^B$TUV>C$=?>A$TUW%}LMLGHIMLMLMLMLMLMLMLLLL` , X = `RRSSRRSSMMMGHJ`. smol: as planned

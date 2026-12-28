@@ -16,6 +16,7 @@
     agree. Exploratory design work for the Two to Tango project (Susan Stepney's ZP Steps; ZP Step 16).
     <a href="zymeplan_definition_zp15.md">Language definition</a> ·
     <a href="../2026-12-28-zymeplan-zp16/">ZP Step 16 page</a> · <a href="../2026-12-28-zymeplan-zp17/">ZP Step 17</a> · <a href="../2026-12-28-zymeplan-zp18/">ZP Step 18</a> · <a href="../2026-12-28-zymeplan-zp19/">ZP Step 19</a> · <a href="../2026-12-28-zymeplan-zp20/">ZP Step 20</a> changes ·
+    <a href="../2026-12-28-zymeplan-zp21/">ZP Step 21</a> (the ZymeCode compiler) ·
     <a href="../2026-12-27-susan-thread-toc/">thread contents</a></p>
   <div class="bar">
     <label class="lbl" for="plan">Plan</label>
@@ -23,6 +24,7 @@
     <span id="loaded" class="lbl"></span>
     <button id="lower" title="Add a final stage with the magic moves lowered, for the definition at the cursor">Add lowered stage</button>
     <button id="newdef" title="Insert a template for a new definition after the cursor's definition">New definition</button>
+    <button id="zcode" title="Compile the definition or table at the cursor to ZymeCode: Stringmol strands that carry out its final stage">ZymeCode strands</button>
     <button id="dltext" title="the plan as plain text, laid out; it can be pasted back into the editor">Download text</button>
     <button id="dltex" title="the plan as a LaTeX tabular, to paste into a LaTeX document (needs amssymb)">Download LaTeX</button>
     <label class="lbl"><input type="checkbox" id="pretty" checked> pretty-print as you go</label>
@@ -51,11 +53,13 @@
       <button role="tab" data-tab="problems" class="on">Problems <span id="pcount" class="count"></span></button>
       <button role="tab" data-tab="state">State at cursor</button>
       <button role="tab" data-tab="typeset">Typeset</button>
+      <button role="tab" data-tab="zymecode">ZymeCode</button>
       <button role="tab" data-tab="help">Help</button>
     </div>
     <div id="tab-problems" class="tab on"></div>
     <div id="tab-state" class="tab"></div>
     <div id="tab-typeset" class="tab typeset"></div>
+    <div id="tab-zymecode" class="tab zymecode"><p class="mute">The compiler is loading.</p></div>
     <div id="tab-help" class="tab help">
       <p><b>Plans.</b> A definition is <code>name(Y, X) ≜</code> followed by stages separated by <code>⊑</code>.
         Each stage starts with its initial SStr line (no copies) and ends with an SStr line, its result. Steps go one
@@ -75,12 +79,17 @@
       <p><b>The palette</b> offers only what makes sense at the cursor: places that exist there, the lines a copy can
         make, true sem: facts. With "fill in the line" on, a copy or cleave is followed by its SStr line when there is
         only one possibility.</p>
+      <p><b>ZymeCode</b> (ZP Step 21) compiles the final stage of the definition or table at the cursor to Stringmol
+        strands: a binding site at the start of each strand, the executor's code after it, and a tag at the end of
+        each atom a search must find. The tab shows the strands, the code with what each part is for, and the result
+        of running them in a Python copy of smol's reaction (the same code is checked against the real smol-react).
+        "smol-react pairs" is a file to give to smol-react.</p>
     </div>
   </section>
 </main>
 <footer class="band foot mute">
   <p>Interpreter: <span id="ver" class="mono"></span>. Source in the tango-claude project:
-    <code>analyses/zymeplan_zp15.py</code> and <code>analyses/web/zymeplan-editor/</code>, built by
+    <code>analyses/zymeplan_zp15.py</code>, the ZymeCode compiler <code>analyses/zymecode_zp21.py</code> (<span id="zver" class="mono"></span>) and <code>analyses/web/zymeplan-editor/</code>, built by
     <code>analyses/zp16_build_editor.py</code>. Status: exploratory.</p>
 </footer>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>

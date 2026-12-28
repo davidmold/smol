@@ -1,0 +1,4264 @@
+{
+ "smol_react": "/home/davidmold/projects/smol/target/release/smol-react",
+ "nseeds": 2000,
+ "results": [
+  {
+   "group": "worked examples",
+   "name": "copyoff",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+    "X": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X.start on X): copy X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y.end (search for Y's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy X: loop to the end of X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to X^1.start (search for Y's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at X^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 56,
+     "steps_python": 56,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "worked examples",
+   "name": "replicase",
+   "kind": "definition",
+   "molecules": {
+    "A": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+    "B": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at B.start on B): copy B"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to A.end (search for A's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy B"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy B: loop to the end of B"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to B^1.start (search for A's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave A at B^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "A": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "A ⋗ B",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 56,
+     "steps_python": 56,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "A with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "B with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "B with B",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "worked examples",
+   "name": "virulent",
+   "kind": "definition",
+   "molecules": {
+    "A": "EEFFEEFF^D$TUV%}LML",
+    "B": "RRSSRRSSMLMGHILLL"
+   },
+   "code": [
+    {
+     "text": "^D",
+     "why": "toggle F to B: cleave"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to B_2.start (search for B_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave B at B_2.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "B_1": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "A ⋗ B",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 16,
+     "steps_python": 16,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^D$TUV%}LML",
+       "RRSSRRSSMLMGHI"
+      ],
+      "products": [
+       "LLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^D$TUV%}LML",
+       "RRSSRRSSMLMGHI"
+      ],
+      "products": [
+       "LLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "A with A",
+     "bind": 0.0,
+     "changed": true,
+     "steps": 2,
+     "products": [
+      "%}LML"
+     ]
+    },
+    {
+     "pair": "B with A",
+     "bind": 0.656,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "B with B",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "worked examples",
+   "name": "parasite",
+   "kind": "table",
+   "molecules": {
+    "P16": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHJMLMGHI",
+    "PAR": "RRSSRRSS^D$TUW%}MMM"
+   },
+   "code": {
+    "P16": [
+     {
+      "text": "^B",
+      "why": "toggle R (it is already at PAR.start on PAR): copy PAR"
+     },
+     {
+      "text": "$TUV",
+      "why": "F to P16.end (search for P16's end tag): for W"
+     },
+     {
+      "text": ">C",
+      "why": "W to F: copy PAR"
+     },
+     {
+      "text": "$=?>A",
+      "why": "copy PAR: loop to the end of PAR"
+     },
+     {
+      "text": "$TUV",
+      "why": "F to PAR^1.start (search for P16's end tag): cleave"
+     },
+     {
+      "text": "%",
+      "why": "cleave P16 at PAR^1.start"
+     },
+     {
+      "text": "}",
+      "why": "end of the reaction"
+     }
+    ],
+    "PAR": [
+     {
+      "text": "^D",
+      "why": "toggle F to P16: cleave"
+     },
+     {
+      "text": "$TUW",
+      "why": "F to P16_2.start (search for P16_1's end tag): cleave"
+     },
+     {
+      "text": "%",
+      "why": "cleave P16 at P16_2.start"
+     },
+     {
+      "text": "}",
+      "why": "end of the reaction"
+     }
+    ]
+   },
+   "tags": {
+    "P16:end": "GHI",
+    "P16:P16_1": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "P16 ⋗ PAR",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 80,
+     "steps_python": 80,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHJMLMGHI",
+       "RRSSRRSS^D$TUW%}MMM"
+      ],
+      "products": [
+       "RRSSRRSS^D$TUW%}MMM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHJMLMGHI",
+       "RRSSRRSS^D$TUW%}MMM"
+      ],
+      "products": [
+       "RRSSRRSS^D$TUW%}MMM"
+      ]
+     }
+    },
+    {
+     "entry": "PAR ⋗ P16",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 16,
+     "steps_python": 16,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "RRSSRRSS^D$TUW%}MMM",
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHJ"
+      ],
+      "products": [
+       "MLMGHI"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "RRSSRRSS^D$TUW%}MMM",
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHJ"
+      ],
+      "products": [
+       "MLMGHI"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "P16 with P16",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "PAR with PAR",
+     "bind": 0.0,
+     "changed": true,
+     "steps": 2,
+     "products": [
+      "%}MMM"
+     ]
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "worked examples",
+   "name": "copyback",
+   "kind": "definition",
+   "molecules": {
+    "X": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+    "Y": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at Y.start on Y): copy Y"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to X.end (search for X's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y: loop to the end of Y"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y^1.start (search for X's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at Y^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "X": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "X ⋗ Y",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 56,
+     "steps_python": 56,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "X with X",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "Y with X",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "Y with Y",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "worked examples",
+   "name": "twocopy",
+   "kind": "definition",
+   "molecules": {
+    "A": "EEFFEEFF^B$TUV>C$=?>A^D>B$=?>A$TUX%$TUW>B^D$TUX>C$=?>A$TUV%}LMLGHI",
+    "B": "RRSSRRSSMLMGHJLLLGHK"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at B_1.start on B): copy B_1 + B_2"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to A.end (search for A's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy B_1 + B_2"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy B_1 + B_2: loop to the end of B"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F (it is already at B_1.start on B): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy B_1 + B_2"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy B_1 + B_2: loop to the end of B"
+    },
+    {
+     "text": "$TUX",
+     "why": "F to B_1^2.start (search for B_2's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave A at B_1^2.start"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to B_2^1.start (search for B_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy B_2^1"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to B: for W"
+    },
+    {
+     "text": "$TUX",
+     "why": "F to B_2.end (search for B_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy B_2^1"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy B_2^1: loop to the end of A"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to B_1^1.start (search for A's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave A at B_1^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "A": "GHI",
+    "B_1": "GHJ",
+    "B_2": "GHK"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "A ⋗ B",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 186,
+     "steps_python": 186,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A^D>B$=?>A$TUX%$TUW>B^D$TUX>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLMGHJLLLGHKLLLGHK"
+      ],
+      "products": [
+       "RRSSRRSSMLMGHJLLLGHK",
+       "RRSSRRSSMLMGHJLLLGHK"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A^D>B$=?>A$TUX%$TUW>B^D$TUX>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLMGHJLLLGHKLLLGHK"
+      ],
+      "products": [
+       "RRSSRRSSMLMGHJLLLGHK",
+       "RRSSRRSSMLMGHJLLLGHK"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "A with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "B with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    },
+    {
+     "pair": "B with B",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "worked examples",
+   "name": "copyall",
+   "kind": "definition",
+   "molecules": {
+    "A": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+    "B": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at B.start on B): copy B"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to A.end (search for A's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy B"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy B: loop to the end of B"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to B^1.start (search for A's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave A at B^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "A": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "A ⋗ B",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 56,
+     "steps_python": 56,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "A with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "B with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "B with B",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "worked examples",
+   "name": "recopy",
+   "kind": "definition",
+   "molecules": {
+    "A": "EEFFEEFF^B$TUV>C$=?>A$TUV>B^D$TUW>C$=?>A}LMLGHI",
+    "B": "RRSSRRSSMLMGHJ"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at B.start on B): copy B"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to A.end (search for A's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy B"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy B: loop to the end of B"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to B^1.start (search for A's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy B^1"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to B: for W"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to B.end (search for B's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy B^1"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy B^1: loop to the end of A"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "A": "GHI",
+    "B": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "A ⋗ B",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 117,
+     "steps_python": 117,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV>B^D$TUW>C$=?>A}LMLGHIRRSSRRSSMLMGHJ",
+       "RRSSRRSSMLMGHJRRSSRRSSMLMGHJ"
+      ],
+      "products": [],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV>B^D$TUW>C$=?>A}LMLGHIRRSSRRSSMLMGHJ",
+       "RRSSRRSSMLMGHJRRSSRRSSMLMGHJ"
+      ],
+      "products": []
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "A with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "B with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 15,
+     "products": []
+    },
+    {
+     "pair": "B with B",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 15,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "worked examples",
+   "name": "copycut",
+   "kind": "definition",
+   "molecules": {
+    "A": "EEFFEEFF^B$TUV>C$=?>A$TUV%^D$TUW%}LMLGHI",
+    "B": "RRSSRRSSMLMGHJLLL"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at B_1.start on B): copy B_1 + B_2"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to A.end (search for A's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy B_1 + B_2"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy B_1 + B_2: loop to the end of B"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to B_1^1.start (search for A's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave A at B_1^1.start"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to B: cleave"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to B_2.start (search for B_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave B at B_2.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "A": "GHI",
+    "B_1": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "A ⋗ B",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 81,
+     "steps_python": 81,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%^D$TUW%}LMLGHI",
+       "RRSSRRSSMLMGHJ"
+      ],
+      "products": [
+       "RRSSRRSSMLMGHJLLL",
+       "LLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%^D$TUW%}LMLGHI",
+       "RRSSRRSSMLMGHJ"
+      ],
+      "products": [
+       "RRSSRRSSMLMGHJLLL",
+       "LLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "A with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "B with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "B with B",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "worked examples",
+   "name": "park",
+   "kind": "definition",
+   "molecules": {
+    "A": "EEFFEEFF}LML",
+    "B": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {},
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "A ⋗ B",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 9,
+     "steps_python": 9,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF}LML",
+       "RRSSRRSSMLM"
+      ],
+      "products": [],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF}LML",
+       "RRSSRRSSMLM"
+      ],
+      "products": []
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "A with A",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 1,
+     "products": []
+    },
+    {
+     "pair": "B with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "B with B",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "copyoff",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+    "X": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X.start on X): copy X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y.end (search for Y's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy X: loop to the end of X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to X^1.start (search for Y's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at X^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 56,
+     "steps_python": 56,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "shed",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUW>C$=?>A$TUV%}LMLGHIMLMGHJ",
+    "X": "RRSSRRSSLLL"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X.start on X): copy X"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy X: loop to the end of X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_2.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_2": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 56,
+     "steps_python": 56,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUW>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSLLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUW>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSLLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "shedpart",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^D$TUX>B^D$TUW>C$=?>A$TUV%}LMLGHIMLMGHJ",
+    "X": "RRSSRRSSLLLGHKMMM"
+   },
+   "code": [
+    {
+     "text": "^D",
+     "why": "toggle F to X: for R"
+    },
+    {
+     "text": "$TUX",
+     "why": "F to X_2.start (search for X_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy X_2"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to Y: for W"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_2"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy X_2: loop to the end of X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_2.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_2": "GHJ",
+    "X_1": "GHK"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 40,
+     "steps_python": 40,
+     "prob": 1.0,
+     "bind": 0.638,
+     "smol": {
+      "final": [
+       "EEFFEEFF^D$TUX>B^D$TUW>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSLLLGHKMMM"
+      ],
+      "products": [
+       "MLMGHJMMM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^D$TUX>B^D$TUW>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSLLLGHKMMM"
+      ],
+      "products": [
+       "MLMGHJMMM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 0.638,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "shedall",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUV>C$=?>A$L%}LMLGHI",
+    "X": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X.start on X): copy X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y.end (search for Y's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy X: loop to the end of X"
+    },
+    {
+     "text": "$L",
+     "why": "F to Y.start (a search that matches nothing goes to the strand's start): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 53,
+     "steps_python": 53,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "-",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "EEFFEEFF^B$TUV>C$=?>A$L%}LMLGHIRRSSRRSSMLM"
+      ],
+      "end": "active destroyed"
+     },
+     "want": {
+      "final": [
+       "-",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "EEFFEEFF^B$TUV>C$=?>A$L%}LMLGHIRRSSRRSSMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "retail",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^D$TUV%>C$=?>A}LML",
+    "X": "RRSSRRSSMLMGHILLL"
+   },
+   "code": [
+    {
+     "text": "^D",
+     "why": "toggle F to X: cleave"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to X_2.start (search for X_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at X_2.start"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y: loop to the end of Y"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "X_1": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 97,
+     "steps_python": 97,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^D$TUV%>C$=?>A}LML",
+       "RRSSRRSSMLMGHIEEFFEEFF^D$TUV%>C$=?>A}LML"
+      ],
+      "products": [
+       "LLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^D$TUV%>C$=?>A}LML",
+       "RRSSRRSSMLMGHIEEFFEEFF^D$TUV%>C$=?>A}LML"
+      ],
+      "products": [
+       "LLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.695,
+     "changed": false,
+     "steps": 29,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 0.656,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "retailpart",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^D$TUW%>C^D$TUV>B$=?>A}LMLGHIMLM",
+    "X": "RRSSRRSSLLLGHJMMM"
+   },
+   "code": [
+    {
+     "text": "^D",
+     "why": "toggle F to X: cleave"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to X_2.start (search for X_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at X_2.start"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_2"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to Y: for R"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy Y_2"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y_2: loop to the end of Y"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "X_1": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 36,
+     "steps_python": 36,
+     "prob": 1.0,
+     "bind": 0.638,
+     "smol": {
+      "final": [
+       "EEFFEEFF^D$TUW%>C^D$TUV>B$=?>A}LMLGHIMLM",
+       "RRSSRRSSLLLGHJMLM"
+      ],
+      "products": [
+       "MMM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^D$TUW%>C^D$TUV>B$=?>A}LMLGHIMLM",
+       "RRSSRRSSLLLGHJMLM"
+      ],
+      "products": [
+       "MMM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 7,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 0.638,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "retail2",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^D$TUV%>C$=?>A^D%}LML",
+    "X": "RRSSRRSSMLMGHILLL"
+   },
+   "code": [
+    {
+     "text": "^D",
+     "why": "toggle F to X: cleave"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to X_2.start (search for X_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at X_2.start"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y: loop to the end of Y"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F (it is already at Y^1.start on X): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at Y^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "X_1": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 109,
+     "steps_python": 109,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^D$TUV%>C$=?>A^D%}LML",
+       "RRSSRRSSMLMGHI"
+      ],
+      "products": [
+       "LLL",
+       "EEFFEEFF^D$TUV%>C$=?>A^D%}LML"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^D$TUV%>C$=?>A^D%}LML",
+       "RRSSRRSSMLMGHI"
+      ],
+      "products": [
+       "LLL",
+       "EEFFEEFF^D$TUV%>C$=?>A^D%}LML"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.695,
+     "changed": true,
+     "steps": 41,
+     "products": [
+      "$=?>A^D%}LML"
+     ]
+    },
+    {
+     "pair": "X with Y",
+     "bind": 0.656,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "retailpart2",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^D$TUX%>C^D$TUV>B$=?>A^D$TUW%}LMLGHIMLM",
+    "X": "RRSSRRSSLLLGHJMMMGHKLML"
+   },
+   "code": [
+    {
+     "text": "^D",
+     "why": "toggle F to X: cleave"
+    },
+    {
+     "text": "$TUX",
+     "why": "F to X_3.start (search for X_2's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at X_3.start"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_2"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to Y: for R"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy Y_2"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y_2: loop to the end of Y"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to X: cleave"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to X_2.start (search for X_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at X_2.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "X_1": "GHJ",
+    "X_2": "GHK"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 43,
+     "steps_python": 43,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^D$TUX%>C^D$TUV>B$=?>A^D$TUW%}LMLGHIMLM",
+       "RRSSRRSSLLLGHJ"
+      ],
+      "products": [
+       "LML",
+       "MMMGHKMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^D$TUX%>C^D$TUV>B$=?>A^D$TUW%}LMLGHIMLM",
+       "RRSSRRSSLLLGHJ"
+      ],
+      "products": [
+       "LML",
+       "MMMGHKMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 7,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 24,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 24,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "regrow",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHI",
+    "X": "RRSSRRSSMLMLLLGHJMMM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X_1.start on X): copy X_1"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y.end (search for Y's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_1"
+    },
+    {
+     "text": "===========",
+     "why": "copy X_1: = repeated, once per symbol"
+    },
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at Y.start on Y): copy Y + X_1^1"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to X: for W"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to X_3.start (search for X_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y + X_1^1"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y + X_1^1: loop to the end of Y"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F (it is already at Y^1.start on X): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at Y^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y": "GHI",
+    "X_2": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 231,
+     "steps_python": 231,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHIRRSSRRSSMLM",
+       "RRSSRRSSMLMLLLGHJ"
+      ],
+      "products": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHIRRSSRRSSMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHIRRSSRRSSMLM",
+       "RRSSRRSSMLMLLLGHJ"
+      ],
+      "products": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHIRRSSRRSSMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.552,
+     "changed": true,
+     "steps": 5870,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "regrow-onto",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHI",
+    "X": "RRSSRRSSMLMLLLGHJ"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X_1.start on X): copy X_1"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y.end (search for Y's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_1"
+    },
+    {
+     "text": "===========",
+     "why": "copy X_1: = repeated, once per symbol"
+    },
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at Y.start on Y): copy Y + X_1^1"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to X: for W"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to X_2.end (search for X_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y + X_1^1"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y + X_1^1: loop to the end of Y"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F (it is already at Y^1.start on X): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at Y^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y": "GHI",
+    "X_2": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 231,
+     "steps_python": 231,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHIRRSSRRSSMLM",
+       "RRSSRRSSMLMLLLGHJ"
+      ],
+      "products": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHIRRSSRRSSMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHIRRSSRRSSMLM",
+       "RRSSRRSSMLMLLLGHJ"
+      ],
+      "products": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHIRRSSRRSSMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.552,
+     "changed": true,
+     "steps": 5870,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "regrow-from",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJ",
+    "X": "RRSSRRSSLLLMMMGHKLML"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X_1.start on X): copy X_1"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_1"
+    },
+    {
+     "text": "===========",
+     "why": "copy X_1: = repeated, once per symbol"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy Y_2 + X_1^1"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to X: for W"
+    },
+    {
+     "text": "$TUX",
+     "why": "F to X_3.start (search for X_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_2 + X_1^1"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y_2 + X_1^1: loop to the end of Y"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F (it is already at Y_2^1.start on X): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at Y_2^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_2": "GHJ",
+    "X_2": "GHK"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 97,
+     "steps_python": 97,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJRRSSRRSSLLL",
+       "RRSSRRSSLLLMMMGHK"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSLLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJRRSSRRSSLLL",
+       "RRSSRRSSLLLMMMGHK"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSLLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.552,
+     "changed": true,
+     "steps": 48,
+     "products": [
+      "MLMGHJJ"
+     ]
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "regrow-over",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJLLL",
+    "X": "RRSSRRSSMMMLMLGHKMLM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X_1.start on X): copy X_1"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_3.start (search for Y_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_1"
+    },
+    {
+     "text": "===========",
+     "why": "copy X_1: = repeated, once per symbol"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy Y_2 + X_1^1"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to X: for W"
+    },
+    {
+     "text": "$TUX",
+     "why": "F to X_3.start (search for X_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_2 + X_1^1"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y_2 + X_1^1: loop to the end of Y"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F (it is already at Y_2^1.start on X): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at Y_2^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_2": "GHJ",
+    "X_2": "GHK"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 97,
+     "steps_python": 97,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJRRSSRRSSMMM",
+       "RRSSRRSSMMMLMLGHK"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSMMM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJRRSSRRSSMMM",
+       "RRSSRRSSMMMLMLGHK"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSMMM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.552,
+     "changed": true,
+     "steps": 57,
+     "products": [
+      "MLMGHJLLLL"
+     ]
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "inert",
+   "kind": "definition",
+   "molecules": {
+    "A": "EEFFEEFF}LML",
+    "B": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {},
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "A ⋗ B",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 9,
+     "steps_python": 9,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF}LML",
+       "RRSSRRSSMLM"
+      ],
+      "products": [],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF}LML",
+       "RRSSRRSSMLM"
+      ],
+      "products": []
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "A with A",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 1,
+     "products": []
+    },
+    {
+     "pair": "B with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "B with B",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "copyoffpart",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^D$TUW>B^D$TUV>C===%}LMLGHI",
+    "X": "RRSSRRSSMLMGHJLLLMMM"
+   },
+   "code": [
+    {
+     "text": "^D",
+     "why": "toggle F to X: for R"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to X_2.start (search for X_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy X_2"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to Y: for W"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y.end (search for Y's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_2"
+    },
+    {
+     "text": "===",
+     "why": "copy X_2: = repeated, once per symbol"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at X_2^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y": "GHI",
+    "X_1": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 29,
+     "steps_python": 29,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^D$TUW>B^D$TUV>C===%}LMLGHI",
+       "RRSSRRSSMLMGHJLLLMMM"
+      ],
+      "products": [
+       "LLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^D$TUW>B^D$TUV>C===%}LMLGHI",
+       "RRSSRRSSMLMGHJLLLMMM"
+      ],
+      "products": [
+       "LLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 0.656,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "graft",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUV>C$=?>A$TUW%}LMLGHI",
+    "X": "RRSSRRSSMLMGHJLLL"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X_1.start on X): copy X_1 + X_2"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y.end (search for Y's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_1 + X_2"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy X_1 + X_2: loop to the end of X"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to X_2^1.start (search for X_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at X_2^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y": "GHI",
+    "X_1": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 74,
+     "steps_python": 74,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUW%}LMLGHIRRSSRRSSMLMGHJ",
+       "RRSSRRSSMLMGHJLLL"
+      ],
+      "products": [
+       "LLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUW%}LMLGHIRRSSRRSSMLMGHJ",
+       "RRSSRRSSMLMGHJLLL"
+      ],
+      "products": [
+       "LLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "spit2",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUW>C===========$TUV>B===$TUW%}LMLGHIMLMLLLGHJ",
+    "X": "RRSSRRSSMMMLML"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X_1.start on X): copy X_1"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_3.end (search for Y_3's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_1"
+    },
+    {
+     "text": "===========",
+     "why": "copy X_1: = repeated, once per symbol"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy Y_2"
+    },
+    {
+     "text": "===",
+     "why": "copy Y_2: = repeated, once per symbol"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to X_1^1.start (search for Y_3's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at X_1^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_3": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 42,
+     "steps_python": 42,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV>B===$TUW%}LMLGHIMLMLLLGHJ",
+       "RRSSRRSSMMMLML"
+      ],
+      "products": [
+       "RRSSRRSSMMMMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV>B===$TUW%}LMLGHIMLMLLLGHJ",
+       "RRSSRRSSMMMLML"
+      ],
+      "products": [
+       "RRSSRRSSMMMMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.552,
+     "changed": true,
+     "steps": 26,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 15,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 15,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "shedover",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHIMLMLMLMLMLMLLL",
+    "X": "RRSSRRSSMMM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X.start on X): copy X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy X: loop to the end of X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to X^1.start (search for Y_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at X^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 56,
+     "steps_python": 56,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMMM"
+      ],
+      "products": [
+       "RRSSRRSSMMMLLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMMM"
+      ],
+      "products": [
+       "RRSSRRSSMMMLLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "pinch",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUW>C===========$TUV%===}LMLGHIMLMGHJ",
+    "X": "RRSSRRSSLLLMMMLML"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X_1.start on X): copy X_1"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_1"
+    },
+    {
+     "text": "===========",
+     "why": "copy X_1: = repeated, once per symbol"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_2.start"
+    },
+    {
+     "text": "===",
+     "why": "copy X_2: = repeated, once per symbol"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_2": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 36,
+     "steps_python": 36,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV%===}LMLGHIMMM",
+       "RRSSRRSSLLLMMMLML"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSLLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV%===}LMLGHIMMM",
+       "RRSSRRSSLLLMMMLML"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSLLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.552,
+     "changed": true,
+     "steps": 20,
+     "products": [
+      "MLMGHJ"
+     ]
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "donateshed",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^D$TUW>C$=?>A$TUV%}LMLGHIMLM",
+    "X": "RRSSRRSSLLLGHJ"
+   },
+   "code": [
+    {
+     "text": "^D",
+     "why": "toggle F to X: for W"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to X.end (search for X's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_1 + Y_2"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y_1 + Y_2: loop to the end of Y"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_2.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "X": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 131,
+     "steps_python": 131,
+     "prob": 1.0,
+     "bind": 0.638,
+     "smol": {
+      "final": [
+       "EEFFEEFF^D$TUW>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSLLLGHJEEFFEEFF^D$TUW>C$=?>A$TUV%}LMLGHIMLM"
+      ],
+      "products": [
+       "MLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^D$TUW>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSLLLGHJEEFFEEFF^D$TUW>C$=?>A$TUV%}LMLGHIMLM"
+      ],
+      "products": [
+       "MLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 7,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 0.638,
+     "changed": false,
+     "steps": 15,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 15,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "regrow-over-onto",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJLLL",
+    "X": "RRSSRRSSMMMLMLGHK"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X_1.start on X): copy X_1"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_3.start (search for Y_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_1"
+    },
+    {
+     "text": "===========",
+     "why": "copy X_1: = repeated, once per symbol"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy Y_2 + X_1^1"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to X: for W"
+    },
+    {
+     "text": "$TUX",
+     "why": "F to X_2.end (search for X_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_2 + X_1^1"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y_2 + X_1^1: loop to the end of Y"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F (it is already at Y_2^1.start on X): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at Y_2^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_2": "GHJ",
+    "X_2": "GHK"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 97,
+     "steps_python": 97,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJRRSSRRSSMMM",
+       "RRSSRRSSMMMLMLGHK"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSMMM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUW>C===========$TUV>B^D$TUX>C$=?>A^D%}LMLGHIMLMGHJRRSSRRSSMMM",
+       "RRSSRRSSMMMLMLGHK"
+      ],
+      "products": [
+       "MLMGHJRRSSRRSSMMM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.552,
+     "changed": true,
+     "steps": 57,
+     "products": [
+      "MLMGHJLLLL"
+     ]
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "regrow-all",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D$L%}LMLGHIMLM",
+    "X": "RRSSRRSSLLLMMMGHJ"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X_1.start on X): copy X_1"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X_1"
+    },
+    {
+     "text": "===========",
+     "why": "copy X_1: = repeated, once per symbol"
+    },
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at Y_1.start on Y): copy Y_1 + X_1^1"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to X: for W"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to X_2.end (search for X_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_1 + X_1^1"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy Y_1 + X_1^1: loop to the end of Y"
+    },
+    {
+     "text": "^D",
+     "why": "toggle F to X: cleave"
+    },
+    {
+     "text": "$L",
+     "why": "F to X_1.start (a search that matches nothing goes to the strand's start): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave X at X_1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "X_2": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 238,
+     "steps_python": 238,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D$L%}LMLGHIRRSSRRSSLLL",
+       "-"
+      ],
+      "products": [
+       "RRSSRRSSLLLMMMGHJEEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D$L%}LMLGHIRRSSRRSSLLL"
+      ],
+      "end": "passive destroyed"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D$L%}LMLGHIRRSSRRSSLLL",
+       "-"
+      ],
+      "products": [
+       "RRSSRRSSLLLMMMGHJEEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D$L%}LMLGHIRRSSRRSSLLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.552,
+     "changed": true,
+     "steps": 5864,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 18,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "release",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF$TUV%}LMLGHIMLM",
+    "X": "RRSSRRSSLLL"
+   },
+   "code": [
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_2.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 14,
+     "steps_python": 14,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF$TUV%}LMLGHI",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "MLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF$TUV%}LMLGHI",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "MLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 7,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "releaseall",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF%}LML",
+    "X": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "%",
+     "why": "cleave Y at Y.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {},
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 9,
+     "steps_python": 9,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "-",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "EEFFEEFF%}LML"
+      ],
+      "end": "active destroyed"
+     },
+     "want": {
+      "final": [
+       "-",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "EEFFEEFF%}LML"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.0,
+     "changed": true,
+     "steps": 2,
+     "products": [
+      "%}LML"
+     ]
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "autocopyoff",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF$TUV>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUV%}LMLGHI",
+    "X": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "$TUV",
+     "why": "F to Y.end (search for Y's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y"
+    },
+    {
+     "text": "$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===",
+     "why": "copy Y: loop until R reaches Y's end tag, then copy the tag (the span includes this code, so no fixed count)"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y^1.start (search for Y's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y": "GHI"
+   },
+   "notes": [
+    "a copy includes this code, so it stops at a tag; smol's ? test can pass a few symbols early, so the code repeats it 6 times; the chance the whole reaction copies exactly is 0.9993"
+   ],
+   "reps": 6,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 226,
+     "steps_python": 226,
+     "prob": 0.9993233579359728,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF$TUV>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "EEFFEEFF$TUV>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUV%}LMLGHI"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF$TUV>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "EEFFEEFF$TUV>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUV%}LMLGHI"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true,
+   "seeds": {
+    "n": 2000,
+    "exact": 1999,
+    "predicted": 0.9993233579359728
+   },
+   "seeds_reps1": {
+    "n": 2000,
+    "exact": 1321,
+    "predicted": 0.6776406035665296
+   }
+  },
+  {
+   "group": "ZPA designs",
+   "name": "autocopyoffpart",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF$TUV>B$TUW>C===%}LMLGHIMLMLLLGHJ",
+    "X": "RRSSRRSSMMM"
+   },
+   "code": [
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+    },
+    {
+     "text": ">B",
+     "why": "R to F: copy Y_2"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_3.end (search for Y_3's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_2"
+    },
+    {
+     "text": "===",
+     "why": "copy Y_2: = repeated, once per symbol"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_2^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_3": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 25,
+     "steps_python": 25,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF$TUV>B$TUW>C===%}LMLGHIMLMLLLGHJ",
+       "RRSSRRSSMMM"
+      ],
+      "products": [
+       "MLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF$TUV>B$TUW>C===%}LMLGHIMLMLLLGHJ",
+       "RRSSRRSSMMM"
+      ],
+      "products": [
+       "MLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 13,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZPA designs",
+   "name": "autocopyoff-run",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJ",
+    "X": "RRSSRRSSLLL"
+   },
+   "code": [
+    {
+     "text": "$TUW",
+     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_1 + Y_2"
+    },
+    {
+     "text": "$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===",
+     "why": "copy Y_1 + Y_2: loop until R reaches Y_2's end tag, then copy the tag (the span includes this code, so no fixed count)"
+    },
+    {
+     "text": "$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===",
+     "why": "copy Y_1^1: loop until R reaches Y_1's end tag, then copy the tag (the span includes this code, so no fixed count)"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_1^1.start (search for Y_2's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_1^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_2": "GHJ"
+   },
+   "notes": [
+    "a copy includes this code, so it stops at a tag; smol's ? test can pass a few symbols early, so the code repeats it 6 times; the chance the whole reaction copies exactly is 0.9993"
+   ],
+   "reps": 6,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 700,
+     "steps_python": 696,
+     "prob": 0.9993215290247353,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJ",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJEEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHI"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJ",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJEEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHI"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.551,
+     "changed": false,
+     "steps": 10,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true,
+   "seeds": {
+    "n": 2000,
+    "exact": 1998,
+    "predicted": 0.9993215290247353
+   },
+   "seeds_reps1": {
+    "n": 2000,
+    "exact": 989,
+    "predicted": 0.47923686181584896
+   }
+  },
+  {
+   "group": "ZPA designs",
+   "name": "autocopyoff-over",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJLLL",
+    "X": "RRSSRRSSMMM"
+   },
+   "code": [
+    {
+     "text": "$TUW",
+     "why": "F to Y_3.start (search for Y_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_1 + Y_2"
+    },
+    {
+     "text": "$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===",
+     "why": "copy Y_1 + Y_2: loop until R reaches Y_2's end tag, then copy the tag (the span includes this code, so no fixed count)"
+    },
+    {
+     "text": "$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===",
+     "why": "copy Y_1^1: loop until R reaches Y_1's end tag, then copy the tag (the span includes this code, so no fixed count)"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_1^1.start (search for Y_2's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_1^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_2": "GHJ"
+   },
+   "notes": [
+    "a copy includes this code, so it stops at a tag; smol's ? test can pass a few symbols early, so the code repeats it 6 times; the chance the whole reaction copies exactly is 0.9993"
+   ],
+   "reps": 6,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 700,
+     "steps_python": 696,
+     "prob": 0.9993215290247353,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJ",
+       "RRSSRRSSMMM"
+      ],
+      "products": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJEEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHI"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJ",
+       "RRSSRRSSMMM"
+      ],
+      "products": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHIMLMGHJEEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===$TUW%}LMLGHI"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.551,
+     "changed": false,
+     "steps": 13,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true,
+   "seeds": {
+    "n": 2000,
+    "exact": 1998,
+    "predicted": 0.9993215290247353
+   },
+   "seeds_reps1": {
+    "n": 2000,
+    "exact": 989,
+    "predicted": 0.47923686181584896
+   }
+  },
+  {
+   "group": "ZPA designs",
+   "name": "autocopyoff-shed",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$TUV%}LMLGHIMLMGHJ",
+    "X": "RRSSRRSSLLL"
+   },
+   "code": [
+    {
+     "text": "$TUW",
+     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_1 + Y_2"
+    },
+    {
+     "text": "$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===",
+     "why": "copy Y_1 + Y_2: loop until R reaches Y_2's end tag, then copy the tag (the span includes this code, so no fixed count)"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_2.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "Y_2": "GHJ"
+   },
+   "notes": [
+    "a copy includes this code, so it stops at a tag; smol's ? test can pass a few symbols early, so the code repeats it 7 times; the chance the whole reaction copies exactly is 0.9994"
+   ],
+   "reps": 7,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 268,
+     "steps_python": 264,
+     "prob": 0.9993986629619359,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$TUV%}LMLGHI",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "MLMGHJEEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$TUV%}LMLGHIMLMGHJ"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$TUV%}LMLGHI",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "MLMGHJEEFFEEFF$TUW>C$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===$TUV%}LMLGHIMLMGHJ"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 0.465,
+     "changed": false,
+     "steps": 10,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true,
+   "seeds": {
+    "n": 2000,
+    "exact": 1999,
+    "predicted": 0.9993986629619359
+   },
+   "seeds_reps1": {
+    "n": 2000,
+    "exact": 625,
+    "predicted": 0.31117038830643784
+   }
+  },
+  {
+   "group": "ZPA designs",
+   "name": "shed-regrow",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF$TUV%>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===}LMLGHIMLM",
+    "X": "RRSSRRSSLLL"
+   },
+   "code": [
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_2.start"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy Y_1"
+    },
+    {
+     "text": "$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===",
+     "why": "copy Y_1: loop until R reaches Y_1's end tag, then copy the tag (the span includes this code, so no fixed count)"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI"
+   },
+   "notes": [
+    "a copy includes this code, so it stops at a tag; smol's ? test can pass a few symbols early, so the code repeats it 6 times; the chance the whole reaction copies exactly is 0.9993"
+   ],
+   "reps": 6,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 210,
+     "steps_python": 210,
+     "prob": 0.9993233579359728,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF$TUV%>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===}LMLGHIEEFFEEFF$TUV%>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===}LMLGHI",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "MLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF$TUV%>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===}LMLGHIEEFFEEFF$TUV%>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===}LMLGHI",
+       "RRSSRRSSLLL"
+      ],
+      "products": [
+       "MLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 7,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true,
+   "seeds": {
+    "n": 2000,
+    "exact": 2000,
+    "predicted": 0.9993233579359728
+   },
+   "seeds_reps1": {
+    "n": 2000,
+    "exact": 1374,
+    "predicted": 0.6776406035665296
+   }
+  },
+  {
+   "group": "ZPA designs",
+   "name": "shedover-keep",
+   "kind": "definition",
+   "molecules": {
+    "Y": "EEFFEEFF^B$TUV>C$=?>A$TUW%}LMLGHIMLMLMLMLMLMLMLLLL",
+    "X": "RRSSRRSSMMMGHJ"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at X.start on X): copy X"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to Y_2.start (search for Y_1's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy X"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy X: loop to the end of X"
+    },
+    {
+     "text": "$TUW",
+     "why": "F to Y_3.start (search for X's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave Y at Y_3.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "Y_1": "GHI",
+    "X": "GHJ"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "Y ⋗ X",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 65,
+     "steps_python": 65,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUW%}LMLGHIRRSSRRSSMMMGHJ",
+       "RRSSRRSSMMMGHJ"
+      ],
+      "products": [
+       "LLL"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUW%}LMLGHIRRSSRRSSMMMGHJ",
+       "RRSSRRSSMMMGHJ"
+      ],
+      "products": [
+       "LLL"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "Y with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 21,
+     "products": []
+    },
+    {
+     "pair": "X with Y",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 15,
+     "products": []
+    },
+    {
+     "pair": "X with X",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 15,
+     "products": []
+    }
+   ],
+   "ok": true
+  }
+ ]
+}

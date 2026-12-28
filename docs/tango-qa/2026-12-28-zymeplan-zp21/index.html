@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 21: The ZymeCode compiler, tested in smol, and in the editor</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 21: The ZymeCode compiler, tested in smol, and in the editor</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 21:20 UTC</p>
+<blockquote>[2026-12-28 21:20 UTC] Susan Stepney: Step ZP21. Compiler
+
+Moving on...
+
+1. Write a compiler from ZymePlan, the final correct stage, to ZymeCode, a pair of strands that implement the stage, or a set of strands that implement a multiple reaction table.  These strands need to be designed to incorporate the relevant binding sites and search templates that establish the requirements and implement the F pointer search-based moves.  The strands should be implemented in the simplest way possible (eg, no swapping back and forth between strands that is not specifically needed). 
+
+2. Test the compiler by running the outputs from the various plans in smol. 
+
+3. Port the compiler to the web app.
+Include an option in the web app that gives the relevant ZymeCode strands.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 21:20 UTC; reply 2026-12-28 21:20 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>A compiler from a ZymePlan final stage (or a table) to Stringmol strands: binding sites, code that moves each pointer only when a copy or cleave needs it, and search tags. All 40 compiled plans do exactly what their final SStr line says in the real smol-react; the self-copies stop at a tag with a repeated test, exact in 1998–2000 of 2000 seeds. The editor has a ZymeCode tab.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 21: the ZymeCode compiler is done, tested in smol, and in the editor.</strong> All exploratory.</p>
+<p><strong>1. The compiler</strong> (<code>analyses/zymecode_zp21.py</code>) compiles the final stage of a definition, or each X ⋗ Y entry of a table. It works towards each copy and cleave instead of translating step by step. Before each one, it puts R, W or F there with the cheapest opcodes:</p>
+<ul>
+<li>nothing, if the pointer is already there;</li>
+<li>a toggle, if the pointer's remembered place on the other strand is right;</li>
+<li>otherwise <code>$label</code> (with <code>^D</code> first if F must change strands), then <code>&gt;B</code> or <code>&gt;C</code>.
+So a pointer never moves or switches strands unless the next copy or cleave needs it.</li>
+</ul>
+<p>How it compiles copies:</p>
+<ul>
+<li>a copy to the end of R's strand: <code>$=?&gt;A</code> (exact);</li>
+<li>a copy that stops inside a strand: unrolled <code>=</code>, one per symbol (exact), with fillers padded to meet the plan's length conditions, e.g. |X| = |Y₂|;</li>
+<li>a copy that includes the code itself: a tag-stop loop plus <code>===</code> for the tag, as in Simon's replicase.</li>
+</ul>
+<p>How it lays out the strands:</p>
+<ul>
+<li>each strand starts with an 8-letter binding site (<code>EEFFEEFF</code> / <code>RRSSRRSS</code>); they tie, so the initiator executes, as ⋗ says;</li>
+<li>the executor's code comes next;</li>
+<li>there is a 3-letter tag at the end of each atom that a search must find;</li>
+<li>code arguments, binding sites, tags, labels and fillers use separate letter sets.</li>
+</ul>
+<p>For example, copyoff compiles to Y = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHI</code> and X = <code>RRSSRRSSMLM</code>. The parasite table gives P16 = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHJMLMGHI</code> and PAR = <code>RRSSRRSS^D$TUW%}MMM</code>.</p>
+<p><strong>One finding about the chemistry.</strong> A <code>?tag</code> stop test can pass early: one symbol before a 3-letter tag, P = (2/3)³ ≈ 0.30. So the compiler repeats the test (<code>?lab&gt;A?lab&gt;A…</code>). It adds repeats until the reaction is exact with chance ≥ 0.999, which took 6 or 7. It computes that chance exactly, by following every branch of every <code>?</code> test.</p>
+<p><strong>2. Tested in the real smol-react</strong> (<code>zp21_test.py</code>, mutation off):</p>
+<ul>
+<li>All 40 compiled plans (11 worked examples including both parasite entries, plus the 30 designs) do exactly what their final SStr line says. The Python copy of smol agrees in every case.</li>
+<li>The 5 self-copies were exact in 1998–2000 of 2000 seeds (predicted 0.9993).</li>
+<li>With a single stop test they score 1321, 989, 625 and 1374 out of 2000, against predicted 0.678, 0.479, 0.311 and 0.678. That is within sampling error.</li>
+<li>Not in the plans: in 9 designs (the regrow family, retail2, spit2, pinch), the executor also binds a copy of itself (P 0.55–0.70), because runs of <code>=</code> are self-complementary. In 5 of those this releases a product. That would matter on the grid.</li>
+</ul>
+<p><strong>3. In the editor:</strong> a <em>ZymeCode strands</em> button and a <em>ZymeCode</em> tab, for the definition or table at the cursor. They show:</p>
+<ul>
+<li>the strands, coloured by part;</li>
+<li>each piece of code with its purpose;</li>
+<li>the Python-smol result, with the chance of an exact result;</li>
+<li>a smol-react pairs file to download.
+The browser runs the same <code>zymecode_zp21.py</code>. The build checks that the copy is identical, and that all 62 definitions in the menu compile and run as planned.</li>
+</ul>
+<p><strong>Limits:</strong> in a table, each molecule may execute in only one entry, and only end-of-strand copies are compiled there.</p>
+<p>Editor: https://davidmold.github.io/smol/tango-qa/zymeplan-editor/
+Step page, with every compiled strand: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp21/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymecode_zp21.py"><code>zymecode_zp21.py</code></a>, <a href="zp21_test.py"><code>zp21_test.py</code></a>, <a href="results.json"><code>results.json</code></a>, <a href="zp21_zymecode_tab.png"><code>zp21_zymecode_tab.png</code></a>, <a href="app.js"><code>app.js</code></a>, <a href="index.html"><code>index.html</code></a>, <a href="zp16_build_editor.py"><code>zp16_build_editor.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 21: the ZymeCode compiler</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work: a compiler from a ZymePlan final stage to Stringmol strands, checked in
+the real smol.</p>
+<p><strong>The compiler</strong> (<code>zymecode_zp21.py</code>) takes the final stage of a definition, or every X ⋗ Y entry of a table. It
+works towards each copy and cleave, rather than translating each step:</p>
+<ul>
+<li>Before a copy it puts R and W where the stage says, and before a cleave it puts F there. It uses the cheapest
+  opcodes: nothing if the pointer is already there; a toggle (<code>^B</code>, <code>^C</code>, <code>^D</code>) if the pointer's remembered place on
+  the other strand is right; otherwise a search (<code>$</code> + label, after <code>^D</code> if F must change strands) and then <code>&gt;B</code> or
+  <code>&gt;C</code>. So a pointer moves, or changes strands, only when the next copy or cleave needs it.</li>
+<li><strong>A copy to the end of R's strand</strong> is smol's loop <code>$=?&gt;A</code>. It is exact for any length.</li>
+<li><strong>A copy that stops inside a strand</strong> is unrolled: one <code>=</code> per symbol. It is exact for the lengths the compiler
+  chose, and the length conditions the plan derives (such as |X| = |Y<sub>2</sub>|) are met by padding the fillers.</li>
+<li><strong>A copy that includes the code itself</strong> (the autocopyoff family) cannot be counted. It loops until R reaches a tag,
+  <code>$=?lab&gt;A</code>, and then copies the tag with <code>===</code>, as Simon's replicase does.</li>
+<li><strong>Strand layout.</strong> Each strand has a binding site at its start (8 letters: <code>EEFFEEFF</code> and its complement
+  <code>RRSSRRSS</code>). Both sites start at index 0, so binding ties and the initiator executes, as X ⋗ Y says. The code
+  follows the executor's site. Each atom whose end a search must find gets a 3-letter tag there. A search lands one
+  past its tag.</li>
+<li><strong>Alphabets.</strong> Separate letter sets are used for code arguments (A–D), binding (E F / R S), tags (G–K), labels
+  (their complements T–X) and fillers (L M), so no stray match can occur.</li>
+<li><strong>Strand starts.</strong> A strand's start is reached through its binding site, or by <code>$L</code>, a search for a letter that is
+  absent (smol then sets F to 0 with P = 1).</li>
+</ul>
+<p><strong>Stochastic stops.</strong> smol's <code>?lab</code> test passes with P = (score/len)<sup>len</sup>. When R is one symbol before a
+3-letter tag, P = (2/3)<sup>3</sup> ≈ 0.30, so a single test often stops the copy early. The compiler therefore
+repeats the test (<code>?lab&gt;A?lab&gt;A…</code>): a false stop then needs every repeat to pass at the same R. It adds repeats until
+the chance the whole reaction is exact is at least 0.999, which took 6 or 7. That chance is computed exactly in the
+Python copy of smol, by following every branch of every <code>?</code> test and merging branches that reach the same machine
+state.</p>
+<p><strong>Tested in smol</strong> (<code>zp21_test.py</code>; smol-react, mutation off):</p>
+<ul>
+<li>All 40 compiled definitions and tables do exactly what their final SStr line says (<code>--exact-p1 --final</code>). This
+  includes both entries of the parasite table and all 30 designs. The Python copy of smol gives the same strands and
+  products in every case.</li>
+<li><strong>The five self-copies, over 2000 seeds:</strong></li>
+<li>with the repeated tests, 1998–2000 of 2000 were exact (predicted 0.9993);</li>
+<li>with a single test, autocopyoff gave 1321/2000 (predicted 0.678), autocopyoff-run 989/2000 (0.479),
+    autocopyoff-shed 625/2000 (0.311) and shed-regrow 1374/2000 (0.678).</li>
+</ul>
+<p>The predictions agree with smol to within sampling error.
+- <strong>Reactions the plan does not mention.</strong> In 9 designs (the regrow family, retail2, spit2 and pinch), the executor
+  also binds a copy of itself, with P = 0.55–0.70. Long runs of <code>=</code> and other opcodes are self-complementary. In 5 of
+  these the self-reaction releases a product. The plans say nothing about such reactions; they would matter on the
+  grid.</p>
+<p><strong>In the editor:</strong> a <em>ZymeCode strands</em> button and a <em>ZymeCode</em> tab. They compile the definition or table at the
+cursor and show:</p>
+<ul>
+<li>the strands, coloured by binding site, code, filler and tag;</li>
+<li>each piece of code with what it is for;</li>
+<li>the result of running the strands in the Python copy of smol, with the chance of an exact result;</li>
+<li>a smol-react pairs file to download.</li>
+</ul>
+<p>The editor runs <code>zymecode_zp21.py</code> itself (Pyodide). The build checks that the copy is identical, and that every
+definition in the menu compiles and runs as planned (62/62).</p>
+<p><strong>Limits.</strong> In a table, each molecule may execute in only one entry, and only end-of-strand copies are compiled
+there. A binding site inside a strand (a <code>req:</code> that ties <code>.bind</code> to an interior edge) is laid out with padding, but
+none of the plans needs it.</p>
+<p><img src="zp21_zymecode_tab.png" alt="the ZymeCode tab for the parasite table" style="max-width:760px"></p>
+
+<p>The compiled strands (from <code>data/zp21/results.json</code>):</p>
+<ul>
+<li><strong>copyoff</strong> (worked example): Y = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHI</code> , X = <code>RRSSRRSSMLM</code>. smol: as planned</li>
+<li><strong>replicase</strong> (worked example): A = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHI</code> , B = <code>RRSSRRSSMLM</code>. smol: as planned</li>
+<li><strong>virulent</strong> (worked example): A = <code>EEFFEEFF^D$TUV%}LML</code> , B = <code>RRSSRRSSMLMGHILLL</code>. smol: as planned</li>
+<li><strong>parasite</strong> (worked example): P16 = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHJMLMGHI</code> , PAR = <code>RRSSRRSS^D$TUW%}MMM</code>. smol: as planned</li>
+<li><strong>copyback</strong> (worked example): X = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHI</code> , Y = <code>RRSSRRSSMLM</code>. smol: as planned</li>
+<li><strong>twocopy</strong> (worked example): A = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A^D&gt;B$=?&gt;A$TUX%$TUW&gt;B^D$TUX&gt;C$=?&gt;A$TUV%}LMLGHI</code> , B = <code>RRSSRRSSMLMGHJLLLGHK</code>. smol: as planned</li>
+<li><strong>copyall</strong> (worked example): A = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHI</code> , B = <code>RRSSRRSSMLM</code>. smol: as planned</li>
+<li><strong>recopy</strong> (worked example): A = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV&gt;B^D$TUW&gt;C$=?&gt;A}LMLGHI</code> , B = <code>RRSSRRSSMLMGHJ</code>. smol: as planned</li>
+<li><strong>copycut</strong> (worked example): A = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%^D$TUW%}LMLGHI</code> , B = <code>RRSSRRSSMLMGHJLLL</code>. smol: as planned</li>
+<li><strong>park</strong> (worked example): A = <code>EEFFEEFF}LML</code> , B = <code>RRSSRRSSMLM</code>. smol: as planned</li>
+<li><strong>copyoff</strong> (design): Y = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHI</code> , X = <code>RRSSRRSSMLM</code>. smol: as planned</li>
+<li><strong>shed</strong> (design): Y = <code>EEFFEEFF^B$TUW&gt;C$=?&gt;A$TUV%}LMLGHIMLMGHJ</code> , X = <code>RRSSRRSSLLL</code>. smol: as planned</li>
+<li><strong>shedpart</strong> (design): Y = <code>EEFFEEFF^D$TUX&gt;B^D$TUW&gt;C$=?&gt;A$TUV%}LMLGHIMLMGHJ</code> , X = <code>RRSSRRSSLLLGHKMMM</code>. smol: as planned</li>
+<li><strong>shedall</strong> (design): Y = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$L%}LMLGHI</code> , X = <code>RRSSRRSSMLM</code>. smol: as planned</li>
+<li><strong>retail</strong> (design): Y = <code>EEFFEEFF^D$TUV%&gt;C$=?&gt;A}LML</code> , X = <code>RRSSRRSSMLMGHILLL</code>. smol: as planned</li>
+<li><strong>retailpart</strong> (design): Y = <code>EEFFEEFF^D$TUW%&gt;C^D$TUV&gt;B$=?&gt;A}LMLGHIMLM</code> , X = <code>RRSSRRSSLLLGHJMMM</code>. smol: as planned</li>
+<li><strong>retail2</strong> (design): Y = <code>EEFFEEFF^D$TUV%&gt;C$=?&gt;A^D%}LML</code> , X = <code>RRSSRRSSMLMGHILLL</code>. smol: as planned</li>
+<li><strong>retailpart2</strong> (design): Y = <code>EEFFEEFF^D$TUX%&gt;C^D$TUV&gt;B$=?&gt;A^D$TUW%}LMLGHIMLM</code> , X = <code>RRSSRRSSLLLGHJMMMGHKLML</code>. smol: as planned</li>
+<li><strong>regrow</strong> (design): Y = <code>EEFFEEFF^B$TUV&gt;C===========^B^D$TUW&gt;C$=?&gt;A^D%}LMLGHI</code> , X = <code>RRSSRRSSMLMLLLGHJMMM</code>. smol: as planned</li>
+<li><strong>regrow-onto</strong> (design): Y = <code>EEFFEEFF^B$TUV&gt;C===========^B^D$TUW&gt;C$=?&gt;A^D%}LMLGHI</code> , X = <code>RRSSRRSSMLMLLLGHJ</code>. smol: as planned</li>
+<li><strong>regrow-from</strong> (design): Y = <code>EEFFEEFF^B$TUW&gt;C===========$TUV&gt;B^D$TUX&gt;C$=?&gt;A^D%}LMLGHIMLMGHJ</code> , X = <code>RRSSRRSSLLLMMMGHKLML</code>. smol: as planned</li>
+<li><strong>regrow-over</strong> (design): Y = <code>EEFFEEFF^B$TUW&gt;C===========$TUV&gt;B^D$TUX&gt;C$=?&gt;A^D%}LMLGHIMLMGHJLLL</code> , X = <code>RRSSRRSSMMMLMLGHKMLM</code>. smol: as planned</li>
+<li><strong>inert</strong> (design): A = <code>EEFFEEFF}LML</code> , B = <code>RRSSRRSSMLM</code>. smol: as planned</li>
+<li><strong>copyoffpart</strong> (design): Y = <code>EEFFEEFF^D$TUW&gt;B^D$TUV&gt;C===%}LMLGHI</code> , X = <code>RRSSRRSSMLMGHJLLLMMM</code>. smol: as planned</li>
+<li><strong>graft</strong> (design): Y = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUW%}LMLGHI</code> , X = <code>RRSSRRSSMLMGHJLLL</code>. smol: as planned</li>
+<li><strong>spit2</strong> (design): Y = <code>EEFFEEFF^B$TUW&gt;C===========$TUV&gt;B===$TUW%}LMLGHIMLMLLLGHJ</code> , X = <code>RRSSRRSSMMMLML</code>. smol: as planned</li>
+<li><strong>shedover</strong> (design): Y = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHIMLMLMLMLMLMLLL</code> , X = <code>RRSSRRSSMMM</code>. smol: as planned</li>
+<li><strong>pinch</strong> (design): Y = <code>EEFFEEFF^B$TUW&gt;C===========$TUV%===}LMLGHIMLMGHJ</code> , X = <code>RRSSRRSSLLLMMMLML</code>. smol: as planned</li>
+<li><strong>donateshed</strong> (design): Y = <code>EEFFEEFF^D$TUW&gt;C$=?&gt;A$TUV%}LMLGHIMLM</code> , X = <code>RRSSRRSSLLLGHJ</code>. smol: as planned</li>
+<li><strong>regrow-over-onto</strong> (design): Y = <code>EEFFEEFF^B$TUW&gt;C===========$TUV&gt;B^D$TUX&gt;C$=?&gt;A^D%}LMLGHIMLMGHJLLL</code> , X = <code>RRSSRRSSMMMLMLGHK</code>. smol: as planned</li>
+<li><strong>regrow-all</strong> (design): Y = <code>EEFFEEFF^B$TUV&gt;C===========^B^D$TUW&gt;C$=?&gt;A^D$L%}LMLGHIMLM</code> , X = <code>RRSSRRSSLLLMMMGHJ</code>. smol: as planned</li>
+<li><strong>release</strong> (design): Y = <code>EEFFEEFF$TUV%}LMLGHIMLM</code> , X = <code>RRSSRRSSLLL</code>. smol: as planned</li>
+<li><strong>releaseall</strong> (design): Y = <code>EEFFEEFF%}LML</code> , X = <code>RRSSRRSSMLM</code>. smol: as planned</li>
+<li><strong>autocopyoff</strong> (design): Y = <code>EEFFEEFF$TUV&gt;C$=?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A===$TUV%}LMLGHI</code> , X = <code>RRSSRRSSMLM</code>. smol: as planned; 1999/2000 seeds exact</li>
+<li><strong>autocopyoffpart</strong> (design): Y = <code>EEFFEEFF$TUV&gt;B$TUW&gt;C===%}LMLGHIMLMLLLGHJ</code> , X = <code>RRSSRRSSMMM</code>. smol: as planned</li>
+<li><strong>autocopyoff-run</strong> (design): Y = <code>EEFFEEFF$TUW&gt;C$=?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A===$=?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A===$TUW%}LMLGHIMLMGHJ</code> , X = <code>RRSSRRSSLLL</code>. smol: as planned; 1998/2000 seeds exact</li>
+<li><strong>autocopyoff-over</strong> (design): Y = <code>EEFFEEFF$TUW&gt;C$=?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A===$=?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A===$TUW%}LMLGHIMLMGHJLLL</code> , X = <code>RRSSRRSSMMM</code>. smol: as planned; 1998/2000 seeds exact</li>
+<li><strong>autocopyoff-shed</strong> (design): Y = <code>EEFFEEFF$TUW&gt;C$=?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A?TUW&gt;A===$TUV%}LMLGHIMLMGHJ</code> , X = <code>RRSSRRSSLLL</code>. smol: as planned; 1999/2000 seeds exact</li>
+<li><strong>shed-regrow</strong> (design): Y = <code>EEFFEEFF$TUV%&gt;C$=?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A?TUV&gt;A===}LMLGHIMLM</code> , X = <code>RRSSRRSSLLL</code>. smol: as planned; 2000/2000 seeds exact</li>
+<li><strong>shedover-keep</strong> (design): Y = <code>EEFFEEFF^B$TUV&gt;C$=?&gt;A$TUW%}LMLGHIMLMLMLMLMLMLMLLLL</code> , X = <code>RRSSRRSSMMMGHJ</code>. smol: as planned</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zymecode_zp21.py</code>, <code>analyses/zp21_test.py</code>, <code>analyses/zp16_build_editor.py</code>.</p>
+</main></body></html>

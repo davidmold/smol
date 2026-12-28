@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const ed = $("ed"), hl = $("hl"), gutter = $("gutter");
 const LH = 21;
 let Z = null, PLANS = [], lastIssues = [], stateTimer = null, checkTimer = null, curState = null;
+let ZC = null, zcKey = "";               // the ZymeCode compiler (ZP Step 21) and what it last compiled
 
 // ---------------------------------------------------------------- highlighting (display only)
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -67,6 +68,10 @@ async function loadInterpreter() {
     py.FS.writeFile("zymeplan_zp15.py", src);
     py.runPython("import sys; sys.path.insert(0, '.')");
     Z = py.pyimport("zymeplan_zp15");
+    const zsrc = await (await fetch("zymecode_zp21.py", { cache: "no-cache" })).text();   // ZP Step 21
+    py.FS.writeFile("zymecode_zp21.py", zsrc);
+    ZC = py.pyimport("zymecode_zp21");
+    $("zver").textContent = ZC.VERSION;
     $("status").textContent = "Interpreter ready.";
     $("status").className = "status ok";
     ed.value = laid(ed.value).text; ed.setSelectionRange(0, 0); ed.scrollTop = 0; fmtLine = 1;
@@ -123,6 +128,7 @@ function state() {
   curState = s;
   showState(s, line);
   palette(s, line);
+  if ($("tab-zymecode").classList.contains("on")) zymecode();
 }
 
 const ptrSpan = (X) => `<span class="ptr${X}">${X}</span>`;
@@ -322,6 +328,68 @@ function download(name, type, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// ---------------------------------------------------------------- ZymeCode (ZP Step 21)
+// The definition or table the cursor is in (the nearest one starting above it), else the plan's first one.
+function defAtCursor() {
+  const lines = ed.value.split("\n");
+  const re = /^(?:table\s+([a-z][a-z0-9-]*)|([a-z][a-z0-9-]*)\s*(?:\([^)]*\))?\s*≜)/;
+  for (let i = caretLine() - 1; i >= 0; i--) {
+    const m = (lines[i] || "").match(re);
+    if (m) return m[1] || m[2];
+  }
+  const m = ed.value.match(new RegExp(re.source, "m"));
+  return m ? (m[1] || m[2]) : null;
+}
+
+const PART = { bind: "binding site", code: "code", fill: "filler", tag: "tag" };
+
+function strandHtml(atoms) {
+  return atoms.map((a) => `<span class="zatom" title="${esc(a.atom)}">` +
+    a.parts.map(([k, t]) => `<span class="z${k}" title="${esc(a.atom)}: ${PART[k]}">${esc(t)}</span>`).join("") +
+    `</span>`).join("");
+}
+
+function zymecode(force) {
+  const box = $("tab-zymecode");
+  if (!ZC) { box.innerHTML = `<p class="mute">The compiler is loading.</p>`; return; }
+  const name = defAtCursor();
+  if (!name) { box.innerHTML = `<p class="mute">Put the cursor in a definition or a table.</p>`; return; }
+  const key = name + "\u0000" + ed.value;
+  if (key === zcKey && !force) return;
+  zcKey = key;
+  const r = JSON.parse(ZC.web_compile(ed.value, name));
+  if (!r.ok) {
+    box.innerHTML = `<h2 class="sec">ZymeCode for ${esc(name)}</h2><div class="prob dynamic"><span class="k">cannot compile</span>${esc(r.error)}</div>`;
+    return;
+  }
+  let h = `<h2 class="sec">ZymeCode for ${esc(name)}</h2>`;
+  const allOk = r.entries.every((e) => e.ok);
+  h += `<p class="${allOk ? "okmsg" : "zbad"}">${allOk ? "Run in the Python copy of smol, the strands do what the final SStr line says" : "The strands do not do what the final SStr line says"}` +
+    r.entries.map((e) => (r.entries.length > 1 ? ` (${esc(e.entry)}: ${e.ok ? "yes" : "no"})` : "")).join("") + `.</p>`;
+  h += `<div class="zlegend"><span class="zbind">binding site</span> <span class="zcode">code</span> <span class="zfill">filler</span> <span class="ztag">tag</span> <span class="mute">(a thin line between atoms; hover for names)</span></div>`;
+  for (const [m, atoms] of Object.entries(r.parts)) {
+    h += `<div class="zmol"><span class="lab">${esc(m)}</span><span class="zstr mono">${strandHtml(atoms)}</span><span class="mute">${r.molecules[m].length} symbols</span></div>`;
+  }
+  for (const [m, ops] of Object.entries(r.codes)) {
+    h += `<h2 class="sec">${esc(m)}'s code</h2><table class="zops">` +
+      ops.map((o) => `<tr><td class="mono">${esc(o.text)}</td><td>${esc(o.why)}</td></tr>`).join("") + `</table>`;
+  }
+  for (const e of r.entries) {
+    const pr = e.prob >= 0.99995 ? "1" : e.prob.toFixed(4);
+    h += `<h2 class="sec">${esc(e.entry)}</h2><ul class="zres">
+      <li>binding P = ${e.bind.toFixed(3)}; ${e.active === "x" ? "the initiator executes" : "<b>the partner executes</b>"}; ${e.steps} steps; ${esc(e.end)}</li>
+      <li>chance it gives exactly the planned result: ${pr}${e.branches ? ` (every branch of its ? tests followed: ${e.branches} states)` : ""}</li>
+      <li>strands after: ${e.final.map((x) => `<span class="mono">${esc(x)}</span>`).join(" , ")}</li>
+      <li>products: ${e.products.length ? e.products.map((x) => `<span class="mono">${esc(x)}</span>`).join(" , ") : "none"}</li>
+      ${e.ok ? "" : `<li class="zbad">planned: ${e.want.final.map(esc).join(" , ")}; products ${e.want.products.map(esc).join(" , ") || "none"}</li>`}</ul>`;
+  }
+  if (r.notes.length) h += `<h2 class="sec">Notes</h2><ul>` + r.notes.map((n) => `<li>${esc(n)}</li>`).join("") + `</ul>`;
+  h += `<h2 class="sec">smol-react pairs</h2><pre class="mono zpairs">${esc(r.pairs)}</pre>
+    <button id="zdl">Download pairs file</button> <span class="mute">run: smol-react zymecode.${esc(name)}.txt 20000 --final</span>`;
+  box.innerHTML = h;
+  $("zdl").onclick = () => download(`zymecode.${name.replace(/[^A-Za-z0-9_-]/g, "_")}.txt`, "text/plain", r.pairs);
+}
+
 // ---------------------------------------------------------------- wiring
 // A newly loaded plan: laid out before it is shown, and a fresh start for undo.
 function setText(t) {
@@ -390,7 +458,9 @@ async function init() {
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+    if (b.dataset.tab === "zymecode") zymecode();
   }));
+  $("zcode").onclick = () => document.querySelector('.tabs button[data-tab="zymecode"]').click();
   $("lower").onclick = () => {
     if (!Z || !curState || !curState.ok) return;
     const name = curState.definition.includes("⋗") ? null : curState.definition;
