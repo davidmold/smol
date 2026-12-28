@@ -1,6 +1,6 @@
 {
  "interpreter": "zymeplan_zp15.py (ZP Step 15)",
- "sha256": "f15cdb6a8794b43d287bfb768c38c01d2072f0749507a71721bde84744b7dc81",
+ "sha256": "4f59551f2d609f536a537d19b859600444ca344a7d82e0537cbeff98f06af36c",
  "built": "2026-12-28",
  "plans": [
   {
@@ -225,19 +225,19 @@
   },
   {
    "group": "With an error (from zp15_errors.py)",
-   "name": "implementable: the worked examples before lowering (final stages with high-level moves)",
-   "text": "%-- implementable: the worked examples before lowering (final stages with high-level moves)\n%-- Put the cursor in a definition and press 'Add lowered stage'.\n\nvirulent ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> B_1.end               %-- Par cuts P16 just past WWRE\n    cleave\n  { A , B_1 , B_2 }\n\n-- a copy of a copy\nrecopy ≜\n  { A , B }\n  { A+B^1 , B+B^{1,1} }\n⊑\n  { A , B }\n    W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n    W -> B.end ; R -> B^1.start ; copy to B^1.end\n  { A+B^1 , B+B^{1,1} }\n\n-- pointer to pointer, and toggle there and back\npark ≜\n  { A , B }\n    F -> B.end ; R -> F\n  { sem: R @ B.end }\n    F -> A.start ; toggle F\n  { sem: F @ B.end }\n    toggle F\n  { sem: F @ A.start }\n  { A , B }\n"
+   "name": "implementation: the worked examples before lowering (final stages with high-level moves)",
+   "text": "%-- implementation: the worked examples before lowering (final stages with high-level moves)\n%-- Put the cursor in a definition and press 'Add lowered stage'.\n\nvirulent ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> B_1.end               %-- Par cuts P16 just past WWRE\n    cleave\n  { A , B_1 , B_2 }\n\n-- a copy of a copy\nrecopy ≜\n  { A , B }\n  { A+B^1 , B+B^{1,1} }\n⊑\n  { A , B }\n    W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n    W -> B.end ; R -> B^1.start ; copy to B^1.end\n  { A+B^1 , B+B^{1,1} }\n\n-- pointer to pointer, and toggle there and back\npark ≜\n  { A , B }\n    F -> B.end ; R -> F\n  { sem: R @ B.end }\n    F -> A.start ; toggle F\n  { sem: F @ B.end }\n    toggle F\n  { sem: F @ A.start }\n  { A , B }\n"
   },
   {
    "group": "With an error (from zp15_errors.py)",
-   "name": "implementable: a move of F to another pointer",
-   "text": "%-- implementable: a move of F to another pointer\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    F -> W                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+   "name": "implementation: a move of F to another pointer",
+   "text": "%-- implementation: a move of F to another pointer\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    F -> W                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
   }
  ],
  "expected": {
   "new plan (an empty editor)": {},
   "new plan from a template": {
-   "implementable": 1
+   "implementation": 1
   },
   "copyoff, Susan's four stages": {},
   "the parasite pair, with its table": {},
@@ -325,12 +325,12 @@
   "refinement: a specification the plan does not meet": {
    "refinement": 3
   },
-  "implementable: the worked examples before lowering (final stages with high-level moves)": {
-   "implementable": 7
+  "implementation: the worked examples before lowering (final stages with high-level moves)": {
+   "implementation": 7
   },
-  "implementable: a move of F to another pointer": {
+  "implementation: a move of F to another pointer": {
    "dynamic": 1,
-   "implementable": 1
+   "implementation": 1
   }
  }
 }

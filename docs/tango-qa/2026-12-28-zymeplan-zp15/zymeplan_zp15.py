@@ -16,7 +16,7 @@ Checks, in order, with the kind of each problem found:
                   sites to atom edges (or must hold); no step after the reaction has ended
   refinement      every stage starts and ends with the specification's lines, and keeps the lines of the stage
                   before it, in order
-  implementable   the final stage of each chain uses only what Stringmol can do (src/reaction.rs): F is moved by
+  implementation  the final stage of each chain uses only what Stringmol can do (src/reaction.rs): F is moved by
                   a search ($), which looks only on F's own strand; R and W move only to F (>); a pointer can
                   toggle (^); copy, cleave. A direct move of R or W to a place, a move of F to the other strand,
                   or a move to another pointer than F is "magic" there. A suggested lowering is given.
@@ -894,13 +894,13 @@ def check_chain(chain, strands, defs, where):
         acts = [s for s in last["steps"] if s["kind"] not in ("sstr", "sem", "req")]
         ls = [s["strands"] for s in last["steps"] if s["kind"] == "sstr"]
         if not acts and any(l != ls[0] for l in ls):
-            issues.append(Issue("implementable", f"{where}, final stage: it has no actions, only SStr lines (a "
+            issues.append(Issue("implementation", f"{where}, final stage: it has no actions, only SStr lines (a "
                                 "specification or design), so there is nothing for Stringmol to carry out",
                                 last["line"], fix="refine it (⊑) to a stage of actions: pointer moves, toggles, "
                                                   "copies and cleaves"))
         for k, why, low in magic(last, strands):
             fix = ("lower it to: " + " ; ".join(step_text(x) for x in low)) if low else None
-            issues.append(Issue("implementable", f"{where}, final stage: {why}", last["steps"][k]["line"], fix=fix))
+            issues.append(Issue("implementation", f"{where}, final stage: {why}", last["steps"][k]["line"], fix=fix))
     return issues, out
 
 

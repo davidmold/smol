@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 23: The problem kind is renamed: implementation</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 23: The problem kind is renamed: implementation</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 22:15 UTC</p>
+<blockquote>[2026-12-28 22:15 UTC] Susan Stepney: The problem now appears correctly, but the tag naming the type of problem is confusing -- it appears to be saying it *is* implementable (so not a problem!).  Change the name of the problem from &quot;implementable&quot; to &quot;implementation&quot; -- the problem is not one of being implementable, it is one of *not* being implementable -- so it is an *implementation* problem.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 22:15 UTC; reply 2026-12-28 22:16 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>A final stage that Stringmol cannot carry out is now an "implementation" problem (it was labelled "implementable", which read as if it were not a problem).</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 23: done.</strong> The problem kind is now <strong>implementation</strong>, so the tag reads IMPLEMENTATION.</p>
+<p>I changed it everywhere it appears:</p>
+<ul>
+<li>the interpreter (<code>zymeplan_zp15.py</code>), including the list of checks at its head;</li>
+<li>the editor's help text and the colour rule for that kind of problem;</li>
+<li>the names of the error cases in the Plan menu, e.g. "implementation: a move of F to another pointer".</li>
+</ul>
+<p>When there are no problems, the Problems tab still says "every final stage is implementable", because that is then true.</p>
+<p><strong>Checks:</strong></p>
+<ul>
+<li>Your ZP22 case (copyoff cut down to its specification and design) now shows the IMPLEMENTATION tag in the browser.</li>
+<li>The editor's copy of the interpreter is identical to the stand-alone one.</li>
+<li>Layout and LaTeX are unchanged for 46/46 plans, and ZymeCode still compiles 62/62.</li>
+</ul>
+<p>Editor: https://davidmold.github.io/smol/tango-qa/zymeplan-editor/ (reload to pick up the change)
+Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp23/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>, <a href="zp15_errors.py"><code>zp15_errors.py</code></a>, <a href="app.css"><code>app.css</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 23: the problem kind is renamed "implementation"</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work.</p>
+<ul>
+<li>Susan pointed out that the tag on the problem read "implementable". That seems to say the stage <em>is</em>
+  implementable, so not a problem. The problem is that the stage is <em>not</em> implementable, so it is now an
+  <strong>implementation</strong> problem.</li>
+<li>The change is in <code>zymeplan_zp15.py</code> (the problem kind, and its entry in the list of checks), in the editor's help
+  text and problem colour, and in the error cases in the menu (<code>zp15_errors.py</code>).</li>
+<li>The wording "every final stage is implementable" stays when there are no problems, because there it is true.</li>
+<li>Checks:</li>
+<li>the editor copy of the interpreter is identical;</li>
+<li>layout and LaTeX are unchanged for 46/46 plans;</li>
+<li>ZymeCode still compiles 62/62;</li>
+<li>in the browser, Susan's ZP22 case now shows the tag IMPLEMENTATION.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zymeplan_zp15.py</code>, <code>analyses/zp15_errors.py</code>.</p>
+</main></body></html>

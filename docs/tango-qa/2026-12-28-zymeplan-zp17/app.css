@@ -73,7 +73,7 @@ button:disabled{opacity:.5;cursor:default}
 .prob{border-left:3px solid var(--err);padding:4px 8px;margin:0 0 8px;cursor:pointer;font-size:14px}
 .prob:hover{background:var(--panel)}
 .prob .k{font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase;margin-right:6px}
-.prob.implementable{border-color:var(--warn)}
+.prob.implementation{border-color:var(--warn)}
 .prob .fix{color:var(--mute);display:block;margin-top:2px}
 .prob .ln{color:var(--mute);font-size:12px}
 .okmsg{color:var(--ok);font-weight:600}

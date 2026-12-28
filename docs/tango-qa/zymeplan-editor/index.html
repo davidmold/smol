@@ -74,7 +74,7 @@
         <code>copy to B.end</code>, <code>copy</code>, <code>cleave</code>, <code>skip</code>.</p>
       <p><b>Checks.</b> syntax; static (names, the initial line, an SStr line after every copy and cleave); dynamic
         (symbolic execution); refinement (every stage meets the specification and keeps the earlier stage's lines);
-        implementable (the final stage uses only what Stringmol's opcodes can do: F moves by a search on its own
+        implementation (a problem if the final stage does not use only what Stringmol's opcodes can do: F moves by a search on its own
         strand, R and W move only to F, any pointer can toggle).</p>
       <p><b>The palette</b> offers only what makes sense at the cursor: places that exist there, the lines a copy can
         make, true sem: facts. With "fill in the line" on, a copy or cleave is followed by its SStr line when there is

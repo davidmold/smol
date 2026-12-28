@@ -65,8 +65,8 @@ CASES = [
      "⊑ { Y , X }\n  { X^1+Y , X }                %-- design"),
     ("refinement", "a specification the plan does not meet", EX,
      "recopy ≜\n  { A , B }\n  { A+B^1 , B+B^{1,1} }", "recopy ≜\n  { A , B }\n  { A+B^1 , B+B^1 }"),
-    ("implementable", "the worked examples before lowering (final stages with high-level moves)", SRC, None, None),
-    ("implementable", "a move of F to another pointer", EX, "  W -> F                       %-- W at Y.end",
+    ("implementation", "the worked examples before lowering (final stages with high-level moves)", SRC, None, None),
+    ("implementation", "a move of F to another pointer", EX, "  W -> F                       %-- W at Y.end",
      "  F -> W                       %-- W at Y.end"),
 ]
 
@@ -108,7 +108,7 @@ if __name__ == "__main__":
           "Made by `zp15_errors.py` with the ZP15 interpreter `zymeplan_zp15.py` (exploratory design work). The unchanged "
           f"plans pass with no problems: `zymeplan_examples_zp15.txt` (11 chains) and `zp15_designs.txt` (30 chains).",
           "Each case below makes one small change to a plan and shows what the interpreter says. Kinds of problem: "
-          "syntax, static, dynamic (symbolic execution), refinement, implementable (the final stage).\n"]
+          "syntax, static, dynamic (symbolic execution), refinement, implementation (the final stage is not implementable).\n"]
     for c in out:
         body = [f"<b>{H.escape(c['kind'])}: {H.escape(c['what'])}</b>"]
         if c["old"] is not None:

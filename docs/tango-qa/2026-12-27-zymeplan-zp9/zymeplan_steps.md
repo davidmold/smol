@@ -1165,3 +1165,19 @@ Susan, 28 Dec 2026. Exploratory design work.
   - ZymeCode still compiles 62/62 menu definitions.
   - In the browser, Susan's case now shows: "copyoff, final stage: it has no actions, only SStr lines (a
     specification or design), so there is nothing for Stringmol to carry out".
+
+## ZP Step 23: the problem kind is renamed "implementation"
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- Susan pointed out that the tag on the problem read "implementable". That seems to say the stage *is*
+  implementable, so not a problem. The problem is that the stage is *not* implementable, so it is now an
+  **implementation** problem.
+- The change is in `zymeplan_zp15.py` (the problem kind, and its entry in the list of checks), in the editor's help
+  text and problem colour, and in the error cases in the menu (`zp15_errors.py`).
+- The wording "every final stage is implementable" stays when there are no problems, because there it is true.
+- Checks:
+  - the editor copy of the interpreter is identical;
+  - layout and LaTeX are unchanged for 46/46 plans;
+  - ZymeCode still compiles 62/62;
+  - in the browser, Susan's ZP22 case now shows the tag IMPLEMENTATION.
