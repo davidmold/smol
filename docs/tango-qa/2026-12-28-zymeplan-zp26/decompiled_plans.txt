@@ -1,0 +1,2045 @@
+-- ZP Step 26 (Susan Stepney, 28 Dec 2026; exploratory): plans decompiled by zymedecode_zp26.py from orig 2222
+-- strands (data/orig2222_examples.json). One definition per ordered pair (x initiates with y).
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>$VB^BC$=?>$B%O
+%-- B = $=?>$VB^BC$=?>$B%O
+selfrep-a-aa ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    R -> A.end                     %-- the 18 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    F -> A.end                     %-- $VB
+    toggle R
+    copy to B.end                  %-- the 18 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    F -> A.end                     %-- $VB
+    toggle R
+    copy to B.end                  %-- the 18 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 18 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+
+table selfrep-a-aa-self
+  M ⋗ M ≜ selfrep-a-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = ^=?==?>UTBJC^BQ$=?A>^$BB%O
+%-- B = ^=?==?>UTBJC^BQ$=?A>^$BB%O
+selfrep-b-aa ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    R -> A.end                     %-- the 26 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    toggle R
+    copy to B.end                  %-- the 26 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    F -> B^1.start                 %-- $BB
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    toggle F
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 26 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    toggle F
+    F -> B^1.start                 %-- $BB
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 26 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $BB
+    cleave
+  { A , B , B^1 }
+
+table selfrep-b-aa-self
+  M ⋗ M ≜ selfrep-b-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = =^=?>DD?M=BP^B$=?>$LU%}Y
+%-- B = =^=?>DD?M=BP^B$=?>$LU%}Y
+selfrep-c-aa ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    R -> A.end                     %-- the 24 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    toggle R
+    copy to B.end                  %-- the 24 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $LU
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 24 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $LU
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 24 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $LU
+    cleave
+  { A , B , B^1 }
+
+table selfrep-c-aa-self
+  M ⋗ M ≜ selfrep-c-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>$VB^BC$=?>$B%O
+%-- B = $=K>$VA^BC
+repl2-a-ab ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    R -> A.end                     %-- the 18 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    F -> A.end                     %-- $VB
+    toggle R
+    copy to B.end                  %-- the 10 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    F -> A.end                     %-- $VB
+    toggle R
+    copy to B.end                  %-- the 10 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 10 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = =^=?>DD?M=BP^B$=?>$LU%}Y
+%-- B = =^=?>DD?M=BP^B
+repl2-b-ab ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    R -> A.end                     %-- the 24 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    toggle R
+    copy to B.end                  %-- the 14 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $LU
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 14 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $LU
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 14 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $LU
+    cleave
+  { A , B , B^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = =^=?>DD?M=BP^B
+%-- B = =^=?>DD?M=BP^B$=?>$LU%}Y
+repl2-b-ba ≜
+  { A , B }
+  { A , B }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    R -> A.end                     %-- the 14 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    toggle R
+  { A , B }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle R
+  { A , B }
+⊑
+  { A , B }
+  { A , B }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = =^=?>DD?M=BP^B
+%-- B = =^=?>DD?M=BP^B
+repl2-b-bb ≜
+  { A , B }
+  { A , B }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    R -> A.end                     %-- the 14 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    toggle R
+  { A , B }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle R
+  { A , B }
+⊑
+  { A , B }
+  { A , B }
+
+table repl2-b-bb-self
+  M ⋗ M ≜ repl2-b-bb
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>$U^ANO$=?>$A^BA$=?>$$BU%O
+%-- B = $=?>$U^ANO$=?>$A^BA$=?>$$BU%O
+%-- A_1 = $=?>$U^ANO + A_2 = $=?>$A^BA + A_3 = $=?> + A_4 = $$BU%O
+%-- B_1 = $=?>$U^ANO + B_2 = $=?>$A^BA + B_3 = $=?> + B_4 = $$BU%O
+repl2-c-aa ≜
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+  { A_1 , B_1+B_2+B_3+B_4 , A_2+A_3+A_4 }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    R -> A_4.end                   %-- the 10 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_4.end
+    F -> A_4.start                 %-- $  (F to the $ itself)
+    F -> A_2.start                 %-- $BU
+    cleave
+  { A_1 , B_1+B_2+B_3+B_4 , A_2+A_3+A_4 }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    F -> A_4.end
+    R -> F
+    F -> A_4.end
+    W -> F
+    F -> A_4.start                 %-- $  (F to the $ itself)
+    F -> A_2.start                 %-- $BU
+    cleave
+  { A_1 , B_1+B_2+B_3+B_4 , A_2+A_3+A_4 }
+⊑
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    F -> A_2.start                 %-- $BU
+    cleave
+  { A_1 , B_1+B_2+B_3+B_4 , A_2+A_3+A_4 }
+
+table repl2-c-aa-self
+  M ⋗ M ≜ repl2-c-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>$U^ANO$=?>$A^BA$=?>$$BU%O
+%-- B = $=?>$A^BA$=?>$$BU%O
+%-- A_1 = $=?>$U^ANO + A_2 = $=?>$A^BA + A_3 = $=?> + A_4 = $$BU%O
+repl2-c-ab ≜
+  { A_1+A_2+A_3+A_4 , B }
+  { A_1 , B , A_2+A_3+A_4 }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B }
+    R -> A_4.end                   %-- the 10 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_4.end
+    F -> A_4.start                 %-- $  (F to the $ itself)
+    F -> A_2.start                 %-- $BU
+    cleave
+  { A_1 , B , A_2+A_3+A_4 }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B }
+    F -> A_4.end
+    R -> F
+    F -> A_4.end
+    W -> F
+    F -> A_4.start                 %-- $  (F to the $ itself)
+    F -> A_2.start                 %-- $BU
+    cleave
+  { A_1 , B , A_2+A_3+A_4 }
+⊑
+  { A_1+A_2+A_3+A_4 , B }
+    F -> A_2.start                 %-- $BU
+    cleave
+  { A_1 , B , A_2+A_3+A_4 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>$U^ANO$=?>$A^BA$=?>$$BU%O
+%-- B = $=?>$A^BA$=?>$$BU%O
+%-- A_1 = $=?>$U^ANO + A_2 = $=?>$A^BA + A_3 = $=?> + A_4 = $$BU%O
+repl2-c-ba ≜
+  { A_1+A_2+A_3+A_4 , B }
+  { A_1 , B , A_2+A_3+A_4 }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B }
+    R -> A_4.end                   %-- the 10 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_4.end
+    F -> A_4.start                 %-- $  (F to the $ itself)
+    F -> A_2.start                 %-- $BU
+    cleave
+  { A_1 , B , A_2+A_3+A_4 }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B }
+    F -> A_4.end
+    R -> F
+    F -> A_4.end
+    W -> F
+    F -> A_4.start                 %-- $  (F to the $ itself)
+    F -> A_2.start                 %-- $BU
+    cleave
+  { A_1 , B , A_2+A_3+A_4 }
+⊑
+  { A_1+A_2+A_3+A_4 , B }
+    F -> A_2.start                 %-- $BU
+    cleave
+  { A_1 , B , A_2+A_3+A_4 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>$A^BA$=?>$$BU%O
+%-- B = $=?>$A^BA$=?>$$BU%O
+%-- A_1 = $=?>$A^BA + A_2 = $=?> + A_3 = $$BU%O
+%-- B_1 = $=?>$A^BA + B_2 = $=?> + B_3 = $$BU%O
+repl2-c-bb ≜
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+⊑
+  { req: A.bind = A_2.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+    R -> A_3.end                   %-- the 10 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_3.end
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_3.end                   %-- $BU
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+⊑
+  { req: A.bind = A_2.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+    F -> A_3.end
+    R -> F
+    F -> A_3.end
+    W -> F
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_3.end                   %-- $BU
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+⊑
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+
+table repl2-c-bb-self
+  M ⋗ M ≜ repl2-c-bb
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO
+%-- B = $EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO
+%-- A_1 = $EB + A_2 = ^$B%>C$==?>GCQDO + A_3 = $RO + A_4 = $EB^$B%>C$==?>GCQDO
+%-- B_1 = $EB + B_2 = ^$B%>C$==?>GCQDO + B_3 = $RO + B_4 = $EB^$B%>C$==?>GCQDO
+repl1-a-aa ≜
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+  { A_1+A_2+A_3+A_4 , B_1+B_2+A_3^1+A_4^1 , B_3+B_4 }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    toggle F
+    F -> B_3.start                 %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B_1+B_2 , B_3+B_4 }
+    W -> F
+    copy to A_4.end                %-- the 22 = of a copy loop
+  { A_1+A_2+A_3+A_4 , B_1+B_2+A_3^1+A_4^1 , B_3+B_4 }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    F -> A_2.start                 %-- $RO
+    F -> A_4.start                 %-- $EB
+    toggle F
+    F -> B_3.start                 %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B_1+B_2 , B_3+B_4 }
+    W -> F
+    copy to A_4.end                %-- the 22 = of a copy loop
+  { A_1+A_2+A_3+A_4 , B_1+B_2+A_3^1+A_4^1 , B_3+B_4 }
+
+table repl1-a-aa-self
+  M ⋗ M ≜ repl1-a-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO
+%-- B = $RO
+%-- A_1 = $EB + A_2 = ^$B%>C$==?>GCQDO$RO + A_3 = $EB^$B%>C + A_4 = $==?>GCQDO
+repl1-a-ab ≜
+  { A_1+A_2+A_3+A_4 , B }
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B }
+    toggle F
+    F -> B.end                     %-- $B
+    W -> F
+    copy to A_4.end                %-- the 41 = of a copy loop
+  { A_1+A_2+A_3+A_4 , B+A_1^1+A_2^1+A_3^1+A_4^1 }
+    F -> A_1^1.start               %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B }
+    F -> A_3.start                 %-- $EB
+    toggle F
+    F -> B.end                     %-- $B
+    W -> F
+    copy to A_4.end                %-- the 41 = of a copy loop
+  { A_1+A_2+A_3+A_4 , B+A_1^1+A_2^1+A_3^1+A_4^1 }
+    toggle F                       %-- F changes strand
+    F -> A_2.start                 %-- $RO
+    F -> A_3.start                 %-- $EB
+    toggle F
+    F -> A_1^1.start               %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+    W -> F
+    toggle F                       %-- F changes strand
+    F -> A_4.start                 %-- $  (F to the $ itself)
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $RO
+%-- B = $EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO
+repl1-a-ba ≜
+  { A , B }
+  { A , B }
+⊑
+  { A , B }
+  { A , B }
+⊑
+  { A , B }
+    F -> A.start                   %-- $RO
+  { A , B }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $RO
+%-- B = $RO
+repl1-a-bb ≜
+  { A , B }
+  { A , B }
+⊑
+  { A , B }
+  { A , B }
+⊑
+  { A , B }
+    F -> A.start                   %-- $RO
+  { A , B }
+
+table repl1-a-bb-self
+  M ⋗ M ≜ repl1-a-bb
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU
+%-- B = HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU
+%-- A_1 = H + A_2 = HHR?UYFWJJJRJ + A_3 = UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH + A_4 = U
+%-- B_1 = H + B_2 = HHR?UYFWJJJRJ + B_3 = UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH + B_4 = U
+repl1-b-aa ≜
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    F -> A_4.start                 %-- $BLUBO
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_4.start                 %-- $BLUBO
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 42 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_3^1+B_1^{1,1} }
+    F -> A_3^1.start               %-- $DBLUO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_3.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    F -> A_4.start                 %-- $BLUBO
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_4.start                 %-- $BLUBO
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 42 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_3^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_3^1.start               %-- $DBLUO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_3^1+B_1^{1,1} }
+
+table repl1-b-aa-self
+  M ⋗ M ≜ repl1-b-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU
+%-- B = UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH
+%-- A_1 = HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH + A_2 = U
+%-- B_1 = U + B_2 = UVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH
+repl1-b-ab ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_2.start                 %-- $BLUBO
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+B_1^1 , B_1+B_2 }
+    F -> B_2.end                   %-- $BLUBO
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 56 = of a copy loop
+  { A_1+B_1^1 , B_1+B_2+A_1^1+B_1^{1,1} }
+    F -> A_1^1.start               %-- $DBLUO
+    cleave
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_2.start                 %-- $BLUBO
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+B_1^1 , B_1+B_2 }
+    F -> B_2.end                   %-- $BLUBO
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 56 = of a copy loop
+  { A_1+B_1^1 , B_1+B_2+A_1^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_1^1.start               %-- $DBLUO
+    cleave
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU
+%-- B = UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH
+%-- A_1 = HHHR?UYFWJJJRJUUVDGHLSWXRE$BLU + A_2 = BO^B>C$^=?>$DBLUO%}OY$OYHU
+repl1-b-ba ≜
+  { A_1+A_2 , B }
+  { A_1+A_2 , B }
+⊑
+  { A_1+A_2 , B }
+  { A_1+A_2 , B }
+⊑
+  { A_1+A_2 , B }
+    F -> A_2.start                 %-- $OYHU
+  { A_1+A_2 , B }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH
+%-- B = UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH
+%-- A_1 = UUVDGHLSWXRE$BLU + A_2 = BO^B>C$^=?>$DBLUO%}OY$OYH
+%-- B_1 = UUVDGHLSWXRE$BLU + B_2 = BO^B>C$^=?>$DBLUO%}OY$OYH
+repl1-b-bb ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+B_2 }
+⊑
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+B_2 }
+⊑
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_2.start                 %-- $OYH
+  { A_1+A_2 , B_1+B_2 }
+
+table repl1-b-bb-self
+  M ⋗ M ≜ repl1-b-bb
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = U?IRVOHJVO^$B%>C$=?Q>
+%-- B = U?IRVOHJVO^$B%>C$=?Q>
+%-- A_1 = U?IRVO + A_2 = HJVO^$B%>C$=?Q>
+%-- B_1 = U?IRVO + B_2 = HJVO^$B%>C$=?Q>
+repl1-c-aa ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑
+  { req: A.bind = A_2.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2 , B_1+B_2 }
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A_1+A_2 , B_1 , B_2 }
+    W -> F
+    copy to A_2.end                %-- the 15 = of a copy loop
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+
+table repl1-c-aa-self
+  M ⋗ M ≜ repl1-c-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = U?IRVOHJVO^$B%>C$=?Q>
+%-- B = HJVOU?IRVOHJVO^$B%>C$=?Q>
+%-- B_1 = HJVO + B_2 = U?IRVOHJVO^$B%>C$=?Q>
+repl1-c-ab ≜
+  { A , B_1+B_2 }
+  { A , B_1+A^1 , B_2 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B_1+B_2 }
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A , B_1 , B_2 }
+    W -> F
+    copy to A.end                  %-- the 21 = of a copy loop
+  { A , B_1+A^1 , B_2 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = U?IRVOHJVO^$B%>C$=?Q>
+%-- B = HJVOU?IRVOHJVO^$B%>C$=?Q>
+%-- A_1 = U?IRVO + A_2 = HJVO^$B%>C$=?Q>
+%-- B_1 = HJVO + B_2 = U?IRVOHJVO^$B%>C$=?Q>
+repl1-c-ba ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑
+  { req: A.bind = A_2.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2 , B_1+B_2 }
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A_1+A_2 , B_1 , B_2 }
+    W -> F
+    copy to A_2.end                %-- the 15 = of a copy loop
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = HJVOU?IRVOHJVO^$B%>C$=?Q>
+%-- B = HJVOU?IRVOHJVO^$B%>C$=?Q>
+%-- A_1 = HJVO + A_2 = U?IRVOHJVO^$B%>C$=?Q>
+%-- B_1 = HJVO + B_2 = U?IRVOHJVO^$B%>C$=?Q>
+repl1-c-bb ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑
+  { req: A.bind = A_2.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2 , B_1+B_2 }
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A_1+A_2 , B_1 , B_2 }
+    W -> F
+    copy to A_2.end                %-- the 21 = of a copy loop
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+
+table repl1-c-bb-self
+  M ⋗ M ≜ repl1-c-bb
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?DDBB%O
+%-- B = $=?DDBB%O
+%-- A_1 = $ + A_2 = =?DDBB%O
+%-- B_1 = $ + B_2 = =?DDBB%O
+jumper1-a-aa ≜
+  { A_1+A_2 , B_1+B_2 }
+  { ⊥ , B_1+B_2 , A_1+A_2 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_1.start                 %-- $  (F to the $ itself)
+    R -> A_2.start                 %-- the 1 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_2.start
+    F -> A_1.start                 %-- (F is still where the copy loop left it)
+    cleave
+  { ⊥ , B_1+B_2 , A_1+A_2 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_1.start                 %-- $  (F to the $ itself)
+    F -> A_2.start
+    R -> F
+    F -> A_2.start
+    W -> F
+    F -> A_1.start                 %-- (F is still where the copy loop left it)
+    cleave
+  { ⊥ , B_1+B_2 , A_1+A_2 }
+⊑
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_1.start                 %-- (F is still where the copy loop left it)
+    cleave
+  { ⊥ , B_1+B_2 , A_1+A_2 }
+
+table jumper1-a-aa-self
+  M ⋗ M ≜ jumper1-a-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = %$=?>$U^^ZBC>B^C$=?>D$LUOI%OY
+%-- B = %$=?>$U^^ZBC>B^C$=?>D$LUOI%OY
+jumper1-b-aa ≜
+  { A , B }
+  { ⊥ , B , A }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    cleave
+  { ⊥ , B , A }
+
+table jumper1-b-aa-self
+  M ⋗ M ≜ jumper1-b-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = %$=?>$U^^ZBC>B^C$=?>D$LUOI%OY
+%-- B = %$=?>$U^^ZCC>B^C$=?>D$LUOI%OY
+jumper1-b-ab ≜
+  { A , B }
+  { ⊥ , B , A }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    cleave
+  { ⊥ , B , A }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = %$=?>$U^^ZCC>B^C$=?>D$LUOI%OY
+%-- B = %$=?>$U^^ZBC>B^C$=?>D$LUOI%OY
+jumper1-b-ba ≜
+  { A , B }
+  { ⊥ , B , A }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    cleave
+  { ⊥ , B , A }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = %$=?>$U^^ZCC>B^C$=?>D$LUOI%OY
+%-- B = %$=?>$U^^ZCC>B^C$=?>D$LUOI%OY
+jumper1-b-bb ≜
+  { A , B }
+  { ⊥ , B , A }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    cleave
+  { ⊥ , B , A }
+
+table jumper1-b-bb-self
+  M ⋗ M ≜ jumper1-b-bb
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = >$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>
+%-- B = >$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>
+%-- A_1 = > + A_2 = $ + A_3 = $$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y + A_4 = >
+%-- B_1 = > + B_2 = $ + B_3 = $$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y + B_4 = >
+jumper2-a-aa ≜
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    F -> A_4.start                 %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_4.start                 %-- $LMVCA
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_4.start                 %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_3.start                 %-- $  (F to the $ itself)
+    F -> B_4.start                 %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+
+table jumper2-a-aa-self
+  M ⋗ M ≜ jumper2-a-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = >$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>
+%-- B = >$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- A_1 = > + A_2 = $ + A_3 = $$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y + A_4 = >
+%-- B_1 = > + B_2 = $ + B_3 = $$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+jumper2-a-ab ≜
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3 }
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3 }
+    F -> A_4.start                 %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 }
+    F -> B_3.end                   %-- $LMVCA
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3 }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_4.start                 %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_3.start                 %-- $  (F to the $ itself)
+    F -> B_3.end                   %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = >$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- B = >$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>
+%-- A_1 = > + A_2 = $ + A_3 = $$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- B_1 = > + B_2 = $ + B_3 = $$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y + B_4 = >
+jumper2-a-ba ≜
+  { A_1+A_2+A_3 , B_1+B_2+B_3+B_4 }
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3 , B_1+B_2+B_3+B_4 }
+    F -> A_3.end                   %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_4.start                 %-- $LMVCA
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3 , B_1+B_2+B_3+B_4 }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_3.end                   %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_3.start                 %-- $  (F to the $ itself)
+    F -> B_4.start                 %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = >$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- B = >$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- A_1 = > + A_2 = $ + A_3 = $$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- B_1 = > + B_2 = $ + B_3 = $$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+jumper2-a-bb ≜
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+    F -> A_3.end                   %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 }
+    F -> B_3.end                   %-- $LMVCA
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_3.end                   %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_3.start                 %-- $  (F to the $ itself)
+    F -> B_3.end                   %-- $LMVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+
+table jumper2-a-bb-self
+  M ⋗ M ≜ jumper2-a-bb
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>$VB^BC$=?>$B%O
+%-- B = $=?>D^ZC$=?R$VA^BC$=?F>$B%O
+mutual-a-ab ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    R -> A.end                     %-- the 18 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    F -> A.end                     %-- $VB
+    toggle R
+    copy to B.end                  %-- the 27 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    F -> A.end                     %-- $VB
+    toggle R
+    copy to B.end                  %-- the 27 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 27 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>D^ZC$=?R$VA^BC$=?F>$B%O
+%-- B = $=?>$VB^BC$=?>$B%O
+%-- A_1 = $=?>D^ZC + A_2 = $=?R$VA^BC$=?F>$B%O
+mutual-a-ba ≜
+  { A_1+A_2 , B }
+  { A_1+A_2 , B , B^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A_1+A_2 , B }
+    R -> A_2.end                   %-- the 27 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_2.end
+    toggle F
+    toggle F                       %-- F changes strand
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    toggle R
+    copy to B.end                  %-- the 18 = of a copy loop
+  { A_1+A_2+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A_1+A_2 , B , B^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A_1+A_2 , B }
+    F -> A_2.end
+    R -> F
+    F -> A_2.end
+    W -> F
+    toggle F
+    toggle F                       %-- F changes strand
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    toggle R
+    copy to B.end                  %-- the 18 = of a copy loop
+  { A_1+A_2+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A_1+A_2 , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A_1+A_2 , B }
+    F -> A_2.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 18 = of a copy loop
+  { A_1+A_2+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A_1+A_2 , B , B^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>D^ZC$=?R$VA^BC$=?F>$B%O
+%-- B = $=?>D^ZC$=?R$VA^BC$=?F>$B%O
+%-- A_1 = $=?>D^ZC + A_2 = $=?R$VA^BC$=?F>$B%O
+%-- B_1 = $=?>D^ZC + B_2 = $=?R$VA^BC$=?F>$B%O
+mutual-a-bb ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+B_2 , B_1^1+B_2^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2 , B_1+B_2 }
+    R -> A_2.end                   %-- the 27 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_2.end
+    toggle F
+    toggle F                       %-- F changes strand
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    toggle R
+    copy to B_2.end                %-- the 27 = of a copy loop
+  { A_1+A_2+B_1^1+B_2^1 , B_1+B_2 }
+    F -> B_1^1.start               %-- $B
+    cleave
+  { A_1+A_2 , B_1+B_2 , B_1^1+B_2^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_2.end
+    R -> F
+    F -> A_2.end
+    W -> F
+    toggle F
+    toggle F                       %-- F changes strand
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    toggle R
+    copy to B_2.end                %-- the 27 = of a copy loop
+  { A_1+A_2+B_1^1+B_2^1 , B_1+B_2 }
+    F -> B_1^1.start               %-- $B
+    cleave
+  { A_1+A_2 , B_1+B_2 , B_1^1+B_2^1 }
+⊑
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_2.end
+    W -> F
+    toggle R
+    copy to B_2.end                %-- the 27 = of a copy loop
+  { A_1+A_2+B_1^1+B_2^1 , B_1+B_2 }
+    F -> B_1^1.start               %-- $B
+    cleave
+  { A_1+A_2 , B_1+B_2 , B_1^1+B_2^1 }
+
+table mutual-a-bb-self
+  M ⋗ M ≜ mutual-a-bb
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = ^=?>UDN=?>UNTBBJ^B$=?L>^$B%TBG%O
+%-- B = ^=?>UDN=?>UNTBBJ^B$=?L>^$B%TBG%O
+mutual-b-aa ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    R -> A.end                     %-- the 32 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    toggle R
+    copy to B.end                  %-- the 32 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    toggle F
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 32 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    toggle F
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 32 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+
+table mutual-b-aa-self
+  M ⋗ M ≜ mutual-b-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = ^=?>UDN=?>UNTBBJ^B$=?L>^$B%TBG%O
+%-- B = ^=?==?>VM$B^B$=?K>^$BTB%O
+mutual-b-ab ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    R -> A.end                     %-- the 32 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    F -> B.end                     %-- $B
+    toggle R
+    copy to B.end                  %-- the 25 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    F -> B^1.start                 %-- $BTB
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    toggle F
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle F
+    F -> B.end                     %-- $B
+    toggle R
+    copy to B.end                  %-- the 25 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    F -> B^1.start                 %-- $BTB
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 25 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $BTB
+    cleave
+  { A , B , B^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = ^=?==?>VM$B^B$=?K>^$BTB%O
+%-- B = ^=?>UDN=?>UNTBBJ^B$=?L>^$B%TBG%O
+mutual-b-ba ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    R -> A.end                     %-- the 25 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    toggle R
+    copy to B.end                  %-- the 32 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    toggle F
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 32 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    toggle F
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 32 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = ^=?==?>VM$B^B$=?K>^$BTB%O
+%-- B = ^=?==?>VM$B^B$=?K>^$BTB%O
+mutual-b-bb ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    R -> A.end                     %-- the 25 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    F -> B.end                     %-- $B
+    toggle R
+    copy to B.end                  %-- the 25 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    F -> B^1.start                 %-- $BTB
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    toggle F
+    toggle F
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle F
+    F -> B.end                     %-- $B
+    toggle R
+    copy to B.end                  %-- the 25 = of a copy loop
+  { A+B^1 , B }
+    toggle F
+    F -> B^1.start                 %-- $BTB
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 25 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $BTB
+    cleave
+  { A , B , B^1 }
+
+table mutual-b-bb-self
+  M ⋗ M ≜ mutual-b-bb
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $RO$EB^$B%>C$==?>GCQDO
+%-- B = $RO$EB^$B%>C$==?>GCQDO
+%-- A_1 = $RO + A_2 = $EB^$B%>C$==?>GCQDO
+%-- B_1 = $RO + B_2 = $EB^$B%>C$==?>GCQDO
+hyper-a-aa ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑
+  { req: A.bind = A_2.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2 , B_1+B_2 }
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A_1+A_2 , B_1 , B_2 }
+    W -> F
+    copy to A_2.end                %-- the 19 = of a copy loop
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑
+  { req: A.bind = A_2.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_2.start                 %-- $EB
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A_1+A_2 , B_1 , B_2 }
+    W -> F
+    copy to A_2.end                %-- the 19 = of a copy loop
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+
+table hyper-a-aa-self
+  M ⋗ M ≜ hyper-a-aa
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $RO$EB^$B%>C$==?>GCQDO
+%-- B = $EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO
+%-- A_1 = $RO + A_2 = $EB + A_3 = ^$B%>C$==?>GCQDO
+%-- B_1 = $EB^$B%>C$==?>GCQDO + B_2 = $RO$EB^$B%>C$==?>GCQDO
+hyper-a-ab ≜
+  { A_1+A_2+A_3 , B_1+B_2 }
+  { A_1+A_2+A_3 , B_1+A_1^1+A_2^1+A_3^1 , B_2 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3 , B_1+B_2 }
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A_1+A_2+A_3 , B_1 , B_2 }
+    W -> F
+    copy to A_3.end                %-- the 22 = of a copy loop
+  { A_1+A_2+A_3 , B_1+A_1^1+A_2^1+A_3^1 , B_2 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3 , B_1+B_2 }
+    F -> A_3.start                 %-- $RO
+    F -> A_2.start                 %-- $EB
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A_1+A_2+A_3 , B_1 , B_2 }
+    W -> F
+    copy to A_3.end                %-- the 22 = of a copy loop
+  { A_1+A_2+A_3 , B_1+A_1^1+A_2^1+A_3^1 , B_2 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO
+%-- B = $RO$EB^$B%>C$==?>GCQDO
+%-- A_1 = $EB + A_2 = ^$B%>C$==?>GCQDO$RO + A_3 = $EB^$B%>C + A_4 = $==?>GCQDO
+%-- B_1 = $RO + B_2 = $EB^$B%>C$==?>GCQDO
+hyper-a-ba ≜
+  { A_1+A_2+A_3+A_4 , B_1+B_2 }
+  { A_1+A_2+A_3+A_4 , B_1 , B_2 , A_1^1+A_2^1+A_3^1+A_4^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B_1+B_2 }
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B_1 , B_2 }
+    W -> F
+    copy to A_4.end                %-- the 41 = of a copy loop
+  { A_1+A_2+A_3+A_4 , B_1+A_1^1+A_2^1+A_3^1+A_4^1 , B_2 }
+    F -> A_1^1.start               %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B_1 , B_2 , A_1^1+A_2^1+A_3^1+A_4^1 }
+  { A_1+A_2+A_3+A_4 , B_1 , B_2 , A_1^1+A_2^1+A_3^1+A_4^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B_1+B_2 }
+    F -> A_3.start                 %-- $EB
+    toggle F
+    F -> B_2.start                 %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B_1 , B_2 }
+    W -> F
+    copy to A_4.end                %-- the 41 = of a copy loop
+  { A_1+A_2+A_3+A_4 , B_1+A_1^1+A_2^1+A_3^1+A_4^1 , B_2 }
+    toggle F                       %-- F changes strand
+    F -> A_2.start                 %-- $RO
+    F -> A_3.start                 %-- $EB
+    toggle F
+    F -> A_1^1.start               %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B_1 , B_2 , A_1^1+A_2^1+A_3^1+A_4^1 }
+    W -> F
+    toggle F                       %-- F changes strand
+    F -> A_4.start                 %-- $  (F to the $ itself)
+  { A_1+A_2+A_3+A_4 , B_1 , B_2 , A_1^1+A_2^1+A_3^1+A_4^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>=$OBO^B$=?>$BLU%}GYH
+%-- B = $=?>=$OBO^B$=?>$BLU%}GYH
+%-- A_1 = $=?>=$OBO + A_2 = ^B$=?>$BLU%}GYH
+%-- B_1 = $=?>=$OBO + B_2 = ^B$=?>$BLU%}GYH
+para2-b-rr ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+B_2 , B_1^1+B_2^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2 , B_1+B_2 }
+    R -> A_2.end                   %-- the 24 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_2.end
+    F -> A_2.start                 %-- $OBO
+    toggle R
+    copy to B_2.end                %-- the 24 = of a copy loop
+  { A_1+A_2+B_1^1+B_2^1 , B_1+B_2 }
+    F -> B_1^1.start               %-- $BLU
+    cleave
+  { A_1+A_2 , B_1+B_2 , B_1^1+B_2^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_2.end
+    R -> F
+    F -> A_2.end
+    W -> F
+    F -> A_2.start                 %-- $OBO
+    toggle R
+    copy to B_2.end                %-- the 24 = of a copy loop
+  { A_1+A_2+B_1^1+B_2^1 , B_1+B_2 }
+    F -> B_1^1.start               %-- $BLU
+    cleave
+  { A_1+A_2 , B_1+B_2 , B_1^1+B_2^1 }
+⊑
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_2.end
+    W -> F
+    toggle R
+    copy to B_2.end                %-- the 24 = of a copy loop
+  { A_1+A_2+B_1^1+B_2^1 , B_1+B_2 }
+    F -> B_1^1.start               %-- $BLU
+    cleave
+  { A_1+A_2 , B_1+B_2 , B_1^1+B_2^1 }
+
+table para2-b-rr-self
+  M ⋗ M ≜ para2-b-rr
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>=$OBO^B$=?>$BLU%}GYH
+%-- B = $=?>=$O
+%-- A_1 = $=?>=$OBO + A_2 = ^B$=?>$BLU%}GYH
+para2-b-rp ≜
+  { A_1+A_2 , B }
+  { A_1+A_2 , B , B^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A_1+A_2 , B }
+    R -> A_2.end                   %-- the 24 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_2.end
+    F -> A_2.start                 %-- $OBO
+    toggle R
+    copy to B.end                  %-- the 7 = of a copy loop
+  { A_1+A_2+B^1 , B }
+    F -> B^1.start                 %-- $BLU
+    cleave
+  { A_1+A_2 , B , B^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A_1+A_2 , B }
+    F -> A_2.end
+    R -> F
+    F -> A_2.end
+    W -> F
+    F -> A_2.start                 %-- $OBO
+    toggle R
+    copy to B.end                  %-- the 7 = of a copy loop
+  { A_1+A_2+B^1 , B }
+    F -> B^1.start                 %-- $BLU
+    cleave
+  { A_1+A_2 , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A_1+A_2 , B }
+    F -> A_2.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 7 = of a copy loop
+  { A_1+A_2+B^1 , B }
+    F -> B^1.start                 %-- $BLU
+    cleave
+  { A_1+A_2 , B , B^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>=$O
+%-- B = $=?>=$OBO^B$=?>$BLU%}GYH
+para2-b-pr ≜
+  { A , B }
+  { A , B }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    R -> A.end                     %-- the 7 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    F -> A.start                   %-- $O
+  { A , B }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    F -> A.start                   %-- $O
+  { A , B }
+⊑
+  { A , B }
+  { A , B }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>=$O
+%-- B = $=?>=$O
+para2-b-pp ≜
+  { A , B }
+  { A , B }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    R -> A.end                     %-- the 7 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    F -> A.start                   %-- $O
+  { A , B }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    F -> A.start                   %-- $O
+  { A , B }
+⊑
+  { A , B }
+  { A , B }
+
+table para2-b-pp-self
+  M ⋗ M ≜ para2-b-pp
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>$A^BA$=?>$$BU%O
+%-- B = $=?$U^^AO
+%-- A_1 = $=?>$A^BA$=?> + A_2 = $$BU%O
+para2-c-rp ≜
+  { A_1+A_2 , B }
+  { A_1+A_2 , B , B^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A_1+A_2 , B }
+    R -> A_2.end                   %-- the 19 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_2.end
+    F -> A_1.start                 %-- $A
+    toggle R
+    copy to B.end                  %-- the 9 = of a copy loop
+  { A_1+A_2+B^1 , B }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> B^1.start                 %-- $BU
+    cleave
+  { A_1+A_2 , B , B^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A_1+A_2 , B }
+    F -> A_2.end
+    R -> F
+    F -> A_2.end
+    W -> F
+    F -> A_1.start                 %-- $A
+    toggle R
+    copy to B.end                  %-- the 9 = of a copy loop
+  { A_1+A_2+B^1 , B }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> B^1.start                 %-- $BU
+    cleave
+  { A_1+A_2 , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A_1+A_2 , B }
+    F -> A_2.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 9 = of a copy loop
+  { A_1+A_2+B^1 , B }
+    F -> B^1.start                 %-- $BU
+    cleave
+  { A_1+A_2 , B , B^1 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?$U^^AO
+%-- B = $=?>$A^BA$=?>$$BU%O
+%-- B_1 = $=?>$A^BA$=?> + B_2 = $$BU%O
+para2-c-pr ≜
+  { A , B_1+B_2 }
+  { A+B_1^1+B_2^1 , B_1+B_2 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A , B_1+B_2 }
+    F -> A.start                   %-- $  (F to the $ itself)
+    R -> A.end                     %-- the 9 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    toggle F                       %-- F changes strand
+    F -> B_1.start                 %-- $A
+    toggle R
+    copy to B_2.end                %-- the 19 = of a copy loop
+  { A+B_1^1+B_2^1 , B_1+B_2 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_2.end                   %-- $BU
+  { A+B_1^1+B_2^1 , B_1+B_2 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A , B_1+B_2 }
+    F -> A.start                   %-- $  (F to the $ itself)
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    toggle F                       %-- F changes strand
+    F -> B_1.start                 %-- $A
+    toggle R
+    copy to B_2.end                %-- the 19 = of a copy loop
+  { A+B_1^1+B_2^1 , B_1+B_2 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_2.end                   %-- $BU
+  { A+B_1^1+B_2^1 , B_1+B_2 }
+⊑
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A , B_1+B_2 }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B_2.end                %-- the 19 = of a copy loop
+  { A+B_1^1+B_2^1 , B_1+B_2 }
+  { A+B_1^1+B_2^1 , B_1+B_2 }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?$U^^AO
+%-- B = $=?$U^^AO
+%-- A_1 = $= + A_2 = ?$U^^AO
+%-- B_1 = $= + B_2 = ?$U^^AO
+para2-c-pp ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+B_2 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_1.start                 %-- $  (F to the $ itself)
+    R -> A_2.start                 %-- the 2 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A_2.start
+    toggle F                       %-- F changes strand
+    F -> B_1.start                 %-- $U
+    toggle F
+  { A_1+A_2 , B_1+B_2 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2 , B_1+B_2 }
+    F -> A_1.start                 %-- $  (F to the $ itself)
+    F -> A_2.start
+    R -> F
+    F -> A_2.start
+    W -> F
+    toggle F                       %-- F changes strand
+    F -> B_1.start                 %-- $U
+    toggle F
+  { A_1+A_2 , B_1+B_2 }
+⊑
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+B_2 }
+
+table para2-c-pp-self
+  M ⋗ M ≜ para2-c-pp
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = >$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- B = >$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- A_1 = > + A_2 = $ + A_3 = $$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- B_1 = > + B_2 = $ + B_3 = $$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+para12-a-rr ≜
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+    F -> A_3.end                   %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 }
+    F -> B_3.end                   %-- $LDVCA
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_3.end                   %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_3.start                 %-- $  (F to the $ itself)
+    F -> B_3.end                   %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+
+table para12-a-rr-self
+  M ⋗ M ≜ para12-a-rr
+end
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = >$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- B = >$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>
+%-- A_1 = > + A_2 = $ + A_3 = $$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- B_1 = > + B_2 = $ + B_3 = $$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y + B_4 = >
+para12-a-rp ≜
+  { A_1+A_2+A_3 , B_1+B_2+B_3+B_4 }
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3 , B_1+B_2+B_3+B_4 }
+    F -> A_3.end                   %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_4.start                 %-- $LDVCA
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3 , B_1+B_2+B_3+B_4 }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_3.end                   %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_3.start                 %-- $  (F to the $ itself)
+    F -> B_4.start                 %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = >$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>
+%-- B = >$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+%-- A_1 = > + A_2 = $ + A_3 = $$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y + A_4 = >
+%-- B_1 = > + B_2 = $ + B_3 = $$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y
+para12-a-pr ≜
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3 }
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3 }
+    F -> A_4.start                 %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 }
+    F -> B_3.end                   %-- $LDVCA
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3 }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_4.start                 %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_3.start                 %-- $  (F to the $ itself)
+    F -> B_3.end                   %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = >$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>
+%-- B = >$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>
+%-- A_1 = > + A_2 = $ + A_3 = $$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y + A_4 = >
+%-- B_1 = > + B_2 = $ + B_3 = $$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y + B_4 = >
+para12-a-pp ≜
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    F -> A_4.start                 %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_4.start                 %-- $LDVCA
+    toggle R
+    W -> F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { req: B.bind = B_1.start }      %-- where the binding puts the pointers on B
+  { A_1+A_2+A_3+A_4 , B_1+B_2+B_3+B_4 }
+    F -> A_2.start                 %-- $  (F to the $ itself)
+    F -> A_3.start                 %-- $  (F to the $ itself)
+    F -> A_4.start                 %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_2.start              %-- the 1 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+B_4 }
+    F -> B_2.start                 %-- $  (F to the $ itself)
+    F -> B_3.start                 %-- $  (F to the $ itself)
+    F -> B_4.start                 %-- $LDVCA
+    toggle R
+    W -> F
+    toggle F
+    copy to B_1^1.end              %-- the 36 = of a copy loop
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3+A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+    toggle F                       %-- F changes strand
+    F -> A_1^1.start               %-- $ALUAO
+    cleave
+  { A_1+A_2+A_3+B_1^1 , B_1+B_2+B_3 , A_1^1+A_2^1+A_3^1+B_1^{1,1} }
+
+table para12-a-pp-self
+  M ⋗ M ≜ para12-a-pp
+end

@@ -142,8 +142,9 @@ class Run:
     its tag, or an inexact search) takes its failure branch (a copy loop carrying on), and the chance of that branch
     is multiplied up in `prob`; exact_prob() follows every branch instead."""
 
-    def __init__(self, x, y, maxsteps=20000, maxl=2000, explore=False):
+    def __init__(self, x, y, maxsteps=20000, maxl=2000, explore=False, trace=False):
         self.explore, self.pending, self.taken = explore, None, []
+        self.ev = [] if trace else None           # ZP Step 26: what each instruction did, for the decompiler
         al = align(comp(x), y)
         self.bind = bind_prob(al)
         self.align = al
@@ -174,13 +175,13 @@ class Run:
                 tuple(self.products), self.pending)
 
     def draw(self, p):
-        """A test with 0 < p < 1: the outcome exact_prob chose, else the failure branch."""
+        """A test with 0 < p < 1: the outcome exact_prob chose, else the likelier branch."""
         if self.pending is not None:
             out, self.pending = self.pending, None
         elif self.explore:
             raise _Branch(p)
         else:
-            out = False
+            out = p >= 0.5                       # the likelier branch (ZP Step 26; a loop's early stop is unlikely)
         self.taken.append((p, out))
         self.prob *= p if out else 1 - p
         return out
@@ -228,6 +229,8 @@ class Run:
                             self.events.append(("search failed", ip, p))
                         self.side[F] = self.side[I]
                         self.set(F, ip + n)
+                if self.ev is not None:
+                    self.ev.append(("F", self.side[F], self.get(F), ip, self.side[I], n))
                 self.pos[I][self.side[I]] += 1
             elif c == ">":
                 m = self.at(self.side[I], ip + 1)
@@ -235,11 +238,15 @@ class Run:
                 fs, fp = self.side[F], self.get(F)
                 self.side[tgt] = fs
                 self.pos[tgt][fs] = fp
+                if self.ev is not None:
+                    self.ev.append(("jump", tgt, fs, fp, ip, self.side[I] if tgt != I else None))
                 self.pos[I][self.side[I]] += 1
             elif c == "^":
                 m = self.at(self.side[I], ip + 1)
                 tgt = {"A": I, "B": R, "C": W}.get(m, F)
                 self.side[tgt] ^= 1
+                if self.ev is not None:
+                    self.ev.append(("toggle", tgt, ip))
                 self.pos[I][self.side[I]] += 1
             elif c == "?":
                 n = 0
@@ -267,6 +274,8 @@ class Run:
                 ch = self.at(self.side[R], self.get(R))
                 if ch:
                     ws, wp = self.side[W], self.get(W)
+                    if self.ev is not None:
+                        self.ev.append(("copy1", self.side[R], self.get(R), ws, wp))
                     s = self.S[ws]
                     if wp < len(s):
                         s[wp] = ch
@@ -282,6 +291,8 @@ class Run:
                 fs, fp = self.side[F], self.get(F)
                 s = self.S[fs]
                 if fp < len(s):
+                    if self.ev is not None:
+                        self.ev.append(("cleave", fs, fp))
                     self.products.append("".join(s[fp:]))
                     del s[fp:]
                     plen, alen = len(self.S[0]), len(self.S[1])
@@ -316,7 +327,9 @@ class Run:
 # complementary to the other (no stray binding) and no tag occurs where it should not.
 BIND = "EEFFEEFF"
 TAGL = "GHIJK"
-SELF_BIND = "EEEEEERRRRRR"   # binds a copy of itself: its E half pairs with the other's R half, at an offset of 6
+SELF_BIND = "EEEEEERRRRRR"
+SELF_SAME = "????????"       # ZP Step 26: X ⋗ X bound at the same index on both: opcodes are self-complementary, and a
+                             # bare ? only skips when R is at the end, so as code it does nothing   # binds a copy of itself: its E half pairs with the other's R half, at an offset of 6
 NULL_LABEL = "L"            # its complement Y is nowhere: a search for it matches nothing, so F goes to 0
 FILL = "LM"
 
@@ -457,15 +470,21 @@ class Stage:
         for k in (0, 1):
             ast.bind[k] = pst.bind[k] if pst.bind[k] is not None else 0
         if self.self_pair:
+            # the self-complementary site's two halves: the partner binds at the E half, the executor at the R half
+            # (ZP Step 26: they need not be next to each other). With no req: on the executor's binding place, the
+            # R half follows the E half and the executor's place is inside the site, not an atom edge.
+            eB = pst.bind[1] if pst.bind[1] is not None else 0
             if pst.bind[0] is not None:
-                raise CompileError(f"{self.where}: a molecule binding itself binds at an offset, so the executor's "
-                                   f"own binding place is not an atom edge; a req: on {strands[0]}.bind cannot hold")
-            if pst.bind[1] not in (None, 0):
-                raise CompileError(f"{self.where}: a molecule binding itself is bound at its start; a req: putting "
-                                   f"{strands[1]}.bind elsewhere is not supported")
-            ast.bind[0] = None
+                if pst.bind[0] < eB:
+                    raise CompileError(f"{self.where}: a molecule binding itself: the executor's binding place "
+                                       f"({strands[0]}.bind) must come after the partner's ({strands[1]}.bind), "
+                                       "since smol makes the molecule whose alignment starts later the executor")
+                ast.bind[0] = pst.bind[0]
+            else:
+                ast.bind[0] = None
+            ast.bind[1] = eB
         self.bind_edge = dict(ast.bind)
-        if self.bind_edge[1] != 0 and self.bind_edge[0] == 0:
+        if self.bind_edge[1] != 0 and self.bind_edge[0] == 0 and not self.self_pair:
             # B binds inside: A's site must start at the same index, so it moves inside A's first atom
             self.notes.append(f"{strands[1]}'s binding site is inside it ({Z.edge_name(ast, 1, self.bind_edge[1])}), "
                               f"so {strands[0]}'s site is moved in by as much (binding must tie)")
@@ -497,7 +516,8 @@ class Stage:
                 ac = Z.copy_start(ast, s)
                 code_atom = getattr(self, "code_key", None)
                 span_keys = [akey(t) for t in c["C"]]
-                self_copy = rs == 0 and any(k_ == self.code_atom_key(ast) for k_ in span_keys)
+                self_copy = (rs == 0 or self.self_pair) and \
+                    any(self.canon(k_) == self.canon(self.code_atom_key(ast)) for k_ in span_keys)
                 if b == len(pst.S[rs]) and not (ws == rs and w >= r):
                     kind = "loop"
                     self.emit("$=?>A", f"{why}: loop to the end of {strands[rs]}")
@@ -506,7 +526,7 @@ class Stage:
                     last = c["C"][-1]
                     base = akey(last)
                     self.tagneed.setdefault(self.canon(base), set()).add("stop")
-                    self.emit(("tagloop", base), f"{why}: loop until R reaches {aname_base(base)}'s end tag, "
+                    self.emit(("tagloop", self.canon(base)), f"{why}: loop until R reaches {aname_base(base)}'s end tag, "
                                                  f"then copy the tag (the span includes this code, so no fixed count)")
                 else:
                     kind = "unroll"
@@ -549,6 +569,8 @@ class Stage:
     def code_atom_key(self, st):
         """The atom the code is in: the one starting at A's binding site (or A's first atom)."""
         e = self.bind_edge.get(0) or 0
+        if self.self_pair and self.bind_edge.get(0) is None:
+            e = self.bind_edge.get(1) or 0           # X ⋗ X: the code follows the site's two halves
         S = self.init_atoms(0)
         return akey(S[min(e, len(S) - 1)])
 
@@ -676,6 +698,93 @@ class Layout:
     def expected(self):
         fl = self.st.final_line
         return [self.strand(x) for x in fl]
+
+
+class SelfLayout(Layout):
+    """ZP Step 26: the layout of an X ⋗ X stage. Both strands are the same string, so atoms (X, i) and (X', i) have
+    one text. The self-complementary site: the partner binds at its E half (at X'.bind) and the executor at its
+    R half (at X.bind, after it); with no req: on X.bind the halves are together; if the two places are the same
+    atom edge, the strands bind at the same index and the site is SELF_SAME."""
+
+    def __init__(self, stage, tag_len=3, fill=3, reps=1):
+        self.st, self.tag_len, self.reps = stage, tag_len, reps
+        self.atoms = {k: stage.init_atoms(k) for k in (0, 1)}
+        self.keys0 = [akey(a) for a in self.atoms[0]]
+        if [a[1] for a in self.atoms[0]] != [a[1] for a in self.atoms[1]]:
+            raise CompileError(f"{stage.where}: the two strands are the same molecule, so they must be divided into "
+                               "the same atoms")
+        tl = tags(len(stage.tagneed), tag_len)
+        self.tag = {b: tl[i] for i, b in enumerate(sorted(stage.tagneed, key=self.keys0.index))}
+        self.fill = {k: fill for k in self.keys0}
+        self.code_key = stage.canon(stage.code_atom_key(None))
+        self.eB, self.eA = stage.bind_edge[1] or 0, stage.bind_edge[0]
+        self.pad = 0
+        self._solve()
+
+    def atom_text(self, key):
+        ck = self.st.canon(key)
+        j = self.keys0.index(ck)
+        h = len(SELF_BIND) // 2
+        parts = []
+        if self.eA is None and j == self.eB:
+            parts += [("bind", SELF_BIND[:h]), ("bindc", SELF_BIND[h:])]
+        elif self.eA == self.eB and j == self.eB:
+            parts.append(("bind", SELF_SAME))
+        else:
+            if j == self.eB:
+                parts.append(("bind", SELF_BIND[:h]))
+            if j == self.eA:
+                parts.append(("bindc", SELF_BIND[h:]))
+        if ck == self.code_key:
+            parts.append(("code", self.code))
+        parts.append(("fill", filler(j, self.fill[ck])))
+        if ck in self.tag:
+            parts.append(("tag", self.tag[ck]))
+        return parts
+
+    def _solve(self):
+        fill = self.fill
+
+        class _Canon(dict):
+            pass
+        self.fill = _Canon(fill)
+        canon = self.st.canon
+        orig_set = dict.__setitem__
+        orig_get = dict.__getitem__
+        self.fill.__class__.__getitem__ = lambda d, k: orig_get(d, canon(k))
+        self.fill.__class__.__setitem__ = lambda d, k, v: orig_set(d, canon(k), v)
+        Layout._solve(self)
+
+
+def compile_self(defs, name, e, tag_len=3):
+    """A table whose only entry is X ⋗ X: compiled like a definition, with both strands the same molecule."""
+    x = e["x"]
+    ch = e["chain"][-1]
+    if ch["kind"] == "use":
+        sg, params = _stage_of(ch["name"], defs)
+        sg = rename_stage(sg, dict(zip(params, [x, x + "'"])))
+    else:
+        sg = rename_stage(ch, {"A": x, "B": x + "'"})
+    st = Stage(sg, [x, x + "'"], f"{x} ⋗ {x}", tag_len, self_pair=True)
+    loops = any(not isinstance(op, str) and op[0] == "tagloop" for op, _ in st.ops)
+    for reps in range(1, MAX_REPS + 1 if loops else 2):
+        lay = SelfLayout(st, tag_len, reps=reps)
+        m = lay.strand(lay.atoms[0])
+        chk = check_run(m, m, lay.expected(), same=True)
+        if chk["prob"] >= TARGET:
+            break
+    notes = [f"{x} ⋗ {x}: in the code's explanations, {x}' is the partner, the other copy of {x}; "
+             + ("the strands bind at the same index (the site ???????? is self-complementary opcodes), so the "
+                "initiator executes" if lay.eA == lay.eB else
+                f"{x}'s self-complementary site binds it at an offset, so either one may execute")]
+    if loops:
+        notes.append(f"a copy includes the code, so it stops at a tag, with the test repeated {reps} times; the "
+                     f"chance of an exact result is {chk['prob']:.4f}")
+    return dict(name=name, kind="table", molecules={x: m},
+                parts={x: [dict(atom=Z.aname(a), parts=lay.atom_text(akey(a))) for a in lay.atoms[0]]},
+                code={x: [dict(text=t, why=w) for t, w in lay.ops]},
+                tags={f"{x}:{aname_base(k)}": v for k, v in lay.tag.items()},
+                checks={f"{x} ⋗ {x}": chk}, notes=notes, reps=reps if loops else 0)
 
 
 # ---------------------------------------------------------------- one definition or a table
@@ -814,6 +923,8 @@ def compile_table(defs, name, tag_len=3):
     binding site and one code block per molecule), and at most one of its roles may divide it into atoms."""
     t = defs[name]
     entries = [e for e in t["entries"] if e["op"] == "⋗"]
+    if len(entries) == 1 and entries[0]["x"] == entries[0]["y"]:
+        return compile_self(defs, name, entries[0], tag_len)
     execs = {}
     for e in entries:
         if e["x"] in execs:
@@ -844,6 +955,9 @@ def compile_table(defs, name, tag_len=3):
     master = {}
     for m in mols:
         divided = [(st, k) for st, k in roles[m] if len(st.init_atoms(k)) > 1]
+        if len(divided) == 2 and divided[0][0] is divided[1][0] and divided[0][0].self_pair and \
+                [a[1] for a in divided[0][0].init_atoms(0)] == [a[1] for a in divided[0][0].init_atoms(1)]:
+            divided = divided[:1]                # X ⋗ X with the same division of both strands
         if len(divided) > 1:
             raise CompileError(f"table {name}: {m} is divided into atoms in two roles; not supported")
         st, k = divided[0] if divided else roles[m][0]
@@ -865,7 +979,11 @@ def compile_table(defs, name, tag_len=3):
         for (m_, key_) in []:
             pass
     codes = {}
+    selfsite = {}
     for (x, y), st in stages.items():
+        if x == y:
+            selfsite[x] = (st.bind_edge[1], st.bind_edge[0])       # (E half's atom, R half's atom or None)
+            continue
         if any(v is not None and v != 0 for v in st.bind_edge.values()):
             raise CompileError(f"table {name}: {x} ⋗ {y} needs a binding site inside a molecule; not supported")
     pairs = BIND
@@ -893,10 +1011,22 @@ def compile_table(defs, name, tag_len=3):
         out = []
         for j, a in enumerate(atoms):
             p = []
-            if j == 0:
-                if sites[m] == SELF_BIND:         # ZP Step 25: the site and its complement in their own colours
-                    h = len(SELF_BIND) // 2
-                    p += [("bind", SELF_BIND[:h]), ("bindc", SELF_BIND[h:])]
+            h = len(SELF_BIND) // 2
+            if m in selfsite:
+                eB, eA = selfsite[m]
+                if j == eB:                       # ZP Step 25: the site and its complement in their own colours
+                    p.append(("bind", SELF_BIND[:h]))
+                    if eA is None:
+                        p.append(("bindc", SELF_BIND[h:]))
+                        if code:
+                            p.append(("code", code))
+                if eA is not None and j == eA:
+                    p.append(("bindc", SELF_BIND[h:]))
+                    if code:
+                        p.append(("code", code))
+            elif j == 0:
+                if False:
+                    pass
                 else:
                     p.append(("bind", sites[m]) if sites[m] == BIND else ("bindc", sites[m]))
                 if code:

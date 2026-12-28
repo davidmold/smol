@@ -1266,3 +1266,275 @@ Susan, 28 Dec 2026. Exploratory design work.
   - the editor build: the compiler copy is identical, and 64/64 menu definitions compile.
 
 <p><img src="zp25_zymecode_founder.png" alt="the ZymeCode tab for the founder table" style="max-width:760px"></p>
+
+## ZP Step 26: a decompiler, closing the loop
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+**The decompiler** (`zymedecode_zp26.py`) takes two strands, x initiating with y. It runs the reaction in
+zymecode_zp21's Python copy of smol (classic chemistry, mutation off), traces what each instruction does, and writes
+a ZymePlan definition:
+
+- **Specification:** the initial line and the final line.
+- **Literal stage:** every move, toggle, copy and cleave the reaction made, in order. Each step's comment gives the
+  code that did it (`$BLUBO`, or "the 56 = of a copy loop").
+- **Optimised stage** (when it differs): the literal stage with redundant moves, toggles and `req:` facts removed.
+  Steps are dropped greedily, as long as the ZP15 interpreter still runs the stage to the same SStr lines and the
+  stage stays implementable. It is the final stage of the plan, and the literal stage comes before it.
+
+How the plan is built:
+
+- **Coarse atoms.** A strand is divided only where the plan needs an atom edge: where a copy starts or stops, where
+  W starts or stops writing, where F is put, where a cleave cuts, and at a binding place that is used.
+  - Each symbol's origin is followed through copies, so a copy of part of an atom divides the original.
+  - When x and y are the same molecule, both strands get the same division. The plan then also gets a table
+    `M ⋗ M ≜ …` (as for the founder, ZP Step 24), so it compiles to one molecule.
+- **Code mechanics are left out:** the instruction pointer (`>A` jumps, `^A`), the `?` tests, and F when it is only
+  a loop's anchor (a `$` that a `>A` jumps back to).
+- **Copies.** All the `=` of one copy become one `copy to …`, whether they come from a loop, an unrolled run or both.
+  A copy run is split where R reaches what that copy wrote. ZymePlan copies never read their own output.
+- **F after a copy.** ZymePlan says F is unknown after a copy. If the code then uses F where the copy loop left it,
+  the plan says where that is, with an explicit `F -> …` step.
+
+**What ZymePlan cannot say, and what the decompiler does instead:**
+
+- **A copy of a strand onto itself.** Here R and W are at the same place, so every symbol is written over itself.
+  - The code-first molecules all start with such a loop, `$=?>`, over their own strand. It changes nothing, but it
+    moves R and W to the end.
+  - ZymePlan's copy cannot have W inside what it reads. So the decompiler writes a stage saying what the loop
+    amounts to, `R -> A.end ; W -> A.end` (magic moves). It follows that with the ZP15 lowering of the stage, then
+    the lowering optimised.
+  - That final stage is implementable, but it is not the molecule's own mechanism. This happened in 26 of the 53
+    pairs.
+- **Choice.** A reaction with probabilistic tests is decompiled along its most likely path, and the plan gives that
+  path's chance. Four pairs had such tests, all in repl1_b and repl1_c, and in each the path's chance is 1.0000.
+- **A reaction that does not end.** repl2_a's B with A and B with B run out of steps (20000) in smol-react too, so
+  there is no final line. These are the only 2 of the 55 pairs that cannot be decompiled.
+- **Which molecule executes.** smol decides this, not the plan: the molecule whose binding alignment starts later
+  executes. In 8 pairs the partner executes, and the plan's A is then the second molecule.
+
+**A. Strands from the orig 2222 runs.** The 19 examples in `data/orig2222_examples.json` give 55 ordered pairs.
+
+- **53 decompiled.**
+  - For all 53 original pairs, the real smol-react gives the same result as the Python copy.
+  - All 53 plans pass the ZP15 checker with no problems (`data/zp26/decompiled_plans.txt`).
+  - 19 have an optimised stage, and 26 have a copy onto itself.
+- **All compiled.** Every plan's final stage compiles, as do the 19 optimised stages. All 53 + 19 compiled
+  molecules do exactly what their plan says in the real smol-react (`--exact-p1`).
+- **The compiled strands are longer:** 36.4 symbols on average, against 26.2. They have a binding site, tags and
+  fillers, and they spell out mechanisms the originals get from tricks.
+- **Self-binding at the same index.** Six molecules bind a copy of themselves at the same index on both strands,
+  through self-complementary opcodes (`>$$$`). They are jumper1_b A and B, jumper2_a A and B, and para12_a R and P.
+  - The compiler now gives such a molecule the site `????????`. Opcodes are self-complementary, and a bare `?` does
+    nothing as code unless R is at the end.
+  - That site binds with P = 0.56–0.58, not 1.
+
+**Example 1: selfrep_a with itself.** The original is `$=?>$VB^BC$=?>$B%O`. The plan has the copy onto itself as
+magic moves, then their lowering, then the optimised stage:
+
+```
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $=?>$VB^BC$=?>$B%O
+%-- B = $=?>$VB^BC$=?>$B%O
+decomp ≜
+  { A , B }
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    R -> A.end                     %-- the 18 = of a copy of A onto itself: nothing changes, R and W move on
+    W -> A.end
+    F -> A.end                     %-- $VB
+    toggle R
+    copy to B.end                  %-- the 18 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: A.bind = A.start }        %-- where the binding puts the pointers on A
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    R -> F
+    F -> A.end
+    W -> F
+    F -> A.end                     %-- $VB
+    toggle R
+    copy to B.end                  %-- the 18 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+⊑
+  { req: B.bind = B.start }        %-- where the binding puts the pointers on B
+  { A , B }
+    F -> A.end
+    W -> F
+    toggle R
+    copy to B.end                  %-- the 18 = of a copy loop
+  { A+B^1 , B }
+    F -> B^1.start                 %-- $B
+    cleave
+  { A , B , B^1 }
+
+table decomp-self
+  M ⋗ M ≜ decomp
+end
+```
+
+It compiles to M = `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI`, a founder like FND in ZP Step 24. M ⋗ M makes an exact copy in smol-react.
+
+**Example 2: repl1_a, A with B.** A is `$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO` and B is `$RO`. A copies itself
+onto B and cuts the copy off. The optimised stage drops four redundant searches and a `W -> F`:
+
+```
+%-- decompiled by zymedecode_zp26.py (ZP Step 26)
+%-- A = $EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO
+%-- B = $RO
+%-- A_1 = $EB + A_2 = ^$B%>C$==?>GCQDO$RO + A_3 = $EB^$B%>C + A_4 = $==?>GCQDO
+decomp ≜
+  { A_1+A_2+A_3+A_4 , B }
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B }
+    toggle F
+    F -> B.end                     %-- $B
+    W -> F
+    copy to A_4.end                %-- the 41 = of a copy loop
+  { A_1+A_2+A_3+A_4 , B+A_1^1+A_2^1+A_3^1+A_4^1 }
+    F -> A_1^1.start               %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+⊑
+  { req: A.bind = A_1.start }      %-- where the binding puts the pointers on A
+  { A_1+A_2+A_3+A_4 , B }
+    F -> A_3.start                 %-- $EB
+    toggle F
+    F -> B.end                     %-- $B
+    W -> F
+    copy to A_4.end                %-- the 41 = of a copy loop
+  { A_1+A_2+A_3+A_4 , B+A_1^1+A_2^1+A_3^1+A_4^1 }
+    toggle F                       %-- F changes strand
+    F -> A_2.start                 %-- $RO
+    F -> A_3.start                 %-- $EB
+    toggle F
+    F -> A_1^1.start               %-- $B
+    cleave
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+    W -> F
+    toggle F                       %-- F changes strand
+    F -> A_4.start                 %-- $  (F to the $ itself)
+  { A_1+A_2+A_3+A_4 , B , A_1^1+A_2^1+A_3^1+A_4^1 }
+```
+
+It compiles to A = `EEFFEEFF^D$TUV>C$=?>A^D%}LMLMLMLLLMMM` and B = `RRSSRRSSLMLGHI`.
+
+**Test 2: does decompile then compile give back the strands?** Not the original strands: 0 of 53, and it can't.
+
+- The compiler chooses its own binding sites, tags and fillers, and its own mechanisms. It never copies a strand
+  onto itself. Where an evolved trick reuses a pointer, it searches for a tag instead.
+- A plan records what a reaction does to the strands, not how the code does it, so many strands share one plan.
+- **The loop does reach a fixed point.** Write S₀ for the original strands, P₁ = decompile(S₀) and S₁ = compile(P₁).
+  - In 27 of 53 pairs, S₂ = S₁. From the first compiled strands on, decompile then compile gives the same strands.
+  - The other 26 need one more round (S₃ = S₂). P₁'s atoms carry divisions that only the original code needed (the
+    place of a redundant F move, or the end of a copy onto itself), and these go once compiled.
+
+**Test 1: does compile then decompile give back the plan?** Yes, up to names and moves. I tested the final stages of
+the 11 worked examples, the 30 designs and the founder. Stages are compared by what each step does, with places
+resolved to edges, so `B_1.end` and `B_2.start` are the same place. `sem:` facts are left out.
+
+| Result | Plans |
+|---|---|
+| Same | 1 |
+| Same up to the order of independent steps (e.g. `toggle R` before or after `F -> A.end ; W -> F`) | 6 |
+| Same copies, cleaves and SStr lines, but different moves | 31 |
+| Different (park and inert) | 2 |
+
+- **Why the moves differ:** the compiler keeps only what each copy and cleave needs, and picks the cheapest way. For
+  example, it uses `toggle R` with `req: B.bind = B.start` rather than the lowered `toggle F ; F -> B.start ; R -> F`.
+  So decompile(compile(P)) is the compiler's normal form of P.
+- **park and inert** have no copy or cleave. Their moves change nothing, so the compiled code is just `}` and the
+  decompiled plan has no steps.
+- **Fixed point:** after one round, all 40 are fixed. decompile(compile(P′)) = P′, and compile(decompile(S)) = S for
+  every compiled S.
+
+**So both tests hold on the compiled side of the loop.** Compiled strands and the compiler's normal-form plans map
+onto each other exactly. They do not hold for the first step from an evolved molecule. The plan abstracts away the
+mechanism, and the decompiler takes its atoms from the original code.
+
+**Compiler changes** (ZP Step 26, in `zymecode_zp21.py`):
+
+- An X ⋗ X table is now laid out like a definition, so it can have copies that stop inside a strand, and tag-stop
+  loops.
+- The self-complementary site's two halves may be apart: the partner binds at the E half, the executor at the R
+  half, and the code follows the R half. `????????` is used for a same-index binding.
+- The Python copy of smol can record what each instruction did.
+- At a probabilistic test, it now takes the likelier branch. Before, it always took the failure branch, which is
+  still the likelier one at a copy loop's early stop.
+- Checks: the 42 ZP21 plans still behave as planned in smol-react, and the self-copy seed results are unchanged. The
+  editor's compiler copy is identical, and all 64 menu definitions compile.
+
+All 55 pairs (`data/zp26/table.md`):
+
+| pair (x initiates with y) | original strands | plan | compiled strands (A / B) | compiled runs as planned in smol-react | rounds to a fixed point |
+|---|---|---|---|---|---|
+| selfrep_a: A with A | `$=?>$VB^BC$=?>$B%O` / `$=?>$VB^BC$=?>$B%O` | selfrep-a-aa: copy onto itself, lowered | `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` / `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` | yes | 1 |
+| selfrep_b: A with A | `^=?==?>UTBJC^BQ$=?A>^$BB%O` / `^=?==?>UTBJC^BQ$=?A>^$BB%O` | selfrep-b-aa: copy onto itself, lowered | `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` / `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` | yes | 1 |
+| selfrep_c: A with A | `=^=?>DD?M=BP^B$=?>$LU%}Y` / `=^=?>DD?M=BP^B$=?>$LU%}Y` | selfrep-c-aa: copy onto itself, lowered | `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` / `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` | yes | 1 |
+| repl2_a: A with B | `$=?>$VB^BC$=?>$B%O` / `$=K>$VA^BC` | repl2-a-ab: copy onto itself, lowered | `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` / `RRSSRRSSMLM` | yes | 1 |
+| repl2_a: B with A | `$=K>$VA^BC` / `$=?>$VB^BC$=?>$B%O` | no: the reaction does not end normally (ran out of steps, after 20000 steps) (ran out of steps after 20000 steps in smol-react too) | | | |
+| repl2_a: B with B | `$=K>$VA^BC` / `$=K>$VA^BC` | no: the reaction does not end normally (ran out of steps, after 20000 steps) (ran out of steps after 20000 steps in smol-react too) | | | |
+| repl2_b: A with B | `=^=?>DD?M=BP^B$=?>$LU%}Y` / `=^=?>DD?M=BP^B` | repl2-b-ab: copy onto itself, lowered | `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` / `RRSSRRSSMLM` | yes | 1 |
+| repl2_b: B with A | `=^=?>DD?M=BP^B` / `=^=?>DD?M=BP^B$=?>$LU%}Y` | repl2-b-ba: copy onto itself, lowered | `EEFFEEFF}LML` / `RRSSRRSSMLM` | yes | 1 |
+| repl2_b: B with B | `=^=?>DD?M=BP^B` / `=^=?>DD?M=BP^B` | repl2-b-bb: copy onto itself, lowered | `EEEEEERRRRRR}LML` / `EEEEEERRRRRR}LML` | yes | 1 |
+| repl2_c: A with A | `$=?>$U^ANO$=?>$A^BA$=?>$$BU%O` / `$=?>$U^ANO$=?>$A^BA$=?>$$BU%O` | repl2-c-aa: copy onto itself, lowered | `EEEEEERRRRRR$TUV%}LMLGHIMLMLLLMMM` / `EEEEEERRRRRR$TUV%}LMLGHIMLMLLLMMM` | yes | 2 |
+| repl2_c: A with B | `$=?>$U^ANO$=?>$A^BA$=?>$$BU%O` / `$=?>$A^BA$=?>$$BU%O` | repl2-c-ab: copy onto itself, lowered | `EEFFEEFF$TUV%}LMLGHIMLMLLLMMM` / `RRSSRRSSLML` | yes | 2 |
+| repl2_c: B with A | `$=?>$A^BA$=?>$$BU%O` / `$=?>$U^ANO$=?>$A^BA$=?>$$BU%O` | repl2-c-ba: copy onto itself, lowered; partner executes | `EEFFEEFF$TUV%}LMLGHIMLMLLLMMM` / `RRSSRRSSLML` | yes | 2 |
+| repl2_c: B with B | `$=?>$A^BA$=?>$$BU%O` / `$=?>$A^BA$=?>$$BU%O` | repl2-c-bb: copy onto itself, lowered | `EEEEEERRRRRR}LMLMLMLLL` / `EEEEEERRRRRR}LMLMLMLLL` | yes | 2 |
+| repl1_a: A with A | `$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO` / `$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO` | repl1-a-aa: optimised; partner executes | `EEEEEELMLMLMGHIRRRRRR^D$TUV%>C$=?>A}LLLMMM` / `EEEEEELMLMLMGHIRRRRRR^D$TUV%>C$=?>A}LLLMMM` | yes | 2 |
+| repl1_a: A with B | `$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO` / `$RO` | repl1-a-ab: optimised | `EEFFEEFF^D$TUV>C$=?>A^D%}LMLMLMLLLMMM` / `RRSSRRSSLMLGHI` | yes | 2 |
+| repl1_a: B with A | `$RO` / `$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO` | repl1-a-ba: optimised | `EEFFEEFF}LML` / `RRSSRRSSMLM` | yes | 1 |
+| repl1_a: B with B | `$RO` / `$RO` | repl1-a-bb: optimised | `EEEEEERRRRRR}LML` / `EEEEEERRRRRR}LML` | yes | 1 |
+| repl1_b: A with A | `HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU` / `HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU` | repl1-b-aa: optimised; partner executes | `EEEEEELMLMLMRRRRRR^B$TUV>C=========^B^D$TUV>C$=?>A^D%}LLLGHIMMM` / `EEEEEELMLMLMRRRRRR^B$TUV>C=========^B^D$TUV>C$=?>A^D%}LLLGHIMMM` | yes | 1 |
+| repl1_b: A with B | `HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU` / `UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH` | repl1-b-ab: optimised | `EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLGHIMLM` / `RRSSRRSSLLLMMMGHJ` | yes | 1 |
+| repl1_b: B with A | `UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH` / `HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU` | repl1-b-ba: optimised; partner executes | `EEFFEEFF}LMLMLM` / `RRSSRRSSLLL` | yes | 2 |
+| repl1_b: B with B | `UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH` / `UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH` | repl1-b-bb: optimised; partner executes | `EEEEEERRRRRR}LMLMLM` / `EEEEEERRRRRR}LMLMLM` | yes | 2 |
+| repl1_c: A with A | `U?IRVOHJVO^$B%>C$=?Q>` / `U?IRVOHJVO^$B%>C$=?Q>` | repl1-c-aa: as traced; partner executes | `EEEEEELMLGHIRRRRRR^D$TUV%>C$=?>A}MLM` / `EEEEEELMLGHIRRRRRR^D$TUV%>C$=?>A}MLM` | yes | 1 |
+| repl1_c: A with B | `U?IRVOHJVO^$B%>C$=?Q>` / `HJVOU?IRVOHJVO^$B%>C$=?Q>` | repl1-c-ab: as traced | `EEFFEEFF^D$TUV%>C$=?>A}LML` / `RRSSRRSSMLMGHILLL` | yes | 1 |
+| repl1_c: B with A | `HJVOU?IRVOHJVO^$B%>C$=?Q>` / `U?IRVOHJVO^$B%>C$=?Q>` | repl1-c-ba: as traced; partner executes | `LMLEEFFEEFF^D$TUV%>C$=?>A}MLM` / `RRSSRRSSLLLGHIMMM` | yes | 1 |
+| repl1_c: B with B | `HJVOU?IRVOHJVO^$B%>C$=?Q>` / `HJVOU?IRVOHJVO^$B%>C$=?Q>` | repl1-c-bb: as traced | `EEEEEELMLGHIRRRRRR^D$TUV%>C$=?>A}MLM` / `EEEEEELMLGHIRRRRRR^D$TUV%>C$=?>A}MLM` | yes | 1 |
+| jumper1_a: A with A | `$=?DDBB%O` / `$=?DDBB%O` | jumper1-a-aa: copy onto itself, lowered | `EEEEEERRRRRR$L%}LMLMLM` / `EEEEEERRRRRR$L%}LMLMLM` | yes | 2 |
+| jumper1_b: A with A | `%$=?>$U^^ZBC>B^C$=?>D$LUOI%OY` / `%$=?>$U^^ZBC>B^C$=?>D$LUOI%OY` | jumper1-b-aa: as traced | `????????%}LML` / `????????%}LML` | yes | 1 |
+| jumper1_b: A with B | `%$=?>$U^^ZBC>B^C$=?>D$LUOI%OY` / `%$=?>$U^^ZCC>B^C$=?>D$LUOI%OY` | jumper1-b-ab: as traced | `EEFFEEFF%}LML` / `RRSSRRSSMLM` | yes | 1 |
+| jumper1_b: B with A | `%$=?>$U^^ZCC>B^C$=?>D$LUOI%OY` / `%$=?>$U^^ZBC>B^C$=?>D$LUOI%OY` | jumper1-b-ba: as traced | `EEFFEEFF%}LML` / `RRSSRRSSMLM` | yes | 1 |
+| jumper1_b: B with B | `%$=?>$U^^ZCC>B^C$=?>D$LUOI%OY` / `%$=?>$U^^ZCC>B^C$=?>D$LUOI%OY` | jumper1-b-bb: as traced | `????????%}LML` / `????????%}LML` | yes | 1 |
+| jumper2_a: A with A | `>$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>` / `>$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>` | jumper2-a-aa: optimised | `????????^B$TUW>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===^B^D$TUW>C$=?>A^D%}LMLGHIMLMLLLGHJMMM` / `????????^B$TUW>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===^B^D$TUW>C$=?>A^D%}LMLGHIMLMLLLGHJMMM` | yes | 2 |
+| jumper2_a: A with B | `>$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>` / `>$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y` | jumper2-a-ab: optimised | `EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLMLMLLLGHIMMM` / `RRSSRRSSLMLMLMLLLGHJ` | yes | 2 |
+| jumper2_a: B with A | `>$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y` / `>$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>` | jumper2-a-ba: optimised | `EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLMLMLLLGHI` / `RRSSRRSSMMMLMLMLMGHJLLL` | yes | 2 |
+| jumper2_a: B with B | `>$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y` / `>$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y` | jumper2-a-bb: optimised | `????????^B$TUW>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===^B^D$TUW>C$=?>A^D%}LMLGHIMLMLLLGHJ` / `????????^B$TUW>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===^B^D$TUW>C$=?>A^D%}LMLGHIMLMLLLGHJ` | yes | 2 |
+| mutual_a: A with B | `$=?>$VB^BC$=?>$B%O` / `$=?>D^ZC$=?R$VA^BC$=?F>$B%O` | mutual-a-ab: copy onto itself, lowered | `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` / `RRSSRRSSMLM` | yes | 1 |
+| mutual_a: B with A | `$=?>D^ZC$=?R$VA^BC$=?F>$B%O` / `$=?>$VB^BC$=?>$B%O` | mutual-a-ba: copy onto itself, lowered | `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLMLMGHI` / `RRSSRRSSLLL` | yes | 2 |
+| mutual_a: B with B | `$=?>D^ZC$=?R$VA^BC$=?F>$B%O` / `$=?>D^ZC$=?R$VA^BC$=?F>$B%O` | mutual-a-bb: copy onto itself, lowered | `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLMLMGHI` / `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLMLMGHI` | yes | 2 |
+| mutual_b: A with A | `^=?>UDN=?>UNTBBJ^B$=?L>^$B%TBG%O` / `^=?>UDN=?>UNTBBJ^B$=?L>^$B%TBG%O` | mutual-b-aa: copy onto itself, lowered | `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` / `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` | yes | 1 |
+| mutual_b: A with B | `^=?>UDN=?>UNTBBJ^B$=?L>^$B%TBG%O` / `^=?==?>VM$B^B$=?K>^$BTB%O` | mutual-b-ab: copy onto itself, lowered | `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` / `RRSSRRSSMLM` | yes | 1 |
+| mutual_b: B with A | `^=?==?>VM$B^B$=?K>^$BTB%O` / `^=?>UDN=?>UNTBBJ^B$=?L>^$B%TBG%O` | mutual-b-ba: copy onto itself, lowered | `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI` / `RRSSRRSSMLM` | yes | 1 |
+| mutual_b: B with B | `^=?==?>VM$B^B$=?K>^$BTB%O` / `^=?==?>VM$B^B$=?K>^$BTB%O` | mutual-b-bb: copy onto itself, lowered | `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` / `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI` | yes | 1 |
+| hyper_a: A with A | `$RO$EB^$B%>C$==?>GCQDO` / `$RO$EB^$B%>C$==?>GCQDO` | hyper-a-aa: optimised; partner executes | `EEEEEELMLGHIRRRRRR^D$TUV%>C$=?>A}MLM` / `EEEEEELMLGHIRRRRRR^D$TUV%>C$=?>A}MLM` | yes | 1 |
+| hyper_a: A with B | `$RO$EB^$B%>C$==?>GCQDO` / `$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO` | hyper-a-ab: optimised | `EEFFEEFF^D$TUV%>C$=?>A}LMLMLMLLL` / `RRSSRRSSMMMGHILML` | yes | 2 |
+| hyper_a: B with A | `$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO` / `$RO$EB^$B%>C$==?>GCQDO` | hyper-a-ba: optimised | `EEFFEEFF^D$TUV%>C$=?>A^D%}LMLMLMLLLMMM` / `RRSSRRSSLMLGHIMLM` | yes | 2 |
+| para2_b: R with R | `$=?>=$OBO^B$=?>$BLU%}GYH` / `$=?>=$OBO^B$=?>$BLU%}GYH` | para2-b-rr: copy onto itself, lowered | `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLMLMGHI` / `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLMLMGHI` | yes | 2 |
+| para2_b: R with P | `$=?>=$OBO^B$=?>$BLU%}GYH` / `$=?>=$O` | para2-b-rp: copy onto itself, lowered | `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLMLMGHI` / `RRSSRRSSLLL` | yes | 2 |
+| para2_b: P with R | `$=?>=$O` / `$=?>=$OBO^B$=?>$BLU%}GYH` | para2-b-pr: copy onto itself, lowered | `EEFFEEFF}LML` / `RRSSRRSSMLM` | yes | 1 |
+| para2_b: P with P | `$=?>=$O` / `$=?>=$O` | para2-b-pp: copy onto itself, lowered | `EEEEEERRRRRR}LML` / `EEEEEERRRRRR}LML` | yes | 1 |
+| para2_c: R with P | `$=?>$A^BA$=?>$$BU%O` / `$=?$U^^AO` | para2-c-rp: copy onto itself, lowered | `EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLMLMGHI` / `RRSSRRSSLLL` | yes | 2 |
+| para2_c: P with R | `$=?$U^^AO` / `$=?>$A^BA$=?>$$BU%O` | para2-c-pr: copy onto itself, lowered | `EEFFEEFF^B$TUV>C$=?>A}LMLGHI` / `RRSSRRSSMLMLLL` | yes | 2 |
+| para2_c: P with P | `$=?$U^^AO` / `$=?$U^^AO` | para2-c-pp: copy onto itself, lowered | `EEEEEERRRRRR}LMLMLM` / `EEEEEERRRRRR}LMLMLM` | yes | 2 |
+| para12_a: R with R | `>$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y` / `>$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y` | para12-a-rr: optimised | `????????^B$TUW>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===^B^D$TUW>C$=?>A^D%}LMLGHIMLMLLLGHJ` / `????????^B$TUW>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===^B^D$TUW>C$=?>A^D%}LMLGHIMLMLLLGHJ` | yes | 2 |
+| para12_a: R with P | `>$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y` / `>$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>` | para12-a-rp: optimised | `EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLMLMLLLGHI` / `RRSSRRSSMMMLMLMLMGHJLLL` | yes | 2 |
+| para12_a: P with R | `>$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>` / `>$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y` | para12-a-pr: optimised | `EEFFEEFF^B$TUV>C===========^B^D$TUW>C$=?>A^D%}LMLMLMLLLGHIMMM` / `RRSSRRSSLMLMLMLLLGHJ` | yes | 2 |
+| para12_a: P with P | `>$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>` / `>$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>` | para12-a-pp: optimised | `????????^B$TUW>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===^B^D$TUW>C$=?>A^D%}LMLGHIMLMLLLGHJMMM` / `????????^B$TUW>C$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===^B^D$TUW>C$=?>A^D%}LMLGHIMLMLLLGHJMMM` | yes | 2 |
+

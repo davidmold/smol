@@ -4399,7 +4399,7 @@
     ]
    },
    "tags": {
-    "FND:end": "GHI"
+    "FND:FND": "GHI"
    },
    "notes": [
     "FND ⋗ FND: in the code's explanations, FND' is the partner, the other copy of FND; FND's self-complementary site binds it at an offset, so either one may execute"
