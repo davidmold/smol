@@ -1020,6 +1020,107 @@ def format_plan(text, keep=None):
     return "\n".join(out), where
 
 
+# ---------------------------------------------------------------- LaTeX (ZP Step 18)
+# A plan as a LaTeX tabular (code | comment), laid out by format_plan. The style is in \providecommand macros at
+# the top so it can be changed in the document. Needs amssymb (\sqsubseteq, \triangleq, \gtrdot).
+LATEX_HEAD = r"""% ZymePlan plan, typeset by zymeplan_zp15.py (latex_plan). Needs \usepackage{amssymb}.
+\providecommand{\zpkw}[1]{\textsf{#1}}            % keywords: copy, to, toggle, cleave, skip, sem:, req:, table, on
+\providecommand{\zpptr}[1]{\hat{\mathtt{#1}}}     % the pointers R, W, F
+\providecommand{\zpatom}[1]{\mathit{#1}}          % atoms (strands and substrands)
+\providecommand{\zpplace}[1]{\mathrm{#1}}         % start, end, bind
+\providecommand{\zpname}[1]{\textit{#1}}          % definition names
+\providecommand{\zpcm}[1]{{\small\itshape #1}}    % comments
+\providecommand{\zpind}[1]{\hspace*{#1em}}        % indentation (two spaces = 1em)
+"""
+_LX_SYM = {"≜": r"\triangleq ", "⊑": r"\sqsubseteq ", "⋗": r"\gtrdot ", "▶": r"\blacktriangleright ",
+           "->": r"\rightarrow ", "⊥": r"\bot ", "@": r"\mathbin{@}", "+": "+", ",": r",\,", ";": r";\;",
+           "=": "=", ".": ".", "(": "(", ")": ")", ":": ":", "{": r"\{\,", "}": r"\,\}"}
+_LX_KW = {"toggle", "copy", "to", "cleave", "skip", "table", "end", "on", "sem", "req"}
+
+
+def _latex_text(s):
+    rep = {"\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "$": r"\$", "&": r"\&", "#": r"\#", "%": r"\%",
+           "_": r"\_", "^": r"\^{}", "~": r"\~{}", "⊑": r"$\sqsubseteq$", "≜": r"$\triangleq$", "⋗": r"$\gtrdot$",
+           "→": r"$\rightarrow$", "⊥": r"$\bot$", "≥": r"$\geq$", "≤": r"$\leq$", "≠": r"$\neq$",
+           "×": r"$\times$", "–": "--", "—": "---", "…": r"\ldots{}", "|": r"\textbar{}", "<": r"\textless{}",
+           ">": r"\textgreater{}", "⋗": r"$\gtrdot$", "▶": r"$\blacktriangleright$"}
+    return "".join(rep.get(c, c) for c in s)
+
+
+def _latex_code(code):
+    toks = [(m.lastgroup, m.group()) for m in TOKRE.finditer(code)]
+    out, i, word = [], 0, False
+    while i < len(toks):
+        k, v = toks[i]
+        nxt = toks[i + 1][1] if i + 1 < len(toks) else ""
+        prev = next((t for t in reversed(toks[:i]) if t[0] != "sp"), ("", ""))
+        if k == "sp":
+            i += 1
+            continue
+        isword = k in ("up", "low", "nat")
+        if isword and word and toks[i - 1][0] == "sp":
+            out.append(r"\ ")
+        word = isword
+        if k == "up":
+            if v in PTRS and nxt not in ("_", "^", "."):
+                out.append(r"\zpptr{%s}" % v)
+                i += 1
+                continue
+            a = r"\zpatom{%s}" % v
+            i += 1
+            if i + 1 < len(toks) and toks[i][1] == "_" and toks[i + 1][0] == "nat":
+                a += "_{%s}" % toks[i + 1][1]
+                i += 2
+            if i + 1 < len(toks) and toks[i][1] == "^":
+                if toks[i + 1][1] == "{":
+                    j = i + 2
+                    while j < len(toks) and toks[j][1] != "}":
+                        j += 1
+                    a += "^{%s}" % "".join(t[1] for t in toks[i + 2:j])
+                    i = j + 1
+                else:
+                    a += "^{%s}" % toks[i + 1][1]
+                    i += 2
+            out.append(a)
+            continue
+        if k == "low":
+            if prev[1] == ".":
+                out.append(r"\zpplace{%s}" % v)
+            elif v in _LX_KW:
+                out.append(r"\zpkw{%s%s}" % (v, ":" if nxt == ":" and v in ("sem", "req") else ""))
+                if nxt == ":" and v in ("sem", "req"):
+                    i += 1
+            else:
+                out.append(r"\zpname{%s}" % v)
+        elif k == "nat":
+            out.append(v)
+        else:
+            out.append(_LX_SYM.get(v, _latex_text(v)))
+        i += 1
+    return "".join(out)
+
+
+def latex_plan(text):
+    """The plan (laid out by format_plan) as LaTeX: a two-column tabular, code and comment."""
+    rows = []
+    for raw in format_plan(text)[0].split("\n"):
+        code, cm, _ = _split_comment(raw)
+        cm = _latex_text(re.sub(r"^(%--|--)\s?", "", cm)) if cm else ""
+        if not code.strip():
+            rows.append(r"\multicolumn{2}{@{}l@{}}{\zpcm{%s}}\\" % cm if cm else r"\multicolumn{2}{@{}l@{}}{}\\")
+            continue
+        n = len(code) - len(code.lstrip(" "))
+        ind = r"\zpind{%g}" % (n / 2) if n else ""
+        rows.append(f"{ind}${_latex_code(code)}$ & " + (r"\zpcm{%s}" % cm if cm else "") + r"\\")
+    while rows and rows[-1] == r"\multicolumn{2}{@{}l@{}}{}\\":
+        rows.pop()
+    return LATEX_HEAD + "\\begin{tabular}{@{}l@{\\qquad}l@{}}\n" + "\n".join(rows) + "\n\\end{tabular}\n"
+
+
+def web_latex(text):
+    return latex_plan(text)
+
+
 def web_format(text, keep=None):
     import json
     new, where = format_plan(text, keep)
@@ -1114,6 +1215,9 @@ if __name__ == "__main__":
     src = open(sys.argv[1], encoding="utf-8").read()
     if "--format" in sys.argv:
         print(format_plan(src)[0])
+        sys.exit(0)
+    if "--latex" in sys.argv:
+        print(latex_plan(src), end="")
         sys.exit(0)
     issues, res = check(src)
     for e in issues:

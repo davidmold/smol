@@ -969,3 +969,20 @@ Susan, 28 Dec 2026. Exploratory design work.
 - **Sync check:** `zp16_build_editor.py` checks that layout changes nothing the interpreter says (problems at the
   moved lines, length conditions) and that layout is idempotent. All 45 editor plans pass, and the web results
   match the stand-alone ones (45/45).
+
+## ZP Step 18: more editor changes
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- **New plan:** the drop-down starts with "new plan (an empty editor)" and "new plan from a template".
+- **Layout and undo:**
+  - Every change the editor makes (Add lowered stage, New definition, palette inserts, Enter with the layout of the
+    line left, Tab) goes through one path. That path lays the text out first, then replaces only the part that
+    changed as one undoable edit.
+  - So a lowered stage is laid out at once, and one Ctrl+Z removes it.
+  - After an undo or redo, the layout waits for the next real edit.
+- **Download** as plain text (laid out; pastes back into the editor) or as LaTeX:
+  - The LaTeX is a `tabular` of code and comments, needing amssymb, with its style in `\providecommand` macros.
+  - It is written by `latex_plan` in `zymeplan_zp15.py` (`--latex` on the command line).
+  - LaTeX itself was not available to compile it. Instead, all 2,111 math cells of the 46 editor plans were parsed
+    with KaTeX, with no errors.

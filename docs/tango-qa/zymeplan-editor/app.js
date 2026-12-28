@@ -69,8 +69,8 @@ async function loadInterpreter() {
     Z = py.pyimport("zymeplan_zp15");
     $("status").textContent = "Interpreter ready.";
     $("status").className = "status ok";
-    pretty(null); ed.setSelectionRange(0, 0); ed.scrollTop = 0; fmtLine = 1;
-    check(); state();
+    ed.value = laid(ed.value).text; ed.setSelectionRange(0, 0); ed.scrollTop = 0; fmtLine = 1;
+    render(); check(); state();
   } catch (e) {
     $("status").textContent = "Could not load the interpreter: " + e;
     $("status").className = "status bad";
@@ -156,6 +156,10 @@ function palette(s, line) {
   const box = $("palbody");
   const auto = `<label class="chk"><input type="checkbox" id="autofill" ${localStorage.getItem("zpAuto") === "0" ? "" : "checked"}>
     fill in the SStr line after a copy or cleave when there is only one possibility</label>`;
+  if (!s.ok && !ed.value.trim()) {
+    box.innerHTML = `<p class="mute">An empty plan: click <b>New definition</b> for a definition to start from, or type one
+      (<code>name(Y, X) ≜</code> and its stages).</p>`; return;
+  }
   if (!s.ok) { box.innerHTML = `<p class="mute">${esc(s.error.msg)}.</p>`; return; }
   if (s.kind === "use") { box.innerHTML = `<p class="mute">This stage is a use of ${esc(s.use)}.</p>`; return; }
   if (s.before_initial) {
@@ -210,13 +214,8 @@ function insertSteps(steps, flush) {
   const at = caretLine();
   const ins = steps.map((s) => (flush || s.startsWith("⊑") ? s : "  " + s));
   lines.splice(at, 0, ...ins);
-  ed.value = lines.join("\n");
-  const newLine = at + ins.length;
-  let pos = 0;
-  for (let i = 0; i < newLine; i++) pos += lines[i].length + 1;
-  ed.setSelectionRange(pos - 1, pos - 1);
-  ed.focus();
-  pretty(null);
+  const f = laid(lines.join("\n"));
+  applyText(f.text, f.where[at + ins.length - 1], Infinity);    // one undoable edit, already laid out
   const last = steps[steps.length - 1];
   check();
   state();
@@ -255,38 +254,75 @@ function typeset() {
 let fmtLine = 0;
 const prettyOn = () => localStorage.getItem("zpPretty") !== "0";
 
+let undoing = false;      // after an undo or redo, leave the layout alone until the next real edit
+
+// The text laid out (if pretty-printing is on), with where each old line went.
+function laid(t) {
+  if (Z && prettyOn()) return JSON.parse(Z.web_format(t, null));
+  return { text: t, where: t.split("\n").map((_, i) => i + 1) };
+}
+
+const lineStart = (lines, n) => lines.slice(0, n - 1).reduce((k, l) => k + l.length + 1, 0);
+
+// Replace the editor's text by t as ONE undoable edit (only the part that differs is replaced), then put the caret
+// at (line, col). Every change the editor makes goes through here, so Ctrl+Z undoes it in one step (ZP Step 18).
+function applyText(t, line, col) {
+  const old = ed.value, st = ed.scrollTop;
+  if (t !== old) {
+    let a = 0, b = 0;
+    while (a < old.length && a < t.length && old[a] === t[a]) a++;
+    while (b < old.length - a && b < t.length - a && old[old.length - 1 - b] === t[t.length - 1 - b]) b++;
+    ed.focus();
+    ed.setSelectionRange(a, old.length - b);
+    let ok = false;
+    try { ok = document.execCommand("insertText", false, t.slice(a, t.length - b)); } catch (e) { ok = false; }
+    if (!ok || ed.value !== t) ed.value = t;                  // a browser without it: no undo, but the right text
+    ed.scrollTop = st;
+  }
+  if (line) {
+    const nl = t.split("\n"), L = Math.max(1, Math.min(line, nl.length));
+    const pos = lineStart(nl, L) + Math.min(col === undefined ? 0 : col, nl[L - 1].length);
+    ed.focus();
+    ed.setSelectionRange(pos, pos);
+  }
+  fmtLine = caretLine();
+  localStorage.setItem("zpText", ed.value);
+  render(); scheduleCheck(); scheduleState();
+}
+
 function pretty(keep) {
   if (!Z || !prettyOn()) return;
   const r = JSON.parse(Z.web_format(ed.value, keep));
   if (r.text === ed.value) return;
   const lines = ed.value.split("\n"), cl = caretLine();
-  const col = ed.selectionStart - lines.slice(0, cl - 1).reduce((n, l) => n + l.length + 1, 0);
-  const st = ed.scrollTop;
-  ed.focus(); ed.select();
-  if (!document.execCommand("insertText", false, r.text)) ed.value = r.text;   // keeps undo where it can
+  const col = ed.selectionStart - lineStart(lines, cl);
   const nl = r.text.split("\n"), to = r.where[cl - 1];
   const c = keep ? col : Math.min(col + (nl[to - 1].length - lines[cl - 1].length), nl[to - 1].length);
-  const pos = nl.slice(0, to - 1).reduce((n, l) => n + l.length + 1, 0) + Math.max(0, c);
-  ed.setSelectionRange(pos, pos);
-  ed.scrollTop = st;
-  localStorage.setItem("zpText", ed.value);
-  fmtLine = caretLine();
-  render(); scheduleCheck(); scheduleState();
+  applyText(r.text, to, Math.max(0, c));
 }
 
 function caretMoved() {
   const l = caretLine();
-  if (l !== fmtLine) { fmtLine = l; pretty(l); }
+  if (l !== fmtLine) { fmtLine = l; if (!undoing) pretty(l); }
+}
+
+function download(name, type, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // ---------------------------------------------------------------- wiring
+// A newly loaded plan: laid out before it is shown, and a fresh start for undo.
 function setText(t) {
-  ed.value = t;
+  ed.value = laid(t).text;
   ed.setSelectionRange(0, 0);
   ed.scrollTop = 0;
   lastIssues = [];
-  render(); pretty(null); ed.setSelectionRange(0, 0); ed.scrollTop = 0; fmtLine = 1;
-  check(); state();
+  fmtLine = 1; undoing = false;
+  render(); check(); state();
 }
 
 async function init() {
@@ -298,28 +334,34 @@ async function init() {
   $("plan").innerHTML = Object.entries(groups).map(([g, ps]) => `<optgroup label="${esc(g)}">` +
     ps.map(([i, p]) => `<option value="${i}">${esc(p.name)}</option>`).join("") + "</optgroup>").join("");
   const saved = localStorage.getItem("zpText");
-  setText(saved && location.hash === "#keep" ? saved : PLANS[0].text);
+  const first = PLANS.findIndex((p) => p.group !== "Start");      // open on copyoff; "new plan" is at the top
+  $("plan").value = String(first);
+  setText(saved && location.hash === "#keep" ? saved : PLANS[first].text);
   $("plan").onchange = () => setText(PLANS[+$("plan").value].text);
-  ed.addEventListener("input", () => { localStorage.setItem("zpText", ed.value); render(); scheduleCheck(); scheduleState(); });
+  ed.addEventListener("input", (e) => {
+    if (e.inputType) undoing = e.inputType.startsWith("history");
+    localStorage.setItem("zpText", ed.value); render(); scheduleCheck(); scheduleState(); });
   ed.addEventListener("scroll", syncScroll);
   ["click", "keyup"].forEach((ev) => ed.addEventListener(ev, () => { caretMoved(); render(); scheduleState(); }));
-  ed.addEventListener("blur", () => { if (prettyOn() && Z) { const t = JSON.parse(Z.web_format(ed.value, null)).text;
-    if (t !== ed.value) { ed.value = t; localStorage.setItem("zpText", t); render(); scheduleCheck(); } } });
   $("pretty").checked = prettyOn();
   $("pretty").onchange = () => { localStorage.setItem("zpPretty", $("pretty").checked ? "1" : "0"); pretty(null); };
   ed.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && prettyOn()) {     // a new line starts as an action line
+    if (e.key === "Enter" && !e.shiftKey && Z && prettyOn()) {
+      // a new line starts as an action line, and the line left is laid out: one undoable edit
       e.preventDefault();
-      ed.setRangeText("\n  ", ed.selectionStart, ed.selectionEnd, "end");
-      ed.dispatchEvent(new Event("input"));
-      caretMoved();
+      undoing = false;
+      const v = ed.value, cl = caretLine();
+      const t = v.slice(0, ed.selectionStart) + "\n  " + v.slice(ed.selectionEnd);
+      const r = JSON.parse(Z.web_format(t, cl + 1));
+      applyText(r.text, r.where[cl], 2);
       return;
     }
     if (e.key === "Tab") {
       e.preventDefault();
-      const a = ed.selectionStart;
-      ed.setRangeText("  ", a, ed.selectionEnd, "end");
-      ed.dispatchEvent(new Event("input"));
+      if (!document.execCommand("insertText", false, "  ")) {
+        ed.setRangeText("  ", ed.selectionStart, ed.selectionEnd, "end");
+        ed.dispatchEvent(new Event("input"));
+      }
     }
   });
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
@@ -332,21 +374,22 @@ async function init() {
     const r = JSON.parse(Z.web_lower(ed.value, name));
     if (!r.ok) { $("status").textContent = "Cannot lower: " + r.error.msg; return; }
     if (!r.changed.length) { $("status").textContent = "Nothing to lower: the final stage has no magic moves."; return; }
-    ed.value = r.text; ed.dispatchEvent(new Event("input"));
+    const f = laid(r.text);
+    applyText(f.text, f.where[caretLine() - 1], Infinity);
     $("status").textContent = `Added a lowered stage to ${r.changed.join(", ")}.`;
   };
   $("newdef").onclick = () => {
     const t = "\n\nnewplan(Y, X) ≜\n  { Y , X }                %-- the specification: initial and final lines\n  { Y , X , X^1 }\n" +
       "⊑ { Y , X }\n  %-- actions here: use the palette\n  { Y , X , X^1 }\n";
-    ed.value = ed.value.replace(/\s*$/, "") + t;
-    ed.dispatchEvent(new Event("input"));
-    gotoLine(ed.value.split("\n").length - 2);
+    const f = laid(ed.value.replace(/\s*$/, "") + t);
+    const n = f.text.split("\n").findLastIndex((l) => l.includes("actions here: use the palette"));
+    applyText(f.text, n + 1, Infinity);
   };
-  $("download").onclick = () => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([ed.value], { type: "text/plain" }));
-    a.download = "plan.zymeplan.txt";
-    a.click();
+  // plain text (laid out; pastes back into the editor) or LaTeX (latex_plan in zymeplan_zp15.py)
+  $("dltext").onclick = () => download("plan.zymeplan.txt", "text/plain", laid(ed.value).text);
+  $("dltex").onclick = () => {
+    if (!Z) return;
+    download("plan.zymeplan.tex", "application/x-tex", Z.web_latex(ed.value));
   };
   loadInterpreter();
 }

@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 18: Editor changes: new plan, layout of inserted stages, fuller undo, text and LaTeX download</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 18: Editor changes: new plan, layout of inserted stages, fuller undo, text and LaTeX download</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 18:40 UTC</p>
+<blockquote>[2026-12-28 18:40 UTC · https://discord.com/channels/1580620165568012362/1585267267061678261/1587178327029055580] Susan Stepney: more tweaks
+3. add a &quot;new plan&quot; option to the top of the drop down, to get an empty editing window
+
+4. pretty printing added lower stage -- I loaded copyoff plan, deleted the last stage, then added lowered stage (to get the stage back) -- the lowered stage does not have the updated pretty printing until I move the cursor out of the stage
+
+5. fuller undo -- I loaded copyoff plan, deleted the last stage, then added lowered stage -- ^Z did not then remove the new stage
+
+6. download -- option to download plain text (that can be copy-pasted into the edit window) or LaTeX (that can be pasted into a LaTeX document)</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 18:40 UTC; reply 2026-12-28 18:43 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>An empty new plan heads the drop-down. Every editor change is laid out first and made as one undoable edit, so a lowered stage appears laid out and Ctrl+Z removes it. Plans download as plain text or as LaTeX (latex_plan in zymeplan_zp15.py, so the stand-alone checker writes the same).</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 18: more editor changes</strong> (exploratory design work). All four are live at https://davidmold.github.io/smol/tango-qa/zymeplan-editor/ (reload the page to get the new version).
+Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp18/</p>
+<p><strong>3. New plan.</strong> The drop-down now starts with "new plan (an empty editor)", which gives an empty window. The palette then tells you to type a definition or click New definition. Next comes "new plan from a template" (the old blank plan). The page still opens on copyoff.</p>
+<p><strong>4. The lowered stage is laid out at once.</strong> You found the cause: Add lowered stage (and New definition) replaced the text without the layout step. Now every change the editor makes goes through one path, which lays out the text first. Your sequence (load copyoff, delete the last stage, Add lowered stage) now gives a lowered stage with ⊑ on its own line and assertions at 4 spaces straight away.</p>
+<p><strong>5. Fuller undo.</strong> The editor used to replace the whole text in a way the browser couldn't undo. Now each change is one undoable edit, and only the part that changed is replaced. That covers:</p>
+<ul>
+<li>Add lowered stage;</li>
+<li>New definition;</li>
+<li>palette inserts, including the auto-filled SStr line;</li>
+<li>Enter together with the layout of the line you leave;</li>
+<li>Tab.</li>
+</ul>
+<p>In the browser I tested your sequence, and one Ctrl+Z removes the lowered stage. A second Ctrl+Z brings back the stage you deleted. A longer test of typing, Enter, layout and a palette insert also undid step by step back to the original. After an undo or redo, the layout no longer redoes itself before you edit again. Loading a plan from the drop-down still starts a fresh undo history.</p>
+<p><strong>6. Download.</strong> There are now two buttons.</p>
+<ul>
+<li><strong>Download text</strong>: the plan laid out as plain text (<code>.txt</code>). It pastes straight back into the editor.</li>
+<li><strong>Download LaTeX</strong>: a <code>.tex</code> fragment to paste into a document. It needs <code>\usepackage{amssymb}</code>.</li>
+<li>It is a two-column <code>tabular</code>: code on the left, comments on the right in small italics. Indentation follows the layout, and ⊑ sits on its own line.</li>
+<li>Atoms are italic with real sub/superscripts (X₁, X^{1,1}), pointers are R̂ Ŵ F̂, keywords are sans-serif, places are upright, and you get ≜ ⊑ → ⊥ ⋗.</li>
+<li>The style is set by <code>\providecommand</code> macros at the top of the file (<code>\zpkw</code>, <code>\zpptr</code>, <code>\zpatom</code>, <code>\zpplace</code>, <code>\zpname</code>, <code>\zpcm</code>, <code>\zpind</code>), so you can restyle it in your document.</li>
+<li>One limit: a tabular can't break across pages, so a very long plan needs <code>longtable</code> instead. I can switch to that if you'd like.</li>
+</ul>
+<p><strong>How far I've checked the LaTeX:</strong> there's no LaTeX installation on this machine or on aida, so I couldn't compile it. Instead I parsed every math cell of all 46 drop-down plans with KaTeX: 2,111 cells, none failed. The output is plain ASCII. The image above is a KaTeX preview of copyoff, so treat it as a close approximation of what LaTeX will produce.</p>
+<p><strong>Keeping in sync:</strong> the LaTeX writer is <code>latex_plan</code> in <code>zymeplan_zp15.py</code>, so the stand-alone version gives the same output (<code>python zymeplan_zp15.py plan.txt --latex</code>). The build still checks that the interpreter copy is identical, that layout doesn't change any results (46/46), and that LaTeX is written for every plan (46/46). The browser's results again match the stand-alone ones (46/46).</p>
+<p>Files sent with this reply (copies, as they are now): <a href="index.html"><code>index.html</code></a>, <a href="app.js"><code>app.js</code></a>, <a href="app.css"><code>app.css</code></a>, <a href="zp16_build_editor.py"><code>zp16_build_editor.py</code></a>, <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 18: more editor changes</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work.</p>
+<ul>
+<li><strong>New plan:</strong> the drop-down starts with "new plan (an empty editor)" and "new plan from a template".</li>
+<li><strong>Layout and undo:</strong></li>
+<li>Every change the editor makes (Add lowered stage, New definition, palette inserts, Enter with the layout of the
+    line left, Tab) goes through one path. That path lays the text out first, then replaces only the part that
+    changed as one undoable edit.</li>
+<li>So a lowered stage is laid out at once, and one Ctrl+Z removes it.</li>
+<li>After an undo or redo, the layout waits for the next real edit.</li>
+<li><strong>Download</strong> as plain text (laid out; pastes back into the editor) or as LaTeX:</li>
+<li>The LaTeX is a <code>tabular</code> of code and comments, needing amssymb, with its style in <code>\providecommand</code> macros.</li>
+<li>It is written by <code>latex_plan</code> in <code>zymeplan_zp15.py</code> (<code>--latex</code> on the command line).</li>
+<li>LaTeX itself was not available to compile it. Instead, all 2,111 math cells of the 46 editor plans were parsed
+    with KaTeX, with no errors.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp16_build_editor.py</code>, <code>analyses/zymeplan_zp15.py</code>.</p>
+</main></body></html>

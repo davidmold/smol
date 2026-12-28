@@ -101,7 +101,8 @@ if __name__ == "__main__":
             body = bundle(base, [d["name"]]).replace(old, new, 1)
         plans.append(dict(group="With an error (from zp15_errors.py)", name=f"{kind}: {what}",
                           text=f"%-- {kind}: {what}\n\n" + body))
-    plans.append(dict(group="Start", name="a blank plan", text=HEAD + "newplan(Y, X) ≜\n  { Y , X }\n  { Y , X , X^1 }\n"
+    plans.insert(0, dict(group="Start", name="new plan (an empty editor)", text=""))     # ZP Step 18, item 3
+    plans.insert(1, dict(group="Start", name="new plan from a template", text=HEAD + "newplan(Y, X) ≜\n  { Y , X }\n  { Y , X , X^1 }\n"
                       "⊑ { Y , X }\n  %-- actions here\n  { Y , X , X^1 }\n"))
     sha = hashlib.sha256(open(os.path.join(HERE, "zymeplan_zp15.py"), "rb").read()).hexdigest()
     same = open(os.path.join(out, "zymeplan_zp15.py"), "rb").read() == open(os.path.join(HERE, "zymeplan_zp15.py"), "rb").read()
@@ -122,6 +123,8 @@ if __name__ == "__main__":
                    plans=plans, expected=results),
               open(os.path.join(out, "plans.json"), "w"), ensure_ascii=False, indent=1)
     print(f"editor in {out}: {len(plans)} plans; interpreter copy identical: {same}; sha256 {sha[:12]}")
+    tex = sum(1 for p in plans if Z.latex_plan(p["text"]).count("\\begin{tabular}") == 1)   # ZP Step 18
+    print(f"LaTeX written for {tex}/{len(plans)} plans")
     print(f"pretty-printing kept the result (and is idempotent) for {kept}/{len(plans)} plans")
     for p in plans:
         print(f"  [{p['group'][:22]:22s}] {p['name'][:60]:60s} {results[p['name']] or 'no problems'}")

@@ -1,8 +1,18 @@
 {
  "interpreter": "zymeplan_zp15.py (ZP Step 15)",
- "sha256": "d959957a870a5d8256b7fb8c564171279c2caf0dfffc88fea32cee49be3e06bf",
+ "sha256": "1b1cf1e737ffefc8cc21f3f2d7fd202b238da52f6b94944f164d6d9f316abd2f",
  "built": "2026-12-28",
  "plans": [
+  {
+   "group": "Start",
+   "name": "new plan (an empty editor)",
+   "text": ""
+  },
+  {
+   "group": "Start",
+   "name": "new plan from a template",
+   "text": "%-- ZymePlan (frozen at ZP Step 15). Edit freely; the interpreter checks as you type.\n%-- Use the palette beside the editor to insert steps that make sense at the cursor.\n\nnewplan(Y, X) ≜\n    { Y , X }\n    { Y , X , X^1 }\n⊑\n    { Y , X }\n  %-- actions here\n    { Y , X , X^1 }\n"
+  },
   {
    "group": "Worked examples",
    "name": "copyoff, Susan's four stages",
@@ -222,14 +232,11 @@
    "group": "With an error (from zp15_errors.py)",
    "name": "implementable: a move of F to another pointer",
    "text": "%-- implementable: a move of F to another pointer\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n    { Y , X }                  %-- the names of the input strands\n    { Y , X , X^1 }            %-- Y and X unchanged; the product is a copy of X\n⊑\n    { Y , X }\n    { Y+X^1 , X }              %-- design: copy X onto the end of Y\n    { Y , X , X^1 }\n⊑\n    { Y , X }\n  W -> Y.end                   %-- where writing starts\n  R -> X.start                 %-- where reading starts\n  copy to X.end                %-- how much to copy: all of X\n    { Y+X^1 , X }\n  F -> X^1.start               %-- where to cleave\n  cleave                       %-- cleave off the copy of X\n    { Y , X , X^1 }\n⊑\n    { req: X.bind = X.start }  %-- needed by toggle R; ZymeCode's binding must give it\n    { Y , X }\n  F -> Y.end                   %-- a search\n  F -> W                       %-- W at Y.end\n  toggle R                     %-- R to where it last was on X: X.bind\n    { sem: R @ X.bind }        %-- from the semantics of initialisation and toggle\n  copy to X.end\n    { Y+X^1 , X }\n  F -> X^1.start\n  cleave\n    { Y , X , X^1 }\n"
-  },
-  {
-   "group": "Start",
-   "name": "a blank plan",
-   "text": "%-- ZymePlan (frozen at ZP Step 15). Edit freely; the interpreter checks as you type.\n%-- Use the palette beside the editor to insert steps that make sense at the cursor.\n\nnewplan(Y, X) ≜\n    { Y , X }\n    { Y , X , X^1 }\n⊑\n    { Y , X }\n  %-- actions here\n    { Y , X , X^1 }\n"
   }
  ],
  "expected": {
+  "new plan (an empty editor)": {},
+  "new plan from a template": {},
   "copyoff, Susan's four stages": {},
   "the parasite pair, with its table": {},
   "copyback (copyoff with the strands swapped)": {},
@@ -322,7 +329,6 @@
   "implementable: a move of F to another pointer": {
    "dynamic": 1,
    "implementable": 1
-  },
-  "a blank plan": {}
+  }
  }
 }
