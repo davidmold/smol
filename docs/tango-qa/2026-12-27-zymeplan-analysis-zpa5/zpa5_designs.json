@@ -1,0 +1,283 @@
+[
+ {
+  "example": 1,
+  "founder": "orig",
+  "run": "W3_15",
+  "side1": "172942",
+  "side0": "172942",
+  "initiator": "A",
+  "signature": "cut A@start",
+  "n_products": 1164837,
+  "design": "releaseall(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 2,
+  "founder": "orig",
+  "run": "W1_02",
+  "side1": "79172",
+  "side0": "79172",
+  "initiator": "A",
+  "signature": "cut B@start",
+  "n_products": 1340930,
+  "design": "releaseall(B, A)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 3,
+  "founder": "orig",
+  "run": "W3_15",
+  "side1": "212666",
+  "side0": "212569",
+  "initiator": "A",
+  "signature": "cut A@mid",
+  "n_products": 55617,
+  "design": "release(A, B)",
+  "parts": {
+   "H": "$=?>$U^ANO"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 4,
+  "founder": "orig",
+  "run": "W1_14",
+  "side1": "413928",
+  "side0": "414113",
+  "initiator": "A",
+  "signature": "wr B[start..mid 1]->A.last ; wr A[start..end]->B.end ; cut B@oldend",
+  "n_products": 583724,
+  "design": "regrow-over-onto(A, B)",
+  "parts": {
+   "E": ">",
+   "Z": "",
+   "V": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 5,
+  "founder": "orig",
+  "run": "W1_14",
+  "side1": "413928",
+  "side0": "413928",
+  "initiator": "A",
+  "signature": "wr B[start..mid 1]->A.last ; wr A[start..end]->B.last ; cut B@incopy",
+  "n_products": 269856,
+  "design": "regrow-over(A, B)",
+  "parts": {
+   "E": ">",
+   "Q": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+   "Z": "",
+   "V": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 6,
+  "founder": "orig",
+  "run": "W1_13",
+  "side1": "436427",
+  "side0": "172151",
+  "initiator": "A",
+  "signature": "wr A[start..end]->B.end ; cut B@oldend",
+  "n_products": 67552,
+  "design": "copyoff(B, A)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 7,
+  "founder": "orig",
+  "run": "W1_13",
+  "side1": "75666",
+  "side0": "74876",
+  "initiator": "B",
+  "signature": "cut A@mid ; wr B[start..end]->A.end",
+  "n_products": 79928,
+  "design": "retail(B, A)",
+  "parts": {
+   "K": "=?$$QDBLUBP^B%Y>C$=?>GCP$OY"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 8,
+  "founder": "sr4",
+  "run": "W1_03",
+  "side1": "243512",
+  "side0": "243512",
+  "initiator": "A",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "n_products": 13282233,
+  "design": "autocopyoff(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 9,
+  "founder": "sr4",
+  "run": "W3_11",
+  "side1": "375891",
+  "side0": "375891",
+  "initiator": "A",
+  "signature": "wr A[start..end+]->A.end ; cut A@oldend",
+  "n_products": 290294,
+  "design": "autocopyoff-run(A, B)",
+  "parts": {
+   "E": "?"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 10,
+  "founder": "sr4",
+  "run": "W3_02",
+  "side1": "151116",
+  "side0": "159113",
+  "initiator": "A",
+  "signature": "wr A[start..end]->A.last ; cut A@incopy",
+  "n_products": 99552,
+  "design": "autocopyoff-over(A, B)",
+  "parts": {
+   "V": "^$?$$$U>C$=?BL>?BL>?BLU>?BLU>$=$BLU===%=}OYH",
+   "E": "^"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 11,
+  "founder": "sr4",
+  "run": "W3_17",
+  "side1": "9",
+  "side0": "240",
+  "initiator": "A",
+  "signature": "wr A[bind..end]->A.end ; cut A@oldend",
+  "n_products": 28058,
+  "design": "autocopyoffpart(A, B)",
+  "parts": {
+   "J": "?$",
+   "S": "^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
+   "K": ""
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 12,
+  "founder": "pi1",
+  "run": "W1_12",
+  "side1": "844908",
+  "side0": "866226",
+  "initiator": "B",
+  "signature": "wr A[start..end]->A.mid ; cut A@incopy",
+  "n_products": 19685,
+  "design": "autocopyoff-over(A, B)",
+  "parts": {
+   "V": "H^^=^H^HHHH=CADGNQTJ=$Z>B$CLV>C$=?BL>?BL>?BLU>?BLU>$L====%}OY",
+   "E": "H^"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 13,
+  "founder": "pi1",
+  "run": "W1_16",
+  "side1": "44948",
+  "side0": "45005",
+  "initiator": "A",
+  "signature": "wr A[start..end]->A.end ; cut A@mid",
+  "n_products": 658,
+  "design": "autocopyoff-shed(A, B)",
+  "parts": {
+   "H": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHRA?E$WGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLV===%}OY"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 14,
+  "founder": "sr4",
+  "run": "W1_13",
+  "side1": "1030513",
+  "side0": "1030513",
+  "initiator": "A",
+  "signature": "cut A@mid ; wr A[start..end]->A.end",
+  "n_products": 145816,
+  "design": "shed-regrow(A, B)",
+  "parts": {
+   "H": "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH"
+  },
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 15,
+  "founder": "pi1",
+  "run": "W3_10",
+  "side1": "511949",
+  "side0": "511949",
+  "initiator": "A",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "n_products": 1874003,
+  "design": "autocopyoff(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 16,
+  "founder": "P16",
+  "run": "W3_05",
+  "side1": "494701",
+  "side0": "494701",
+  "initiator": "A",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "n_products": 702478,
+  "design": "autocopyoff(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 17,
+  "founder": "S16",
+  "run": "W3_13",
+  "side1": "245163",
+  "side0": "245163",
+  "initiator": "A",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "n_products": 814625,
+  "design": "autocopyoff(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ },
+ {
+  "example": 18,
+  "founder": "padsr4",
+  "run": "W3_18",
+  "side1": "287630",
+  "side0": "287630",
+  "initiator": "A",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "n_products": 1964661,
+  "design": "autocopyoff(A, B)",
+  "parts": {},
+  "ok": true,
+  "err": ""
+ }
+]

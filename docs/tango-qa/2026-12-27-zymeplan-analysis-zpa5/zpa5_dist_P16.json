@@ -1,0 +1,816 @@
+{
+ "founder": "P16",
+ "classified_products": 30165536,
+ "signatures": [
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend",
+   "share": 0.9342021305373125,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "unmatched",
+   "share": 0.03300574536451134,
+   "family": "unmatched",
+   "designs": ""
+  },
+  {
+   "signature": "wr A[start..end+]->A.end ; cut A@oldend",
+   "share": 0.018599470601152256,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr B[start..end]->A.end ; cut A@oldend",
+   "share": 0.007969061116633234,
+   "family": "copyoff",
+   "designs": "copyoff"
+  },
+  {
+   "signature": "wr A[start..end]->A.last ; cut A@incopy",
+   "share": 0.0038389836666585337,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@bind",
+   "share": 0.0005340863162517649,
+   "family": "release A",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@mid",
+   "share": 0.000334719727837755,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@start",
+   "share": 0.0002914915882814083,
+   "family": "release A",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..mid]->A.end ; cut A@oldend",
+   "share": 0.0002623192241636283,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr B[start..end]->B.end ; cut B@oldend",
+   "share": 0.00015206094796392812,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[bind..end]->A.end ; cut A@oldend",
+   "share": 0.00012839155253200208,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.mid ; cut A@incopy",
+   "share": 0.00010379394551451033,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@mid",
+   "share": 5.668720754704972e-05,
+   "family": "release A",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 3.7924073353113966e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr B[start..end]->B.end ; cut A@mid",
+   "share": 3.4642182389863715e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end | wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend",
+   "share": 2.79126483945122e-05,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[start..mid]->A.mid ; cut A@incopy",
+   "share": 2.5525818603057475e-05,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 2.393459874208766e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut B@start",
+   "share": 2.0155451572284346e-05,
+   "family": "release B",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend | wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 1.7503418470667984e-05,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end | wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid 1]->A.end",
+   "share": 1.6475755643791643e-05,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 1.581274736838755e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend | wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 1.5746446540847143e-05,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "cut A@mid ; wr A[start..end]->A.end",
+   "share": 1.5680145713306735e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.last ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..mid]->A.end",
+   "share": 1.4221527507417736e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend",
+   "share": 1.3293315921852011e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.last ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..mid]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..mid]->A.end | wr A[start..end]->A.last ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..mid]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy",
+   "share": 1.2829210129069147e-05,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.last ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..mid]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy",
+   "share": 1.1503193578260966e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.last ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..mid]->A.end | wr A[start..mid]->A.last ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..mid]->A.end",
+   "share": 1.123799026809933e-05,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 1.0442380337614423e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.last ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..mid]->A.end | wr A[start..end]->A.last ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end ; cut A@incopy ; wr A[start..end+]->A.end ; cut A@incopy ; wr A[start..end]->A.end",
+   "share": 1.0276628268763399e-05,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 9.845672889750741e-06,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..mid]->B.start ; cut A@mid",
+   "share": 9.5473191658189e-06,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end | wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 8.950611717955218e-06,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 8.15500178747031e-06,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end | wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 7.889798477308675e-06,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[mid..end]->A.end ; cut A@oldend",
+   "share": 7.259940615674789e-06,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end | wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end",
+   "share": 7.226790201904584e-06,
+   "family": "other",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..mid]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend ; wr A[start..end]->A.end ; cut A@oldend",
+   "share": 7.061038133053561e-06,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@start | wr A[start..end]->A.end ; cut A@oldend",
+   "share": 6.298578616338858e-06,
+   "family": "ambiguous",
+   "designs": "NEW | NEW"
+  }
+ ],
+ "overall": {
+  "autocopyoff": 0.957179013825579,
+  "unmatched": 0.03300574536451134,
+  "copyoff": 0.007969061116633234,
+  "other": 0.0009218798565356173,
+  "release A": 0.000882265112080223,
+  "release B": 2.4332403707330112e-05,
+  "copyoffpart": 7.392542270755607e-06,
+  "ambiguous": 6.298578616338858e-06,
+  "donateshed": 4.011200066194746e-06
+ },
+ "periods": {
+  "0-0.2M": {
+   "autocopyoff": 0.8172576111503095,
+   "copyoff": 0.1371685356313493,
+   "unmatched": 0.044761532893550074,
+   "release B": 0.00034707713104216757,
+   "other": 0.00020721874764524151,
+   "copyoffpart": 0.0001272996714184266,
+   "donateshed": 6.907291588174717e-05,
+   "release A": 6.165185880354293e-05,
+   "ambiguous": 0.0
+  },
+  "0.2-0.5M": {
+   "autocopyoff": 0.9339623407730316,
+   "unmatched": 0.06480792347063845,
+   "other": 0.0011271039519889896,
+   "ambiguous": 7.014403893806355e-05,
+   "release A": 3.248776540289259e-05,
+   "copyoff": 0.0,
+   "copyoffpart": 0.0,
+   "release B": 0.0,
+   "donateshed": 0.0
+  },
+  "0.5-1M": {
+   "autocopyoff": 0.9613484090761556,
+   "unmatched": 0.03727931923839389,
+   "release A": 0.000997448329929442,
+   "other": 0.00037482335552104504,
+   "copyoff": 0.0,
+   "copyoffpart": 0.0,
+   "release B": 0.0,
+   "donateshed": 0.0,
+   "ambiguous": 0.0
+  },
+  "1-2M": {
+   "autocopyoff": 0.971755533329533,
+   "unmatched": 0.026055180419449958,
+   "other": 0.0011396249099586977,
+   "release A": 0.0010377940269579772,
+   "release B": 6.529613871801914e-06,
+   "copyoff": 5.337700228536485e-06,
+   "copyoffpart": 0.0,
+   "donateshed": 0.0,
+   "ambiguous": 0.0
+  }
+ },
+ "runs": {
+  "W1_01": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9300459776241184,
+    "unmatched": 0.06297664750540428,
+    "copyoff": 0.006977374870477286
+   }
+  },
+  "W1_02": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9809270295094527,
+    "unmatched": 0.017303448065713926,
+    "copyoff": 0.0016752059364248827,
+    "other": 9.431648840850358e-05
+   }
+  },
+  "W1_03": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9829956904091196,
+    "unmatched": 0.016200530078012424,
+    "copyoff": 0.0004989263504745215,
+    "release A": 0.00030485316239344716
+   }
+  },
+  "W1_04": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9670487796737143,
+    "unmatched": 0.02657113223384673,
+    "copyoff": 0.005739730481145918,
+    "other": 0.0006403576112930402
+   }
+  },
+  "W1_05": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.951453807548864,
+    "copyoff": 0.02807597761389752,
+    "unmatched": 0.02011015242642058,
+    "other": 0.0003600624108178751
+   }
+  },
+  "W1_06": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9610973828774807,
+    "unmatched": 0.03791853650044489,
+    "copyoff": 0.000984080622074355
+   }
+  },
+  "W1_07": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9125530422793026,
+    "unmatched": 0.05156244428332006,
+    "other": 0.026850982396500696,
+    "copyoff": 0.0062260046831726715,
+    "release A": 0.0028075263577040568
+   }
+  },
+  "W1_08": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9578175326006972,
+    "unmatched": 0.030370218463876858,
+    "copyoff": 0.006161863517376986,
+    "other": 0.004345151211744695,
+    "release A": 0.001305234206304209
+   }
+  },
+  "W1_09": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9013297512078385,
+    "unmatched": 0.09183523727818667,
+    "copyoff": 0.00603354856188197,
+    "release A": 0.0004938592134374859,
+    "other": 0.00030760373865534836
+   }
+  },
+  "W1_10": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9718472475640317,
+    "unmatched": 0.020027179879318308,
+    "copyoff": 0.005401906377050794,
+    "release A": 0.0013684577121961191,
+    "other": 0.0013552084674030723
+   }
+  },
+  "W1_11": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9613908637508822,
+    "unmatched": 0.0350567217758333,
+    "copyoff": 0.001626631890398665,
+    "other": 0.0012246481473691098,
+    "release A": 0.000701134435516666
+   }
+  },
+  "W1_12": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9608251119662515,
+    "copyoff": 0.02034603630602992,
+    "unmatched": 0.016639771121869328,
+    "release A": 0.0011211402922846239,
+    "other": 0.0010679403135646153
+   }
+  },
+  "W1_13": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9821733024005195,
+    "unmatched": 0.011893203149339553,
+    "copyoff": 0.005598758654483091,
+    "release A": 0.0002137469538538475,
+    "other": 0.00012098884180406462
+   }
+  },
+  "W1_14": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9699978989665542,
+    "unmatched": 0.025967460244507766,
+    "copyoff": 0.0036062269378750672,
+    "release A": 0.0004284138510629916
+   }
+  },
+  "W1_15": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9099183037689627,
+    "unmatched": 0.061827966659591845,
+    "release A": 0.021972724754569555,
+    "copyoff": 0.004971562804652116,
+    "other": 0.001309442012223857
+   }
+  },
+  "W1_16": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9245366815711425,
+    "unmatched": 0.06675586769643045,
+    "copyoff": 0.0073788446772955155,
+    "release A": 0.0013286060551315057
+   }
+  },
+  "W1_17": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9725164098811961,
+    "unmatched": 0.02270406417618975,
+    "copyoff": 0.004732151786795244,
+    "other": 4.7374155818862286e-05
+   }
+  },
+  "W1_18": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9773362014115976,
+    "unmatched": 0.018630794726484472,
+    "copyoff": 0.004033003861917938
+   }
+  },
+  "W1_19": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9849731930650464,
+    "unmatched": 0.013301293329681631,
+    "copyoff": 0.0011684313258303876,
+    "release A": 0.0004578758461164073,
+    "other": 9.920643332522158e-05
+   }
+  },
+  "W1_20": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9810380709213701,
+    "unmatched": 0.017300277575030727,
+    "copyoff": 0.0012036391361799923,
+    "other": 0.0003413386008373378,
+    "release A": 0.0001166737665819199
+   }
+  },
+  "W3_01": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9342012193649227,
+    "copyoff": 0.04110612339255339,
+    "unmatched": 0.01836638224019488,
+    "other": 0.004597633728172022,
+    "release A": 0.0013094198873105309,
+    "release B": 0.00021737405243890236,
+    "copyoffpart": 0.0002018473344075522
+   }
+  },
+  "W3_02": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9615880616390194,
+    "unmatched": 0.027908651724736742,
+    "copyoff": 0.010168787061841142,
+    "other": 0.00018361891531040137,
+    "copyoffpart": 0.0001508806590922678
+   }
+  },
+  "W3_03": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9356640194916922,
+    "unmatched": 0.0627974932076309,
+    "release A": 0.0007326130003223497,
+    "copyoff": 0.0005149222802265658,
+    "other": 0.0002909520201280189
+   }
+  },
+  "W3_04": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9137148218342948,
+    "unmatched": 0.05158082735805335,
+    "copyoff": 0.03441610556181447,
+    "release A": 0.00028824524583739955
+   }
+  },
+  "W3_05": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9706964726593285,
+    "unmatched": 0.016832683028347686,
+    "copyoff": 0.012239986990109527,
+    "other": 0.00014783966447219534,
+    "release A": 8.301765774207892e-05
+   }
+  },
+  "W3_06": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9825444434432243,
+    "unmatched": 0.012932512436908508,
+    "copyoff": 0.004523044119867105
+   }
+  },
+  "W3_07": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9127511922270498,
+    "unmatched": 0.08104788091528037,
+    "copyoff": 0.005805481047207816,
+    "donateshed": 0.00020361252368467992,
+    "other": 0.00019183328677730175
+   }
+  },
+  "W3_08": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.8720442944033328,
+    "unmatched": 0.11407296674023089,
+    "other": 0.009598183447694416,
+    "release A": 0.002198070798779991,
+    "copyoff": 0.0020864846099619898
+   }
+  },
+  "W3_09": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.8978101053500056,
+    "unmatched": 0.10074086181779028,
+    "copyoff": 0.001114341273825693,
+    "other": 0.0003346915583783805
+   }
+  },
+  "W3_10": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9206735571125234,
+    "copyoff": 0.03991033048985299,
+    "unmatched": 0.03803555706813255,
+    "release B": 0.0008996544912439055,
+    "ambiguous": 0.0002811420285137205,
+    "other": 0.00019975880973343297
+   }
+  },
+  "W3_11": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9869290177221368,
+    "unmatched": 0.00799715625226589,
+    "copyoff": 0.0048669115449437705,
+    "release A": 0.00020691448065349605
+   }
+  },
+  "W3_12": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9570002531539522,
+    "unmatched": 0.02435559570403207,
+    "copyoff": 0.018644151142015723
+   }
+  },
+  "W3_13": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.960908517432644,
+    "unmatched": 0.028202412820437395,
+    "copyoff": 0.010488676217278043,
+    "other": 0.000400393529640561
+   }
+  },
+  "W3_14": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9655797587311123,
+    "unmatched": 0.02883819393412755,
+    "copyoff": 0.0053549749415780275,
+    "other": 0.0002270723931821067
+   }
+  },
+  "W3_15": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9765719759082556,
+    "unmatched": 0.02101910993810483,
+    "copyoff": 0.002211099485161297,
+    "other": 0.00019781466847823258
+   }
+  },
+  "W3_16": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9406773088869751,
+    "unmatched": 0.047426724190710985,
+    "copyoff": 0.00667553745117327,
+    "release A": 0.0038775668472116214,
+    "other": 0.0013428626239290772
+   }
+  },
+  "W3_17": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9511404458577657,
+    "unmatched": 0.027188546805362288,
+    "copyoff": 0.021671007336872026
+   }
+  },
+  "W3_18": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9296563271898157,
+    "unmatched": 0.06182013585407562,
+    "release A": 0.0044176325289758695,
+    "copyoff": 0.004105904427132814
+   }
+  },
+  "W3_19": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9799128540838477,
+    "unmatched": 0.019237479355183884,
+    "copyoff": 0.0005301233730538168,
+    "release A": 0.00031954318791465626
+   }
+  },
+  "W3_20": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9643722017990352,
+    "unmatched": 0.024788451305356948,
+    "copyoff": 0.010839346895607952
+   }
+  }
+ },
+ "events": {
+  "bloom": {
+   "unmatched": {
+    "mean": -0.002253389202495899,
+    "n": 40,
+    "pos": 8
+   },
+   "copyoffpart": {
+    "mean": -6.803210029942194e-05,
+    "n": 40,
+    "pos": 2
+   },
+   "release A": {
+    "mean": 0.0,
+    "n": 40,
+    "pos": 0
+   },
+   "release B": {
+    "mean": -0.00034410529338707536,
+    "n": 40,
+    "pos": 1
+   },
+   "donateshed": {
+    "mean": 0.0002510300921840547,
+    "n": 40,
+    "pos": 1
+   },
+   "ambiguous": {
+    "mean": 0.0,
+    "n": 40,
+    "pos": 0
+   },
+   "other": {
+    "mean": -1.2915235404513642e-05,
+    "n": 40,
+    "pos": 0
+   },
+   "autocopyoff": {
+    "mean": 0.03938614988736651,
+    "n": 40,
+    "pos": 26
+   },
+   "copyoff": {
+    "mean": -0.03695873814796365,
+    "n": 40,
+    "pos": 15
+   }
+  },
+  "takeover": {
+   "unmatched": {
+    "mean": -0.004775954360213469,
+    "n": 240,
+    "pos": 58
+   },
+   "copyoffpart": {
+    "mean": -1.573953975529884e-05,
+    "n": 240,
+    "pos": 1
+   },
+   "release A": {
+    "mean": 0.0014869526621291522,
+    "n": 240,
+    "pos": 25
+   },
+   "release B": {
+    "mean": 3.430919685448967e-05,
+    "n": 240,
+    "pos": 3
+   },
+   "donateshed": {
+    "mean": -1.7231581848706147e-05,
+    "n": 240,
+    "pos": 0
+   },
+   "ambiguous": {
+    "mean": -1.972591724196465e-06,
+    "n": 240,
+    "pos": 0
+   },
+   "other": {
+    "mean": -0.0004290333247821981,
+    "n": 240,
+    "pos": 13
+   },
+   "autocopyoff": {
+    "mean": 0.004213164712327064,
+    "n": 240,
+    "pos": 179
+   },
+   "copyoff": {
+    "mean": -0.0004944951729868439,
+    "n": 240,
+    "pos": 11
+   }
+  }
+ },
+ "new_signature_share": 0.9590178009765846
+}

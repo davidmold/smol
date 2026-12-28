@@ -1,0 +1,31 @@
+-- ZPA Step 5 (Susan Stepney, 27 Dec 2026; exploratory). ZymePlan (frozen syntax) designs for the further reaction
+-- classes found by classifying the in vivo reactions of all six POINTERS 2222 founders (zpa5_classify.py). Checked
+-- against smol in vitro by zpa5_designs.py. A is the executing molecule's strand and B its partner's.
+
+-- ===== family 5: release (no copy; the reaction only cuts)
+-- A is cut after its head H; its tail T is released
+release(Y, X) ≜ {Y = H + T} ; F -> Y.start ; F -> H.end ; cleave
+-- all of Y is released unchanged: the pair simply comes apart (releaseall(A, B): A goes; releaseall(B, A): B goes)
+releaseall(Y, X) ≜ F -> Y.start ; cleave
+
+-- ===== mirrors: a ZPA1 design with its arguments swapped (A writes on, or cuts, B where the design has A, and so on)
+-- copyoff(B, A): A's copy is written onto B's end and cut off B (the founder's replicase run backwards)
+-- retail(B, A): A's tail T is released, then all of B is copied onto A's new end. (ZPA1, unchanged:)
+retail(Y, X) ≜ {X = K + T} ; F -> K.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end
+-- regrow-over(A, B) and regrow-over-onto(A, B) (ZPA2) are used unchanged, with Z empty
+
+-- ===== family 6: autocopyoff (A copies itself onto its own end and cuts the copy off; B only binds)
+autocopyoff(Y, X) ≜ {Y = P} ; W -> Y.end ; R -> Y.start ; copy to P.end ; {Y = P + C} ; F -> C.start ; cleave
+-- only A's part S is copied
+autocopyoffpart(Y, X) ≜ {Y = J + S + K} ; W -> Y.end ; R -> S.start ; copy to S.end ; {Y = J + S + K + C} ;
+  F -> C.start ; cleave
+-- the copy runs on into its own first symbols E (R reads what W has just written), so the copy is P + E
+autocopyoff-run(Y, X) ≜ {Y = P} ; W -> Y.end ; R -> Y.start ; copy to P.end ; {Y = P + C, C = E + D} ;
+  copy to E.end ; F -> C.start ; cleave
+-- the copy starts over A's last symbols U, so A loses U, and runs on into its own first symbols E
+autocopyoff-over(Y, X) ≜ {Y = V + U} ; W -> U.start ; R -> Y.start ; copy to V.end ; {Y = V + C, C = E + D} ;
+  copy to E.end ; F -> C.start ; cleave
+-- the cut falls before the copy, after A's head H: A's last symbols U go with the copy
+autocopyoff-shed(Y, X) ≜ {Y = P, Y = H + U} ; W -> Y.end ; R -> Y.start ; copy to P.end ; F -> H.end ; cleave
+-- A releases its tail T, then copies its head H onto its own end (a dimer H + H stays a dimer)
+shed-regrow(Y, X) ≜ {Y = H + T} ; F -> H.end ; cleave ; W -> Y.end ; R -> Y.start ; copy to H.end

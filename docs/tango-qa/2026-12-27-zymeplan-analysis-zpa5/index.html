@@ -1,0 +1,194 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Using ZymePlan for analysis, Step ZPA 5: all reactions classified, early warning of extinction, and the other 2222 founders</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 5: all reactions classified, early warning of extinction, and the other 2222 founders</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 27 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-27 22:30 UTC</p>
+<blockquote>Susan Stepney: ZPA step 5.
+Go with case B (with thin strip of opcode colours) -- and now call this composite a &quot;ZymeTrack diagram&quot;, replacing the previous form.  Keep SStr diagrams as an abstract representation of a ZymePlan stage, and the new ZymeTrack diagram to visualise ZymeCode execution.
+
+Now do a deep dive into the step 2 cases.
+Look at more (all if possible) reactions around the transitions, and find further abstract design cases.
+Look for patterns in the distribution of reactions across the arenas.
+
+Look for conditions that predict survival/extinction well before extinction occurs.
+Look for necessary and/or sufficient conditions.
+
+Then do a deep dive into the other founders in pointer case 2222.
+Do these have the same dynamics, the same phase change markers, the same reaction classes, or are there significant differences?</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-27 22:30 UTC; reply 2026-12-28 01:05 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Every in vivo reaction pair of the six POINTERS 2222 founders is classified by its in vitro action signature, giving new designs (release, autocopyoff and variants, mirrors) checked 18/18 against smol, with SStr and ZymeTrack diagrams. orig's family mix over time and across arenas, around phase changes, and early predictors of extinction (low dominance and high diversity at 40k); the other five founders never go extinct and run on autocopyoff.</p>
+<h2>Full response</h2>
+<p><strong>Using ZymePlan for analysis, ZPA Step 5: all the reactions, early warning of extinction, and the other founders</strong></p>
+<p>Everything here is exploratory. I made about 100 tests across the predictors, so treat any single p-value as a pointer, not as evidence.</p>
+<p><strong>0. Names.</strong> Composite variant B is now the <strong>ZymeTrack diagram</strong>: the code-level CEP with SStr strips and the thin opcode rim. It replaces the old form. The <strong>SStr diagram</strong> stays as the abstract picture of a ZymePlan stage. All new diagrams below use these names.</p>
+<p><strong>1. Classifying (almost) all reactions.</strong> Step 2 hand-picked 27 reactions. This step classifies reactions automatically.</p>
+<ul>
+<li><strong>How it works:</strong> I take every distinct (side 1, side 0) species pair in a run and re-run it once in vitro (smol-react, POINTERS 2222, mutation off, seed 1). Then I read its <em>action signature</em> off the trace (<code>zpa5_signature.py</code>). A signature is the copy runs and cuts, with places named by role, e.g. <code>wr B[start..end]-&gt;A.end ; cut A@oldend</code> = copyoff.</li>
+<li><strong>Matching:</strong> each in vivo product is matched to the in vitro initiation that releases it.</li>
+<li><strong>Data:</strong> the in vivo pair/product counts come from the 40 runs (I2R2W2F2, WORLD1 and WORLD3, RND01–20) of each founder on aida, counted per 50k bin (<code>zpa5_aida.py</code>).</li>
+<li><strong>Coverage, orig:</strong> every pair with at least 100 products, which is 305M products and 89.6% of all products.</li>
+<li><strong>Coverage, the other five founders:</strong> a uniform random sample of 25,000 pairs each (28M–110M products each), so their shares are ratio estimates.</li>
+<li><strong>Calibration:</strong> the classifier maps each of the 49 ZPA1–2 design reactions to its design (<code>calibrate()</code>).</li>
+</ul>
+<p><strong>2. Further abstract design cases.</strong> These are in <code>zpa5_designs.txt</code>, in the frozen ZymePlan syntax.</p>
+<ul>
+<li><strong>Check:</strong> 18 in vivo examples, each the run pair with most products of its class. Each design gives smol's final strings and products exactly, <strong>18/18</strong> (<code>zpa5_designs.py</code>).</li>
+<li><strong>Two new families:</strong></li>
+<li><strong>release</strong> (only a cut, no copy):<ul>
+<li><code>release(Y, X) ≜ {Y = H + T} ; F -&gt; Y.start ; F -&gt; H.end ; cleave</code></li>
+<li><code>releaseall(Y, X) ≜ F -&gt; Y.start ; cleave</code>. The pair just comes apart and the whole strand is "released" unchanged. This is a null reaction, but it occupies both molecules.</li>
+</ul>
+</li>
+<li><strong>autocopyoff:</strong> A copies <em>itself</em> onto its own end and cuts the copy off, and B only binds. This is the reaction the other five founders run on (section 5).<ul>
+<li><code>autocopyoff(Y, X) ≜ {Y = P} ; W -&gt; Y.end ; R -&gt; Y.start ; copy to P.end ; {Y = P + C} ; F -&gt; C.start ; cleave</code></li>
+<li>Variants:</li>
+<li><code>autocopyoffpart</code>;</li>
+<li><code>autocopyoff-run</code>: the copy runs on into its own first symbol E, so the product ends with E″;</li>
+<li><code>autocopyoff-over</code>: the copy starts over A's last symbol(s) U, so A loses U;</li>
+<li><code>autocopyoff-shed</code>: the cut falls before the copy;</li>
+<li><code>shed-regrow</code>: A drops its tail T, then copies its head H back on. A dimer H + H stays a dimer and sheds one H each time.</li>
+</ul>
+</li>
+<li><strong>Mirrors:</strong> ZPA1 designs with the arguments swapped. <code>copyoff(B, A)</code> writes A's copy onto B and cuts it off B. <code>retail(B, A)</code>.</li>
+<li><strong>Empty parts:</strong> two common orig classes are the ZPA2 <code>regrow-over-onto</code> and <code>regrow-over</code> with Z empty.</li>
+</ul>
+<p><img alt="SStr autocopyoff-run" src="sstr_autocopyoff-run.png" /></p>
+<p><img alt="ZymeTrack autocopyoff-run" src="zt_autocopyoff-run.png" /></p>
+<p>The page has SStr diagrams of all 12 new or variant designs and ZymeTrack diagrams of 9 of the in vivo examples.</p>
+<p><strong>3. What the orig reactions are, over time and across the arenas.</strong></p>
+<ul>
+<li><strong>Overall (305M products):</strong></li>
+<li>copyoff 80.6%;</li>
+<li>regrow 7.8%: of that, regrow-over-onto with empty Z 3.4%, regrow 2.1%, regrow-over with empty Z 1.1%;</li>
+<li>retail 3.8% (mostly retailpart);</li>
+<li>releaseall(A) 3.4%, releaseall(B) 2.3%, release(A) 0.3%;</li>
+<li>copyoffpart 0.6%;</li>
+<li>copyoff(B, A) 0.4%; retail(B, A) 0.4%.</li>
+<li>Signatures not seen in ZPA1–2 make 11.9% of products. All of the large ones are now designs.</li>
+<li><strong>Over time:</strong> copyoff falls from 98.5% (0–0.2M) to 72.8% (1–2M), as regrow (10.9%), retail (7.7%) and releaseall(A) (5.4%) rise.</li>
+<li><strong>Across arenas:</strong> the pooled rise of regrow and retail comes from just <strong>5 of the 12 surviving runs</strong>: W1_04 from 250k, W3_17 from 550k, W1_14 from 700k, W1_13 from 900k, W1_09 from 1M. The other 7 survivors stay ≥ 97% copyoff.</li>
+<li>No run that went extinct ever had regrow + retail above 1% in a 50k bin (0/28).</li>
+<li>That is not evidence that regrow protects a run. Most extinct runs die before 200k, before regrow appears anywhere. Of the 5 doomed runs still alive at 400k, none had any regrow, against 1/12 survivors by then (Fisher p = 1).</li>
+<li>Run W1_02 is unusual. From 300k to 700k, 33–78% of its products were releaseall(B) null reactions, and it went extinct at 764k.</li>
+<li><strong>WORLD1 vs WORLD3:</strong> 13/20 against 15/20 extinct (Fisher p 0.73).</li>
+</ul>
+<p><img alt="arenas" src="zpa5_arenas.png" /></p>
+<p><strong>4. Around the phase changes (all events, against a time-matched baseline).</strong></p>
+<ul>
+<li><strong>Method:</strong> for each event, the shares in the 50k bins it overlaps minus the pooled shares of all runs in the same bins, averaged over events of each kind.</li>
+<li><strong>Blooms (78):</strong> copyoff +3.5 points (58/78 above baseline), regrow −3.5 (5/78 above).</li>
+<li><strong>Die-offs (96):</strong> copyoff +1.7 (75/96), regrow −3.2 (3/96).</li>
+<li><strong>Takeovers (123):</strong> copyoff +1.6 (91/123).</li>
+<li><strong>Extinctions (28):</strong> releaseall(B) +4.8, but that comes from 3 runs (3/28 above baseline); copyoff −2.2.</li>
+<li><strong>Reading:</strong> the blooms, crashes and takeovers are copyoff events, and the newer families are quieter. No single reaction class marks a coming extinction.</li>
+</ul>
+<p><strong>5. Predicting survival or extinction before it happens (orig, 12 survivors / 28 extinct).</strong></p>
+<ul>
+<li><strong>Features:</strong> at T = 20k, 40k, 50k, 100k, 200k, 300k and 500k, for the runs alive at T (<code>zpa5_predict.py</code>):</li>
+<li>from the time series over (T−50k, T]: N, bound fraction, richness, Shannon diversity, share of the commonest species, CV of N;</li>
+<li>from the products: classes and design families.</li>
+<li><strong>Tests:</strong> AUC with an exact Mann–Whitney p for each feature. I also searched for zero-error rules:</li>
+<li><strong>necessary:</strong> a rule every survivor satisfies, scored by the doomed runs it excludes;</li>
+<li><strong>sufficient:</strong> a rule only survivors satisfy.</li>
+<li><strong>20k</strong> (all 40 alive, the first extinction is at 47.6k): Shannon AUC 0.80 (p 0.002), richness 0.76.</li>
+<li><strong>40k</strong> (still all alive) is the strongest point:</li>
+<li>Share of the commonest species: AUC 0.15 (p 0.0003). Every survivor has ≤ 0.41, and that excludes 14/28 doomed runs.</li>
+<li>Shannon ≥ 2.73 holds for every survivor and excludes 15/28.</li>
+<li>Together, "commonest ≤ 0.41 and Shannon ≥ 2.73" flags <strong>16/28 doomed runs, with no survivor flagged</strong>. The flagged runs include two that last a very long time (extinct at 1.15M and 1.97M).</li>
+<li><strong>Caveat:</strong> the thresholds are fitted to these same 40 runs. In leave-one-out, 2 of the 12 survivors would be wrongly flagged, so expect some false alarms on new runs.</li>
+<li><strong>50k:</strong> the same rule flags 14/26 still alive.</li>
+<li><strong>Later:</strong></li>
+<li>At 300k: bound fraction AUC 0.83 (p 0.017). Bound fraction &gt; 0.838 occurs only in survivors (7/12 survivors, 0/7 doomed).</li>
+<li>At 500k: richness AUC 0.82 (p 0.049).</li>
+<li>Neither would survive a multiple-testing correction.</li>
+<li><strong>Necessary or sufficient?</strong></li>
+<li><strong>Necessary-type (early):</strong> low dominance and high diversity at 40k. The doomed runs are the ones where one species is already taking over while the population is still growing.</li>
+<li><strong>Sufficient-type:</strong> I found <strong>no early sufficient condition</strong>. Half the doomed runs look exactly like survivors at 40k. The only sufficient-type rule (bound fraction at 300k) comes late and from few runs.</li>
+<li>The design-family features predict little, because every run is about 98% copyoff early on.</li>
+</ul>
+<p><img alt="predict" src="zpa5_predict.png" /></p>
+<p><strong>6. The other founders under 2222 (P16, S16, padsr4, pi1, sr4): a different regime.</strong></p>
+<ul>
+<li><strong>Dynamics:</strong> 0/40 extinct for each founder (orig 28/40). All reach about 11.6–12k molecules within about 50k steps and stay there.</li>
+<li>Late (1–2M) medians:<ul>
+<li>richness: P16 915, S16 925, pi1 815, padsr4 714, sr4 469 (orig 725);</li>
+<li>Shannon: P16 5.21, S16 5.19, pi1 4.93, padsr4 4.58, sr4 3.42 (orig 4.54).</li>
+</ul>
+</li>
+<li>padsr4 and sr4 show occasional dips in N (the wide band in the figure) but never collapse.</li>
+<li><strong>Phase-change markers:</strong> almost none.</li>
+<li>Die-offs: 0 per run for P16, S16 and pi1; ≤ 0.1 for sr4 and padsr4 (orig 2.4).</li>
+<li>Blooms: 0.5–1 per run (orig 1.95). All are in the initial growth except 3 in sr4, each a recovery from a slump: W1_04 and W1_07 recover straight after a die-off, and W3_05 recovers at 377k from a slow decline (9.5k to about 3.6k molecules) that never halved within 50k steps, so it wasn't counted as a die-off. sr4 has 4 die-offs in all (W1_04, W1_07, W1_16, W1_17).</li>
+<li>Takeovers: 6 per run, which is the cap (orig 3.1). The dominant species changes often, but N doesn't move.</li>
+<li><strong>Reaction classes:</strong></li>
+<li>Products: 85–90% are copies of the <em>executing</em> molecule itself (eqA), about 1% copies of the partner (eqB) and 8–13% mutants. orig: 36% eqA, 40% eqB, and 14% + 5% fragments.</li>
+<li>Design families: <strong>95–98% autocopyoff</strong> (89–95% plain, 2–5% autocopyoff-run, under 1% -over). orig has almost no autocopyoff.</li>
+<li>Exception: P16 makes 13.7% copyoff in its first 0.2M, and that disappears later.</li>
+<li>Little regrow, retail or release: releaseall(A) about 0.5% in sr4 and S16, and sr4 shows 1.5% at 0.5–1M.</li>
+<li><strong>Possible mechanism (a hypothesis, not tested):</strong> in copyoff, the executing molecule copies whatever it binds. So any molecule that can bind but doesn't replicate (a parasite) gets copied. That is the parasite route to collapse described in <code>docs/parasitism.md</code> in the smol repo. In autocopyoff, a molecule is copied only by its own code, and the partner gains nothing. That would explain why these founders never crash.</li>
+<li>A direct test is to count, in these runs, how often a species that never executes successfully still grows. That's a short analysis if you want it.</li>
+</ul>
+<p><img alt="founders" src="zpa5_founders.png" /></p>
+<p><strong>All new diagrams.</strong> First the SStr diagrams (designs on abstract strings), then the ZymeTrack diagrams (code level, the in vivo examples re-run in vitro). PDF versions of the ZymeTrack diagrams are in the page folder.</p>
+<p><img alt="SStr releaseall-A" src="sstr_releaseall-A.png" /></p>
+<p><img alt="SStr releaseall-B" src="sstr_releaseall-B.png" /></p>
+<p><img alt="SStr release" src="sstr_release.png" /></p>
+<p><img alt="SStr copyoff-BA" src="sstr_copyoff-BA.png" /></p>
+<p><img alt="SStr retail-BA" src="sstr_retail-BA.png" /></p>
+<p><img alt="SStr regrow-over-onto-Z0" src="sstr_regrow-over-onto-Z0.png" /></p>
+<p><img alt="SStr autocopyoff" src="sstr_autocopyoff.png" /></p>
+<p><img alt="SStr autocopyoff-run" src="sstr_autocopyoff-run.png" /></p>
+<p><img alt="SStr autocopyoff-over" src="sstr_autocopyoff-over.png" /></p>
+<p><img alt="SStr autocopyoffpart" src="sstr_autocopyoffpart.png" /></p>
+<p><img alt="SStr autocopyoff-shed" src="sstr_autocopyoff-shed.png" /></p>
+<p><img alt="SStr shed-regrow" src="sstr_shed-regrow.png" /></p>
+<p><img alt="ZymeTrack autocopyoff" src="zt_autocopyoff.png" /></p>
+<p><img alt="ZymeTrack autocopyoff-run" src="zt_autocopyoff-run.png" /></p>
+<p><img alt="ZymeTrack autocopyoff-over" src="zt_autocopyoff-over.png" /></p>
+<p><img alt="ZymeTrack shed-regrow" src="zt_shed-regrow.png" /></p>
+<p><img alt="ZymeTrack release" src="zt_release.png" /></p>
+<p><img alt="ZymeTrack releaseall-B" src="zt_releaseall-B.png" /></p>
+<p><img alt="ZymeTrack copyoff-BA" src="zt_copyoff-BA.png" /></p>
+<p><img alt="ZymeTrack retail-BA" src="zt_retail-BA.png" /></p>
+<p><img alt="ZymeTrack regrow-over-onto-Z0" src="zt_regrow-over-onto-Z0.png" /></p>
+<p><strong>Files:</strong> scripts <code>zpa5_aida.py</code> (aida counting), <code>zpa5_signature.py</code>, <code>zpa5_classify.py</code>, <code>zpa5_designs_dist.py</code>, <code>zpa5_examples.py</code>, <code>zpa5_designs.py</code> + <code>zpa5_designs.txt</code>, <code>zpa5_diagrams.py</code>, <code>zpa5_predict.py</code>, <code>zpa5_predict_fig.py</code>, <code>zpa5_founders.py</code>, <code>zpa5_arenas_fig.py</code>. The raw tables (several GB of TSV) stay off the page.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zpa5_aida.py"><code>zpa5_aida.py</code></a>, <a href="zpa5_signature.py"><code>zpa5_signature.py</code></a>, <a href="zpa5_classify.py"><code>zpa5_classify.py</code></a>, <a href="zpa5_designs_dist.py"><code>zpa5_designs_dist.py</code></a>, <a href="zpa5_examples.py"><code>zpa5_examples.py</code></a>, <a href="zpa5_designs.py"><code>zpa5_designs.py</code></a>, <a href="zpa5_designs.txt"><code>zpa5_designs.txt</code></a>, <a href="zpa5_diagrams.py"><code>zpa5_diagrams.py</code></a>, <a href="zpa5_predict.py"><code>zpa5_predict.py</code></a>, <a href="zpa5_predict_fig.py"><code>zpa5_predict_fig.py</code></a>, <a href="zpa5_founders.py"><code>zpa5_founders.py</code></a>, <a href="zpa5_arenas_fig.py"><code>zpa5_arenas_fig.py</code></a>, <a href="zpa5_founders.png"><code>zpa5_founders.png</code></a>, <a href="zpa5_founders.json"><code>zpa5_founders.json</code></a>, <a href="zpa5_predict.json"><code>zpa5_predict.json</code></a>, <a href="zpa5_features.tsv"><code>zpa5_features.tsv</code></a>, <a href="zpa5_designs.json"><code>zpa5_designs.json</code></a>, <a href="zpa5_examples.json"><code>zpa5_examples.json</code></a>, <a href="zpa5_dist_orig.json"><code>zpa5_dist_orig.json</code></a>, <a href="zpa5_dist_sr4.json"><code>zpa5_dist_sr4.json</code></a>, <a href="zpa5_dist_pi1.json"><code>zpa5_dist_pi1.json</code></a>, <a href="zpa5_dist_P16.json"><code>zpa5_dist_P16.json</code></a>, <a href="zpa5_dist_S16.json"><code>zpa5_dist_S16.json</code></a>, <a href="zpa5_dist_padsr4.json"><code>zpa5_dist_padsr4.json</code></a>.</p>
+<h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
+<h2>ZPA Step 5: all reactions classified; early warning of extinction; the other 2222 founders</h2>
+<ul>
+<li><strong>Names (Susan):</strong> composite variant B is the <em>ZymeTrack diagram</em> (replaces the old form); SStr = the abstract
+  picture of a ZymePlan stage.</li>
+<li><strong>Data</strong> (<code>zpa5_aida.py</code> on aida, <code>~/tango-qa-scratch/zpa5/</code>): six founders (orig = t2b1; P16, S16, padsr4, pi1,
+  sr4 = t2b2), I2R2W2F2, WORLD1/3 × RND01–20. Per run: series (N, bound, richness, Shannon, dominant share), events
+  (zpa2 thresholds), per-50k-bin product classes, (side1, side0, product) triples with n ≥ 20, species.</li>
+<li><strong>Classifier</strong> (<code>zpa5_signature.py</code>, <code>zpa5_classify.py</code>): each pair re-run in vitro once (seed 1), action
+  signature; families by pattern. <code>end+</code> marks a self-copy that runs on into what it wrote. orig: all pairs with
+  ≥ 100 products (89.6% of products); others: 25k sampled pairs each.</li>
+<li><strong>New designs</strong> (<code>zpa5_designs.txt</code>, checked 18/18 by <code>zpa5_designs.py</code> on <code>zpa5_examples.py</code> examples):
+  release, releaseall; autocopyoff (+ part, -run, -over, -shed), shed-regrow; mirrors copyoff(B, A), retail(B, A);
+  regrow-over(-onto) with Z empty. Diagrams <code>zpa5_diagrams.py</code> (SStr ×12, ZymeTrack ×9).</li>
+<li><strong>orig families:</strong> copyoff 80.6%, regrow 7.8%, retail 3.8%, releaseall(A) 3.4%, releaseall(B) 2.3%; copyoff
+  98.5% → 72.8% from 0–0.2M to 1–2M. Regrow/retail come from 5/12 survivors only; 0/28 extinct runs (confounded
+  with lifetime; Fisher p = 1 among runs alive at 400k).</li>
+<li><strong>Events vs time-matched baseline:</strong> blooms/die-offs/takeovers copyoff-rich, regrow-poor; extinction releaseall(B)
+  +4.8 points from 3 runs.</li>
+<li><strong>Predictors</strong> (<code>zpa5_predict.py</code>, <code>zpa5_predict_fig.py</code>): at 40k (all alive) commonest share ≤ 0.41 and Shannon
+  ≥ 2.73 hold for all 12 survivors and flag 16/28 doomed (LOO: 2/12 survivors misflagged). No early sufficient
+  condition. Bound &gt; 0.838 at 300k only in survivors (7/12). ~100 tests: exploratory.</li>
+<li><strong>Other founders</strong> (<code>zpa5_founders.py</code>, <code>zpa5_arenas_fig.py</code>): 0/40 extinct each; saturate ~11.6–12k by ~50k;
+  ~no die-offs; 95–98% autocopyoff (P16 13.7% copyoff in 0–0.2M). Hypothesis: autocopyoff is immune to
+  copy-the-partner parasitism.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa5_aida.py</code>, <code>analyses/zpa5_signature.py</code>, <code>analyses/zpa5_classify.py</code>, <code>analyses/zpa5_designs_dist.py</code>, <code>analyses/zpa5_examples.py</code>, <code>analyses/zpa5_designs.py</code>, <code>analyses/zpa5_diagrams.py</code>, <code>analyses/zpa5_predict.py</code>, <code>analyses/zpa5_predict_fig.py</code>, <code>analyses/zpa5_founders.py</code>, <code>analyses/zpa5_arenas_fig.py</code>.</p>
+</main></body></html>

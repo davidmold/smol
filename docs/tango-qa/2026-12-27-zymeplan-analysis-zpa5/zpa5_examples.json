@@ -1,0 +1,968 @@
+[
+ {
+  "founder": "orig",
+  "signature": "cut A@start",
+  "run": "W3_15",
+  "side1": "172942",
+  "side0": "172942",
+  "n": 1164837,
+  "initiator": "A",
+  "A": "$=?RDDBU%N$O",
+  "B": "$=?RDDBU%N$O",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 3,
+   "0": 3
+  },
+  "outcome": [
+   "",
+   "$=?RDDBU%N$O",
+   [
+    "$=?RDDBU%N$O"
+   ]
+  ],
+  "p": 0.799574,
+  "prods": [
+   "$=?RDDBU%N$O"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 0,
+    "rs": 1,
+    "rp": 0,
+    "i0": 1,
+    "i1": 1,
+    "n": 1
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 0,
+    "prod": "$=?RDDBU%N$O",
+    "i0": 3,
+    "i1": 3,
+    "n": null
+   }
+  ],
+  "steps": 4
+ },
+ {
+  "founder": "orig",
+  "signature": "cut B@start",
+  "run": "W1_02",
+  "side1": "79172",
+  "side0": "79172",
+  "n": 1340930,
+  "initiator": "A",
+  "A": "$=?>C^UBO%NOXOB$",
+  "B": "$=?>C^UBO%NOXOB$",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 4,
+   "0": 4
+  },
+  "outcome": [
+   "$=?>C^UBO%NOXOB$",
+   "",
+   [
+    "$=?>C^UBO%NOXOB$"
+   ]
+  ],
+  "p": 0.69541,
+  "prods": [
+   "$=?>C^UBO%NOXOB$"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 0,
+    "rs": 1,
+    "rp": 0,
+    "i0": 1,
+    "i1": 1,
+    "n": 1
+   },
+   {
+    "kind": "cut",
+    "fs": 0,
+    "fp": 0,
+    "prod": "$=?>C^UBO%NOXOB$",
+    "i0": 9,
+    "i1": 9,
+    "n": null
+   }
+  ],
+  "steps": 10
+ },
+ {
+  "founder": "orig",
+  "signature": "cut A@mid",
+  "run": "W3_15",
+  "side1": "212666",
+  "side0": "212569",
+  "n": 55617,
+  "initiator": "A",
+  "A": "$=?>$U^ANO$=?>$A^BA$=?>$$BU%O",
+  "B": "$=?>$A^BA$=?>$$BU%O",
+  "bind": {
+   "1": 19,
+   "0": 9
+  },
+  "bindend": {
+   "1": 25,
+   "0": 15
+  },
+  "outcome": [
+   "$=?>$U^ANO",
+   "$=?>$A^BA$=?>$$BU%O",
+   [
+    "$=?>$A^BA$=?>$$BU%O"
+   ]
+  ],
+  "p": 0.615258,
+  "prods": [
+   "$=?>$A^BA$=?>$$BU%O"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 19,
+    "rs": 1,
+    "rp": 19,
+    "i0": 1,
+    "i1": 28,
+    "n": 10
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 10,
+    "prod": "$=?>$A^BA$=?>$$BU%O",
+    "i0": 34,
+    "i1": 34,
+    "n": null
+   }
+  ],
+  "steps": 36
+ },
+ {
+  "founder": "orig",
+  "signature": "wr B[start..mid 1]->A.last ; wr A[start..end]->B.end ; cut B@oldend",
+  "run": "W1_14",
+  "side1": "413928",
+  "side0": "414113",
+  "n": 583724,
+  "initiator": "A",
+  "A": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+  "B": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 4,
+   "0": 4
+  },
+  "outcome": [
+   ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+   ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+   ]
+  ],
+  "p": 0.69541,
+  "prods": [
+   ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 35,
+    "rs": 0,
+    "rp": 0,
+    "i0": 15,
+    "i1": 15,
+    "n": 1
+   },
+   {
+    "kind": "wr",
+    "ws": 0,
+    "wp": 35,
+    "rs": 1,
+    "rp": 0,
+    "i0": 32,
+    "i1": 172,
+    "n": 36
+   },
+   {
+    "kind": "cut",
+    "fs": 0,
+    "fp": 35,
+    "prod": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+    "i0": 182,
+    "i1": 182,
+    "n": null
+   }
+  ],
+  "steps": 184
+ },
+ {
+  "founder": "orig",
+  "signature": "wr B[start..mid 1]->A.last ; wr A[start..end]->B.last ; cut B@incopy",
+  "run": "W1_14",
+  "side1": "413928",
+  "side0": "413928",
+  "n": 269856,
+  "initiator": "A",
+  "A": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+  "B": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 4,
+   "0": 4
+  },
+  "outcome": [
+   ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+   ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+   [
+    ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+   ]
+  ],
+  "p": 0.69541,
+  "prods": [
+   ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 35,
+    "rs": 0,
+    "rp": 0,
+    "i0": 15,
+    "i1": 15,
+    "n": 1
+   },
+   {
+    "kind": "wr",
+    "ws": 0,
+    "wp": 35,
+    "rs": 1,
+    "rp": 0,
+    "i0": 32,
+    "i1": 172,
+    "n": 36
+   },
+   {
+    "kind": "cut",
+    "fs": 0,
+    "fp": 35,
+    "prod": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+    "i0": 182,
+    "i1": 182,
+    "n": null
+   }
+  ],
+  "steps": 184
+ },
+ {
+  "founder": "orig",
+  "signature": "wr A[start..end]->B.end ; cut B@oldend",
+  "run": "W1_13",
+  "side1": "436427",
+  "side0": "172151",
+  "n": 67552,
+  "initiator": "A",
+  "A": "$EBLUQ^$B%>C$=?>GCQO$RO$EBLUQ^$B%>C$=?>GCQO",
+  "B": "$RO",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 3,
+   "0": 3
+  },
+  "outcome": [
+   "$EBLUQ^$B%>C$=?>GCQO$RO$EBLUQ^$B%>C$=?>GCQO",
+   "$RO",
+   [
+    "$EBLUQ^$B%>C$=?>GCQO$RO$EBLUQ^$B%>C$=?>GCQO"
+   ]
+  ],
+  "p": 1.0,
+  "prods": [
+   "$EBLUQ^$B%>C$=?>GCQO$RO$EBLUQ^$B%>C$=?>GCQO"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 0,
+    "wp": 3,
+    "rs": 1,
+    "rp": 0,
+    "i0": 13,
+    "i1": 139,
+    "n": 43
+   },
+   {
+    "kind": "cut",
+    "fs": 0,
+    "fp": 3,
+    "prod": "$EBLUQ^$B%>C$=?>GCQO$RO$EBLUQ^$B%>C$=?>GCQO",
+    "i0": 157,
+    "i1": 157,
+    "n": null
+   }
+  ],
+  "steps": 168
+ },
+ {
+  "founder": "orig",
+  "signature": "cut A@mid ; wr B[start..end]->A.end",
+  "run": "W1_13",
+  "side1": "75666",
+  "side0": "74876",
+  "n": 79928,
+  "initiator": "B",
+  "A": "=?$$QDBLUBP^B%Y>C$=?>GCP$OY$QD",
+  "B": "$QD",
+  "bind": {
+   "1": 2,
+   "0": 0
+  },
+  "bindend": {
+   "1": 5,
+   "0": 3
+  },
+  "outcome": [
+   "=?$$QDBLUBP^B%Y>C$=?>GCP$OY$QD",
+   "$QD",
+   [
+    "$QD"
+   ]
+  ],
+  "p": 0.735075,
+  "prods": [
+   "$QD"
+  ],
+  "acts": [
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 27,
+    "prod": "$QD",
+    "i0": 11,
+    "i1": 11,
+    "n": null
+   },
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 27,
+    "rs": 0,
+    "rp": 0,
+    "i0": 16,
+    "i1": 22,
+    "n": 3
+   }
+  ],
+  "steps": 34
+ },
+ {
+  "founder": "sr4",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "run": "W1_03",
+  "side1": "243512",
+  "side0": "243512",
+  "n": 13282233,
+  "initiator": "A",
+  "A": "$?$$$$BLU>C$==?BLU>?BL>?BLU>?BLU>$$LU===%}OYH",
+  "B": "$?$$$$BLU>C$==?BLU>?BL>?BLU>?BLU>$$LU===%}OYH",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 6,
+   "0": 6
+  },
+  "outcome": [
+   "$?$$$$BLU>C$==?BLU>?BL>?BLU>?BLU>$$LU===%}OYH",
+   "$?$$$$BLU>C$==?BLU>?BL>?BLU>?BLU>$$LU===%}OYH",
+   [
+    "$?$$$$BLU>C$==?BLU>?BL>?BLU>?BLU>$$LU===%}OYH"
+   ]
+  ],
+  "p": 0.615258,
+  "prods": [
+   "$?$$$$BLU>C$==?BLU>?BL>?BLU>?BLU>$$LU===%}OYH"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 45,
+    "rs": 1,
+    "rp": 0,
+    "i0": 12,
+    "i1": 104,
+    "n": 45
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 45,
+    "prod": "$?$$$$BLU>C$==?BLU>?BL>?BLU>?BLU>$$LU===%}OYH",
+    "i0": 105,
+    "i1": 105,
+    "n": null
+   }
+  ],
+  "steps": 107
+ },
+ {
+  "founder": "sr4",
+  "signature": "wr A[start..end+]->A.end ; cut A@oldend",
+  "run": "W3_11",
+  "side1": "375891",
+  "side0": "375891",
+  "n": 290294,
+  "initiator": "A",
+  "A": "?$$$WLUK>C$==?BL>?ULUW??BL>?BL>$$BLU===V%}OY",
+  "B": "?$$$WLUK>C$==?BL>?ULUW??BL>?BL>$$BLU===V%}OY",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 4,
+   "0": 4
+  },
+  "outcome": [
+   "?$$$WLUK>C$==?BL>?ULUW??BL>?BL>$$BLU===V%}OY",
+   "?$$$WLUK>C$==?BL>?ULUW??BL>?BL>$$BLU===V%}OY",
+   [
+    "?$$$WLUK>C$==?BL>?ULUW??BL>?BL>$$BLU===V%}OY?"
+   ]
+  ],
+  "p": 0.69541,
+  "prods": [
+   "?$$$WLUK>C$==?BL>?ULUW??BL>?BL>$$BLU===V%}OY?"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 44,
+    "rs": 1,
+    "rp": 0,
+    "i0": 11,
+    "i1": 105,
+    "n": 45
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 44,
+    "prod": "?$$$WLUK>C$==?BL>?ULUW??BL>?BL>$$BLU===V%}OY?",
+    "i0": 107,
+    "i1": 107,
+    "n": null
+   }
+  ],
+  "steps": 109
+ },
+ {
+  "founder": "sr4",
+  "signature": "wr A[start..end]->A.last ; cut A@incopy",
+  "run": "W3_02",
+  "side1": "151116",
+  "side0": "159113",
+  "n": 99552,
+  "initiator": "A",
+  "A": "^$?$$$U>C$=?BL>?BL>?BLU>?BLU>$=$BLU===%=}OYH^",
+  "B": "^$?$$$U>C$=?BL>?BL>?BLU>?BLU>$=$BLU===%=}OYH",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 6,
+   "0": 6
+  },
+  "outcome": [
+   "^$?$$$U>C$=?BL>?BL>?BLU>?BLU>$=$BLU===%=}OYH",
+   "^$?$$$U>C$=?BL>?BL>?BLU>?BLU>$=$BLU===%=}OYH",
+   [
+    "^$?$$$U>C$=?BL>?BL>?BLU>?BLU>$=$BLU===%=}OYH^"
+   ]
+  ],
+  "p": 0.615258,
+  "prods": [
+   "^$?$$$U>C$=?BL>?BL>?BLU>?BLU>$=$BLU===%=}OYH^"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 44,
+    "rs": 1,
+    "rp": 0,
+    "i0": 10,
+    "i1": 143,
+    "n": 45
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 44,
+    "prod": "^$?$$$U>C$=?BL>?BL>?BLU>?BLU>$=$BLU===%=}OYH^",
+    "i0": 144,
+    "i1": 144,
+    "n": null
+   }
+  ],
+  "steps": 147
+ },
+ {
+  "founder": "sr4",
+  "signature": "wr A[bind..end]->A.end ; cut A@oldend",
+  "run": "W3_17",
+  "side1": "9",
+  "side0": "240",
+  "n": 28058,
+  "initiator": "A",
+  "A": "?$^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
+  "B": "^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
+  "bind": {
+   "1": 2,
+   "0": 0
+  },
+  "bindend": {
+   "1": 8,
+   "0": 6
+  },
+  "outcome": [
+   "?$^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
+   "^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
+   [
+    "^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH"
+   ]
+  ],
+  "p": 0.615258,
+  "prods": [
+   "^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 48,
+    "rs": 1,
+    "rp": 2,
+    "i0": 12,
+    "i1": 150,
+    "n": 46
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 48,
+    "prod": "^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
+    "i0": 151,
+    "i1": 151,
+    "n": null
+   }
+  ],
+  "steps": 153
+ },
+ {
+  "founder": "pi1",
+  "signature": "wr A[start..end]->A.mid ; cut A@incopy",
+  "run": "W1_12",
+  "side1": "844908",
+  "side0": "866226",
+  "n": 19685,
+  "initiator": "B",
+  "A": "H^^=^H^HHHH=CADGNQTJ=$Z>B$CLV>C$=?BL>?BL>?BLU>?BLU>$L====%}OYH^",
+  "B": "H^^=^H^HHHH=CADGNQTJ=$Z>B$CLV>C$=?BL>?BL>?BLU>?BLU>$L====%}OY",
+  "bind": {
+   "1": 16,
+   "0": 13
+  },
+  "bindend": {
+   "1": 19,
+   "0": 16
+  },
+  "outcome": [
+   "H^^=^H^HHHH=CADGNQTJ=$Z>B$CLV>C$=?BL>?BL>?BLU>?BLU>$L====%}OY",
+   "H^^=^H^HHHH=CADGNQTJ=$Z>B$CLV>C$=?BL>?BL>?BLU>?BLU>$L====%}OY",
+   [
+    "H^^=^H^HHHH=CADGNQTJ=$Z>B$CLV>C$=?BL>?BL>?BLU>?BLU>$L====%}OYH^"
+   ]
+  ],
+  "p": 1.0,
+  "prods": [
+   "H^^=^H^HHHH=CADGNQTJ=$Z>B$CLV>C$=?BL>?BL>?BLU>?BLU>$L====%}OYH^"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 16,
+    "rs": 1,
+    "rp": 16,
+    "i0": 4,
+    "i1": 4,
+    "n": 1
+   },
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 61,
+    "rs": 1,
+    "rp": 0,
+    "i0": 16,
+    "i1": 201,
+    "n": 63
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 61,
+    "prod": "H^^=^H^HHHH=CADGNQTJ=$Z>B$CLV>C$=?BL>?BL>?BLU>?BLU>$L====%}OYH^",
+    "i0": 202,
+    "i1": 202,
+    "n": null
+   }
+  ],
+  "steps": 204
+ },
+ {
+  "founder": "pi1",
+  "signature": "wr A[start..end]->A.end ; cut A@mid",
+  "run": "W1_16",
+  "side1": "44948",
+  "side0": "45005",
+  "n": 658,
+  "initiator": "A",
+  "A": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHRA?E$WGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLV===%}OYH",
+  "B": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHRA?E$WGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLV===%}OY",
+  "bind": {
+   "1": 41,
+   "0": 34
+  },
+  "bindend": {
+   "1": 49,
+   "0": 41
+  },
+  "outcome": [
+   "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHRA?E$WGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLV===%}OY",
+   "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHRA?E$WGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLV===%}OY",
+   [
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHRA?E$WGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLV===%}OYH"
+   ]
+  ],
+  "p": 0.582879,
+  "prods": [
+   "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHRA?E$WGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLV===%}OYH"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 94,
+    "rs": 1,
+    "rp": 0,
+    "i0": 19,
+    "i1": 303,
+    "n": 94
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 93,
+    "prod": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHRA?E$WGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLV===%}OYH",
+    "i0": 304,
+    "i1": 304,
+    "n": null
+   }
+  ],
+  "steps": 306
+ },
+ {
+  "founder": "sr4",
+  "signature": "cut A@mid ; wr A[start..end]->A.end",
+  "run": "W1_13",
+  "side1": "1030513",
+  "side0": "1030513",
+  "n": 145816,
+  "initiator": "A",
+  "A": "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH",
+  "B": "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 4,
+   "0": 4
+  },
+  "outcome": [
+   "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH",
+   "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH",
+   [
+    "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH"
+   ]
+  ],
+  "p": 0.69541,
+  "prods": [
+   "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH"
+  ],
+  "acts": [
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 42,
+    "prod": "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH",
+    "i0": 5,
+    "i1": 5,
+    "n": null
+   },
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 42,
+    "rs": 1,
+    "rp": 0,
+    "i0": 9,
+    "i1": 137,
+    "n": 42
+   }
+  ],
+  "steps": 140
+ },
+ {
+  "founder": "pi1",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "run": "W3_10",
+  "side1": "511949",
+  "side0": "511949",
+  "n": 1874003,
+  "initiator": "A",
+  "A": "RCDVHDNWRPQITR$Z>B$BLU>C$==?BLU>?BLU>?BLU>?BL>$KCBLU===%O}OYH",
+  "B": "RCDVHDNWRPQITR$Z>B$BLU>C$==?BLU>?BLU>?BLU>?BL>$KCBLU===%O}OYH",
+  "bind": {
+   "1": 9,
+   "0": 1
+  },
+  "bindend": {
+   "1": 12,
+   "0": 4
+  },
+  "outcome": [
+   "RCDVHDNWRPQITR$Z>B$BLU>C$==?BLU>?BLU>?BLU>?BL>$KCBLU===%O}OYH",
+   "RCDVHDNWRPQITR$Z>B$BLU>C$==?BLU>?BLU>?BLU>?BL>$KCBLU===%O}OYH",
+   [
+    "RCDVHDNWRPQITR$Z>B$BLU>C$==?BLU>?BLU>?BLU>?BL>$KCBLU===%O}OYH"
+   ]
+  ],
+  "p": 1.0,
+  "prods": [
+   "RCDVHDNWRPQITR$Z>B$BLU>C$==?BLU>?BLU>?BLU>?BL>$KCBLU===%O}OYH"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 61,
+    "rs": 1,
+    "rp": 0,
+    "i0": 16,
+    "i1": 142,
+    "n": 61
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 61,
+    "prod": "RCDVHDNWRPQITR$Z>B$BLU>C$==?BLU>?BLU>?BLU>?BL>$KCBLU===%O}OYH",
+    "i0": 143,
+    "i1": 143,
+    "n": null
+   }
+  ],
+  "steps": 146
+ },
+ {
+  "founder": "P16",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "run": "W3_05",
+  "side1": "494701",
+  "side0": "494701",
+  "n": 702478,
+  "initiator": "A",
+  "A": "UU%WKKI>JYUUUDYGRHJXXRE$A>B$BLUBO^CY>C$==?UBO>?UBO>?UBO>$LBO===%}OHOB",
+  "B": "UU%WKKI>JYUUUDYGRHJXXRE$A>B$BLUBO^CY>C$==?UBO>?UBO>?UBO>$LBO===%}OHOB",
+  "bind": {
+   "1": 18,
+   "0": 3
+  },
+  "bindend": {
+   "1": 21,
+   "0": 6
+  },
+  "outcome": [
+   "UU%WKKI>JYUUUDYGRHJXXRE$A>B$BLUBO^CY>C$==?UBO>?UBO>?UBO>$LBO===%}OHOB",
+   "UU%WKKI>JYUUUDYGRHJXXRE$A>B$BLUBO^CY>C$==?UBO>?UBO>?UBO>$LBO===%}OHOB",
+   [
+    "UU%WKKI>JYUUUDYGRHJXXRE$A>B$BLUBO^CY>C$==?UBO>?UBO>?UBO>$LBO===%}OHOB"
+   ]
+  ],
+  "p": 1.0,
+  "prods": [
+   "UU%WKKI>JYUUUDYGRHJXXRE$A>B$BLUBO^CY>C$==?UBO>?UBO>?UBO>$LBO===%}OHOB"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 69,
+    "rs": 1,
+    "rp": 0,
+    "i0": 21,
+    "i1": 160,
+    "n": 69
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 69,
+    "prod": "UU%WKKI>JYUUUDYGRHJXXRE$A>B$BLUBO^CY>C$==?UBO>?UBO>?UBO>$LBO===%}OHOB",
+    "i0": 161,
+    "i1": 161,
+    "n": null
+   }
+  ],
+  "steps": 163
+ },
+ {
+  "founder": "S16",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "run": "W3_13",
+  "side1": "245163",
+  "side0": "245163",
+  "n": 814625,
+  "initiator": "A",
+  "A": "=VGWJJJ>JYU==DYHRHUJWWRE$Z>B$LUBO>C$==?UBO>?UBO>?UBO>$BLUBO===%}PXHOB",
+  "B": "=VGWJJJ>JYU==DYHRHUJWWRE$Z>B$LUBO>C$==?UBO>?UBO>?UBO>$BLUBO===%}PXHOB",
+  "bind": {
+   "1": 19,
+   "0": 3
+  },
+  "bindend": {
+   "1": 22,
+   "0": 6
+  },
+  "outcome": [
+   "=VGWJJJ>JYU==DYHRHUJWWRE$Z>B$LUBO>C$==?UBO>?UBO>?UBO>$BLUBO===%}PXHOB",
+   "=VGWJJJ>JYU==DYHRHUJWWRE$Z>B$LUBO>C$==?UBO>?UBO>?UBO>$BLUBO===%}PXHOB",
+   [
+    "=VGWJJJ>JYU==DYHRHUJWWRE$Z>B$LUBO>C$==?UBO>?UBO>?UBO>$BLUBO===%}PXHOB"
+   ]
+  ],
+  "p": 1.0,
+  "prods": [
+   "=VGWJJJ>JYU==DYHRHUJWWRE$Z>B$LUBO>C$==?UBO>?UBO>?UBO>$BLUBO===%}PXHOB"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 69,
+    "rs": 1,
+    "rp": 0,
+    "i0": 17,
+    "i1": 158,
+    "n": 69
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 69,
+    "prod": "=VGWJJJ>JYU==DYHRHUJWWRE$Z>B$LUBO>C$==?UBO>?UBO>?UBO>$BLUBO===%}PXHOB",
+    "i0": 159,
+    "i1": 159,
+    "n": null
+   }
+  ],
+  "steps": 161
+ },
+ {
+  "founder": "padsr4",
+  "signature": "wr A[start..end]->A.end ; cut A@oldend",
+  "run": "W3_18",
+  "side1": "287630",
+  "side0": "287630",
+  "n": 1964661,
+  "initiator": "A",
+  "A": "^$?$$$BLU>C$===?BLU>?BLU>?BLU>?BLUR$$BLU===%}KDSDXCJDACRZCADTOWOYH",
+  "B": "^$?$$$BLU>C$===?BLU>?BLU>?BLU>?BLUR$$BLU===%}KDSDXCJDACRZCADTOWOYH",
+  "bind": {
+   "1": 0,
+   "0": 0
+  },
+  "bindend": {
+   "1": 6,
+   "0": 6
+  },
+  "outcome": [
+   "^$?$$$BLU>C$===?BLU>?BLU>?BLU>?BLUR$$BLU===%}KDSDXCJDACRZCADTOWOYH",
+   "^$?$$$BLU>C$===?BLU>?BLU>?BLU>?BLUR$$BLU===%}KDSDXCJDACRZCADTOWOYH",
+   [
+    "^$?$$$BLU>C$===?BLU>?BLU>?BLU>?BLUR$$BLU===%}KDSDXCJDACRZCADTOWOYH"
+   ]
+  ],
+  "p": 0.615258,
+  "prods": [
+   "^$?$$$BLU>C$===?BLU>?BLU>?BLU>?BLUR$$BLU===%}KDSDXCJDACRZCADTOWOYH"
+  ],
+  "acts": [
+   {
+    "kind": "wr",
+    "ws": 1,
+    "wp": 66,
+    "rs": 1,
+    "rp": 0,
+    "i0": 12,
+    "i1": 125,
+    "n": 66
+   },
+   {
+    "kind": "cut",
+    "fs": 1,
+    "fp": 66,
+    "prod": "^$?$$$BLU>C$===?BLU>?BLU>?BLU>?BLUR$$BLU===%}KDSDXCJDACRZCADTOWOYH",
+    "i0": 126,
+    "i1": 126,
+    "n": null
+   }
+  ],
+  "steps": 128
+ }
+]

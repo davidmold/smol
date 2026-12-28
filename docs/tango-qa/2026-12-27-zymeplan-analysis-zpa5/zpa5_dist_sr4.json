@@ -1,0 +1,824 @@
+{
+ "founder": "sr4",
+ "classified_products": 110094337,
+ "signatures": [
+  {
+   "signature": "wr A[start..end]->A.end ; cut A@oldend",
+   "share": 0.8934914881225907,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end+]->A.end ; cut A@oldend",
+   "share": 0.045495582574787655,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "unmatched",
+   "share": 0.036116190063436235,
+   "family": "unmatched",
+   "designs": ""
+  },
+  {
+   "signature": "wr A[start..end]->A.last ; cut A@incopy",
+   "share": 0.007110320306484065,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[bind..end]->A.end ; cut A@oldend",
+   "share": 0.00473702839047934,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@mid",
+   "share": 0.0027080139462577445,
+   "family": "release A",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@mid ; wr A[start..end]->A.end",
+   "share": 0.0024567566994840072,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@start",
+   "share": 0.0021377212163056127,
+   "family": "release A",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[bind..end+]->A.end ; cut A@oldend",
+   "share": 0.0005658692508407585,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->A.end ; cut B@start",
+   "share": 0.0005545426010422316,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..mid]->B.start ; cut A@mid",
+   "share": 0.0005087273471659128,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut B@mid ; wr A[start..end]->B.end",
+   "share": 0.00048185948020196533,
+   "family": "retail",
+   "designs": "retail"
+  },
+  {
+   "signature": "wr A[start..end]->A.mid ; cut A@incopy",
+   "share": 0.0004579072945414077,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..mid]->A.mid ; cut A@incopy",
+   "share": 0.0004445914416106616,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut B@mid ; wr A[bind..end]->B.end",
+   "share": 0.00042982228958788314,
+   "family": "retail",
+   "designs": "retailpart"
+  },
+  {
+   "signature": "wr A[start..mid]->A.end ; cut A@oldend",
+   "share": 0.000369464961671916,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@mid ; wr A[start..end+]->A.end ; cut A@incopy",
+   "share": 0.00024144747790251917,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..mid]->A.last ; cut A@incopy",
+   "share": 0.00021210900248211676,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@bind",
+   "share": 0.00020700428942135326,
+   "family": "release A",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut B@mid ; wr A[start..mid]->B.end ; cut B@incopy ; wr A[mid..end]->B.end",
+   "share": 0.00020335287545262206,
+   "family": "retail",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut B@mid ; wr A[start..mid]->B.end",
+   "share": 0.00017047198349539087,
+   "family": "retail",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->B.end ; cut B@oldend",
+   "share": 0.00014800942940416636,
+   "family": "selfcopy",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@mid ; wr A[start..end]->A.end ; cut B@start",
+   "share": 0.00011328466422391916,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@mid ; wr A[start..end]->A.end ; cut A@incopy",
+   "share": 0.00010306615498306693,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end+]->A.last ; cut A@incopy",
+   "share": 9.837926541126271e-05,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@mid ; wr A[start..end+]->A.end",
+   "share": 4.450728469348973e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->B.start ; cut A@mid",
+   "share": 4.133727604899424e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[bind..end+]->A.mid ; cut A@incopy",
+   "share": 3.5669409590068195e-05,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end]->B.start ; cut A@start",
+   "share": 3.010145744371938e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[bind..mid]->A.mid ; cut A@incopy",
+   "share": 2.937480789770322e-05,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@bind | wr A[start..mid]->B.start ; cut A@mid",
+   "share": 2.2744130790305772e-05,
+   "family": "ambiguous",
+   "designs": "NEW | NEW"
+  },
+  {
+   "signature": "wr A[bind..end]->B.end ; cut B@oldend",
+   "share": 2.2253642346744865e-05,
+   "family": "selfcopy",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..mid]->A.end ; wr A[mid..mid]->A.end ; cut A@oldend",
+   "share": 2.1154584908395424e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut B@start",
+   "share": 1.6903685064200894e-05,
+   "family": "release B",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end+]->A.end ; cut A@start",
+   "share": 1.6722022677696855e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[bind..end]->A.last ; cut A@incopy",
+   "share": 1.5850043222477466e-05,
+   "family": "autocopyoff",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut B@bind ; wr A[bind..end]->B.end",
+   "share": 1.573196267124984e-05,
+   "family": "retail",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@mid ; wr A[start..mid]->A.end ; cut A@incopy",
+   "share": 1.3143273663567274e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "cut A@mid ; wr A[start..end]->B.start",
+   "share": 1.116315365067324e-05,
+   "family": "other",
+   "designs": "NEW"
+  },
+  {
+   "signature": "wr A[start..end+]->A.end ; cut B@start",
+   "share": 1.0963325025518796e-05,
+   "family": "other",
+   "designs": "NEW"
+  }
+ ],
+ "overall": {
+  "autocopyoff": 0.9530703563799108,
+  "unmatched": 0.036116190063436235,
+  "release A": 0.00505273945198471,
+  "other": 0.004240036433481587,
+  "retail": 0.0013061525589640455,
+  "selfcopy": 0.00017312425433834984,
+  "ambiguous": 2.4497172820069754e-05,
+  "release B": 1.6903685064200894e-05
+ },
+ "periods": {
+  "0-0.2M": {
+   "autocopyoff": 0.9837296608570271,
+   "unmatched": 0.016146289205071027,
+   "other": 0.0001240499379018884,
+   "selfcopy": 0.0,
+   "release A": 0.0,
+   "release B": 0.0,
+   "retail": 0.0,
+   "ambiguous": 0.0
+  },
+  "0.2-0.5M": {
+   "autocopyoff": 0.9821256907926463,
+   "unmatched": 0.016590611697877993,
+   "other": 0.000950879046688154,
+   "release A": 0.0003058993224150068,
+   "selfcopy": 2.6919140372520595e-05,
+   "release B": 0.0,
+   "retail": 0.0,
+   "ambiguous": 0.0
+  },
+  "0.5-1M": {
+   "autocopyoff": 0.9449725016892171,
+   "unmatched": 0.03705297237203324,
+   "release A": 0.015062361362097517,
+   "other": 0.002761909463586172,
+   "selfcopy": 8.362634764034909e-05,
+   "release B": 6.662876542563527e-05,
+   "retail": 0.0,
+   "ambiguous": 0.0
+  },
+  "1-2M": {
+   "autocopyoff": 0.9446231483443279,
+   "unmatched": 0.04331350744119114,
+   "other": 0.006164042044478135,
+   "release A": 0.0033094700235670087,
+   "retail": 0.002276072817742377,
+   "selfcopy": 0.0002656262449746354,
+   "ambiguous": 4.2688236366141797e-05,
+   "release B": 5.444847352596507e-06
+  }
+ },
+ "runs": {
+  "W1_01": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9875981226275734,
+    "unmatched": 0.012182725929804222,
+    "other": 0.00021915144262233774
+   }
+  },
+  "W1_02": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9819316969917108,
+    "unmatched": 0.01745441379382374,
+    "other": 0.000497377915538592,
+    "selfcopy": 0.00011651129892691237
+   }
+  },
+  "W1_03": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9839634683063435,
+    "unmatched": 0.0155536199146827,
+    "other": 0.00048291177897377485
+   }
+  },
+  "W1_04": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9672645359866111,
+    "unmatched": 0.03219765884459807,
+    "release A": 0.00032553449834024927,
+    "other": 0.00021227067045057619
+   }
+  },
+  "W1_05": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.6915905101414986,
+    "unmatched": 0.30696781626231456,
+    "other": 0.0012948238416714138,
+    "release A": 0.00014684975451540263
+   }
+  },
+  "W1_06": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9869694110956766,
+    "unmatched": 0.013016004000897995,
+    "other": 1.4584903425448584e-05
+   }
+  },
+  "W1_07": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.982812166286135,
+    "unmatched": 0.017034695420184934,
+    "release A": 9.392482012376025e-05,
+    "other": 5.9213473556283634e-05
+   }
+  },
+  "W1_08": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.8038612797649641,
+    "unmatched": 0.19417732474276372,
+    "release A": 0.0016007838950031668,
+    "selfcopy": 0.00023128881755871751,
+    "other": 0.00012932277971025065
+   }
+  },
+  "W1_09": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9865533102964641,
+    "unmatched": 0.013209790573791824,
+    "other": 0.00023689912974407927
+   }
+  },
+  "W1_10": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9895983283803553,
+    "unmatched": 0.010127635612315913,
+    "other": 0.00027403600732879227
+   }
+  },
+  "W1_11": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9862856403017458,
+    "unmatched": 0.013683602788274997,
+    "release A": 3.075690997921126e-05
+   }
+  },
+  "W1_12": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.8852494601512545,
+    "unmatched": 0.11327543744694311,
+    "other": 0.0013895658292690013,
+    "release A": 8.553657253339961e-05
+   }
+  },
+  "W1_13": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.423171254701757,
+    "other": 0.249166357536175,
+    "release A": 0.20290113636593152,
+    "retail": 0.09681226432306482,
+    "unmatched": 0.026566147080585103,
+    "release B": 0.0012529041996190795,
+    "ambiguous": 0.00012993579286753483
+   }
+  },
+  "W1_14": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9838295271635866,
+    "unmatched": 0.014185092400973024,
+    "other": 0.0016676953611928017,
+    "release A": 0.0003176850742475402
+   }
+  },
+  "W1_15": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9843804542941794,
+    "unmatched": 0.014413312049292843,
+    "other": 0.0012062336565277613
+   }
+  },
+  "W1_16": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9680658291918917,
+    "unmatched": 0.026632564735230225,
+    "selfcopy": 0.004417573772867421,
+    "other": 0.0006016465708086259,
+    "release A": 0.00028238572920211315
+   }
+  },
+  "W1_17": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9769517819488734,
+    "unmatched": 0.019990443643464802,
+    "release A": 0.0027526461758992844,
+    "other": 0.00030512823176242067
+   }
+  },
+  "W1_18": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.989814722169918,
+    "unmatched": 0.010185277830082023
+   }
+  },
+  "W1_19": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9819071982695867,
+    "unmatched": 0.017037915184792328,
+    "release A": 0.0007949085917514194,
+    "other": 0.00025997795386951185
+   }
+  },
+  "W1_20": {
+   "ext": null,
+   "world": "W1",
+   "fams": {
+    "autocopyoff": 0.9837112579782594,
+    "unmatched": 0.016247450690408265,
+    "other": 4.129133133230954e-05
+   }
+  },
+  "W3_01": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9723196291585195,
+    "unmatched": 0.026295255749959022,
+    "other": 0.001243140794640528,
+    "selfcopy": 0.00014197429688095166
+   }
+  },
+  "W3_02": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9670589681954129,
+    "unmatched": 0.02966391910152769,
+    "release A": 0.001925146699880736,
+    "other": 0.0013519660031786076
+   }
+  },
+  "W3_03": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9853609626224425,
+    "unmatched": 0.01298054809993188,
+    "other": 0.0016584892776256156
+   }
+  },
+  "W3_04": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9931473027325861,
+    "unmatched": 0.006787094451273127,
+    "other": 6.560281614073381e-05
+   }
+  },
+  "W3_05": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9708456615528994,
+    "unmatched": 0.02756416105108119,
+    "selfcopy": 0.0010394807158405131,
+    "other": 0.0005506966801788298
+   }
+  },
+  "W3_06": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9459806281400154,
+    "unmatched": 0.04954065625751245,
+    "release A": 0.0030795353918343623,
+    "other": 0.0013991802106377864
+   }
+  },
+  "W3_07": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9875315852005556,
+    "unmatched": 0.012024130256530397,
+    "other": 0.00044428454291403803
+   }
+  },
+  "W3_08": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.953745180410888,
+    "unmatched": 0.0413696265178109,
+    "selfcopy": 0.001980203717557691,
+    "release A": 0.0015106174828796684,
+    "other": 0.0013943718708637855
+   }
+  },
+  "W3_09": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9808516266448775,
+    "unmatched": 0.016998334250461482,
+    "release A": 0.0017414915085792126,
+    "other": 0.00040854759608184495
+   }
+  },
+  "W3_10": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.986367144021022,
+    "unmatched": 0.012693351463618942,
+    "other": 0.0006067334503769493,
+    "release A": 0.0003327710649821566
+   }
+  },
+  "W3_11": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.8404423079204708,
+    "unmatched": 0.1548758639793785,
+    "release A": 0.0023930146051783824,
+    "other": 0.0022888134949722964
+   }
+  },
+  "W3_12": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9828096212393522,
+    "unmatched": 0.01646379167886973,
+    "other": 0.0003749247741472432,
+    "release A": 0.0003516623076308385
+   }
+  },
+  "W3_13": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.902213898882854,
+    "unmatched": 0.09032102676526924,
+    "release A": 0.00482801541097245,
+    "other": 0.0025786041343810076,
+    "selfcopy": 5.8454806523380606e-05
+   }
+  },
+  "W3_14": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9678112475285402,
+    "unmatched": 0.026789743176721555,
+    "release A": 0.0050390993117845175,
+    "other": 0.000359909982953714
+   }
+  },
+  "W3_15": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9551037451303532,
+    "unmatched": 0.04191042663361748,
+    "release A": 0.0018094133917320764,
+    "other": 0.0011764148442971643
+   }
+  },
+  "W3_16": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.5706408303270822,
+    "unmatched": 0.3969359993158733,
+    "other": 0.01683078316668303,
+    "release A": 0.015592387190361415
+   }
+  },
+  "W3_17": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9415800243359559,
+    "unmatched": 0.05005972826844458,
+    "release A": 0.007995122547699244,
+    "other": 0.0003651248479002756
+   }
+  },
+  "W3_18": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9059037059771756,
+    "release A": 0.08342039965162872,
+    "unmatched": 0.0101018132587823,
+    "other": 0.0005740811124133511
+   }
+  },
+  "W3_19": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9880977654315092,
+    "unmatched": 0.011833208189578542,
+    "other": 6.902637891228072e-05
+   }
+  },
+  "W3_20": {
+   "ext": null,
+   "world": "W3",
+   "fams": {
+    "autocopyoff": 0.9779871690662164,
+    "unmatched": 0.009993569416002967,
+    "other": 0.008202773872525592,
+    "release A": 0.002008249288042486,
+    "ambiguous": 0.0014558935197621266,
+    "selfcopy": 0.0003523448374504188
+   }
+  }
+ },
+ "events": {
+  "takeover": {
+   "unmatched": {
+    "mean": -0.0004070110656780744,
+    "n": 238,
+    "pos": 56
+   },
+   "release A": {
+    "mean": 0.0007785921717870557,
+    "n": 238,
+    "pos": 23
+   },
+   "selfcopy": {
+    "mean": -0.00010929826823359383,
+    "n": 238,
+    "pos": 0
+   },
+   "release B": {
+    "mean": -1.3486392100291396e-05,
+    "n": 238,
+    "pos": 2
+   },
+   "ambiguous": {
+    "mean": -1.2653549741364529e-05,
+    "n": 238,
+    "pos": 0
+   },
+   "other": {
+    "mean": 0.0028188758653283283,
+    "n": 238,
+    "pos": 30
+   },
+   "autocopyoff": {
+    "mean": -0.0023845893966772057,
+    "n": 238,
+    "pos": 180
+   },
+   "retail": {
+    "mean": -0.0006704293646848494,
+    "n": 238,
+    "pos": 0
+   }
+  },
+  "die-off": {
+   "unmatched": {
+    "mean": -0.0015529453423548068,
+    "n": 4,
+    "pos": 2
+   },
+   "release A": {
+    "mean": -0.0037240852622341743,
+    "n": 4,
+    "pos": 0
+   },
+   "selfcopy": {
+    "mean": -3.3329804974213425e-05,
+    "n": 4,
+    "pos": 0
+   },
+   "release B": {
+    "mean": -5.223516592168407e-05,
+    "n": 4,
+    "pos": 0
+   },
+   "ambiguous": {
+    "mean": 0.0,
+    "n": 4,
+    "pos": 0
+   },
+   "other": {
+    "mean": -0.001458225926381025,
+    "n": 4,
+    "pos": 1
+   },
+   "autocopyoff": {
+    "mean": 0.006820821501865915,
+    "n": 4,
+    "pos": 3
+   },
+   "retail": {
+    "mean": 0.0,
+    "n": 4,
+    "pos": 0
+   }
+  },
+  "bloom": {
+   "unmatched": {
+    "mean": -0.006757718838312094,
+    "n": 20,
+    "pos": 3
+   },
+   "release A": {
+    "mean": -0.0005021641998251781,
+    "n": 20,
+    "pos": 0
+   },
+   "selfcopy": {
+    "mean": -6.094284847502977e-06,
+    "n": 20,
+    "pos": 0
+   },
+   "release B": {
+    "mean": -7.248471922391508e-06,
+    "n": 20,
+    "pos": 0
+   },
+   "ambiguous": {
+    "mean": 0.0,
+    "n": 20,
+    "pos": 0
+   },
+   "other": {
+    "mean": -0.0002498966560059793,
+    "n": 20,
+    "pos": 2
+   },
+   "autocopyoff": {
+    "mean": 0.007523122450913156,
+    "n": 20,
+    "pos": 17
+   },
+   "retail": {
+    "mean": 0.0,
+    "n": 20,
+    "pos": 0
+   }
+  }
+ },
+ "new_signature_share": 0.9629721281667739
+}
