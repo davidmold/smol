@@ -982,7 +982,18 @@ Susan, 28 Dec 2026. Exploratory design work.
   - So a lowered stage is laid out at once, and one Ctrl+Z removes it.
   - After an undo or redo, the layout waits for the next real edit.
 - **Download** as plain text (laid out; pastes back into the editor) or as LaTeX:
-  - The LaTeX is a `tabular` of code and comments, needing amssymb, with its style in `\providecommand` macros.
+  - The LaTeX is a `longtable` of code and comments, needing amssymb, longtable and array, with its style in
+    `\providecommand` macros. (It was a `tabular` at first.)
   - It is written by `latex_plan` in `zymeplan_zp15.py` (`--latex` on the command line).
-  - LaTeX itself was not available to compile it. Instead, all 2,111 math cells of the 46 editor plans were parsed
-    with KaTeX, with no errors.
+- **Compiled check** (David, the same day, once LaTeX was installed): `zp18_latex_check.py` builds every editor
+  plan's LaTeX with `latexmk -pdf` in a minimal article.
+  - All 46 build, with no errors and no overfull boxes. Pasting two fragments into one document also builds.
+  - The first tabular version also built, but 4 long plans ran off the bottom of the page (a tabular cannot break)
+    and 5 had lines too wide.
+  - It is now a longtable, which breaks across pages: the 30 designs take 17 pages.
+  - The comment column takes the width LaTeX measures as left beside the widest code, at least a quarter of the
+    line, and long comments wrap. `\zpcmwidth` overrides it.
+  - An empty plan gives a one-line note instead of an empty table.
+  - Below, copyoff as compiled by pdflatex (`zp18_copyoff_latex.tex`):
+
+<p><img src="zp18_copyoff_latex.png" alt="copyoff's LaTeX, compiled by pdflatex" style="max-width:100%"></p>

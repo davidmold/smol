@@ -16,14 +16,18 @@
 5. fuller undo -- I loaded copyoff plan, deleted the last stage, then added lowered stage -- ^Z did not then remove the new stage
 
 6. download -- option to download plain text (that can be copy-pasted into the edit window) or LaTeX (that can be pasted into a LaTeX document)</blockquote>
+<p class="when">Posted 2026-12-28 18:49 UTC</p>
+<blockquote>[2026-12-28 18:49 UTC · https://discord.com/channels/1580620165568012362/1585267267061678261/1587180743078191115] David: LaTeX is now installed on this machine (pdflatex, latexmk, pdftoppm). Please compile the LaTeX for all 46 plans to check they build, and replace the KaTeX preview with a real PNG of the compiled output.</blockquote>
 <h2>Discord messages</h2>
 <p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
 <ul>
-<li>Prompt 2026-12-28 18:40 UTC; reply 2026-12-28 18:43 UTC</li>
+<li>Prompt 2026-12-28 18:40 UTC; reply 2026-12-28 18:45 UTC</li>
+<li>Prompt 2026-12-28 18:49 UTC; reply 2026-12-28 18:54 UTC</li>
 </ul>
 <h2>Overview</h2>
-<p>An empty new plan heads the drop-down. Every editor change is laid out first and made as one undoable edit, so a lowered stage appears laid out and Ctrl+Z removes it. Plans download as plain text or as LaTeX (latex_plan in zymeplan_zp15.py, so the stand-alone checker writes the same).</p>
+<p>An empty new plan heads the drop-down. Every editor change is laid out first and made as one undoable edit, so a lowered stage appears laid out and Ctrl+Z removes it. Plans download as plain text or as LaTeX (latex_plan in zymeplan_zp15.py, so the stand-alone checker writes the same). The LaTeX of all 46 plans is compiled by pdflatex without errors or overfull boxes (zp18_latex_check.py); it is a longtable, so long plans break across pages.</p>
 <h2>Full response</h2>
+<h3>Reply of 2026-12-28 18:45 UTC</h3>
 <p><strong>ZP Step 18: more editor changes</strong> (exploratory design work). All four are live at https://davidmold.github.io/smol/tango-qa/zymeplan-editor/ (reload the page to get the new version).
 Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp18/</p>
 <p><strong>3. New plan.</strong> The drop-down now starts with "new plan (an empty editor)", which gives an empty window. The palette then tells you to type a definition or click New definition. Next comes "new plan from a template" (the old blank plan). The page still opens on copyoff.</p>
@@ -49,6 +53,30 @@ Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp18/</
 <p><strong>How far I've checked the LaTeX:</strong> there's no LaTeX installation on this machine or on aida, so I couldn't compile it. Instead I parsed every math cell of all 46 drop-down plans with KaTeX: 2,111 cells, none failed. The output is plain ASCII. The image above is a KaTeX preview of copyoff, so treat it as a close approximation of what LaTeX will produce.</p>
 <p><strong>Keeping in sync:</strong> the LaTeX writer is <code>latex_plan</code> in <code>zymeplan_zp15.py</code>, so the stand-alone version gives the same output (<code>python zymeplan_zp15.py plan.txt --latex</code>). The build still checks that the interpreter copy is identical, that layout doesn't change any results (46/46), and that LaTeX is written for every plan (46/46). The browser's results again match the stand-alone ones (46/46).</p>
 <p>Files sent with this reply (copies, as they are now): <a href="index.html"><code>index.html</code></a>, <a href="app.js"><code>app.js</code></a>, <a href="app.css"><code>app.css</code></a>, <a href="zp16_build_editor.py"><code>zp16_build_editor.py</code></a>, <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h3>Reply of 2026-12-28 18:54 UTC</h3>
+<p><strong>ZP Step 18 LaTeX, compiled.</strong> All 46 drop-down plans now build with no errors and no overfull boxes. I checked them with <code>latexmk -pdf</code>, pasting each one unchanged into a minimal article that loads only amssymb, longtable and array. Pasting two fragments into one document also builds.</p>
+<p><strong>Compiling found two problems that the KaTeX check had missed.</strong> Both are fixed.</p>
+<ul>
+<li><strong>Long plans ran off the page.</strong> The first version was a <code>tabular</code>, which can't break across pages. In 4 plans (the parasite pair, twocopy, all the worked examples, and all 30 designs) the bottom of the table was silently cut off.</li>
+<li>It is now a <code>longtable</code>, which breaks across pages: the 30 designs take 17 pages.</li>
+<li>That is the change I offered Susan.</li>
+<li><strong>Five plans had lines too wide for the page.</strong></li>
+<li>The comment column now takes the width left beside the widest code. LaTeX measures that width itself, and the column is never less than a quarter of the line. Long comments wrap.</li>
+<li><code>\zpcmwidth</code> still lets you set the width by hand.</li>
+<li>An empty plan now gives a one-line "(an empty plan)" note. An empty table produced no page at all, so latexmk reported a failure.</li>
+</ul>
+<p><strong>Things to know if you use it:</strong></p>
+<ul>
+<li>The fragment now needs <code>\usepackage{amssymb,longtable,array}</code>. The header comment in the file says so.</li>
+<li>longtable settles its column widths on a second run. latexmk does that automatically; with plain pdflatex, run it twice.</li>
+</ul>
+<p>The image above is copyoff compiled by pdflatex (not KaTeX), and it replaces the earlier preview. It is on the step page too: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp18/</p>
+<p><strong>Keeping in sync:</strong></p>
+<ul>
+<li>The fix is in <code>latex_plan</code> in <code>zymeplan_zp15.py</code>, so the editor's Download LaTeX and <code>--latex</code> give the same output. The editor has been rebuilt: the interpreter copy is identical, and layout still changes no results (46/46).</li>
+<li>The check script is <code>analyses/zp18_latex_check.py</code>. From now on I'll compile the LaTeX whenever the LaTeX output changes.</li>
+</ul>
+<p>Files sent with this reply (copies, as they are now): <a href="zp18_latex_check.py"><code>zp18_latex_check.py</code></a>, <a href="results.json"><code>results.json</code></a>, <a href="zp18_copyoff_latex.png"><code>zp18_copyoff_latex.png</code></a>, <a href="zp18_copyoff_latex.tex"><code>zp18_copyoff_latex.tex</code></a>, <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>.</p>
 <h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
 <h2>ZP Step 18: more editor changes</h2>
 <p>Susan, 28 Dec 2026. Exploratory design work.</p>
@@ -61,11 +89,21 @@ Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp18/</
 <li>So a lowered stage is laid out at once, and one Ctrl+Z removes it.</li>
 <li>After an undo or redo, the layout waits for the next real edit.</li>
 <li><strong>Download</strong> as plain text (laid out; pastes back into the editor) or as LaTeX:</li>
-<li>The LaTeX is a <code>tabular</code> of code and comments, needing amssymb, with its style in <code>\providecommand</code> macros.</li>
+<li>The LaTeX is a <code>longtable</code> of code and comments, needing amssymb, longtable and array, with its style in
+    <code>\providecommand</code> macros. (It was a <code>tabular</code> at first.)</li>
 <li>It is written by <code>latex_plan</code> in <code>zymeplan_zp15.py</code> (<code>--latex</code> on the command line).</li>
-<li>LaTeX itself was not available to compile it. Instead, all 2,111 math cells of the 46 editor plans were parsed
-    with KaTeX, with no errors.</li>
+<li><strong>Compiled check</strong> (David, the same day, once LaTeX was installed): <code>zp18_latex_check.py</code> builds every editor
+  plan's LaTeX with <code>latexmk -pdf</code> in a minimal article.</li>
+<li>All 46 build, with no errors and no overfull boxes. Pasting two fragments into one document also builds.</li>
+<li>The first tabular version also built, but 4 long plans ran off the bottom of the page (a tabular cannot break)
+    and 5 had lines too wide.</li>
+<li>It is now a longtable, which breaks across pages: the 30 designs take 17 pages.</li>
+<li>The comment column takes the width LaTeX measures as left beside the widest code, at least a quarter of the
+    line, and long comments wrap. <code>\zpcmwidth</code> overrides it.</li>
+<li>An empty plan gives a one-line note instead of an empty table.</li>
+<li>Below, copyoff as compiled by pdflatex (<code>zp18_copyoff_latex.tex</code>):</li>
 </ul>
+<p><img src="zp18_copyoff_latex.png" alt="copyoff's LaTeX, compiled by pdflatex" style="max-width:100%"></p>
 <h2>Scripts</h2>
-<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp16_build_editor.py</code>, <code>analyses/zymeplan_zp15.py</code>.</p>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp16_build_editor.py</code>, <code>analyses/zymeplan_zp15.py</code>, <code>analyses/zp18_latex_check.py</code>, <code>analyses/zymeplan_zp15.py</code>.</p>
 </main></body></html>

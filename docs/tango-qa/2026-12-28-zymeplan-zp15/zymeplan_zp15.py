@@ -1021,9 +1021,11 @@ def format_plan(text, keep=None):
 
 
 # ---------------------------------------------------------------- LaTeX (ZP Step 18)
-# A plan as a LaTeX tabular (code | comment), laid out by format_plan. The style is in \providecommand macros at
-# the top so it can be changed in the document. Needs amssymb (\sqsubseteq, \triangleq, \gtrdot).
-LATEX_HEAD = r"""% ZymePlan plan, typeset by zymeplan_zp15.py (latex_plan). Needs \usepackage{amssymb}.
+# A plan as a LaTeX longtable (code | comment; it breaks across pages), laid out by format_plan. The style is in
+# \providecommand macros at the top so it can be changed in the document. Needs amssymb (\sqsubseteq, \triangleq,
+# \gtrdot), longtable and array. Checked by compiling every editor plan with pdflatex: zp18_latex_check.py.
+LATEX_HEAD = r"""% ZymePlan plan, typeset by zymeplan_zp15.py (latex_plan). Needs \usepackage{amssymb,longtable,array}.
+\providecommand{\zpcmwidth}{\zpcmw}             % comment column width (default: the room beside the code; they wrap)
 \providecommand{\zpkw}[1]{\textsf{#1}}            % keywords: copy, to, toggle, cleave, skip, sem:, req:, table, on
 \providecommand{\zpptr}[1]{\hat{\mathtt{#1}}}     % the pointers R, W, F
 \providecommand{\zpatom}[1]{\mathit{#1}}          % atoms (strands and substrands)
@@ -1101,20 +1103,36 @@ def _latex_code(code):
 
 
 def latex_plan(text):
-    """The plan (laid out by format_plan) as LaTeX: a two-column tabular, code and comment."""
-    rows = []
+    """The plan (laid out by format_plan) as LaTeX: a two-column longtable, code and comment."""
+    rows, cells = [], []
     for raw in format_plan(text)[0].split("\n"):
         code, cm, _ = _split_comment(raw)
         cm = _latex_text(re.sub(r"^(%--|--)\s?", "", cm)) if cm else ""
         if not code.strip():
-            rows.append(r"\multicolumn{2}{@{}l@{}}{\zpcm{%s}}\\" % cm if cm else r"\multicolumn{2}{@{}l@{}}{}\\")
+            rows.append(r"\multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\linewidth}@{}}{\zpcm{%s}}\\" % cm
+                        if cm else r"\multicolumn{2}{@{}l@{}}{}\\")
             continue
         n = len(code) - len(code.lstrip(" "))
         ind = r"\zpind{%g}" % (n / 2) if n else ""
-        rows.append(f"{ind}${_latex_code(code)}$ & " + (r"\zpcm{%s}" % cm if cm else "") + r"\\")
+        cell = f"{ind}${_latex_code(code)}$"
+        cells.append((len(code.rstrip()), cell))
+        rows.append(f"{cell} & " + (r"\zpcm{%s}" % cm if cm else "") + r"\\")
     while rows and rows[-1] == r"\multicolumn{2}{@{}l@{}}{}\\":
         rows.pop()
-    return LATEX_HEAD + "\\begin{tabular}{@{}l@{\\qquad}l@{}}\n" + "\n".join(rows) + "\n\\end{tabular}\n"
+    if not cells and not rows:                           # an empty plan: no table (LaTeX has nothing to set)
+        return LATEX_HEAD + "\\noindent\\zpcm{(an empty plan)}\\par\n"
+    # the comment column gets the width left beside the widest code (LaTeX measures every distinct code cell within
+    # 8 characters of the longest, up to 24 of them), but at least a quarter of the line
+    top = max((n for n, _ in cells), default=0)
+    widest = sorted({c for n, c in cells if n >= top - 8}, key=lambda c: -len(c))[:24]
+    measure = ("\\ifdefined\\zpcodew\\else\\newlength{\\zpcodew}\\newlength{\\zpcmw}\\newlength{\\zptmpw}\\fi\n"
+               "\\setlength{\\zpcodew}{0pt}%\n"
+               + "".join("\\settowidth{\\zptmpw}{%s}\\ifdim\\zptmpw>\\zpcodew\\setlength{\\zpcodew}{\\zptmpw}\\fi%%\n" % c
+                         for c in widest)
+               + "\\setlength{\\zpcmw}{\\dimexpr\\linewidth-\\zpcodew-2em\\relax}%\n"
+               "\\ifdim\\zpcmw<0.25\\linewidth\\setlength{\\zpcmw}{0.25\\linewidth}\\fi\n")
+    return (LATEX_HEAD + measure + "\\begin{longtable}[l]{@{}l@{\\qquad}>{\\raggedright\\arraybackslash}p{\\zpcmwidth}@{}}\n"
+            + "\n".join(rows) + "\n\\end{longtable}\n")
 
 
 def web_latex(text):

@@ -123,7 +123,7 @@ if __name__ == "__main__":
                    plans=plans, expected=results),
               open(os.path.join(out, "plans.json"), "w"), ensure_ascii=False, indent=1)
     print(f"editor in {out}: {len(plans)} plans; interpreter copy identical: {same}; sha256 {sha[:12]}")
-    tex = sum(1 for p in plans if Z.latex_plan(p["text"]).count("\\begin{tabular}") == 1)   # ZP Step 18
+    tex = sum(1 for p in plans if Z.latex_plan(p["text"]).count("\\begin{longtable}") == (1 if p["text"].strip() else 0))   # ZP Step 18
     print(f"LaTeX written for {tex}/{len(plans)} plans")
     print(f"pretty-printing kept the result (and is idempotent) for {kept}/{len(plans)} plans")
     for p in plans:
