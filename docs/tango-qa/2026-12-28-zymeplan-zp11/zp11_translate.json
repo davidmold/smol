@@ -1,0 +1,3916 @@
+{
+ "designs": [
+  {
+   "name": "copyoff",
+   "key": "copyoff",
+   "text": "copyoff(Y, X) ≜ W -> Y.end ; R -> X.start ; copy to X.end ; {Y = Y + X^{c1}} ; F -> X^{c1}.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      5
+     ]
+    ],
+    "1": [
+     [
+      0,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "P~copyoff",
+     "start"
+    ],
+    "1:5": [
+     0,
+     "P~copyoff",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = P + C} ; F -> C.start ; cleave",
+   "hist": [
+    [
+     0,
+     "P~copyoff",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "P~copyoff",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "C~copyoff",
+     [
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "shed",
+   "key": "shed",
+   "text": "shed(Y, X) ≜ {Y = Y_1 + Y_2} ; W -> Y.end ; R -> X.start ; copy to X.end ; F -> Y_1.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      3
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "H~shed",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "H~shed",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "T~shed",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = H + T} ; W -> Y.end ; R -> X.start ; copy to X.end ; F -> H.end ; cleave",
+   "hist": [
+    [
+     0,
+     "H~shed",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~shed",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "shedpart",
+   "key": "shedpart",
+   "text": "shedpart(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2} ; W -> Y.end ; R -> X_2.start ; copy to X_2.end ; F -> Y_1.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "H~shedpart",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "H~shedpart",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "T~shedpart",
+     "end"
+    ],
+    "0:0": [
+     0,
+     "Q~shedpart",
+     "start"
+    ],
+    "0:2": [
+     0,
+     "Q~shedpart",
+     "end"
+    ],
+    "0:5": [
+     0,
+     "S~shedpart",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 2,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = H + T, X = Q + S} ; W -> Y.end ; R -> S.start ; copy to S.end ; F -> H.end ; cleave",
+   "hist": [
+    [
+     0,
+     "H~shedpart",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~shedpart",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Q~shedpart",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "S~shedpart",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "shedall",
+   "key": "shedall",
+   "text": "shedall(Y, X) ≜ W -> Y.end ; R -> X.start ; copy to X.end ; F -> Y.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      3
+     ]
+    ],
+    "1": [
+     [
+      0,
+      4
+     ]
+    ]
+   },
+   "edges": {},
+   "nat": {
+    "0": 1,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "W -> Y.end ; R -> X.start ; copy to X.end ; F -> Y.start ; cleave",
+   "hist": []
+  },
+  {
+   "name": "retail",
+   "key": "retail",
+   "text": "retail(Y, X) ≜ {X = X_1 + X_2} ; F -> X_1.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end",
+   "atoms": {
+    "0": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "1": [
+     [
+      0,
+      3
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "K~retail",
+     "start"
+    ],
+    "0:3": [
+     0,
+     "K~retail",
+     "end"
+    ],
+    "0:5": [
+     0,
+     "T~retail",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 2,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = K + T} ; F -> K.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end",
+   "hist": [
+    [
+     0,
+     "K~retail",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~retail",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "retailpart",
+   "key": "retailpart",
+   "text": "retailpart(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2} ; F -> X_1.end ; cleave ; W -> X.end ; R -> Y_2.start ; copy to Y_2.end",
+   "atoms": {
+    "0": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "K~retailpart",
+     "start"
+    ],
+    "0:3": [
+     0,
+     "K~retailpart",
+     "end"
+    ],
+    "0:5": [
+     0,
+     "T~retailpart",
+     "end"
+    ],
+    "1:0": [
+     0,
+     "H~retailpart",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "H~retailpart",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "S~retailpart",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 2,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = K + T, Y = H + S} ; F -> K.end ; cleave ; W -> X.end ; R -> S.start ; copy to S.end",
+   "hist": [
+    [
+     0,
+     "K~retailpart",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~retailpart",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "H~retailpart",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "S~retailpart",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "retail2",
+   "key": "retail2",
+   "text": "retail2(Y, X) ≜ {X = X_1 + X_2} ; F -> X_1.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> X_1.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "1": [
+     [
+      0,
+      3
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "K~retail2",
+     "start"
+    ],
+    "0:3": [
+     0,
+     "K~retail2",
+     "end"
+    ],
+    "0:5": [
+     0,
+     "T~retail2",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 2,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = K + T} ; F -> K.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> K.end ; cleave",
+   "hist": [
+    [
+     0,
+     "K~retail2",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~retail2",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "retailpart2",
+   "key": "retailpart2",
+   "text": "retailpart2(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2 + X_3} ; F -> X_2.end ; cleave ; W -> X.end ; R -> Y_2.start ; copy to Y_2.end ; F -> X_1.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      4,
+      6
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "K~retailpart2",
+     "start"
+    ],
+    "0:2": [
+     0,
+     "K~retailpart2",
+     "end"
+    ],
+    "0:4": [
+     0,
+     "J~retailpart2",
+     "end"
+    ],
+    "0:6": [
+     0,
+     "T~retailpart2",
+     "end"
+    ],
+    "1:0": [
+     0,
+     "H~retailpart2",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "H~retailpart2",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "S~retailpart2",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 3,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = K + J + T, Y = H + S} ; F -> J.end ; cleave ; W -> X.end ; R -> S.start ; copy to S.end ; F -> K.end ; cleave",
+   "hist": [
+    [
+     0,
+     "K~retailpart2",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "J~retailpart2",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~retailpart2",
+     [
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "H~retailpart2",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "S~retailpart2",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "regrow",
+   "key": "regrow",
+   "text": "regrow(Y, X) ≜ {X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; W -> X_3.start ; R -> Y.start ; copy to Y.end ; F -> X_2.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      4
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "E~regrow",
+     "start"
+    ],
+    "0:1": [
+     0,
+     "E~regrow",
+     "end"
+    ],
+    "0:4": [
+     0,
+     "D~regrow",
+     "end"
+    ],
+    "0:3": [
+     0,
+     "Q~regrow",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 3,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = E + D, X = Q + G} ; W -> Y.end ; R -> E.start ; copy to E.end ; W -> G.start ; R -> Y.start ; copy to Y.end ; F -> Q.end ; cleave",
+   "hist": [
+    [
+     0,
+     "E~regrow",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "D~regrow",
+     [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Q~regrow",
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "G~regrow",
+     [
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "regrow-onto",
+   "key": "regrow-onto",
+   "text": "regrow-onto(Y, X) ≜ {X = X_1 + X_2} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; W -> X_2.end ; R -> Y.start ; copy to Y.end ; F -> X_2.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      4
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "E~regrow-onto",
+     "start"
+    ],
+    "0:1": [
+     0,
+     "E~regrow-onto",
+     "end"
+    ],
+    "0:4": [
+     0,
+     "D~regrow-onto",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 2,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = E + D, X = Q} ; W -> Y.end ; R -> E.start ; copy to E.end ; W -> Q.end ; R -> Y.start ; copy to Y.end ; F -> Q.end ; cleave",
+   "hist": [
+    [
+     0,
+     "E~regrow-onto",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "D~regrow-onto",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Q~regrow-onto",
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "regrow-from",
+   "key": "regrow-from",
+   "text": "regrow-from(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; W -> X_3.start ; R -> Y_1.end ; copy to Y.end ; F -> X_2.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "E~regrow-from",
+     "start"
+    ],
+    "0:1": [
+     0,
+     "E~regrow-from",
+     "end"
+    ],
+    "0:4": [
+     0,
+     "D~regrow-from",
+     "end"
+    ],
+    "0:3": [
+     0,
+     "Q~regrow-from",
+     "end"
+    ],
+    "1:0": [
+     0,
+     "Z~regrow-from",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "Z~regrow-from",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "S~regrow-from",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 3,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = E + D, X = Q + G, Y = Z + S} ; W -> Y.end ; R -> E.start ; copy to E.end ; W -> G.start ; R -> Z.end ; copy to Y.end ; F -> Q.end ; cleave",
+   "hist": [
+    [
+     0,
+     "E~regrow-from",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "D~regrow-from",
+     [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Q~regrow-from",
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "G~regrow-from",
+     [
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Z~regrow-from",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "S~regrow-from",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "regrow-over",
+   "key": "regrow-over",
+   "text": "regrow-over(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3, X = X_1 + X_2 + X_3} ; W -> Y_3.start ; R -> X_1.start ; copy to X_1.end ; W -> X_3.start ; R -> Y_1.end ; copy to Y.end ; F -> X_2.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "E~regrow-over",
+     "start"
+    ],
+    "0:1": [
+     0,
+     "E~regrow-over",
+     "end"
+    ],
+    "0:4": [
+     0,
+     "D~regrow-over",
+     "end"
+    ],
+    "0:3": [
+     0,
+     "Q~regrow-over",
+     "end"
+    ],
+    "1:0": [
+     0,
+     "Z~regrow-over",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "Z~regrow-over",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "S~regrow-over",
+     "end"
+    ],
+    "1:4": [
+     0,
+     "V~regrow-over",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 3,
+    "1": 3
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = E + D, X = Q + G, Y = Z + S, Y = V + U} ; W -> U.start ; R -> E.start ; copy to E.end ; W -> G.start ; R -> Z.end ; copy to Y.end ; F -> Q.end ; cleave",
+   "hist": [
+    [
+     0,
+     "E~regrow-over",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "D~regrow-over",
+     [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Q~regrow-over",
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "G~regrow-over",
+     [
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Z~regrow-over",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "S~regrow-over",
+     [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "V~regrow-over",
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "U~regrow-over",
+     [
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "inert",
+   "text": "inert ≜ skip",
+   "note": "no parts: unchanged",
+   "key": null
+  },
+  {
+   "name": "copyoffpart",
+   "key": "copyoffpart",
+   "text": "copyoffpart(Y, X) ≜ {X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_2.start ; copy to X_2.end ; {Y = Y + X_2^{c1}} ; F -> X_2^{c1}.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      7
+     ]
+    ],
+    "1": [
+     [
+      0,
+      4
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "P~copyoffpart",
+     "start"
+    ],
+    "1:4": [
+     0,
+     "P~copyoffpart",
+     "end"
+    ],
+    "0:0": [
+     0,
+     "J~copyoffpart",
+     "start"
+    ],
+    "0:2": [
+     0,
+     "J~copyoffpart",
+     "end"
+    ],
+    "0:5": [
+     0,
+     "S~copyoffpart",
+     "end"
+    ],
+    "0:7": [
+     0,
+     "K~copyoffpart",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 3,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = P, X = J + S + K} ; W -> Y.end ; R -> S.start ; copy to S.end ; {Y = P + C} ; F -> C.start ; cleave",
+   "hist": [
+    [
+     0,
+     "P~copyoffpart",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "J~copyoffpart",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "S~copyoffpart",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "K~copyoffpart",
+     [
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "P~copyoffpart",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "C~copyoffpart",
+     [
+      [
+       0,
+       1,
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "graft",
+   "key": "graft",
+   "text": "graft(Y, X) ≜ {X = X_1 + X_2} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = Y + X_1^{c1} + X_2^{c1}} ; F -> X_2^{c1}.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      6
+     ]
+    ],
+    "1": [
+     [
+      0,
+      4
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "P~graft",
+     "start"
+    ],
+    "1:4": [
+     0,
+     "P~graft",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 2,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = P} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = P + C, C = J + K} ; F -> K.start ; cleave",
+   "hist": [
+    [
+     0,
+     "P~graft",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "P~graft",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "C~graft",
+     [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ]
+     ]
+    ],
+    [
+     4,
+     "J~graft",
+     [
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     4,
+     "K~graft",
+     [
+      [
+       0,
+       1,
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "spit2",
+   "key": "spit2",
+   "text": "spit2(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3, X = X_1 + X_2} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; R -> Y_2.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_3 + X_1^{c1} + Y_2^{c1}} ; F -> X_1^{c1}.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "1": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      7
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "P~spit2",
+     "start"
+    ],
+    "1:3": [
+     0,
+     "P~spit2",
+     "end"
+    ],
+    "1:4": [
+     0,
+     "G~spit2",
+     "end"
+    ],
+    "1:7": [
+     0,
+     "Z~spit2",
+     "end"
+    ],
+    "0:0": [
+     0,
+     "E~spit2",
+     "start"
+    ],
+    "0:1": [
+     0,
+     "E~spit2",
+     "end"
+    ],
+    "0:5": [
+     0,
+     "D~spit2",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 2,
+    "1": 3
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = P + G + Z, X = E + D} ; W -> Y.end ; R -> E.start ; copy to E.end ; R -> G.start ; copy to G.end ; {Y = P + G + Z + C} ; F -> C.start ; cleave",
+   "hist": [
+    [
+     0,
+     "P~spit2",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "G~spit2",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Z~spit2",
+     [
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "E~spit2",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "D~spit2",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     6,
+     "P~spit2",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     6,
+     "G~spit2",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     6,
+     "Z~spit2",
+     [
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     6,
+     "C~spit2",
+     [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "shedover",
+   "key": "shedover",
+   "text": "shedover(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3} ; W -> Y_2.start ; R -> X.start ; copy to X.end ; {Y = Y_1 + X^{c1} + Y_3} ; F -> Y_1.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      3
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      8
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "M~shedover",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "M~shedover",
+     "end"
+    ],
+    "1:8": [
+     0,
+     "T~shedover",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 3
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = M + T} ; W -> T.start ; R -> X.start ; copy to X.end ; {Y = H + V} ; F -> H.end ; cleave",
+   "hist": [
+    [
+     0,
+     "M~shedover",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~shedover",
+     [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "H~shedover",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "V~shedover",
+     [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "pinch",
+   "key": "pinch",
+   "text": "pinch(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; F -> Y_1.end ; cleave ; W -> Y.end ; R -> X_2.start ; copy to X_2.end",
+   "atoms": {
+    "0": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      3,
+      6
+     ]
+    ],
+    "1": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      6
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "H~pinch",
+     "start"
+    ],
+    "1:4": [
+     0,
+     "H~pinch",
+     "end"
+    ],
+    "1:6": [
+     0,
+     "T~pinch",
+     "end"
+    ],
+    "0:0": [
+     0,
+     "E~pinch",
+     "start"
+    ],
+    "0:1": [
+     0,
+     "E~pinch",
+     "end"
+    ],
+    "0:3": [
+     0,
+     "M~pinch",
+     "end"
+    ],
+    "0:6": [
+     0,
+     "D~pinch",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 3,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = H + T, X = E + M + D} ; W -> Y.end ; R -> E.start ; copy to E.end ; F -> H.end ; cleave ; W -> Y.end ; R -> M.start ; copy to M.end",
+   "hist": [
+    [
+     0,
+     "H~pinch",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~pinch",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "E~pinch",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "M~pinch",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "D~pinch",
+     [
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "donateshed",
+   "key": "donateshed",
+   "text": "donateshed(Y, X) ≜ {Y = Y_1 + Y_2} ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> Y_1.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      3
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      6
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "H~donateshed",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "H~donateshed",
+     "end"
+    ],
+    "1:6": [
+     0,
+     "T~donateshed",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = H + T} ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> H.end ; cleave",
+   "hist": [
+    [
+     0,
+     "H~donateshed",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~donateshed",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "regrow-over-onto",
+   "key": "regrow-over-onto",
+   "text": "regrow-over-onto(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3, X = X_1 + X_2} ; W -> Y_3.start ; R -> X_1.start ; copy to X_1.end ; W -> X_2.end ; R -> Y_1.end ; copy to Y.end ; F -> X_2.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      6
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "E~regrow-over-onto",
+     "start"
+    ],
+    "0:1": [
+     0,
+     "E~regrow-over-onto",
+     "end"
+    ],
+    "0:4": [
+     0,
+     "D~regrow-over-onto",
+     "end"
+    ],
+    "1:0": [
+     0,
+     "Z~regrow-over-onto",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "Z~regrow-over-onto",
+     "end"
+    ],
+    "1:6": [
+     0,
+     "S~regrow-over-onto",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "V~regrow-over-onto",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 2,
+    "1": 3
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = E + D, X = Q, Y = Z + S, Y = V + U} ; W -> U.start ; R -> E.start ; copy to E.end ; W -> Q.end ; R -> Z.end ; copy to Y.end ; F -> Q.end ; cleave",
+   "hist": [
+    [
+     0,
+     "E~regrow-over-onto",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "D~regrow-over-onto",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Q~regrow-over-onto",
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "Z~regrow-over-onto",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "S~regrow-over-onto",
+     [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "V~regrow-over-onto",
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "U~regrow-over-onto",
+     [
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "regrow-all",
+   "key": "regrow-all",
+   "text": "regrow-all(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2} ; W -> Y_2.start ; R -> X_1.start ; copy to X_1.end ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> X.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "0:0": [
+     0,
+     "E~regrow-all",
+     "start"
+    ],
+    "0:1": [
+     0,
+     "E~regrow-all",
+     "end"
+    ],
+    "0:4": [
+     0,
+     "D~regrow-all",
+     "end"
+    ],
+    "1:0": [
+     0,
+     "V~regrow-all",
+     "start"
+    ],
+    "1:4": [
+     0,
+     "V~regrow-all",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "U~regrow-all",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 2,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{X = E + D, Y = V + U} ; W -> U.start ; R -> E.start ; copy to E.end ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> X.start ; cleave",
+   "hist": [
+    [
+     0,
+     "E~regrow-all",
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "D~regrow-all",
+     [
+      [
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "V~regrow-all",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "U~regrow-all",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "release",
+   "key": "release",
+   "text": "release(Y, X) ≜ {Y = Y_1 + Y_2} ; F -> Y.start ; F -> Y_1.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      6
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "H~release",
+     "start"
+    ],
+    "1:3": [
+     0,
+     "H~release",
+     "end"
+    ],
+    "1:6": [
+     0,
+     "T~release",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = H + T} ; F -> Y.start ; F -> H.end ; cleave",
+   "hist": [
+    [
+     0,
+     "H~release",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~release",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "releaseall",
+   "key": "releaseall-A",
+   "text": "releaseall(Y, X) ≜ F -> Y.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      5
+     ]
+    ]
+   },
+   "edges": {},
+   "nat": {
+    "0": 1,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "F -> Y.start ; cleave",
+   "hist": []
+  },
+  {
+   "name": "autocopyoff",
+   "key": "autocopyoff",
+   "text": "autocopyoff(Y, X) ≜ W -> Y.end ; R -> Y.start ; copy to Y.end ; {Y = Y + Y^{c1}} ; F -> Y^{c1}.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "P~autocopyoff",
+     "start"
+    ],
+    "1:5": [
+     0,
+     "P~autocopyoff",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 1
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = P} ; W -> Y.end ; R -> Y.start ; copy to P.end ; {Y = P + C} ; F -> C.start ; cleave",
+   "hist": [
+    [
+     0,
+     "P~autocopyoff",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "P~autocopyoff",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "C~autocopyoff",
+     [
+      [
+       1,
+       0,
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "autocopyoffpart",
+   "key": "autocopyoffpart",
+   "text": "autocopyoffpart(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3} ; W -> Y.end ; R -> Y_2.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_3 + Y_2^{c1}} ; F -> Y_2^{c1}.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "J~autocopyoffpart",
+     "start"
+    ],
+    "1:1": [
+     0,
+     "J~autocopyoffpart",
+     "end"
+    ],
+    "1:4": [
+     0,
+     "S~autocopyoffpart",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "K~autocopyoffpart",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 3
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = J + S + K} ; W -> Y.end ; R -> S.start ; copy to S.end ; {Y = J + S + K + C} ; F -> C.start ; cleave",
+   "hist": [
+    [
+     0,
+     "J~autocopyoffpart",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "S~autocopyoffpart",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "K~autocopyoffpart",
+     [
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "J~autocopyoffpart",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "S~autocopyoffpart",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "K~autocopyoffpart",
+     [
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "C~autocopyoffpart",
+     [
+      [
+       1,
+       1,
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "autocopyoff-run",
+   "key": "autocopyoff-run",
+   "text": "autocopyoff-run(Y, X) ≜ {Y = Y_1 + Y_2} ; W -> Y.end ; R -> Y.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_1^{c1} + Y_2^{c1}} ; copy to Y_1^{c1}.end ; F -> Y_1^{c1}.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "P~autocopyoff-run",
+     "start"
+    ],
+    "1:5": [
+     0,
+     "P~autocopyoff-run",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = P} ; W -> Y.end ; R -> Y.start ; copy to P.end ; {Y = P + C, C = E + D} ; copy to E.end ; F -> C.start ; cleave",
+   "hist": [
+    [
+     0,
+     "P~autocopyoff-run",
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "P~autocopyoff-run",
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "C~autocopyoff-run",
+     [
+      [
+       1,
+       0,
+       1
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ]
+    ],
+    [
+     4,
+     "E~autocopyoff-run",
+     [
+      [
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     4,
+     "D~autocopyoff-run",
+     [
+      [
+       1,
+       1,
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "autocopyoff-over",
+   "key": "autocopyoff-over",
+   "text": "autocopyoff-over(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3} ; W -> Y_3.start ; R -> Y.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_1^{c1} + Y_2^{c1}} ; copy to Y_1^{c1}.end ; F -> Y_1^{c1}.start ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "V~autocopyoff-over",
+     "start"
+    ],
+    "1:4": [
+     0,
+     "V~autocopyoff-over",
+     "end"
+    ],
+    "1:5": [
+     0,
+     "U~autocopyoff-over",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 3
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = V + U} ; W -> U.start ; R -> Y.start ; copy to V.end ; {Y = V + C, C = E + D} ; copy to E.end ; F -> C.start ; cleave",
+   "hist": [
+    [
+     0,
+     "V~autocopyoff-over",
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "U~autocopyoff-over",
+     [
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "V~autocopyoff-over",
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "C~autocopyoff-over",
+     [
+      [
+       1,
+       0,
+       1
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ]
+    ],
+    [
+     4,
+     "E~autocopyoff-over",
+     [
+      [
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     4,
+     "D~autocopyoff-over",
+     [
+      [
+       1,
+       1,
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "autocopyoff-shed",
+   "key": "autocopyoff-shed",
+   "text": "autocopyoff-shed(Y, X) ≜ {Y = Y_1 + Y_2} ; W -> Y.end ; R -> Y.start ; copy to Y_2.end ; F -> Y_1.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "P~autocopyoff-shed",
+     "start"
+    ],
+    "1:5": [
+     0,
+     "P~autocopyoff-shed",
+     "end"
+    ],
+    "1:4": [
+     0,
+     "H~autocopyoff-shed",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = P, Y = H + U} ; W -> Y.end ; R -> Y.start ; copy to P.end ; F -> H.end ; cleave",
+   "hist": [
+    [
+     0,
+     "P~autocopyoff-shed",
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "H~autocopyoff-shed",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "U~autocopyoff-shed",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "shed-regrow",
+   "key": "shed-regrow",
+   "text": "shed-regrow(Y, X) ≜ {Y = Y_1 + Y_2} ; F -> Y_1.end ; cleave ; W -> Y.end ; R -> Y.start ; copy to Y_1.end",
+   "atoms": {
+    "0": [
+     [
+      0,
+      4
+     ]
+    ],
+    "1": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      6
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "H~shed-regrow",
+     "start"
+    ],
+    "1:3": [
+     0,
+     "H~shed-regrow",
+     "end"
+    ],
+    "1:6": [
+     0,
+     "T~shed-regrow",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 2
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = H + T} ; F -> H.end ; cleave ; W -> Y.end ; R -> Y.start ; copy to H.end",
+   "hist": [
+    [
+     0,
+     "H~shed-regrow",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~shed-regrow",
+     [
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "shedover-keep",
+   "key": "shedover-alt",
+   "text": "shedover-keep(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3} ; W -> Y_2.start ; R -> X.start ; copy to X.end ; {Y = Y_1 + X^{c1} + Y_3} ; F -> X^{c1}.end ; cleave",
+   "atoms": {
+    "0": [
+     [
+      0,
+      3
+     ]
+    ],
+    "1": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      8
+     ]
+    ]
+   },
+   "edges": {
+    "1:0": [
+     0,
+     "M~shedover-keep",
+     "start"
+    ],
+    "1:2": [
+     0,
+     "M~shedover-keep",
+     "end"
+    ],
+    "1:8": [
+     0,
+     "T~shedover-keep",
+     "end"
+    ]
+   },
+   "nat": {
+    "0": 1,
+    "1": 3
+   },
+   "pname": {
+    "1": "Y",
+    "0": "X"
+   },
+   "old": "{Y = M + T} ; W -> T.start ; R -> X.start ; copy to X.end ; {Y = H + V} ; F -> H.end ; cleave",
+   "hist": [
+    [
+     0,
+     "M~shedover-keep",
+     [
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     "T~shedover-keep",
+     [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     4,
+     "H~shedover-keep",
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     4,
+     "V~shedover-keep",
+     [
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ]
+   ]
+  }
+ ],
+ "schematic": [
+  {
+   "name": "copyoff",
+   "ok": true
+  },
+  {
+   "name": "shed",
+   "ok": true
+  },
+  {
+   "name": "shedpart",
+   "ok": true
+  },
+  {
+   "name": "shedall",
+   "ok": true
+  },
+  {
+   "name": "retail",
+   "ok": true
+  },
+  {
+   "name": "retailpart",
+   "ok": true
+  },
+  {
+   "name": "retail2",
+   "ok": true
+  },
+  {
+   "name": "retailpart2",
+   "ok": true
+  },
+  {
+   "name": "regrow",
+   "ok": true
+  },
+  {
+   "name": "regrow-onto",
+   "ok": true
+  },
+  {
+   "name": "regrow-from",
+   "ok": true
+  },
+  {
+   "name": "regrow-over",
+   "ok": true
+  },
+  {
+   "name": "copyoffpart",
+   "ok": true
+  },
+  {
+   "name": "graft",
+   "ok": true
+  },
+  {
+   "name": "spit2",
+   "ok": true
+  },
+  {
+   "name": "shedover",
+   "ok": true
+  },
+  {
+   "name": "pinch",
+   "ok": true
+  },
+  {
+   "name": "donateshed",
+   "ok": true
+  },
+  {
+   "name": "regrow-over-onto",
+   "ok": true
+  },
+  {
+   "name": "regrow-all",
+   "ok": true
+  },
+  {
+   "name": "release",
+   "ok": true
+  },
+  {
+   "name": "releaseall",
+   "ok": true
+  },
+  {
+   "name": "autocopyoff",
+   "ok": true
+  },
+  {
+   "name": "autocopyoffpart",
+   "ok": true
+  },
+  {
+   "name": "autocopyoff-run",
+   "ok": true
+  },
+  {
+   "name": "autocopyoff-over",
+   "ok": true
+  },
+  {
+   "name": "autocopyoff-shed",
+   "ok": true
+  },
+  {
+   "name": "shed-regrow",
+   "ok": true
+  },
+  {
+   "name": "shedover-keep",
+   "ok": true
+  }
+ ],
+ "vivo": [
+  {
+   "case": "ZPA1 #1 A",
+   "use": "regrow(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": ">",
+    "B_2": "$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+    "B_3": ">"
+   }
+  },
+  {
+   "case": "ZPA1 #11 A",
+   "use": "regrow-onto(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": ">",
+    "B_2": "$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y"
+   }
+  },
+  {
+   "case": "ZPA1 #6 B",
+   "use": "regrow-from(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "H",
+    "B_2": "HHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+    "B_3": "H",
+    "A_1": "HHHR?UYFWJJJRJ",
+    "A_2": "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH"
+   }
+  },
+  {
+   "case": "ZPA1 #9 A",
+   "use": "regrow-over(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "H",
+    "B_2": "HHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+    "B_3": "U",
+    "A_1": "HHHR?UYFWJJJRJ",
+    "A_2": "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+    "A_3": "U"
+   }
+  },
+  {
+   "case": "ZPA1 #2 A",
+   "use": "copyoff(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA1 #15 A",
+   "use": "copyoff(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA1 #3 A",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "$=?$U^^ANO",
+    "A_2": "$=?>$=^BA$=?>$EBU%NO"
+   }
+  },
+  {
+   "case": "ZPA1 #3 B",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "$=?$U^^ANO",
+    "A_2": "$=?>$=^BA$=?>$EBU%NO"
+   }
+  },
+  {
+   "case": "ZPA1 #7 A",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "=?CU^^AO",
+    "A_2": "=?PD=?>$^BA$=?>$$B%O"
+   }
+  },
+  {
+   "case": "ZPA1 #7 B",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "=?CU^^AO",
+    "A_2": "=?PD=?>$^BA$=?>$$B%O"
+   }
+  },
+  {
+   "case": "ZPA1 #13 B",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "$=?$U^^ANO",
+    "A_2": "$=?>=^BB$=?>$EBU%NO"
+   }
+  },
+  {
+   "case": "ZPA1 #13 A",
+   "use": "shedpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "$=?>=^B",
+    "B_2": "B$=?>$EBU%NO",
+    "A_1": "$=?$U^^ANO",
+    "A_2": "$=?>=^BB$=?>$EBU%NO"
+   }
+  },
+  {
+   "case": "ZPA1 #8 A",
+   "use": "shedall(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA1 #12 A",
+   "use": "retail(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "HJVO",
+    "B_2": "HJVO^$B%>C$=?P>"
+   }
+  },
+  {
+   "case": "ZPA1 #10 A",
+   "use": "retail(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "$EB^$B%>C$==?>HO",
+    "B_2": "$RO$RO$EB^$B%>C$==?>HO"
+   }
+  },
+  {
+   "case": "ZPA1 #5 A",
+   "use": "retailpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "$EB^$B%>C$==?>GCQDO",
+    "B_2": "$RO$EB^$B%>C$==?>GCQDO",
+    "A_1": "$EB^$B%>C$==?>GCQDO",
+    "A_2": "$RO$EB^$B%>C$==?>GCQDO"
+   }
+  },
+  {
+   "case": "ZPA1 #14 B",
+   "use": "retailpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDO",
+    "B_2": "B^$QB%>C$==?>HO",
+    "A_1": "^$QB%>C$==?>HO^$BO%>C$==?>GCQZDO",
+    "A_2": "B^$QB%>C$==?>HO"
+   }
+  },
+  {
+   "case": "ZPA1 #4 A",
+   "use": "retail2(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "$RO",
+    "B_2": "$EB^$B%>C$==?>HO"
+   }
+  },
+  {
+   "case": "ZPA1 #14 A",
+   "use": "retailpart2(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "B^$QB%>C$==?>HOO^$BO%>C$==?>GCQZDO",
+    "B_2": "B",
+    "B_3": "^$QB%>C$==?>HO",
+    "A_1": "^$QB%>C$==?>H",
+    "A_2": "O^$BO%>C$==?>GCQZDOB^$QB%>C$==?>HO"
+   }
+  },
+  {
+   "case": "ZPA1 #12 B",
+   "use": "inert",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA2 #1 A outcome 0",
+   "use": "regrow-all(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": ">",
+    "B_2": "$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+    "A_1": ">$$$LMVCA^B>C$^=?D>VD$A?UAO%}QXHQ$Y",
+    "A_2": ">"
+   }
+  },
+  {
+   "case": "ZPA2 #2 A outcome 0",
+   "use": "graft(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "$=?>$ANTBBJB^AQ$=?>$ANTBBJB^BQ$=?>D$BLTBG%}OY",
+    "B_2": "$=?>$NTBBJB^BQ$=?>D$BLTBG%}O$=?>$NTBBJB^BQ$=?>D$BLTBG%}O"
+   }
+  },
+  {
+   "case": "ZPA2 #3 A outcome 0",
+   "use": "shedall(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA2 #4 A outcome 0",
+   "use": "shedall(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA2 #5 A outcome 0",
+   "use": "shedall(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA2 #6 A outcome 0",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "$=?>ODUO^AB$=?>DBP^$=?>D$BLVO%OY",
+    "A_2": "$=?>$UCP^B$=?>D$BLUO%OY"
+   }
+  },
+  {
+   "case": "ZPA2 #6 B outcome 0",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "$=?>ODUO^AB$=?>DBP^$=?>D$BLVO%OY",
+    "A_2": "$=?>$UCP^B$=?>D$BLUO%OY"
+   }
+  },
+  {
+   "case": "ZPA2 #7 A outcome 0",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "$=?>$LA=B^A$=?RDM=P^B$=?>$DLU%Y",
+    "A_2": "$=?>$$$MM=CP^B$=?>$DLU%PY"
+   }
+  },
+  {
+   "case": "ZPA2 #7 B outcome 0",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "$=?>$LA=B^A$=?RDM=P^B$=?>$DLU%Y",
+    "A_2": "$=?>$$$MM=CP^B$=?>$DLU%PY"
+   }
+  },
+  {
+   "case": "ZPA2 #8 A outcome 0",
+   "use": "pinch(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "$",
+    "B_2": "=?",
+    "B_3": "$B%O",
+    "A_1": "$=?>$UB^BRC$=?R$B%=O",
+    "A_2": "=?"
+   }
+  },
+  {
+   "case": "ZPA2 #9 A outcome 0",
+   "use": "spit2(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "$",
+    "B_2": "=?>C$$}",
+    "A_1": "$=?>$ALTBBB^BQ",
+    "A_2": "$",
+    "A_3": "=?>BE$BL=BP%}OAY$T?>$ALTBBB^BQ$=?>D$BL=BP%}OY"
+   }
+  },
+  {
+   "case": "ZPA2 #10 A outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "",
+    "B_2": "$O",
+    "B_3": "YHOBB>C$==?>$DBLUB"
+   }
+  },
+  {
+   "case": "ZPA2 #10 B outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "",
+    "B_2": "$O",
+    "B_3": "YHOBB>C$==?>$DBLUB"
+   }
+  },
+  {
+   "case": "ZPA2 #11 A outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "",
+    "B_2": "$O",
+    "B_3": "YHOB"
+   }
+  },
+  {
+   "case": "ZPA2 #11 B outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "",
+    "B_2": "$O",
+    "B_3": "YHOB"
+   }
+  },
+  {
+   "case": "ZPA2 #12 A outcome 0",
+   "use": "copyoff(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA2 #12 A outcome 1",
+   "use": "shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "$=?>$LUB^B>C$=?>$BNU",
+    "A_2": "O%OYH"
+   }
+  },
+  {
+   "case": "ZPA2 #13 B outcome 0",
+   "use": "retailpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "LUEVWJKJKXUGUSVYGRHLRVO",
+    "B_2": "YGRHJRWOLUEVWJKJKXUGUSVYGRHLRVOYGRHJRWOLUCO^$B%>C$=?>$M?>$$MM",
+    "A_1": "LUEVWJKJKXUGUSVYGRHLRVO",
+    "A_2": "YGRHJRWOLUCO^$B%>C$=?>$M?>$$MM"
+   }
+  },
+  {
+   "case": "ZPA2 #14 A outcome 0",
+   "use": "donateshed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "LUBO",
+    "A_2": "YHOBOUU^DGHKLRWRE$BLUBOB>C$=?>V$$B?UCO%}OYRHPC"
+   }
+  },
+  {
+   "case": "ZPA2 #15 A outcome 0",
+   "use": "shedover(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "O%OYH",
+    "A_2": "$=?>$LUB^B>C$=?>$BNU",
+    "A_3": "O%OYH"
+   }
+  },
+  {
+   "case": "ZPA2 #15 A outcome 1",
+   "use": "shedover-keep(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "O%OYH",
+    "A_2": "$=?>$LUB^B>C$=?>$BNU",
+    "A_3": "O%OYH"
+   }
+  },
+  {
+   "case": "ZPA2 #15 B outcome 0",
+   "use": "shedover(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "O%OYH",
+    "A_2": "$=?>$LUB^B>C$=?>$BNU",
+    "A_3": "O%OYH"
+   }
+  },
+  {
+   "case": "ZPA2 #15 B outcome 1",
+   "use": "shedover-keep(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "O%OYH",
+    "A_2": "$=?>$LUB^B>C$=?>$BNU",
+    "A_3": "O%OYH"
+   }
+  },
+  {
+   "case": "ZPA2 #16 A outcome 0",
+   "use": "regrow-over(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "H",
+    "B_2": "HHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+    "B_3": "U",
+    "A_1": "HHHRLUYEWJKJRJ",
+    "A_2": "UUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+    "A_3": "U"
+   }
+  },
+  {
+   "case": "ZPA2 #17 A outcome 0",
+   "use": "pinch(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "$",
+    "B_2": "=",
+    "B_3": "?>$VA^BRC$=?>$B%=}O",
+    "A_1": "$=?>$VA^BRC$=?$B%=}O",
+    "A_2": "="
+   }
+  },
+  {
+   "case": "ZPA2 #18 A outcome 0",
+   "use": "regrow(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "U",
+    "B_2": "UVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+    "B_3": "H"
+   }
+  },
+  {
+   "case": "ZPA2 #19 A outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "",
+    "B_2": "=",
+    "B_3": "T?"
+   }
+  },
+  {
+   "case": "ZPA2 #20 A outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "",
+    "B_2": "$",
+    "B_3": "PYH^B>C"
+   }
+  },
+  {
+   "case": "ZPA2 #20 B outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "",
+    "B_2": "$",
+    "B_3": "PYH^B>C"
+   }
+  },
+  {
+   "case": "ZPA2 #21 A outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "$BLUBO^>C",
+    "B_2": "$==?>$$BLUNBOO^B>C$==?>$$BLUO%}OYH",
+    "B_3": ""
+   }
+  },
+  {
+   "case": "ZPA2 #22 A outcome 0",
+   "use": "regrow(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "H",
+    "B_2": "HHRLUYEWJJJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+    "B_3": "U"
+   }
+  },
+  {
+   "case": "ZPA2 #23 B outcome 0",
+   "use": "regrow-over-onto(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "H",
+    "B_2": "HHRLUYEWJKJRJUUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+    "A_1": "HHHRLUYEWJKJRJ",
+    "A_2": "UUVDGHLRWWRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+    "A_3": "H"
+   }
+  },
+  {
+   "case": "ZPA2 #24 A outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "",
+    "B_2": "$",
+    "B_3": "=?>$VB^BC$=?>$B%O"
+   }
+  },
+  {
+   "case": "ZPA2 #25 A outcome 0",
+   "use": "copyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": "",
+    "B_2": "$",
+    "B_3": "=?>$VB^AC$=?>$VB^BC$=?>$B%O"
+   }
+  },
+  {
+   "case": "ZPA2 #26 A outcome 0",
+   "use": "regrow-onto(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": ">",
+    "B_2": "$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y"
+   }
+  },
+  {
+   "case": "ZPA2 #27 A outcome 0",
+   "use": "regrow(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": ">",
+    "B_2": "$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXH>$Y",
+    "B_3": ">"
+   }
+  },
+  {
+   "case": "ZPA5 #1",
+   "use": "releaseall(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA5 #2",
+   "use": "releaseall(B, A)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA5 #3",
+   "use": "release(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "$=?>$U^ANO",
+    "A_2": "$=?>$A^BA$=?>$$BU%O"
+   }
+  },
+  {
+   "case": "ZPA5 #4",
+   "use": "regrow-over-onto(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": ">",
+    "B_2": "$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+    "A_1": "",
+    "A_2": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+    "A_3": ">"
+   }
+  },
+  {
+   "case": "ZPA5 #5",
+   "use": "regrow-over(A, B)",
+   "ok": true,
+   "given": {
+    "B_1": ">",
+    "B_2": "$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+    "B_3": ">",
+    "A_1": "",
+    "A_2": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+    "A_3": ">"
+   }
+  },
+  {
+   "case": "ZPA5 #6",
+   "use": "copyoff(B, A)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA5 #7",
+   "use": "retail(B, A)",
+   "ok": true,
+   "given": {
+    "A_1": "=?$$QDBLUBP^B%Y>C$=?>GCP$OY",
+    "A_2": "$QD"
+   }
+  },
+  {
+   "case": "ZPA5 #8",
+   "use": "autocopyoff(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA5 #9",
+   "use": "autocopyoff-run(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "?",
+    "A_2": "$$$WLUK>C$==?BL>?ULUW??BL>?BL>$$BLU===V%}OY"
+   }
+  },
+  {
+   "case": "ZPA5 #10",
+   "use": "autocopyoff-over(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "^",
+    "A_2": "$?$$$U>C$=?BL>?BL>?BLU>?BLU>$=$BLU===%=}OYH",
+    "A_3": "^"
+   }
+  },
+  {
+   "case": "ZPA5 #11",
+   "use": "autocopyoffpart(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "?$",
+    "A_2": "^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
+    "A_3": ""
+   }
+  },
+  {
+   "case": "ZPA5 #12",
+   "use": "autocopyoff-over(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "H^",
+    "A_2": "^=^H^HHHH=CADGNQTJ=$Z>B$CLV>C$=?BL>?BL>?BLU>?BLU>$L====%}OY",
+    "A_3": "H^"
+   }
+  },
+  {
+   "case": "ZPA5 #13",
+   "use": "autocopyoff-shed(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHRA?E$WGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLV===%}OY",
+    "A_2": "H"
+   }
+  },
+  {
+   "case": "ZPA5 #14",
+   "use": "shed-regrow(A, B)",
+   "ok": true,
+   "given": {
+    "A_1": "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH",
+    "A_2": "?$$$U%>C$=?BL>?AMU?BL>?BL>$CNLU===G}O>FOYH"
+   }
+  },
+  {
+   "case": "ZPA5 #15",
+   "use": "autocopyoff(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA5 #16",
+   "use": "autocopyoff(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA5 #17",
+   "use": "autocopyoff(A, B)",
+   "ok": true,
+   "given": {}
+  },
+  {
+   "case": "ZPA5 #18",
+   "use": "autocopyoff(A, B)",
+   "ok": true,
+   "given": {}
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+-- ZymePlan ZP Step 11 (Susan Stepney, 28 Dec 2026; exploratory). The parasite pair, as zymeplan_example_zp10.txt but
+-- with the ZP11 names: S_i a substring of strand S's starting contents, N^{c1} a copy, and a strand on the right
+-- of a split its starting contents. Checked against smol by zp11_example.py.
+
+copyoff(Y, X) ≜ W -> Y.end ; R -> X.start ; copy to X.end ; {Y = Y + X^{c1}} ; F -> X^{c1}.start ; cleave
+
+replicase ≜ copyoff(A, B)
+  ⊑ {B = B_1 + B_2} ; W -> A.end ; R -> B.start ; copy to B_2.end ; {A = A + B_1^{c1} + B_2^{c1}} ;
+    F -> B_1^{c1}.start ; cleave
+  ⊑ {B = B_1 + B_2, B.bind = B.start} ; F -> A.end ; W -> F ; toggle R ; {R @ B.start} ;
+    copy to B_2.end ; {A = A + B_1^{c1} + B_2^{c1}} ; F -> B_1^{c1}.start ; cleave
+
+virulent ≜ {B = B_1 + B_2} ; F -> B_1.end ; cleave
+  ⊑ {B = B_1 + B_2 + B_3} ; F -> B_2.end ; cleave
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end

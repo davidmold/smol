@@ -1,0 +1,59 @@
+{
+ "rows": [
+  {
+   "reaction": "P16 ⋗ PAR",
+   "plan": "replicase",
+   "level": 1,
+   "given": {},
+   "same": true
+  },
+  {
+   "reaction": "P16 ⋗ PAR",
+   "plan": "replicase",
+   "level": 2,
+   "given": {
+    "B_2": "OYHOB"
+   },
+   "same": true
+  },
+  {
+   "reaction": "P16 ⋗ PAR",
+   "plan": "replicase",
+   "level": 3,
+   "given": {
+    "B_2": "OYHOB"
+   },
+   "same": true
+  },
+  {
+   "reaction": "PAR ⋗ P16",
+   "plan": "virulent",
+   "level": 1,
+   "given": {
+    "B_1": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE"
+   },
+   "same": true
+  },
+  {
+   "reaction": "PAR ⋗ P16",
+   "plan": "virulent",
+   "level": 2,
+   "given": {
+    "B_2": "WWRE"
+   },
+   "same": true
+  }
+ ],
+ "props": {
+  "repl(P16, PAR)": "true",
+  "repl(PAR, P16)": "false",
+  "parasitic(PAR, P16)": "true",
+  "virulent(PAR, P16)": "true",
+  "repl(P16, P16)": "undetermined",
+  "repl(PAR, PAR)": "undetermined",
+  "hypercycle(P16, PAR)": "false"
+ },
+ "item3": "error: cleave: F has no known position (after a copy, place F again)",
+ "unfixed_split": "error: split B = B_1 + B_2 + B_3: more than one way (the implementation must choose: give the parts)",
+ "toggle": "holds"
+}

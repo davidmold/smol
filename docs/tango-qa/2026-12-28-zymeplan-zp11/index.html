@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 11: Subscripts and copies in names, matching the SStr text form; frozen again</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 11: Subscripts and copies in names, matching the SStr text form; frozen again</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 12:06 UTC</p>
+<blockquote>Susan Stepney: follow up part 2
+Make ZymePlan and SStr text forms compatible.
+
+9. Update the syntax of ZymePlan to allow a &lt;name&gt; to have an optional subscript &lt;substring&gt; (a Nat) and (if needed?) an optional superscript &lt;copy&gt; (&quot;c&quot; followed by a Nat)
+10. check that the new syntax works for ZymePLane; if so, freeze this version and use from now on.
+11. Redo the ZymePlan examples to use the new naming convention for its substrings and copies of substrings.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 12:06 UTC; reply 2026-12-28 12:15 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>A name may carry a substring subscript S_i (of a strand's starting contents) and a copy superscript N^{ck}, as in the SStr textual form; a plain strand on the right of a split means its starting contents. Old ZP10 text runs unchanged, and all 30 ZPA designs, translated to the new names, give the old outcomes (29 schematic) and smol's (74 in vivo). Frozen as zymeplan_definition_zp11.md; the parasite and construct examples are redone in the new names.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 11: ZymePlan names now match the SStr text form, and ZymePlan is frozen again</strong> (exploratory design work)</p>
+<p><strong>9. Syntax.</strong> <code>&lt;name&gt; := &lt;base&gt; [ "_" &lt;nat&gt; ] [ "^" "c" &lt;nat&gt; ]</code></p>
+<ul>
+<li>S₁, S₂, … (S a strand: A, B or a parameter) are substrings of S's <em>starting</em> contents, named in a split of S while S is unchanged. No index when S isn't divided.</li>
+<li>Nᶜ¹ is a copy of N, Nᶜ² a copy of Nᶜ¹. The run checks a copy equals its parent.</li>
+<li>A plain strand on the right of a split means its starting contents, as in the text form, so {A = A + Bᶜ¹} replaces ZP10's {A = P} … {A = P + C}.</li>
+<li>One clarification: a copy's stop place is fixed when the copy starts. The ZP10 interpreter already did this. It matters for autocopyoff, which is now just <code>copy to Y.end</code>.</li>
+</ul>
+<p><strong>10. Does it work?</strong> Yes.</p>
+<ul>
+<li>Old ZP10 text runs unchanged: ZPA1 20/20, ZPA2 36/36, ZPA5 18/18 cases still match smol.</li>
+<li>I translated all 30 ZPA designs into the new names automatically. All pass the static check, all 29 schematic cases give the old outcomes, and all 74 in vivo reactions give smol's outcome.</li>
+<li>One design had to split: ZPA2's shedover has two in vivo outcomes that one old part place covered. They now need two designs, so I added <code>shedover-keep</code> (name provisional).</li>
+<li>So I've frozen it: <code>zymeplan_definition_zp11.md</code>. ZP10's definition is kept unchanged.</li>
+</ul>
+<p><strong>11. Examples redone.</strong>
+copyoff(Y, X) ≜ Ŵ → Y.end ; R̂ → X.start ; copy to X.end ; {Y = Y + Xᶜ¹} ; F̂ → Xᶜ¹.start ; cleave
+virulent ≜ {B = B₁ + B₂} ; F̂ → B₁.end ; cleave ⊑ {B = B₁ + B₂ + B₃} ; F̂ → B₂.end ; cleave
+shedover(Y, X) ≜ {Y = Y₁ + Y₂ + Y₃} ; Ŵ → Y₂.start ; R̂ → X.start ; copy to X.end ; {Y = Y₁ + Xᶜ¹ + Y₃} ; F̂ → Y₁.end ; cleave
+The parasite pair still gives smol's modal outcome at every stage (94/100 and 100/100 seeds), with the same ZymeSpec results. The constructs file gains a copy of a copy, and there are four new error examples.</p>
+<p><strong>Still open:</strong></p>
+<ul>
+<li>The ZymePlan designs still don't write in-place identity copies, which the text form keeps.</li>
+<li>A strand parameter used as a split part (<code>bad(X) ≜ {A = X + C}</code>) still isn't flagged, as in ZP10.</li>
+</ul>
+<p>Page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp11/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_definition_zp11.md"><code>zymeplan_definition_zp11.md</code></a>, <a href="zymeplan_zp11.py"><code>zymeplan_zp11.py</code></a>, <a href="zymeplan_example_zp11.txt"><code>zymeplan_example_zp11.txt</code></a>, <a href="zp11_example.py"><code>zp11_example.py</code></a>, <a href="zymeplan_constructs_zp11.txt"><code>zymeplan_constructs_zp11.txt</code></a>, <a href="zp11_constructs.py"><code>zp11_constructs.py</code></a>, <a href="zp11_translate.py"><code>zp11_translate.py</code></a>, <a href="zp11_designs.txt"><code>zp11_designs.txt</code></a>, <a href="zp11_translate.json"><code>zp11_translate.json</code></a>, <a href="zp11_example.json"><code>zp11_example.json</code></a>, <a href="zp11_constructs.json"><code>zp11_constructs.json</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 11: subscripts and copies in names, so ZymePlan matches the SStr text form; frozen again</h2>
+<p>Susan, 28 Dec 2026 (items 9–11 of "follow up part 2", after ZPA Step 7). Exploratory design work.</p>
+<ul>
+<li><strong>9.</strong> A <code>&lt;name&gt;</code> may carry an optional subscript, a substring number, and an optional copy superscript:
+  <code>&lt;name&gt; := &lt;base&gt; [ "_" &lt;nat&gt; ] [ "^" "c" &lt;nat&gt; ]</code>, typeset S<sub>i</sub> and N<sup>ck</sup>.</li>
+<li><code>S_i</code> (S a strand: A, B or a strand parameter) is the i-th substring of S's starting contents, named first in a
+    split of S while S is unchanged. No index when S is not divided.</li>
+<li><code>N^{c1}</code> is a copy of N, <code>N^{c2}</code> a copy of <code>N^{c1}</code>; the run checks a copy equals its parent.</li>
+<li>A plain strand name on the right of a split means its starting contents (as in the text form), so
+    <code>{A = A + B^{c1}}</code> replaces ZP10's <code>{A = P} … {A = P + C}</code>.</li>
+<li>Clarified: a copy's stop place is fixed when the copy starts (this is what ZP10's interpreter already did).</li>
+<li><strong>10.</strong> Checked: <code>zymeplan_zp11.py</code> runs every ZP10 design unchanged (ZPA1 20/20, ZPA2 36/36, ZPA5 18/18 cases
+  against smol), and <code>zp11_translate.py</code> rewrites all 30 ZPA designs in the new names (<code>zp11_designs.txt</code>): all
+  pass the static check, the 29 schematic cases give the same outcomes as the old designs, and the 74 in vivo
+  reactions give smol's outcome. One design splits in two: ZPA2's shedover has two in vivo outcomes that the old
+  parts covered by one place and the new names cannot, so <code>shedover-keep</code> (provisional name) keeps the copy.
+  <strong>Frozen</strong> at this version: <code>zymeplan_definition_zp11.md</code> (ZP10's <code>zymeplan_definition.md</code> is kept as it was).</li>
+<li><strong>11.</strong> The examples are redone in the new names: <code>zymeplan_example_zp11.txt</code> (the parasite pair; every stage
+  still gives smol's modal outcome, 94/100 and 100/100 seeds; ZymeSpec props unchanged), checked by
+  <code>zp11_example.py</code>; <code>zymeplan_constructs_zp11.txt</code> with a copy of a copy (<code>recopy</code>), run by <code>zp11_constructs.py</code>
+  with four new error examples for the ZP11 rules.</li>
+<li>Open: the ZymePlan designs still do not write in-place identity copies (the text form keeps them, ZPA Step 7);
+  and a strand parameter used as a split part (<code>bad(X) ≜ {A = X + C}</code>) is still not flagged, as in ZP10.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zymeplan_zp11.py</code>, <code>analyses/zp11_example.py</code>, <code>analyses/zp11_constructs.py</code>, <code>analyses/zp11_translate.py</code>.</p>
+</main></body></html>

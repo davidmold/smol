@@ -1,0 +1,165 @@
+{
+ "runs": [
+  {
+   "plan": "copyall",
+   "A": "P16",
+   "B": "PAR",
+   "given": [],
+   "A_after": "P16",
+   "B_after": "PAR",
+   "products": [
+    "PAR"
+   ]
+  },
+  {
+   "plan": "copyback(A, B)",
+   "A": "P16",
+   "B": "PAR",
+   "given": [],
+   "A_after": "P16",
+   "B_after": "PAR",
+   "products": [
+    "P16"
+   ]
+  },
+  {
+   "plan": "copycut",
+   "A": "P16",
+   "B": "PAR",
+   "given": [
+    "B_1"
+   ],
+   "A_after": "P16",
+   "B_after": "45 symbols",
+   "products": [
+    "PAR",
+    "5 symbols"
+   ]
+  },
+  {
+   "plan": "cut",
+   "A": "PAR",
+   "B": "P16",
+   "given": [
+    "B_1"
+   ],
+   "A_after": "PAR",
+   "B_after": "P16 head",
+   "products": [
+    "47 symbols"
+   ]
+  },
+  {
+   "plan": "cut level 2",
+   "A": "PAR",
+   "B": "P16",
+   "given": [
+    "B_1",
+    "B_2"
+   ],
+   "A_after": "PAR",
+   "B_after": "P16 head",
+   "products": [
+    "47 symbols"
+   ]
+  },
+  {
+   "plan": "recopy",
+   "A": "P16",
+   "B": "PAR",
+   "given": [],
+   "A_after": "133 symbols",
+   "B_after": "100 symbols",
+   "products": []
+  },
+  {
+   "plan": "park",
+   "A": "P16",
+   "B": "PAR",
+   "given": [],
+   "A_after": "P16",
+   "B_after": "PAR",
+   "products": []
+  },
+  {
+   "plan": "mine(A)",
+   "A": "P16",
+   "B": "PAR",
+   "given": [],
+   "A_after": "P16",
+   "B_after": "PAR",
+   "products": [
+    "PAR"
+   ]
+  },
+  {
+   "plan": "copyoff(A, B)",
+   "A": "P16",
+   "B": "PAR",
+   "given": [],
+   "A_after": "P16",
+   "B_after": "PAR",
+   "products": [
+    "PAR"
+   ]
+  }
+ ],
+ "static_errors": [
+  {
+   "text": "{R = A.start}",
+   "error": "R = …: a pointer's place is written R @ PLACE"
+  },
+  {
+   "text": "copyoff(P, B)",
+   "error": "argument of copyoff: P is not a strand here (A, B or a strand parameter)"
+  },
+  {
+   "text": "{A = B + C}",
+   "error": "split A = B° + C: no way"
+  },
+  {
+   "text": "{R on P}",
+   "error": "R on: P is not a strand here (A, B or a strand parameter)"
+  },
+  {
+   "text": "bad(X) ≜ {A = X + C}",
+   "error": "no error (unexpected)"
+  },
+  {
+   "text": "{B = M1 + U} ; F -> M1.end ; cleave",
+   "error": "parts named like molecules: ['M1']"
+  },
+  {
+   "text": "{A = P, P.bind = A.bind}",
+   "error": "P.bind: P is not a strand here (A, B or a strand parameter)"
+  },
+  {
+   "text": "demo ≜ skip",
+   "error": "a plan and a table share a name: ['demo']"
+  },
+  {
+   "text": "copyoff(A, B + C)",
+   "error": "expected ), got '+'"
+  },
+  {
+   "text": "demo",
+   "error": "demo is not a definition that can be used (a table cannot be)"
+  },
+  {
+   "text": "{A = P} ; {P = P_1 + P_2}",
+   "error": "split P: P_1: a subscript names a substring of a strand (A, B or a strand parameter), not of P"
+  },
+  {
+   "text": "W -> A.end ; R -> B.start ; copy to B.end ; {A = A_1 + B^{c1}}",
+   "error": "A_1: name a substring of A in a split of A while A is as it started"
+  },
+  {
+   "text": "W -> A.end ; R -> B.start ; copy to B.end ; {A = A + A^{c1}}",
+   "error": "split A = A° + A^{c1}: no way"
+  },
+  {
+   "text": "W -> A.end ; R -> B.start ; copy to B.end ; {A = A + B^{c1} + B^{c1}} ; F -> B^{c1}.start ; cleave",
+   "error": "split A = A° + B^{c1} + B^{c1}: no way"
+  }
+ ]
+}

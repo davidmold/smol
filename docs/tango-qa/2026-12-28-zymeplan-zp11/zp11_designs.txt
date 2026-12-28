@@ -1,0 +1,35 @@
+-- ZP Step 11 (Susan Stepney, 28 Dec 2026; exploratory). The ZPA1, ZPA2 and ZPA5 designs in the ZP11 naming
+-- convention, translated by zp11_translate.py: S_i is the i-th substring of strand S's starting contents
+-- (no index when S is undivided), N^{ck} a k-th copy, and a strand on the right of a split its starting
+-- contents. A is the executing molecule's strand and B its partner's.
+
+copyoff(Y, X) ≜ W -> Y.end ; R -> X.start ; copy to X.end ; {Y = Y + X^{c1}} ; F -> X^{c1}.start ; cleave
+shed(Y, X) ≜ {Y = Y_1 + Y_2} ; W -> Y.end ; R -> X.start ; copy to X.end ; F -> Y_1.end ; cleave
+shedpart(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2} ; W -> Y.end ; R -> X_2.start ; copy to X_2.end ; F -> Y_1.end ; cleave
+shedall(Y, X) ≜ W -> Y.end ; R -> X.start ; copy to X.end ; F -> Y.start ; cleave
+retail(Y, X) ≜ {X = X_1 + X_2} ; F -> X_1.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end
+retailpart(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2} ; F -> X_1.end ; cleave ; W -> X.end ; R -> Y_2.start ; copy to Y_2.end
+retail2(Y, X) ≜ {X = X_1 + X_2} ; F -> X_1.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> X_1.end ; cleave
+retailpart2(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2 + X_3} ; F -> X_2.end ; cleave ; W -> X.end ; R -> Y_2.start ; copy to Y_2.end ; F -> X_1.end ; cleave
+regrow(Y, X) ≜ {X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; W -> X_3.start ; R -> Y.start ; copy to Y.end ; F -> X_2.end ; cleave
+regrow-onto(Y, X) ≜ {X = X_1 + X_2} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; W -> X_2.end ; R -> Y.start ; copy to Y.end ; F -> X_2.end ; cleave
+regrow-from(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; W -> X_3.start ; R -> Y_1.end ; copy to Y.end ; F -> X_2.end ; cleave
+regrow-over(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3, X = X_1 + X_2 + X_3} ; W -> Y_3.start ; R -> X_1.start ; copy to X_1.end ; W -> X_3.start ; R -> Y_1.end ; copy to Y.end ; F -> X_2.end ; cleave
+inert ≜ skip
+copyoffpart(Y, X) ≜ {X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_2.start ; copy to X_2.end ; {Y = Y + X_2^{c1}} ; F -> X_2^{c1}.start ; cleave
+graft(Y, X) ≜ {X = X_1 + X_2} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = Y + X_1^{c1} + X_2^{c1}} ; F -> X_2^{c1}.start ; cleave
+spit2(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3, X = X_1 + X_2} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; R -> Y_2.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_3 + X_1^{c1} + Y_2^{c1}} ; F -> X_1^{c1}.start ; cleave
+shedover(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3} ; W -> Y_2.start ; R -> X.start ; copy to X.end ; {Y = Y_1 + X^{c1} + Y_3} ; F -> Y_1.end ; cleave
+pinch(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; F -> Y_1.end ; cleave ; W -> Y.end ; R -> X_2.start ; copy to X_2.end
+donateshed(Y, X) ≜ {Y = Y_1 + Y_2} ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> Y_1.end ; cleave
+regrow-over-onto(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3, X = X_1 + X_2} ; W -> Y_3.start ; R -> X_1.start ; copy to X_1.end ; W -> X_2.end ; R -> Y_1.end ; copy to Y.end ; F -> X_2.end ; cleave
+regrow-all(Y, X) ≜ {Y = Y_1 + Y_2, X = X_1 + X_2} ; W -> Y_2.start ; R -> X_1.start ; copy to X_1.end ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> X.start ; cleave
+release(Y, X) ≜ {Y = Y_1 + Y_2} ; F -> Y.start ; F -> Y_1.end ; cleave
+releaseall(Y, X) ≜ F -> Y.start ; cleave
+autocopyoff(Y, X) ≜ W -> Y.end ; R -> Y.start ; copy to Y.end ; {Y = Y + Y^{c1}} ; F -> Y^{c1}.start ; cleave
+autocopyoffpart(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3} ; W -> Y.end ; R -> Y_2.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_3 + Y_2^{c1}} ; F -> Y_2^{c1}.start ; cleave
+autocopyoff-run(Y, X) ≜ {Y = Y_1 + Y_2} ; W -> Y.end ; R -> Y.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_1^{c1} + Y_2^{c1}} ; copy to Y_1^{c1}.end ; F -> Y_1^{c1}.start ; cleave
+autocopyoff-over(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3} ; W -> Y_3.start ; R -> Y.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_1^{c1} + Y_2^{c1}} ; copy to Y_1^{c1}.end ; F -> Y_1^{c1}.start ; cleave
+autocopyoff-shed(Y, X) ≜ {Y = Y_1 + Y_2} ; W -> Y.end ; R -> Y.start ; copy to Y_2.end ; F -> Y_1.end ; cleave
+shed-regrow(Y, X) ≜ {Y = Y_1 + Y_2} ; F -> Y_1.end ; cleave ; W -> Y.end ; R -> Y.start ; copy to Y_1.end
+shedover-keep(Y, X) ≜ {Y = Y_1 + Y_2 + Y_3} ; W -> Y_2.start ; R -> X.start ; copy to X.end ; {Y = Y_1 + X^{c1} + Y_3} ; F -> X^{c1}.end ; cleave

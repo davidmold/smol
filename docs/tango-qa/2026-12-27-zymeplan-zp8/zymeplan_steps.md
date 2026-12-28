@@ -784,3 +784,28 @@ Nothing else changes. The language is **frozen** at this version: the definition
 (grammar, name rules, meaning in plain English, example, parked items). Interpreter `zymeplan_zp10.py` (the same as
 `zymeplan.py` at the freeze); examples `zymeplan_example_zp10.txt` and `zymeplan_constructs_zp10.txt`, checked by
 `zp10_example.py` and `zp10_constructs.py`, with the same results as at ZP Step 9.
+
+## ZP Step 11: subscripts and copies in names, so ZymePlan matches the SStr text form; frozen again
+
+Susan, 28 Dec 2026 (items 9–11 of "follow up part 2", after ZPA Step 7). Exploratory design work.
+
+- **9.** A `<name>` may carry an optional subscript, a substring number, and an optional copy superscript:
+  `<name> := <base> [ "_" <nat> ] [ "^" "c" <nat> ]`, typeset S<sub>i</sub> and N<sup>ck</sup>.
+  - `S_i` (S a strand: A, B or a strand parameter) is the i-th substring of S's starting contents, named first in a
+    split of S while S is unchanged. No index when S is not divided.
+  - `N^{c1}` is a copy of N, `N^{c2}` a copy of `N^{c1}`; the run checks a copy equals its parent.
+  - A plain strand name on the right of a split means its starting contents (as in the text form), so
+    `{A = A + B^{c1}}` replaces ZP10's `{A = P} … {A = P + C}`.
+  - Clarified: a copy's stop place is fixed when the copy starts (this is what ZP10's interpreter already did).
+- **10.** Checked: `zymeplan_zp11.py` runs every ZP10 design unchanged (ZPA1 20/20, ZPA2 36/36, ZPA5 18/18 cases
+  against smol), and `zp11_translate.py` rewrites all 30 ZPA designs in the new names (`zp11_designs.txt`): all
+  pass the static check, the 29 schematic cases give the same outcomes as the old designs, and the 74 in vivo
+  reactions give smol's outcome. One design splits in two: ZPA2's shedover has two in vivo outcomes that the old
+  parts covered by one place and the new names cannot, so `shedover-keep` (provisional name) keeps the copy.
+  **Frozen** at this version: `zymeplan_definition_zp11.md` (ZP10's `zymeplan_definition.md` is kept as it was).
+- **11.** The examples are redone in the new names: `zymeplan_example_zp11.txt` (the parasite pair; every stage
+  still gives smol's modal outcome, 94/100 and 100/100 seeds; ZymeSpec props unchanged), checked by
+  `zp11_example.py`; `zymeplan_constructs_zp11.txt` with a copy of a copy (`recopy`), run by `zp11_constructs.py`
+  with four new error examples for the ZP11 rules.
+- Open: the ZymePlan designs still do not write in-place identity copies (the text form keeps them, ZPA Step 7);
+  and a strand parameter used as a split part (`bad(X) ≜ {A = X + C}`) is still not flagged, as in ZP10.

@@ -1,0 +1,34 @@
+-- ZymePlan ZP Step 11 (Susan Stepney, 28 Dec 2026; exploratory). The constructs of zymeplan_constructs_zp10.txt with
+-- the ZP11 names, plus a copy of a copy. Run by zp11_constructs.py. Illustrative: the table at the end uses made-up
+-- molecules M1, M2 and claims nothing about real ones.
+
+copyoff(Y, X) ≜ W -> Y.end ; R -> X.start ; copy to X.end ; {Y = Y + X^{c1}} ; F -> X^{c1}.start ; cleave
+
+-- bare copy (to the end of R's strand), and "on"
+copyall ≜ R -> B.start ; W -> A.end ; {R on B, W on A} ; copy ; {A = A + B^{c1}} ; F -> B^{c1}.start ; cleave
+
+-- a definition's parameters passed on as arguments: B copies A
+copyback(Y, X) ≜ copyoff(X, Y)
+
+-- a use followed by more steps: copy B off, then cut B
+copycut ≜ copyoff(A, B) ; {B = B_1 + B_2} ; F -> B_1.end ; cleave
+
+-- substrings, and equal places
+cut ≜ {B = B_1 + B_2} ; F -> B_1.end ; cleave
+  ⊑ {B = B_1 + B_2 + B_3, B_2.end = B_3.start} ; F -> B_2.end ; cleave
+
+-- a copy of a copy: B copied onto A, then that copy copied onto B
+recopy ≜ W -> A.end ; R -> B.start ; copy to B.end ; {A = A + B^{c1}} ;
+  W -> B.end ; R -> B^{c1}.start ; copy to B^{c1}.end ; {B = B + B^{c2}}
+
+-- pointer to pointer, and toggle there and back
+park ≜ F -> B.end ; R -> F ; {R @ B.end} ; F -> A.start ; toggle F ; {F @ B.end} ; toggle F ; {F @ A.start}
+
+-- no capture: this definition's parameter P is not copyoff's names
+mine(P) ≜ copyoff(P, B)
+
+table demo
+  M1 ⋗ M2 ≜ copyoff(A, B)
+  M2 ⋗ M1 ≜ skip
+  M1 ▶ M1
+end
