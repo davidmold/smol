@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-step mutation sweep of the P16 and original founders</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+</head>
+<body>
+<main>
+<h1>One-step mutation sweep of the P16 and original founders</h1>
+<p><b>Asked by:</b> Simon Hickinbotham, 28 Dec 2026. <b>Question:</b> extend the 63-mer deletion check to a full
+mutation sweep of the P16 and original (Orig) founders, with the same graphic for each. The aim is to test
+whether Orig has a one-step route to self-copying, as P16 does.<br>
+<b>Status: exploratory</b> (in vitro, not part of the confirmatory contrasts).</p>
+
+<h2>Method</h2>
+<ul>
+<li>One step = one mutation of smol's copy operator (<code>src/reaction.rs</code>, <code>copy</code>). A
+substitution writes one of the symbol's two circular neighbours in <code>ABC$DEF%GH^IJK?LMN}OPQ&gt;RST=UVWXYZ</code>.
+An insertion writes the symbol and then any one of the 33 symbols after it. A deletion skips the symbol.
+That gives 36 mutants per position: 2988 for P16 (83 symbols) and 2304 for Orig (64).</li>
+<li>Each mutant M was reacted with itself and with its founder (smol-react tango-v1, POINTERS 2222, 20,000
+steps, seeds 1&ndash;3).</li>
+<li>The colour is the outcome of M with M. Green means it makes an exact copy of M in at least 2 of 3 seeds,
+split by speed relative to the founder. A partner-copier bound to its own kind also does this, so green
+does not mean "copies its own strand".</li>
+<li><b>White dot: the test that matters.</b> When M executes with the founder as its partner, the product
+is M. That is, M copies its own strand rather than its partner. This is what the <code>HB</code>/<code>IB</code>
+variants did in P16. The founder itself, executing, copies its partner.</li>
+<li>Full per-mutant results: <a href="p16_sweep.tsv">p16_sweep.tsv</a>, <a href="orig_sweep.tsv">orig_sweep.tsv</a>.</li>
+</ul>
+
+<h2>P16</h2>
+<p><img src="p16_sweep.png" alt="P16 mutation sweep" style="max-width:100%"></p>
+<h2>Orig</h2>
+<p><img src="orig_sweep.png" alt="Orig mutation sweep" style="max-width:100%"></p>
+
+<h2>Results</h2>
+<ul>
+<li><b>P16 has exactly 5 one-step mutants that copy themselves against the founder, all at the
+<code>^B</code> site:</b> delete <code>^</code>; <code>^</code>&rarr;<code>H</code>; <code>^</code>&rarr;<code>I</code>;
+<code>B</code>&rarr;<code>C</code> (giving <code>^C&gt;C</code>); and insert <code>C</code> after <code>^</code>. Each still
+self-copies at the founder's speed (286&ndash;293 against 290 steps). These are the forms found at that site
+in the runs (<code>B&gt;C</code>, <code>HB</code>, <code>IB</code>, <code>^C</code>; see the
+<a href="../2026-12-23-rnd04-checks/">checks page</a>).</li>
+<li><b>Orig has none.</b> No one-step mutant of Orig copies its own strand against the founder. The same edits
+at <code>^B</code> (black cells in that column) make the self-reaction rewrite the molecule: Orig's copy loop
+<code>$=?&gt;</code> exits only when R reaches the end of a string, and with R on its own strand W keeps
+appending ahead of it until MAXLEN.</li>
+<li>Both founders are otherwise robust in the same way. About three quarters of mutants still copy
+themselves faithfully: 1971 of 2988 for P16, 1764 of 2304 for Orig. The sensitive regions are the
+copy-loop code, the <code>%}</code> end, and insertions of opcodes (<code>%</code>, <code>^</code>,
+<code>}</code>, <code>&gt;</code>) in the head.</li>
+<li>A few insertions make faster self-copiers in both founders: 12 for P16 and 11 for Orig, mostly
+<code>?</code> inserted early in the head. Their in-run fate is not checked here.</li>
+</ul>
+
+<h2>What this does and does not show</h2>
+<ul>
+<li>Under smol's point-mutation operator, in vitro, under POINTERS 2222: Orig has no one-step route to the
+selfish self-copying that took over every P16 world. P16 has five, all one edit at one site.</li>
+<li>Not covered: two-step routes through neutral intermediates; one-reaction changes that are not point
+mutations (cleavage fragments, chimeras); other POINTERS conditions; and in-vivo context. Orig's measured
+self share in the C3 windows is the in-run check.</li>
+</ul>
+<p>Scripts (tango-claude project): <code>analyses/mutation_sweep.py</code> (mutants, classes, figure),
+<code>analyses/invitro_pairs_aida.py</code> (reactions, run on aida). Data: <code>out/msweep/</code>.</p>
+<p><a href="../">All Q&amp;A pages</a></p>
+</main>
+</body>
+</html>
