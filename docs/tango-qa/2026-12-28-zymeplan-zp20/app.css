@@ -105,6 +105,7 @@ button:disabled{opacity:.5;cursor:default}
 .zatom{border-left:2px solid var(--mute);padding-left:1px;margin-left:1px}
 .zatom:first-child{border-left:0;margin-left:0}
 .zbind{background:light-dark(#dce8ff,#1d2b4a)}
+.zbindc{background:light-dark(#f3dcff,#3a1f4a)}
 .zcode{background:light-dark(#ffe9c7,#3d2c10);font-weight:600}
 .zfill{color:var(--mute)}
 .ztag{background:light-dark(#d5f2df,#173a25);font-weight:600}

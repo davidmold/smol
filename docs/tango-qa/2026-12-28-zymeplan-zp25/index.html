@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 25: ZymeCode tab: search targets named, binding site and complement coloured apart</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 25: ZymeCode tab: search targets named, binding site and complement coloured apart</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 22:52 UTC</p>
+<blockquote>[2026-12-28 22:52 UTC] Susan Stepney: Good extension for a strand reacting with a copy of itself.  
+Small tweak to ZymeCode tab: explanation of code: when explaining a search, include the complementary target.
+eg: $TUV    F to FND.end (search for FND&#x27;s end tag GHI): for W
+Small tweak to binding site colour -- show the binding site and its complementary site in different colours (they need not be contiguous on a strand)</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 22:52 UTC; reply 2026-12-28 22:54 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Each search in the ZymeCode tab now names the tag it finds (the complement of its label), and a binding site and its complement have different colours, also when both halves are on one self-binding strand.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 25: both tweaks are done.</strong></p>
+<p><strong>Search targets:</strong> each search's explanation now names its target, the complement of its label, e.g. <code>$TUV</code>: F to FND.end (search for FND's end tag GHI): for W. The self-copies' stop loops name their tag in the same way. The strand-start search <code>$L</code> now says it looks for <code>Y</code>, which occurs nowhere on the strand.</p>
+<p><strong>Binding-site colours:</strong> a binding site is blue and its complement is purple. This works across two strands (<code>EEFFEEFF</code> / <code>RRSSRRSS</code>) and within one self-binding strand: FND shows <code>EEEEEE</code> blue and <code>RRRRRR</code> purple.</p>
+<p>I also fixed a misleading line in the self-pair case. For FND ⋗ FND the tab used to say "the partner executes"; it now says "either molecule may execute (they are the same)". A note explains that FND′ in the explanations means the other copy of FND.</p>
+<p>The strands themselves haven't changed. All 42 compiled plans still behave in smol-react as planned. The editor's copy of the compiler is identical, and all 64 definitions in the menu compile.</p>
+<p>Editor (reload): https://davidmold.github.io/smol/tango-qa/zymeplan-editor/
+Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp25/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymecode_zp21.py"><code>zymecode_zp21.py</code></a>, <a href="app.js"><code>app.js</code></a>, <a href="app.css"><code>app.css</code></a>, <a href="zp25_zymecode_founder.png"><code>zp25_zymecode_founder.png</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 25: ZymeCode tab tweaks</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work.</p>
+<ul>
+<li><strong>Search targets.</strong> Each search's explanation now names its target, the complement of its label. For example,
+  <code>$TUV</code>: "F to FND.end (search for FND's end tag GHI): for W". The tag-stop loops of the self-copies name their tag
+  in the same way. The strand-start search <code>$L</code> says that it searches for <code>Y</code>, which is nowhere on the strand.</li>
+<li><strong>Binding-site colours.</strong> A binding site (<code>EEFFEEFF</code>, or the E half of a self-binding site) and its complement
+  (<code>RRSSRRSS</code>, or the R half) are now shown in different colours, blue and purple. This holds whether they are on
+  different strands or both on one self-binding strand, as with FND below.</li>
+<li><strong>Self-pairs.</strong> For an X ⋗ X entry the tab now says "either molecule may execute (they are the same)". It used to
+  say "the partner executes". A note explains that X′ in the explanations is the other copy of X.</li>
+<li>The strands are unchanged. Checks:</li>
+<li>zp21_test.py: 42/42 compiled plans still behave in smol-react as their final SStr line says;</li>
+<li>the editor build: the compiler copy is identical, and 64/64 menu definitions compile.</li>
+</ul>
+<p><img src="zp25_zymecode_founder.png" alt="the ZymeCode tab for the founder table" style="max-width:760px"></p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zymecode_zp21.py</code>.</p>
+</main></body></html>

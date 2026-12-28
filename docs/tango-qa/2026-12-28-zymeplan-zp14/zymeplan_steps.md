@@ -1248,3 +1248,21 @@ seeds; there are no stochastic tests in this code. 42/42 compiled plans now pass
 - It is compiled for the default pointers (2222). Under the Tango POINTERS conditions, where some pointers cannot
   change sides, `^B` may not reach the partner.
 - It has not been run on the grid, with mutation on copy.
+
+## ZP Step 25: ZymeCode tab tweaks
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- **Search targets.** Each search's explanation now names its target, the complement of its label. For example,
+  `$TUV`: "F to FND.end (search for FND's end tag GHI): for W". The tag-stop loops of the self-copies name their tag
+  in the same way. The strand-start search `$L` says that it searches for `Y`, which is nowhere on the strand.
+- **Binding-site colours.** A binding site (`EEFFEEFF`, or the E half of a self-binding site) and its complement
+  (`RRSSRRSS`, or the R half) are now shown in different colours, blue and purple. This holds whether they are on
+  different strands or both on one self-binding strand, as with FND below.
+- **Self-pairs.** For an X ⋗ X entry the tab now says "either molecule may execute (they are the same)". It used to
+  say "the partner executes". A note explains that X′ in the explanations is the other copy of X.
+- The strands are unchanged. Checks:
+  - zp21_test.py: 42/42 compiled plans still behave in smol-react as their final SStr line says;
+  - the editor build: the compiler copy is identical, and 64/64 menu definitions compile.
+
+<p><img src="zp25_zymecode_founder.png" alt="the ZymeCode tab for the founder table" style="max-width:760px"></p>

@@ -341,7 +341,7 @@ function defAtCursor() {
   return m ? (m[1] || m[2]) : null;
 }
 
-const PART = { bind: "binding site", code: "code", fill: "filler", tag: "tag" };
+const PART = { bind: "binding site", bindc: "complementary binding site", code: "code", fill: "filler", tag: "tag" };
 
 function strandHtml(atoms) {
   return atoms.map((a) => `<span class="zatom" title="${esc(a.atom)}">` +
@@ -366,7 +366,7 @@ function zymecode(force) {
   const allOk = r.entries.every((e) => e.ok);
   h += `<p class="${allOk ? "okmsg" : "zbad"}">${allOk ? "Run in the Python copy of smol, the strands do what the final SStr line says" : "The strands do not do what the final SStr line says"}` +
     r.entries.map((e) => (r.entries.length > 1 ? ` (${esc(e.entry)}: ${e.ok ? "yes" : "no"})` : "")).join("") + `.</p>`;
-  h += `<div class="zlegend"><span class="zbind">binding site</span> <span class="zcode">code</span> <span class="zfill">filler</span> <span class="ztag">tag</span> <span class="mute">(a thin line between atoms; hover for names)</span></div>`;
+  h += `<div class="zlegend"><span class="zbind">binding site</span> <span class="zbindc">its complement</span> <span class="zcode">code</span> <span class="zfill">filler</span> <span class="ztag">tag</span> <span class="mute">(a thin line between atoms; hover for names)</span></div>`;
   for (const [m, atoms] of Object.entries(r.parts)) {
     h += `<div class="zmol"><span class="lab">${esc(m)}</span><span class="zstr mono">${strandHtml(atoms)}</span><span class="mute">${r.molecules[m].length} symbols</span></div>`;
   }
@@ -377,7 +377,7 @@ function zymecode(force) {
   for (const e of r.entries) {
     const pr = e.prob >= 0.99995 ? "1" : e.prob.toFixed(4);
     h += `<h2 class="sec">${esc(e.entry)}</h2><ul class="zres">
-      <li>binding P = ${e.bind.toFixed(3)}; ${e.active === "x" ? "the initiator executes" : "<b>the partner executes</b>"}; ${e.steps} steps; ${esc(e.end)}</li>
+      <li>binding P = ${e.bind.toFixed(3)}; ${e.entry.split(" ⋗ ")[0] === e.entry.split(" ⋗ ")[1] ? "either molecule may execute (they are the same)" : e.active === "x" ? "the initiator executes" : "<b>the partner executes</b>"}; ${e.steps} steps; ${esc(e.end)}</li>
       <li>chance it gives exactly the planned result: ${pr}${e.branches ? ` (every branch of its ? tests followed: ${e.branches} states)` : ""}</li>
       <li>strands after: ${e.final.map((x) => `<span class="mono">${esc(x)}</span>`).join(" , ")}</li>
       <li>products: ${e.products.length ? e.products.map((x) => `<span class="mono">${esc(x)}</span>`).join(" , ") : "none"}</li>

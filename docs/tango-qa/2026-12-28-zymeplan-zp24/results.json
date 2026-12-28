@@ -17,7 +17,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y.end (search for Y's end tag): for W"
+     "why": "F to Y.end (search for Y's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -29,7 +29,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to X^1.start (search for Y's end tag): cleave"
+     "why": "F to X^1.start (search for Y's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -116,7 +116,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to A.end (search for A's end tag): for W"
+     "why": "F to A.end (search for A's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -128,7 +128,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to B^1.start (search for A's end tag): cleave"
+     "why": "F to B^1.start (search for A's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -215,7 +215,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to B_2.start (search for B_1's end tag): cleave"
+     "why": "F to B_2.start (search for B_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -305,7 +305,7 @@
      },
      {
       "text": "$TUV",
-      "why": "F to P16.end (search for P16's end tag): for W"
+      "why": "F to P16.end (search for P16's end tag GHI): for W"
      },
      {
       "text": ">C",
@@ -317,7 +317,7 @@
      },
      {
       "text": "$TUV",
-      "why": "F to PAR^1.start (search for P16's end tag): cleave"
+      "why": "F to PAR^1.start (search for P16's end tag GHI): cleave"
      },
      {
       "text": "%",
@@ -335,7 +335,7 @@
      },
      {
       "text": "$TUW",
-      "why": "F to P16_2.start (search for P16_1's end tag): cleave"
+      "why": "F to P16_2.start (search for P16_1's end tag GHJ): cleave"
      },
      {
       "text": "%",
@@ -448,7 +448,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to X.end (search for X's end tag): for W"
+     "why": "F to X.end (search for X's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -460,7 +460,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y^1.start (search for X's end tag): cleave"
+     "why": "F to Y^1.start (search for X's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -547,7 +547,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to A.end (search for A's end tag): for W"
+     "why": "F to A.end (search for A's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -571,7 +571,7 @@
     },
     {
      "text": "$TUX",
-     "why": "F to B_1^2.start (search for B_2's end tag): cleave"
+     "why": "F to B_1^2.start (search for B_2's end tag GHK): cleave"
     },
     {
      "text": "%",
@@ -579,7 +579,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to B_2^1.start (search for B_1's end tag): for R"
+     "why": "F to B_2^1.start (search for B_1's end tag GHJ): for R"
     },
     {
      "text": ">B",
@@ -591,7 +591,7 @@
     },
     {
      "text": "$TUX",
-     "why": "F to B_2.end (search for B_2's end tag): for W"
+     "why": "F to B_2.end (search for B_2's end tag GHK): for W"
     },
     {
      "text": ">C",
@@ -603,7 +603,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to B_1^1.start (search for A's end tag): cleave"
+     "why": "F to B_1^1.start (search for A's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -694,7 +694,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to A.end (search for A's end tag): for W"
+     "why": "F to A.end (search for A's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -706,7 +706,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to B^1.start (search for A's end tag): cleave"
+     "why": "F to B^1.start (search for A's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -793,7 +793,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to A.end (search for A's end tag): for W"
+     "why": "F to A.end (search for A's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -805,7 +805,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to B^1.start (search for A's end tag): for R"
+     "why": "F to B^1.start (search for A's end tag GHI): for R"
     },
     {
      "text": ">B",
@@ -817,7 +817,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to B.end (search for B's end tag): for W"
+     "why": "F to B.end (search for B's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -905,7 +905,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to A.end (search for A's end tag): for W"
+     "why": "F to A.end (search for A's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -917,7 +917,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to B_1^1.start (search for A's end tag): cleave"
+     "why": "F to B_1^1.start (search for A's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -929,7 +929,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to B_2.start (search for B_1's end tag): cleave"
+     "why": "F to B_2.start (search for B_1's end tag GHJ): cleave"
     },
     {
      "text": "%",
@@ -1088,7 +1088,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y.end (search for Y's end tag): for W"
+     "why": "F to Y.end (search for Y's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -1100,7 +1100,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to X^1.start (search for Y's end tag): cleave"
+     "why": "F to X^1.start (search for Y's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -1187,7 +1187,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+     "why": "F to Y_2.end (search for Y_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -1199,7 +1199,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -1287,7 +1287,7 @@
     },
     {
      "text": "$TUX",
-     "why": "F to X_2.start (search for X_1's end tag): for R"
+     "why": "F to X_2.start (search for X_1's end tag GHK): for R"
     },
     {
      "text": ">B",
@@ -1299,7 +1299,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+     "why": "F to Y_2.end (search for Y_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -1311,7 +1311,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -1400,7 +1400,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y.end (search for Y's end tag): for W"
+     "why": "F to Y.end (search for Y's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -1412,7 +1412,7 @@
     },
     {
      "text": "$L",
-     "why": "F to Y.start (a search that matches nothing goes to the strand's start): cleave"
+     "why": "F to Y.start (search for Y, which is nowhere; a search that matches nothing goes to the strand's start): cleave"
     },
     {
      "text": "%",
@@ -1499,7 +1499,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to X_2.start (search for X_1's end tag): cleave"
+     "why": "F to X_2.start (search for X_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -1594,7 +1594,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to X_2.start (search for X_1's end tag): cleave"
+     "why": "F to X_2.start (search for X_1's end tag GHJ): cleave"
     },
     {
      "text": "%",
@@ -1610,7 +1610,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for R"
     },
     {
      "text": ">B",
@@ -1702,7 +1702,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to X_2.start (search for X_1's end tag): cleave"
+     "why": "F to X_2.start (search for X_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -1809,7 +1809,7 @@
     },
     {
      "text": "$TUX",
-     "why": "F to X_3.start (search for X_2's end tag): cleave"
+     "why": "F to X_3.start (search for X_2's end tag GHK): cleave"
     },
     {
      "text": "%",
@@ -1825,7 +1825,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for R"
     },
     {
      "text": ">B",
@@ -1841,7 +1841,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to X_2.start (search for X_1's end tag): cleave"
+     "why": "F to X_2.start (search for X_1's end tag GHJ): cleave"
     },
     {
      "text": "%",
@@ -1932,7 +1932,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y.end (search for Y's end tag): for W"
+     "why": "F to Y.end (search for Y's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -1952,7 +1952,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to X_3.start (search for X_2's end tag): for W"
+     "why": "F to X_3.start (search for X_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -2052,7 +2052,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y.end (search for Y's end tag): for W"
+     "why": "F to Y.end (search for Y's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -2072,7 +2072,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to X_2.end (search for X_2's end tag): for W"
+     "why": "F to X_2.end (search for X_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -2172,7 +2172,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+     "why": "F to Y_2.end (search for Y_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -2184,7 +2184,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for R"
     },
     {
      "text": ">B",
@@ -2196,7 +2196,7 @@
     },
     {
      "text": "$TUX",
-     "why": "F to X_3.start (search for X_2's end tag): for W"
+     "why": "F to X_3.start (search for X_2's end tag GHK): for W"
     },
     {
      "text": ">C",
@@ -2299,7 +2299,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to Y_3.start (search for Y_2's end tag): for W"
+     "why": "F to Y_3.start (search for Y_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -2311,7 +2311,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for R"
     },
     {
      "text": ">B",
@@ -2323,7 +2323,7 @@
     },
     {
      "text": "$TUX",
-     "why": "F to X_3.start (search for X_2's end tag): for W"
+     "why": "F to X_3.start (search for X_2's end tag GHK): for W"
     },
     {
      "text": ">C",
@@ -2495,7 +2495,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to X_2.start (search for X_1's end tag): for R"
+     "why": "F to X_2.start (search for X_1's end tag GHJ): for R"
     },
     {
      "text": ">B",
@@ -2507,7 +2507,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y.end (search for Y's end tag): for W"
+     "why": "F to Y.end (search for Y's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -2603,7 +2603,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y.end (search for Y's end tag): for W"
+     "why": "F to Y.end (search for Y's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -2615,7 +2615,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to X_2^1.start (search for X_1's end tag): cleave"
+     "why": "F to X_2^1.start (search for X_1's end tag GHJ): cleave"
     },
     {
      "text": "%",
@@ -2703,7 +2703,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to Y_3.end (search for Y_3's end tag): for W"
+     "why": "F to Y_3.end (search for Y_3's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -2715,7 +2715,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for R"
     },
     {
      "text": ">B",
@@ -2727,7 +2727,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to X_1^1.start (search for Y_3's end tag): cleave"
+     "why": "F to X_1^1.start (search for Y_3's end tag GHJ): cleave"
     },
     {
      "text": "%",
@@ -2815,7 +2815,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for W"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -2827,7 +2827,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to X^1.start (search for Y_1's end tag): cleave"
+     "why": "F to X^1.start (search for Y_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -2914,7 +2914,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+     "why": "F to Y_2.end (search for Y_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -2926,7 +2926,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -3020,7 +3020,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to X.end (search for X's end tag): for W"
+     "why": "F to X.end (search for X's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -3032,7 +3032,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -3120,7 +3120,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to Y_3.start (search for Y_2's end tag): for W"
+     "why": "F to Y_3.start (search for Y_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -3132,7 +3132,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for R"
     },
     {
      "text": ">B",
@@ -3144,7 +3144,7 @@
     },
     {
      "text": "$TUX",
-     "why": "F to X_2.end (search for X_2's end tag): for W"
+     "why": "F to X_2.end (search for X_2's end tag GHK): for W"
     },
     {
      "text": ">C",
@@ -3247,7 +3247,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for W"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -3267,7 +3267,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to X_2.end (search for X_2's end tag): for W"
+     "why": "F to X_2.end (search for X_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -3283,7 +3283,7 @@
     },
     {
      "text": "$L",
-     "why": "F to X_1.start (a search that matches nothing goes to the strand's start): cleave"
+     "why": "F to X_1.start (search for Y, which is nowhere; a search that matches nothing goes to the strand's start): cleave"
     },
     {
      "text": "%",
@@ -3367,7 +3367,7 @@
    "code": [
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -3529,7 +3529,7 @@
    "code": [
     {
      "text": "$TUV",
-     "why": "F to Y.end (search for Y's end tag): for W"
+     "why": "F to Y.end (search for Y's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -3537,11 +3537,11 @@
     },
     {
      "text": "$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===",
-     "why": "copy Y: loop until R reaches Y's end tag, then copy the tag (the span includes this code, so no fixed count)"
+     "why": "copy Y: loop until R reaches Y's end tag GHI, then copy the tag (the span includes this code, so no fixed count)"
     },
     {
      "text": "$TUV",
-     "why": "F to Y^1.start (search for Y's end tag): cleave"
+     "why": "F to Y^1.start (search for Y's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -3636,7 +3636,7 @@
    "code": [
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for R"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for R"
     },
     {
      "text": ">B",
@@ -3644,7 +3644,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to Y_3.end (search for Y_3's end tag): for W"
+     "why": "F to Y_3.end (search for Y_3's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -3736,7 +3736,7 @@
    "code": [
     {
      "text": "$TUW",
-     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+     "why": "F to Y_2.end (search for Y_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -3744,15 +3744,15 @@
     },
     {
      "text": "$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===",
-     "why": "copy Y_1 + Y_2: loop until R reaches Y_2's end tag, then copy the tag (the span includes this code, so no fixed count)"
+     "why": "copy Y_1 + Y_2: loop until R reaches Y_2's end tag GHJ, then copy the tag (the span includes this code, so no fixed count)"
     },
     {
      "text": "$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===",
-     "why": "copy Y_1^1: loop until R reaches Y_1's end tag, then copy the tag (the span includes this code, so no fixed count)"
+     "why": "copy Y_1^1: loop until R reaches Y_1's end tag GHI, then copy the tag (the span includes this code, so no fixed count)"
     },
     {
      "text": "$TUW",
-     "why": "F to Y_1^1.start (search for Y_2's end tag): cleave"
+     "why": "F to Y_1^1.start (search for Y_2's end tag GHJ): cleave"
     },
     {
      "text": "%",
@@ -3848,7 +3848,7 @@
    "code": [
     {
      "text": "$TUW",
-     "why": "F to Y_3.start (search for Y_2's end tag): for W"
+     "why": "F to Y_3.start (search for Y_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -3856,15 +3856,15 @@
     },
     {
      "text": "$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===",
-     "why": "copy Y_1 + Y_2: loop until R reaches Y_2's end tag, then copy the tag (the span includes this code, so no fixed count)"
+     "why": "copy Y_1 + Y_2: loop until R reaches Y_2's end tag GHJ, then copy the tag (the span includes this code, so no fixed count)"
     },
     {
      "text": "$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===",
-     "why": "copy Y_1^1: loop until R reaches Y_1's end tag, then copy the tag (the span includes this code, so no fixed count)"
+     "why": "copy Y_1^1: loop until R reaches Y_1's end tag GHI, then copy the tag (the span includes this code, so no fixed count)"
     },
     {
      "text": "$TUW",
-     "why": "F to Y_1^1.start (search for Y_2's end tag): cleave"
+     "why": "F to Y_1^1.start (search for Y_2's end tag GHJ): cleave"
     },
     {
      "text": "%",
@@ -3960,7 +3960,7 @@
    "code": [
     {
      "text": "$TUW",
-     "why": "F to Y_2.end (search for Y_2's end tag): for W"
+     "why": "F to Y_2.end (search for Y_2's end tag GHJ): for W"
     },
     {
      "text": ">C",
@@ -3968,11 +3968,11 @@
     },
     {
      "text": "$=?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A?TUW>A===",
-     "why": "copy Y_1 + Y_2: loop until R reaches Y_2's end tag, then copy the tag (the span includes this code, so no fixed count)"
+     "why": "copy Y_1 + Y_2: loop until R reaches Y_2's end tag GHJ, then copy the tag (the span includes this code, so no fixed count)"
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -4068,7 +4068,7 @@
    "code": [
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): cleave"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -4080,7 +4080,7 @@
     },
     {
      "text": "$=?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A?TUV>A===",
-     "why": "copy Y_1: loop until R reaches Y_1's end tag, then copy the tag (the span includes this code, so no fixed count)"
+     "why": "copy Y_1: loop until R reaches Y_1's end tag GHI, then copy the tag (the span includes this code, so no fixed count)"
     },
     {
      "text": "}",
@@ -4175,7 +4175,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to Y_2.start (search for Y_1's end tag): for W"
+     "why": "F to Y_2.start (search for Y_1's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -4187,7 +4187,7 @@
     },
     {
      "text": "$TUW",
-     "why": "F to Y_3.start (search for X's end tag): cleave"
+     "why": "F to Y_3.start (search for X's end tag GHJ): cleave"
     },
     {
      "text": "%",
@@ -4275,7 +4275,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to A.end (search for A's end tag): for W"
+     "why": "F to A.end (search for A's end tag GHI): for W"
     },
     {
      "text": ">C",
@@ -4287,7 +4287,7 @@
     },
     {
      "text": "$TUV",
-     "why": "F to B^1.start (search for A's end tag): cleave"
+     "why": "F to B^1.start (search for A's end tag GHI): cleave"
     },
     {
      "text": "%",
@@ -4374,7 +4374,7 @@
      },
      {
       "text": "$TUV",
-      "why": "F to FND.end (search for FND's end tag): for W"
+      "why": "F to FND.end (search for FND's end tag GHI): for W"
      },
      {
       "text": ">C",
@@ -4386,7 +4386,7 @@
      },
      {
       "text": "$TUV",
-      "why": "F to FND'^1.start (search for FND's end tag): cleave"
+      "why": "F to FND'^1.start (search for FND's end tag GHI): cleave"
      },
      {
       "text": "%",
@@ -4401,7 +4401,9 @@
    "tags": {
     "FND:end": "GHI"
    },
-   "notes": [],
+   "notes": [
+    "FND ⋗ FND: in the code's explanations, FND' is the partner, the other copy of FND; FND's self-complementary site binds it at an offset, so either one may execute"
+   ],
    "reps": 0,
    "entries": [
     {

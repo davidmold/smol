@@ -418,8 +418,8 @@ class Stage:
             self.emit("^D", f"toggle F to {st.names[k]}: {why}")
             st.side["F"] = k
         if e == 0:
-            self.emit(("null", k), f"F to {Z.edge_name(st, k, e)} (a search that matches nothing goes to the "
-                                   f"strand's start): {why}")
+            self.emit(("null", k), f"F to {Z.edge_name(st, k, e)} (search for {complement(NULL_LABEL)}, which "
+                                   f"is nowhere; a search that matches nothing goes to the strand's start): {why}")
         else:
             base = self.tag_at(st, k, e, "search")
             self.emit(("search", base), f"F to {Z.edge_name(st, k, e)} (search for {aname_base(base)}'s end "
@@ -576,6 +576,11 @@ def remap_fn(st, c, j):
     return f
 
 
+def with_tag(why, tag):
+    """ZP Step 25 (Susan): a search's explanation names its target, the complement of its label."""
+    return why.replace("'s end tag", f"'s end tag {tag}", 1)
+
+
 # ---------------------------------------------------------------- layout: atoms -> strings, code -> text
 class Layout:
     def __init__(self, stage, tag_len=3, fill=3, reps=1):
@@ -602,7 +607,7 @@ class Layout:
         if key == self.code_key and self.st.bind_edge[0] is None:
             parts.append(("fill", filler(7, self.pad)))
         if self.bind_atom(k) == key or (k == 0 and key == self.code_key and self.st.bind_edge[0] is None):
-            parts.append(("bind", BIND if k == 0 else comp(BIND)))
+            parts.append(("bind", BIND) if k == 0 else ("bindc", comp(BIND)))
         if key == self.code_key:
             parts.append(("code", self.code))
         parts.append(("fill", filler(list(self.fill).index(key), self.fill[key])))
@@ -620,6 +625,7 @@ class Layout:
                 txt = op
             elif op[0] == "search":
                 txt = "$" + comp(self.tag[op[1]])
+                why = with_tag(why, self.tag[op[1]])
             elif op[0] == "null":
                 txt = "$" + NULL_LABEL
             elif op[0] == "unroll":
@@ -627,6 +633,7 @@ class Layout:
             elif op[0] == "tagloop":
                 t = self.tag[op[1]]
                 txt = "$=" + ("?" + comp(t) + ">A") * self.reps + "=" * len(t)
+                why = with_tag(why, t)
             out.append((txt, why))
         return out
 
@@ -887,7 +894,11 @@ def compile_table(defs, name, tag_len=3):
         for j, a in enumerate(atoms):
             p = []
             if j == 0:
-                p.append(("bind", sites[m]))
+                if sites[m] == SELF_BIND:         # ZP Step 25: the site and its complement in their own colours
+                    h = len(SELF_BIND) // 2
+                    p += [("bind", SELF_BIND[:h]), ("bindc", SELF_BIND[h:])]
+                else:
+                    p.append(("bind", sites[m]) if sites[m] == BIND else ("bindc", sites[m]))
                 if code:
                     p.append(("code", code))
             p.append(("fill", filler(j + 3 * mols.index(m), 3)))
@@ -909,7 +920,8 @@ def compile_table(defs, name, tag_len=3):
             if isinstance(op, str):
                 txt.append((op, why))
             elif op[0] == "search":
-                txt.append(("$" + label_for(st, op[1]), why))
+                lab = label_for(st, op[1])
+                txt.append(("$" + lab, with_tag(why, comp(lab))))
             elif op[0] == "null":
                 txt.append(("$" + NULL_LABEL, why))
             else:
@@ -938,7 +950,9 @@ def compile_table(defs, name, tag_len=3):
     return dict(name=name, kind="table", molecules=molecules, parts=parts,
                 code={m: [dict(text=t, why=w) for t, w in c] for m, c in codes.items()},
                 tags={f"{m}:{'end' if k == ('END',) else aname_base(k)}": v for (m, k), v in tagstr.items()},
-                checks=checks, notes=[])
+                checks=checks, notes=[f"{x} ⋗ {x}: in the code's explanations, {x}' is the partner, the other copy of "
+                                      f"{x}; {x}'s self-complementary site binds it at an offset, so either one may "
+                                      "execute" for (x, y) in stages if x == y])
 
 
 def smol_pairs(molecules):
