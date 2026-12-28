@@ -1,0 +1,434 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Using ZymePlan for analysis, Step ZPA 6: a textual form of SStr</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 6: a textual form of SStr</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 10:08 UTC</p>
+<blockquote>Susan Stepney: ZPA step 6. Inspired by &quot;action signatures&quot;, a textual form of SStr
+The aim of this line of enquiry is to find a compact condensed high-level representation of a reaction execution and outcome that can be used to classify reactions, and as the basis of a diversity measure.
+
+Consider the SStr diagram from https://davidmold.github.io/smol/tango-qa/2026-12-27-zymeplan-analysis-zpa5/
+This execution could be written textually as 
+(S,U),(E,D)
+(S,E_1),(E,D)
+(S,E_1),(E,D,S_1,E_2)
+(S,E_1),(E,D),(S_1,E_2)
+where the first tuple is A, the second in B, and the third (fourth, ... as needed) is L from the original reaction,
+and the subscript denotes a copy of the label at the previous step (so E_2 is a copy of E_1)
+
+Hence we have, at overall reaction level: (S,U).&gt;(E,D) -&gt; [(S,E_1),(E,D)] +(S_1,E_2)
+
+Use a uniform approach to labelling the fragments
+Alternative 1: add a digit to signal the A and B components
+So the first line (initial state) of the reaction would be (A1,A2),(B1,B2)
+and the last line (final state) would be (A1,B1_1),(B1,B2),(A1_1,B1_2)
+Alternative 2: start labelling the A components from G, and the B components from S 
+(starting points chosen to be distinct, and avoid F,R pointer names).
+So the first line of the reaction would be (G,H),(S,T)
+and the last line would be (G,S_1),(S,T),(G_1,S_2)
+Try both, so that I can see which is the more readable.
+Write out all the SStr diagram reaction paths in both of these forms.
+
+Check how ambiguous the final line of the reaction (list of tuples) is: how many distinct reaction types does it combine?
+Check how ambiguous the full textual form of the reaction (list of list of tuples) is.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 10:08 UTC; reply 2026-12-28 10:11 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Susan's textual SStr notation, with atoms defined by the reaction itself and two labellings (A1/B1 and G/S), written out for all 33 SStr design cases. Ambiguity: the final line merges designs that differ in lost material; start + final leaves one pair; the full path separates all designs and, on 4,191 in vivo reactions, mixes no design families.</p>
+<h2>Full response</h2>
+<p><strong>Using ZymePlan for analysis, ZPA Step 6: a textual form of SStr</strong></p>
+<p>All exploratory. Script: <code>analyses/zpa6_textual.py</code>.</p>
+<p><strong>1. The uniform labelling (atoms).</strong> Labels aren't taken from the design's part names. Each strand is cut into <em>atoms</em> that the reaction itself defines:</p>
+<ul>
+<li>Over every state of the reaction, each strand is split into runs of symbols that come from one original strand, are consecutive there, and have one copy generation.</li>
+<li>The ends of every run mark boundaries in the original strand. The atoms are the pieces between the boundaries.</li>
+<li>So a design part only becomes an atom boundary if something happens there. Unused part boundaries and empty parts (e.g. Z in regrow-over-onto) disappear by themselves.</li>
+<li>Atoms are numbered left to right in the starting strings.</li>
+<li><strong>Alternative 1:</strong> A1, A2, … and B1, B2, ….</li>
+<li><strong>Alternative 2:</strong> G, H, … for A and S, T, … for B.</li>
+<li><strong>One deviation:</strong> I skip I and W as well as F and R, because they are pointer names too. So A's atoms run G H J K L … and B's run S T U V X Y Z. Easy to undo if you'd rather keep I and W.</li>
+<li><code>_k</code> is the copy generation, so S_2 is a copy of S_1.</li>
+<li>Empty strand: <code>()</code>. Products are added in the order they're released.</li>
+</ul>
+<p>Your example comes out exactly as you wrote it. Alternative 1 matches your line <code>(A1,B1_1),(B1,B2),(A1_1,B1_2)</code>:</p>
+<pre><code>regrow-over-onto(A, B), Z empty
+Alternative 1                     Alternative 2
+(A1,A2),(B1,B2)                   (G,H),(S,T)
+(A1,B1_1),(B1,B2)                 (G,S_1),(S,T)
+(A1,B1_1),(B1,B2,A1_1,B1_2)       (G,S_1),(S,T,G_1,S_2)
+(A1,B1_1),(B1,B2),(A1_1,B1_2)     (G,S_1),(S,T),(G_1,S_2)
+overall 2: (G,H).&gt;(S,T) -&gt; [(G,S_1),(S,T)] + (G_1,S_2)
+</code></pre>
+<p><strong>2. Rows.</strong> As in the SStr diagrams: the start, then the state after each copy and each cleave.</p>
+<ul>
+<li>Two designs (autocopyoff-run and autocopyoff-over) have a second copy that carries straight on from the first, with R and W continuing where they stopped.</li>
+<li>smol does that as one copy run, so for comparisons with code I also use an <em>action path</em> that merges them into one row. It is the same unit as the action signature.</li>
+</ul>
+<p><strong>3. Readability.</strong> My view:</p>
+<ul>
+<li>Alternative 2 is easier to scan. Every token is one letter, and the only subscript is the copy generation, so <code>S_1</code> reads as "copy of S".</li>
+<li>Alternative 1 is self-explanatory (you can see each atom's strand without knowing the letter ranges) and never runs out of labels. But <code>B1_2</code> puts two numbers with different meanings side by side, and long rows get hard to read.</li>
+<li>For papers and diagrams I'd use 2. Alternative 1 suits machine output, or code-level reactions with many atoms, where 2 runs out of letters at 10 (A) or 7 (B) atoms. In that case the script falls back to Q2, Z2, ….</li>
+</ul>
+<p><strong>4. How ambiguous is it?</strong></p>
+<p><em>Design level</em>: all 22 SStr diagram cases of ZPA4–5, plus the 11 ZPA1 designs, which had no SStr diagram before. 33 cases in all.</p>
+<ul>
+<li><strong>Final line only: 27 distinct.</strong> Four groups share a final line:</li>
+<li>regrow-over-onto, regrow-from and regrow-over;</li>
+<li>regrow-over-onto with Z empty, regrow and regrow-onto;</li>
+<li>autocopyoff-run and autocopyoff-over;</li>
+<li>copyoff(B, A) and autocopyoff.</li>
+<li>The main reason is that <strong>the final line can't show what was lost</strong>. An atom that was overwritten or cut away simply doesn't appear, so, for example, regrow-over (E over A's last symbol, then A copied over B's last symbol) ends with the same line as regrow-from (E onto A's end, then the same copy). The symbols overwritten in one and not the other just don't appear.</li>
+<li><strong>Start + final (your overall form): 32 distinct.</strong> Only copyoff(B, A) and autocopyoff are left together: <code>(G).&gt;(S) -&gt; [(G),(S)] + (G_1)</code>. They have the same net change and differ only in where the copy was built (on B's end or on A's).</li>
+<li><strong>Full path: 33 distinct.</strong> Every design case has its own path.</li>
+</ul>
+<p><em>Code level</em>: in vivo reactions re-run in vitro. For each founder I took up to 25 sequence pairs per action signature: 4,191 reactions, 6 founders, 3 lost to MAXLEN. Every replay matched smol's final strings and products.</p>
+<ul>
+<li>"Reaction types" here means either action signatures (fine) or design families (coarse). Shares are of in vivo products.</li>
+<li><strong>Final line</strong></li>
+<li>orig: 197 signatures give 156 forms. 37 forms combine more than one signature (up to 6).</li>
+<li>Families are mixed in only 2 forms. The big one is <code>(G),(S),(S_1)</code>, which joins copyoff with variants where the copy went over A's last symbol(s) and the cut removed them.</li>
+<li>Labelling products by final line puts ≤ 0.02% of them in the wrong family for every founder. Signature mix-ups are 0.3–4.4% of products, worst for orig.</li>
+<li><strong>Start + final:</strong> no family mixing for orig, P16, S16 or pi1. In sr4 and padsr4, autocopyoff and copyoff(B, A) share a form, the same pair as at design level (same net change). Signature mix-ups ≤ 0.3%.</li>
+<li><strong>Full path:</strong> <strong>no family mixing for any founder.</strong> The signatures still merged differ only in position names (<code>cut B@bind</code> vs <code>@mid</code>, <code>-&gt;A.last</code> vs <code>-&gt;A.mid</code> for an overwrite of one or two symbols). They have the same atoms and the same events. The path is free of positions, which is what you'd want for a diversity measure.</li>
+<li><strong>The other way round:</strong> one signature can give several forms (orig 14/197 signatures, up to 3 forms; sr4 19/70, up to 9). The signature doesn't record how many atoms an overwrite or a run-on creates.</li>
+</ul>
+<p><strong>5. One convention to decide.</strong> The textual form drops in-place identity copies, where a strand's own symbols are written back where they are, as the signature and the designs do. The ZPA5 ZymeTrack diagrams draw them as copies. For example, in <code>zt_release</code> part of T is hatched because the code re-copies it onto itself before the cut. Should the ZymeTrack diagrams drop them too, or should the textual form keep them?</p>
+<p><strong>All 33 paths in both forms</strong></p>
+<p><em>copyoff(A, B)</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1       Alternative 2
+(A1),(B1)           (G),(S)
+(A1,B1_1),(B1)      (G,S_1),(S)
+(A1),(B1),(B1_1)    (G),(S),(S_1)
+
+overall 1: (A1).&gt;(B1) -&gt; [(A1),(B1)] + (B1_1)
+overall 2: (G).&gt;(S) -&gt; [(G),(S)] + (S_1)
+</code></pre>
+<p><em>copyoffpart(A, B)</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1             Alternative 2
+(A1),(B1,B2,B3)           (G),(S,T,U)
+(A1,B2_1),(B1,B2,B3)      (G,T_1),(S,T,U)
+(A1),(B1,B2,B3),(B2_1)    (G),(S,T,U),(T_1)
+
+overall 1: (A1).&gt;(B1,B2,B3) -&gt; [(A1),(B1,B2,B3)] + (B2_1)
+overall 2: (G).&gt;(S,T,U) -&gt; [(G),(S,T,U)] + (T_1)
+</code></pre>
+<p><em>graft(A, B)</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1               Alternative 2
+(A1),(B1,B2)                (G),(S,T)
+(A1,B1_1,B2_1),(B1,B2)      (G,S_1,T_1),(S,T)
+(A1,B1_1),(B1,B2),(B2_1)    (G,S_1),(S,T),(T_1)
+
+overall 1: (A1).&gt;(B1,B2) -&gt; [(A1,B1_1),(B1,B2)] + (B2_1)
+overall 2: (G).&gt;(S,T) -&gt; [(G,S_1),(S,T)] + (T_1)
+</code></pre>
+<p><em>spit2(A, B)</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1                     Alternative 2
+(A1,A2,A3),(B1,B2)                (G,H,J),(S,T)
+(A1,A2,A3,B1_1),(B1,B2)           (G,H,J,S_1),(S,T)
+(A1,A2,A3,B1_1,A2_1),(B1,B2)      (G,H,J,S_1,H_1),(S,T)
+(A1,A2,A3),(B1,B2),(B1_1,A2_1)    (G,H,J),(S,T),(S_1,H_1)
+
+overall 1: (A1,A2,A3).&gt;(B1,B2) -&gt; [(A1,A2,A3),(B1,B2)] + (B1_1,A2_1)
+overall 2: (G,H,J).&gt;(S,T) -&gt; [(G,H,J),(S,T)] + (S_1,H_1)
+</code></pre>
+<p><em>shedover(A, B)</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1          Alternative 2
+(A1,A2,A3),(B1)        (G,H,J),(S)
+(A1,B1_1,A3),(B1)      (G,S_1,J),(S)
+(A1),(B1),(B1_1,A3)    (G),(S),(S_1,J)
+
+overall 1: (A1,A2,A3).&gt;(B1) -&gt; [(A1),(B1)] + (B1_1,A3)
+overall 2: (G,H,J).&gt;(S) -&gt; [(G),(S)] + (S_1,J)
+</code></pre>
+<p><em>shedover(A, B) [shedover-alt]</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1          Alternative 2
+(A1,A2,A3),(B1)        (G,H,J),(S)
+(A1,B1_1,A3),(B1)      (G,S_1,J),(S)
+(A1,B1_1),(B1),(A3)    (G,S_1),(S),(J)
+
+overall 1: (A1,A2,A3).&gt;(B1) -&gt; [(A1,B1_1),(B1)] + (A3)
+overall 2: (G,H,J).&gt;(S) -&gt; [(G,S_1),(S)] + (J)
+</code></pre>
+<p><em>pinch(A, B)</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1                     Alternative 2
+(A1,A2),(B1,B2,B3)                (G,H),(S,T,U)
+(A1,A2,B1_1),(B1,B2,B3)           (G,H,S_1),(S,T,U)
+(A1),(B1,B2,B3),(A2,B1_1)         (G),(S,T,U),(H,S_1)
+(A1,B2_1),(B1,B2,B3),(A2,B1_1)    (G,T_1),(S,T,U),(H,S_1)
+
+overall 1: (A1,A2).&gt;(B1,B2,B3) -&gt; [(A1,B2_1),(B1,B2,B3)] + (A2,B1_1)
+overall 2: (G,H).&gt;(S,T,U) -&gt; [(G,T_1),(S,T,U)] + (H,S_1)
+</code></pre>
+<p><em>donateshed(A, B)</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1               Alternative 2
+(A1,A2),(B1)                (G,H),(S)
+(A1,A2),(B1,A1_1,A2_1)      (G,H),(S,G_1,H_1)
+(A1),(B1,A1_1,A2_1),(A2)    (G),(S,G_1,H_1),(H)
+
+overall 1: (A1,A2).&gt;(B1) -&gt; [(A1),(B1,A1_1,A2_1)] + (A2)
+overall 2: (G,H).&gt;(S) -&gt; [(G),(S,G_1,H_1)] + (H)
+</code></pre>
+<p><em>regrow-over-onto(A, B)</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1                       Alternative 2
+(A1,A2,A3),(B1,B2)                  (G,H,J),(S,T)
+(A1,A2,B1_1),(B1,B2)                (G,H,S_1),(S,T)
+(A1,A2,B1_1),(B1,B2,A2_1,B1_2)      (G,H,S_1),(S,T,H_1,S_2)
+(A1,A2,B1_1),(B1,B2),(A2_1,B1_2)    (G,H,S_1),(S,T),(H_1,S_2)
+
+overall 1: (A1,A2,A3).&gt;(B1,B2) -&gt; [(A1,A2,B1_1),(B1,B2)] + (A2_1,B1_2)
+overall 2: (G,H,J).&gt;(S,T) -&gt; [(G,H,S_1),(S,T)] + (H_1,S_2)
+</code></pre>
+<p><em>regrow-all(A, B)</em> (ZPA4 SStr)</p>
+<pre><code>Alternative 1                     Alternative 2
+(A1,A2),(B1,B2)                   (G,H),(S,T)
+(A1,B1_1),(B1,B2)                 (G,S_1),(S,T)
+(A1,B1_1),(B1,B2,A1_1,B1_2)       (G,S_1),(S,T,G_1,S_2)
+(A1,B1_1),(),(B1,B2,A1_1,B1_2)    (G,S_1),(),(S,T,G_1,S_2)
+
+overall 1: (A1,A2).&gt;(B1,B2) -&gt; [(A1,B1_1),()] + (B1,B2,A1_1,B1_2)
+overall 2: (G,H).&gt;(S,T) -&gt; [(G,S_1),()] + (S,T,G_1,S_2)
+</code></pre>
+<p><em>releaseall(A, B) [releaseall-A]</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1    Alternative 2
+(A1),(B1)        (G),(S)
+(),(B1),(A1)     (),(S),(G)
+
+overall 1: (A1).&gt;(B1) -&gt; [(),(B1)] + (A1)
+overall 2: (G).&gt;(S) -&gt; [(),(S)] + (G)
+</code></pre>
+<p><em>releaseall(B, A) [releaseall-B]</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1    Alternative 2
+(A1),(B1)        (G),(S)
+(A1),(),(B1)     (G),(),(S)
+
+overall 1: (A1).&gt;(B1) -&gt; [(A1),()] + (B1)
+overall 2: (G).&gt;(S) -&gt; [(G),()] + (S)
+</code></pre>
+<p><em>release(A, B)</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1     Alternative 2
+(A1,A2),(B1)      (G,H),(S)
+(A1),(B1),(A2)    (G),(S),(H)
+
+overall 1: (A1,A2).&gt;(B1) -&gt; [(A1),(B1)] + (A2)
+overall 2: (G,H).&gt;(S) -&gt; [(G),(S)] + (H)
+</code></pre>
+<p><em>copyoff(B, A) [copyoff-BA]</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1       Alternative 2
+(A1),(B1)           (G),(S)
+(A1),(B1,A1_1)      (G),(S,G_1)
+(A1),(B1),(A1_1)    (G),(S),(G_1)
+
+overall 1: (A1).&gt;(B1) -&gt; [(A1),(B1)] + (A1_1)
+overall 2: (G).&gt;(S) -&gt; [(G),(S)] + (G_1)
+</code></pre>
+<p><em>retail(B, A) [retail-BA]</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1          Alternative 2
+(A1,A2),(B1)           (G,H),(S)
+(A1),(B1),(A2)         (G),(S),(H)
+(A1,B1_1),(B1),(A2)    (G,S_1),(S),(H)
+
+overall 1: (A1,A2).&gt;(B1) -&gt; [(A1,B1_1),(B1)] + (A2)
+overall 2: (G,H).&gt;(S) -&gt; [(G,S_1),(S)] + (H)
+</code></pre>
+<p><em>regrow-over-onto(A, B) [regrow-over-onto-Z0]</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1                    Alternative 2
+(A1,A2),(B1,B2)                  (G,H),(S,T)
+(A1,B1_1),(B1,B2)                (G,S_1),(S,T)
+(A1,B1_1),(B1,B2,A1_1,B1_2)      (G,S_1),(S,T,G_1,S_2)
+(A1,B1_1),(B1,B2),(A1_1,B1_2)    (G,S_1),(S,T),(G_1,S_2)
+
+overall 1: (A1,A2).&gt;(B1,B2) -&gt; [(A1,B1_1),(B1,B2)] + (A1_1,B1_2)
+overall 2: (G,H).&gt;(S,T) -&gt; [(G,S_1),(S,T)] + (G_1,S_2)
+</code></pre>
+<p><em>autocopyoff(A, B)</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1       Alternative 2
+(A1),(B1)           (G),(S)
+(A1,A1_1),(B1)      (G,G_1),(S)
+(A1),(B1),(A1_1)    (G),(S),(G_1)
+
+overall 1: (A1).&gt;(B1) -&gt; [(A1),(B1)] + (A1_1)
+overall 2: (G).&gt;(S) -&gt; [(G),(S)] + (G_1)
+</code></pre>
+<p><em>autocopyoff-run(A, B)</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1                    Alternative 2
+(A1,A2),(B1)                     (G,H),(S)
+(A1,A2,A1_1,A2_1),(B1)           (G,H,G_1,H_1),(S)
+(A1,A2,A1_1,A2_1,A1_2),(B1)      (G,H,G_1,H_1,G_2),(S)
+(A1,A2),(B1),(A1_1,A2_1,A1_2)    (G,H),(S),(G_1,H_1,G_2)
+
+overall 1: (A1,A2).&gt;(B1) -&gt; [(A1,A2),(B1)] + (A1_1,A2_1,A1_2)
+overall 2: (G,H).&gt;(S) -&gt; [(G,H),(S)] + (G_1,H_1,G_2)
+action path (2): (G,H),(S) =&gt; (G,H,G_1,H_1,G_2),(S) =&gt; (G,H),(S),(G_1,H_1,G_2)
+</code></pre>
+<p><em>autocopyoff-over(A, B)</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1                    Alternative 2
+(A1,A2,A3),(B1)                  (G,H,J),(S)
+(A1,A2,A1_1,A2_1),(B1)           (G,H,G_1,H_1),(S)
+(A1,A2,A1_1,A2_1,A1_2),(B1)      (G,H,G_1,H_1,G_2),(S)
+(A1,A2),(B1),(A1_1,A2_1,A1_2)    (G,H),(S),(G_1,H_1,G_2)
+
+overall 1: (A1,A2,A3).&gt;(B1) -&gt; [(A1,A2),(B1)] + (A1_1,A2_1,A1_2)
+overall 2: (G,H,J).&gt;(S) -&gt; [(G,H),(S)] + (G_1,H_1,G_2)
+action path (2): (G,H,J),(S) =&gt; (G,H,G_1,H_1,G_2),(S) =&gt; (G,H),(S),(G_1,H_1,G_2)
+</code></pre>
+<p><em>autocopyoffpart(A, B)</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1             Alternative 2
+(A1,A2,A3),(B1)           (G,H,J),(S)
+(A1,A2,A3,A2_1),(B1)      (G,H,J,H_1),(S)
+(A1,A2,A3),(B1),(A2_1)    (G,H,J),(S),(H_1)
+
+overall 1: (A1,A2,A3).&gt;(B1) -&gt; [(A1,A2,A3),(B1)] + (A2_1)
+overall 2: (G,H,J).&gt;(S) -&gt; [(G,H,J),(S)] + (H_1)
+</code></pre>
+<p><em>autocopyoff-shed(A, B)</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1               Alternative 2
+(A1,A2),(B1)                (G,H),(S)
+(A1,A2,A1_1,A2_1),(B1)      (G,H,G_1,H_1),(S)
+(A1),(B1),(A2,A1_1,A2_1)    (G),(S),(H,G_1,H_1)
+
+overall 1: (A1,A2).&gt;(B1) -&gt; [(A1),(B1)] + (A2,A1_1,A2_1)
+overall 2: (G,H).&gt;(S) -&gt; [(G),(S)] + (H,G_1,H_1)
+</code></pre>
+<p><em>shed-regrow(A, B)</em> (ZPA5 SStr)</p>
+<pre><code>Alternative 1          Alternative 2
+(A1,A2),(B1)           (G,H),(S)
+(A1),(B1),(A2)         (G),(S),(H)
+(A1,A1_1),(B1),(A2)    (G,G_1),(S),(H)
+
+overall 1: (A1,A2).&gt;(B1) -&gt; [(A1,A1_1),(B1)] + (A2)
+overall 2: (G,H).&gt;(S) -&gt; [(G,G_1),(S)] + (H)
+</code></pre>
+<p><em>shed(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1          Alternative 2
+(A1,A2),(B1)           (G,H),(S)
+(A1,A2,B1_1),(B1)      (G,H,S_1),(S)
+(A1),(B1),(A2,B1_1)    (G),(S),(H,S_1)
+
+overall 1: (A1,A2).&gt;(B1) -&gt; [(A1),(B1)] + (A2,B1_1)
+overall 2: (G,H).&gt;(S) -&gt; [(G),(S)] + (H,S_1)
+</code></pre>
+<p><em>shedpart(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1             Alternative 2
+(A1,A2),(B1,B2)           (G,H),(S,T)
+(A1,A2,B2_1),(B1,B2)      (G,H,T_1),(S,T)
+(A1),(B1,B2),(A2,B2_1)    (G),(S,T),(H,T_1)
+
+overall 1: (A1,A2).&gt;(B1,B2) -&gt; [(A1),(B1,B2)] + (A2,B2_1)
+overall 2: (G,H).&gt;(S,T) -&gt; [(G),(S,T)] + (H,T_1)
+</code></pre>
+<p><em>shedall(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1        Alternative 2
+(A1),(B1)            (G),(S)
+(A1,B1_1),(B1)       (G,S_1),(S)
+(),(B1),(A1,B1_1)    (),(S),(G,S_1)
+
+overall 1: (A1).&gt;(B1) -&gt; [(),(B1)] + (A1,B1_1)
+overall 2: (G).&gt;(S) -&gt; [(),(S)] + (G,S_1)
+</code></pre>
+<p><em>retail(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1          Alternative 2
+(A1),(B1,B2)           (G),(S,T)
+(A1),(B1),(B2)         (G),(S),(T)
+(A1),(B1,A1_1),(B2)    (G),(S,G_1),(T)
+
+overall 1: (A1).&gt;(B1,B2) -&gt; [(A1),(B1,A1_1)] + (B2)
+overall 2: (G).&gt;(S,T) -&gt; [(G),(S,G_1)] + (T)
+</code></pre>
+<p><em>retailpart(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1             Alternative 2
+(A1,A2),(B1,B2)           (G,H),(S,T)
+(A1,A2),(B1),(B2)         (G,H),(S),(T)
+(A1,A2),(B1,A2_1),(B2)    (G,H),(S,H_1),(T)
+
+overall 1: (A1,A2).&gt;(B1,B2) -&gt; [(A1,A2),(B1,A2_1)] + (B2)
+overall 2: (G,H).&gt;(S,T) -&gt; [(G,H),(S,H_1)] + (T)
+</code></pre>
+<p><em>retail2(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1            Alternative 2
+(A1),(B1,B2)             (G),(S,T)
+(A1),(B1),(B2)           (G),(S),(T)
+(A1),(B1,A1_1),(B2)      (G),(S,G_1),(T)
+(A1),(B1),(B2),(A1_1)    (G),(S),(T),(G_1)
+
+overall 1: (A1).&gt;(B1,B2) -&gt; [(A1),(B1)] + (B2) + (A1_1)
+overall 2: (G).&gt;(S,T) -&gt; [(G),(S)] + (T) + (G_1)
+</code></pre>
+<p><em>retailpart2(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1                  Alternative 2
+(A1,A2),(B1,B2,B3)             (G,H),(S,T,U)
+(A1,A2),(B1,B2),(B3)           (G,H),(S,T),(U)
+(A1,A2),(B1,B2,A2_1),(B3)      (G,H),(S,T,H_1),(U)
+(A1,A2),(B1),(B3),(B2,A2_1)    (G,H),(S),(U),(T,H_1)
+
+overall 1: (A1,A2).&gt;(B1,B2,B3) -&gt; [(A1,A2),(B1)] + (B3) + (B2,A2_1)
+overall 2: (G,H).&gt;(S,T,U) -&gt; [(G,H),(S)] + (U) + (T,H_1)
+</code></pre>
+<p><em>regrow(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1                    Alternative 2
+(A1),(B1,B2,B3)                  (G),(S,T,U)
+(A1,B1_1),(B1,B2,B3)             (G,S_1),(S,T,U)
+(A1,B1_1),(B1,B2,A1_1,B1_2)      (G,S_1),(S,T,G_1,S_2)
+(A1,B1_1),(B1,B2),(A1_1,B1_2)    (G,S_1),(S,T),(G_1,S_2)
+
+overall 1: (A1).&gt;(B1,B2,B3) -&gt; [(A1,B1_1),(B1,B2)] + (A1_1,B1_2)
+overall 2: (G).&gt;(S,T,U) -&gt; [(G,S_1),(S,T)] + (G_1,S_2)
+</code></pre>
+<p><em>regrow-onto(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1                    Alternative 2
+(A1),(B1,B2)                     (G),(S,T)
+(A1,B1_1),(B1,B2)                (G,S_1),(S,T)
+(A1,B1_1),(B1,B2,A1_1,B1_2)      (G,S_1),(S,T,G_1,S_2)
+(A1,B1_1),(B1,B2),(A1_1,B1_2)    (G,S_1),(S,T),(G_1,S_2)
+
+overall 1: (A1).&gt;(B1,B2) -&gt; [(A1,B1_1),(B1,B2)] + (A1_1,B1_2)
+overall 2: (G).&gt;(S,T) -&gt; [(G,S_1),(S,T)] + (G_1,S_2)
+</code></pre>
+<p><em>regrow-from(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1                       Alternative 2
+(A1,A2),(B1,B2,B3)                  (G,H),(S,T,U)
+(A1,A2,B1_1),(B1,B2,B3)             (G,H,S_1),(S,T,U)
+(A1,A2,B1_1),(B1,B2,A2_1,B1_2)      (G,H,S_1),(S,T,H_1,S_2)
+(A1,A2,B1_1),(B1,B2),(A2_1,B1_2)    (G,H,S_1),(S,T),(H_1,S_2)
+
+overall 1: (A1,A2).&gt;(B1,B2,B3) -&gt; [(A1,A2,B1_1),(B1,B2)] + (A2_1,B1_2)
+overall 2: (G,H).&gt;(S,T,U) -&gt; [(G,H,S_1),(S,T)] + (H_1,S_2)
+</code></pre>
+<p><em>regrow-over(A, B)</em> (ZPA1 (new SStr))</p>
+<pre><code>Alternative 1                       Alternative 2
+(A1,A2,A3),(B1,B2,B3)               (G,H,J),(S,T,U)
+(A1,A2,B1_1),(B1,B2,B3)             (G,H,S_1),(S,T,U)
+(A1,A2,B1_1),(B1,B2,A2_1,B1_2)      (G,H,S_1),(S,T,H_1,S_2)
+(A1,A2,B1_1),(B1,B2),(A2_1,B1_2)    (G,H,S_1),(S,T),(H_1,S_2)
+
+overall 1: (A1,A2,A3).&gt;(B1,B2,B3) -&gt; [(A1,A2,B1_1),(B1,B2)] + (A2_1,B1_2)
+overall 2: (G,H,J).&gt;(S,T,U) -&gt; [(G,H,S_1),(S,T)] + (H_1,S_2)
+</code></pre>
+<p><strong>Files:</strong> <code>zpa6_textual.py</code>; <code>data/zpa6_textual.json</code> (paths, ambiguity counts); <code>data/zpa6_paths.md</code> (the same paths as plain text).</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zpa6_textual.py"><code>zpa6_textual.py</code></a>, <a href="zpa6_textual.json"><code>zpa6_textual.json</code></a>, <a href="zpa6_paths.md"><code>zpa6_paths.md</code></a>.</p>
+<h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
+<h2>ZPA Step 6: a textual form of SStr</h2>
+<ul>
+<li>Susan's notation: each state as tuples (A),(B),(products...), labels with <code>_k</code> = copy generation; overall form
+  <code>(A0).&gt;(B0) -&gt; [(A'),(B')] + (L1) + ...</code>.</li>
+<li><strong>Atoms</strong> (<code>zpa6_textual.py</code>): boundaries are the ends of runs (one source strand, consecutive, one generation)
+  over all states; atoms numbered left to right. Alt 1 A1../B1..; Alt 2 G H J K.. / S T U V X.. (I and W skipped
+  as pointer names, a deviation).</li>
+<li>Rows = SStr rows; <em>action path</em> merges a copy that continues the previous one (autocopyoff-run, -over).</li>
+<li><strong>Ambiguity, 33 design cases:</strong> final line 27 distinct (lost atoms invisible); start+final 32 (copyoff(B, A) =
+  autocopyoff); full path 33.</li>
+<li><strong>Code level</strong> (4,191 sampled in vivo reactions, ≤ 25 pairs per signature per founder): final line mixes
+  families for ≤ 0.02% of products, signatures 0.3–4.4%; full path mixes no families; remaining signature merges
+  differ only in position names.</li>
+<li>Open question: identity copies dropped in the textual form but drawn hatched in the ZPA5 ZymeTrack diagrams.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa6_textual.py</code>.</p>
+</main></body></html>
