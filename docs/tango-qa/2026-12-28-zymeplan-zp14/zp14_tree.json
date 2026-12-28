@@ -1,0 +1,262 @@
+{
+ "plans": [
+  {
+   "title": "copyoff(A, B)",
+   "stages": {
+    "Stage 1 (specification)": {
+     "text": "\n{ A , B }                 %-- the names of the input strands\n{ A , B , B^{1} }         %-- A and B unchanged; the product is a copy of B\n",
+     "assertions_only": true,
+     "ok": true
+    },
+    "Stage 2 (design: copy B onto A)": {
+     "text": "\n{ A , B }\n{ A+B^{1} , B }           %-- B copied onto the end of A\n{ A , B , B^{1} }\n",
+     "assertions_only": true,
+     "ok": true
+    },
+    "Stage 3 (high-level actions)": {
+     "text": "\n{ A , B }\nW -> A.end                %-- where writing starts\nR -> B.start              %-- where reading starts\ncopy to B.end             %-- how much to copy: all of B\n{ A+B^{1} , B }\nF -> B^{1}.start          %-- where to cleave\ncleave                    %-- cleave off the copy of B\n{ A , B , B^{1} }\n",
+     "report": {
+      "static": [],
+      "lines": [
+       [
+        "A , B",
+        true,
+        null
+       ],
+       [
+        "A+B^{1} , B",
+        true,
+        null
+       ],
+       [
+        "A , B , B^{1}",
+        true,
+        null
+       ]
+      ],
+      "facts": [],
+      "ok": true
+     },
+     "final": [
+      "一丁丂",
+      "七丄丅",
+      [
+       "七丄丅"
+      ]
+     ]
+    },
+    "Stage 4 (lower-level actions)": {
+     "text": "\n{ req: B.bind = B.start } %-- needed by toggle R; ZymeCode's binding must give it\n{ A , B }\nF -> A.end                %-- implementable by a search\nW -> F                    %-- W at A.end\ntoggle R                  %-- R to where it last was on B: B.bind\n{ sem: R @ B.bind }       %-- from the semantics of initialisation and toggle\ncopy to B.end\n{ A+B^{1} , B }\nF -> B^{1}.start\ncleave\n{ A , B , B^{1} }\n",
+     "report": {
+      "static": [],
+      "lines": [
+       [
+        "A , B",
+        true,
+        null
+       ],
+       [
+        "A+B^{1} , B",
+        true,
+        null
+       ],
+       [
+        "A , B , B^{1}",
+        true,
+        null
+       ]
+      ],
+      "facts": [
+       [
+        "req",
+        "B.bind = B.start",
+        true
+       ],
+       [
+        "sem",
+        "R @ B.bind",
+        true
+       ]
+      ],
+      "ok": true
+     },
+     "final": [
+      "一丁丂",
+      "七丄丅",
+      [
+       "七丄丅"
+      ]
+     ]
+    }
+   },
+   "zp11_same": true,
+   "figure": "zp14_copyoff.png"
+  },
+  {
+   "title": "regrow(A, B)",
+   "stages": {
+    "Stage 1 (specification)": {
+     "text": "\n{ A , B_1+B_2+B_3 }\n{ A+B_1^{1} , B_1+B_2 , A^{1}+B_1^{1,1} }\n",
+     "assertions_only": true,
+     "ok": true
+    },
+    "Stage 2 (actions)": {
+     "text": "\n{ A , B_1+B_2+B_3 }\nW -> A.end\nR -> B_1.start\ncopy to B_1.end           %-- copy B_1 onto the end of A\n{ A+B_1^{1} , B_1+B_2+B_3 }\nW -> B_3.start\nR -> A.start\ncopy to B_1^{1}.end       %-- copy A, now with B_1's copy, over B_3\n{ A+B_1^{1} , B_1+B_2+A^{1}+B_1^{1,1} }\nF -> B_2.end\ncleave                    %-- release the copy of the copy\n{ A+B_1^{1} , B_1+B_2 , A^{1}+B_1^{1,1} }\n",
+     "report": {
+      "static": [],
+      "lines": [
+       [
+        "A , B_1+B_2+B_3",
+        true,
+        null
+       ],
+       [
+        "A+B_1^{1} , B_1+B_2+B_3",
+        true,
+        null
+       ],
+       [
+        "A+B_1^{1} , B_1+B_2+A^{1}+B_1^{1,1}",
+        true,
+        null
+       ],
+       [
+        "A+B_1^{1} , B_1+B_2 , A^{1}+B_1^{1,1}",
+        true,
+        null
+       ]
+      ],
+      "facts": [],
+      "ok": true
+     },
+     "final": [
+      "一丁丂七丄",
+      "七丄丅丆",
+      [
+       "一丁丂七丄"
+      ]
+     ]
+    }
+   },
+   "zp11_same": true,
+   "figure": "zp14_regrow.png"
+  },
+  {
+   "title": "twocopy(A, B)  (illustrative, not an observed reaction)",
+   "stages": {
+    "Stage 1 (specification)": {
+     "text": "\n{ A , B_1+B_2 }\n{ A , B_1+B_2+B_2^{1,1} , B_1^{2}+B_2^{2} , B_1^{1}+B_2^{1} }\n",
+     "assertions_only": true,
+     "ok": true
+    },
+    "Stage 2 (actions)": {
+     "text": "\n{ req: B.bind = B.start }\n{ A , B_1+B_2 }\nF -> A.end\nW -> F\ntoggle R\n{ sem: R @ B.bind }\ncopy to B_2.end           %-- the first copy of B\n{ A+B_1^{1}+B_2^{1} , B_1+B_2 }\nR -> B_1.start\ncopy to B_2.end           %-- the second copy of B, after the first\n{ A+B_1^{1}+B_2^{1}+B_1^{2}+B_2^{2} , B_1+B_2 }\nF -> B_1^{2}.start\ncleave                    %-- release the second copy\n{ A+B_1^{1}+B_2^{1} , B_1+B_2 , B_1^{2}+B_2^{2} }\nW -> B_2.end\nR -> B_2^{1}.start\ncopy to B_2^{1}.end       %-- copy part of the first copy back onto B\n{ A+B_1^{1}+B_2^{1} , B_1+B_2+B_2^{1,1} , B_1^{2}+B_2^{2} }\nF -> B_1^{1}.start\ncleave                    %-- release the first copy\n{ A , B_1+B_2+B_2^{1,1} , B_1^{2}+B_2^{2} , B_1^{1}+B_2^{1} }\n",
+     "report": {
+      "static": [],
+      "lines": [
+       [
+        "A , B_1+B_2",
+        true,
+        null
+       ],
+       [
+        "A+B_1^{1}+B_2^{1} , B_1+B_2",
+        true,
+        null
+       ],
+       [
+        "A+B_1^{1}+B_2^{1}+B_1^{2}+B_2^{2} , B_1+B_2",
+        true,
+        null
+       ],
+       [
+        "A+B_1^{1}+B_2^{1} , B_1+B_2 , B_1^{2}+B_2^{2}",
+        true,
+        null
+       ],
+       [
+        "A+B_1^{1}+B_2^{1} , B_1+B_2+B_2^{1,1} , B_1^{2}+B_2^{2}",
+        true,
+        null
+       ],
+       [
+        "A , B_1+B_2+B_2^{1,1} , B_1^{2}+B_2^{2} , B_1^{1}+B_2^{1}",
+        true,
+        null
+       ]
+      ],
+      "facts": [
+       [
+        "req",
+        "B.bind = B.start",
+        true
+       ],
+       [
+        "sem",
+        "R @ B.bind",
+        true
+       ]
+      ],
+      "ok": true
+     },
+     "final": [
+      "一丁丂",
+      "七丄丅丆丅丆",
+      [
+       "七丄丅丆",
+       "七丄丅丆"
+      ]
+     ]
+    }
+   },
+   "figure": "zp14_twocopy.png"
+  },
+  {
+   "title": "autocopyoff-run(A, B)",
+   "stages": {
+    "Stage 1 (actions)": {
+     "text": "\n{ A_1+A_2 , B }\nW -> A_2.end\nR -> A_1.start\ncopy to A_2.end           %-- A copies itself onto its own end\n{ A_1+A_2+A_1^{1}+A_2^{1} , B }\ncopy to A_1^{1}.end       %-- and runs on, reading its own copy\n{ A_1+A_2+A_1^{1}+A_2^{1}+A_1^{1,1} , B }\nF -> A_1^{1}.start\ncleave\n{ A_1+A_2 , B , A_1^{1}+A_2^{1}+A_1^{1,1} }\n",
+     "report": {
+      "static": [],
+      "lines": [
+       [
+        "A_1+A_2 , B",
+        true,
+        null
+       ],
+       [
+        "A_1+A_2+A_1^{1}+A_2^{1} , B",
+        true,
+        null
+       ],
+       [
+        "A_1+A_2+A_1^{1}+A_2^{1}+A_1^{1,1} , B",
+        true,
+        null
+       ],
+       [
+        "A_1+A_2 , B , A_1^{1}+A_2^{1}+A_1^{1,1}",
+        true,
+        null
+       ]
+      ],
+      "facts": [],
+      "ok": true
+     },
+     "final": [
+      "一丁丂七",
+      "丄丅丆",
+      [
+       "一丁丂七一丁"
+      ]
+     ]
+    }
+   },
+   "zp11_same": true,
+   "figure": "zp14_autocopyoff_run.png"
+  }
+ ],
+ "static_example": [
+  "step 7 (cleave) is not followed by an SStr assertion"
+ ]
+}

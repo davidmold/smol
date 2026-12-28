@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 14: Assertions after every copy and cleave; copy-tree superscripts; sem: and req:</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 14: Assertions after every copy and cleave; copy-tree superscripts; sem: and req:</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 16:50 UTC</p>
+<blockquote>[2026-12-28 16:50 UTC · https://discord.com/channels/1580620165568012362/1585267267061678261/1587150822821863646] Susan Stepney: A few more tweaks to the syntax:
+
+i) A constraint on design plans, especially if big steps are done in one go, or when backward chaining from a reaction:
+every copy and cleave action must be followed by a SStr assertion, saying what has been/should be achieved by the copy/cleave (this formalises your earlier observation that it&#x27;s all just write/cut actions)
+Don&#x27;t enforce this in the syntax -- it can be static semantics
+
+ii) copies of copies, etc -- actually the whole copying process is a tree, so the comma list should show the path down the tree -- then the count is just the length of the comma list.
+```
+B --- B^1 --- B^1,1 --- B^1,1,1 ...   %-- each is a copy of the previous, so B^1,1 is the old B^c2
+   |- B^2 --- B^2,1 --- B^2,1,1 ...   %-- these are copies of the second copy of B
+   |       |  B^2,2 --- B^2,2,1 ...
+   |- B^3 ...
+```
+Check that this works as desired
+
+iii) Let&#x27;s augment facts with { sem: R @ B.bind }  -- established by the semantics, 
+and conditions with { req: B.bind = B.start } -- needs to be implemented in ZymeCode.
+Highlights the three cases, more readable than using different bracket styles.
+
+Given these changes, redo the copyoff plan and a more complicated one that exercises the new copy comma syntax -- show them in superscipt/subscript formatted style</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 16:50 UTC; reply 2026-12-28 16:53 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Every copy and cleave is followed by an SStr assertion (static semantics). Copy superscripts give the path down the copy tree (B^1, B^2, B^{1,1}), so the generation is the list's length. Facts are marked sem: and conditions req:. Checked with a small interpreter on copyoff (four stages), regrow, autocopyoff-run and an illustrative two-copy plan.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 14: assertions after every copy and cleave, copy-tree superscripts, sem: and req:</strong> (exploratory design work)</p>
+<p>All three tweaks work. I wrote a small interpreter for plans in the new syntax (<code>zp14_tree.py</code>). It follows every symbol's path down the copy tree and checks each assertion against the state.</p>
+<p><strong>i)</strong> It's a static check. A plan ending in a bare <code>cleave</code> is flagged: "step 7 (cleave) is not followed by an SStr assertion".</p>
+<p><strong>ii) The copy tree</strong> works as you intended:</p>
+<ul>
+<li>B¹ is the first copy of B, B² the second, and B¹˒¹ the first copy of B¹ (the old Bᶜ²).</li>
+<li>The generation is the length of the list, and the parent is the list minus its last number. I checked this for B¹, B¹˒¹ and B²˒¹˒¹.</li>
+<li>Children are numbered in order of creation over the whole reaction, products included, so every name is unique.</li>
+</ul>
+<p>Two things to note:</p>
+<ul>
+<li>Numbering is per atom, so one copy event can give mixed numbers. If B₂ is copied alone and then B₁+B₂ together, the second copy is B₁¹+B₂² (checked). Each name is still unique, but the copy event isn't obvious from the names.</li>
+<li>Without the c, a superscript can read like a power (B₁²). Keep the c (B^{c1,1}) if that worries you.</li>
+</ul>
+<p><strong>iii)</strong> {sem: R̂ @ B.bind} and {req: B.bind = B.start} are both checked: sem facts against the semantics, and req conditions on the test strings.</p>
+<p><strong>The worked plans</strong> (typeset images attached):</p>
+<ul>
+<li>copyoff(A, B), your four stages: {A , B} ⇒ {A+B¹ , B} ⇒ {A , B , B¹}, with req and sem in stage 4. The specification and design stages agree with the action stages' lines.</li>
+<li>regrow(A, B), a real design: {A , B₁+B₂+B₃} ⇒ {A+B₁¹ , B₁+B₂+B₃} ⇒ {A+B₁¹ , B₁+B₂+A¹+B₁¹˒¹} ⇒ {A+B₁¹ , B₁+B₂ , A¹+B₁¹˒¹}. B₁¹˒¹ is the copy of B₁'s copy.</li>
+<li>twocopy(A, B), illustrative and not an observed reaction. It makes two copies of B, releases the second, copies B₂¹ back onto B, then releases the first, ending at {A , B₁+B₂+B₂¹˒¹ , B₁²+B₂² , B₁¹+B₂¹}.</li>
+<li>autocopyoff-run(A, B): A copies itself and runs on into its own copy, giving A₁¹˒¹.</li>
+</ul>
+<p>Every SStr assertion matches the state, and every sem fact and req condition holds. The final strings equal those of the ZP11 designs copyoff, regrow and autocopyoff-run.</p>
+<p>Page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp14/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zp14_tree.py"><code>zp14_tree.py</code></a>, <a href="zp14_tree.json"><code>zp14_tree.json</code></a>, <a href="zp14_copyoff.png"><code>zp14_copyoff.png</code></a>, <a href="zp14_twocopy.png"><code>zp14_twocopy.png</code></a>, <a href="zp14_regrow.png"><code>zp14_regrow.png</code></a>, <a href="zp14_autocopyoff_run.png"><code>zp14_autocopyoff_run.png</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 14: assertions after every copy and cleave, copy-tree superscripts, sem: and req:</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work.</p>
+<ul>
+<li><strong>i) Static semantics, not syntax.</strong> Every copy and cleave must be followed at once by an SStr assertion saying
+  what it achieves.</li>
+<li><strong>ii) Copy names follow the copy tree.</strong> B¹ is the first copy of B and B² the second. B<sup>1,1</sup> is the first
+  copy of B¹ (the old Bᶜ²). The generation is the length of the list, and the parent is the list minus its last
+  number.</li>
+<li><strong>iii) Marked facts.</strong> <code>{sem: …}</code> is a fact established by the semantics, kept as a check. <code>{req: …}</code> is a
+  condition ZymeCode must make hold. A plain <code>{…}</code> is an SStr line.</li>
+</ul>
+<p>Checked by <code>zp14_tree.py</code>, a small interpreter for plans in the new syntax that follows every symbol's copy-tree
+path. It uses ZymePlan's action semantics as in <code>zymeplan_zp11.py</code>.</p>
+<ul>
+<li>Every SStr assertion in the four worked plans matches the state.</li>
+<li>Every sem: fact holds, and every req: condition holds on the test strings.</li>
+<li>The final strings equal those of the ZP11 designs copyoff, regrow and autocopyoff-run.</li>
+<li>Assertion-only stages (the specification and design stages) agree with the first and last lines of the actions
+  stage and keep their order.</li>
+<li>A plan ending in a bare cleave is flagged by the static check.</li>
+</ul>
+<p>Two points about the naming:</p>
+<ul>
+<li>Numbering is per atom, so one copy event can give mixed numbers. If B₂ is copied alone and then B₁ + B₂ together,
+  the second copy is B₁¹ + B₂² (checked).</li>
+<li>A superscript without the c can read like a power (B₁²).</li>
+</ul>
+<p><img src="zp14_copyoff.png" alt="copyoff(A, B), four stages, in the new syntax" style="max-width:100%"></p>
+<p><img src="zp14_twocopy.png" alt="twocopy(A, B): two copies of B and a copy of part of the first" style="max-width:100%"></p>
+<p><img src="zp14_regrow.png" alt="regrow(A, B) in the new syntax" style="max-width:100%"></p>
+<p><img src="zp14_autocopyoff_run.png" alt="autocopyoff-run(A, B) in the new syntax" style="max-width:100%"></p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp14_tree.py</code>.</p>
+</main></body></html>

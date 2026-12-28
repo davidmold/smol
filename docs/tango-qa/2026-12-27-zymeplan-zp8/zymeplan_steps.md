@@ -872,3 +872,34 @@ Susan, 28 Dec 2026, comments on ZP Step 12. Exploratory design work.
 - **The in-place copy needs no new action.** R → A.start ; W → A.start ; copy to A.end gives { Aᶜ¹ , B } in ZP11. It
   belongs only in a ZymeCode-level stage that mirrors the code (for example release's code copies A₃ over itself,
   giving A₁+A₂+A₃ᶜ¹), which matters for in vivo mutation.
+
+## ZP Step 14: assertions after every copy and cleave, copy-tree superscripts, sem: and req:
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- **i) Static semantics, not syntax.** Every copy and cleave must be followed at once by an SStr assertion saying
+  what it achieves.
+- **ii) Copy names follow the copy tree.** B¹ is the first copy of B and B² the second. B<sup>1,1</sup> is the first
+  copy of B¹ (the old Bᶜ²). The generation is the length of the list, and the parent is the list minus its last
+  number.
+- **iii) Marked facts.** `{sem: …}` is a fact established by the semantics, kept as a check. `{req: …}` is a
+  condition ZymeCode must make hold. A plain `{…}` is an SStr line.
+
+Checked by `zp14_tree.py`, a small interpreter for plans in the new syntax that follows every symbol's copy-tree
+path. It uses ZymePlan's action semantics as in `zymeplan_zp11.py`.
+- Every SStr assertion in the four worked plans matches the state.
+- Every sem: fact holds, and every req: condition holds on the test strings.
+- The final strings equal those of the ZP11 designs copyoff, regrow and autocopyoff-run.
+- Assertion-only stages (the specification and design stages) agree with the first and last lines of the actions
+  stage and keep their order.
+- A plan ending in a bare cleave is flagged by the static check.
+
+Two points about the naming:
+- Numbering is per atom, so one copy event can give mixed numbers. If B₂ is copied alone and then B₁ + B₂ together,
+  the second copy is B₁¹ + B₂² (checked).
+- A superscript without the c can read like a power (B₁²).
+
+<p><img src="zp14_copyoff.png" alt="copyoff(A, B), four stages, in the new syntax" style="max-width:100%"></p>
+<p><img src="zp14_twocopy.png" alt="twocopy(A, B): two copies of B and a copy of part of the first" style="max-width:100%"></p>
+<p><img src="zp14_regrow.png" alt="regrow(A, B) in the new syntax" style="max-width:100%"></p>
+<p><img src="zp14_autocopyoff_run.png" alt="autocopyoff-run(A, B) in the new syntax" style="max-width:100%"></p>
