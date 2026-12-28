@@ -1,0 +1,1047 @@
+{
+ "designs": [
+  {
+   "key": "copyoff",
+   "use": "copyoff(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A , B",
+    "A+B<sup>c1</sup> , B",
+    "A , B , B<sup>c1</sup>"
+   ],
+   "html_overall": "A ⋗ B → A , B , B<sup>c1</sup>",
+   "uni": [
+    "A , B",
+    "A+Bᶜ¹ , B",
+    "A , B , Bᶜ¹"
+   ],
+   "uni_overall": "A ⋗ B → A , B , Bᶜ¹",
+   "tex": [
+    "A , B",
+    "A+B^{c1} , B",
+    "A , B , B^{c1}"
+   ],
+   "tex_overall": "A ⋗ B → A , B , B^{c1}"
+  },
+  {
+   "key": "copyoffpart",
+   "use": "copyoffpart(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup>"
+   ],
+   "html_overall": "A ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup>",
+   "uni": [
+    "A , B₁+B₂+B₃",
+    "A+B₂ᶜ¹ , B₁+B₂+B₃",
+    "A , B₁+B₂+B₃ , B₂ᶜ¹"
+   ],
+   "uni_overall": "A ⋗ B₁+B₂+B₃ → A , B₁+B₂+B₃ , B₂ᶜ¹",
+   "tex": [
+    "A , B_1+B_2+B_3",
+    "A+B_2^{c1} , B_1+B_2+B_3",
+    "A , B_1+B_2+B_3 , B_2^{c1}"
+   ],
+   "tex_overall": "A ⋗ B_1+B_2+B_3 → A , B_1+B_2+B_3 , B_2^{c1}"
+  },
+  {
+   "key": "graft",
+   "use": "graft(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A , B<sub>1</sub>+B<sub>2</sub>",
+    "A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+    "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup>"
+   ],
+   "html_overall": "A ⋗ B<sub>1</sub>+B<sub>2</sub> → A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup>",
+   "uni": [
+    "A , B₁+B₂",
+    "A+B₁ᶜ¹+B₂ᶜ¹ , B₁+B₂",
+    "A+B₁ᶜ¹ , B₁+B₂ , B₂ᶜ¹"
+   ],
+   "uni_overall": "A ⋗ B₁+B₂ → A+B₁ᶜ¹ , B₁+B₂ , B₂ᶜ¹",
+   "tex": [
+    "A , B_1+B_2",
+    "A+B_1^{c1}+B_2^{c1} , B_1+B_2",
+    "A+B_1^{c1} , B_1+B_2 , B_2^{c1}"
+   ],
+   "tex_overall": "A ⋗ B_1+B_2 → A+B_1^{c1} , B_1+B_2 , B_2^{c1}"
+  },
+  {
+   "key": "spit2",
+   "use": "spit2(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>",
+   "uni": [
+    "A₁+A₂+A₃ , B₁+B₂",
+    "A₁+A₂+A₃+B₁ᶜ¹ , B₁+B₂",
+    "A₁+A₂+A₃+B₁ᶜ¹+A₂ᶜ¹ , B₁+B₂",
+    "A₁+A₂+A₃ , B₁+B₂ , B₁ᶜ¹+A₂ᶜ¹"
+   ],
+   "uni_overall": "A₁+A₂+A₃ ⋗ B₁+B₂ → A₁+A₂+A₃ , B₁+B₂ , B₁ᶜ¹+A₂ᶜ¹",
+   "tex": [
+    "A_1+A_2+A_3 , B_1+B_2",
+    "A_1+A_2+A_3+B_1^{c1} , B_1+B_2",
+    "A_1+A_2+A_3+B_1^{c1}+A_2^{c1} , B_1+B_2",
+    "A_1+A_2+A_3 , B_1+B_2 , B_1^{c1}+A_2^{c1}"
+   ],
+   "tex_overall": "A_1+A_2+A_3 ⋗ B_1+B_2 → A_1+A_2+A_3 , B_1+B_2 , B_1^{c1}+A_2^{c1}"
+  },
+  {
+   "key": "shedover",
+   "use": "shedover(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B",
+    "A<sub>1</sub>+B<sup>c1</sup>+A<sub>3</sub> , B",
+    "A<sub>1</sub> , B , B<sup>c1</sup>+A<sub>3</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B → A<sub>1</sub> , B , B<sup>c1</sup>+A<sub>3</sub>",
+   "uni": [
+    "A₁+A₂+A₃ , B",
+    "A₁+Bᶜ¹+A₃ , B",
+    "A₁ , B , Bᶜ¹+A₃"
+   ],
+   "uni_overall": "A₁+A₂+A₃ ⋗ B → A₁ , B , Bᶜ¹+A₃",
+   "tex": [
+    "A_1+A_2+A_3 , B",
+    "A_1+B^{c1}+A_3 , B",
+    "A_1 , B , B^{c1}+A_3"
+   ],
+   "tex_overall": "A_1+A_2+A_3 ⋗ B → A_1 , B , B^{c1}+A_3"
+  },
+  {
+   "key": "shedover-alt",
+   "use": "shedover(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B",
+    "A<sub>1</sub>+B<sup>c1</sup>+A<sub>3</sub> , B",
+    "A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>3</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B → A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>3</sub>",
+   "uni": [
+    "A₁+A₂+A₃ , B",
+    "A₁+Bᶜ¹+A₃ , B",
+    "A₁+Bᶜ¹ , B , A₃"
+   ],
+   "uni_overall": "A₁+A₂+A₃ ⋗ B → A₁+Bᶜ¹ , B , A₃",
+   "tex": [
+    "A_1+A_2+A_3 , B",
+    "A_1+B^{c1}+A_3 , B",
+    "A_1+B^{c1} , B , A_3"
+   ],
+   "tex_overall": "A_1+A_2+A_3 ⋗ B → A_1+B^{c1} , B , A_3"
+  },
+  {
+   "key": "pinch",
+   "use": "pinch(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup>",
+    "A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup>",
+   "uni": [
+    "A₁+A₂ , B₁+B₂+B₃",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂+B₃",
+    "A₁ , B₁+B₂+B₃ , A₂+B₁ᶜ¹",
+    "A₁+B₂ᶜ¹ , B₁+B₂+B₃ , A₂+B₁ᶜ¹"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B₁+B₂+B₃ → A₁+B₂ᶜ¹ , B₁+B₂+B₃ , A₂+B₁ᶜ¹",
+   "tex": [
+    "A_1+A_2 , B_1+B_2+B_3",
+    "A_1+A_2+B_1^{c1} , B_1+B_2+B_3",
+    "A_1 , B_1+B_2+B_3 , A_2+B_1^{c1}",
+    "A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1}"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1}"
+  },
+  {
+   "key": "donateshed",
+   "use": "donateshed(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub>+A<sub>2</sub> , B+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>",
+    "A<sub>1</sub> , B+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub> , B+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁+A₂ , B+A₁ᶜ¹+A₂ᶜ¹",
+    "A₁ , B+A₁ᶜ¹+A₂ᶜ¹ , A₂"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁ , B+A₁ᶜ¹+A₂ᶜ¹ , A₂",
+   "tex": [
+    "A_1+A_2 , B",
+    "A_1+A_2 , B+A_1^{c1}+A_2^{c1}",
+    "A_1 , B+A_1^{c1}+A_2^{c1} , A_2"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B → A_1 , B+A_1^{c1}+A_2^{c1} , A_2"
+  },
+  {
+   "key": "regrow-over-onto",
+   "use": "regrow-over-onto(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂+A₃ , B₁+B₂",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂+A₂ᶜ¹+B₁ᶜ²",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂+A₃ ⋗ B₁+B₂ → A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ²",
+   "tex": [
+    "A_1+A_2+A_3 , B_1+B_2",
+    "A_1+A_2+B_1^{c1} , B_1+B_2",
+    "A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2}",
+    "A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+   ],
+   "tex_overall": "A_1+A_2+A_3 ⋗ B_1+B_2 → A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+  },
+  {
+   "key": "regrow-all",
+   "use": "regrow-all(A, B)",
+   "source": "ZPA4 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ⊥ , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ⊥ , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂ , B₁+B₂",
+    "A₁+B₁ᶜ¹ , B₁+B₂",
+    "A₁+B₁ᶜ¹ , B₁+B₂+A₁ᶜ¹+B₁ᶜ²",
+    "A₁+B₁ᶜ¹ , ⊥ , B₁+B₂+A₁ᶜ¹+B₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B₁+B₂ → A₁+B₁ᶜ¹ , ⊥ , B₁+B₂+A₁ᶜ¹+B₁ᶜ²",
+   "tex": [
+    "A_1+A_2 , B_1+B_2",
+    "A_1+B_1^{c1} , B_1+B_2",
+    "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+    "A_1+B_1^{c1} , ⊥ , B_1+B_2+A_1^{c1}+B_1^{c2}"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B_1+B_2 → A_1+B_1^{c1} , ⊥ , B_1+B_2+A_1^{c1}+B_1^{c2}"
+  },
+  {
+   "key": "releaseall-A",
+   "use": "releaseall(A, B)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A , B",
+    "⊥ , B , A"
+   ],
+   "html_overall": "A ⋗ B → ⊥ , B , A",
+   "uni": [
+    "A , B",
+    "⊥ , B , A"
+   ],
+   "uni_overall": "A ⋗ B → ⊥ , B , A",
+   "tex": [
+    "A , B",
+    "⊥ , B , A"
+   ],
+   "tex_overall": "A ⋗ B → ⊥ , B , A"
+  },
+  {
+   "key": "releaseall-B",
+   "use": "releaseall(B, A)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A , B",
+    "A , ⊥ , B"
+   ],
+   "html_overall": "A ⋗ B → A , ⊥ , B",
+   "uni": [
+    "A , B",
+    "A , ⊥ , B"
+   ],
+   "uni_overall": "A ⋗ B → A , ⊥ , B",
+   "tex": [
+    "A , B",
+    "A , ⊥ , B"
+   ],
+   "tex_overall": "A ⋗ B → A , ⊥ , B"
+  },
+  {
+   "key": "release",
+   "use": "release(A, B)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub> , B , A<sub>2</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub> , B , A<sub>2</sub>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁ , B , A₂"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁ , B , A₂",
+   "tex": [
+    "A_1+A_2 , B",
+    "A_1 , B , A_2"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B → A_1 , B , A_2"
+  },
+  {
+   "key": "copyoff-BA",
+   "use": "copyoff(B, A)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A , B",
+    "A , B+A<sup>c1</sup>",
+    "A , B , A<sup>c1</sup>"
+   ],
+   "html_overall": "A ⋗ B → A , B , A<sup>c1</sup>",
+   "uni": [
+    "A , B",
+    "A , B+Aᶜ¹",
+    "A , B , Aᶜ¹"
+   ],
+   "uni_overall": "A ⋗ B → A , B , Aᶜ¹",
+   "tex": [
+    "A , B",
+    "A , B+A^{c1}",
+    "A , B , A^{c1}"
+   ],
+   "tex_overall": "A ⋗ B → A , B , A^{c1}"
+  },
+  {
+   "key": "retail-BA",
+   "use": "retail(B, A)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub> , B , A<sub>2</sub>",
+    "A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>2</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>2</sub>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁ , B , A₂",
+    "A₁+Bᶜ¹ , B , A₂"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁+Bᶜ¹ , B , A₂",
+   "tex": [
+    "A_1+A_2 , B",
+    "A_1 , B , A_2",
+    "A_1+B^{c1} , B , A_2"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B → A_1+B^{c1} , B , A_2"
+  },
+  {
+   "key": "regrow-over-onto-Z0",
+   "use": "regrow-over-onto(A, B)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂ , B₁+B₂",
+    "A₁+B₁ᶜ¹ , B₁+B₂",
+    "A₁+B₁ᶜ¹ , B₁+B₂+A₁ᶜ¹+B₁ᶜ²",
+    "A₁+B₁ᶜ¹ , B₁+B₂ , A₁ᶜ¹+B₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B₁+B₂ → A₁+B₁ᶜ¹ , B₁+B₂ , A₁ᶜ¹+B₁ᶜ²",
+   "tex": [
+    "A_1+A_2 , B_1+B_2",
+    "A_1+B_1^{c1} , B_1+B_2",
+    "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+    "A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B_1+B_2 → A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+  },
+  {
+   "key": "autocopyoff",
+   "use": "autocopyoff(A, B)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A , B",
+    "A+A<sup>c1</sup> , B",
+    "A , B , A<sup>c1</sup>"
+   ],
+   "html_overall": "A ⋗ B → A , B , A<sup>c1</sup>",
+   "uni": [
+    "A , B",
+    "A+Aᶜ¹ , B",
+    "A , B , Aᶜ¹"
+   ],
+   "uni_overall": "A ⋗ B → A , B , Aᶜ¹",
+   "tex": [
+    "A , B",
+    "A+A^{c1} , B",
+    "A , B , A^{c1}"
+   ],
+   "tex_overall": "A ⋗ B → A , B , A^{c1}"
+  },
+  {
+   "key": "autocopyoff-run",
+   "use": "autocopyoff-run(A, B)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B",
+    "A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁+A₂+A₁ᶜ¹+A₂ᶜ¹ , B",
+    "A₁+A₂+A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² , B",
+    "A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ²",
+   "tex": [
+    "A_1+A_2 , B",
+    "A_1+A_2+A_1^{c1}+A_2^{c1} , B",
+    "A_1+A_2+A_1^{c1}+A_2^{c1}+A_1^{c2} , B",
+    "A_1+A_2 , B , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B → A_1+A_2 , B , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+  },
+  {
+   "key": "autocopyoff-over",
+   "use": "autocopyoff-over(A, B)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B",
+    "A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B → A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂+A₃ , B",
+    "A₁+A₂+A₁ᶜ¹+A₂ᶜ¹ , B",
+    "A₁+A₂+A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² , B",
+    "A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂+A₃ ⋗ B → A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ²",
+   "tex": [
+    "A_1+A_2+A_3 , B",
+    "A_1+A_2+A_1^{c1}+A_2^{c1} , B",
+    "A_1+A_2+A_1^{c1}+A_2^{c1}+A_1^{c2} , B",
+    "A_1+A_2 , B , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+   ],
+   "tex_overall": "A_1+A_2+A_3 ⋗ B → A_1+A_2 , B , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+  },
+  {
+   "key": "autocopyoffpart",
+   "use": "autocopyoffpart(A, B)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+A<sub>2</sub><sup>c1</sup> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B , A<sub>2</sub><sup>c1</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B → A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B , A<sub>2</sub><sup>c1</sup>",
+   "uni": [
+    "A₁+A₂+A₃ , B",
+    "A₁+A₂+A₃+A₂ᶜ¹ , B",
+    "A₁+A₂+A₃ , B , A₂ᶜ¹"
+   ],
+   "uni_overall": "A₁+A₂+A₃ ⋗ B → A₁+A₂+A₃ , B , A₂ᶜ¹",
+   "tex": [
+    "A_1+A_2+A_3 , B",
+    "A_1+A_2+A_3+A_2^{c1} , B",
+    "A_1+A_2+A_3 , B , A_2^{c1}"
+   ],
+   "tex_overall": "A_1+A_2+A_3 ⋗ B → A_1+A_2+A_3 , B , A_2^{c1}"
+  },
+  {
+   "key": "autocopyoff-shed",
+   "use": "autocopyoff-shed(A, B)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B",
+    "A<sub>1</sub> , B , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub> , B , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁+A₂+A₁ᶜ¹+A₂ᶜ¹ , B",
+    "A₁ , B , A₂+A₁ᶜ¹+A₂ᶜ¹"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁ , B , A₂+A₁ᶜ¹+A₂ᶜ¹",
+   "tex": [
+    "A_1+A_2 , B",
+    "A_1+A_2+A_1^{c1}+A_2^{c1} , B",
+    "A_1 , B , A_2+A_1^{c1}+A_2^{c1}"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B → A_1 , B , A_2+A_1^{c1}+A_2^{c1}"
+  },
+  {
+   "key": "shed-regrow",
+   "use": "shed-regrow(A, B)",
+   "source": "ZPA5 SStr",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub> , B , A<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁ , B , A₂",
+    "A₁+A₁ᶜ¹ , B , A₂"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁+A₁ᶜ¹ , B , A₂",
+   "tex": [
+    "A_1+A_2 , B",
+    "A_1 , B , A_2",
+    "A_1+A_1^{c1} , B , A_2"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B → A_1+A_1^{c1} , B , A_2"
+  },
+  {
+   "key": "shed",
+   "use": "shed(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sup>c1</sup> , B",
+    "A<sub>1</sub> , B , A<sub>2</sub>+B<sup>c1</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub> , B , A<sub>2</sub>+B<sup>c1</sup>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁+A₂+Bᶜ¹ , B",
+    "A₁ , B , A₂+Bᶜ¹"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁ , B , A₂+Bᶜ¹",
+   "tex": [
+    "A_1+A_2 , B",
+    "A_1+A_2+B^{c1} , B",
+    "A_1 , B , A_2+B^{c1}"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B → A_1 , B , A_2+B^{c1}"
+  },
+  {
+   "key": "shedpart",
+   "use": "shedpart(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup>",
+   "uni": [
+    "A₁+A₂ , B₁+B₂",
+    "A₁+A₂+B₂ᶜ¹ , B₁+B₂",
+    "A₁ , B₁+B₂ , A₂+B₂ᶜ¹"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B₁+B₂ → A₁ , B₁+B₂ , A₂+B₂ᶜ¹",
+   "tex": [
+    "A_1+A_2 , B_1+B_2",
+    "A_1+A_2+B_2^{c1} , B_1+B_2",
+    "A_1 , B_1+B_2 , A_2+B_2^{c1}"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B_1+B_2 → A_1 , B_1+B_2 , A_2+B_2^{c1}"
+  },
+  {
+   "key": "shedall",
+   "use": "shedall(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A , B",
+    "A+B<sup>c1</sup> , B",
+    "⊥ , B , A+B<sup>c1</sup>"
+   ],
+   "html_overall": "A ⋗ B → ⊥ , B , A+B<sup>c1</sup>",
+   "uni": [
+    "A , B",
+    "A+Bᶜ¹ , B",
+    "⊥ , B , A+Bᶜ¹"
+   ],
+   "uni_overall": "A ⋗ B → ⊥ , B , A+Bᶜ¹",
+   "tex": [
+    "A , B",
+    "A+B^{c1} , B",
+    "⊥ , B , A+B^{c1}"
+   ],
+   "tex_overall": "A ⋗ B → ⊥ , B , A+B^{c1}"
+  },
+  {
+   "key": "retail",
+   "use": "retail(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A , B<sub>1</sub>+B<sub>2</sub>",
+    "A , B<sub>1</sub> , B<sub>2</sub>",
+    "A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub>"
+   ],
+   "html_overall": "A ⋗ B<sub>1</sub>+B<sub>2</sub> → A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub>",
+   "uni": [
+    "A , B₁+B₂",
+    "A , B₁ , B₂",
+    "A , B₁+Aᶜ¹ , B₂"
+   ],
+   "uni_overall": "A ⋗ B₁+B₂ → A , B₁+Aᶜ¹ , B₂",
+   "tex": [
+    "A , B_1+B_2",
+    "A , B_1 , B_2",
+    "A , B_1+A^{c1} , B_2"
+   ],
+   "tex_overall": "A ⋗ B_1+B_2 → A , B_1+A^{c1} , B_2"
+  },
+  {
+   "key": "retailpart",
+   "use": "retailpart(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub>",
+   "uni": [
+    "A₁+A₂ , B₁+B₂",
+    "A₁+A₂ , B₁ , B₂",
+    "A₁+A₂ , B₁+A₂ᶜ¹ , B₂"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂ᶜ¹ , B₂",
+   "tex": [
+    "A_1+A_2 , B_1+B_2",
+    "A_1+A_2 , B_1 , B_2",
+    "A_1+A_2 , B_1+A_2^{c1} , B_2"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B_1+B_2 → A_1+A_2 , B_1+A_2^{c1} , B_2"
+  },
+  {
+   "key": "retail2",
+   "use": "retail2(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A , B<sub>1</sub>+B<sub>2</sub>",
+    "A , B<sub>1</sub> , B<sub>2</sub>",
+    "A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub>",
+    "A , B<sub>1</sub> , B<sub>2</sub> , A<sup>c1</sup>"
+   ],
+   "html_overall": "A ⋗ B<sub>1</sub>+B<sub>2</sub> → A , B<sub>1</sub> , B<sub>2</sub> , A<sup>c1</sup>",
+   "uni": [
+    "A , B₁+B₂",
+    "A , B₁ , B₂",
+    "A , B₁+Aᶜ¹ , B₂",
+    "A , B₁ , B₂ , Aᶜ¹"
+   ],
+   "uni_overall": "A ⋗ B₁+B₂ → A , B₁ , B₂ , Aᶜ¹",
+   "tex": [
+    "A , B_1+B_2",
+    "A , B_1 , B_2",
+    "A , B_1+A^{c1} , B_2",
+    "A , B_1 , B_2 , A^{c1}"
+   ],
+   "tex_overall": "A ⋗ B_1+B_2 → A , B_1 , B_2 , A^{c1}"
+  },
+  {
+   "key": "retailpart2",
+   "use": "retailpart2(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub>",
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>3</sub>",
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>",
+   "uni": [
+    "A₁+A₂ , B₁+B₂+B₃",
+    "A₁+A₂ , B₁+B₂ , B₃",
+    "A₁+A₂ , B₁+B₂+A₂ᶜ¹ , B₃",
+    "A₁+A₂ , B₁ , B₃ , B₂+A₂ᶜ¹"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B₁+B₂+B₃ → A₁+A₂ , B₁ , B₃ , B₂+A₂ᶜ¹",
+   "tex": [
+    "A_1+A_2 , B_1+B_2+B_3",
+    "A_1+A_2 , B_1+B_2 , B_3",
+    "A_1+A_2 , B_1+B_2+A_2^{c1} , B_3",
+    "A_1+A_2 , B_1 , B_3 , B_2+A_2^{c1}"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+A_2 , B_1 , B_3 , B_2+A_2^{c1}"
+  },
+  {
+   "key": "regrow",
+   "use": "regrow(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A , B₁+B₂+B₃",
+    "A+B₁ᶜ¹ , B₁+B₂+B₃",
+    "A+B₁ᶜ¹ , B₁+B₂+Aᶜ¹+B₁ᶜ²",
+    "A+B₁ᶜ¹ , B₁+B₂ , Aᶜ¹+B₁ᶜ²"
+   ],
+   "uni_overall": "A ⋗ B₁+B₂+B₃ → A+B₁ᶜ¹ , B₁+B₂ , Aᶜ¹+B₁ᶜ²",
+   "tex": [
+    "A , B_1+B_2+B_3",
+    "A+B_1^{c1} , B_1+B_2+B_3",
+    "A+B_1^{c1} , B_1+B_2+A^{c1}+B_1^{c2}",
+    "A+B_1^{c1} , B_1+B_2 , A^{c1}+B_1^{c2}"
+   ],
+   "tex_overall": "A ⋗ B_1+B_2+B_3 → A+B_1^{c1} , B_1+B_2 , A^{c1}+B_1^{c2}"
+  },
+  {
+   "key": "regrow-onto",
+   "use": "regrow-onto(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A , B<sub>1</sub>+B<sub>2</sub>",
+    "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+    "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A ⋗ B<sub>1</sub>+B<sub>2</sub> → A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A , B₁+B₂",
+    "A+B₁ᶜ¹ , B₁+B₂",
+    "A+B₁ᶜ¹ , B₁+B₂+Aᶜ¹+B₁ᶜ²",
+    "A+B₁ᶜ¹ , B₁+B₂ , Aᶜ¹+B₁ᶜ²"
+   ],
+   "uni_overall": "A ⋗ B₁+B₂ → A+B₁ᶜ¹ , B₁+B₂ , Aᶜ¹+B₁ᶜ²",
+   "tex": [
+    "A , B_1+B_2",
+    "A+B_1^{c1} , B_1+B_2",
+    "A+B_1^{c1} , B_1+B_2+A^{c1}+B_1^{c2}",
+    "A+B_1^{c1} , B_1+B_2 , A^{c1}+B_1^{c2}"
+   ],
+   "tex_overall": "A ⋗ B_1+B_2 → A+B_1^{c1} , B_1+B_2 , A^{c1}+B_1^{c2}"
+  },
+  {
+   "key": "regrow-from",
+   "use": "regrow-from(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂ , B₁+B₂+B₃",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂+B₃",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂+A₂ᶜ¹+B₁ᶜ²",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B₁+B₂+B₃ → A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ²",
+   "tex": [
+    "A_1+A_2 , B_1+B_2+B_3",
+    "A_1+A_2+B_1^{c1} , B_1+B_2+B_3",
+    "A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2}",
+    "A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+   ],
+   "tex_overall": "A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+  },
+  {
+   "key": "regrow-over",
+   "use": "regrow-over(A, B)",
+   "source": "ZPA1 (new SStr)",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂+A₃ , B₁+B₂+B₃",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂+B₃",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂+A₂ᶜ¹+B₁ᶜ²",
+    "A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂+A₃ ⋗ B₁+B₂+B₃ → A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ²",
+   "tex": [
+    "A_1+A_2+A_3 , B_1+B_2+B_3",
+    "A_1+A_2+B_1^{c1} , B_1+B_2+B_3",
+    "A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2}",
+    "A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+   ],
+   "tex_overall": "A_1+A_2+A_3 ⋗ B_1+B_2+B_3 → A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+  }
+ ],
+ "code": [
+  {
+   "example": 3,
+   "design": "release(A, B)",
+   "founder": "orig",
+   "run": "W3_15",
+   "side1": "212666",
+   "side0": "212569",
+   "initiator": "A",
+   "lenA": 29,
+   "lenB": 19,
+   "identity_copies": 1,
+   "signature": "cut A@mid",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub><sup>c1</sup> , B",
+    "A<sub>1</sub> , B , A<sub>2</sub>+A<sub>3</sub><sup>c1</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B → A<sub>1</sub> , B , A<sub>2</sub>+A<sub>3</sub><sup>c1</sup>",
+   "uni": [
+    "A₁+A₂+A₃ , B",
+    "A₁+A₂+A₃ᶜ¹ , B",
+    "A₁ , B , A₂+A₃ᶜ¹"
+   ],
+   "uni_overall": "A₁+A₂+A₃ ⋗ B → A₁ , B , A₂+A₃ᶜ¹"
+  },
+  {
+   "example": 2,
+   "design": "releaseall(B, A)",
+   "founder": "orig",
+   "run": "W1_02",
+   "side1": "79172",
+   "side0": "79172",
+   "initiator": "A",
+   "lenA": 16,
+   "lenB": 16,
+   "identity_copies": 1,
+   "signature": "cut B@start",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B",
+    "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , ⊥ , B"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , ⊥ , B",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁ᶜ¹+A₂ , B",
+    "A₁ᶜ¹+A₂ , ⊥ , B"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁ᶜ¹+A₂ , ⊥ , B"
+  },
+  {
+   "example": 1,
+   "design": "releaseall(A, B)",
+   "founder": "orig",
+   "run": "W3_15",
+   "side1": "172942",
+   "side0": "172942",
+   "initiator": "A",
+   "lenA": 12,
+   "lenB": 12,
+   "identity_copies": 1,
+   "signature": "cut A@start",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B",
+    "⊥ , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → ⊥ , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁ᶜ¹+A₂ , B",
+    "⊥ , B , A₁ᶜ¹+A₂"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → ⊥ , B , A₁ᶜ¹+A₂"
+  },
+  {
+   "example": 6,
+   "design": "copyoff(B, A)",
+   "founder": "orig",
+   "run": "W1_13",
+   "side1": "436427",
+   "side0": "172151",
+   "initiator": "A",
+   "lenA": 43,
+   "lenB": 3,
+   "identity_copies": 0,
+   "signature": "wr A[start..end]->B.end ; cut B@oldend",
+   "html": [
+    "A , B",
+    "A , B+A<sup>c1</sup>",
+    "A , B , A<sup>c1</sup>"
+   ],
+   "html_overall": "A ⋗ B → A , B , A<sup>c1</sup>",
+   "uni": [
+    "A , B",
+    "A , B+Aᶜ¹",
+    "A , B , Aᶜ¹"
+   ],
+   "uni_overall": "A ⋗ B → A , B , Aᶜ¹"
+  },
+  {
+   "example": 7,
+   "design": "retail(B, A)",
+   "founder": "orig",
+   "run": "W1_13",
+   "side1": "75666",
+   "side0": "74876",
+   "initiator": "B",
+   "lenA": 30,
+   "lenB": 3,
+   "identity_copies": 0,
+   "signature": "cut A@mid ; wr B[start..end]->A.end",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub> , B , A<sub>2</sub>",
+    "A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>2</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>2</sub>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁ , B , A₂",
+    "A₁+Bᶜ¹ , B , A₂"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁+Bᶜ¹ , B , A₂"
+  },
+  {
+   "example": 4,
+   "design": "regrow-over-onto(A, B), Z empty",
+   "founder": "orig",
+   "run": "W1_14",
+   "side1": "413928",
+   "side0": "414113",
+   "initiator": "A",
+   "lenA": 36,
+   "lenB": 35,
+   "identity_copies": 0,
+   "signature": "wr B[start..mid 1]->A.last ; wr A[start..end]->B.end ; cut B@oldend",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+    "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂ , B₁+B₂",
+    "A₁+B₁ᶜ¹ , B₁+B₂",
+    "A₁+B₁ᶜ¹ , B₁+B₂+A₁ᶜ¹+B₁ᶜ²",
+    "A₁+B₁ᶜ¹ , B₁+B₂ , A₁ᶜ¹+B₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B₁+B₂ → A₁+B₁ᶜ¹ , B₁+B₂ , A₁ᶜ¹+B₁ᶜ²"
+  },
+  {
+   "example": 8,
+   "design": "autocopyoff(A, B)",
+   "founder": "sr4",
+   "run": "W1_03",
+   "side1": "243512",
+   "side0": "243512",
+   "initiator": "A",
+   "lenA": 45,
+   "lenB": 45,
+   "identity_copies": 0,
+   "signature": "wr A[start..end]->A.end ; cut A@oldend",
+   "html": [
+    "A , B",
+    "A+A<sup>c1</sup> , B",
+    "A , B , A<sup>c1</sup>"
+   ],
+   "html_overall": "A ⋗ B → A , B , A<sup>c1</sup>",
+   "uni": [
+    "A , B",
+    "A+Aᶜ¹ , B",
+    "A , B , Aᶜ¹"
+   ],
+   "uni_overall": "A ⋗ B → A , B , Aᶜ¹"
+  },
+  {
+   "example": 9,
+   "design": "autocopyoff-run(A, B)",
+   "founder": "sr4",
+   "run": "W3_11",
+   "side1": "375891",
+   "side0": "375891",
+   "initiator": "A",
+   "lenA": 44,
+   "lenB": 44,
+   "identity_copies": 0,
+   "signature": "wr A[start..end+]->A.end ; cut A@oldend",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B",
+    "A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁+A₂+A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² , B",
+    "A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ²"
+  },
+  {
+   "example": 10,
+   "design": "autocopyoff-over(A, B)",
+   "founder": "sr4",
+   "run": "W3_02",
+   "side1": "151116",
+   "side0": "159113",
+   "initiator": "A",
+   "lenA": 45,
+   "lenB": 44,
+   "identity_copies": 0,
+   "signature": "wr A[start..end]->A.last ; cut A@incopy",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B",
+    "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B",
+    "A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B → A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>",
+   "uni": [
+    "A₁+A₂+A₃ , B",
+    "A₁+A₂+A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² , B",
+    "A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ²"
+   ],
+   "uni_overall": "A₁+A₂+A₃ ⋗ B → A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ²"
+  },
+  {
+   "example": 14,
+   "design": "shed-regrow(A, B)",
+   "founder": "sr4",
+   "run": "W1_13",
+   "side1": "1030513",
+   "side0": "1030513",
+   "initiator": "A",
+   "lenA": 84,
+   "lenB": 84,
+   "identity_copies": 0,
+   "signature": "cut A@mid ; wr A[start..end]->A.end",
+   "html": [
+    "A<sub>1</sub>+A<sub>2</sub> , B",
+    "A<sub>1</sub> , B , A<sub>2</sub>",
+    "A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub>"
+   ],
+   "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub>",
+   "uni": [
+    "A₁+A₂ , B",
+    "A₁ , B , A₂",
+    "A₁+A₁ᶜ¹ , B , A₂"
+   ],
+   "uni_overall": "A₁+A₂ ⋗ B → A₁+A₁ᶜ¹ , B , A₂"
+  }
+ ]
+}

@@ -23,14 +23,36 @@ A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}
 A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}
 
 Show a few examples of this syntax used to describe the SStr diagrams.</blockquote>
+<p class="when">Posted 2026-12-28 11:32 UTC</p>
+<blockquote>Susan Stepney: Carrying on with this example, 
+5. Empty string: use &quot;bottom&quot;, $\bot$, for the empty string, following S&amp;H2021, and in ZymeSpec
+https://davidmold.github.io/smol/tango-qa/2026-12-26-zymespec-step13/
+
+6. You previously asked: &quot;5. One convention to decide. The textual form drops in-place identity copies, where a strand&#x27;s own symbols are written back where they are, as the signature and the designs do. The ZPA5 ZymeTrack diagrams draw them as copies. For example, in zt_release part of T is hatched because the code re-copies it onto itself before the cut. Should the ZymeTrack diagrams drop them too, or should the textual form keep them?&quot;
+
+Keep the fact there is a copy in both ZymeTrack and the textual form -- overwriting is important to know, because of in vivo mutation.
+
+3. Drop the nested indices idea -- use just a single subscript -- the full decomposition is to be included in the original line if needed.
+
+4. Don&#x27;t use an index if there is no subdivision: eg, only use A_1 if there is also an A_2, etc.
+So copyoff becomes
+A , B
+A_+B^{c1} , B
+A , B , B^{c1}
+overall: A .&gt; B -&gt; A , B , B^{c1}
+etc
+
+Redo the examples, showing only the typeset form.</blockquote>
 <h2>Discord messages</h2>
 <p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
 <ul>
-<li>Prompt 2026-12-28 11:09 UTC; reply 2026-12-28 11:09 UTC</li>
+<li>Prompt 2026-12-28 11:09 UTC; reply 2026-12-28 11:12 UTC</li>
+<li>Prompt 2026-12-28 11:32 UTC; reply 2026-12-28 11:32 UTC</li>
 </ul>
 <h2>Overview</h2>
 <p>Susan's refined syntax (numbered atoms X_i, nested X_{i,j}, copies X^{c1}, + for concatenation) applied to all 33 SStr design cases, typeset, with examples; choices for the empty strand and the overall form, and when nested indices are needed.</p>
 <h2>Full response</h2>
+<h3>Reply of 2026-12-28 11:12 UTC</h3>
 <p><strong>Using ZymePlan for analysis, ZPA Step 7: the refined textual form</strong></p>
 <p>All exploratory. Script: <code>analyses/zpa7_textual.py</code>, which renders the ZPA6 paths (<code>zpa6_textual.py</code>) in the new syntax.</p>
 <p><strong>Syntax as implemented</strong></p>
@@ -305,6 +327,131 @@ overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</su
 
 <p><strong>Files:</strong> <code>zpa7_textual.py</code>, <code>data/zpa7_textual.json</code>.</p>
 <p>Files sent with this reply (copies, as they are now): <a href="zpa7_textual.py"><code>zpa7_textual.py</code></a>, <a href="zpa7_textual.json"><code>zpa7_textual.json</code></a>.</p>
+<h3>Reply of 2026-12-28 11:32 UTC</h3>
+<p><strong>ZPA Step 7, follow-up: the textual form with your rulings</strong></p>
+<p>All exploratory. Script: <code>analyses/zpa7b_textual.py</code>.</p>
+<p><strong>Changes</strong></p>
+<ul>
+<li><strong>5.</strong> The empty string is ⊥.</li>
+<li><strong>6.</strong> In-place identity copies are now <strong>kept</strong>. A strand's symbols copied back onto themselves become copies (ᶜ¹) in place.</li>
+<li>The ZymeTrack diagrams already draw them this way, so they stay as they are.</li>
+<li>The ZymePlan designs leave identity copies out, so at design level nothing changes. At code level the form now shows them (section B).</li>
+<li>The action signature still drops them. It's a classifier, and they don't change the strings. I can change that if you want it to match.</li>
+<li><strong>3.</strong> No nested indices. There is one subscript, and the start line carries the full decomposition.</li>
+<li><strong>4.</strong> No index when a strand isn't divided. So <code>A</code>, not <code>A₁</code>, unless there is also an <code>A₂</code>. (Your copyoff line 2, <code>A_+B^{c1}</code>, I've read as <code>A+Bᶜ¹</code>.)</li>
+</ul>
+<p><strong>A. Design level (SStr cases)</strong></p>
+<p><i>copyoff(A, B), the founder's replicase</i><br>
+A , B<br>
+A+B<sup>c1</sup> , B<br>
+A , B , B<sup>c1</sup><br>
+overall: A ⋗ B → A , B , B<sup>c1</sup></p>
+
+<p><i>regrow-over-onto(A, B) with Z empty (your example)</i><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup></p>
+
+<p><i>autocopyoff-run(A, B)</i><br>
+A<sub>1</sub>+A<sub>2</sub> , B<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B<br>
+A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup></p>
+
+<p><i>pinch(A, B)</i><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup><br>
+A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup></p>
+
+<p><i>shedall(A, B): A destroyed</i><br>
+A , B<br>
+A+B<sup>c1</sup> , B<br>
+⊥ , B , A+B<sup>c1</sup><br>
+overall: A ⋗ B → ⊥ , B , A+B<sup>c1</sup></p>
+
+<p><i>retail2(A, B): two products</i><br>
+A , B<sub>1</sub>+B<sub>2</sub><br>
+A , B<sub>1</sub> , B<sub>2</sub><br>
+A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub><br>
+A , B<sub>1</sub> , B<sub>2</sub> , A<sup>c1</sup><br>
+overall: A ⋗ B<sub>1</sub>+B<sub>2</sub> → A , B<sub>1</sub> , B<sub>2</sub> , A<sup>c1</sup></p>
+
+<p><strong>B. Code level (ZPA5 in vivo examples re-run in vitro, identity copies kept)</strong></p>
+<p>Each replay ends with exactly smol's final strings and products. Rows are actions: a copy that runs straight on is one row, so autocopyoff-run has one copy row here against two in its SStr diagram.</p>
+<p><i>release(A, B)</i> — orig W3_15, |A| = 29, |B| = 19, A initiating; <b>1 identity copy</b><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub><sup>c1</sup> , B<br>
+A<sub>1</sub> , B , A<sub>2</sub>+A<sub>3</sub><sup>c1</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B → A<sub>1</sub> , B , A<sub>2</sub>+A<sub>3</sub><sup>c1</sup></p>
+
+<p><i>releaseall(B, A)</i> — orig W1_02, |A| = 16, |B| = 16, A initiating; <b>1 identity copy</b><br>
+A<sub>1</sub>+A<sub>2</sub> , B<br>
+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B<br>
+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , ⊥ , B<br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , ⊥ , B</p>
+
+<p><i>releaseall(A, B)</i> — orig W3_15, |A| = 12, |B| = 12, A initiating; <b>1 identity copy</b><br>
+A<sub>1</sub>+A<sub>2</sub> , B<br>
+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B<br>
+⊥ , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B → ⊥ , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub></p>
+
+<p><i>copyoff(B, A)</i> — orig W1_13, |A| = 43, |B| = 3, A initiating<br>
+A , B<br>
+A , B+A<sup>c1</sup><br>
+A , B , A<sup>c1</sup><br>
+overall: A ⋗ B → A , B , A<sup>c1</sup></p>
+
+<p><i>retail(B, A)</i> — orig W1_13, |A| = 30, |B| = 3, B initiating<br>
+A<sub>1</sub>+A<sub>2</sub> , B<br>
+A<sub>1</sub> , B , A<sub>2</sub><br>
+A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>2</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>2</sub></p>
+
+<p><i>regrow-over-onto(A, B), Z empty</i> — orig W1_14, |A| = 36, |B| = 35, A initiating<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup></p>
+
+<p><i>autocopyoff(A, B)</i> — sr4 W1_03, |A| = 45, |B| = 45, A initiating<br>
+A , B<br>
+A+A<sup>c1</sup> , B<br>
+A , B , A<sup>c1</sup><br>
+overall: A ⋗ B → A , B , A<sup>c1</sup></p>
+
+<p><i>autocopyoff-run(A, B)</i> — sr4 W3_11, |A| = 44, |B| = 44, A initiating<br>
+A<sub>1</sub>+A<sub>2</sub> , B<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B<br>
+A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup></p>
+
+<p><i>autocopyoff-over(A, B)</i> — sr4 W3_02, |A| = 45, |B| = 44, A initiating<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B<br>
+A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B → A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup></p>
+
+<p><i>shed-regrow(A, B)</i> — sr4 W1_13, |A| = 84, |B| = 84, A initiating<br>
+A<sub>1</sub>+A<sub>2</sub> , B<br>
+A<sub>1</sub> , B , A<sub>2</sub><br>
+A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B → A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub></p>
+
+<p><strong>What keeping identity copies shows.</strong> Three of the ten examples overwrite part of a strand with itself before the cut:</p>
+<ul>
+<li><strong>release(A, B)</strong> (orig W3_15) re-copies A's last 10 symbols (A₃) in place. The released piece is A₂+A₃ᶜ¹, partly a copy.</li>
+<li><strong>releaseall(A, B)</strong> and <strong>releaseall(B, A)</strong> each re-copy A's first symbol. So what looked like a pure "the pair comes apart" reaction leaves A₁ᶜ¹ in place of A₁. Under mutation on copy, that symbol could change.</li>
+</ul>
+<p>So with this ruling, the design-level and code-level forms of those designs no longer match. If you want them to, I can add the identity copy to the release designs in ZymePlan. For release, that would be <code>{Y = H + T, T = M + N} ; W -&gt; N.start ; R -&gt; N.start ; copy to N.end ; F -&gt; H.end ; cleave</code>. I think the frozen syntax allows this, but I haven't run it yet, and I'd check it against smol before adopting it.</p>
+<p><strong>Files:</strong> <code>zpa7b_textual.py</code>, <code>data/zpa7b_textual.json</code> (all 33 design cases and the 10 code examples, in HTML, Unicode and plain-text forms).</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zpa7b_textual.py"><code>zpa7b_textual.py</code></a>, <a href="zpa7b_textual.json"><code>zpa7b_textual.json</code></a>.</p>
 <h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
 <h2>ZPA Step 7: the refined textual form</h2>
 <ul>
@@ -315,7 +462,11 @@ overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</su
 <li>Nesting: with reaction-defined atoms none of the 33 cases needs <code>X_{i,j}</code> (rule tried: top level = atoms needed by
   start and final rows; nothing nests). Nesting is useful for design-part labels (example: regrow-over-onto, U =
   A_{2,2}).</li>
+<li><strong>Follow-up (rulings):</strong> ⊥ for the empty string; in-place identity copies kept (as copies, ᶜ¹) in the textual
+  form and ZymeTrack (overwriting matters under mutation); no nested indices; no index for an undivided strand
+  (<code>A</code>, not <code>A₁</code>). <code>zpa7b_textual.py</code> renders design cases and 10 code-level ZPA5 examples; release and both
+  releaseall examples contain an identity copy, which the ZymePlan designs leave out.</li>
 </ul>
 <h2>Scripts</h2>
-<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa7_textual.py</code>.</p>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa7_textual.py</code>, <code>analyses/zpa7b_textual.py</code>.</p>
 </main></body></html>
