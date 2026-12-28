@@ -4259,6 +4259,183 @@
     }
    ],
    "ok": true
+  },
+  {
+   "group": "ZP24 founder",
+   "name": "founder",
+   "kind": "definition",
+   "molecules": {
+    "A": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+    "B": "RRSSRRSSMLM"
+   },
+   "code": [
+    {
+     "text": "^B",
+     "why": "toggle R (it is already at B.start on B): copy B"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to A.end (search for A's end tag): for W"
+    },
+    {
+     "text": ">C",
+     "why": "W to F: copy B"
+    },
+    {
+     "text": "$=?>A",
+     "why": "copy B: loop to the end of B"
+    },
+    {
+     "text": "$TUV",
+     "why": "F to B^1.start (search for A's end tag): cleave"
+    },
+    {
+     "text": "%",
+     "why": "cleave A at B^1.start"
+    },
+    {
+     "text": "}",
+     "why": "end of the reaction"
+    }
+   ],
+   "tags": {
+    "A": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "A ⋗ B",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 56,
+     "steps_python": 56,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "RRSSRRSSMLM"
+      ],
+      "products": [
+       "RRSSRRSSMLM"
+      ]
+     }
+    }
+   ],
+   "others": [
+    {
+     "pair": "A with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 4,
+     "products": []
+    },
+    {
+     "pair": "B with A",
+     "bind": 1.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    },
+    {
+     "pair": "B with B",
+     "bind": 0.0,
+     "changed": false,
+     "steps": 12,
+     "products": []
+    }
+   ],
+   "ok": true
+  },
+  {
+   "group": "ZP24 founder",
+   "name": "founders",
+   "kind": "table",
+   "molecules": {
+    "FND": "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI"
+   },
+   "code": {
+    "FND": [
+     {
+      "text": "^B",
+      "why": "toggle R (it is already at FND'.start on FND'): copy FND'"
+     },
+     {
+      "text": "$TUV",
+      "why": "F to FND.end (search for FND's end tag): for W"
+     },
+     {
+      "text": ">C",
+      "why": "W to F: copy FND'"
+     },
+     {
+      "text": "$=?>A",
+      "why": "copy FND': loop to the end of FND'"
+     },
+     {
+      "text": "$TUV",
+      "why": "F to FND'^1.start (search for FND's end tag): cleave"
+     },
+     {
+      "text": "%",
+      "why": "cleave FND at FND'^1.start"
+     },
+     {
+      "text": "}",
+      "why": "end of the reaction"
+     }
+    ]
+   },
+   "tags": {
+    "FND:end": "GHI"
+   },
+   "notes": [],
+   "reps": 0,
+   "entries": [
+    {
+     "entry": "FND ⋗ FND",
+     "smol_ok": true,
+     "python_ok": true,
+     "same": true,
+     "steps_smol": 132,
+     "steps_python": 132,
+     "prob": 1.0,
+     "bind": 1.0,
+     "smol": {
+      "final": [
+       "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI"
+      ],
+      "products": [
+       "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI"
+      ],
+      "end": "unbound normally"
+     },
+     "want": {
+      "final": [
+       "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI",
+       "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI"
+      ],
+      "products": [
+       "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI"
+      ]
+     }
+    }
+   ],
+   "others": [],
+   "ok": true
   }
  ]
 }

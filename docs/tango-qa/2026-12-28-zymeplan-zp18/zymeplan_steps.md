@@ -1181,3 +1181,70 @@ Susan, 28 Dec 2026. Exploratory design work.
   - layout and LaTeX are unchanged for 46/46 plans;
   - ZymeCode still compiles 62/62;
   - in the browser, Susan's ZP22 case now shows the tag IMPLEMENTATION.
+
+## ZP Step 24: a founder plan
+
+Susan, 28 Dec 2026: "Write a plan that says A copies itself (like the founders do), in order to design a new
+founder". Exploratory design work.
+
+A Tango founder does not copy its own strand. It binds a second molecule of its own kind, copies that one, and
+releases the copy. So the plan is a table with one entry, a molecule reacting with itself, and the definition says
+what that reaction does (`zp24_founder.txt`, also in the editor's Plan menu):
+
+```
+founder ≜
+  { A , B }                    %-- A executes; B is another copy of the same molecule
+  { A , B , B^1 }              %-- A and B unchanged; the product is a copy of B, a new founder
+⊑ { A , B }
+  { A+B^1 , B }                %-- design: copy B onto the end of A
+  { A , B , B^1 }
+⊑ { req: B.bind = B.start }    %-- needed by toggle R; ZymeCode's binding must give it
+  { A , B }
+  F -> A.end                   %-- a search: the end of A
+  W -> F                       %-- W writes after A
+  toggle R                     %-- R to where it last was on B: B.bind
+  { sem: R @ B.bind }
+  copy                         %-- all of B
+  { A+B^1 , B }
+  F -> B^1.start               %-- where to cleave
+  cleave                       %-- release the new founder
+  { A , B , B^1 }
+
+table founders
+  FND ⋗ FND ≜ founder
+end
+```
+
+`FND ⋗ FND` is what makes it a founder. Without the table, `founder` is just "A copies B" (it is copyoff).
+ZymePlan already accepts an entry whose two molecules are the same.
+
+**Compiling it.** The compiler now handles X ⋗ X.
+
+- **Binding site.** One molecule must bind a copy of itself. So its binding site is self-complementary,
+  `EEEEEERRRRRR`: the E half of one molecule pairs with the R half of the other.
+- **Offset binding.** That binding is offset by 6. The executor's pointers start inside its own site, which is not an
+  atom edge, so the compiler does not rely on them. The partner's pointers start at its start, which gives the
+  plan's `req: B.bind = B.start`. Either molecule may execute; they are the same, so the outcome is the same.
+- **Tags.** The two strands are the same string, so one tag serves both. A search for "the end of A" finds A's tag
+  before the copy's, which is what `F -> B^1.start` needs.
+
+The result is one 37-symbol molecule:
+
+FND = `EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI`
+
+Its code is the founder engine `^B $TUV >C $=?>A $TUV %`:
+
+- `^B`: R to the partner (at its start);
+- `$TUV >C`: W to the end of the executor (its tag `GHI`);
+- `$=?>A`: copy all of the partner;
+- `$TUV %`: cleave just after the executor's tag, which releases the copy.
+
+**In smol-react** (mutation off): FND with FND binds with P = 1.000 (alignment s1=0–6, s2=6–12, score 6). In 132
+steps it releases an exact copy of FND and leaves both molecules unchanged. This held with `--exact-p1` and over
+seeds; there are no stochastic tests in this code. 42/42 compiled plans now pass `zp21_test.py`.
+
+**Not yet tested.**
+
+- It is compiled for the default pointers (2222). Under the Tango POINTERS conditions, where some pointers cannot
+  change sides, `^B` may not reach the partner.
+- It has not been run on the grid, with mutation on copy.

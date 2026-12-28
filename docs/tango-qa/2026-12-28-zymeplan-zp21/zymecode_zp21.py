@@ -316,6 +316,7 @@ class Run:
 # complementary to the other (no stray binding) and no tag occurs where it should not.
 BIND = "EEFFEEFF"
 TAGL = "GHIJK"
+SELF_BIND = "EEEEEERRRRRR"   # binds a copy of itself: its E half pairs with the other's R half, at an offset of 6
 NULL_LABEL = "L"            # its complement Y is nowhere: a search for it matches nothing, so F goes to 0
 FILL = "LM"
 
@@ -355,8 +356,12 @@ def aname_base(k):
 class Stage:
     """Compile one final stage: returns ops (with symbolic parts), tag needs, the binding edges and notes."""
 
-    def __init__(self, sg, strands, where, tag_len=3):
+    def __init__(self, sg, strands, where, tag_len=3, self_pair=False):
+        """self_pair: X ⋗ X, the two strands are the same molecule (as when a Tango founder copies another
+        founder): one self-complementary binding site, which binds at an offset, so the executor's own binding
+        place is inside its site (no atom edge) and only the partner's is at its start."""
         self.sg, self.strands, self.where, self.tag_len = sg, strands, where, tag_len
+        self.self_pair = self_pair
         lines, iss, st = Z.run_stage(sg, strands, where)
         bad = [e for e in iss if e.kind in ("dynamic", "static", "syntax")]
         if bad:
@@ -388,13 +393,19 @@ class Stage:
         """A search to edge e of strand k: the tag at the end of the atom before e; check it is found first."""
         S = st.S[k]
         t = S[e - 1]
-        base = akey(t)
-        first = next(j for j, a in enumerate(S) if akey(a) == base)
+        base = self.canon(akey(t))
+        first = next(j for j, a in enumerate(S) if self.canon(akey(a)) == base)
         if first != e - 1:
             raise CompileError(f"{self.where}: a search for {Z.edge_name(st, k, e)} would stop first at "
                                f"{Z.aname(S[first])}.end (the same tag, copied); no tag can tell them apart")
         self.tagneed.setdefault(base, set()).add(use)
         return base
+
+    def canon(self, key):
+        """In an X ⋗ X pair both strands are the same string, so their atoms are the same text: one key."""
+        if self.self_pair and key[0] == self.strands[1]:
+            return (self.strands[0], key[1])
+        return key
 
     def place_F(self, st, k, e, why):
         if st.side["F"] == k and self.is_at(st, "F", k, e):
@@ -445,6 +456,14 @@ class Stage:
         # the binding sites: where a req: puts them, else at each strand's start
         for k in (0, 1):
             ast.bind[k] = pst.bind[k] if pst.bind[k] is not None else 0
+        if self.self_pair:
+            if pst.bind[0] is not None:
+                raise CompileError(f"{self.where}: a molecule binding itself binds at an offset, so the executor's "
+                                   f"own binding place is not an atom edge; a req: on {strands[0]}.bind cannot hold")
+            if pst.bind[1] not in (None, 0):
+                raise CompileError(f"{self.where}: a molecule binding itself is bound at its start; a req: putting "
+                                   f"{strands[1]}.bind elsewhere is not supported")
+            ast.bind[0] = None
         self.bind_edge = dict(ast.bind)
         if self.bind_edge[1] != 0 and self.bind_edge[0] == 0:
             # B binds inside: A's site must start at the same index, so it moves inside A's first atom
@@ -486,7 +505,7 @@ class Stage:
                     kind = "tagloop"
                     last = c["C"][-1]
                     base = akey(last)
-                    self.tagneed.setdefault(base, set()).add("stop")
+                    self.tagneed.setdefault(self.canon(base), set()).add("stop")
                     self.emit(("tagloop", base), f"{why}: loop until R reaches {aname_base(base)}'s end tag, "
                                                  f"then copy the tag (the span includes this code, so no fixed count)")
                 else:
@@ -766,17 +785,18 @@ def exact_prob(x, y, want, prune=1e-12, cap=50000):
     return good, lost, runs
 
 
-def check_run(x, y, expected):
-    """Run x initiating with y in the Python port and compare with the plan's final line."""
+def check_run(x, y, expected, same=False):
+    """Run x initiating with y in the Python port and compare with the plan's final line. same: x and y are the
+    same molecule, so it does not matter which of them executes."""
     r = Run(x, y)
     act, pas = r.final()
     want_a = expected[0] or "-"
     want_p = expected[1] or "-"
     got = dict(active="x" if r.x_active else "y", final=[act, pas], products=r.products, end=r.end,
                steps=r.steps, prob=r.prob, bind=r.bind, align=list(r.align[1:]), events=r.events[:20])
-    ok = r.x_active and act == want_a and pas == want_p and r.products == expected[2:]
+    ok = (r.x_active or same) and act == want_a and pas == want_p and r.products == expected[2:]
     if r.taken:                           # stochastic: the exact chance of the planned outcome
-        good, lost, runs = exact_prob(x, y, (True, want_a, want_p, tuple(expected[2:])))
+        good, lost, runs = exact_prob(x, y, (r.x_active if same else True, want_a, want_p, tuple(expected[2:])))
         got.update(prob=good, unexplored=lost, branches=runs)
     got.update(ok=ok, want=dict(final=[want_a, want_p], products=expected[2:]))
     return got
@@ -798,17 +818,22 @@ def compile_table(defs, name, tag_len=3):
     stages = {}
     for e in entries:
         ch = e["chain"][-1]
+        same = e["x"] == e["y"]
+        y2 = e["y"] + "'" if same else e["y"]       # X ⋗ X: the partner strand is named X' inside the compiler
         if ch["kind"] == "use":
             sg, params = _stage_of(ch["name"], defs)
-            sg = rename_stage(sg, dict(zip(params, [e["x"], e["y"]])))
+            sg = rename_stage(sg, dict(zip(params, [e["x"], y2])))
         else:
-            sg = rename_stage(ch, {"A": e["x"], "B": e["y"]})
-        stages[(e["x"], e["y"])] = Stage(sg, [e["x"], e["y"]], f"{e['x']} ⋗ {e['y']}", tag_len)
+            sg = rename_stage(ch, {"A": e["x"], "B": y2})
+        stages[(e["x"], e["y"])] = Stage(sg, [e["x"], y2], f"{e['x']} ⋗ {e['y']}", tag_len, self_pair=same)
     # each molecule's atoms: the role that divides it (if any)
     roles = {m: [] for m in mols}
     for (x, y), st in stages.items():
         roles[x].append((st, 0))
         roles[y].append((st, 1))
+    if any(x == y for x, y in stages) and len(stages) > 1:
+        raise CompileError(f"table {name}: a molecule that reacts with itself must be the table's only entry "
+                           "(its binding site binds itself); not supported with other entries yet")
     master = {}
     for m in mols:
         divided = [(st, k) for st, k in roles[m] if len(st.init_atoms(k)) > 1]
@@ -823,7 +848,8 @@ def compile_table(defs, name, tag_len=3):
         for base in st.tagneed:
             m = base[0]
             whole = len(st.init_atoms(0 if m == x else 1)) == 1
-            tag_need.append((m, ("END",) if whole else base))
+            m = m.rstrip("'")
+            tag_need.append((m, ("END",) if whole else (m, base[1])))
     tl = tags(len(set(tag_need)), tag_len)
     tagstr = {}
     for i, key in enumerate(sorted(set(tag_need), key=str)):
@@ -844,11 +870,16 @@ def compile_table(defs, name, tag_len=3):
     side = {}
     for (x, y) in stages:
         side.setdefault(x, 0)
+        if x == y:
+            continue
         side.setdefault(y, 1 - side[x])
         if side[y] == side[x]:
             raise CompileError(f"table {name}: {x} and {y} would need the same binding site; not supported")
     for m in mols:
         sites[m] = BIND if side[m] == 0 else comp(BIND)
+    for (x, y) in stages:
+        if x == y:
+            sites[x] = SELF_BIND
 
     def mol_parts(m, code):
         atoms = master[m]
@@ -870,7 +901,7 @@ def compile_table(defs, name, tag_len=3):
     def label_for(st, base):
         m = base[0]
         whole = len(st.init_atoms(0 if m == st.strands[0] else 1)) == 1
-        return comp(tagstr[(m, ("END",) if whole else base)])
+        return comp(tagstr[(m.rstrip("'"), ("END",) if whole else base)])
 
     for (x, y), st in stages.items():
         txt = []
@@ -895,12 +926,15 @@ def compile_table(defs, name, tag_len=3):
     for (x, y), st in stages.items():
         # the expected final line, from the plan, with each atom's text from the molecules
         atext = {}
-        for m in (x, y):
+        for m in dict.fromkeys((x, y)):
             for a, p in mol_parts(m, "".join(t for t, _ in codes.get(m, []))):
                 atext[akey(a)] = "".join(s for _, s in p)
             atext[(m, None)] = molecules[m]
+            atext[(m + "'", None)] = molecules[m]
+            for a, p in mol_parts(m, "".join(t for t, _ in codes.get(m, []))):
+                atext.setdefault((m + "'", a[1]), "".join(s for _, s in p))
         exp = ["".join(atext.get(akey(a), atext.get((a[0], None), "")) for a in ln) for ln in st.final_line]
-        checks[f"{x} ⋗ {y}"] = check_run(molecules[x], molecules[y], exp)
+        checks[f"{x} ⋗ {y}"] = check_run(molecules[x], molecules[y], exp, same=x == y)
     return dict(name=name, kind="table", molecules=molecules, parts=parts,
                 code={m: [dict(text=t, why=w) for t, w in c] for m, c in codes.items()},
                 tags={f"{m}:{'end' if k == ('END',) else aname_base(k)}": v for (m, k), v in tagstr.items()},

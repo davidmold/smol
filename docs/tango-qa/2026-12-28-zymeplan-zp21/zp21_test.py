@@ -20,7 +20,8 @@ import zymeplan_zp15 as Z  # noqa: E402
 REACT = "/home/davidmold/projects/smol/target/release/smol-react"
 OUT = os.path.join(HERE, "data", "zp21")
 NSEEDS = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
-FILES = [("worked examples", "zymeplan_examples_zp15.txt"), ("ZPA designs", "zp15_designs.txt")]
+FILES = [("worked examples", "zymeplan_examples_zp15.txt"), ("ZPA designs", "zp15_designs.txt"),
+         ("ZP24 founder", "zp24_founder.txt")]
 
 
 def react(mols, extra=()):
@@ -46,8 +47,8 @@ def react(mols, extra=()):
     return res
 
 
-def judge(r, x, want):
-    return (r["copier"] == x and [r["act"], r["pas"]] == want["final"] and r["products"] == want["products"])
+def judge(r, x, want, same=False):
+    return ((r["copier"] == x or same) and [r["act"], r["pas"]] == want["final"] and r["products"] == want["products"])
 
 
 def side_effects(mols, res, planned):
@@ -83,7 +84,7 @@ def run_one(group, text, name):
                reps=r.get("reps", 0), entries=[])
     for k, (x, y, py) in checks.items():
         sm = res[(x, y)]
-        ent = dict(entry=k, smol_ok=judge(sm, x, py["want"]), python_ok=py["ok"],
+        ent = dict(entry=k, smol_ok=judge(sm, x, py["want"], same=x == y), python_ok=py["ok"],
                    same=[sm["act"], sm["pas"]] == py["final"] and sm["products"] == py["products"],
                    steps_smol=sm["steps"], steps_python=py["steps"], prob=py["prob"], bind=sm["bind"],
                    smol=dict(final=[sm["act"], sm["pas"]], products=sm["products"], end=sm["end"]),

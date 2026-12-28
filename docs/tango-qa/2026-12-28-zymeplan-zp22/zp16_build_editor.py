@@ -75,6 +75,8 @@ if __name__ == "__main__":
     for name, ns in ex:
         plans.append(dict(group="Worked examples", name=name, text=HEAD + bundle(EX, ns)))
     plans.append(dict(group="Worked examples", name="all the worked examples (11 chains)", text=EX))
+    plans.append(dict(group="Worked examples", name="founder: copies another molecule of its kind (ZP Step 24)",
+                      text=HEAD + open(os.path.join(HERE, "zp24_founder.txt"), encoding="utf-8").read()))
     for n in ("regrow", "shedover", "autocopyoff-run", "retail", "regrow-over-onto", "release", "graft", "pinch",
               "spit2", "shed-regrow"):
         plans.append(dict(group="ZPA designs (specification ⊑ design ⊑ lowered)", name=n, text=HEAD + bundle(DES, [n])))

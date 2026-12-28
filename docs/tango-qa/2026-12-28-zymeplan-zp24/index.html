@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 24: A founder plan: a molecule that copies another of its kind</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 24: A founder plan: a molecule that copies another of its kind</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 22:29 UTC</p>
+<blockquote>[2026-12-28 22:29 UTC] Susan Stepney: Write a plan that says A copies itself (like the founders do) -- in order to design a new founder</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 22:29 UTC; reply 2026-12-28 22:31 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>A plan for a new founder: table founders, FND ⋗ FND ≜ founder, where founder copies its partner and releases the copy. The compiler now handles a molecule reacting with itself (a self-complementary binding site); the 37-symbol result copies itself exactly in smol-react.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 24: a founder plan, compiled and checked in smol-react.</strong> Exploratory.</p>
+<p>A Tango founder does not copy its own strand. It binds a second molecule of its own kind, copies that one, and releases the copy. So the plan is a one-entry table in which a molecule reacts with itself:</p>
+<pre><code>founder ≜
+  { A , B }                    %-- A executes; B is another copy of the same molecule
+  { A , B , B^1 }              %-- the product is a copy of B, a new founder
+⊑ { A , B }
+  { A+B^1 , B }
+  { A , B , B^1 }
+⊑ { req: B.bind = B.start }
+  { A , B }
+  F -&gt; A.end
+  W -&gt; F
+  toggle R
+  { sem: R @ B.bind }
+  copy
+  { A+B^1 , B }
+  F -&gt; B^1.start
+  cleave
+  { A , B , B^1 }
+
+table founders
+  FND ⋗ FND ≜ founder
+end
+</code></pre>
+<p><code>FND ⋗ FND</code> is what makes it a founder. On its own, <code>founder</code> is just copyoff. The checker accepts the table with no problems. It is in the editor's Plan menu as "founder".</p>
+<p><strong>Compiling.</strong> I extended the compiler to handle X ⋗ X:</p>
+<ul>
+<li>The molecule must bind a copy of itself, so it gets a self-complementary site, <code>EEEEEERRRRRR</code>. The E half of one molecule pairs with the R half of the other, at an offset of 6.</li>
+<li>Because of the offset, the partner is bound at its start, which is what the plan's <code>req: B.bind = B.start</code> needs.</li>
+<li>The executor's own binding place is inside its site, so the code never relies on it.</li>
+</ul>
+<p>Result: <strong>FND = <code>EEEEEERRRRRR^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHI</code></strong> (37 symbols). The code is the founder engine:</p>
+<ul>
+<li><code>^B</code> moves R to the partner;</li>
+<li><code>$TUV &gt;C</code> moves W to the executor's end;</li>
+<li><code>$=?&gt;A</code> copies the whole partner;</li>
+<li><code>$TUV %</code> cuts the copy off.</li>
+</ul>
+<p><strong>In the real smol-react:</strong> FND with FND binds with P = 1.000. In 132 steps it releases an exact FND and leaves both molecules unchanged. The code has no stochastic tests. All 42 compiled plans still pass.</p>
+<p><strong>Not yet tested:</strong></p>
+<ul>
+<li>It is compiled for the default POINTERS 2222. Under Tango conditions where R can't toggle, <code>^B</code> won't reach the partner.</li>
+<li>It hasn't been run on the grid, with mutation on copy.</li>
+</ul>
+<p>A short grid run on this machine would take a few minutes, if you'd like one.</p>
+<p>Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp24/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zp24_founder.txt"><code>zp24_founder.txt</code></a>, <a href="zymecode_zp21.py"><code>zymecode_zp21.py</code></a>, <a href="zp21_test.py"><code>zp21_test.py</code></a>, <a href="results.json"><code>results.json</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 24: a founder plan</h2>
+<p>Susan, 28 Dec 2026: "Write a plan that says A copies itself (like the founders do), in order to design a new
+founder". Exploratory design work.</p>
+<p>A Tango founder does not copy its own strand. It binds a second molecule of its own kind, copies that one, and
+releases the copy. So the plan is a table with one entry, a molecule reacting with itself, and the definition says
+what that reaction does (<code>zp24_founder.txt</code>, also in the editor's Plan menu):</p>
+<pre><code>founder ≜
+  { A , B }                    %-- A executes; B is another copy of the same molecule
+  { A , B , B^1 }              %-- A and B unchanged; the product is a copy of B, a new founder
+⊑ { A , B }
+  { A+B^1 , B }                %-- design: copy B onto the end of A
+  { A , B , B^1 }
+⊑ { req: B.bind = B.start }    %-- needed by toggle R; ZymeCode's binding must give it
+  { A , B }
+  F -&gt; A.end                   %-- a search: the end of A
+  W -&gt; F                       %-- W writes after A
+  toggle R                     %-- R to where it last was on B: B.bind
+  { sem: R @ B.bind }
+  copy                         %-- all of B
+  { A+B^1 , B }
+  F -&gt; B^1.start               %-- where to cleave
+  cleave                       %-- release the new founder
+  { A , B , B^1 }
+
+table founders
+  FND ⋗ FND ≜ founder
+end
+</code></pre>
+<p><code>FND ⋗ FND</code> is what makes it a founder. Without the table, <code>founder</code> is just "A copies B" (it is copyoff).
+ZymePlan already accepts an entry whose two molecules are the same.</p>
+<p><strong>Compiling it.</strong> The compiler now handles X ⋗ X.</p>
+<ul>
+<li><strong>Binding site.</strong> One molecule must bind a copy of itself. So its binding site is self-complementary,
+  <code>EEEEEERRRRRR</code>: the E half of one molecule pairs with the R half of the other.</li>
+<li><strong>Offset binding.</strong> That binding is offset by 6. The executor's pointers start inside its own site, which is not an
+  atom edge, so the compiler does not rely on them. The partner's pointers start at its start, which gives the
+  plan's <code>req: B.bind = B.start</code>. Either molecule may execute; they are the same, so the outcome is the same.</li>
+<li><strong>Tags.</strong> The two strands are the same string, so one tag serves both. A search for "the end of A" finds A's tag
+  before the copy's, which is what <code>F -&gt; B^1.start</code> needs.</li>
+</ul>
+<p>The result is one 37-symbol molecule:</p>
+<p>FND = <code>EEEEEERRRRRR^B$TUV&gt;C$=?&gt;A$TUV%}LMLGHI</code></p>
+<p>Its code is the founder engine <code>^B $TUV &gt;C $=?&gt;A $TUV %</code>:</p>
+<ul>
+<li><code>^B</code>: R to the partner (at its start);</li>
+<li><code>$TUV &gt;C</code>: W to the end of the executor (its tag <code>GHI</code>);</li>
+<li><code>$=?&gt;A</code>: copy all of the partner;</li>
+<li><code>$TUV %</code>: cleave just after the executor's tag, which releases the copy.</li>
+</ul>
+<p><strong>In smol-react</strong> (mutation off): FND with FND binds with P = 1.000 (alignment s1=0–6, s2=6–12, score 6). In 132
+steps it releases an exact copy of FND and leaves both molecules unchanged. This held with <code>--exact-p1</code> and over
+seeds; there are no stochastic tests in this code. 42/42 compiled plans now pass <code>zp21_test.py</code>.</p>
+<p><strong>Not yet tested.</strong></p>
+<ul>
+<li>It is compiled for the default pointers (2222). Under the Tango POINTERS conditions, where some pointers cannot
+  change sides, <code>^B</code> may not reach the partner.</li>
+<li>It has not been run on the grid, with mutation on copy.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zymecode_zp21.py</code>, <code>analyses/zp21_test.py</code>.</p>
+</main></body></html>

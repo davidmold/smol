@@ -1,0 +1,24 @@
+-- founder (ZP Step 24; Susan Stepney, 28 Dec 2026; exploratory): a molecule that copies itself the way the Tango
+-- founders do. A founder does not copy its own strand: it binds a second molecule of its own kind and copies that
+-- one, so the product is a new founder. In the table, FND ⋗ FND says the two strands are the same molecule.
+founder ≜
+  { A , B }                    %-- A executes; B is another copy of the same molecule
+  { A , B , B^1 }              %-- A and B unchanged; the product is a copy of B, a new founder
+⊑ { A , B }
+  { A+B^1 , B }                %-- design: copy B onto the end of A
+  { A , B , B^1 }
+⊑ { req: B.bind = B.start }    %-- needed by toggle R; ZymeCode's binding must give it
+  { A , B }
+  F -> A.end                   %-- a search: the end of A
+  W -> F                       %-- W writes after A
+  toggle R                     %-- R to where it last was on B: B.bind
+  { sem: R @ B.bind }
+  copy                         %-- all of B
+  { A+B^1 , B }
+  F -> B^1.start               %-- where to cleave
+  cleave                       %-- release the new founder
+  { A , B , B^1 }
+
+table founders
+  FND ⋗ FND ≜ founder
+end
