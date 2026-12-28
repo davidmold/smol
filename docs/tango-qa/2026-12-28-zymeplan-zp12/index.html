@@ -1,0 +1,720 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 12: Plans with SStr lines as assertions: every plan recast</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 12: Plans with SStr lines as assertions: every plan recast</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 14:39 UTC</p>
+<blockquote>Susan Stepney: Returning to ZymePlan topic 4.  
+
+Step ZP12. Defining the SStr textual language is making me (slightly) rethink ZympPlan.
+Consider the following chain of refinements of copyoff(A,B) (%-- indicates a narrative comment),
+using SStr language for declarative assertions/pre-post conditions, and original ZymePlan actions
+
+Stage1 -- specification: stating beginning/end states
+{ A, B }        %-- establishes names of input strands
+{ A, B, B^c1 }    %-- postcondition, A,B unchanged, product is a copy of B
+
+Stage2 -- first design step: copy B onto strand A -- add an intermediate condition
+{ A, B }        
+{ A + B^c1 , B } %-- copy B onto end of A
+{ A, B, B^c1 }    
+
+Stage3 -- high level actions to establish intermediate and final assertions
+{ A, B }    
+W -&gt; A.end            %-- W where writing starts,
+R -&gt; B.start        %-- R where reading starts
+copy to B.end;        %-- how much to copy: all of B
+{ A + B^c1 , B } 
+F -&gt; B^c1.end        %-- where to cleave
+cleave                % cleave off the B copy
+{ A, B, B^c1 }    
+
+Stage4 -- lower level actions to implement high level W,R actions
+{ B.bind = B.start } %-- new precondition required by the toggle R command (part of ZymeCode design)
+{ A, B }    
+F -&gt; A.end            %-- implementable via a search
+W -&gt; F                %-- establishes W at A.end,
+toggle R            %-- establishes R at B.bind (from semantics of ZymeCode initialisation); need also requirement {B.bind = B.start}
+copy to B.end;        %-- how much to copy: all of B
+{ A + B^c1 , B } 
+F -&gt; B^c1.end        %-- where to cleave
+cleave                % cleave off the B copy
+{ A, B, B^c1 }    
+
+Consider all reaction plans so far.
+Can they all be cast in this form (assertions from the SStr format; actions as before, all string names refer to original state).
+For each reaction, show it in this form, along with any extra steps not expressible and an explanation of what more is needed.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 14:39 UTC; reply 2026-12-28 14:41 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Susan's proposal: SStr textual lines as the declarative assertions, ZymePlan actions between them, every name about the original state. All 41 chains so far (30 ZPA designs, the parasite pair, 7 constructs, Susan's copyoff chain) can be written so, given facts besides SStr lines (bind equalities, pointer facts), atoms for the parts a plan names (tags), and atom names for the 14 places ZP11 named by a strand as it is now. Susan's stage 3 cleave needs F at B^c1.start.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 12: every plan with SStr lines as its assertions</strong> (exploratory design work)</p>
+<p><strong>Short answer: yes.</strong> I recast all 41 chains (the 30 ZPA designs, the parasite pair, the 7 constructs and your copyoff chain). A script runs each plan, writes the SStr line before the first step and after every copy and cleave, and names every place by atoms of the original state. All 41 can be written in your form, but they need four things beyond SStr lines and the old actions.</p>
+<p><strong>1. Facts that aren't SStr lines.</strong> Place equalities ({B.bind = B.start}) and pointer facts ({R @ B.start}, {R on B}) are needed in 6 chains, including your stage 4. So an assertion is either an SStr line or a fact.</p>
+<p><strong>2. Atoms for parts the plan names.</strong> A tag the plan stops at or cuts after must be an atom even when the string picture wouldn't divide the strand. replicase copies all of B in one run, so SStr alone shows B, but the plan needs B = B₁ + B₂ with B₂ = OYHOB. Similarly, virulent and cut need WWRE as an atom.
+Since names refer to the original state, the atoms are fixed for the whole chain, so an abstract stage inherits the finer atoms. virulent's stage 1 becomes {A , B₁+B₂+B₃} F̂ → B₂.end ; cleave {A , B₁+B₂ , B₃}.</p>
+<p><strong>3. A strand name means the original strand.</strong> 14 places in 12 designs had used a strand as it is now and must be renamed by an atom. All could be renamed: every place is at the edge of an atom that appears once in the current line. There are two kinds:</p>
+<ul>
+<li>after a cleave, retail: {A , B₁ , B₂} Ŵ → B₁.end (it was B.end)</li>
+<li>after an extension, regrow: {A+B₁ᶜ¹ , B₁+B₂+B₃} Ŵ → B₃.start ; R̂ → A.start ; copy to B₁ᶜ¹.end (it was A.end, meaning A <em>now</em>, including the regrown B₁ᶜ¹)
+If you want "the end of B, whatever B is now" in generic plans, that needs its own notation. A bare <code>copy</code> already means it.</li>
+</ul>
+<p><strong>4. Splits become lines.</strong> ZP11's splits after a copy, such as {A = A + Bᶜ¹}, all agree with the SStr line, so they're dropped. A new gain is that products are now asserted; ZymePlan had no way to say what was released.</p>
+<p><strong>Your chain:</strong> in stage 3, <code>F̂ → Bᶜ¹.end ; cleave</code> releases nothing, because cleave releases what lies after F. On P16 ⋗ PAR, A ends as P16 + PAR with no product. It should be F̂ → Bᶜ¹.start (or A.end, the same place in that line). With that, stages 3 and 4 both give {A , B , Bᶜ¹}, and B.bind = B.start holds there.</p>
+<p><strong>Not arising yet, but would need more:</strong></p>
+<ul>
+<li>Two separate first copies of one atom would both be Xᶜ¹. Is ᶜᵏ a generation (copy of a copy, as in ZP11) or a copy count?</li>
+<li>A place on an empty strand ⊥.</li>
+<li>In-place identity copies (A₃ᶜ¹ at code level). A lower stage would need an explicit self-copy action.</li>
+</ul>
+<p>All 41 chains are listed in full on the page, with the renamed places marked: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp12/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zp12_cast.py"><code>zp12_cast.py</code></a>, <a href="zp12_cast.md"><code>zp12_cast.md</code></a>, <a href="zp12_cast.json"><code>zp12_cast.json</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>Every plan in Susan's form (from <code>analyses/zp12_cast.md</code>)</h2>
+<h2>ZP Step 12 listing: every plan in Susan's form</h2>
+<p>Generated by <code>zp12_cast.py</code> (exploratory design work). Each plan is written as SStr textual lines for the assertions
+and ZymePlan actions between them, every name referring to the original state. Lines come before the first step and
+after every copy and cleave. Each plan is run on the same strings as before: the ZPA designs on their schematic strings
+(every symbol distinct), the parasite pair, the constructs and Susan's chain on P16 and Par with smol's binding sites.</p>
+<ul>
+<li>Plans: 41 chains (Susan's copyoff chain: 2, ZPA designs: 30, parasite pair: 2, constructs: 7). All of them can be written this way.</li>
+<li>Places ZP11 named by a strand <em>as it is now</em> that had to be renamed by an atom: 14, in
+  12 designs (pinch, regrow, regrow-all, regrow-from, regrow-onto, regrow-over, regrow-over-onto, retail, retail2, retailpart, retailpart2, shed-regrow).
+  Marked in red below. Every one could be named: each place is an edge of an atom that appears once in the current line.</li>
+<li>Plans needing facts that are not SStr lines (marked in blue): 6 (P16 ⋗ PAR ≜ replicase; copyall; copyoff(A, B), Susan's stages 3-4, on P16 ⋗ PAR; copyoff(A, B), Susan's stages 3-4, schematic; cut; park).</li>
+<li>Plans whose atoms include a part the plan names but the SStr lines alone would not divide (a tag): 3
+  (P16 ⋗ PAR ≜ replicase, PAR ⋗ P16 ≜ virulent, cut).</li>
+<li>ZP11's splits of a changed strand (such as {A = A + B<sup>c1</sup>}) all agree with the SStr line after the copy,
+  so they are dropped.</li>
+<li>Susan's stage 3 as written, <code>F -&gt; B^{c1}.end ; cleave</code>, releases nothing on P16 ⋗ PAR (A ends as P16 + PAR, with
+  0 products), because cleave releases what lies after F. With <code>F -&gt; B^{c1}.start</code> both her
+  stages give the specification's final line.</li>
+</ul>
+<h3>Susan&#x27;s copyoff chain (2)</h3>
+<pre><b>copyoff(A, B), Susan&#x27;s stages 3-4, on P16 ⋗ PAR</b>
+Specification
+   { A , B }
+   { A , B , B<sup>c1</sup> }
+Stage 3
+   { A , B }
+   W → A.end
+   R → B.start
+   copy to B.end
+   { A+B<sup>c1</sup> , B }
+   F → B<sup>c1</sup>.start
+   cleave
+   { A , B , B<sup>c1</sup> }
+Stage 4
+   { A , B }
+   { B.bind = B.start }      <span style="color:#36a">%-- a fact, not an SStr line</span>
+   F → A.end
+   W → F
+   toggle R
+   copy to B.end
+   { A+B<sup>c1</sup> , B }
+   F → B<sup>c1</sup>.start
+   cleave
+   { A , B , B<sup>c1</sup> }</pre>
+<pre><b>copyoff(A, B), Susan&#x27;s stages 3-4, schematic</b>
+Specification
+   { A , B }
+   { A , B , B<sup>c1</sup> }
+Stage 3
+   { A , B }
+   W → A.end
+   R → B.start
+   copy to B.end
+   { A+B<sup>c1</sup> , B }
+   F → B<sup>c1</sup>.start
+   cleave
+   { A , B , B<sup>c1</sup> }
+Stage 4
+   { A , B }
+   { B.bind = B.start }      <span style="color:#36a">%-- a fact, not an SStr line</span>
+   F → A.end
+   W → F
+   toggle R
+   copy to B.end
+   { A+B<sup>c1</sup> , B }
+   F → B<sup>c1</sup>.start
+   cleave
+   { A , B , B<sup>c1</sup> }</pre>
+<h3>ZPA designs (30)</h3>
+<pre><b>copyoff(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B }
+   { A , B , B<sup>c1</sup> }
+Stage 1 (the plan)
+   { A , B }
+   W → A.end
+   R → B.start
+   copy to B.end
+   { A+B<sup>c1</sup> , B }
+   F → B<sup>c1</sup>.start
+   cleave
+   { A , B , B<sup>c1</sup> }</pre>
+<pre><b>shed(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   { A<sub>1</sub> , B , A<sub>2</sub>+B<sup>c1</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   W → A<sub>2</sub>.end
+   R → B.start
+   copy to B.end
+   { A<sub>1</sub>+A<sub>2</sub>+B<sup>c1</sup> , B }
+   F → A<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub> , B , A<sub>2</sub>+B<sup>c1</sup> }</pre>
+<pre><b>shedpart(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   { A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   W → A<sub>2</sub>.end
+   R → B<sub>2</sub>.start
+   copy to B<sub>2</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   F → A<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup> }</pre>
+<pre><b>shedall(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B }
+   { ⊥ , B , A+B<sup>c1</sup> }
+Stage 1 (the plan)
+   { A , B }
+   W → A.end
+   R → B.start
+   copy to B.end
+   { A+B<sup>c1</sup> , B }
+   F → A.start
+   cleave
+   { ⊥ , B , A+B<sup>c1</sup> }</pre>
+<pre><b>retail(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   { A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub> }
+Stage 1 (the plan)
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   F → B<sub>1</sub>.end
+   cleave
+   { A , B<sub>1</sub> , B<sub>2</sub> }
+   W → B<sub>1</sub>.end      <span style="color:#a33">%-- ZP11 wrote W → B.end, the strand as it is now</span>
+   R → A.start
+   copy to A.end
+   { A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub> }</pre>
+<pre><b>retailpart(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   F → B<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>2</sub> }
+   W → B<sub>1</sub>.end      <span style="color:#a33">%-- ZP11 wrote W → B.end, the strand as it is now</span>
+   R → A<sub>2</sub>.start
+   copy to A<sub>2</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub> }</pre>
+<pre><b>retail2(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   { A , B<sub>1</sub> , B<sub>2</sub> , A<sup>c1</sup> }
+Stage 1 (the plan)
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   F → B<sub>1</sub>.end
+   cleave
+   { A , B<sub>1</sub> , B<sub>2</sub> }
+   W → B<sub>1</sub>.end      <span style="color:#a33">%-- ZP11 wrote W → B.end, the strand as it is now</span>
+   R → A.start
+   copy to A.end
+   { A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub> }
+   F → B<sub>1</sub>.end
+   cleave
+   { A , B<sub>1</sub> , B<sub>2</sub> , A<sup>c1</sup> }</pre>
+<pre><b>retailpart2(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   F → B<sub>2</sub>.end
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }
+   W → B<sub>2</sub>.end      <span style="color:#a33">%-- ZP11 wrote W → B.end, the strand as it is now</span>
+   R → A<sub>2</sub>.start
+   copy to A<sub>2</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>3</sub> }
+   F → B<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup> }</pre>
+<pre><b>regrow(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+Stage 1 (the plan)
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   W → A.end
+   R → B<sub>1</sub>.start
+   copy to B<sub>1</sub>.end
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   W → B<sub>3</sub>.start
+   R → A.start
+   copy to B<sub>1</sub><sup>c1</sup>.end      <span style="color:#a33">%-- ZP11 wrote copy to A.end, the strand as it is now</span>
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+   F → B<sub>2</sub>.end
+   cleave
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }</pre>
+<pre><b>regrow-onto(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+Stage 1 (the plan)
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   W → A.end
+   R → B<sub>1</sub>.start
+   copy to B<sub>1</sub>.end
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   W → B<sub>2</sub>.end
+   R → A.start
+   copy to B<sub>1</sub><sup>c1</sup>.end      <span style="color:#a33">%-- ZP11 wrote copy to A.end, the strand as it is now</span>
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+   F → B<sub>2</sub>.end
+   cleave
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }</pre>
+<pre><b>regrow-from(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   W → A<sub>2</sub>.end
+   R → B<sub>1</sub>.start
+   copy to B<sub>1</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   W → B<sub>3</sub>.start
+   R → A<sub>1</sub>.end
+   copy to B<sub>1</sub><sup>c1</sup>.end      <span style="color:#a33">%-- ZP11 wrote copy to A.end, the strand as it is now</span>
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+   F → B<sub>2</sub>.end
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }</pre>
+<pre><b>regrow-over(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   W → A<sub>3</sub>.start
+   R → B<sub>1</sub>.start
+   copy to B<sub>1</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   W → B<sub>3</sub>.start
+   R → A<sub>1</sub>.end
+   copy to B<sub>1</sub><sup>c1</sup>.end      <span style="color:#a33">%-- ZP11 wrote copy to A.end, the strand as it is now</span>
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+   F → B<sub>2</sub>.end
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }</pre>
+<pre><b>inert</b>
+Specification
+   { A , B }
+   { A , B }
+Stage 1 (the plan)
+   { A , B }
+   skip</pre>
+<pre><b>copyoffpart(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup> }
+Stage 1 (the plan)
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   W → A.end
+   R → B<sub>2</sub>.start
+   copy to B<sub>2</sub>.end
+   { A+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   F → B<sub>2</sub><sup>c1</sup>.start
+   cleave
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup> }</pre>
+<pre><b>graft(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup> }
+Stage 1 (the plan)
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   W → A.end
+   R → B<sub>1</sub>.start
+   copy to B<sub>2</sub>.end
+   { A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   F → B<sub>2</sub><sup>c1</sup>.start
+   cleave
+   { A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup> }</pre>
+<pre><b>spit2(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   W → A<sub>3</sub>.end
+   R → B<sub>1</sub>.start
+   copy to B<sub>1</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   R → A<sub>2</sub>.start
+   copy to A<sub>2</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   F → B<sub>1</sub><sup>c1</sup>.start
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }</pre>
+<pre><b>shedover(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }
+   { A<sub>1</sub> , B , B<sup>c1</sup>+A<sub>3</sub> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }
+   W → A<sub>2</sub>.start
+   R → B.start
+   copy to B.end
+   { A<sub>1</sub>+B<sup>c1</sup>+A<sub>3</sub> , B }
+   F → A<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub> , B , B<sup>c1</sup>+A<sub>3</sub> }</pre>
+<pre><b>pinch(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   { A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   W → A<sub>2</sub>.end
+   R → B<sub>1</sub>.start
+   copy to B<sub>1</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   F → A<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> }
+   W → A<sub>1</sub>.end      <span style="color:#a33">%-- ZP11 wrote W → A.end, the strand as it is now</span>
+   R → B<sub>2</sub>.start
+   copy to B<sub>2</sub>.end
+   { A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> }</pre>
+<pre><b>donateshed(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   { A<sub>1</sub> , B+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   W → B.end
+   R → A<sub>1</sub>.start
+   copy to A<sub>2</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub> , B+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }
+   F → A<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub> , B+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub> }</pre>
+<pre><b>regrow-over-onto(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   W → A<sub>3</sub>.start
+   R → B<sub>1</sub>.start
+   copy to B<sub>1</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   W → B<sub>2</sub>.end
+   R → A<sub>1</sub>.end
+   copy to B<sub>1</sub><sup>c1</sup>.end      <span style="color:#a33">%-- ZP11 wrote copy to A.end, the strand as it is now</span>
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+   F → B<sub>2</sub>.end
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }</pre>
+<pre><b>regrow-all(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   { A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ⊥ , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }
+   W → A<sub>2</sub>.start
+   R → B<sub>1</sub>.start
+   copy to B<sub>1</sub>.end
+   { A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   W → B<sub>2</sub>.end
+   R → A<sub>1</sub>.start      <span style="color:#a33">%-- ZP11 wrote R → A.start, the strand as it is now</span>
+   copy to B<sub>1</sub><sup>c1</sup>.end      <span style="color:#a33">%-- ZP11 wrote copy to A.end, the strand as it is now</span>
+   { A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }
+   F → B<sub>1</sub>.start
+   cleave
+   { A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ⊥ , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }</pre>
+<pre><b>release(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   { A<sub>1</sub> , B , A<sub>2</sub> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   F → A<sub>1</sub>.start
+   F → A<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub> , B , A<sub>2</sub> }</pre>
+<pre><b>releaseall(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B }
+   { ⊥ , B , A }
+Stage 1 (the plan)
+   { A , B }
+   F → A.start
+   cleave
+   { ⊥ , B , A }</pre>
+<pre><b>autocopyoff(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A , B }
+   { A , B , A<sup>c1</sup> }
+Stage 1 (the plan)
+   { A , B }
+   W → A.end
+   R → A.start
+   copy to A.end
+   { A+A<sup>c1</sup> , B }
+   F → A<sup>c1</sup>.start
+   cleave
+   { A , B , A<sup>c1</sup> }</pre>
+<pre><b>autocopyoffpart(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B , A<sub>2</sub><sup>c1</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }
+   W → A<sub>3</sub>.end
+   R → A<sub>2</sub>.start
+   copy to A<sub>2</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+A<sub>2</sub><sup>c1</sup> , B }
+   F → A<sub>2</sub><sup>c1</sup>.start
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B , A<sub>2</sub><sup>c1</sup> }</pre>
+<pre><b>autocopyoff-run(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   { A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   W → A<sub>2</sub>.end
+   R → A<sub>1</sub>.start
+   copy to A<sub>2</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B }
+   copy to A<sub>1</sub><sup>c1</sup>.end
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B }
+   F → A<sub>1</sub><sup>c1</sup>.start
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> }</pre>
+<pre><b>autocopyoff-over(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }
+   { A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }
+   W → A<sub>3</sub>.start
+   R → A<sub>1</sub>.start
+   copy to A<sub>2</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B }
+   copy to A<sub>1</sub><sup>c1</sup>.end
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B }
+   F → A<sub>1</sub><sup>c1</sup>.start
+   cleave
+   { A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> }</pre>
+<pre><b>autocopyoff-shed(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   { A<sub>1</sub> , B , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   W → A<sub>2</sub>.end
+   R → A<sub>1</sub>.start
+   copy to A<sub>2</sub>.end
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B }
+   F → A<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub> , B , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }</pre>
+<pre><b>shed-regrow(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   { A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub> , B }
+   F → A<sub>1</sub>.end
+   cleave
+   { A<sub>1</sub> , B , A<sub>2</sub> }
+   W → A<sub>1</sub>.end      <span style="color:#a33">%-- ZP11 wrote W → A.end, the strand as it is now</span>
+   R → A<sub>1</sub>.start      <span style="color:#a33">%-- ZP11 wrote R → A.start, the strand as it is now</span>
+   copy to A<sub>1</sub>.end
+   { A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub> }</pre>
+<pre><b>shedover-keep(A, B)</b>   <i>parameters (Y, X) as (A, B)</i>
+Specification
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }
+   { A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>3</sub> }
+Stage 1 (the plan)
+   { A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }
+   W → A<sub>2</sub>.start
+   R → B.start
+   copy to B.end
+   { A<sub>1</sub>+B<sup>c1</sup>+A<sub>3</sub> , B }
+   F → B<sup>c1</sup>.end
+   cleave
+   { A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>3</sub> }</pre>
+<h3>parasite pair (2)</h3>
+<pre><b>P16 ⋗ PAR ≜ replicase</b>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }
+Stage 1
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   W → A.end
+   R → B<sub>1</sub>.start
+   copy to B<sub>2</sub>.end
+   { A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   F → B<sub>1</sub><sup>c1</sup>.start
+   cleave
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }
+Stage 2
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   W → A.end
+   R → B<sub>1</sub>.start
+   copy to B<sub>2</sub>.end
+   { A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   F → B<sub>1</sub><sup>c1</sup>.start
+   cleave
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }
+Stage 3
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   { B.bind = B<sub>1</sub>.start }      <span style="color:#36a">%-- a fact, not an SStr line</span>
+   F → A.end
+   W → F
+   toggle R
+   { R @ B<sub>1</sub>.start }      <span style="color:#36a">%-- a fact, not an SStr line</span>
+   copy to B<sub>2</sub>.end
+   { A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   F → B<sub>1</sub><sup>c1</sup>.start
+   cleave
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }</pre>
+<pre><b>PAR ⋗ P16 ≜ virulent</b>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }
+Stage 1
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   F → B<sub>2</sub>.end
+   cleave
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }
+Stage 2
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   F → B<sub>2</sub>.end
+   cleave
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }</pre>
+<h3>constructs (7)</h3>
+<pre><b>copyall</b>
+Specification
+   { A , B }
+   { A , B , B<sup>c1</sup> }
+Stage 1 (the plan)
+   { A , B }
+   R → B.start
+   W → A.end
+   { R on B }      <span style="color:#36a">%-- a fact, not an SStr line</span>
+   { W on A }      <span style="color:#36a">%-- a fact, not an SStr line</span>
+   copy
+   { A+B<sup>c1</sup> , B }
+   F → B<sup>c1</sup>.start
+   cleave
+   { A , B , B<sup>c1</sup> }</pre>
+<pre><b>copyback(A, B)</b>
+Specification
+   { A , B }
+   { A , B , A<sup>c1</sup> }
+Stage 1 (the plan)
+   { A , B }
+   W → B.end
+   R → A.start
+   copy to A.end
+   { A , B+A<sup>c1</sup> }
+   F → A<sup>c1</sup>.start
+   cleave
+   { A , B , A<sup>c1</sup> }</pre>
+<pre><b>copycut</b>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   { A , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>2</sub> }
+Stage 1 (the plan)
+   { A , B<sub>1</sub>+B<sub>2</sub> }
+   W → A.end
+   R → B<sub>1</sub>.start
+   copy to B<sub>2</sub>.end
+   { A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }
+   F → B<sub>1</sub><sup>c1</sup>.start
+   cleave
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }
+   F → B<sub>1</sub>.end
+   cleave
+   { A , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>2</sub> }</pre>
+<pre><b>cut</b>
+Specification
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }
+Stage 1
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   F → B<sub>2</sub>.end
+   cleave
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }
+Stage 2
+   { A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }
+   { B<sub>2</sub>.end = B<sub>3</sub>.start }      <span style="color:#36a">%-- a fact, not an SStr line</span>
+   F → B<sub>2</sub>.end
+   cleave
+   { A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }</pre>
+<pre><b>recopy</b>
+Specification
+   { A , B }
+   { A+B<sup>c1</sup> , B+B<sup>c2</sup> }
+Stage 1 (the plan)
+   { A , B }
+   W → A.end
+   R → B.start
+   copy to B.end
+   { A+B<sup>c1</sup> , B }
+   W → B.end
+   R → B<sup>c1</sup>.start
+   copy to B<sup>c1</sup>.end
+   { A+B<sup>c1</sup> , B+B<sup>c2</sup> }</pre>
+<pre><b>park</b>
+Specification
+   { A , B }
+   { A , B }
+Stage 1 (the plan)
+   { A , B }
+   F → B.end
+   R → F
+   { R @ B.end }      <span style="color:#36a">%-- a fact, not an SStr line</span>
+   F → A.start
+   toggle F
+   { F @ B.end }      <span style="color:#36a">%-- a fact, not an SStr line</span>
+   toggle F
+   { F @ A.start }      <span style="color:#36a">%-- a fact, not an SStr line</span></pre>
+<pre><b>mine(A)</b>
+Specification
+   { A , B }
+   { A , B , B<sup>c1</sup> }
+Stage 1 (the plan)
+   { A , B }
+   W → A.end
+   R → B.start
+   copy to B.end
+   { A+B<sup>c1</sup> , B }
+   F → B<sup>c1</sup>.start
+   cleave
+   { A , B , B<sup>c1</sup> }</pre>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp12_cast.py</code>.</p>
+</main></body></html>

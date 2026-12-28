@@ -1,0 +1,5882 @@
+{
+ "items": [
+  {
+   "label": "copyoff(A, B), Susan's stages 3-4, on P16 ⋗ PAR",
+   "source": "ZP12 message",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "W -> A.end ; R -> B.start ; copy to B.end ; {A = A + B^{c1}} ; F -> B^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B }",
+        "uni": "{ A+Bᶜ¹ , B }",
+        "html": "{ A+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B^{c1}.start",
+        "uni": "Bᶜ¹.start",
+        "html": "B<sup>c1</sup>.start"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B , B^{c1} }",
+        "uni": "{ A , B , Bᶜ¹ }",
+        "html": "{ A , B , B<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": null
+    },
+    {
+     "zp11": "{B.bind = B.start} ; F -> A.end ; W -> F ; toggle R ; copy to B.end ; {A = A + B^{c1}} ; F -> B^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "fact",
+       "B.bind = B.start"
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "W -> F",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "act",
+       "toggle R",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B }",
+        "uni": "{ A+Bᶜ¹ , B }",
+        "html": "{ A+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B^{c1}.start",
+        "uni": "Bᶜ¹.start",
+        "html": "B<sup>c1</sup>.start"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B , B^{c1} }",
+        "uni": "{ A , B , Bᶜ¹ }",
+        "html": "{ A , B , B<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "fact {B.bind = B.start}: not an SStr line, kept as a fact"
+     ],
+     "outcome": null
+    }
+   ],
+   "issues": [
+    "stage 2: fact {B.bind = B.start}: not an SStr line, kept as a fact"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A , B , B^{c1} }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A , B , Bᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A , B , B<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    },
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "Susan's copyoff chain",
+   "stage_offset": 2
+  },
+  {
+   "label": "copyoff(A, B), Susan's stages 3-4, schematic",
+   "source": "ZP12 message",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "W -> A.end ; R -> B.start ; copy to B.end ; {A = A + B^{c1}} ; F -> B^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B }",
+        "uni": "{ A+Bᶜ¹ , B }",
+        "html": "{ A+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B^{c1}.start",
+        "uni": "Bᶜ¹.start",
+        "html": "B<sup>c1</sup>.start"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B , B^{c1} }",
+        "uni": "{ A , B , Bᶜ¹ }",
+        "html": "{ A , B , B<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一二三",
+      "四五六",
+      [
+       "四五六"
+      ]
+     ]
+    },
+    {
+     "zp11": "{B.bind = B.start} ; F -> A.end ; W -> F ; toggle R ; copy to B.end ; {A = A + B^{c1}} ; F -> B^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "fact",
+       "B.bind = B.start"
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "W -> F",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "act",
+       "toggle R",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B }",
+        "uni": "{ A+Bᶜ¹ , B }",
+        "html": "{ A+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B^{c1}.start",
+        "uni": "Bᶜ¹.start",
+        "html": "B<sup>c1</sup>.start"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B , B^{c1} }",
+        "uni": "{ A , B , Bᶜ¹ }",
+        "html": "{ A , B , B<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "fact {B.bind = B.start}: not an SStr line, kept as a fact"
+     ],
+     "outcome": [
+      "一二三",
+      "四五六",
+      [
+       "四五六"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 2: fact {B.bind = B.start}: not an SStr line, kept as a fact"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A , B , B^{c1} }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A , B , Bᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A , B , B<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    },
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "Susan's copyoff chain",
+   "stage_offset": 2
+  },
+  {
+   "label": "copyoff(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "W -> Y.end ; R -> X.start ; copy to X.end ; {Y = Y + X^{c1}} ; F -> X^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B }",
+        "uni": "{ A+Bᶜ¹ , B }",
+        "html": "{ A+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B^{c1}.start",
+        "uni": "Bᶜ¹.start",
+        "html": "B<sup>c1</sup>.start"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B , B^{c1} }",
+        "uni": "{ A , B , Bᶜ¹ }",
+        "html": "{ A , B , B<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂七丄",
+      "丅丆万丈三",
+      [
+       "丅丆万丈三"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A , B , B^{c1} }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A , B , Bᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A , B , B<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "shed(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2} ; W -> Y.end ; R -> X.start ; copy to X.end ; F -> Y_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B }",
+        "uni": "{ A₁+A₂ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B^{c1} , B }",
+        "uni": "{ A₁+A₂+Bᶜ¹ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1 , B , A_2+B^{c1} }",
+        "uni": "{ A₁ , B , A₂+Bᶜ¹ }",
+        "html": "{ A<sub>1</sub> , B , A<sub>2</sub>+B<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁",
+      "丅丆万",
+      [
+       "丂七丄丅丆万"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B }",
+     "{ A_1 , B , A_2+B^{c1} }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B }",
+     "{ A₁ , B , A₂+Bᶜ¹ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B }",
+     "{ A<sub>1</sub> , B , A<sub>2</sub>+B<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "shedpart(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2, X = X_1 + X_2} ; W -> Y.end ; R -> X_2.start ; copy to X_2.end ; F -> Y_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1+B_2 }",
+        "uni": "{ A₁+A₂ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_2.start",
+        "uni": "B₂.start",
+        "html": "B<sub>2</sub>.start"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_2^{c1} , B_1+B_2 }",
+        "uni": "{ A₁+A₂+B₂ᶜ¹ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1 , B_1+B_2 , A_2+B_2^{c1} }",
+        "uni": "{ A₁ , B₁+B₂ , A₂+B₂ᶜ¹ }",
+        "html": "{ A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁",
+      "丅丆万丈三",
+      [
+       "丂七丄万丈三"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B_1+B_2 }",
+     "{ A_1 , B_1+B_2 , A_2+B_2^{c1} }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B₁+B₂ }",
+     "{ A₁ , B₁+B₂ , A₂+B₂ᶜ¹ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "shedall(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "W -> Y.end ; R -> X.start ; copy to X.end ; F -> Y.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B }",
+        "uni": "{ A+Bᶜ¹ , B }",
+        "html": "{ A+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A.start",
+        "uni": "A.start",
+        "html": "A.start"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ ⊥ , B , A+B^{c1} }",
+        "uni": "{ ⊥ , B , A+Bᶜ¹ }",
+        "html": "{ ⊥ , B , A+B<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "",
+      "丄丅丆",
+      [
+       "一丁丂七丄丅丆"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ ⊥ , B , A+B^{c1} }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ ⊥ , B , A+Bᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ ⊥ , B , A+B<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "retail(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{X = X_1 + X_2} ; F -> X_1.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 }",
+        "uni": "{ A , B₁+B₂ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1 , B_2 }",
+        "uni": "{ A , B₁ , B₂ }",
+        "html": "{ A , B<sub>1</sub> , B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "changed",
+       "B"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A.start",
+        "uni": "A.start",
+        "html": "A.start"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+A^{c1} , B_2 }",
+        "uni": "{ A , B₁+Aᶜ¹ , B₂ }",
+        "html": "{ A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub> }"
+       }
+      ]
+     ],
+     "issues": [
+      "W -> B.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1.end"
+     ],
+     "outcome": [
+      "一丁丂",
+      "七丄丅一丁丂",
+      [
+       "丆万"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: W -> B.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2 }",
+     "{ A , B_1+A^{c1} , B_2 }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂ }",
+     "{ A , B₁+Aᶜ¹ , B₂ }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "retailpart(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2, X = X_1 + X_2} ; F -> X_1.end ; cleave ; W -> X.end ; R -> Y_2.start ; copy to Y_2.end",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1+B_2 }",
+        "uni": "{ A₁+A₂ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1 , B_2 }",
+        "uni": "{ A₁+A₂ , B₁ , B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "changed",
+       "B"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_2.start",
+        "uni": "A₂.start",
+        "html": "A<sub>2</sub>.start"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1+A_2^{c1} , B_2 }",
+        "uni": "{ A₁+A₂ , B₁+A₂ᶜ¹ , B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub> }"
+       }
+      ]
+     ],
+     "issues": [
+      "W -> B.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1.end"
+     ],
+     "outcome": [
+      "一丁丂七丄",
+      "丅丆万丂七丄",
+      [
+       "丈三"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: W -> B.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B_1+B_2 }",
+     "{ A_1+A_2 , B_1+A_2^{c1} , B_2 }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B₁+B₂ }",
+     "{ A₁+A₂ , B₁+A₂ᶜ¹ , B₂ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "retail2(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{X = X_1 + X_2} ; F -> X_1.end ; cleave ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> X_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 }",
+        "uni": "{ A , B₁+B₂ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1 , B_2 }",
+        "uni": "{ A , B₁ , B₂ }",
+        "html": "{ A , B<sub>1</sub> , B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "changed",
+       "B"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A.start",
+        "uni": "A.start",
+        "html": "A.start"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+A^{c1} , B_2 }",
+        "uni": "{ A , B₁+Aᶜ¹ , B₂ }",
+        "html": "{ A , B<sub>1</sub>+A<sup>c1</sup> , B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1 , B_2 , A^{c1} }",
+        "uni": "{ A , B₁ , B₂ , Aᶜ¹ }",
+        "html": "{ A , B<sub>1</sub> , B<sub>2</sub> , A<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "W -> B.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1.end"
+     ],
+     "outcome": [
+      "一丁丂",
+      "七丄丅",
+      [
+       "丆万",
+       "一丁丂"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: W -> B.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2 }",
+     "{ A , B_1 , B_2 , A^{c1} }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂ }",
+     "{ A , B₁ , B₂ , Aᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A , B<sub>1</sub> , B<sub>2</sub> , A<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "retailpart2(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2, X = X_1 + X_2 + X_3} ; F -> X_2.end ; cleave ; W -> X.end ; R -> Y_2.start ; copy to Y_2.end ; F -> X_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1+B_2+B_3 }",
+        "uni": "{ A₁+A₂ , B₁+B₂+B₃ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1+B_2 , B_3 }",
+        "uni": "{ A₁+A₂ , B₁+B₂ , B₃ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "changed",
+       "B"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_2.start",
+        "uni": "A₂.start",
+        "html": "A<sub>2</sub>.start"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1+B_2+A_2^{c1} , B_3 }",
+        "uni": "{ A₁+A₂ , B₁+B₂+A₂ᶜ¹ , B₃ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1 , B_3 , B_2+A_2^{c1} }",
+        "uni": "{ A₁+A₂ , B₁ , B₃ , B₂+A₂ᶜ¹ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "W -> B.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_2.end"
+     ],
+     "outcome": [
+      "一丁丂七丄",
+      "丅丆",
+      [
+       "三上",
+       "万丈丂七丄"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: W -> B.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_2.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B_1+B_2+B_3 }",
+     "{ A_1+A_2 , B_1 , B_3 , B_2+A_2^{c1} }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B₁+B₂+B₃ }",
+     "{ A₁+A₂ , B₁ , B₃ , B₂+A₂ᶜ¹ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }",
+     "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 3
+   },
+   "atoms_sstr": {
+    "B": 3,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 3,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "regrow(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; W -> X_3.start ; R -> Y.start ; copy to Y.end ; F -> X_2.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2+B_3 }",
+        "uni": "{ A , B₁+B₂+B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1} , B_1+B_2+B_3 }",
+        "uni": "{ A+B₁ᶜ¹ , B₁+B₂+B₃ }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_3.start",
+        "uni": "B₃.start",
+        "html": "B<sub>3</sub>.start"
+       },
+       "same",
+       "B_3"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A.start",
+        "uni": "A.start",
+        "html": "A.start"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1^{c1}.end",
+        "uni": "B₁ᶜ¹.end",
+        "html": "B<sub>1</sub><sup>c1</sup>.end"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1} , B_1+B_2+A^{c1}+B_1^{c2} }",
+        "uni": "{ A+B₁ᶜ¹ , B₁+B₂+Aᶜ¹+B₁ᶜ² }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1} , B_1+B_2 , A^{c1}+B_1^{c2} }",
+        "uni": "{ A+B₁ᶜ¹ , B₁+B₂ , Aᶜ¹+B₁ᶜ² }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+     ],
+     "outcome": [
+      "一丁丂七丄",
+      "丄丅丆",
+      [
+       "一丁丂七丄"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2+B_3 }",
+     "{ A+B_1^{c1} , B_1+B_2 , A^{c1}+B_1^{c2} }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂+B₃ }",
+     "{ A+B₁ᶜ¹ , B₁+B₂ , Aᶜ¹+B₁ᶜ² }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }",
+     "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 3
+   },
+   "atoms_sstr": {
+    "B": 3,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 3,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "regrow-onto(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{X = X_1 + X_2} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; W -> X_2.end ; R -> Y.start ; copy to Y.end ; F -> X_2.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 }",
+        "uni": "{ A , B₁+B₂ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1} , B_1+B_2 }",
+        "uni": "{ A+B₁ᶜ¹ , B₁+B₂ }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A.start",
+        "uni": "A.start",
+        "html": "A.start"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1^{c1}.end",
+        "uni": "B₁ᶜ¹.end",
+        "html": "B<sub>1</sub><sup>c1</sup>.end"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1} , B_1+B_2+A^{c1}+B_1^{c2} }",
+        "uni": "{ A+B₁ᶜ¹ , B₁+B₂+Aᶜ¹+B₁ᶜ² }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1} , B_1+B_2 , A^{c1}+B_1^{c2} }",
+        "uni": "{ A+B₁ᶜ¹ , B₁+B₂ , Aᶜ¹+B₁ᶜ² }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+     ],
+     "outcome": [
+      "一丁丂七丄",
+      "丄丅丆万",
+      [
+       "一丁丂七丄"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2 }",
+     "{ A+B_1^{c1} , B_1+B_2 , A^{c1}+B_1^{c2} }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂ }",
+     "{ A+B₁ᶜ¹ , B₁+B₂ , Aᶜ¹+B₁ᶜ² }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "regrow-from(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2, X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; W -> X_3.start ; R -> Y_1.end ; copy to Y.end ; F -> X_2.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1+B_2+B_3 }",
+        "uni": "{ A₁+A₂ , B₁+B₂+B₃ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2+B_3 }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂+B₃ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_3.start",
+        "uni": "B₃.start",
+        "html": "B<sub>3</sub>.start"
+       },
+       "same",
+       "B_3"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1^{c1}.end",
+        "uni": "B₁ᶜ¹.end",
+        "html": "B<sub>1</sub><sup>c1</sup>.end"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2} }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂+A₂ᶜ¹+B₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2} }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+     ],
+     "outcome": [
+      "一丁丂七丄丅",
+      "丅丆万",
+      [
+       "丂七丄丅"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B_1+B_2+B_3 }",
+     "{ A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2} }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B₁+B₂+B₃ }",
+     "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ² }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }",
+     "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 3
+   },
+   "atoms_sstr": {
+    "B": 3,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 3,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "regrow-over(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2 + Y_3, X = X_1 + X_2 + X_3} ; W -> Y_3.start ; R -> X_1.start ; copy to X_1.end ; W -> X_3.start ; R -> Y_1.end ; copy to Y.end ; F -> X_2.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3 , B_1+B_2+B_3 }",
+        "uni": "{ A₁+A₂+A₃ , B₁+B₂+B₃ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_3.start",
+        "uni": "A₃.start",
+        "html": "A<sub>3</sub>.start"
+       },
+       "same",
+       "A_3"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2+B_3 }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂+B₃ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_3.start",
+        "uni": "B₃.start",
+        "html": "B<sub>3</sub>.start"
+       },
+       "same",
+       "B_3"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1^{c1}.end",
+        "uni": "B₁ᶜ¹.end",
+        "html": "B<sub>1</sub><sup>c1</sup>.end"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2} }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂+A₂ᶜ¹+B₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2} }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+     ],
+     "outcome": [
+      "一丁丂七丅",
+      "丅丆万",
+      [
+       "丂七丅"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2+A_3 , B_1+B_2+B_3 }",
+     "{ A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2} }"
+    ],
+    "uni": [
+     "{ A₁+A₂+A₃ , B₁+B₂+B₃ }",
+     "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ² }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }",
+     "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 3,
+    "B": 3
+   },
+   "atoms_sstr": {
+    "B": 3,
+    "A": 3
+   },
+   "atoms_per_stage": [
+    {
+     "B": 3,
+     "A": 3
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "inert",
+   "source": "ZPA design",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "skip",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "skip",
+       null,
+       "plain",
+       null
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一二",
+      "三四",
+      []
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A , B }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A , B }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A , B }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "copyoffpart(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_2.start ; copy to X_2.end ; {Y = Y + X_2^{c1}} ; F -> X_2^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2+B_3 }",
+        "uni": "{ A , B₁+B₂+B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_2.start",
+        "uni": "B₂.start",
+        "html": "B<sub>2</sub>.start"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_2^{c1} , B_1+B_2+B_3 }",
+        "uni": "{ A+B₂ᶜ¹ , B₁+B₂+B₃ }",
+        "html": "{ A+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2^{c1}.start",
+        "uni": "B₂ᶜ¹.start",
+        "html": "B<sub>2</sub><sup>c1</sup>.start"
+       },
+       "same",
+       "B_2^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2+B_3 , B_2^{c1} }",
+        "uni": "{ A , B₁+B₂+B₃ , B₂ᶜ¹ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂七",
+      "丄丅丆万丈三上",
+      [
+       "丆万丈"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2+B_3 }",
+     "{ A , B_1+B_2+B_3 , B_2^{c1} }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂+B₃ }",
+     "{ A , B₁+B₂+B₃ , B₂ᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }",
+     "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 3
+   },
+   "atoms_sstr": {
+    "B": 3,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 3,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "graft(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{X = X_1 + X_2} ; W -> Y.end ; R -> X.start ; copy to X.end ; {Y = Y + X_1^{c1} + X_2^{c1}} ; F -> X_2^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 }",
+        "uni": "{ A , B₁+B₂ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "atom",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "atom",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1}+B_2^{c1} , B_1+B_2 }",
+        "uni": "{ A+B₁ᶜ¹+B₂ᶜ¹ , B₁+B₂ }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2^{c1}.start",
+        "uni": "B₂ᶜ¹.start",
+        "html": "B<sub>2</sub><sup>c1</sup>.start"
+       },
+       "same",
+       "B_2^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1} , B_1+B_2 , B_2^{c1} }",
+        "uni": "{ A+B₁ᶜ¹ , B₁+B₂ , B₂ᶜ¹ }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂七丄丅丆",
+      "丄丅丆万丈三",
+      [
+       "万丈三"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2 }",
+     "{ A+B_1^{c1} , B_1+B_2 , B_2^{c1} }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂ }",
+     "{ A+B₁ᶜ¹ , B₁+B₂ , B₂ᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "spit2(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2 + Y_3, X = X_1 + X_2} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; R -> Y_2.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_3 + X_1^{c1} + Y_2^{c1}} ; F -> X_1^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3 , B_1+B_2 }",
+        "uni": "{ A₁+A₂+A₃ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_3.end",
+        "uni": "A₃.end",
+        "html": "A<sub>3</sub>.end"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3+B_1^{c1} , B_1+B_2 }",
+        "uni": "{ A₁+A₂+A₃+B₁ᶜ¹ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_2.start",
+        "uni": "A₂.start",
+        "html": "A<sub>2</sub>.start"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3+B_1^{c1}+A_2^{c1} , B_1+B_2 }",
+        "uni": "{ A₁+A₂+A₃+B₁ᶜ¹+A₂ᶜ¹ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1^{c1}.start",
+        "uni": "B₁ᶜ¹.start",
+        "html": "B<sub>1</sub><sup>c1</sup>.start"
+       },
+       "same",
+       "B_1^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3 , B_1+B_2 , B_1^{c1}+A_2^{c1} }",
+        "uni": "{ A₁+A₂+A₃ , B₁+B₂ , B₁ᶜ¹+A₂ᶜ¹ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂七丄丅丆",
+      "万丈三上下",
+      [
+       "万七"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2+A_3 , B_1+B_2 }",
+     "{ A_1+A_2+A_3 , B_1+B_2 , B_1^{c1}+A_2^{c1} }"
+    ],
+    "uni": [
+     "{ A₁+A₂+A₃ , B₁+B₂ }",
+     "{ A₁+A₂+A₃ , B₁+B₂ , B₁ᶜ¹+A₂ᶜ¹ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 3,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 3
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 3
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "shedover(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2 + Y_3} ; W -> Y_2.start ; R -> X.start ; copy to X.end ; {Y = Y_1 + X^{c1} + Y_3} ; F -> Y_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3 , B }",
+        "uni": "{ A₁+A₂+A₃ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_2.start",
+        "uni": "A₂.start",
+        "html": "A<sub>2</sub>.start"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+B^{c1}+A_3 , B }",
+        "uni": "{ A₁+Bᶜ¹+A₃ , B }",
+        "html": "{ A<sub>1</sub>+B<sup>c1</sup>+A<sub>3</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1 , B , B^{c1}+A_3 }",
+        "uni": "{ A₁ , B , Bᶜ¹+A₃ }",
+        "html": "{ A<sub>1</sub> , B , B<sup>c1</sup>+A<sub>3</sub> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁",
+      "丈三上",
+      [
+       "丈三上丅丆万"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2+A_3 , B }",
+     "{ A_1 , B , B^{c1}+A_3 }"
+    ],
+    "uni": [
+     "{ A₁+A₂+A₃ , B }",
+     "{ A₁ , B , Bᶜ¹+A₃ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }",
+     "{ A<sub>1</sub> , B , B<sup>c1</sup>+A<sub>3</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 3,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 3
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 3
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "pinch(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2, X = X_1 + X_2 + X_3} ; W -> Y.end ; R -> X_1.start ; copy to X_1.end ; F -> Y_1.end ; cleave ; W -> Y.end ; R -> X_2.start ; copy to X_2.end",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1+B_2+B_3 }",
+        "uni": "{ A₁+A₂ , B₁+B₂+B₃ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2+B_3 }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂+B₃ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1 , B_1+B_2+B_3 , A_2+B_1^{c1} }",
+        "uni": "{ A₁ , B₁+B₂+B₃ , A₂+B₁ᶜ¹ }",
+        "html": "{ A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_2.start",
+        "uni": "B₂.start",
+        "html": "B<sub>2</sub>.start"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1} }",
+        "uni": "{ A₁+B₂ᶜ¹ , B₁+B₂+B₃ , A₂+B₁ᶜ¹ }",
+        "html": "{ A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "W -> A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written A_1.end"
+     ],
+     "outcome": [
+      "一丁丂七万丈",
+      "丆万丈三上下",
+      [
+       "丄丅丆"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: W -> A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written A_1.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B_1+B_2+B_3 }",
+     "{ A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1} }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B₁+B₂+B₃ }",
+     "{ A₁+B₂ᶜ¹ , B₁+B₂+B₃ , A₂+B₁ᶜ¹ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }",
+     "{ A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 3
+   },
+   "atoms_sstr": {
+    "B": 3,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 3,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "donateshed(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2} ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> Y_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B }",
+        "uni": "{ A₁+A₂ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_1.start",
+        "uni": "A₁.start",
+        "html": "A<sub>1</sub>.start"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B+A_1^{c1}+A_2^{c1} }",
+        "uni": "{ A₁+A₂ , B+A₁ᶜ¹+A₂ᶜ¹ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1 , B+A_1^{c1}+A_2^{c1} , A_2 }",
+        "uni": "{ A₁ , B+A₁ᶜ¹+A₂ᶜ¹ , A₂ }",
+        "html": "{ A<sub>1</sub> , B+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁",
+      "丆万丈一丁丂七丄丅",
+      [
+       "丂七丄丅"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B }",
+     "{ A_1 , B+A_1^{c1}+A_2^{c1} , A_2 }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B }",
+     "{ A₁ , B+A₁ᶜ¹+A₂ᶜ¹ , A₂ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B }",
+     "{ A<sub>1</sub> , B+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "regrow-over-onto(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2 + Y_3, X = X_1 + X_2} ; W -> Y_3.start ; R -> X_1.start ; copy to X_1.end ; W -> X_2.end ; R -> Y_1.end ; copy to Y.end ; F -> X_2.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3 , B_1+B_2 }",
+        "uni": "{ A₁+A₂+A₃ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_3.start",
+        "uni": "A₃.start",
+        "html": "A<sub>3</sub>.start"
+       },
+       "same",
+       "A_3"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2 }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1^{c1}.end",
+        "uni": "B₁ᶜ¹.end",
+        "html": "B<sub>1</sub><sup>c1</sup>.end"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2} }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂+A₂ᶜ¹+B₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2} }",
+        "uni": "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+     ],
+     "outcome": [
+      "一丁丂七丄丆",
+      "丆万丈三",
+      [
+       "丂七丄丆"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2+A_3 , B_1+B_2 }",
+     "{ A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2} }"
+    ],
+    "uni": [
+     "{ A₁+A₂+A₃ , B₁+B₂ }",
+     "{ A₁+A₂+B₁ᶜ¹ , B₁+B₂ , A₂ᶜ¹+B₁ᶜ² }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 3,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 3
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 3
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "regrow-all(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2, X = X_1 + X_2} ; W -> Y_2.start ; R -> X_1.start ; copy to X_1.end ; W -> X.end ; R -> Y.start ; copy to Y.end ; F -> X.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B_1+B_2 }",
+        "uni": "{ A₁+A₂ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_2.start",
+        "uni": "A₂.start",
+        "html": "A<sub>2</sub>.start"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+B_1^{c1} , B_1+B_2 }",
+        "uni": "{ A₁+B₁ᶜ¹ , B₁+B₂ }",
+        "html": "{ A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "atom",
+       "B"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_1.start",
+        "uni": "A₁.start",
+        "html": "A<sub>1</sub>.start"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_1^{c1}.end",
+        "uni": "B₁ᶜ¹.end",
+        "html": "B<sub>1</sub><sup>c1</sup>.end"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2} }",
+        "uni": "{ A₁+B₁ᶜ¹ , B₁+B₂+A₁ᶜ¹+B₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "atom",
+       "B"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+B_1^{c1} , ⊥ , B_1+B_2+A_1^{c1}+B_1^{c2} }",
+        "uni": "{ A₁+B₁ᶜ¹ , ⊥ , B₁+B₂+A₁ᶜ¹+B₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ⊥ , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "R -> A.start: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written A_1.start",
+      "copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+     ],
+     "outcome": [
+      "一丁丂七丅",
+      "",
+      [
+       "丅丆万丈一丁丂七丅"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: R -> A.start: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written A_1.start",
+    "stage 1: copy to A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written B_1^{c1}.end"
+   ],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B_1+B_2 }",
+     "{ A_1+B_1^{c1} , ⊥ , B_1+B_2+A_1^{c1}+B_1^{c2} }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B₁+B₂ }",
+     "{ A₁+B₁ᶜ¹ , ⊥ , B₁+B₂+A₁ᶜ¹+B₁ᶜ² }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ⊥ , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "release(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2} ; F -> Y.start ; F -> Y_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B }",
+        "uni": "{ A₁+A₂ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1.start",
+        "uni": "A₁.start",
+        "html": "A<sub>1</sub>.start"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1 , B , A_2 }",
+        "uni": "{ A₁ , B , A₂ }",
+        "html": "{ A<sub>1</sub> , B , A<sub>2</sub> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂",
+      "丆万丈三",
+      [
+       "七丄丅"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B }",
+     "{ A_1 , B , A_2 }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B }",
+     "{ A₁ , B , A₂ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B }",
+     "{ A<sub>1</sub> , B , A<sub>2</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "releaseall(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "F -> Y.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A.start",
+        "uni": "A.start",
+        "html": "A.start"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ ⊥ , B , A }",
+        "uni": "{ ⊥ , B , A }",
+        "html": "{ ⊥ , B , A }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "",
+      "丅丆万丈",
+      [
+       "一丁丂七丄"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ ⊥ , B , A }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ ⊥ , B , A }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ ⊥ , B , A }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "autocopyoff(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "W -> Y.end ; R -> Y.start ; copy to Y.end ; {Y = Y + Y^{c1}} ; F -> Y^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A.start",
+        "uni": "A.start",
+        "html": "A.start"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+A^{c1} , B }",
+        "uni": "{ A+Aᶜ¹ , B }",
+        "html": "{ A+A<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A^{c1}.start",
+        "uni": "Aᶜ¹.start",
+        "html": "A<sup>c1</sup>.start"
+       },
+       "same",
+       "A^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B , A^{c1} }",
+        "uni": "{ A , B , Aᶜ¹ }",
+        "html": "{ A , B , A<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂七丄",
+      "丅丆万丈",
+      [
+       "一丁丂七丄"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A , B , A^{c1} }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A , B , Aᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A , B , A<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "autocopyoffpart(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2 + Y_3} ; W -> Y.end ; R -> Y_2.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_3 + Y_2^{c1}} ; F -> Y_2^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3 , B }",
+        "uni": "{ A₁+A₂+A₃ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_3.end",
+        "uni": "A₃.end",
+        "html": "A<sub>3</sub>.end"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_2.start",
+        "uni": "A₂.start",
+        "html": "A<sub>2</sub>.start"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3+A_2^{c1} , B }",
+        "uni": "{ A₁+A₂+A₃+A₂ᶜ¹ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+A<sub>2</sub><sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_2^{c1}.start",
+        "uni": "A₂ᶜ¹.start",
+        "html": "A<sub>2</sub><sup>c1</sup>.start"
+       },
+       "same",
+       "A_2^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3 , B , A_2^{c1} }",
+        "uni": "{ A₁+A₂+A₃ , B , A₂ᶜ¹ }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B , A<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂七丄",
+      "丅丆万丈",
+      [
+       "丁丂七"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2+A_3 , B }",
+     "{ A_1+A_2+A_3 , B , A_2^{c1} }"
+    ],
+    "uni": [
+     "{ A₁+A₂+A₃ , B }",
+     "{ A₁+A₂+A₃ , B , A₂ᶜ¹ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }",
+     "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B , A<sub>2</sub><sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 3,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 3
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 3
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "autocopyoff-run(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2} ; W -> Y.end ; R -> Y.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_1^{c1} + Y_2^{c1}} ; copy to Y_1^{c1}.end ; F -> Y_1^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B }",
+        "uni": "{ A₁+A₂ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_1.start",
+        "uni": "A₁.start",
+        "html": "A<sub>1</sub>.start"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_1^{c1}+A_2^{c1} , B }",
+        "uni": "{ A₁+A₂+A₁ᶜ¹+A₂ᶜ¹ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_1^{c1}.end",
+        "uni": "A₁ᶜ¹.end",
+        "html": "A<sub>1</sub><sup>c1</sup>.end"
+       },
+       "same",
+       "A_1^{c1}"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_1^{c1}+A_2^{c1}+A_1^{c2} , B }",
+        "uni": "{ A₁+A₂+A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1^{c1}.start",
+        "uni": "A₁ᶜ¹.start",
+        "html": "A<sub>1</sub><sup>c1</sup>.start"
+       },
+       "same",
+       "A_1^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B , A_1^{c1}+A_2^{c1}+A_1^{c2} }",
+        "uni": "{ A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂七丄",
+      "丅丆万丈",
+      [
+       "一丁丂七丄一"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B }",
+     "{ A_1+A_2 , B , A_1^{c1}+A_2^{c1}+A_1^{c2} }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B }",
+     "{ A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B }",
+     "{ A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "autocopyoff-over(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2 + Y_3} ; W -> Y_3.start ; R -> Y.start ; copy to Y_2.end ; {Y = Y_1 + Y_2 + Y_1^{c1} + Y_2^{c1}} ; copy to Y_1^{c1}.end ; F -> Y_1^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3 , B }",
+        "uni": "{ A₁+A₂+A₃ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_3.start",
+        "uni": "A₃.start",
+        "html": "A<sub>3</sub>.start"
+       },
+       "same",
+       "A_3"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_1.start",
+        "uni": "A₁.start",
+        "html": "A<sub>1</sub>.start"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_1^{c1}+A_2^{c1} , B }",
+        "uni": "{ A₁+A₂+A₁ᶜ¹+A₂ᶜ¹ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_1^{c1}.end",
+        "uni": "A₁ᶜ¹.end",
+        "html": "A<sub>1</sub><sup>c1</sup>.end"
+       },
+       "same",
+       "A_1^{c1}"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_1^{c1}+A_2^{c1}+A_1^{c2} , B }",
+        "uni": "{ A₁+A₂+A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1^{c1}.start",
+        "uni": "A₁ᶜ¹.start",
+        "html": "A<sub>1</sub><sup>c1</sup>.start"
+       },
+       "same",
+       "A_1^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B , A_1^{c1}+A_2^{c1}+A_1^{c2} }",
+        "uni": "{ A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂七",
+      "丅丆万丈",
+      [
+       "一丁丂七一"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2+A_3 , B }",
+     "{ A_1+A_2 , B , A_1^{c1}+A_2^{c1}+A_1^{c2} }"
+    ],
+    "uni": [
+     "{ A₁+A₂+A₃ , B }",
+     "{ A₁+A₂ , B , A₁ᶜ¹+A₂ᶜ¹+A₁ᶜ² }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }",
+     "{ A<sub>1</sub>+A<sub>2</sub> , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 3,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 3
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 3
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "autocopyoff-shed(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2} ; W -> Y.end ; R -> Y.start ; copy to Y_2.end ; F -> Y_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B }",
+        "uni": "{ A₁+A₂ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_1.start",
+        "uni": "A₁.start",
+        "html": "A<sub>1</sub>.start"
+       },
+       "atom",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_2.end",
+        "uni": "A₂.end",
+        "html": "A<sub>2</sub>.end"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_1^{c1}+A_2^{c1} , B }",
+        "uni": "{ A₁+A₂+A₁ᶜ¹+A₂ᶜ¹ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1 , B , A_2+A_1^{c1}+A_2^{c1} }",
+        "uni": "{ A₁ , B , A₂+A₁ᶜ¹+A₂ᶜ¹ }",
+        "html": "{ A<sub>1</sub> , B , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丂七",
+      "丅丆万丈",
+      [
+       "丄一丁丂七丄"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B }",
+     "{ A_1 , B , A_2+A_1^{c1}+A_2^{c1} }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B }",
+     "{ A₁ , B , A₂+A₁ᶜ¹+A₂ᶜ¹ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B }",
+     "{ A<sub>1</sub> , B , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "shed-regrow(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2} ; F -> Y_1.end ; cleave ; W -> Y.end ; R -> Y.start ; copy to Y_1.end",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2 , B }",
+        "uni": "{ A₁+A₂ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1 , B , A_2 }",
+        "uni": "{ A₁ , B , A₂ }",
+        "html": "{ A<sub>1</sub> , B , A<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A_1.start",
+        "uni": "A₁.start",
+        "html": "A<sub>1</sub>.start"
+       },
+       "changed",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A_1.end",
+        "uni": "A₁.end",
+        "html": "A<sub>1</sub>.end"
+       },
+       "same",
+       "A_1"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_1^{c1} , B , A_2 }",
+        "uni": "{ A₁+A₁ᶜ¹ , B , A₂ }",
+        "html": "{ A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub> }"
+       }
+      ]
+     ],
+     "issues": [
+      "W -> A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written A_1.end",
+      "R -> A.start: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written A_1.start"
+     ],
+     "outcome": [
+      "一丁丂一丁丂",
+      "丆万丈三",
+      [
+       "七丄丅"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 1: W -> A.end: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written A_1.end",
+    "stage 1: R -> A.start: in the original-state reading this name is not this place (ZP11 reads a strand name as the strand now); written A_1.start"
+   ],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2 , B }",
+     "{ A_1+A_1^{c1} , B , A_2 }"
+    ],
+    "uni": [
+     "{ A₁+A₂ , B }",
+     "{ A₁+A₁ᶜ¹ , B , A₂ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub> , B }",
+     "{ A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B , A<sub>2</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 2,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 2
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 2
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "shedover-keep(A, B)",
+   "source": "ZPA design",
+   "note": "parameters (Y, X) as (A, B)",
+   "stages": [
+    {
+     "zp11": "{Y = Y_1 + Y_2 + Y_3} ; W -> Y_2.start ; R -> X.start ; copy to X.end ; {Y = Y_1 + X^{c1} + Y_3} ; F -> X^{c1}.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+A_2+A_3 , B }",
+        "uni": "{ A₁+A₂+A₃ , B }",
+        "html": "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A_2.start",
+        "uni": "A₂.start",
+        "html": "A<sub>2</sub>.start"
+       },
+       "same",
+       "A_2"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+B^{c1}+A_3 , B }",
+        "uni": "{ A₁+Bᶜ¹+A₃ , B }",
+        "html": "{ A<sub>1</sub>+B<sup>c1</sup>+A<sub>3</sub> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B^{c1}.end",
+        "uni": "Bᶜ¹.end",
+        "html": "B<sup>c1</sup>.end"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A_1+B^{c1} , B , A_3 }",
+        "uni": "{ A₁+Bᶜ¹ , B , A₃ }",
+        "html": "{ A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>3</sub> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "一丁丈三上",
+      "丈三上",
+      [
+       "丅丆万"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A_1+A_2+A_3 , B }",
+     "{ A_1+B^{c1} , B , A_3 }"
+    ],
+    "uni": [
+     "{ A₁+A₂+A₃ , B }",
+     "{ A₁+Bᶜ¹ , B , A₃ }"
+    ],
+    "html": [
+     "{ A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B }",
+     "{ A<sub>1</sub>+B<sup>c1</sup> , B , A<sub>3</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 3,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 3
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 3
+    }
+   ],
+   "group": "ZPA designs"
+  },
+  {
+   "label": "P16 ⋗ PAR ≜ replicase",
+   "source": "parasite example",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "copyoff(A, B)",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 }",
+        "uni": "{ A , B₁+B₂ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "atom",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "atom",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1}+B_2^{c1} , B_1+B_2 }",
+        "uni": "{ A+B₁ᶜ¹+B₂ᶜ¹ , B₁+B₂ }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1^{c1}.start",
+        "uni": "B₁ᶜ¹.start",
+        "html": "B<sub>1</sub><sup>c1</sup>.start"
+       },
+       "atom",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 , B_1^{c1}+B_2^{c1} }",
+        "uni": "{ A , B₁+B₂ , B₁ᶜ¹+B₂ᶜ¹ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": null
+    },
+    {
+     "zp11": "{B = B_1 + B_2} ; W -> A.end ; R -> B.start ; copy to B_2.end ; {A = A + B_1^{c1} + B_2^{c1}} ; F -> B_1^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 }",
+        "uni": "{ A , B₁+B₂ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "atom",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1}+B_2^{c1} , B_1+B_2 }",
+        "uni": "{ A+B₁ᶜ¹+B₂ᶜ¹ , B₁+B₂ }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1^{c1}.start",
+        "uni": "B₁ᶜ¹.start",
+        "html": "B<sub>1</sub><sup>c1</sup>.start"
+       },
+       "same",
+       "B_1^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 , B_1^{c1}+B_2^{c1} }",
+        "uni": "{ A , B₁+B₂ , B₁ᶜ¹+B₂ᶜ¹ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": null
+    },
+    {
+     "zp11": "{B = B_1 + B_2, B.bind = B.start} ; F -> A.end ; W -> F ; toggle R ; {R @ B.start} ; copy to B_2.end ; {A = A + B_1^{c1} + B_2^{c1}} ; F -> B_1^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 }",
+        "uni": "{ A , B₁+B₂ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "fact",
+       "B.bind = B_1.start"
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "W -> F",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "act",
+       "toggle R",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "fact",
+       "R @ B_1.start"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1}+B_2^{c1} , B_1+B_2 }",
+        "uni": "{ A+B₁ᶜ¹+B₂ᶜ¹ , B₁+B₂ }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1^{c1}.start",
+        "uni": "B₁ᶜ¹.start",
+        "html": "B<sub>1</sub><sup>c1</sup>.start"
+       },
+       "same",
+       "B_1^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 , B_1^{c1}+B_2^{c1} }",
+        "uni": "{ A , B₁+B₂ , B₁ᶜ¹+B₂ᶜ¹ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "fact {B.bind = B_1.start}: not an SStr line, kept as a fact",
+      "fact {R @ B_1.start}: not an SStr line, kept as a fact"
+     ],
+     "outcome": null
+    }
+   ],
+   "issues": [
+    "stage 3: fact {B.bind = B_1.start}: not an SStr line, kept as a fact",
+    "stage 3: fact {R @ B_1.start}: not an SStr line, kept as a fact"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2 }",
+     "{ A , B_1+B_2 , B_1^{c1}+B_2^{c1} }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂ }",
+     "{ A , B₁+B₂ , B₁ᶜ¹+B₂ᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    },
+    {
+     "B": 1,
+     "A": 1
+    },
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "parasite pair"
+  },
+  {
+   "label": "PAR ⋗ P16 ≜ virulent",
+   "source": "parasite example",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "{B = B_1 + B_2} ; F -> B_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2+B_3 }",
+        "uni": "{ A , B₁+B₂+B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "atom",
+       "B_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 , B_3 }",
+        "uni": "{ A , B₁+B₂ , B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^D$JJER%}OYHOB",
+      "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE",
+      [
+       "$Z>B$BLUBO^B>C$=?UBO>?UBO>?UBO>$BLUBO===%}OYHOB"
+      ]
+     ]
+    },
+    {
+     "zp11": "{B = B_1 + B_2 + B_3} ; F -> B_2.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2+B_3 }",
+        "uni": "{ A , B₁+B₂+B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 , B_3 }",
+        "uni": "{ A , B₁+B₂ , B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^D$JJER%}OYHOB",
+      "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE",
+      [
+       "$Z>B$BLUBO^B>C$=?UBO>?UBO>?UBO>$BLUBO===%}OYHOB"
+      ]
+     ]
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2+B_3 }",
+     "{ A , B_1+B_2 , B_3 }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂+B₃ }",
+     "{ A , B₁+B₂ , B₃ }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }",
+     "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 3
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 1
+    },
+    {
+     "B": 2,
+     "A": 1
+    }
+   ],
+   "group": "parasite pair"
+  },
+  {
+   "label": "copyall",
+   "source": "constructs",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "R -> B.start ; W -> A.end ; {R on B, W on A} ; copy ; {A = A + B^{c1}} ; F -> B^{c1}.start ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "fact",
+       "R on B"
+      ],
+      [
+       "fact",
+       "W on A"
+      ],
+      [
+       "act",
+       "copy",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B }",
+        "uni": "{ A+Bᶜ¹ , B }",
+        "html": "{ A+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B^{c1}.start",
+        "uni": "Bᶜ¹.start",
+        "html": "B<sup>c1</sup>.start"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B , B^{c1} }",
+        "uni": "{ A , B , Bᶜ¹ }",
+        "html": "{ A , B , B<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [
+      "fact {R on B}: not an SStr line, kept as a fact",
+      "fact {W on A}: not an SStr line, kept as a fact",
+      "bare copy: to the end of R's strand as it is now (no name needed)"
+     ],
+     "outcome": null
+    }
+   ],
+   "issues": [
+    "stage 1: fact {R on B}: not an SStr line, kept as a fact",
+    "stage 1: fact {W on A}: not an SStr line, kept as a fact",
+    "stage 1: bare copy: to the end of R's strand as it is now (no name needed)"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A , B , B^{c1} }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A , B , Bᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A , B , B<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "constructs"
+  },
+  {
+   "label": "copyback(A, B)",
+   "source": "constructs",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "copyoff(X, Y)",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "A.start",
+        "uni": "A.start",
+        "html": "A.start"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B+A^{c1} }",
+        "uni": "{ A , B+Aᶜ¹ }",
+        "html": "{ A , B+A<sup>c1</sup> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A^{c1}.start",
+        "uni": "Aᶜ¹.start",
+        "html": "A<sup>c1</sup>.start"
+       },
+       "same",
+       "A^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B , A^{c1} }",
+        "uni": "{ A , B , Aᶜ¹ }",
+        "html": "{ A , B , A<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": null
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A , B , A^{c1} }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A , B , Aᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A , B , A<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "constructs"
+  },
+  {
+   "label": "copycut",
+   "source": "constructs",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "copyoff(A, B) ; {B = B_1 + B_2} ; F -> B_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 }",
+        "uni": "{ A , B₁+B₂ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B_1.start",
+        "uni": "B₁.start",
+        "html": "B<sub>1</sub>.start"
+       },
+       "atom",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "atom",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B_1^{c1}+B_2^{c1} , B_1+B_2 }",
+        "uni": "{ A+B₁ᶜ¹+B₂ᶜ¹ , B₁+B₂ }",
+        "html": "{ A+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1^{c1}.start",
+        "uni": "B₁ᶜ¹.start",
+        "html": "B<sub>1</sub><sup>c1</sup>.start"
+       },
+       "atom",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 , B_1^{c1}+B_2^{c1} }",
+        "uni": "{ A , B₁+B₂ , B₁ᶜ¹+B₂ᶜ¹ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_1.end",
+        "uni": "B₁.end",
+        "html": "B<sub>1</sub>.end"
+       },
+       "same",
+       "B_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1 , B_1^{c1}+B_2^{c1} , B_2 }",
+        "uni": "{ A , B₁ , B₁ᶜ¹+B₂ᶜ¹ , B₂ }",
+        "html": "{ A , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>2</sub> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": null
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2 }",
+     "{ A , B_1 , B_1^{c1}+B_2^{c1} , B_2 }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂ }",
+     "{ A , B₁ , B₁ᶜ¹+B₂ᶜ¹ , B₂ }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub> }",
+     "{ A , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>2</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 2
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 1
+    }
+   ],
+   "group": "constructs"
+  },
+  {
+   "label": "cut",
+   "source": "constructs",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "{B = B_1 + B_2} ; F -> B_1.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2+B_3 }",
+        "uni": "{ A , B₁+B₂+B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "atom",
+       "B_1"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 , B_3 }",
+        "uni": "{ A , B₁+B₂ , B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": [
+      "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^D$JJER%}OYHOB",
+      "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE",
+      [
+       "$Z>B$BLUBO^B>C$=?UBO>?UBO>?UBO>$BLUBO===%}OYHOB"
+      ]
+     ]
+    },
+    {
+     "zp11": "{B = B_1 + B_2 + B_3, B_2.end = B_3.start} ; F -> B_2.end ; cleave",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2+B_3 }",
+        "uni": "{ A , B₁+B₂+B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }"
+       }
+      ],
+      [
+       "fact",
+       "B_2.end = B_3.start"
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B_2.end",
+        "uni": "B₂.end",
+        "html": "B<sub>2</sub>.end"
+       },
+       "same",
+       "B_2"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B_1+B_2 , B_3 }",
+        "uni": "{ A , B₁+B₂ , B₃ }",
+        "html": "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }"
+       }
+      ]
+     ],
+     "issues": [
+      "fact {B_2.end = B_3.start}: not an SStr line, kept as a fact"
+     ],
+     "outcome": [
+      "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^D$JJER%}OYHOB",
+      "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE",
+      [
+       "$Z>B$BLUBO^B>C$=?UBO>?UBO>?UBO>$BLUBO===%}OYHOB"
+      ]
+     ]
+    }
+   ],
+   "issues": [
+    "stage 2: fact {B_2.end = B_3.start}: not an SStr line, kept as a fact"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B_1+B_2+B_3 }",
+     "{ A , B_1+B_2 , B_3 }"
+    ],
+    "uni": [
+     "{ A , B₁+B₂+B₃ }",
+     "{ A , B₁+B₂ , B₃ }"
+    ],
+    "html": [
+     "{ A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> }",
+     "{ A , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 3
+   },
+   "atoms_sstr": {
+    "B": 2,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 2,
+     "A": 1
+    },
+    {
+     "B": 2,
+     "A": 1
+    }
+   ],
+   "group": "constructs"
+  },
+  {
+   "label": "recopy",
+   "source": "constructs",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "W -> A.end ; R -> B.start ; copy to B.end ; {A = A + B^{c1}} ; W -> B.end ; R -> B^{c1}.start ; copy to B^{c1}.end ; {B = B + B^{c2}}",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B }",
+        "uni": "{ A+Bᶜ¹ , B }",
+        "html": "{ A+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B^{c1}.start",
+        "uni": "Bᶜ¹.start",
+        "html": "B<sup>c1</sup>.start"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B^{c1}.end",
+        "uni": "Bᶜ¹.end",
+        "html": "B<sup>c1</sup>.end"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B+B^{c2} }",
+        "uni": "{ A+Bᶜ¹ , B+Bᶜ² }",
+        "html": "{ A+B<sup>c1</sup> , B+B<sup>c2</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": null
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A+B^{c1} , B+B^{c2} }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A+Bᶜ¹ , B+Bᶜ² }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A+B<sup>c1</sup> , B+B<sup>c2</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "constructs"
+  },
+  {
+   "label": "park",
+   "source": "constructs",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "F -> B.end ; R -> F ; {R @ B.end} ; F -> A.start ; toggle F ; {F @ B.end} ; toggle F ; {F @ A.start}",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "R -> F",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "fact",
+       "R @ B.end"
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "A.start",
+        "uni": "A.start",
+        "html": "A.start"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "toggle F",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "fact",
+       "F @ B.end"
+      ],
+      [
+       "act",
+       "toggle F",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "fact",
+       "F @ A.start"
+      ]
+     ],
+     "issues": [
+      "fact {R @ B.end}: not an SStr line, kept as a fact",
+      "fact {F @ B.end}: not an SStr line, kept as a fact",
+      "fact {F @ A.start}: not an SStr line, kept as a fact"
+     ],
+     "outcome": null
+    }
+   ],
+   "issues": [
+    "stage 1: fact {R @ B.end}: not an SStr line, kept as a fact",
+    "stage 1: fact {F @ B.end}: not an SStr line, kept as a fact",
+    "stage 1: fact {F @ A.start}: not an SStr line, kept as a fact"
+   ],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A , B }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A , B }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A , B }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "constructs"
+  },
+  {
+   "label": "mine(A)",
+   "source": "constructs",
+   "note": "",
+   "stages": [
+    {
+     "zp11": "copyoff(P, B)",
+     "lines": [
+      [
+       "sstr",
+       {
+        "tex": "{ A , B }",
+        "uni": "{ A , B }",
+        "html": "{ A , B }"
+       }
+      ],
+      [
+       "act",
+       "W -> ",
+       {
+        "tex": "A.end",
+        "uni": "A.end",
+        "html": "A.end"
+       },
+       "same",
+       "A"
+      ],
+      [
+       "act",
+       "R -> ",
+       {
+        "tex": "B.start",
+        "uni": "B.start",
+        "html": "B.start"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "act",
+       "copy to ",
+       {
+        "tex": "B.end",
+        "uni": "B.end",
+        "html": "B.end"
+       },
+       "same",
+       "B"
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A+B^{c1} , B }",
+        "uni": "{ A+Bᶜ¹ , B }",
+        "html": "{ A+B<sup>c1</sup> , B }"
+       }
+      ],
+      [
+       "act",
+       "F -> ",
+       {
+        "tex": "B^{c1}.start",
+        "uni": "Bᶜ¹.start",
+        "html": "B<sup>c1</sup>.start"
+       },
+       "same",
+       "B^{c1}"
+      ],
+      [
+       "act",
+       "cleave",
+       null,
+       "plain",
+       null
+      ],
+      [
+       "sstr",
+       {
+        "tex": "{ A , B , B^{c1} }",
+        "uni": "{ A , B , Bᶜ¹ }",
+        "html": "{ A , B , B<sup>c1</sup> }"
+       }
+      ]
+     ],
+     "issues": [],
+     "outcome": null
+    }
+   ],
+   "issues": [],
+   "spec": {
+    "tex": [
+     "{ A , B }",
+     "{ A , B , B^{c1} }"
+    ],
+    "uni": [
+     "{ A , B }",
+     "{ A , B , Bᶜ¹ }"
+    ],
+    "html": [
+     "{ A , B }",
+     "{ A , B , B<sup>c1</sup> }"
+    ]
+   },
+   "atoms": {
+    "A": 1,
+    "B": 1
+   },
+   "atoms_sstr": {
+    "B": 1,
+    "A": 1
+   },
+   "atoms_per_stage": [
+    {
+     "B": 1,
+     "A": 1
+    }
+   ],
+   "group": "constructs"
+  }
+ ],
+ "susan_as_written": {
+  "A": 133,
+  "A_is_P16_plus_PAR": true,
+  "products": 0
+ }
+}

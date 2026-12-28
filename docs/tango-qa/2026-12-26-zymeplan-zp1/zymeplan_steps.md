@@ -809,3 +809,30 @@ Susan, 28 Dec 2026 (items 9–11 of "follow up part 2", after ZPA Step 7). Explo
   with four new error examples for the ZP11 rules.
 - Open: the ZymePlan designs still do not write in-place identity copies (the text form keeps them, ZPA Step 7);
   and a strand parameter used as a split part (`bad(X) ≜ {A = X + C}`) is still not flagged, as in ZP10.
+
+## ZP Step 12: plans with SStr lines as assertions
+
+Susan, 28 Dec 2026. Exploratory design work. Proposal: write a refinement chain with SStr textual lines as the
+declarative assertions and ZymePlan's actions between them, every string name referring to the original state. Her
+copyoff(A, B) chain goes from a specification (start and end lines), to a design step (adding the intermediate
+line), to high-level actions, to lower-level actions with the precondition {B.bind = B.start}.
+
+`zp12_cast.py` recasts every plan so far in this form: 30 ZPA designs, the parasite pair, 7 constructs and Susan's
+chain, 41 chains in all. The full listing is `zp12_cast.md`. All can be written this way. What more is needed:
+- **Facts besides SStr lines**: place equalities (B.bind = B.start), pointer facts (R @ p, R on B). These are in 6
+  chains, including Susan's stage 4.
+- **Atoms for named parts**: a part the plan names for a place, such as a tag, must be an atom even when the SStr
+  lines would not divide the strand. In replicase B = B₁ + B₂ with B₂ = OYHOB; virulent and cut name WWRE. The atoms
+  are fixed for the whole chain, so an abstract stage also uses a later stage's finer atoms.
+- **Strand names mean the original strand**: 14 places in 12 designs that ZP11 named by a strand as it is now are
+  renamed by an atom. All could be named.
+  - After a cleave: retail W → B₁.end, not B.end.
+  - After an extension: regrow copy to B₁ᶜ¹.end, not A.end.
+- ZP11's splits of a changed strand agree with the SStr lines, so they are dropped.
+- Not arising here, but would need more:
+  - two separate first copies of one atom (both Xᶜ¹);
+  - a place on an empty strand ⊥;
+  - in-place identity copies, which no plan action yet makes.
+- Susan's stage 3 has `F -> B^{c1}.end ; cleave`, which releases nothing, because cleave releases what lies after
+  F. It should be `F -> B^{c1}.start` (or A.end, the same place in that line). With that, both her stages match the
+  specification on P16 ⋗ PAR.
