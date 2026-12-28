@@ -1,0 +1,321 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Using ZymePlan for analysis, Step ZPA 7: the refined textual form</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 7: the refined textual form</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 11:09 UTC</p>
+<blockquote>Susan Stepney: ZPA step 7. Refining the textual form
+Let&#x27;s go with Alternative 1 (using numbers) but with a modification to the syntax.
+Reason: the number form is extensible if we want to define parts of a substring, and, as you note, never runs out of labels.
+Updated syntax:
+1. use a subscript 1, 2, 3, ... for the substring labels, so X_i means a substring of strand X
+2. If a substring is further divided, use a comma list: so X_{i,j} means the j-th substring of X_i, X_{i,j,k} means the k-th substring of X_{i,j}, and so on
+3. use a superscript for copy number: X^{c1} ia a copy of X, X^{c2} is a copy of X^{c1}, etc, The &quot;c&quot; visually implies &quot;copy&quot;
+4. use the existing string concatenation symbol +, reducing the number of brackets and commas
+So the previous example execution becomes
+A_1+A_2 , B_1+B_2
+A_1+B_1^{c1} , B_1+B_2)
+A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}
+A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}
+
+Show a few examples of this syntax used to describe the SStr diagrams.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 11:09 UTC; reply 2026-12-28 11:09 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Susan's refined syntax (numbered atoms X_i, nested X_{i,j}, copies X^{c1}, + for concatenation) applied to all 33 SStr design cases, typeset, with examples; choices for the empty strand and the overall form, and when nested indices are needed.</p>
+<h2>Full response</h2>
+<p><strong>Using ZymePlan for analysis, ZPA Step 7: the refined textual form</strong></p>
+<p>All exploratory. Script: <code>analyses/zpa7_textual.py</code>, which renders the ZPA6 paths (<code>zpa6_textual.py</code>) in the new syntax.</p>
+<p><strong>Syntax as implemented</strong></p>
+<ul>
+<li><code>X_i</code> is atom i of strand X (A or B), numbered from 1 in the starting string. Atoms are still the pieces the reaction itself defines (ZPA6).</li>
+<li><code>X^{c1}</code> is a copy, <code>X^{c2}</code> a copy of that, and so on. <code>+</code> is concatenation.</li>
+<li>The strands of a state are separated by <code>,</code> in the order A, B, then the products as they are released. Your example comes out exactly as you wrote it (line 2 has a stray <code>)</code>, which I've taken as a typo).</li>
+<li><strong>Three choices I made, for you to confirm:</strong></li>
+<li><strong>Empty strand:</strong> <code>ε</code> (e.g. A after shedall).</li>
+<li><strong>Overall form:</strong> <code>+</code> now means concatenation, so the old <code>[A', B'] + L</code> would clash with it. I write <code>A ⋗ B → A' , B' , L1 , L2</code>, with <code>⋗</code> for "acts on" (your <code>.&gt;</code>) and the final row after <code>→</code>.</li>
+<li><strong>Typesetting:</strong> in plain text (Discord) I write <code>A_1</code>, <code>B_1^{c1}</code>, <code>A_{2,1}</code> as you typed them. On the page each case is also typeset with real subscripts and superscripts.</li>
+</ul>
+<p><strong>Nested indices.</strong> With atoms defined by the reaction, every atom is already minimal, so none of the 33 cases needs <code>X_{i,j}</code>. I tried one automatic rule: top-level atoms are those the start and final rows need, and a top-level atom that only the intermediate rows split gets nested indices. It nests nothing in any of the 33 cases. Every split that appears during these reactions is still visible at the end.</p>
+<ul>
+<li>Nesting becomes useful when the labels come from a coarser level than the reaction, e.g. a design's parts. In regrow-over-onto, A = Z + S with S's last symbol U, so A = A_1 + A_2 with U = A_{2,2}:</li>
+</ul>
+<pre><code>A_1+A_{2,1}+A_{2,2} , B_1+B_2
+A_1+A_{2,1}+B_1^{c1} , B_1+B_2
+A_1+A_{2,1}+B_1^{c1} , B_1+B_2+A_{2,1}^{c1}+B_1^{c2}
+A_1+A_{2,1}+B_1^{c1} , B_1+B_2 , A_{2,1}^{c1}+B_1^{c2}
+</code></pre>
+<p>Here A_{2,1} is S without its last symbol, the part that gets copied. This is the same reaction as the flat form <code>A_1+A_2+A_3</code> below, labelled from the design's parts. If you want nesting to follow the design's parts generally, I can derive the top level from the parts each design names.</p>
+<p><strong>Examples</strong></p>
+<p><em>regrow-over-onto(A, B) with Z empty: your example</em></p>
+<pre><code>A_1+A_2 , B_1+B_2
+A_1+B_1^{c1} , B_1+B_2
+A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}
+A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}
+overall: A_1+A_2 ⋗ B_1+B_2 → A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}
+</code></pre>
+<p><em>copyoff(A, B), the founder's replicase</em></p>
+<pre><code>A_1 , B_1
+A_1+B_1^{c1} , B_1
+A_1 , B_1 , B_1^{c1}
+overall: A_1 ⋗ B_1 → A_1 , B_1 , B_1^{c1}
+</code></pre>
+<p><em>autocopyoff-run(A, B): a copy of a copy within one run</em></p>
+<pre><code>A_1+A_2 , B_1
+A_1+A_2+A_1^{c1}+A_2^{c1} , B_1
+A_1+A_2+A_1^{c1}+A_2^{c1}+A_1^{c2} , B_1
+A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}
+overall: A_1+A_2 ⋗ B_1 → A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}
+</code></pre>
+<p><em>pinch(A, B): a released piece made of an original and a copy</em></p>
+<pre><code>A_1+A_2 , B_1+B_2+B_3
+A_1+A_2+B_1^{c1} , B_1+B_2+B_3
+A_1 , B_1+B_2+B_3 , A_2+B_1^{c1}
+A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1}
+overall: A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1}
+</code></pre>
+<p><em>shedall(A, B): A destroyed</em></p>
+<pre><code>A_1 , B_1
+A_1+B_1^{c1} , B_1
+ε , B_1 , A_1+B_1^{c1}
+overall: A_1 ⋗ B_1 → ε , B_1 , A_1+B_1^{c1}
+</code></pre>
+<p><em>retail2(A, B): two products</em></p>
+<pre><code>A_1 , B_1+B_2
+A_1 , B_1 , B_2
+A_1 , B_1+A_1^{c1} , B_2
+A_1 , B_1 , B_2 , A_1^{c1}
+overall: A_1 ⋗ B_1+B_2 → A_1 , B_1 , B_2 , A_1^{c1}
+</code></pre>
+<p><strong>All 33 cases, typeset</strong> (plain-text forms are in <code>data/zpa7_textual.json</code>)</p>
+<p><i>copyoff(A, B)</i> (ZPA4 SStr)<br>
+A<sub>1</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup></p>
+
+<p><i>copyoffpart(A, B)</i> (ZPA4 SStr)<br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup></p>
+
+<p><i>graft(A, B)</i> (ZPA4 SStr)<br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup></p>
+
+<p><i>spit2(A, B)</i> (ZPA4 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup></p>
+
+<p><i>shedover(A, B)</i> (ZPA4 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup>+A<sub>3</sub> , B<sub>1</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>3</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>3</sub></p>
+
+<p><i>shedover(A, B) [shedover-alt]</i> (ZPA4 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup>+A<sub>3</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>3</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>3</sub></p>
+
+<p><i>pinch(A, B)</i> (ZPA4 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup><br>
+A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup></p>
+
+<p><i>donateshed(A, B)</i> (ZPA4 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup><br>
+A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub></p>
+
+<p><i>regrow-over-onto(A, B)</i> (ZPA4 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup></p>
+
+<p><i>regrow-all(A, B)</i> (ZPA4 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ε , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ε , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup></p>
+
+<p><i>releaseall(A, B) [releaseall-A]</i> (ZPA5 SStr)<br>
+A<sub>1</sub> , B<sub>1</sub><br>
+ε , B<sub>1</sub> , A<sub>1</sub><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub> → ε , B<sub>1</sub> , A<sub>1</sub></p>
+
+<p><i>releaseall(B, A) [releaseall-B]</i> (ZPA5 SStr)<br>
+A<sub>1</sub> , B<sub>1</sub><br>
+A<sub>1</sub> , ε , B<sub>1</sub><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , ε , B<sub>1</sub></p>
+
+<p><i>release(A, B)</i> (ZPA5 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub></p>
+
+<p><i>copyoff(B, A) [copyoff-BA]</i> (ZPA5 SStr)<br>
+A<sub>1</sub> , B<sub>1</sub><br>
+A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup><br>
+A<sub>1</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup></p>
+
+<p><i>retail(B, A) [retail-BA]</i> (ZPA5 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>2</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>2</sub></p>
+
+<p><i>regrow-over-onto(A, B) [regrow-over-onto-Z0]</i> (ZPA5 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup></p>
+
+<p><i>autocopyoff(A, B)</i> (ZPA5 SStr)<br>
+A<sub>1</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>1</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup></p>
+
+<p><i>autocopyoff-run(A, B)</i> (ZPA5 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup></p>
+
+<p><i>autocopyoff-over(A, B)</i> (ZPA5 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup></p>
+
+<p><i>autocopyoffpart(A, B)</i> (ZPA5 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub> , A<sub>2</sub><sup>c1</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub> , A<sub>2</sub><sup>c1</sup></p>
+
+<p><i>autocopyoff-shed(A, B)</i> (ZPA5 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup></p>
+
+<p><i>shed-regrow(A, B)</i> (ZPA5 SStr)<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub><br>
+A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>2</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>2</sub></p>
+
+<p><i>shed(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup></p>
+
+<p><i>shedpart(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup></p>
+
+<p><i>shedall(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub> , B<sub>1</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub><br>
+ε , B<sub>1</sub> , A<sub>1</sub>+B<sub>1</sub><sup>c1</sup><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub> → ε , B<sub>1</sub> , A<sub>1</sub>+B<sub>1</sub><sup>c1</sup></p>
+
+<p><i>retail(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , B<sub>2</sub><br>
+A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>2</sub><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>2</sub></p>
+
+<p><i>retailpart(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>2</sub><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub></p>
+
+<p><i>retail2(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , B<sub>2</sub><br>
+A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>2</sub><br>
+A<sub>1</sub> , B<sub>1</sub> , B<sub>2</sub> , A<sub>1</sub><sup>c1</sup><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub> , B<sub>1</sub> , B<sub>2</sub> , A<sub>1</sub><sup>c1</sup></p>
+
+<p><i>retailpart2(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>3</sub><br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup></p>
+
+<p><i>regrow(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup></p>
+
+<p><i>regrow-onto(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup></p>
+
+<p><i>regrow-from(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup></p>
+
+<p><i>regrow-over(A, B)</i> (ZPA1 (new SStr))<br>
+A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup><br>
+overall: A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup></p>
+
+<p><strong>Files:</strong> <code>zpa7_textual.py</code>, <code>data/zpa7_textual.json</code>.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zpa7_textual.py"><code>zpa7_textual.py</code></a>, <a href="zpa7_textual.json"><code>zpa7_textual.json</code></a>.</p>
+<h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
+<h2>ZPA Step 7: the refined textual form</h2>
+<ul>
+<li>Alternative 1 with Susan's syntax: <code>X_i</code> atoms, <code>X_{i,j}</code> nested, <code>X^{c1}</code> copies, <code>+</code> concatenation, strands
+  separated by <code>,</code> (A, B, products). <code>zpa7_textual.py</code> renders the ZPA6 paths.</li>
+<li>Choices to confirm: <code>ε</code> for an empty strand; overall form <code>A ⋗ B → A' , B' , L...</code> (since <code>+</code> is now
+  concatenation).</li>
+<li>Nesting: with reaction-defined atoms none of the 33 cases needs <code>X_{i,j}</code> (rule tried: top level = atoms needed by
+  start and final rows; nothing nests). Nesting is useful for design-part labels (example: regrow-over-onto, U =
+  A_{2,2}).</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa7_textual.py</code>.</p>
+</main></body></html>

@@ -1,0 +1,824 @@
+[
+ {
+  "key": "copyoff",
+  "use": "copyoff(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1 , B_1",
+   "A_1+B_1^{c1} , B_1",
+   "A_1 , B_1 , B_1^{c1}"
+  ],
+  "overall": "A_1 ⋗ B_1 → A_1 , B_1 , B_1^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1 , B_1",
+   "A_1+B_1^{c1} , B_1",
+   "A_1 , B_1 , B_1^{c1}"
+  ],
+  "flat_overall": "A_1 ⋗ B_1 → A_1 , B_1 , B_1^{c1}"
+ },
+ {
+  "key": "copyoffpart",
+  "use": "copyoffpart(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1 , B_1+B_2+B_3",
+   "A_1+B_2^{c1} , B_1+B_2+B_3",
+   "A_1 , B_1+B_2+B_3 , B_2^{c1}"
+  ],
+  "overall": "A_1 ⋗ B_1+B_2+B_3 → A_1 , B_1+B_2+B_3 , B_2^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , B<sub>2</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1 , B_1+B_2+B_3",
+   "A_1+B_2^{c1} , B_1+B_2+B_3",
+   "A_1 , B_1+B_2+B_3 , B_2^{c1}"
+  ],
+  "flat_overall": "A_1 ⋗ B_1+B_2+B_3 → A_1 , B_1+B_2+B_3 , B_2^{c1}"
+ },
+ {
+  "key": "graft",
+  "use": "graft(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1 , B_1+B_2",
+   "A_1+B_1^{c1}+B_2^{c1} , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2 , B_2^{c1}"
+  ],
+  "overall": "A_1 ⋗ B_1+B_2 → A_1+B_1^{c1} , B_1+B_2 , B_2^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , B<sub>2</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1 , B_1+B_2",
+   "A_1+B_1^{c1}+B_2^{c1} , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2 , B_2^{c1}"
+  ],
+  "flat_overall": "A_1 ⋗ B_1+B_2 → A_1+B_1^{c1} , B_1+B_2 , B_2^{c1}"
+ },
+ {
+  "key": "spit2",
+  "use": "spit2(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1+A_2+A_3 , B_1+B_2",
+   "A_1+A_2+A_3+B_1^{c1} , B_1+B_2",
+   "A_1+A_2+A_3+B_1^{c1}+A_2^{c1} , B_1+B_2",
+   "A_1+A_2+A_3 , B_1+B_2 , B_1^{c1}+A_2^{c1}"
+  ],
+  "overall": "A_1+A_2+A_3 ⋗ B_1+B_2 → A_1+A_2+A_3 , B_1+B_2 , B_1^{c1}+A_2^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1+A_2+A_3 , B_1+B_2",
+   "A_1+A_2+A_3+B_1^{c1} , B_1+B_2",
+   "A_1+A_2+A_3+B_1^{c1}+A_2^{c1} , B_1+B_2",
+   "A_1+A_2+A_3 , B_1+B_2 , B_1^{c1}+A_2^{c1}"
+  ],
+  "flat_overall": "A_1+A_2+A_3 ⋗ B_1+B_2 → A_1+A_2+A_3 , B_1+B_2 , B_1^{c1}+A_2^{c1}"
+ },
+ {
+  "key": "shedover",
+  "use": "shedover(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1+A_2+A_3 , B_1",
+   "A_1+B_1^{c1}+A_3 , B_1",
+   "A_1 , B_1 , B_1^{c1}+A_3"
+  ],
+  "overall": "A_1+A_2+A_3 ⋗ B_1 → A_1 , B_1 , B_1^{c1}+A_3",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup>+A<sub>3</sub> , B<sub>1</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>3</sub>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , B<sub>1</sub><sup>c1</sup>+A<sub>3</sub>",
+  "flat_rows": [
+   "A_1+A_2+A_3 , B_1",
+   "A_1+B_1^{c1}+A_3 , B_1",
+   "A_1 , B_1 , B_1^{c1}+A_3"
+  ],
+  "flat_overall": "A_1+A_2+A_3 ⋗ B_1 → A_1 , B_1 , B_1^{c1}+A_3"
+ },
+ {
+  "key": "shedover-alt",
+  "use": "shedover(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1+A_2+A_3 , B_1",
+   "A_1+B_1^{c1}+A_3 , B_1",
+   "A_1+B_1^{c1} , B_1 , A_3"
+  ],
+  "overall": "A_1+A_2+A_3 ⋗ B_1 → A_1+B_1^{c1} , B_1 , A_3",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup>+A<sub>3</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>3</sub>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>3</sub>",
+  "flat_rows": [
+   "A_1+A_2+A_3 , B_1",
+   "A_1+B_1^{c1}+A_3 , B_1",
+   "A_1+B_1^{c1} , B_1 , A_3"
+  ],
+  "flat_overall": "A_1+A_2+A_3 ⋗ B_1 → A_1+B_1^{c1} , B_1 , A_3"
+ },
+ {
+  "key": "pinch",
+  "use": "pinch(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1+A_2 , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+B_3",
+   "A_1 , B_1+B_2+B_3 , A_2+B_1^{c1}",
+   "A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1}"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup>",
+   "A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1+A_2 , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+B_3",
+   "A_1 , B_1+B_2+B_3 , A_2+B_1^{c1}",
+   "A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1}"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+B_2^{c1} , B_1+B_2+B_3 , A_2+B_1^{c1}"
+ },
+ {
+  "key": "donateshed",
+  "use": "donateshed(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1+A_2 , B_1",
+   "A_1+A_2 , B_1+A_1^{c1}+A_2^{c1}",
+   "A_1 , B_1+A_1^{c1}+A_2^{c1} , A_2"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1 → A_1 , B_1+A_1^{c1}+A_2^{c1} , A_2",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>",
+   "A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , A<sub>2</sub>",
+  "flat_rows": [
+   "A_1+A_2 , B_1",
+   "A_1+A_2 , B_1+A_1^{c1}+A_2^{c1}",
+   "A_1 , B_1+A_1^{c1}+A_2^{c1} , A_2"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1 → A_1 , B_1+A_1^{c1}+A_2^{c1} , A_2"
+ },
+ {
+  "key": "regrow-over-onto",
+  "use": "regrow-over-onto(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1+A_2+A_3 , B_1+B_2",
+   "A_1+A_2+B_1^{c1} , B_1+B_2",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2}",
+   "A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+  ],
+  "overall": "A_1+A_2+A_3 ⋗ B_1+B_2 → A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+  "flat_rows": [
+   "A_1+A_2+A_3 , B_1+B_2",
+   "A_1+A_2+B_1^{c1} , B_1+B_2",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2}",
+   "A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+  ],
+  "flat_overall": "A_1+A_2+A_3 ⋗ B_1+B_2 → A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+ },
+ {
+  "key": "regrow-all",
+  "use": "regrow-all(A, B)",
+  "source": "ZPA4 SStr",
+  "rows": [
+   "A_1+A_2 , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+   "A_1+B_1^{c1} , ε , B_1+B_2+A_1^{c1}+B_1^{c2}"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1+B_2 → A_1+B_1^{c1} , ε , B_1+B_2+A_1^{c1}+B_1^{c2}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ε , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , ε , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+  "flat_rows": [
+   "A_1+A_2 , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+   "A_1+B_1^{c1} , ε , B_1+B_2+A_1^{c1}+B_1^{c2}"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1+B_2 → A_1+B_1^{c1} , ε , B_1+B_2+A_1^{c1}+B_1^{c2}"
+ },
+ {
+  "key": "releaseall-A",
+  "use": "releaseall(A, B)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1 , B_1",
+   "ε , B_1 , A_1"
+  ],
+  "overall": "A_1 ⋗ B_1 → ε , B_1 , A_1",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>",
+   "ε , B<sub>1</sub> , A<sub>1</sub>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub> → ε , B<sub>1</sub> , A<sub>1</sub>",
+  "flat_rows": [
+   "A_1 , B_1",
+   "ε , B_1 , A_1"
+  ],
+  "flat_overall": "A_1 ⋗ B_1 → ε , B_1 , A_1"
+ },
+ {
+  "key": "releaseall-B",
+  "use": "releaseall(B, A)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1 , B_1",
+   "A_1 , ε , B_1"
+  ],
+  "overall": "A_1 ⋗ B_1 → A_1 , ε , B_1",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>",
+   "A<sub>1</sub> , ε , B<sub>1</sub>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , ε , B<sub>1</sub>",
+  "flat_rows": [
+   "A_1 , B_1",
+   "A_1 , ε , B_1"
+  ],
+  "flat_overall": "A_1 ⋗ B_1 → A_1 , ε , B_1"
+ },
+ {
+  "key": "release",
+  "use": "release(A, B)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1+A_2 , B_1",
+   "A_1 , B_1 , A_2"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1 → A_1 , B_1 , A_2",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>",
+  "flat_rows": [
+   "A_1+A_2 , B_1",
+   "A_1 , B_1 , A_2"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1 → A_1 , B_1 , A_2"
+ },
+ {
+  "key": "copyoff-BA",
+  "use": "copyoff(B, A)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1 , B_1",
+   "A_1 , B_1+A_1^{c1}",
+   "A_1 , B_1 , A_1^{c1}"
+  ],
+  "overall": "A_1 ⋗ B_1 → A_1 , B_1 , A_1^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>",
+   "A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup>",
+   "A<sub>1</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1 , B_1",
+   "A_1 , B_1+A_1^{c1}",
+   "A_1 , B_1 , A_1^{c1}"
+  ],
+  "flat_overall": "A_1 ⋗ B_1 → A_1 , B_1 , A_1^{c1}"
+ },
+ {
+  "key": "retail-BA",
+  "use": "retail(B, A)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1+A_2 , B_1",
+   "A_1 , B_1 , A_2",
+   "A_1+B_1^{c1} , B_1 , A_2"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1 → A_1+B_1^{c1} , B_1 , A_2",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>2</sub>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>2</sub>",
+  "flat_rows": [
+   "A_1+A_2 , B_1",
+   "A_1 , B_1 , A_2",
+   "A_1+B_1^{c1} , B_1 , A_2"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1 → A_1+B_1^{c1} , B_1 , A_2"
+ },
+ {
+  "key": "regrow-over-onto-Z0",
+  "use": "regrow-over-onto(A, B)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1+A_2 , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+   "A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1+B_2 → A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+  "flat_rows": [
+   "A_1+A_2 , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+   "A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1+B_2 → A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+ },
+ {
+  "key": "autocopyoff",
+  "use": "autocopyoff(A, B)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1 , B_1",
+   "A_1+A_1^{c1} , B_1",
+   "A_1 , B_1 , A_1^{c1}"
+  ],
+  "overall": "A_1 ⋗ B_1 → A_1 , B_1 , A_1^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>1</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1 , B_1",
+   "A_1+A_1^{c1} , B_1",
+   "A_1 , B_1 , A_1^{c1}"
+  ],
+  "flat_overall": "A_1 ⋗ B_1 → A_1 , B_1 , A_1^{c1}"
+ },
+ {
+  "key": "autocopyoff-run",
+  "use": "autocopyoff-run(A, B)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1+A_2 , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1} , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1}+A_1^{c2} , B_1",
+   "A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1 → A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>",
+  "flat_rows": [
+   "A_1+A_2 , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1} , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1}+A_1^{c2} , B_1",
+   "A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1 → A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+ },
+ {
+  "key": "autocopyoff-over",
+  "use": "autocopyoff-over(A, B)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1+A_2+A_3 , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1} , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1}+A_1^{c2} , B_1",
+   "A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+  ],
+  "overall": "A_1+A_2+A_3 ⋗ B_1 → A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>+A<sub>1</sub><sup>c2</sup>",
+  "flat_rows": [
+   "A_1+A_2+A_3 , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1} , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1}+A_1^{c2} , B_1",
+   "A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+  ],
+  "flat_overall": "A_1+A_2+A_3 ⋗ B_1 → A_1+A_2 , B_1 , A_1^{c1}+A_2^{c1}+A_1^{c2}"
+ },
+ {
+  "key": "autocopyoffpart",
+  "use": "autocopyoffpart(A, B)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1+A_2+A_3 , B_1",
+   "A_1+A_2+A_3+A_2^{c1} , B_1",
+   "A_1+A_2+A_3 , B_1 , A_2^{c1}"
+  ],
+  "overall": "A_1+A_2+A_3 ⋗ B_1 → A_1+A_2+A_3 , B_1 , A_2^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub> , A<sub>2</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub> , A<sub>2</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1+A_2+A_3 , B_1",
+   "A_1+A_2+A_3+A_2^{c1} , B_1",
+   "A_1+A_2+A_3 , B_1 , A_2^{c1}"
+  ],
+  "flat_overall": "A_1+A_2+A_3 ⋗ B_1 → A_1+A_2+A_3 , B_1 , A_2^{c1}"
+ },
+ {
+  "key": "autocopyoff-shed",
+  "use": "autocopyoff-shed(A, B)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1+A_2 , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1} , B_1",
+   "A_1 , B_1 , A_2+A_1^{c1}+A_2^{c1}"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1 → A_1 , B_1 , A_2+A_1^{c1}+A_2^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup> , B<sub>1</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+A<sub>2</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1+A_2 , B_1",
+   "A_1+A_2+A_1^{c1}+A_2^{c1} , B_1",
+   "A_1 , B_1 , A_2+A_1^{c1}+A_2^{c1}"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1 → A_1 , B_1 , A_2+A_1^{c1}+A_2^{c1}"
+ },
+ {
+  "key": "shed-regrow",
+  "use": "shed-regrow(A, B)",
+  "source": "ZPA5 SStr",
+  "rows": [
+   "A_1+A_2 , B_1",
+   "A_1 , B_1 , A_2",
+   "A_1+A_1^{c1} , B_1 , A_2"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1 → A_1+A_1^{c1} , B_1 , A_2",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>",
+   "A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>2</sub>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>1</sub> , A<sub>2</sub>",
+  "flat_rows": [
+   "A_1+A_2 , B_1",
+   "A_1 , B_1 , A_2",
+   "A_1+A_1^{c1} , B_1 , A_2"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1 → A_1+A_1^{c1} , B_1 , A_2"
+ },
+ {
+  "key": "shed",
+  "use": "shed(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1+A_2 , B_1",
+   "A_1+A_2+B_1^{c1} , B_1",
+   "A_1 , B_1 , A_2+B_1^{c1}"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1 → A_1 , B_1 , A_2+B_1^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub> → A<sub>1</sub> , B<sub>1</sub> , A<sub>2</sub>+B<sub>1</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1+A_2 , B_1",
+   "A_1+A_2+B_1^{c1} , B_1",
+   "A_1 , B_1 , A_2+B_1^{c1}"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1 → A_1 , B_1 , A_2+B_1^{c1}"
+ },
+ {
+  "key": "shedpart",
+  "use": "shedpart(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1+A_2 , B_1+B_2",
+   "A_1+A_2+B_2^{c1} , B_1+B_2",
+   "A_1 , B_1+B_2 , A_2+B_2^{c1}"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1+B_2 → A_1 , B_1+B_2 , A_2+B_2^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>2</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub>+B<sub>2</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1+A_2 , B_1+B_2",
+   "A_1+A_2+B_2^{c1} , B_1+B_2",
+   "A_1 , B_1+B_2 , A_2+B_2^{c1}"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1+B_2 → A_1 , B_1+B_2 , A_2+B_2^{c1}"
+ },
+ {
+  "key": "shedall",
+  "use": "shedall(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1 , B_1",
+   "A_1+B_1^{c1} , B_1",
+   "ε , B_1 , A_1+B_1^{c1}"
+  ],
+  "overall": "A_1 ⋗ B_1 → ε , B_1 , A_1+B_1^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>",
+   "ε , B<sub>1</sub> , A<sub>1</sub>+B<sub>1</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub> → ε , B<sub>1</sub> , A<sub>1</sub>+B<sub>1</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1 , B_1",
+   "A_1+B_1^{c1} , B_1",
+   "ε , B_1 , A_1+B_1^{c1}"
+  ],
+  "flat_overall": "A_1 ⋗ B_1 → ε , B_1 , A_1+B_1^{c1}"
+ },
+ {
+  "key": "retail",
+  "use": "retail(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1 , B_1+B_2",
+   "A_1 , B_1 , B_2",
+   "A_1 , B_1+A_1^{c1} , B_2"
+  ],
+  "overall": "A_1 ⋗ B_1+B_2 → A_1 , B_1+A_1^{c1} , B_2",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , B<sub>2</sub>",
+   "A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>2</sub>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>2</sub>",
+  "flat_rows": [
+   "A_1 , B_1+B_2",
+   "A_1 , B_1 , B_2",
+   "A_1 , B_1+A_1^{c1} , B_2"
+  ],
+  "flat_overall": "A_1 ⋗ B_1+B_2 → A_1 , B_1+A_1^{c1} , B_2"
+ },
+ {
+  "key": "retailpart",
+  "use": "retailpart(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1+A_2 , B_1+B_2",
+   "A_1+A_2 , B_1 , B_2",
+   "A_1+A_2 , B_1+A_2^{c1} , B_2"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1+B_2 → A_1+A_2 , B_1+A_2^{c1} , B_2",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>2</sub>",
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub>",
+  "flat_rows": [
+   "A_1+A_2 , B_1+B_2",
+   "A_1+A_2 , B_1 , B_2",
+   "A_1+A_2 , B_1+A_2^{c1} , B_2"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1+B_2 → A_1+A_2 , B_1+A_2^{c1} , B_2"
+ },
+ {
+  "key": "retail2",
+  "use": "retail2(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1 , B_1+B_2",
+   "A_1 , B_1 , B_2",
+   "A_1 , B_1+A_1^{c1} , B_2",
+   "A_1 , B_1 , B_2 , A_1^{c1}"
+  ],
+  "overall": "A_1 ⋗ B_1+B_2 → A_1 , B_1 , B_2 , A_1^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , B<sub>2</sub>",
+   "A<sub>1</sub> , B<sub>1</sub>+A<sub>1</sub><sup>c1</sup> , B<sub>2</sub>",
+   "A<sub>1</sub> , B<sub>1</sub> , B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub> , B<sub>1</sub> , B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1 , B_1+B_2",
+   "A_1 , B_1 , B_2",
+   "A_1 , B_1+A_1^{c1} , B_2",
+   "A_1 , B_1 , B_2 , A_1^{c1}"
+  ],
+  "flat_overall": "A_1 ⋗ B_1+B_2 → A_1 , B_1 , B_2 , A_1^{c1}"
+ },
+ {
+  "key": "retailpart2",
+  "use": "retailpart2(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1+A_2 , B_1+B_2+B_3",
+   "A_1+A_2 , B_1+B_2 , B_3",
+   "A_1+A_2 , B_1+B_2+A_2^{c1} , B_3",
+   "A_1+A_2 , B_1 , B_3 , B_2+A_2^{c1}"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+A_2 , B_1 , B_3 , B_2+A_2^{c1}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub> , B<sub>3</sub>",
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>3</sub>",
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>3</sub> , B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>",
+  "flat_rows": [
+   "A_1+A_2 , B_1+B_2+B_3",
+   "A_1+A_2 , B_1+B_2 , B_3",
+   "A_1+A_2 , B_1+B_2+A_2^{c1} , B_3",
+   "A_1+A_2 , B_1 , B_3 , B_2+A_2^{c1}"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+A_2 , B_1 , B_3 , B_2+A_2^{c1}"
+ },
+ {
+  "key": "regrow",
+  "use": "regrow(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1 , B_1+B_2+B_3",
+   "A_1+B_1^{c1} , B_1+B_2+B_3",
+   "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+   "A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+  ],
+  "overall": "A_1 ⋗ B_1+B_2+B_3 → A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+  "flat_rows": [
+   "A_1 , B_1+B_2+B_3",
+   "A_1+B_1^{c1} , B_1+B_2+B_3",
+   "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+   "A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+  ],
+  "flat_overall": "A_1 ⋗ B_1+B_2+B_3 → A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+ },
+ {
+  "key": "regrow-onto",
+  "use": "regrow-onto(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1 , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+   "A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+  ],
+  "overall": "A_1 ⋗ B_1+B_2 → A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+  ],
+  "html_overall": "A<sub>1</sub> ⋗ B<sub>1</sub>+B<sub>2</sub> → A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+  "flat_rows": [
+   "A_1 , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2",
+   "A_1+B_1^{c1} , B_1+B_2+A_1^{c1}+B_1^{c2}",
+   "A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+  ],
+  "flat_overall": "A_1 ⋗ B_1+B_2 → A_1+B_1^{c1} , B_1+B_2 , A_1^{c1}+B_1^{c2}"
+ },
+ {
+  "key": "regrow-from",
+  "use": "regrow-from(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1+A_2 , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2}",
+   "A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+  ],
+  "overall": "A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+  "flat_rows": [
+   "A_1+A_2 , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2}",
+   "A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+  ],
+  "flat_overall": "A_1+A_2 ⋗ B_1+B_2+B_3 → A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+ },
+ {
+  "key": "regrow-over",
+  "use": "regrow-over(A, B)",
+  "source": "ZPA1 (new SStr)",
+  "rows": [
+   "A_1+A_2+A_3 , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2}",
+   "A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+  ],
+  "overall": "A_1+A_2+A_3 ⋗ B_1+B_2+B_3 → A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}",
+  "nested": false,
+  "html_rows": [
+   "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+   "A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+  ],
+  "html_overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> ⋗ B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> → A<sub>1</sub>+A<sub>2</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>2</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+  "flat_rows": [
+   "A_1+A_2+A_3 , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+B_3",
+   "A_1+A_2+B_1^{c1} , B_1+B_2+A_2^{c1}+B_1^{c2}",
+   "A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+  ],
+  "flat_overall": "A_1+A_2+A_3 ⋗ B_1+B_2+B_3 → A_1+A_2+B_1^{c1} , B_1+B_2 , A_2^{c1}+B_1^{c2}"
+ }
+]
