@@ -306,6 +306,14 @@ function caretMoved() {
   if (l !== fmtLine) { fmtLine = l; if (!undoing) pretty(l); }
 }
 
+// The name in a downloaded file's name, zymeplan.<name>.txt or .tex (ZP Step 20): the definition the cursor is in,
+// else the plan's first definition (or table), else "plan".
+function planName() {
+  const d = curState && curState.ok && curState.definition && !curState.definition.includes("⋗") ? curState.definition : null;
+  const m = ed.value.match(/^(?:table\s+([a-z][a-z0-9-]*)|([a-z][a-z0-9-]*)\s*(?:\([^)]*\))?\s*≜)/m);
+  return (d || (m && (m[1] || m[2])) || "plan").replace(/[^A-Za-z0-9_-]/g, "_");
+}
+
 function download(name, type, text) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type }));
@@ -401,10 +409,10 @@ async function init() {
     applyText(f.text, n + 1, Infinity);
   };
   // plain text (laid out; pastes back into the editor) or LaTeX (latex_plan in zymeplan_zp15.py)
-  $("dltext").onclick = () => download("plan.zymeplan.txt", "text/plain", laid(ed.value).text);
+  $("dltext").onclick = () => download(`zymeplan.${planName()}.txt`, "text/plain", laid(ed.value).text);
   $("dltex").onclick = () => {
     if (!Z) return;
-    download("plan.zymeplan.tex", "application/x-tex", Z.web_latex(ed.value));
+    download(`zymeplan.${planName()}.tex`, "application/x-tex", Z.web_latex(ed.value));
   };
   loadInterpreter();
 }

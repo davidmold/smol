@@ -1021,3 +1021,16 @@ Susan, 28 Dec 2026. Exploratory design work.
   - In the browser, the web results match the stand-alone ones (46/46).
 
 <p><img src="zp19_copyoff_latex.png" alt="copyoff's LaTeX, compiled by pdflatex" style="max-width:100%"></p>
+
+## ZP Step 20: download names, typeset hats, breaks confirmed
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- **Download names:** `zymeplan.<name>.txt` or `.tex`. The name is the definition at the cursor, else the plan's
+  first definition or table, else `plan`. For example, `zymeplan.copyoff.tex`.
+- **Typeset hats:** the CSS hat over R, W and F was drawn as a v. Its two halves were swapped; it is now ^ (below,
+  zoomed from the Typeset tab).
+- **Page breaks between definitions:** Susan confirmed the ZP19 rule. In the compiled PDFs, every one of the 26
+  page breaks in the multi-page plans falls after a ⊑ line or between definitions (checked with `pdftotext`).
+
+<p><img src="zp20_hats.png" alt="pointer hats in the Typeset tab, now ^ shaped" style="max-width:360px"></p>

@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 20: Download file names, typeset pointer hats, page breaks confirmed</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 20: Download file names, typeset pointer hats, page breaks confirmed</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 21:09 UTC</p>
+<blockquote>[2026-12-28 21:09 UTC] Susan Stepney: ---
+more tweaks:
+
+14. name the downloaded file as zymeplan.&lt;plan_name&gt;.txt or .tex  -- eg, zymeplan.copyoff.tex
+
+15. the pointer hats in the typeset tab are v shaped rather than ^ shaped.
+
+16. Confirm that LaTeX break between definitions is good</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 21:09 UTC; reply 2026-12-28 21:11 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Downloads are named zymeplan.<name>.txt or .tex, after the definition at the cursor. The Typeset tab's pointer hats are fixed (they were v shaped). Susan confirmed page breaks between definitions; the compiled PDFs break only there or after ⊑.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 20</strong> (exploratory design work). Live at https://davidmold.github.io/smol/tango-qa/zymeplan-editor/ (reload the page to get the new version).
+Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp20/</p>
+<p><strong>14. File names.</strong> Downloads are now named <code>zymeplan.&lt;name&gt;.txt</code> or <code>zymeplan.&lt;name&gt;.tex</code>, for example <code>zymeplan.copyoff.tex</code>.</p>
+<ul>
+<li>The name is the definition the cursor is in. If the cursor isn't in one, it is the plan's first definition (or table). An empty plan gives <code>zymeplan.plan.txt</code>.</li>
+<li>For example: copyoff gives <code>copyoff</code>, regrow gives <code>regrow</code>, and the parasite pair with the cursor in virulent gives <code>virulent</code>.</li>
+<li>The parasite pair with the cursor elsewhere gives <code>copyoff</code>, because copyoff comes first: the other plans depend on it. Say if you'd prefer the menu's name for a loaded plan instead.</li>
+</ul>
+<p><strong>15. Pointer hats in the Typeset tab.</strong> You were right: they were drawn upside down. The two halves of the CSS hat were swapped, which made a v. They are now ^, as in the image above (zoomed from the Typeset tab). The editor pane and LaTeX were not affected: the editor has no hats, and LaTeX uses <code>\widehat</code>.</p>
+<p><strong>16. Breaks between definitions.</strong> Thanks, that stays as it is. I checked it in the compiled PDFs as well. Across all 26 page breaks in the four multi-page plans (twocopy, the parasite pair, all the worked examples, and all 30 designs), every page ends with a ⊑ line or at the end of a definition. No stage is ever split.</p>
+<p><strong>Checks:</strong></p>
+<ul>
+<li>The interpreter copy is identical, and layout still changes no results (46/46).</li>
+<li><code>zymeplan_zp15.py</code> didn't change this step, so the LaTeX is the same as at ZP19, which compiled for all 46 plans.</li>
+</ul>
+<p>Files sent with this reply (copies, as they are now): <a href="app.js"><code>app.js</code></a>, <a href="app.css"><code>app.css</code></a>, <a href="zp20_hats.png"><code>zp20_hats.png</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 20: download names, typeset hats, breaks confirmed</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work.</p>
+<ul>
+<li><strong>Download names:</strong> <code>zymeplan.&lt;name&gt;.txt</code> or <code>.tex</code>. The name is the definition at the cursor, else the plan's
+  first definition or table, else <code>plan</code>. For example, <code>zymeplan.copyoff.tex</code>.</li>
+<li><strong>Typeset hats:</strong> the CSS hat over R, W and F was drawn as a v. Its two halves were swapped; it is now ^ (below,
+  zoomed from the Typeset tab).</li>
+<li><strong>Page breaks between definitions:</strong> Susan confirmed the ZP19 rule. In the compiled PDFs, every one of the 26
+  page breaks in the multi-page plans falls after a ⊑ line or between definitions (checked with <code>pdftotext</code>).</li>
+</ul>
+<p><img src="zp20_hats.png" alt="pointer hats in the Typeset tab, now ^ shaped" style="max-width:360px"></p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

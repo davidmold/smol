@@ -86,8 +86,9 @@ button:disabled{opacity:.5;cursor:default}
 .typeset .tl i{font-family:"Times New Roman",serif;font-size:1.08em}
 .typeset .tl .tt{font-family:"Courier New",monospace;font-weight:700;position:relative;display:inline-block;padding:0 1px}
 .typeset .tl .tt::after{content:"";position:absolute;left:0;right:0;top:.05em;height:.32em;
-  background:linear-gradient(to top right,transparent 46%,currentColor 47%,currentColor 57%,transparent 58%) left/50% 100% no-repeat,
-             linear-gradient(to top left,transparent 46%,currentColor 47%,currentColor 57%,transparent 58%) right/50% 100% no-repeat}
+  /* a ^ hat: the left half rises (a band across a "to top left" gradient), the right half falls (ZP Step 20) */
+  background:linear-gradient(to top left,transparent 46%,currentColor 47%,currentColor 57%,transparent 58%) left/50% 100% no-repeat,
+             linear-gradient(to top right,transparent 46%,currentColor 47%,currentColor 57%,transparent 58%) right/50% 100% no-repeat}
 .typeset .tl{padding-top:.15em}
 .typeset .tl .tt.pR{color:var(--R)}.typeset .tl .tt.pW{color:var(--W)}.typeset .tl .tt.pF{color:var(--F)}
 .typeset .tl.st{color:var(--st);font-weight:600}
