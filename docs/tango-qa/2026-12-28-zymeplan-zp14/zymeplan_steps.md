@@ -950,3 +950,22 @@ Susan, 28 Dec 2026. Exploratory design work.
   - The build records the interpreter's sha256.
   - It also records the stand-alone checker's result for every plan.
   - In the browser, all 45 web results matched those.
+
+## ZP Step 17: editor changes
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- **Gutter:** the line numbers now scroll with the text, and the gutter is the height of the text box.
+- **Pretty-printing as you go**, by the new `format_plan` in `zymeplan_zp15.py`:
+  - actions 2 spaces in, assertions 4;
+  - ⊑ on a line by itself at the definition's margin (a table's entries 2 in, their stages 2 further);
+  - trailing comments kept in their column where they fit.
+- **Editor behaviour:**
+  - The caret's line is laid out when the cursor leaves it.
+  - The Typeset pane shows the laid-out plan.
+  - `--format` on the command line prints the same layout.
+- **Highlighting:** `end` and the places `.start`/`.end`/`.bind` are plain; R, W and F are bold (and coloured in
+  Typeset too).
+- **Sync check:** `zp16_build_editor.py` checks that layout changes nothing the interpreter says (problems at the
+  moved lines, length conditions) and that layout is idempotent. All 45 editor plans pass, and the web results
+  match the stand-alone ones (45/45).

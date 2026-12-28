@@ -9,12 +9,13 @@ let Z = null, PLANS = [], lastIssues = [], stateTimer = null, checkTimer = null,
 
 // ---------------------------------------------------------------- highlighting (display only)
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const TOK = /(%--.*|--.*)|([≜⊑⋗▶])|(\b(?:sem|req):)|(\b(?:toggle|copy|to|cleave|skip|table|end|on)\b)|(\b[RWF]\b(?![_^.]))|(\b[A-Z][A-Z0-9]*(?:_\d+)?(?:\^(?:\{[\d,]+\}|\d+))?)|(\b[a-z][a-z0-9]*(?:-[a-z0-9]+)*\b)|([^%\-≜⊑⋗▶A-Za-z]+|.)/g;
+const TOK = /(%--.*|--.*)|(\.(?:start|end|bind)\b)|([≜⊑⋗▶])|(\b(?:sem|req):)|(\b(?:toggle|copy|to|cleave|skip|table|on)\b)|(\b[RWF]\b(?![_^.]))|(\b[A-Z][A-Z0-9]*(?:_\d+)?(?:\^(?:\{[\d,]+\}|\d+))?)|(\b[a-z][a-z0-9]*(?:-[a-z0-9]+)*\b)|([^%\-≜⊑⋗▶A-Za-z]+|.)/g;
 
 function hlLine(line) {
   let out = "";
-  line.replace(TOK, (m, cm, st, fk, kw, ptr, atom, dn, other) => {
+  line.replace(TOK, (m, cm, pl, st, fk, kw, ptr, atom, dn, other) => {
     if (cm) out += `<span class="cm">${esc(cm)}</span>`;
+    else if (pl) out += esc(pl);                          // places: plain (Susan, ZP Step 17)
     else if (st) out += `<span class="st">${esc(st)}</span>`;
     else if (fk) out += `<span class="kw">${esc(fk)}</span>`;
     else if (kw) out += `<span class="kw">${esc(kw)}</span>`;
@@ -68,6 +69,7 @@ async function loadInterpreter() {
     Z = py.pyimport("zymeplan_zp15");
     $("status").textContent = "Interpreter ready.";
     $("status").className = "status ok";
+    pretty(null); ed.setSelectionRange(0, 0); ed.scrollTop = 0; fmtLine = 1;
     check(); state();
   } catch (e) {
     $("status").textContent = "Could not load the interpreter: " + e;
@@ -214,6 +216,7 @@ function insertSteps(steps, flush) {
   for (let i = 0; i < newLine; i++) pos += lines[i].length + 1;
   ed.setSelectionRange(pos - 1, pos - 1);
   ed.focus();
+  pretty(null);
   const last = steps[steps.length - 1];
   check();
   state();
@@ -230,17 +233,50 @@ function tsLine(line) {
   let code = esc(m[1]), cm = m[2] ? `<span class="cm">${esc(m[2])}</span>` : "";
   code = code.replace(/-&gt;/g, "→")
     .replace(/\b([A-Z][A-Z0-9]*)(?:_(\d+))?(?:\^(?:\{([\d,]+)\}|(\d+)))?(?![a-z])/g, (all, b, i, p1, p2) => {
-      if (/^[RWF]$/.test(b) && !i && !p1 && !p2) return `<span class="tt">${b}</span>`;
+      if (/^[RWF]$/.test(b) && !i && !p1 && !p2) return `<span class="tt p${b}">${b}</span>`;
       const p = p1 || p2;
       return `<i>${b}</i>` + (i ? `<sub>${i}</sub>` : "") + (p ? `<sup>${p}</sup>` : "");
     })
     .replace(/\b(sem|req):/g, '<span class="kw">$1:</span>')
-    .replace(/\b(toggle|copy|to|cleave|skip|table|end|on)\b/g, '<span class="kw">$1</span>');
-  return `<div class="tl">${code}${cm}</div>`;
+    .replace(/\b(toggle|copy|to|cleave|skip|table|on)\b/g, '<span class="kw">$1</span>');
+  const ind = m[1].match(/^ */)[0].length;
+  const st = /^\s*⊑\s*$/.test(m[1]) ? " st" : "";
+  return `<div class="tl${st}" style="padding-left:${0.7 * ind}em">${code.replace(/^ +/, "")}${cm}</div>`;
 }
 
 function typeset() {
-  $("tab-typeset").innerHTML = ed.value.split("\n").map(tsLine).join("");
+  const t = Z ? JSON.parse(Z.web_format(ed.value, null)).text : ed.value;
+  $("tab-typeset").innerHTML = t.split("\n").map(tsLine).join("");
+}
+
+// ---------------------------------------------------------------- pretty printing as you go (ZP Step 17)
+// The layout rules are format_plan in zymeplan_zp15.py (shared with the stand-alone interpreter). The caret's own
+// line is left alone while you type in it, and laid out when you leave it.
+let fmtLine = 0;
+const prettyOn = () => localStorage.getItem("zpPretty") !== "0";
+
+function pretty(keep) {
+  if (!Z || !prettyOn()) return;
+  const r = JSON.parse(Z.web_format(ed.value, keep));
+  if (r.text === ed.value) return;
+  const lines = ed.value.split("\n"), cl = caretLine();
+  const col = ed.selectionStart - lines.slice(0, cl - 1).reduce((n, l) => n + l.length + 1, 0);
+  const st = ed.scrollTop;
+  ed.focus(); ed.select();
+  if (!document.execCommand("insertText", false, r.text)) ed.value = r.text;   // keeps undo where it can
+  const nl = r.text.split("\n"), to = r.where[cl - 1];
+  const c = keep ? col : Math.min(col + (nl[to - 1].length - lines[cl - 1].length), nl[to - 1].length);
+  const pos = nl.slice(0, to - 1).reduce((n, l) => n + l.length + 1, 0) + Math.max(0, c);
+  ed.setSelectionRange(pos, pos);
+  ed.scrollTop = st;
+  localStorage.setItem("zpText", ed.value);
+  fmtLine = caretLine();
+  render(); scheduleCheck(); scheduleState();
+}
+
+function caretMoved() {
+  const l = caretLine();
+  if (l !== fmtLine) { fmtLine = l; pretty(l); }
 }
 
 // ---------------------------------------------------------------- wiring
@@ -249,7 +285,8 @@ function setText(t) {
   ed.setSelectionRange(0, 0);
   ed.scrollTop = 0;
   lastIssues = [];
-  render(); check(); state();
+  render(); pretty(null); ed.setSelectionRange(0, 0); ed.scrollTop = 0; fmtLine = 1;
+  check(); state();
 }
 
 async function init() {
@@ -265,8 +302,19 @@ async function init() {
   $("plan").onchange = () => setText(PLANS[+$("plan").value].text);
   ed.addEventListener("input", () => { localStorage.setItem("zpText", ed.value); render(); scheduleCheck(); scheduleState(); });
   ed.addEventListener("scroll", syncScroll);
-  ["click", "keyup"].forEach((ev) => ed.addEventListener(ev, () => { render(); scheduleState(); }));
+  ["click", "keyup"].forEach((ev) => ed.addEventListener(ev, () => { caretMoved(); render(); scheduleState(); }));
+  ed.addEventListener("blur", () => { if (prettyOn() && Z) { const t = JSON.parse(Z.web_format(ed.value, null)).text;
+    if (t !== ed.value) { ed.value = t; localStorage.setItem("zpText", t); render(); scheduleCheck(); } } });
+  $("pretty").checked = prettyOn();
+  $("pretty").onchange = () => { localStorage.setItem("zpPretty", $("pretty").checked ? "1" : "0"); pretty(null); };
   ed.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && prettyOn()) {     // a new line starts as an action line
+      e.preventDefault();
+      ed.setRangeText("\n  ", ed.selectionStart, ed.selectionEnd, "end");
+      ed.dispatchEvent(new Event("input"));
+      caretMoved();
+      return;
+    }
     if (e.key === "Tab") {
       e.preventDefault();
       const a = ed.selectionStart;

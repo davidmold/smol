@@ -957,6 +957,75 @@ def add_lowered(text, only=None):
     return "\n".join(out), done
 
 
+# ---------------------------------------------------------------- pretty printing (ZP Step 17)
+# Layout only: the plan means the same before and after (checked for every editor plan by zp16_build_editor.py).
+#   definition and table headers, and "end": column 0 (a table's entries at 2, their stages 2 further in)
+#   ⊑: on a line by itself, at the definition's margin
+#   actions (and a use stage): 2 spaces in; assertions { ... }: 4 spaces in
+#   comments: kept in their column where the code still fits; comment-only and blank lines are unchanged
+IND_ACTION, IND_ASSERT = 2, 4
+
+
+def _split_comment(raw):
+    m = re.search(r"%--|--", raw)
+    return (raw, "", None) if not m else (raw[:m.start()], raw[m.start():], m.start())
+
+
+def format_plan(text, keep=None):
+    """The plan laid out as above. Line `keep` (1-based; the editor's caret line) is left as it is. Returns
+    (new text, new line number of each old line, 1-based)."""
+    out, where, table = [], [], False
+
+    def put(code, cm, col):
+        if cm:
+            code = code.rstrip()
+            code = (code.ljust(col) if col is not None and len(code) < col - 1 else code + "  ") + cm if code else \
+                " " * (col or 0) + cm
+        out.append(code.rstrip())
+
+    for k, raw in enumerate(text.split("\n"), 1):
+        where.append(len(out) + 1)
+        code, cm, col = _split_comment(raw)
+        s = code.strip()
+        if k == keep:
+            out.append(raw)
+            if s == "end" and table:
+                table = False
+            elif s.startswith("table"):
+                table = True
+            continue
+        base = 2 if table else 0
+        if not s:
+            out.append(raw.rstrip())
+        elif s == "end" and table:
+            table = False
+            put("end", cm, col)
+        elif re.match(r"table\b", s):
+            table = True
+            put(s, cm, col)
+        elif table and re.match(r"[A-Z][A-Z0-9]*\s*[⋗▶]", s):
+            put("  " + s, cm, col)
+        elif "≜" in s:
+            put(s, cm, col)
+        elif s.startswith("⊑"):
+            rest = s[1:].strip()
+            if rest:
+                out.append(" " * base + "⊑")
+                where[-1] += 1                           # the line's steps (what issues point at) move down one
+                put(" " * (base + (IND_ASSERT if rest.startswith("{") else IND_ACTION)) + rest, cm, col)
+            else:
+                put(" " * base + "⊑", cm, col)
+        else:
+            put(" " * (base + (IND_ASSERT if s.startswith("{") else IND_ACTION)) + s, cm, col)
+    return "\n".join(out), where
+
+
+def web_format(text, keep=None):
+    import json
+    new, where = format_plan(text, keep)
+    return json.dumps(dict(text=new, where=where))
+
+
 def _issue_json(e):
     return dict(kind=e.kind, msg=e.msg, line=e.line, fix=e.fix)
 
@@ -1043,6 +1112,9 @@ def web_lower(text, name=None):
 
 if __name__ == "__main__":
     src = open(sys.argv[1], encoding="utf-8").read()
+    if "--format" in sys.argv:
+        print(format_plan(src)[0])
+        sys.exit(0)
     issues, res = check(src)
     for e in issues:
         print(e.text())

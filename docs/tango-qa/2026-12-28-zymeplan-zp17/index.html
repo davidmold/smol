@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 17: Editor changes: scrolling line numbers, pretty-printing as you go, highlighting</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 17: Editor changes: scrolling line numbers, pretty-printing as you go, highlighting</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 18:16 UTC</p>
+<blockquote>[2026-12-28 18:16 UTC · https://discord.com/channels/1580620165568012362/1585267267061678261/1587172527279448257] Susan Stepney: Step ZP17 -- changes to editor.
+Looks good.  Some changes needed:
+
+1. When reporting problems the line no in the problem statement is not the same as the line number in the editor.
+I think this is due to the fact that the text scrolls but the line numbers stay put -- they should scroll too!
+The text window is shorter than the pane it is in -- the line numbers extend further doen the pane.
+
+2. pretty print as you go (in both editing pane and typeset pane):
+a. indent assertions by more spaces (4?) than actions (2), to make the actions stand out better
+b. male a clearer separation between stages: sqsubseteq on a line by itself
+c. keyword highlighting: end is highlighted, but start/bind are not -- I suggest end not be either
+d. I like the coloured pointer names -- could they be bold, too?</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 18:16 UTC; reply 2026-12-28 18:20 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>The gutter now scrolls with the text. Plans are laid out as you type (actions 2 in, assertions 4, ⊑ on its own line) by format_plan in zymeplan_zp15.py, shared with the stand-alone checker; layout is checked to change nothing the interpreter says. end and places are no longer highlighted; pointers are bold.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 17: editor changes</strong> (exploratory design work). All done and live:
+https://davidmold.github.io/smol/tango-qa/zymeplan-editor/ (reload the page if your browser still has the old one).
+Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp17/</p>
+<p><strong>1. Line numbers.</strong> You were right. The gutter was as tall as the whole text instead of as tall as the box, so it never scrolled and ran past the bottom of the pane. It is now the same height as the text box and scrolls with it. Problem line numbers were always correct; they were only out of step with the gutter once you had scrolled. Clicking a problem now selects the line with the matching number in the gutter.</p>
+<p><strong>2. Pretty-printing as you go</strong>, in both the editor and the Typeset pane:</p>
+<ul>
+<li>a. Assertions (<code>{ … }</code>, including sem: and req:) are indented 4 spaces and actions 2.</li>
+<li>b. ⊑ goes on a line by itself, at the definition's margin.</li>
+<li>c. <code>end</code> is no longer highlighted, and neither are <code>.start</code>/<code>.bind</code>. Places are plain in the editor and in Typeset. <code>table</code> keeps its keyword colour.</li>
+<li>d. R, W and F are bold as well as coloured. In Typeset they are now coloured too.</li>
+</ul>
+<p><strong>How it behaves:</strong></p>
+<ul>
+<li>The line you are typing in is left alone. It is laid out when you leave it (Enter, arrows or a click), so ⊑ never jumps away mid-line.</li>
+<li>Enter starts the new line at action indentation.</li>
+<li>The whole plan is laid out when a plan is loaded, after a palette insert, and when you click away from the editor.</li>
+<li>Undo still works.</li>
+<li>A "pretty-print as you go" checkbox turns it off.</li>
+<li>Trailing comments keep their column where the code still fits.</li>
+</ul>
+<p><strong>Keeping in sync:</strong></p>
+<ul>
+<li>The layout rules are a new function, <code>format_plan</code>, in <code>zymeplan_zp15.py</code>, so the web editor and the stand-alone checker share them. <code>python zymeplan_zp15.py plan.txt --format</code> prints a plan laid out the same way.</li>
+<li>The layout changes only spacing. The language is still the ZP15 syntax; the parser already accepted ⊑ on its own line.</li>
+<li>The build now checks that, for all 45 plans in the drop-down, the laid-out plan gets the same problems (at the moved lines) and the same length conditions. It also checks that laying it out again changes nothing. All 45 passed.</li>
+<li>In the browser, all 45 web results again matched the stand-alone ones.</li>
+</ul>
+<p>Files sent with this reply (copies, as they are now): <a href="index.html"><code>index.html</code></a>, <a href="app.js"><code>app.js</code></a>, <a href="app.css"><code>app.css</code></a>, <a href="zp16_build_editor.py"><code>zp16_build_editor.py</code></a>, <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 17: editor changes</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work.</p>
+<ul>
+<li><strong>Gutter:</strong> the line numbers now scroll with the text, and the gutter is the height of the text box.</li>
+<li><strong>Pretty-printing as you go</strong>, by the new <code>format_plan</code> in <code>zymeplan_zp15.py</code>:</li>
+<li>actions 2 spaces in, assertions 4;</li>
+<li>⊑ on a line by itself at the definition's margin (a table's entries 2 in, their stages 2 further);</li>
+<li>trailing comments kept in their column where they fit.</li>
+<li><strong>Editor behaviour:</strong></li>
+<li>The caret's line is laid out when the cursor leaves it.</li>
+<li>The Typeset pane shows the laid-out plan.</li>
+<li><code>--format</code> on the command line prints the same layout.</li>
+<li><strong>Highlighting:</strong> <code>end</code> and the places <code>.start</code>/<code>.end</code>/<code>.bind</code> are plain; R, W and F are bold (and coloured in
+  Typeset too).</li>
+<li><strong>Sync check:</strong> <code>zp16_build_editor.py</code> checks that layout changes nothing the interpreter says (problems at the
+  moved lines, length conditions) and that layout is idempotent. All 45 editor plans pass, and the web results
+  match the stand-alone ones (45/45).</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp16_build_editor.py</code>, <code>analyses/zymeplan_zp15.py</code>.</p>
+</main></body></html>

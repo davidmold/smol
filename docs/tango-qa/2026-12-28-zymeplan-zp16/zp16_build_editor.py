@@ -105,14 +105,24 @@ if __name__ == "__main__":
                       "⊑ { Y , X }\n  %-- actions here\n  { Y , X , X^1 }\n"))
     sha = hashlib.sha256(open(os.path.join(HERE, "zymeplan_zp15.py"), "rb").read()).hexdigest()
     same = open(os.path.join(out, "zymeplan_zp15.py"), "rb").read() == open(os.path.join(HERE, "zymeplan_zp15.py"), "rb").read()
-    results = {}
+    # ZP Step 17: the drop-down holds the plans pretty-printed (Z.format_plan), and the layout must not change
+    # what the interpreter says: the same problems, at the same (moved) lines, and the same length conditions.
+    results, kept = {}, 0
     for p in plans:
-        r = json.loads(Z.web_check(p["text"]))
-        results[p["name"]] = r["summary"]
+        new, where = Z.format_plan(p["text"])
+        a, b = json.loads(Z.web_check(p["text"])), json.loads(Z.web_check(new))
+        moved = [dict(e, line=e["line"] and where[e["line"] - 1]) for e in a["issues"]]
+        if moved == b["issues"] and a["chains"] == b["chains"] and Z.format_plan(new)[0] == new:
+            kept += 1
+        else:
+            print("  LAYOUT CHANGED THE RESULT:", p["name"], a["issues"], b["issues"])
+        p["text"] = new
+        results[p["name"]] = b["summary"]
     json.dump(dict(interpreter="zymeplan_zp15.py (ZP Step 15)", sha256=sha, built=datetime.date.today().isoformat(),
                    plans=plans, expected=results),
               open(os.path.join(out, "plans.json"), "w"), ensure_ascii=False, indent=1)
     print(f"editor in {out}: {len(plans)} plans; interpreter copy identical: {same}; sha256 {sha[:12]}")
+    print(f"pretty-printing kept the result (and is idempotent) for {kept}/{len(plans)} plans")
     for p in plans:
         print(f"  [{p['group'][:22]:22s}] {p['name'][:60]:60s} {results[p['name']] or 'no problems'}")
     print("done")
