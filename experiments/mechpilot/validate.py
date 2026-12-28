@@ -11,6 +11,7 @@ Per founder and condition, weighted by products:
 - code: the same on the exec letters alone;
 - stable: share of replayed products whose pair gave the same key on all K seeds;
 - rolefail: share whose pair could not be replayed with the logged roles.
+Top keys are listed by modal key and, from the keydist column, seed-weighted.
 Also the biggest disagreements (world code vs replay codes) pooled, for inspection.
 """
 import collections, glob, os, sys
@@ -20,6 +21,7 @@ K = int(sys.argv[2]) if len(sys.argv) > 2 else 5
 agg = collections.defaultdict(lambda: collections.Counter())
 mism = collections.Counter()
 keys = collections.defaultdict(collections.Counter)
+wkeys = collections.defaultdict(collections.Counter)
 for f in sorted(glob.glob(os.path.join(d, "*.pairs.tsv"))):
     founder, world = os.path.basename(f)[:-len(".pairs.tsv")].split("__")
     cond = world.split("_")[0]
@@ -34,9 +36,14 @@ for f in sorted(glob.glob(os.path.join(d, "*.pairs.tsv"))):
     with open(f) as fh:
         next(fh)
         for line in fh:
-            win, a, p, n, key, stab, codes_r, wcodes, la, lp = line.rstrip("\n").split("\t")
+            c = line.rstrip("\n").split("\t")
+            win, a, p, n, key, stab, codes_r, wcodes, la, lp = c[:10]
             n = int(n)
             keys[(founder, cond)][key] += n
+            # seed-weighted: each key gets the pair's products times its share of the seeds
+            for kv in (c[10].split(";") if len(c) > 10 else [f"{key}={stab}"]):
+                k, m = kv.rsplit("=", 1)
+                wkeys[(founder, cond)][k] += n * int(m) / K
             if int(stab) == K:
                 g["stable"] += n
             if key == "rolefail":
@@ -78,4 +85,9 @@ print("\ntop keys per founder/cond (share of covered products):")
 for fc in sorted(keys):
     cov = agg[fc]["covered"]
     top = keys[fc].most_common(4)
+    print(f"  {fc[0]} {fc[1]}: " + "; ".join(f"{k} {n/cov:.2f}" for k, n in top))
+print("\ntop keys per founder/cond, seed-weighted (each pair split over the keys its seeds gave):")
+for fc in sorted(wkeys):
+    cov = agg[fc]["covered"]
+    top = wkeys[fc].most_common(4)
     print(f"  {fc[0]} {fc[1]}: " + "; ".join(f"{k} {n/cov:.2f}" for k, n in top))

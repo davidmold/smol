@@ -2,16 +2,20 @@
 """Mechanism probe, one world (exploratory; README.md here).
 
 usage: mechprobe.py WORLD_DIR SMOL_MECH OUT_PREFIX [--window W] [--cover C] [--cap N] [--seeds K]
-                    [--upto STEP]
+                    [--upto STEP] [--knockout]
 
 Per window of W steps: the productive (act, pas) pairs, by products made (exec.tsv if the world
 has it, else copies.tsv). Pairs are taken in order of products until C of the window's products
-are covered or N pairs are taken; each is replayed K times with smol-mech under the world's own
+are covered or N pairs are taken (--cap 0: no cap; with --cover 1 every productive pair); each is replayed K times with smol-mech under the world's own
 run.conf (mutation off). Writes OUT_PREFIX.pairs.tsv, one row per (window, pair):
 
-  window act pas n key stab codes_replay world_codes len_act len_pas
+  window act pas n key stab codes_replay world_codes len_act len_pas keydist
 
 - key: the pair's modal mechanism key over the K seeds (mechkey below); stab: seeds giving it
+- keydist: every key the K seeds gave, as key=count joined by `;` (most common first), so a pair
+  whose mechanism depends on the draws can be counted by its share of seeds
+- with --knockout (smol-mech --knockout), the toggle part of the key lists only the pointers whose
+  `^` changes the outcome (products and end) when suppressed; inert toggles are left out
 - codes_replay: the modal (product kind, exec letters) list of the replay
 - world_codes: from exec.tsv only: the in-world products of the pair in the window, as
   kind:IRWc:n joined by commas (kind A, P, A~ / P~ for a copy with 1-2 substitutions, or o)
@@ -28,6 +32,7 @@ COVER = opt("--cover", 0.95, float)
 CAP = opt("--cap", 300, int)
 K = opt("--seeds", 5, int)
 UPTO = opt("--upto", 2_000_000, int)
+KO = "--knockout" in args
 
 
 def zopen(path):
@@ -57,7 +62,7 @@ for w in sorted(pairs):
     tot = sum(pairs[w].values())
     acc, sel = 0, []
     for pr, n in pairs[w].most_common():
-        if acc >= COVER * tot or len(sel) >= CAP:
+        if acc >= COVER * tot or (CAP and len(sel) >= CAP):
             break
         sel.append((pr, n))
         acc += n
@@ -77,8 +82,8 @@ with zopen(os.path.join(world, "species.tsv")) as f:
 # replay every distinct pair once (K seeds)
 uniq = sorted({pr for sel in chosen.values() for (pr, _) in sel})
 inp = "".join(f"{a}_{b} {seqs[a]} {seqs[b]}\n" for a, b in uniq)
-res = subprocess.run([smolmech, os.path.join(world, "run.conf"), "--seeds", str(K)], input=inp,
-                     capture_output=True, text=True, timeout=3600)
+res = subprocess.run([smolmech, os.path.join(world, "run.conf"), "--seeds", str(K)] + (["--knockout"] if KO else []),
+                     input=inp, capture_output=True, text=True, timeout=6 * 3600)
 if res.returncode != 0:
     sys.exit(f"smol-mech failed: {res.stderr}")
 rows = collections.defaultdict(list)
@@ -98,7 +103,10 @@ def mechkey(c, la, lp):
     """A reaction's mechanism key from a smol-mech row (first cut; see README)."""
     if c[2] != "ok":
         return "rolefail"
-    _tag, _s, _r, _steps, end, prods, _codes, ipath, modes, ncopy, passes, tog, _ops, am, pm = c
+    _tag, _s, _r, _steps, end, prods, _codes, ipath, modes, ncopy, passes, tog, _ops, am, pm = c[:15]
+    if KO and tog != "-":
+        live = {x.split("=")[0] for x in c[15].split(",") if x.endswith("=diff")}
+        tog = "".join(x for x in tog if x in live) or "-"
     mset = "+".join(m.split(":")[0] for m in modes.split(",")) if modes != "-" else "nocopy"
     rel = []
     for p in prods.split(","):
@@ -124,7 +132,7 @@ def kind(prod, a, b):
 
 
 with open(outp + ".pairs.tsv", "w") as out:
-    out.write("window\tact\tpas\tn\tkey\tstab\tcodes_replay\tworld_codes\tlen_act\tlen_pas\n")
+    out.write("window\tact\tpas\tn\tkey\tstab\tcodes_replay\tworld_codes\tlen_act\tlen_pas\tkeydist\n")
     for w, sel in chosen.items():
         for (a, b), n in sel:
             la, lp = len(seqs[a]), len(seqs[b])
@@ -141,7 +149,8 @@ with open(outp + ".pairs.tsv", "w") as out:
                 for (prod, code), m in wcodes[(w, a, b)].items():
                     agg[(kind(prod, a, b), code)] += m
                 wc = ",".join(f"{k}:{code}:{m}" for (k, code), m in agg.most_common())
-            out.write(f"{w}\t{a}\t{b}\t{n}\t{key}\t{stab}\t{codes_r}\t{wc}\t{la}\t{lp}\n")
+            kd = ";".join(f"{k}={m}" for k, m in keys.most_common())
+            out.write(f"{w}\t{a}\t{b}\t{n}\t{key}\t{stab}\t{codes_r}\t{wc}\t{la}\t{lp}\t{kd}\n")
 with open(outp + ".windows.tsv", "w") as out:
     out.write("window\ttotal\tcovered\tpairs\n")
     for r in wrows:

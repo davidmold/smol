@@ -103,7 +103,7 @@ a catalyst.
 
 ## Files
 
-- `src/bin/smol-mech.rs`: `smol-mech CONF [--seeds K] [--seed0 S] [--maxsteps N] < PAIRS`, with
+- `src/bin/smol-mech.rs`: `smol-mech CONF [--seeds K] [--seed0 S] [--maxsteps N] [--knockout] < PAIRS`, with
   PAIRS lines `tag act_seq pas_seq`. Prints one TSV row per (pair, seed): products (A, P or nLEN),
   each product's exec.tsv letters, the code path, copy modes, `=` count, loop passes, toggled
   pointers, opcode counts, the end, and whether each input was changed. A new binary: no existing
@@ -158,3 +158,21 @@ Run on aida, `~/mechpilot/v1` (binary `~/smol-mech`, separate checkout), about 2
   different mechanism needs the knockout test (does removing the `^` change the product?).
 - Stability 83-92% for P16 and S16: those keys depend on the random draws; report "sometimes" keys
   separately or key on the distribution over seeds.
+
+## Changes of 28 Dec 2026 (for the open points; full run not started)
+
+- **Uncapped.** `mechprobe.py --cap 0 --cover 1` replays every productive pair. Measured on aida: a
+  world has 400-650k distinct pairs over 0-2M (the cap-1000 set is under 1% of them; the tail holds
+  15-25% of products), and the tail replays at 0.1-0.5 ms per pair (5 seeds, with knockout), so a
+  few minutes per world. Launcher `run_full.sh` (output `~/mechpilot/v2`, about 20 GB).
+- **Knockout.** `smol-mech --knockout` adds a column `ko`: for each pointer a `^` moved, the same
+  seed is replayed with those `^` suppressed (the pointer keeps its side, I advances), giving `X=same`
+  (products and end unchanged) or `X=diff`. `mechprobe.py --knockout` then keeps only the `diff`
+  pointers in the key's toggle part. A suppressed `^` can change later random draws (a `$` search
+  now on the other strand), so `diff` is "changes the outcome", which includes changing the draws.
+- **Seed distribution.** pairs.tsv has a new last column `keydist` (every key the seeds gave, with
+  counts); `validate.py` also lists top keys seed-weighted (a pair's products split over its keys).
+- Checks (aida, `~/smol-mech-ko`, one world per founder and condition, 300 pairs x 5 seeds):
+  default output byte-identical to the v1 binary on all 12; with `--knockout` the first 15 columns are
+  unchanged. Knockout tallies: sr4 `F` toggles almost all `same` (I0R1W2F2: 1215 same, 285 diff);
+  orig I2R2W2F2 `R` toggles all `diff`; P16 mixed.
