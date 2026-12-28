@@ -903,3 +903,29 @@ Two points about the naming:
 <p><img src="zp14_twocopy.png" alt="twocopy(A, B): two copies of B and a copy of part of the first" style="max-width:100%"></p>
 <p><img src="zp14_regrow.png" alt="regrow(A, B) in the new syntax" style="max-width:100%"></p>
 <p><img src="zp14_autocopyoff_run.png" alt="autocopyoff-run(A, B) in the new syntax" style="max-width:100%"></p>
+
+## ZP Step 15: final syntax frozen, and an interpreter
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- Agreed:
+  - per-atom copy numbering is fine, because the SStr lines show what was copied where;
+  - a superscript that reads like a power is acceptable, because an X¹ always comes before an X².
+- **New static rule:** the initial SStr line has no superscripts (and no products or ⊥).
+- **Frozen** as `zymeplan_definition_zp15.md`, which covers the grammar, names, static semantics, the meaning as
+  symbolic execution, refinement, implementability and the parked items. ZP11's and ZP10's definitions are kept.
+- **Interpreter** `zymeplan_zp15.py`. It executes plans symbolically: atoms, with no strings. It reports five kinds
+  of problem (syntax, static, dynamic, refinement, implementable) with line numbers and, where it can, a suggested
+  fix.
+  - **Implementable** follows smol's opcodes (`src/reaction.rs`): F is moved only by a search on its own strand; R
+    and W move only to F; any pointer can toggle.
+  - Magic moves in a final stage are lowered automatically.
+- **Existing plans** all pass. `zymeplan_examples_zp15.txt` has 11 chains: copyoff in four stages, the parasite pair
+  and its table, copyback, twocopy, copyall, recopy, copycut and park. `zp15_designs.txt` has the 30 ZPA designs,
+  each as specification ⊑ design ⊑ lowered. Both are written by `zp15_make.py`.
+  - The interpreter caught one error in my own twocopy example: `B.bind = B.start` with B divided, so it must be
+    `B_1.start`.
+- **Errors:** `zp15_errors.py` makes 24 small changes and shows what the interpreter says.
+- **Length conditions:** each copy that writes over atoms needs a length condition. For example, shedover needs
+  |X| = |Y<sub>2</sub>|, and regrow needs |Y + X<sub>1</sub><sup>1</sup>| ≥ |X<sub>3</sub>|. The interpreter reads
+  these from the SStr lines and reports them for 8 designs.

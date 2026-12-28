@@ -1,0 +1,797 @@
+-- ZymePlan ZP Step 15 (Susan Stepney, 28 Dec 2026; exploratory). The 30 ZPA designs in the frozen ZP15
+-- syntax: stage 1 the specification, stage 2 the design, stage 3 (where needed) the design with its
+-- magic moves lowered (R and W moved only to F; F placed by a search on its own strand). Written by
+-- zp15_make.py; checked by zymeplan_zp15.py.
+
+-- copyoff: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+copyoff(Y, X) ≜
+  { Y , X }
+  { Y , X , X^1 }
+⊑ { Y , X }
+  W -> Y.end
+  R -> X.start
+  copy to X.end
+  { Y+X^1 , X }
+  F -> X^1.start
+  cleave
+  { Y , X , X^1 }
+⊑ { Y , X }
+  F -> Y.end
+  W -> F
+  toggle F
+  F -> X.start
+  R -> F
+  copy to X.end
+  { Y+X^1 , X }
+  toggle F
+  F -> X^1.start
+  cleave
+  { Y , X , X^1 }
+
+-- shed: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+shed(Y, X) ≜
+  { Y_1+Y_2 , X }
+  { Y_1 , X , Y_2+X^1 }
+⊑ { Y_1+Y_2 , X }
+  W -> Y_2.end
+  R -> X.start
+  copy to X.end
+  { Y_1+Y_2+X^1 , X }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X , Y_2+X^1 }
+⊑ { Y_1+Y_2 , X }
+  F -> Y_2.end
+  W -> F
+  toggle F
+  F -> X.start
+  R -> F
+  copy to X.end
+  { Y_1+Y_2+X^1 , X }
+  toggle F
+  F -> Y_1.end
+  cleave
+  { Y_1 , X , Y_2+X^1 }
+
+-- shedpart: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+shedpart(Y, X) ≜
+  { Y_1+Y_2 , X_1+X_2 }
+  { Y_1 , X_1+X_2 , Y_2+X_2^1 }
+⊑ { Y_1+Y_2 , X_1+X_2 }
+  W -> Y_2.end
+  R -> X_2.start
+  copy to X_2.end
+  { Y_1+Y_2+X_2^1 , X_1+X_2 }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X_1+X_2 , Y_2+X_2^1 }
+⊑ { Y_1+Y_2 , X_1+X_2 }
+  F -> Y_2.end
+  W -> F
+  toggle F
+  F -> X_2.start
+  R -> F
+  copy to X_2.end
+  { Y_1+Y_2+X_2^1 , X_1+X_2 }
+  toggle F
+  F -> Y_1.end
+  cleave
+  { Y_1 , X_1+X_2 , Y_2+X_2^1 }
+
+-- shedall: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+shedall(Y, X) ≜
+  { Y , X }
+  { ⊥ , X , Y+X^1 }
+⊑ { Y , X }
+  W -> Y.end
+  R -> X.start
+  copy to X.end
+  { Y+X^1 , X }
+  F -> Y.start
+  cleave
+  { ⊥ , X , Y+X^1 }
+⊑ { Y , X }
+  F -> Y.end
+  W -> F
+  toggle F
+  F -> X.start
+  R -> F
+  copy to X.end
+  { Y+X^1 , X }
+  toggle F
+  F -> Y.start
+  cleave
+  { ⊥ , X , Y+X^1 }
+
+-- retail: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+retail(Y, X) ≜
+  { Y , X_1+X_2 }
+  { Y , X_1+Y^1 , X_2 }
+⊑ { Y , X_1+X_2 }
+  F -> X_1.end
+  cleave
+  { Y , X_1 , X_2 }
+  W -> X_1.end
+  R -> Y.start
+  copy to Y.end
+  { Y , X_1+Y^1 , X_2 }
+⊑ { Y , X_1+X_2 }
+  toggle F
+  F -> X_1.end
+  cleave
+  { Y , X_1 , X_2 }
+  F -> X_1.end
+  W -> F
+  toggle F
+  F -> Y.start
+  R -> F
+  copy to Y.end
+  { Y , X_1+Y^1 , X_2 }
+
+-- retailpart: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+retailpart(Y, X) ≜
+  { Y_1+Y_2 , X_1+X_2 }
+  { Y_1+Y_2 , X_1+Y_2^1 , X_2 }
+⊑ { Y_1+Y_2 , X_1+X_2 }
+  F -> X_1.end
+  cleave
+  { Y_1+Y_2 , X_1 , X_2 }
+  W -> X_1.end
+  R -> Y_2.start
+  copy to Y_2.end
+  { Y_1+Y_2 , X_1+Y_2^1 , X_2 }
+⊑ { Y_1+Y_2 , X_1+X_2 }
+  toggle F
+  F -> X_1.end
+  cleave
+  { Y_1+Y_2 , X_1 , X_2 }
+  F -> X_1.end
+  W -> F
+  toggle F
+  F -> Y_2.start
+  R -> F
+  copy to Y_2.end
+  { Y_1+Y_2 , X_1+Y_2^1 , X_2 }
+
+-- retail2: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+retail2(Y, X) ≜
+  { Y , X_1+X_2 }
+  { Y , X_1 , X_2 , Y^1 }
+⊑ { Y , X_1+X_2 }
+  F -> X_1.end
+  cleave
+  { Y , X_1 , X_2 }
+  W -> X_1.end
+  R -> Y.start
+  copy to Y.end
+  { Y , X_1+Y^1 , X_2 }
+  F -> X_1.end
+  cleave
+  { Y , X_1 , X_2 , Y^1 }
+⊑ { Y , X_1+X_2 }
+  toggle F
+  F -> X_1.end
+  cleave
+  { Y , X_1 , X_2 }
+  F -> X_1.end
+  W -> F
+  toggle F
+  F -> Y.start
+  R -> F
+  copy to Y.end
+  { Y , X_1+Y^1 , X_2 }
+  toggle F
+  F -> X_1.end
+  cleave
+  { Y , X_1 , X_2 , Y^1 }
+
+-- retailpart2: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+retailpart2(Y, X) ≜
+  { Y_1+Y_2 , X_1+X_2+X_3 }
+  { Y_1+Y_2 , X_1 , X_3 , X_2+Y_2^1 }
+⊑ { Y_1+Y_2 , X_1+X_2+X_3 }
+  F -> X_2.end
+  cleave
+  { Y_1+Y_2 , X_1+X_2 , X_3 }
+  W -> X_2.end
+  R -> Y_2.start
+  copy to Y_2.end
+  { Y_1+Y_2 , X_1+X_2+Y_2^1 , X_3 }
+  F -> X_1.end
+  cleave
+  { Y_1+Y_2 , X_1 , X_3 , X_2+Y_2^1 }
+⊑ { Y_1+Y_2 , X_1+X_2+X_3 }
+  toggle F
+  F -> X_2.end
+  cleave
+  { Y_1+Y_2 , X_1+X_2 , X_3 }
+  F -> X_2.end
+  W -> F
+  toggle F
+  F -> Y_2.start
+  R -> F
+  copy to Y_2.end
+  { Y_1+Y_2 , X_1+X_2+Y_2^1 , X_3 }
+  toggle F
+  F -> X_1.end
+  cleave
+  { Y_1+Y_2 , X_1 , X_3 , X_2+Y_2^1 }
+
+-- regrow: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+regrow(Y, X) ≜
+  { Y , X_1+X_2+X_3 }
+  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }
+⊑ { Y , X_1+X_2+X_3 }
+  W -> Y.end
+  R -> X_1.start
+  copy to X_1.end
+  { Y+X_1^1 , X_1+X_2+X_3 }
+  W -> X_3.start
+  R -> Y.start
+  copy to X_1^1.end
+  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }
+  F -> X_2.end
+  cleave
+  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }
+⊑ { Y , X_1+X_2+X_3 }
+  F -> Y.end
+  W -> F
+  toggle F
+  F -> X_1.start
+  R -> F
+  copy to X_1.end
+  { Y+X_1^1 , X_1+X_2+X_3 }
+  F -> X_3.start
+  W -> F
+  toggle F
+  F -> Y.start
+  R -> F
+  copy to X_1^1.end
+  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }
+  toggle F
+  F -> X_2.end
+  cleave
+  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }
+
+-- regrow-onto: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+regrow-onto(Y, X) ≜
+  { Y , X_1+X_2 }
+  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }
+⊑ { Y , X_1+X_2 }
+  W -> Y.end
+  R -> X_1.start
+  copy to X_1.end
+  { Y+X_1^1 , X_1+X_2 }
+  W -> X_2.end
+  R -> Y.start
+  copy to X_1^1.end
+  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }
+  F -> X_2.end
+  cleave
+  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }
+⊑ { Y , X_1+X_2 }
+  F -> Y.end
+  W -> F
+  toggle F
+  F -> X_1.start
+  R -> F
+  copy to X_1.end
+  { Y+X_1^1 , X_1+X_2 }
+  F -> X_2.end
+  W -> F
+  toggle F
+  F -> Y.start
+  R -> F
+  copy to X_1^1.end
+  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }
+  toggle F
+  F -> X_2.end
+  cleave
+  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }
+
+-- regrow-from: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+regrow-from(Y, X) ≜
+  { Y_1+Y_2 , X_1+X_2+X_3 }
+  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }
+⊑ { Y_1+Y_2 , X_1+X_2+X_3 }
+  W -> Y_2.end
+  R -> X_1.start
+  copy to X_1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }
+  W -> X_3.start
+  R -> Y_1.end
+  copy to X_1^1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }
+  F -> X_2.end
+  cleave
+  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }
+⊑ { Y_1+Y_2 , X_1+X_2+X_3 }
+  F -> Y_2.end
+  W -> F
+  toggle F
+  F -> X_1.start
+  R -> F
+  copy to X_1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }
+  F -> X_3.start
+  W -> F
+  toggle F
+  F -> Y_1.end
+  R -> F
+  copy to X_1^1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }
+  toggle F
+  F -> X_2.end
+  cleave
+  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }
+
+-- regrow-over: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+regrow-over(Y, X) ≜
+  { Y_1+Y_2+Y_3 , X_1+X_2+X_3 }
+  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }
+⊑ { Y_1+Y_2+Y_3 , X_1+X_2+X_3 }
+  W -> Y_3.start
+  R -> X_1.start
+  copy to X_1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }
+  W -> X_3.start
+  R -> Y_1.end
+  copy to X_1^1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }
+  F -> X_2.end
+  cleave
+  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }
+⊑ { Y_1+Y_2+Y_3 , X_1+X_2+X_3 }
+  F -> Y_3.start
+  W -> F
+  toggle F
+  F -> X_1.start
+  R -> F
+  copy to X_1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }
+  F -> X_3.start
+  W -> F
+  toggle F
+  F -> Y_1.end
+  R -> F
+  copy to X_1^1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }
+  toggle F
+  F -> X_2.end
+  cleave
+  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }
+
+inert ≜
+  { A , B }
+  { A , B }
+⊑ { A , B }
+  skip
+  { A , B }
+
+-- copyoffpart: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+copyoffpart(Y, X) ≜
+  { Y , X_1+X_2+X_3 }
+  { Y , X_1+X_2+X_3 , X_2^1 }
+⊑ { Y , X_1+X_2+X_3 }
+  W -> Y.end
+  R -> X_2.start
+  copy to X_2.end
+  { Y+X_2^1 , X_1+X_2+X_3 }
+  F -> X_2^1.start
+  cleave
+  { Y , X_1+X_2+X_3 , X_2^1 }
+⊑ { Y , X_1+X_2+X_3 }
+  F -> Y.end
+  W -> F
+  toggle F
+  F -> X_2.start
+  R -> F
+  copy to X_2.end
+  { Y+X_2^1 , X_1+X_2+X_3 }
+  toggle F
+  F -> X_2^1.start
+  cleave
+  { Y , X_1+X_2+X_3 , X_2^1 }
+
+-- graft: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+graft(Y, X) ≜
+  { Y , X_1+X_2 }
+  { Y+X_1^1 , X_1+X_2 , X_2^1 }
+⊑ { Y , X_1+X_2 }
+  W -> Y.end
+  R -> X_1.start
+  copy to X_2.end
+  { Y+X_1^1+X_2^1 , X_1+X_2 }
+  F -> X_2^1.start
+  cleave
+  { Y+X_1^1 , X_1+X_2 , X_2^1 }
+⊑ { Y , X_1+X_2 }
+  F -> Y.end
+  W -> F
+  toggle F
+  F -> X_1.start
+  R -> F
+  copy to X_2.end
+  { Y+X_1^1+X_2^1 , X_1+X_2 }
+  toggle F
+  F -> X_2^1.start
+  cleave
+  { Y+X_1^1 , X_1+X_2 , X_2^1 }
+
+-- spit2: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+spit2(Y, X) ≜
+  { Y_1+Y_2+Y_3 , X_1+X_2 }
+  { Y_1+Y_2+Y_3 , X_1+X_2 , X_1^1+Y_2^1 }
+⊑ { Y_1+Y_2+Y_3 , X_1+X_2 }
+  W -> Y_3.end
+  R -> X_1.start
+  copy to X_1.end
+  { Y_1+Y_2+Y_3+X_1^1 , X_1+X_2 }
+  R -> Y_2.start
+  copy to Y_2.end
+  { Y_1+Y_2+Y_3+X_1^1+Y_2^1 , X_1+X_2 }
+  F -> X_1^1.start
+  cleave
+  { Y_1+Y_2+Y_3 , X_1+X_2 , X_1^1+Y_2^1 }
+⊑ { Y_1+Y_2+Y_3 , X_1+X_2 }
+  F -> Y_3.end
+  W -> F
+  toggle F
+  F -> X_1.start
+  R -> F
+  copy to X_1.end
+  { Y_1+Y_2+Y_3+X_1^1 , X_1+X_2 }
+  toggle F
+  F -> Y_2.start
+  R -> F
+  copy to Y_2.end
+  { Y_1+Y_2+Y_3+X_1^1+Y_2^1 , X_1+X_2 }
+  F -> X_1^1.start
+  cleave
+  { Y_1+Y_2+Y_3 , X_1+X_2 , X_1^1+Y_2^1 }
+
+-- shedover: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+shedover(Y, X) ≜
+  { Y_1+Y_2+Y_3 , X }
+  { Y_1 , X , X^1+Y_3 }
+⊑ { Y_1+Y_2+Y_3 , X }
+  W -> Y_2.start
+  R -> X.start
+  copy to X.end
+  { Y_1+X^1+Y_3 , X }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X , X^1+Y_3 }
+⊑ { Y_1+Y_2+Y_3 , X }
+  F -> Y_2.start
+  W -> F
+  toggle F
+  F -> X.start
+  R -> F
+  copy to X.end
+  { Y_1+X^1+Y_3 , X }
+  toggle F
+  F -> Y_1.end
+  cleave
+  { Y_1 , X , X^1+Y_3 }
+
+-- pinch: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+pinch(Y, X) ≜
+  { Y_1+Y_2 , X_1+X_2+X_3 }
+  { Y_1+X_2^1 , X_1+X_2+X_3 , Y_2+X_1^1 }
+⊑ { Y_1+Y_2 , X_1+X_2+X_3 }
+  W -> Y_2.end
+  R -> X_1.start
+  copy to X_1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X_1+X_2+X_3 , Y_2+X_1^1 }
+  W -> Y_1.end
+  R -> X_2.start
+  copy to X_2.end
+  { Y_1+X_2^1 , X_1+X_2+X_3 , Y_2+X_1^1 }
+⊑ { Y_1+Y_2 , X_1+X_2+X_3 }
+  F -> Y_2.end
+  W -> F
+  toggle F
+  F -> X_1.start
+  R -> F
+  copy to X_1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }
+  toggle F
+  F -> Y_1.end
+  cleave
+  { Y_1 , X_1+X_2+X_3 , Y_2+X_1^1 }
+  F -> Y_1.end
+  W -> F
+  toggle F
+  F -> X_2.start
+  R -> F
+  copy to X_2.end
+  { Y_1+X_2^1 , X_1+X_2+X_3 , Y_2+X_1^1 }
+
+-- donateshed: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+donateshed(Y, X) ≜
+  { Y_1+Y_2 , X }
+  { Y_1 , X+Y_1^1+Y_2^1 , Y_2 }
+⊑ { Y_1+Y_2 , X }
+  W -> X.end
+  R -> Y_1.start
+  copy to Y_2.end
+  { Y_1+Y_2 , X+Y_1^1+Y_2^1 }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X+Y_1^1+Y_2^1 , Y_2 }
+⊑ { Y_1+Y_2 , X }
+  toggle F
+  F -> X.end
+  W -> F
+  toggle F
+  F -> Y_1.start
+  R -> F
+  copy to Y_2.end
+  { Y_1+Y_2 , X+Y_1^1+Y_2^1 }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X+Y_1^1+Y_2^1 , Y_2 }
+
+-- regrow-over-onto: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+regrow-over-onto(Y, X) ≜
+  { Y_1+Y_2+Y_3 , X_1+X_2 }
+  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }
+⊑ { Y_1+Y_2+Y_3 , X_1+X_2 }
+  W -> Y_3.start
+  R -> X_1.start
+  copy to X_1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2 }
+  W -> X_2.end
+  R -> Y_1.end
+  copy to X_1^1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }
+  F -> X_2.end
+  cleave
+  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }
+⊑ { Y_1+Y_2+Y_3 , X_1+X_2 }
+  F -> Y_3.start
+  W -> F
+  toggle F
+  F -> X_1.start
+  R -> F
+  copy to X_1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2 }
+  F -> X_2.end
+  W -> F
+  toggle F
+  F -> Y_1.end
+  R -> F
+  copy to X_1^1.end
+  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }
+  toggle F
+  F -> X_2.end
+  cleave
+  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }
+
+-- regrow-all: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+regrow-all(Y, X) ≜
+  { Y_1+Y_2 , X_1+X_2 }
+  { Y_1+X_1^1 , ⊥ , X_1+X_2+Y_1^1+X_1^{1,1} }
+⊑ { Y_1+Y_2 , X_1+X_2 }
+  W -> Y_2.start
+  R -> X_1.start
+  copy to X_1.end
+  { Y_1+X_1^1 , X_1+X_2 }
+  W -> X_2.end
+  R -> Y_1.start
+  copy to X_1^1.end
+  { Y_1+X_1^1 , X_1+X_2+Y_1^1+X_1^{1,1} }
+  F -> X_1.start
+  cleave
+  { Y_1+X_1^1 , ⊥ , X_1+X_2+Y_1^1+X_1^{1,1} }
+⊑ { Y_1+Y_2 , X_1+X_2 }
+  F -> Y_2.start
+  W -> F
+  toggle F
+  F -> X_1.start
+  R -> F
+  copy to X_1.end
+  { Y_1+X_1^1 , X_1+X_2 }
+  F -> X_2.end
+  W -> F
+  toggle F
+  F -> Y_1.start
+  R -> F
+  copy to X_1^1.end
+  { Y_1+X_1^1 , X_1+X_2+Y_1^1+X_1^{1,1} }
+  toggle F
+  F -> X_1.start
+  cleave
+  { Y_1+X_1^1 , ⊥ , X_1+X_2+Y_1^1+X_1^{1,1} }
+
+release(Y, X) ≜
+  { Y_1+Y_2 , X }
+  { Y_1 , X , Y_2 }
+⊑ { Y_1+Y_2 , X }
+  F -> Y_1.start
+  F -> Y_1.end
+  cleave
+  { Y_1 , X , Y_2 }
+
+releaseall(Y, X) ≜
+  { Y , X }
+  { ⊥ , X , Y }
+⊑ { Y , X }
+  F -> Y.start
+  cleave
+  { ⊥ , X , Y }
+
+-- autocopyoff: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+autocopyoff(Y, X) ≜
+  { Y , X }
+  { Y , X , Y^1 }
+⊑ { Y , X }
+  W -> Y.end
+  R -> Y.start
+  copy to Y.end
+  { Y+Y^1 , X }
+  F -> Y^1.start
+  cleave
+  { Y , X , Y^1 }
+⊑ { Y , X }
+  F -> Y.end
+  W -> F
+  F -> Y.start
+  R -> F
+  copy to Y.end
+  { Y+Y^1 , X }
+  F -> Y^1.start
+  cleave
+  { Y , X , Y^1 }
+
+-- autocopyoffpart: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+autocopyoffpart(Y, X) ≜
+  { Y_1+Y_2+Y_3 , X }
+  { Y_1+Y_2+Y_3 , X , Y_2^1 }
+⊑ { Y_1+Y_2+Y_3 , X }
+  W -> Y_3.end
+  R -> Y_2.start
+  copy to Y_2.end
+  { Y_1+Y_2+Y_3+Y_2^1 , X }
+  F -> Y_2^1.start
+  cleave
+  { Y_1+Y_2+Y_3 , X , Y_2^1 }
+⊑ { Y_1+Y_2+Y_3 , X }
+  F -> Y_3.end
+  W -> F
+  F -> Y_2.start
+  R -> F
+  copy to Y_2.end
+  { Y_1+Y_2+Y_3+Y_2^1 , X }
+  F -> Y_2^1.start
+  cleave
+  { Y_1+Y_2+Y_3 , X , Y_2^1 }
+
+-- autocopyoff-run: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+autocopyoff-run(Y, X) ≜
+  { Y_1+Y_2 , X }
+  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }
+⊑ { Y_1+Y_2 , X }
+  W -> Y_2.end
+  R -> Y_1.start
+  copy to Y_2.end
+  { Y_1+Y_2+Y_1^1+Y_2^1 , X }
+  copy to Y_1^1.end
+  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }
+  F -> Y_1^1.start
+  cleave
+  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }
+⊑ { Y_1+Y_2 , X }
+  F -> Y_2.end
+  W -> F
+  F -> Y_1.start
+  R -> F
+  copy to Y_2.end
+  { Y_1+Y_2+Y_1^1+Y_2^1 , X }
+  copy to Y_1^1.end
+  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }
+  F -> Y_1^1.start
+  cleave
+  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }
+
+-- autocopyoff-over: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+autocopyoff-over(Y, X) ≜
+  { Y_1+Y_2+Y_3 , X }
+  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }
+⊑ { Y_1+Y_2+Y_3 , X }
+  W -> Y_3.start
+  R -> Y_1.start
+  copy to Y_2.end
+  { Y_1+Y_2+Y_1^1+Y_2^1 , X }
+  copy to Y_1^1.end
+  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }
+  F -> Y_1^1.start
+  cleave
+  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }
+⊑ { Y_1+Y_2+Y_3 , X }
+  F -> Y_3.start
+  W -> F
+  F -> Y_1.start
+  R -> F
+  copy to Y_2.end
+  { Y_1+Y_2+Y_1^1+Y_2^1 , X }
+  copy to Y_1^1.end
+  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }
+  F -> Y_1^1.start
+  cleave
+  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }
+
+-- autocopyoff-shed: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+autocopyoff-shed(Y, X) ≜
+  { Y_1+Y_2 , X }
+  { Y_1 , X , Y_2+Y_1^1+Y_2^1 }
+⊑ { Y_1+Y_2 , X }
+  W -> Y_2.end
+  R -> Y_1.start
+  copy to Y_2.end
+  { Y_1+Y_2+Y_1^1+Y_2^1 , X }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X , Y_2+Y_1^1+Y_2^1 }
+⊑ { Y_1+Y_2 , X }
+  F -> Y_2.end
+  W -> F
+  F -> Y_1.start
+  R -> F
+  copy to Y_2.end
+  { Y_1+Y_2+Y_1^1+Y_2^1 , X }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X , Y_2+Y_1^1+Y_2^1 }
+
+-- shed-regrow: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+shed-regrow(Y, X) ≜
+  { Y_1+Y_2 , X }
+  { Y_1+Y_1^1 , X , Y_2 }
+⊑ { Y_1+Y_2 , X }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X , Y_2 }
+  W -> Y_1.end
+  R -> Y_1.start
+  copy to Y_1.end
+  { Y_1+Y_1^1 , X , Y_2 }
+⊑ { Y_1+Y_2 , X }
+  F -> Y_1.end
+  cleave
+  { Y_1 , X , Y_2 }
+  F -> Y_1.end
+  W -> F
+  F -> Y_1.start
+  R -> F
+  copy to Y_1.end
+  { Y_1+Y_1^1 , X , Y_2 }
+
+-- shedover-keep: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter
+shedover-keep(Y, X) ≜
+  { Y_1+Y_2+Y_3 , X }
+  { Y_1+X^1 , X , Y_3 }
+⊑ { Y_1+Y_2+Y_3 , X }
+  W -> Y_2.start
+  R -> X.start
+  copy to X.end
+  { Y_1+X^1+Y_3 , X }
+  F -> X^1.end
+  cleave
+  { Y_1+X^1 , X , Y_3 }
+⊑ { Y_1+Y_2+Y_3 , X }
+  F -> Y_2.start
+  W -> F
+  toggle F
+  F -> X.start
+  R -> F
+  copy to X.end
+  { Y_1+X^1+Y_3 , X }
+  toggle F
+  F -> X^1.end
+  cleave
+  { Y_1+X^1 , X , Y_3 }

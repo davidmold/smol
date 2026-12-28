@@ -1,0 +1,125 @@
+-- ZymePlan ZP Step 15 (Susan Stepney, 28 Dec 2026; exploratory). The worked examples in the frozen ZP15 syntax.
+-- Source for zymeplan_examples_zp15.txt: zp15_make.py adds, to each chain whose final stage has magic moves,
+-- a last stage with them lowered by the ZP15 interpreter.
+
+-- copyoff: Susan's four stages (ZP Steps 12 and 14)
+copyoff(Y, X) ≜
+  { Y , X }                    %-- the names of the input strands
+  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X
+⊑ { Y , X }
+  { Y+X^1 , X }                %-- design: copy X onto the end of Y
+  { Y , X , X^1 }
+⊑ { Y , X }
+  W -> Y.end                   %-- where writing starts
+  R -> X.start                 %-- where reading starts
+  copy to X.end                %-- how much to copy: all of X
+  { Y+X^1 , X }
+  F -> X^1.start               %-- where to cleave
+  cleave                       %-- cleave off the copy of X
+  { Y , X , X^1 }
+⊑ { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it
+  { Y , X }
+  F -> Y.end                   %-- a search
+  W -> F                       %-- W at Y.end
+  toggle R                     %-- R to where it last was on X: X.bind
+  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle
+  copy to X.end
+  { Y+X^1 , X }
+  F -> X^1.start
+  cleave
+  { Y , X , X^1 }
+
+-- the parasite pair (ZP Step 5 onwards; the tags OYHOB and WWRE are ZymeCode detail, ZP Step 13)
+replicase ≜ copyoff(A, B)
+
+virulent ≜
+  { A , B_1+B_2 }
+  { A , B_1 , B_2 }
+⊑ { A , B_1+B_2 }
+  F -> B_1.end                 %-- Par cuts P16 just past WWRE
+  cleave
+  { A , B_1 , B_2 }
+
+table parasite
+  P16 ⋗ PAR ≜ replicase
+  PAR ⋗ P16 ≜ virulent
+end
+
+-- a definition used with its strands swapped: B copies A
+copyback(Y, X) ≜ copyoff(X, Y)
+
+-- twocopy (ZP Step 14; illustrative, not an observed reaction): two copies of B, and a copy of part of the first
+twocopy ≜
+  { A , B_1+B_2 }
+  { A , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 , B_1^1+B_2^1 }
+⊑ { req: B.bind = B_1.start }
+  { A , B_1+B_2 }
+  F -> A.end
+  W -> F
+  toggle R
+  { sem: R @ B.bind }
+  copy to B_2.end              %-- the first copy of B
+  { A+B_1^1+B_2^1 , B_1+B_2 }
+  R -> B_1.start
+  copy to B_2.end              %-- the second copy of B, after the first
+  { A+B_1^1+B_2^1+B_1^2+B_2^2 , B_1+B_2 }
+  F -> B_1^2.start
+  cleave                       %-- release the second copy
+  { A+B_1^1+B_2^1 , B_1+B_2 , B_1^2+B_2^2 }
+  W -> B_2.end
+  R -> B_2^1.start
+  copy to B_2^1.end            %-- copy part of the first copy back onto B
+  { A+B_1^1+B_2^1 , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 }
+  F -> B_1^1.start
+  cleave                       %-- release the first copy
+  { A , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 , B_1^1+B_2^1 }
+
+-- a bare copy (to the end of R's strand), with pointer facts
+copyall ≜
+  { A , B }
+  { A , B , B^1 }
+⊑ { req: B.bind = B.start }
+  { A , B }
+  F -> A.end
+  W -> F
+  toggle R
+  { sem: R on B }
+  { sem: W on A }
+  copy
+  { A+B^1 , B }
+  F -> B^1.start
+  cleave
+  { A , B , B^1 }
+
+-- a copy of a copy
+recopy ≜
+  { A , B }
+  { A+B^1 , B+B^{1,1} }
+⊑ { A , B }
+  W -> A.end ; R -> B.start ; copy to B.end
+  { A+B^1 , B }
+  W -> B.end ; R -> B^1.start ; copy to B^1.end
+  { A+B^1 , B+B^{1,1} }
+
+-- copy B off, then cut B
+copycut ≜
+  { A , B_1+B_2 }
+  { A , B_1 , B_1^1+B_2^1 , B_2 }
+⊑ { A , B_1+B_2 }
+  W -> A.end ; R -> B_1.start ; copy to B_2.end
+  { A+B_1^1+B_2^1 , B_1+B_2 }
+  F -> B_1^1.start ; cleave
+  { A , B_1+B_2 , B_1^1+B_2^1 }
+  F -> B_1.end ; cleave
+  { A , B_1 , B_1^1+B_2^1 , B_2 }
+
+-- pointer to pointer, and toggle there and back
+park ≜
+  { A , B }
+  F -> B.end ; R -> F
+  { sem: R @ B.end }
+  F -> A.start ; toggle F
+  { sem: F @ B.end }
+  toggle F
+  { sem: F @ A.start }
+  { A , B }

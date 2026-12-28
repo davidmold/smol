@@ -1,0 +1,372 @@
+{
+ "base": {
+  "examples": {},
+  "designs": {}
+ },
+ "cases": [
+  {
+   "kind": "syntax",
+   "what": "an SStr line without its closing brace",
+   "old": "  { Y+X^1 , X }\n  F -> X^1.start               %-- where to cleave",
+   "new": "  { Y+X^1 , X\n  F -> X^1.start               %-- where to cleave",
+   "messages": [
+    "line 16: [syntax] expected '}', got end of line"
+   ],
+   "kinds": [
+    "syntax"
+   ]
+  },
+  {
+   "kind": "syntax",
+   "what": "a misspelt arrow",
+   "old": "  R -> X.start                 %-- where reading starts",
+   "new": "  R => X.start                 %-- where reading starts",
+   "messages": [
+    "line 14: [syntax] unexpected character '>'\n      suggestion: did you mean -> (a move)?"
+   ],
+   "kinds": [
+    "syntax"
+   ]
+  },
+  {
+   "kind": "syntax",
+   "what": "an unknown step",
+   "old": "  copy to X.end                %-- how much to copy: all of X",
+   "new": "  copy upto X.end              %-- how much to copy: all of X",
+   "messages": [
+    "line 15: [syntax] expected ; or a new line after a step, got 'upto'"
+   ],
+   "kinds": [
+    "syntax"
+   ]
+  },
+  {
+   "kind": "syntax",
+   "what": "a fact without sem: or req:",
+   "old": "{ sem: R @ X.bind }",
+   "new": "{ R @ X.bind }",
+   "messages": [
+    "line 25: [syntax] a fact needs sem: or req: (a plain { } is an SStr line)\n      suggestion: write {sem: ...} for a fact that follows from the semantics, {req: ...} for a condition ZymeCode must establish"
+   ],
+   "kinds": [
+    "syntax"
+   ]
+  },
+  {
+   "kind": "static",
+   "what": "a copy in the initial line",
+   "old": "copyall ≜\n  { A , B }",
+   "new": "copyall ≜\n  { A , B^1 }",
+   "messages": [
+    "line 112: [static] the initial line has a copy (B^1); a starting strand has none\n      suggestion: write B"
+   ],
+   "kinds": [
+    "static"
+   ]
+  },
+  {
+   "kind": "static",
+   "what": "a copy not followed by an SStr line",
+   "old": "copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n  F -> B_1^1.start ; cleave",
+   "new": "copy to B_2.end\n  F -> B_1^1.start ; cleave",
+   "messages": [
+    "line 157: [static] copycut, stage 2: 'copy to B_2.end' is not followed by an SStr line saying what it achieves\n      suggestion: add the line the strands should be in after it"
+   ],
+   "kinds": [
+    "static"
+   ]
+  },
+  {
+   "kind": "static",
+   "what": "an index on an undivided strand",
+   "old": "  F -> X^1.start               %-- where to cleave",
+   "new": "  F -> X_1^1.start             %-- where to cleave",
+   "messages": [
+    "line 17: [static] X_1^1: X is not divided in the initial line, so it has no index\n      suggestion: X^1"
+   ],
+   "kinds": [
+    "static"
+   ]
+  },
+  {
+   "kind": "static",
+   "what": "an atom the initial line does not have",
+   "old": "  F -> B_1.end                 %-- Par cuts",
+   "new": "  F -> B_3.end                 %-- Par cuts",
+   "messages": [
+    "line 39: [static] B_3: B has only 2 atoms"
+   ],
+   "kinds": [
+    "static"
+   ]
+  },
+  {
+   "kind": "static",
+   "what": "a use of an undefined plan",
+   "old": "replicase ≜ copyoff(A, B)",
+   "new": "replicase ≜ copyof(A, B)",
+   "messages": [
+    "line 33: [static] replicase: copyof is not defined"
+   ],
+   "kinds": [
+    "static"
+   ]
+  },
+  {
+   "kind": "static",
+   "what": "a use with the wrong number of arguments",
+   "old": "copyback(Y, X) ≜ copyoff(X, Y)",
+   "new": "copyback(Y, X) ≜ copyoff(X)",
+   "messages": [
+    "line 54: [static] copyback: copyoff takes 2 arguments, given 1"
+   ],
+   "kinds": [
+    "static"
+   ]
+  },
+  {
+   "kind": "static",
+   "what": "a reserved name as a parameter",
+   "old": "copyback(Y, X) ≜ copyoff(X, Y)",
+   "new": "copyback(A, X) ≜ copyoff(X, A)",
+   "messages": [
+    "line 54: [static] copyback: parameter A is reserved (A, B, R, W, F)"
+   ],
+   "kinds": [
+    "static"
+   ]
+  },
+  {
+   "kind": "dynamic",
+   "what": "a place on a released atom",
+   "old": "  F -> B_1.end ; cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }",
+   "new": "  F -> B_1^1.end ; cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }",
+   "messages": [
+    "line 161: [dynamic] copycut, stage 2: F -> B_1^1.end: B_1^1 is not in A or B now (it has been released)\n      suggestion: name an atom that is there: A, B_1, B_2"
+   ],
+   "kinds": [
+    "dynamic"
+   ]
+  },
+  {
+   "kind": "dynamic",
+   "what": "F not placed again after a copy",
+   "old": "  { Y+X^1 , X }\n  F -> X^1.start\n  cleave\n  { Y , X , X^1 }\n\n-- the parasite",
+   "new": "  { Y+X^1 , X }\n  cleave\n  { Y , X , X^1 }\n\n-- the parasite",
+   "messages": [
+    "line 28: [dynamic] copyoff, stage 4: F has no known position here (F is unknown after a copy: the copy loop uses it)\n      suggestion: place F again"
+   ],
+   "kinds": [
+    "dynamic"
+   ]
+  },
+  {
+   "kind": "dynamic",
+   "what": "an SStr line the copy cannot make",
+   "old": "  copy to X.end                %-- how much to copy: all of X\n  { Y+X^1 , X }",
+   "new": "  copy to X.end                %-- how much to copy: all of X\n  { Y , X+X^1 }",
+   "messages": [
+    "line 16: [dynamic] copyoff, stage 3: this SStr line is not what the copy makes: { Y , X+X^1 }\n      suggestion: the copy of X can give { Y+X^1 , X }"
+   ],
+   "kinds": [
+    "dynamic"
+   ]
+  },
+  {
+   "kind": "dynamic",
+   "what": "a sem: fact that does not hold",
+   "old": "{ sem: R @ X.bind }",
+   "new": "{ sem: R @ X.end }",
+   "messages": [
+    "line 25: [dynamic] copyoff, stage 4: {sem: R @ X.end} does not hold: R is on X at X.bind"
+   ],
+   "kinds": [
+    "dynamic"
+   ]
+  },
+  {
+   "kind": "dynamic",
+   "what": "R at a binding site with no req:",
+   "old": "⊑ { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n",
+   "new": "⊑ ",
+   "messages": [
+    "line 25: [dynamic] copyoff, stage 4: R (where the copy reads from) is at X.bind, which is not known to be an atom edge\n      suggestion: add {req: X.bind = ...} before it (e.g. X.start): ZymeCode's binding must then give it"
+   ],
+   "kinds": [
+    "dynamic"
+   ]
+  },
+  {
+   "kind": "dynamic",
+   "what": "a req: that cannot hold",
+   "old": "{ req: X.bind = X.start }",
+   "new": "{ req: X.start = X.end }",
+   "messages": [
+    "line 20: [dynamic] copyoff, stage 4: {req: X.start = X.end} cannot hold: they are different atom edges",
+    "line 26: [dynamic] copyoff, stage 4: R (where the copy reads from) is at X.bind, which is not known to be an atom edge\n      suggestion: add {req: X.bind = ...} before it (e.g. X.start): ZymeCode's binding must then give it"
+   ],
+   "kinds": [
+    "dynamic"
+   ]
+  },
+  {
+   "kind": "dynamic",
+   "what": "a copy whose stop is behind R",
+   "old": "  R -> X.start                 %-- where reading starts\n  copy to X.end",
+   "new": "  R -> X.end                   %-- where reading starts\n  copy to X.start",
+   "messages": [
+    "line 15: [dynamic] copyoff, stage 3: copy to X.start: the stop is behind R"
+   ],
+   "kinds": [
+    "dynamic"
+   ]
+  },
+  {
+   "kind": "dynamic",
+   "what": "a step after the reaction has ended",
+   "old": "releaseall(Y, X) ≜\n  { Y , X }\n  { ⊥ , X , Y }\n⊑ { Y , X }\n  F -> Y.start\n  cleave\n  { ⊥ , X , Y }",
+   "new": "releaseall(Y, X) ≜\n  { Y , X }\n  { ⊥ , X , Y }\n⊑ { Y , X }\n  F -> Y.start\n  cleave\n  { ⊥ , X , Y }\n  F -> X.start\n  cleave\n  { ⊥ , ⊥ , Y , X }",
+   "messages": [
+    "line 627: [dynamic] releaseall, stage 2: 'F -> X.start': the reaction has already ended (a cleave emptied a strand)"
+   ],
+   "kinds": [
+    "dynamic"
+   ]
+  },
+  {
+   "kind": "dynamic",
+   "what": "a cleave at the end of a strand (Susan's ZP12 typo)",
+   "old": "  { Y+X^1 , X }\n  F -> X^1.start               %-- where to cleave",
+   "new": "  { Y+X^1 , X }\n  F -> X^1.end                 %-- where to cleave",
+   "messages": [
+    "line 18: [dynamic] copyoff, stage 3: cleave: F is at the end of Y, so nothing is released\n      suggestion: place F at the start of what should be released",
+    "line 19: [dynamic] copyoff, stage 3: this SStr line does not hold: { Y , X , X^1 }; the strands are { Y+X^1 , X }\n      suggestion: write { Y+X^1 , X }"
+   ],
+   "kinds": [
+    "dynamic"
+   ]
+  },
+  {
+   "kind": "refinement",
+   "what": "a later stage that drops a design line",
+   "old": "⊑ { Y , X }\n  { Y+X^1 , X }                %-- design",
+   "new": "⊑ { Y , X }\n  { X^1+Y , X }                %-- design",
+   "messages": [
+    "line 12: [refinement] copyoff, stage 3 does not keep stage 2's line { X^1+Y , X } (in order)"
+   ],
+   "kinds": [
+    "refinement"
+   ]
+  },
+  {
+   "kind": "refinement",
+   "what": "a specification the plan does not meet",
+   "old": "recopy ≜\n  { A , B }\n  { A+B^1 , B+B^{1,1} }",
+   "new": "recopy ≜\n  { A , B }\n  { A+B^1 , B+B^1 }",
+   "messages": [
+    "line 131: [refinement] recopy, stage 2 goes from { A , B } to { A+B^1 , B+B^{1,1} }, but the specification (stage 1) is { A , B } to { A+B^1 , B+B^1 }",
+    "line 131: [refinement] recopy, stage 2 does not keep stage 1's line { A+B^1 , B+B^1 } (in order)",
+    "line 136: [refinement] recopy, stage 3 goes from { A , B } to { A+B^1 , B+B^{1,1} }, but the specification (stage 1) is { A , B } to { A+B^1 , B+B^1 }"
+   ],
+   "kinds": [
+    "refinement"
+   ]
+  },
+  {
+   "kind": "implementable",
+   "what": "the worked examples before lowering (final stages with high-level moves)",
+   "old": null,
+   "new": null,
+   "messages": [
+    "line 39: [implementable] virulent, final stage: F -> B_1.end: F's search looks only on its own strand (A), and B_1.end is on B\n      suggestion: lower it to: toggle F ; F -> B_1.end",
+    "line 63: [implementable] twocopy, final stage: R -> B_1.start: R and W move only to F (>); F is placed by a search ($)\n      suggestion: lower it to: toggle F ; F -> B_1.start ; R -> F",
+    "line 69: [implementable] twocopy, final stage: W -> B_2.end: R and W move only to F (>); F is placed by a search ($)\n      suggestion: lower it to: toggle F ; F -> B_2.end ; W -> F",
+    "line 70: [implementable] twocopy, final stage: R -> B_2^1.start: R and W move only to F (>); F is placed by a search ($)\n      suggestion: lower it to: F -> B_2^1.start ; R -> F",
+    "line 99: [implementable] recopy, final stage: W -> A.end: R and W move only to F (>); F is placed by a search ($)\n      suggestion: lower it to: F -> A.end ; W -> F",
+    "line 99: [implementable] recopy, final stage: R -> B.start: R and W move only to F (>); F is placed by a search ($)\n      suggestion: lower it to: toggle F ; F -> B.start ; R -> F",
+    "line 101: [implementable] recopy, final stage: W -> B.end: R and W move only to F (>); F is placed by a search ($)\n      suggestion: lower it to: toggle F ; F -> B.end ; W -> F",
+    "line 101: [implementable] recopy, final stage: R -> B^1.start: R and W move only to F (>); F is placed by a search ($)\n      suggestion: lower it to: F -> B^1.start ; R -> F",
+    "line 109: [implementable] copycut, final stage: W -> A.end: R and W move only to F (>); F is placed by a search ($)\n      suggestion: lower it to: F -> A.end ; W -> F",
+    "line 109: [implementable] copycut, final stage: R -> B_1.start: R and W move only to F (>); F is placed by a search ($)\n      suggestion: lower it to: toggle F ; F -> B_1.start ; R -> F",
+    "line 113: [implementable] copycut, final stage: F -> B_1.end: F's search looks only on its own strand (A), and B_1.end is on B\n      suggestion: lower it to: toggle F ; F -> B_1.end",
+    "line 119: [implementable] park, final stage: F -> B.end: F's search looks only on its own strand (A), and B.end is on B\n      suggestion: lower it to: toggle F ; F -> B.end",
+    "line 121: [implementable] park, final stage: F -> A.start: F's search looks only on its own strand (B), and A.start is on A\n      suggestion: lower it to: toggle F ; F -> A.start"
+   ],
+   "kinds": [
+    "implementable"
+   ]
+  },
+  {
+   "kind": "implementable",
+   "what": "a move of F to another pointer",
+   "old": "  W -> F                       %-- W at Y.end",
+   "new": "  F -> W                       %-- W at Y.end",
+   "messages": [
+    "line 26: [dynamic] copyoff, stage 4: W (where the copy writes) is at Y.bind, which is not known to be an atom edge\n      suggestion: add {req: Y.bind = ...} before it (e.g. Y.start): ZymeCode's binding must then give it",
+    "line 23: [implementable] copyoff, final stage: F -> W: only R and W can be moved to a pointer, and only to F"
+   ],
+   "kinds": [
+    "dynamic",
+    "implementable"
+   ]
+  }
+ ],
+ "derived": {
+  "copyoff": [],
+  "shed": [],
+  "shedpart": [],
+  "shedall": [],
+  "retail": [],
+  "retailpart": [],
+  "retail2": [],
+  "retailpart2": [],
+  "regrow": [
+   "|Y + X_1^1| ≥ |X_3|  (line 231)",
+   "|Y + X_1^1| ≥ |X_3|  (line 249)"
+  ],
+  "regrow-onto": [],
+  "regrow-from": [
+   "|Y_2 + X_1^1| ≥ |X_3|  (line 303)",
+   "|Y_2 + X_1^1| ≥ |X_3|  (line 321)"
+  ],
+  "regrow-over": [
+   "|X_1| ≥ |Y_3|  (line 335)",
+   "|Y_2 + X_1^1| ≥ |X_3|  (line 339)",
+   "|X_1| ≥ |Y_3|  (line 350)",
+   "|Y_2 + X_1^1| ≥ |X_3|  (line 357)"
+  ],
+  "inert": [],
+  "copyoffpart": [],
+  "graft": [],
+  "spit2": [],
+  "shedover": [
+   "|X| = |Y_2|  (line 460)",
+   "|X| = |Y_2|  (line 471)"
+  ],
+  "pinch": [],
+  "donateshed": [],
+  "regrow-over-onto": [
+   "|X_1| ≥ |Y_3|  (line 546)",
+   "|X_1| ≥ |Y_3|  (line 561)"
+  ],
+  "regrow-all": [
+   "|X_1| ≥ |Y_2|  (line 582)",
+   "|X_1| ≥ |Y_2|  (line 597)"
+  ],
+  "release": [],
+  "releaseall": [],
+  "autocopyoff": [],
+  "autocopyoffpart": [],
+  "autocopyoff-run": [],
+  "autocopyoff-over": [
+   "|Y_1 + Y_2| ≥ |Y_3|  (line 708)",
+   "|Y_1 + Y_2| ≥ |Y_3|  (line 720)"
+  ],
+  "autocopyoff-shed": [],
+  "shed-regrow": [],
+  "shedover-keep": [
+   "|X| = |Y_2|  (line 781)",
+   "|X| = |Y_2|  (line 792)"
+  ]
+ }
+}

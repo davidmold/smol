@@ -1,0 +1,347 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 15: Final syntax frozen; an interpreter that checks plans by symbolic execution</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 15: Final syntax frozen; an interpreter that checks plans by symbolic execution</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 17:28 UTC</p>
+<blockquote>[2026-12-28 17:28 UTC · https://discord.com/channels/1580620165568012362/1585267267061678261/1587160343623372804] Susan Stepney: Step ZP15. Final ZymePlan syntax, and interpreter
+
+Your notes from step 14:
+1. Numbering per atom -- yes, should be fine; it should be clear from intermediate SStr statements exactly what has been copied where.
+2. Superscript like a power -- yes, not ideal.  But since there is always a X^1 before there is an X^2, it is less likely to cause confusion than I had feared.
+
+3. another static semantics check: on the first line (SStr initial state), none of the strings should have superscripts.
+
+4. Freeze this syntax as the latest ZymePlan.
+
+5. Write an interpreter for ZymePlan plans, that can symbolically execute them, and check that the final stage does establish the desired reaction result, without using any &quot;magic&quot; (unimplementable) commands, or can point out the reasons the plan has problems (and possible suggest fixes?).
+Take the existing plans and check they all execute.
+Then change them slightly to introduce errors (syntactic, static semantics, and dynamic semantic), and show what the interpreter says.
+You may already have done (some of) this, but there will be more requirements to come!</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 17:28 UTC; reply 2026-12-28 17:37 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>ZymePlan frozen at ZP Step 15 (zymeplan_definition_zp15.md): SStr lines as assertions, sem: and req: facts, copy-tree names, and an initial line with no copies. The interpreter zymeplan_zp15.py executes plans symbolically and reports syntax, static, dynamic, refinement and implementability problems (the last from smol's opcodes), with suggested fixes and lowerings. All 41 existing chains pass; 24 small changes show each kind of error.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 15: ZymePlan frozen, with an interpreter</strong> (exploratory design work)</p>
+<p><strong>1–2.</strong> Noted. <strong>3.</strong> It's added as a static rule: the initial line has no superscripts. I also require that it has no products and no ⊥.</p>
+<p><strong>4. Frozen</strong> as <code>zymeplan_definition_zp15.md</code>. It has the grammar, names, static semantics, meaning, refinement, implementability and the parked items. The ZP11 and ZP10 definitions are kept as they were.</p>
+<p><strong>5. The interpreter</strong> (<code>zymeplan_zp15.py</code>) executes plans symbolically: each strand is a list of atoms, with no strings needed. It reports five kinds of problem with line numbers and, where it can, a suggested fix:</p>
+<ul>
+<li><strong>syntax</strong></li>
+<li><strong>static:</strong> names, the initial line, an SStr line after every copy and cleave, uses and their arity, the table</li>
+<li><strong>dynamic:</strong>
+  – every place must be an atom present exactly once;
+  – F is unknown after a copy;
+  – a binding site needs a req: before R can read from it;
+  – a copy must stop ahead of R;
+  – every SStr line must be what the actions make;
+  – sem: facts must hold;
+  – nothing may follow a cleave that empties a strand.</li>
+<li><strong>refinement:</strong> every stage goes from the specification's first line to its last, and keeps the earlier stage's lines in order. This is the check that the final stage establishes the desired result.</li>
+<li><strong>implementable</strong> (the final stage only), from smol's opcodes in <code>src/reaction.rs</code>. F moves only by a search, and <code>$</code> searches only F's own strand. R and W move only to F (<code>&gt;</code>). Any pointer can toggle (<code>^</code>). Anything else is magic, and the interpreter suggests a lowering, for example "R → B.start" becomes "toggle F ; F → B.start ; R → F".</li>
+</ul>
+<p>After a copy, the interpreter reads how much was written over from the next SStr line and reports the length condition this needs. 8 designs need one, for example shedover |X| = |Y₂| and regrow |Y+X₁¹| ≥ |X₃|.</p>
+<p><strong>The existing plans all execute with no problems:</strong></p>
+<ul>
+<li>11 worked examples: copyoff in your four stages, the parasite pair and its table, copyback, twocopy, copyall, recopy, copycut and park.</li>
+<li>All 30 ZPA designs, each as specification ⊑ design ⊑ lowered.
+Five of the examples and all the designs had high-level final stages. The interpreter flagged them as not implementable, and the lowered stages it suggested then pass. It also caught a mistake in my own twocopy example: B.bind = B.start with B divided, which must be B₁.start.</li>
+</ul>
+<p><strong>24 broken versions</strong>, each with what the interpreter says, are on the page. Some examples:</p>
+<ul>
+<li><code>R =&gt; X.start</code> → [syntax] unexpected character '&gt;', did you mean -&gt; ?</li>
+<li>an initial line {A , B¹} → [static] the initial line has a copy (B¹); suggestion: write B</li>
+<li>F → B₁¹.end after B₁¹ is released → [dynamic] B₁¹ is not in A or B now (it has been released); suggestion: name an atom that is there: A, B₁, B₂</li>
+<li>F not placed after a copy → [dynamic] F has no known position (F is unknown after a copy); suggestion: place F again</li>
+<li>{Y , X+X¹} after the copy → [dynamic] not what the copy makes; suggestion: the copy of X can give {Y+X¹ , X}</li>
+<li>your ZP12 typo, F → X¹.end → [dynamic] cleave: F is at the end of Y, so nothing is released</li>
+<li>removing {req: X.bind = X.start} → [dynamic] R is at X.bind, which is not known to be an atom edge; suggestion: add {req: X.bind = …}</li>
+<li>recopy's specification changed to {A+B¹ , B+B¹} → [refinement] stage 2 ends at {A+B¹ , B+B¹˒¹}, not the specification</li>
+</ul>
+<p><strong>Limits:</strong></p>
+<ul>
+<li>A copy that reads where it is writing can't be followed without atom lengths, so it's reported as unsupported.</li>
+<li>Uses are allowed only as whole stages.</li>
+<li>Search-template conditions are left to ZymeCode.</li>
+</ul>
+<p>Page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp15/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_definition_zp15.md"><code>zymeplan_definition_zp15.md</code></a>, <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>, <a href="zymeplan_examples_zp15.txt"><code>zymeplan_examples_zp15.txt</code></a>, <a href="zp15_designs.txt"><code>zp15_designs.txt</code></a>, <a href="zp15_examples_src.txt"><code>zp15_examples_src.txt</code></a>, <a href="zp15_make.py"><code>zp15_make.py</code></a>, <a href="zp15_errors.py"><code>zp15_errors.py</code></a>, <a href="zp15_errors.json"><code>zp15_errors.json</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>What the interpreter says (from <code>analyses/zp15_page.md</code>)</h2>
+<h2>ZP Step 15 results</h2>
+<p>Made by <code>zp15_errors.py</code> with the ZP15 interpreter <code>zymeplan_zp15.py</code> (exploratory design work). The unchanged plans pass with no problems: <code>zymeplan_examples_zp15.txt</code> (11 chains) and <code>zp15_designs.txt</code> (30 chains).
+Each case below makes one small change to a plan and shows what the interpreter says. Kinds of problem: syntax, static, dynamic (symbolic execution), refinement, implementable (the final stage).</p>
+<pre><b>syntax: an SStr line without its closing brace</b>
+
+-   { Y+X^1 , X }
+-   F -&gt; X^1.start               %-- where to cleave
++   { Y+X^1 , X
++   F -&gt; X^1.start               %-- where to cleave
+
+line 16: [syntax] expected &#x27;}&#x27;, got end of line</pre>
+
+<pre><b>syntax: a misspelt arrow</b>
+
+-   R -&gt; X.start                 %-- where reading starts
++   R =&gt; X.start                 %-- where reading starts
+
+line 14: [syntax] unexpected character &#x27;&gt;&#x27;
+      suggestion: did you mean -&gt; (a move)?</pre>
+
+<pre><b>syntax: an unknown step</b>
+
+-   copy to X.end                %-- how much to copy: all of X
++   copy upto X.end              %-- how much to copy: all of X
+
+line 15: [syntax] expected ; or a new line after a step, got &#x27;upto&#x27;</pre>
+
+<pre><b>syntax: a fact without sem: or req:</b>
+
+- { sem: R @ X.bind }
++ { R @ X.bind }
+
+line 25: [syntax] a fact needs sem: or req: (a plain { } is an SStr line)
+      suggestion: write {sem: ...} for a fact that follows from the semantics, {req: ...} for a condition ZymeCode must establish</pre>
+
+<pre><b>static: a copy in the initial line</b>
+
+- copyall ≜
+-   { A , B }
++ copyall ≜
++   { A , B^1 }
+
+line 112: [static] the initial line has a copy (B^1); a starting strand has none
+      suggestion: write B</pre>
+
+<pre><b>static: a copy not followed by an SStr line</b>
+
+- copy to B_2.end
+-   { A+B_1^1+B_2^1 , B_1+B_2 }
+-   F -&gt; B_1^1.start ; cleave
++ copy to B_2.end
++   F -&gt; B_1^1.start ; cleave
+
+line 157: [static] copycut, stage 2: &#x27;copy to B_2.end&#x27; is not followed by an SStr line saying what it achieves
+      suggestion: add the line the strands should be in after it</pre>
+
+<pre><b>static: an index on an undivided strand</b>
+
+-   F -&gt; X^1.start               %-- where to cleave
++   F -&gt; X_1^1.start             %-- where to cleave
+
+line 17: [static] X_1^1: X is not divided in the initial line, so it has no index
+      suggestion: X^1</pre>
+
+<pre><b>static: an atom the initial line does not have</b>
+
+-   F -&gt; B_1.end                 %-- Par cuts
++   F -&gt; B_3.end                 %-- Par cuts
+
+line 39: [static] B_3: B has only 2 atoms</pre>
+
+<pre><b>static: a use of an undefined plan</b>
+
+- replicase ≜ copyoff(A, B)
++ replicase ≜ copyof(A, B)
+
+line 33: [static] replicase: copyof is not defined</pre>
+
+<pre><b>static: a use with the wrong number of arguments</b>
+
+- copyback(Y, X) ≜ copyoff(X, Y)
++ copyback(Y, X) ≜ copyoff(X)
+
+line 54: [static] copyback: copyoff takes 2 arguments, given 1</pre>
+
+<pre><b>static: a reserved name as a parameter</b>
+
+- copyback(Y, X) ≜ copyoff(X, Y)
++ copyback(A, X) ≜ copyoff(X, A)
+
+line 54: [static] copyback: parameter A is reserved (A, B, R, W, F)</pre>
+
+<pre><b>dynamic: a place on a released atom</b>
+
+-   F -&gt; B_1.end ; cleave
+-   { A , B_1 , B_1^1+B_2^1 , B_2 }
++   F -&gt; B_1^1.end ; cleave
++   { A , B_1 , B_1^1+B_2^1 , B_2 }
+
+line 161: [dynamic] copycut, stage 2: F -&gt; B_1^1.end: B_1^1 is not in A or B now (it has been released)
+      suggestion: name an atom that is there: A, B_1, B_2</pre>
+
+<pre><b>dynamic: F not placed again after a copy</b>
+
+-   { Y+X^1 , X }
+-   F -&gt; X^1.start
+-   cleave
+-   { Y , X , X^1 }
+- 
+- -- the parasite
++   { Y+X^1 , X }
++   cleave
++   { Y , X , X^1 }
++ 
++ -- the parasite
+
+line 28: [dynamic] copyoff, stage 4: F has no known position here (F is unknown after a copy: the copy loop uses it)
+      suggestion: place F again</pre>
+
+<pre><b>dynamic: an SStr line the copy cannot make</b>
+
+-   copy to X.end                %-- how much to copy: all of X
+-   { Y+X^1 , X }
++   copy to X.end                %-- how much to copy: all of X
++   { Y , X+X^1 }
+
+line 16: [dynamic] copyoff, stage 3: this SStr line is not what the copy makes: { Y , X+X^1 }
+      suggestion: the copy of X can give { Y+X^1 , X }</pre>
+
+<pre><b>dynamic: a sem: fact that does not hold</b>
+
+- { sem: R @ X.bind }
++ { sem: R @ X.end }
+
+line 25: [dynamic] copyoff, stage 4: {sem: R @ X.end} does not hold: R is on X at X.bind</pre>
+
+<pre><b>dynamic: R at a binding site with no req:</b>
+
+- ⊑ { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode&#x27;s binding must give it
++ ⊑ 
+
+line 25: [dynamic] copyoff, stage 4: R (where the copy reads from) is at X.bind, which is not known to be an atom edge
+      suggestion: add {req: X.bind = ...} before it (e.g. X.start): ZymeCode&#x27;s binding must then give it</pre>
+
+<pre><b>dynamic: a req: that cannot hold</b>
+
+- { req: X.bind = X.start }
++ { req: X.start = X.end }
+
+line 20: [dynamic] copyoff, stage 4: {req: X.start = X.end} cannot hold: they are different atom edges
+line 26: [dynamic] copyoff, stage 4: R (where the copy reads from) is at X.bind, which is not known to be an atom edge
+      suggestion: add {req: X.bind = ...} before it (e.g. X.start): ZymeCode&#x27;s binding must then give it</pre>
+
+<pre><b>dynamic: a copy whose stop is behind R</b>
+
+-   R -&gt; X.start                 %-- where reading starts
+-   copy to X.end
++   R -&gt; X.end                   %-- where reading starts
++   copy to X.start
+
+line 15: [dynamic] copyoff, stage 3: copy to X.start: the stop is behind R</pre>
+
+<pre><b>dynamic: a step after the reaction has ended</b>
+
+- releaseall(Y, X) ≜
+-   { Y , X }
+-   { ⊥ , X , Y }
+- ⊑ { Y , X }
+-   F -&gt; Y.start
+-   cleave
+-   { ⊥ , X , Y }
++ releaseall(Y, X) ≜
++   { Y , X }
++   { ⊥ , X , Y }
++ ⊑ { Y , X }
++   F -&gt; Y.start
++   cleave
++   { ⊥ , X , Y }
++   F -&gt; X.start
++   cleave
++   { ⊥ , ⊥ , Y , X }
+
+line 627: [dynamic] releaseall, stage 2: &#x27;F -&gt; X.start&#x27;: the reaction has already ended (a cleave emptied a strand)</pre>
+
+<pre><b>dynamic: a cleave at the end of a strand (Susan&#x27;s ZP12 typo)</b>
+
+-   { Y+X^1 , X }
+-   F -&gt; X^1.start               %-- where to cleave
++   { Y+X^1 , X }
++   F -&gt; X^1.end                 %-- where to cleave
+
+line 18: [dynamic] copyoff, stage 3: cleave: F is at the end of Y, so nothing is released
+      suggestion: place F at the start of what should be released
+line 19: [dynamic] copyoff, stage 3: this SStr line does not hold: { Y , X , X^1 }; the strands are { Y+X^1 , X }
+      suggestion: write { Y+X^1 , X }</pre>
+
+<pre><b>refinement: a later stage that drops a design line</b>
+
+- ⊑ { Y , X }
+-   { Y+X^1 , X }                %-- design
++ ⊑ { Y , X }
++   { X^1+Y , X }                %-- design
+
+line 12: [refinement] copyoff, stage 3 does not keep stage 2&#x27;s line { X^1+Y , X } (in order)</pre>
+
+<pre><b>refinement: a specification the plan does not meet</b>
+
+- recopy ≜
+-   { A , B }
+-   { A+B^1 , B+B^{1,1} }
++ recopy ≜
++   { A , B }
++   { A+B^1 , B+B^1 }
+
+line 131: [refinement] recopy, stage 2 goes from { A , B } to { A+B^1 , B+B^{1,1} }, but the specification (stage 1) is { A , B } to { A+B^1 , B+B^1 }
+line 131: [refinement] recopy, stage 2 does not keep stage 1&#x27;s line { A+B^1 , B+B^1 } (in order)
+line 136: [refinement] recopy, stage 3 goes from { A , B } to { A+B^1 , B+B^{1,1} }, but the specification (stage 1) is { A , B } to { A+B^1 , B+B^1 }</pre>
+
+<pre><b>implementable: the worked examples before lowering (final stages with high-level moves)</b>
+
+line 39: [implementable] virulent, final stage: F -&gt; B_1.end: F&#x27;s search looks only on its own strand (A), and B_1.end is on B
+      suggestion: lower it to: toggle F ; F -&gt; B_1.end
+line 63: [implementable] twocopy, final stage: R -&gt; B_1.start: R and W move only to F (&gt;); F is placed by a search ($)
+      suggestion: lower it to: toggle F ; F -&gt; B_1.start ; R -&gt; F
+line 69: [implementable] twocopy, final stage: W -&gt; B_2.end: R and W move only to F (&gt;); F is placed by a search ($)
+      suggestion: lower it to: toggle F ; F -&gt; B_2.end ; W -&gt; F
+line 70: [implementable] twocopy, final stage: R -&gt; B_2^1.start: R and W move only to F (&gt;); F is placed by a search ($)
+      suggestion: lower it to: F -&gt; B_2^1.start ; R -&gt; F
+line 99: [implementable] recopy, final stage: W -&gt; A.end: R and W move only to F (&gt;); F is placed by a search ($)
+      suggestion: lower it to: F -&gt; A.end ; W -&gt; F
+line 99: [implementable] recopy, final stage: R -&gt; B.start: R and W move only to F (&gt;); F is placed by a search ($)
+      suggestion: lower it to: toggle F ; F -&gt; B.start ; R -&gt; F
+line 101: [implementable] recopy, final stage: W -&gt; B.end: R and W move only to F (&gt;); F is placed by a search ($)
+      suggestion: lower it to: toggle F ; F -&gt; B.end ; W -&gt; F
+line 101: [implementable] recopy, final stage: R -&gt; B^1.start: R and W move only to F (&gt;); F is placed by a search ($)
+      suggestion: lower it to: F -&gt; B^1.start ; R -&gt; F
+line 109: [implementable] copycut, final stage: W -&gt; A.end: R and W move only to F (&gt;); F is placed by a search ($)
+      suggestion: lower it to: F -&gt; A.end ; W -&gt; F
+line 109: [implementable] copycut, final stage: R -&gt; B_1.start: R and W move only to F (&gt;); F is placed by a search ($)
+      suggestion: lower it to: toggle F ; F -&gt; B_1.start ; R -&gt; F
+line 113: [implementable] copycut, final stage: F -&gt; B_1.end: F&#x27;s search looks only on its own strand (A), and B_1.end is on B
+      suggestion: lower it to: toggle F ; F -&gt; B_1.end
+line 119: [implementable] park, final stage: F -&gt; B.end: F&#x27;s search looks only on its own strand (A), and B.end is on B
+      suggestion: lower it to: toggle F ; F -&gt; B.end
+line 121: [implementable] park, final stage: F -&gt; A.start: F&#x27;s search looks only on its own strand (B), and A.start is on A
+      suggestion: lower it to: toggle F ; F -&gt; A.start</pre>
+
+<pre><b>implementable: a move of F to another pointer</b>
+
+-   W -&gt; F                       %-- W at Y.end
++   F -&gt; W                       %-- W at Y.end
+
+line 26: [dynamic] copyoff, stage 4: W (where the copy writes) is at Y.bind, which is not known to be an atom edge
+      suggestion: add {req: Y.bind = ...} before it (e.g. Y.start): ZymeCode&#x27;s binding must then give it
+line 23: [implementable] copyoff, final stage: F -&gt; W: only R and W can be moved to a pointer, and only to F</pre>
+
+<p><strong>Length conditions</strong> the designs' copies need, read from the SStr line after each copy:</p>
+<ul>
+<li>regrow: |Y + X_1^1| ≥ |X_3|</li>
+<li>regrow-from: |Y_2 + X_1^1| ≥ |X_3|</li>
+<li>regrow-over: |X_1| ≥ |Y_3|; |Y_2 + X_1^1| ≥ |X_3|</li>
+<li>shedover: |X| = |Y_2|</li>
+<li>regrow-over-onto: |X_1| ≥ |Y_3|</li>
+<li>regrow-all: |X_1| ≥ |Y_2|</li>
+<li>autocopyoff-over: |Y_1 + Y_2| ≥ |Y_3|</li>
+<li>shedover-keep: |X| = |Y_2|</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zymeplan_zp15.py</code>, <code>analyses/zp15_make.py</code>, <code>analyses/zp15_errors.py</code>.</p>
+</main></body></html>
