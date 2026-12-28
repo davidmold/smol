@@ -53,8 +53,7 @@ def bundle(text, names):
     return "\n\n".join(C[n][0] for n in order) + "\n"
 
 
-HEAD = ("%-- ZymePlan (frozen at ZP Step 15). Edit freely; the interpreter checks as you type.\n"
-        "%-- Use the palette beside the editor to insert steps that make sense at the cursor.\n\n")
+HEAD = ""        # ZP Step 19 (Susan, item 7): the plans no longer start with two lines about the editor
 
 if __name__ == "__main__":
     out = os.path.join(sys.argv[1], "docs", "tango-qa", "zymeplan-editor")

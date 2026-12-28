@@ -6,7 +6,7 @@ Each plan's fragment is pasted, unchanged, into a minimal article that loads onl
 Reported per plan: whether it builds (latexmk -pdf, -halt-on-error), the LaTeX errors, any overfull boxes (text running
 off the page), and the page count (the longtable breaks across pages).
 
-Usage: python zp18_latex_check.py [smol-pages clone]   (writes data/zp18_latex/, zp18_copyoff_latex.png and .tex)
+Usage: python zp18_latex_check.py [smol-pages clone]   (writes data/zp18_latex/, zp19_copyoff_latex.png and .tex)
 """
 import json, os, re, shutil, subprocess, sys
 
@@ -72,8 +72,8 @@ def main():
     im = Image.open(os.path.join(d, "copyoff.png")).convert("RGB")
     box = ImageChops.difference(im, Image.new("RGB", im.size, "white")).getbbox()
     im.crop((max(box[0] - 40, 0), max(box[1] - 40, 0), min(box[2] + 40, im.width), min(box[3] + 40, im.height))) \
-        .save(os.path.join(dest, "zp18_copyoff_latex.png"))
-    shutil.copy(os.path.join(d, "plan.tex"), os.path.join(dest, "zp18_copyoff_latex.tex"))
+        .save(os.path.join(dest, "zp19_copyoff_latex.png"))
+    shutil.copy(os.path.join(d, "plan.tex"), os.path.join(dest, "zp19_copyoff_latex.tex"))
     print("png written; done")
 
 

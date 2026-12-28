@@ -15,11 +15,12 @@
     the stand-alone interpreter (<code>zymeplan_zp15.py</code>), run in your browser by Pyodide, so the two always
     agree. Exploratory design work for the Two to Tango project (Susan Stepney's ZP Steps; ZP Step 16).
     <a href="zymeplan_definition_zp15.md">Language definition</a> ·
-    <a href="../2026-12-28-zymeplan-zp16/">ZP Step 16 page</a> · <a href="../2026-12-28-zymeplan-zp17/">ZP Step 17</a> · <a href="../2026-12-28-zymeplan-zp18/">ZP Step 18</a> changes ·
+    <a href="../2026-12-28-zymeplan-zp16/">ZP Step 16 page</a> · <a href="../2026-12-28-zymeplan-zp17/">ZP Step 17</a> · <a href="../2026-12-28-zymeplan-zp18/">ZP Step 18</a> · <a href="../2026-12-28-zymeplan-zp19/">ZP Step 19</a> changes ·
     <a href="../2026-12-27-susan-thread-toc/">thread contents</a></p>
   <div class="bar">
     <label class="lbl" for="plan">Plan</label>
-    <select id="plan"></select>
+    <select id="plan" title="Choose a plan to load: it replaces everything in the editor (Ctrl+Z undoes it)"></select>
+    <span id="loaded" class="lbl"></span>
     <button id="lower" title="Add a final stage with the magic moves lowered, for the definition at the cursor">Add lowered stage</button>
     <button id="newdef" title="Insert a template for a new definition after the cursor's definition">New definition</button>
     <button id="dltext" title="the plan as plain text, laid out; it can be pasted back into the editor">Download text</button>

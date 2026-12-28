@@ -25,7 +25,7 @@
   "ok": true,
   "errors": [],
   "overfull": [],
-  "pages": 2
+  "pages": 1
  },
  {
   "name": "copyback (copyoff with the strands swapped)",
@@ -151,7 +151,7 @@
   "ok": true,
   "errors": [],
   "overfull": [],
-  "pages": 17
+  "pages": 19
  },
  {
   "name": "syntax: an SStr line without its closing brace",

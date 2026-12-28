@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 19: LaTeX tweaks, a new indentation rule, and reloading a plan</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 19: LaTeX tweaks, a new indentation rule, and reloading a plan</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 20:58 UTC</p>
+<blockquote>[2026-12-28 20:58 UTC] Susan Stepney: tweaks to LaXeX output, new plans
+
+7. Don&#x27;t include the top two rows about ZymePlan and editor palette
+
+8. \zpptr : use \widehat
+
+9. don&#x27;t put \, after commas in the SStr asserts: LaTeX mathmode spacing is enough
+
+10. A change to indentation rule: indent asserts by one unit and actions by two units (in LaTeX and editor)
+
+11. insert a line %------------------- between the \providecommand list and the \begin{tabular} to visually separate them
+
+12. longtable -- yes, this is needed -- but to stop stages being split, end lines with \\* except for the lines $\sqsubseteq $ &amp; \\
+
+13. When I load a plan, edit it, I might want to revert, but I can&#x27;t just load it again over what I have -- loading has no effect.  Whenever a plan is selected for loading, it should overwrite/refresh the entire editing pane</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 20:58 UTC; reply 2026-12-28 21:00 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Assertions are now indented one unit and actions two (editor and LaTeX). The LaTeX drops the editor's two header lines, uses \widehat pointers and plain commas, separates the macros with a rule line, and ends rows with \\* so a page breaks only after ⊑ (or between definitions). Choosing a plan always reloads it, as one undoable edit.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 19: LaTeX tweaks, a new indentation rule, and reloading a plan</strong> (exploratory design work). All seven are live at https://davidmold.github.io/smol/tango-qa/zymeplan-editor/ (reload the page to get the new version).
+Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp19/</p>
+<ol start="7">
+<li>The two rows about ZymePlan and the palette are gone. I removed them from the plans themselves, so they are no longer in the editor either.</li>
+<li><code>\zpptr</code> now uses <code>\widehat{\mathtt{#1}}</code>.</li>
+<li>Commas are plain <code>,</code> everywhere, in SStr lines and in parameter lists.</li>
+<li><strong>New indentation rule:</strong> assertions are one unit in and actions two. In the editor a unit is 2 spaces, and in LaTeX it is 1em (<code>\zpind{1}</code>, <code>\zpind{2}</code>). Enter now starts a new line at action depth. The Typeset pane follows the same rule.</li>
+<li>A <code>%-------------------</code> line now follows the <code>\providecommand</code> list. After it come a few lines that measure the code width for the comment column, then <code>\begin{longtable}</code>.</li>
+<li>Rows end <code>\\*</code>, except the ⊑ lines, which end <code>\\</code>, so a stage is never split across pages. I also let a page break at the blank line between two definitions. Otherwise a multi-definition plan could break only at ⊑. Say if you'd rather not have that.</li>
+<li><strong>Reloading:</strong> after each load the Plan menu goes back to "Load a plan…", and the loaded plan is named beside it. So choosing a plan, even the one already loaded, always replaces the whole editor. A load is also one undoable edit, so Ctrl+Z brings back whatever it overwrote. In the browser, I edited copyoff and reloaded it, which restored the original. Ctrl+Z then brought my edit back.</li>
+</ol>
+<p><strong>Checks:</strong></p>
+<ul>
+<li>All 46 plans compile with latexmk, with no errors and no overfull boxes. The 30 designs now take 19 pages instead of 17, because pages break only between stages.</li>
+<li>The image above is copyoff compiled by pdflatex.</li>
+<li>In the build, the interpreter copy is identical, and layout still changes no results (46/46).</li>
+<li>In the browser, the web results again match the stand-alone ones (46/46).</li>
+</ul>
+<p><strong>A privacy fix to the archive.</strong> The Discord message links have been arriving since ZP14, not ZP17 as I told David. The archive had been copying them into the quoted prompts, so the ZP13–ZP18 pages showed the server and thread IDs. The archive now strips the links and keeps the time and the speaker. All the pages have been rebuilt without them.</p>
+<p>The links are still in the public repo's git history. Removing them would mean rewriting that history and force-pushing, so I haven't done it. David, say if you want that.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="index.html"><code>index.html</code></a>, <a href="app.js"><code>app.js</code></a>, <a href="zp16_build_editor.py"><code>zp16_build_editor.py</code></a>, <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>, <a href="zp18_latex_check.py"><code>zp18_latex_check.py</code></a>, <a href="results.json"><code>results.json</code></a>, <a href="zp19_copyoff_latex.png"><code>zp19_copyoff_latex.png</code></a>, <a href="zp19_copyoff_latex.tex"><code>zp19_copyoff_latex.tex</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 19: LaTeX tweaks, a new indentation rule, reloading a plan</h2>
+<p>Susan, 28 Dec 2026. Exploratory design work.</p>
+<ul>
+<li><strong>New indentation rule (editor, Typeset pane and LaTeX):</strong> assertions one unit in (2 spaces, 1em) and actions two
+  units (4 spaces, 2em). <code>format_plan</code> in <code>zymeplan_zp15.py</code>; Enter now starts a line at action depth.</li>
+<li><strong>LaTeX (<code>latex_plan</code>):</strong></li>
+<li>no editor header lines: they are no longer in the plans at all;</li>
+<li>pointers <code>\widehat{\mathtt{R}}</code>;</li>
+<li>commas plain <code>,</code> (math spacing);</li>
+<li>a <code>%-------------------</code> line after the <code>\providecommand</code> list;</li>
+<li>rows end <code>\\*</code>, so a page cannot break inside a stage; it may break after a ⊑ line, and also at the blank line
+    between two definitions.</li>
+<li><strong>Reloading:</strong> after a load the Plan menu goes back to "Load a plan…", so choosing a plan, even the one already
+  loaded, always replaces the whole editor. The plan loaded is named beside the menu. A load is one undoable edit,
+  so Ctrl+Z brings back what it replaced.</li>
+<li><strong>Checks:</strong></li>
+<li><code>zp18_latex_check.py</code>: all 46 plans compile with latexmk, with no errors and no overfull boxes; the 30 designs
+    take 19 pages (17 before, because breaks are now only between stages).</li>
+<li>The build: interpreter copy identical, and layout changes no results (46/46).</li>
+<li>In the browser, the web results match the stand-alone ones (46/46).</li>
+</ul>
+<p><img src="zp19_copyoff_latex.png" alt="copyoff's LaTeX, compiled by pdflatex" style="max-width:100%"></p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zp16_build_editor.py</code>, <code>analyses/zymeplan_zp15.py</code>, <code>analyses/zp18_latex_check.py</code>.</p>
+</main></body></html>

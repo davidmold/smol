@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amssymb,longtable,array}
+\pagestyle{empty}
+\begin{document}
+% ZymePlan plan, typeset by zymeplan_zp15.py (latex_plan). Needs \usepackage{amssymb,longtable,array}.
+\providecommand{\zpcmwidth}{\zpcmw}             % comment column width (default: the room beside the code; they wrap)
+\providecommand{\zpkw}[1]{\textsf{#1}}            % keywords: copy, to, toggle, cleave, skip, sem:, req:, table, on
+\providecommand{\zpptr}[1]{\widehat{\mathtt{#1}}} % the pointers R, W, F
+\providecommand{\zpatom}[1]{\mathit{#1}}          % atoms (strands and substrands)
+\providecommand{\zpplace}[1]{\mathrm{#1}}         % start, end, bind
+\providecommand{\zpname}[1]{\textit{#1}}          % definition names
+\providecommand{\zpcm}[1]{{\small\itshape #1}}    % comments
+\providecommand{\zpind}[1]{\hspace*{#1em}}        % indentation, in units (assertions 1, actions 2)
+%-------------------
+\ifdefined\zpcodew\else\newlength{\zpcodew}\newlength{\zpcmw}\newlength{\zptmpw}\fi
+\setlength{\zpcodew}{0pt}%
+\settowidth{\zptmpw}{\zpind{1}$\{\,\zpkw{req:}\ \zpatom{X}.\zpplace{bind}=\zpatom{X}.\zpplace{start}\,\}$}\ifdim\zptmpw>\zpcodew\setlength{\zpcodew}{\zptmpw}\fi%
+\settowidth{\zptmpw}{\zpind{1}$\{\,\zpkw{sem:}\ \zpptr{R}\mathbin{@}\zpatom{X}.\zpplace{bind}\,\}$}\ifdim\zptmpw>\zpcodew\setlength{\zpcodew}{\zptmpw}\fi%
+\setlength{\zpcmw}{\dimexpr\linewidth-\zpcodew-2em\relax}%
+\ifdim\zpcmw<0.25\linewidth\setlength{\zpcmw}{0.25\linewidth}\fi
+\begin{longtable}[l]{@{}l@{\qquad}>{\raggedright\arraybackslash}p{\zpcmwidth}@{}}
+\multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\linewidth}@{}}{\zpcm{copyoff: Susan's four stages (ZP Steps 12 and 14)}}\\*
+$\zpname{copyoff}(\zpatom{Y},\zpatom{X})\triangleq $ & \\*
+\zpind{1}$\{\,\zpatom{Y},\zpatom{X}\,\}$ & \zpcm{the names of the input strands}\\*
+\zpind{1}$\{\,\zpatom{Y},\zpatom{X},\zpatom{X}^{1}\,\}$ & \zpcm{Y and X unchanged; the product is a copy of X}\\*
+$\sqsubseteq $ & \\
+\zpind{1}$\{\,\zpatom{Y},\zpatom{X}\,\}$ & \\*
+\zpind{1}$\{\,\zpatom{Y}+\zpatom{X}^{1},\zpatom{X}\,\}$ & \zpcm{design: copy X onto the end of Y}\\*
+\zpind{1}$\{\,\zpatom{Y},\zpatom{X},\zpatom{X}^{1}\,\}$ & \\*
+$\sqsubseteq $ & \\
+\zpind{1}$\{\,\zpatom{Y},\zpatom{X}\,\}$ & \\*
+\zpind{2}$\zpptr{W}\rightarrow \zpatom{Y}.\zpplace{end}$ & \zpcm{where writing starts}\\*
+\zpind{2}$\zpptr{R}\rightarrow \zpatom{X}.\zpplace{start}$ & \zpcm{where reading starts}\\*
+\zpind{2}$\zpkw{copy}\ \zpkw{to}\ \zpatom{X}.\zpplace{end}$ & \zpcm{how much to copy: all of X}\\*
+\zpind{1}$\{\,\zpatom{Y}+\zpatom{X}^{1},\zpatom{X}\,\}$ & \\*
+\zpind{2}$\zpptr{F}\rightarrow \zpatom{X}^{1}.\zpplace{start}$ & \zpcm{where to cleave}\\*
+\zpind{2}$\zpkw{cleave}$ & \zpcm{cleave off the copy of X}\\*
+\zpind{1}$\{\,\zpatom{Y},\zpatom{X},\zpatom{X}^{1}\,\}$ & \\*
+$\sqsubseteq $ & \\
+\zpind{1}$\{\,\zpkw{req:}\ \zpatom{X}.\zpplace{bind}=\zpatom{X}.\zpplace{start}\,\}$ & \zpcm{needed by toggle R; ZymeCode's binding must give it}\\*
+\zpind{1}$\{\,\zpatom{Y},\zpatom{X}\,\}$ & \\*
+\zpind{2}$\zpptr{F}\rightarrow \zpatom{Y}.\zpplace{end}$ & \zpcm{a search}\\*
+\zpind{2}$\zpptr{W}\rightarrow \zpptr{F}$ & \zpcm{W at Y.end}\\*
+\zpind{2}$\zpkw{toggle}\ \zpptr{R}$ & \zpcm{R to where it last was on X: X.bind}\\*
+\zpind{1}$\{\,\zpkw{sem:}\ \zpptr{R}\mathbin{@}\zpatom{X}.\zpplace{bind}\,\}$ & \zpcm{from the semantics of initialisation and toggle}\\*
+\zpind{2}$\zpkw{copy}\ \zpkw{to}\ \zpatom{X}.\zpplace{end}$ & \\*
+\zpind{1}$\{\,\zpatom{Y}+\zpatom{X}^{1},\zpatom{X}\,\}$ & \\*
+\zpind{2}$\zpptr{F}\rightarrow \zpatom{X}^{1}.\zpplace{start}$ & \\*
+\zpind{2}$\zpkw{cleave}$ & \\*
+\zpind{1}$\{\,\zpatom{Y},\zpatom{X},\zpatom{X}^{1}\,\}$ & \\*
+\end{longtable}
+
+\end{document}

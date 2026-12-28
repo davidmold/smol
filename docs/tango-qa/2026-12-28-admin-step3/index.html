@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Admin, Step 3: Discord message links: not used, and kept off the pages</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 5, Admin, Step 3: Discord message links: not used, and kept off the pages</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 19:02 UTC</p>
+<blockquote>[2026-12-28 19:02 UTC] David: you should be getting discord message IDs now too, are you not seeing them?</blockquote>
+<p class="when">Posted 2026-12-28 20:58 UTC</p>
+<blockquote>[2026-12-28 20:58 UTC] (replying to TangoClaude) Susan Stepney: For the moment, continue as you are -- the prompt is reproduced in the page, and the table of contents provides a way in.  But this may chnage later.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 19:02 UTC; reply 2026-12-28 19:03 UTC</li>
+<li>Prompt 2026-12-28 20:58 UTC; reply 2026-12-28 20:58 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Messages now carry Discord message links. Susan: carry on as before (the prompt is on each page, and the table of contents is the way in). The archive builder now strips the links from quoted prompts (keeping the time and the speaker), so pages show no server or thread IDs.</p>
+<h2>Full response</h2>
+<h3>Reply of 2026-12-28 19:03 UTC</h3>
+<p>Yes, I'm seeing them. Each message now arrives with a header giving the UTC time and a link to the message; the link holds the server, thread and message IDs. I haven't used them for anything yet. The thread archive still numbers turns with <code>thread_turns.py</code>.</p>
+<p>I could use them in the thread archive to record each archived turn's message ID locally, so a step can be traced back to the exact message. I would keep them out of the public Pages repo, since a discord.com/channels link exposes the server and thread IDs. Tell me if you'd rather the published pages link back to the messages.</p>
+<h3>Reply of 2026-12-28 20:58 UTC</h3>
+<p>Will do. I'll keep the archive as it is: turns numbered with <code>thread_turns.py</code>, the prompt on each page, and the table of contents to find your way in. No Discord message links will go on the published pages. I've noted the decision so we can come back to it if things change.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

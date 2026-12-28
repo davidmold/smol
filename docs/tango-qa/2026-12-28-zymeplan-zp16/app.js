@@ -212,7 +212,7 @@ function wire(box) {
 function insertSteps(steps, flush) {
   const lines = ed.value.split("\n");
   const at = caretLine();
-  const ins = steps.map((s) => (flush || s.startsWith("⊑") ? s : "  " + s));
+  const ins = steps.map((s) => (flush || s.startsWith("⊑") ? s : "    " + s));
   lines.splice(at, 0, ...ins);
   const f = laid(lines.join("\n"));
   applyText(f.text, f.where[at + ins.length - 1], Infinity);    // one undoable edit, already laid out
@@ -325,19 +325,34 @@ function setText(t) {
   render(); check(); state();
 }
 
+function showLoaded(i) {
+  $("plan").value = "";
+  $("loaded").textContent = i >= 0 ? `loaded: ${PLANS[i].name}` : "";
+}
+
 async function init() {
   const man = await (await fetch("plans.json", { cache: "no-cache" })).json();
   PLANS = man.plans;
   $("ver").textContent = `${man.interpreter} (sha256 ${man.sha256.slice(0, 12)}…, built ${man.built})`;
   const groups = {};
   PLANS.forEach((p, i) => { (groups[p.group] = groups[p.group] || []).push([i, p]); });
-  $("plan").innerHTML = Object.entries(groups).map(([g, ps]) => `<optgroup label="${esc(g)}">` +
+  $("plan").innerHTML = `<option value="" disabled>Load a plan…</option>` + Object.entries(groups).map(([g, ps]) => `<optgroup label="${esc(g)}">` +
     ps.map(([i, p]) => `<option value="${i}">${esc(p.name)}</option>`).join("") + "</optgroup>").join("");
   const saved = localStorage.getItem("zpText");
   const first = PLANS.findIndex((p) => p.group !== "Start");      // open on copyoff; "new plan" is at the top
-  $("plan").value = String(first);
   setText(saved && location.hash === "#keep" ? saved : PLANS[first].text);
-  $("plan").onchange = () => setText(PLANS[+$("plan").value].text);
+  showLoaded(first);
+  // Choosing a plan always replaces the whole editor, even the plan already loaded (ZP Step 19, item 13): the menu
+  // goes back to "Load a plan…" after each load, so choosing the same plan again is a change. The replacement is
+  // one undoable edit, so Ctrl+Z brings back what was there.
+  $("plan").onchange = () => {
+    const i = +$("plan").value;
+    applyText(laid(PLANS[i].text).text, 1, 0);
+    ed.scrollTop = 0;
+    lastIssues = [];
+    check(); state();
+    showLoaded(i);
+  };
   ed.addEventListener("input", (e) => {
     if (e.inputType) undoing = e.inputType.startsWith("history");
     localStorage.setItem("zpText", ed.value); render(); scheduleCheck(); scheduleState(); });
@@ -351,9 +366,9 @@ async function init() {
       e.preventDefault();
       undoing = false;
       const v = ed.value, cl = caretLine();
-      const t = v.slice(0, ed.selectionStart) + "\n  " + v.slice(ed.selectionEnd);
+      const t = v.slice(0, ed.selectionStart) + "\n    " + v.slice(ed.selectionEnd);
       const r = JSON.parse(Z.web_format(t, cl + 1));
-      applyText(r.text, r.where[cl], 2);
+      applyText(r.text, r.where[cl], 4);
       return;
     }
     if (e.key === "Tab") {

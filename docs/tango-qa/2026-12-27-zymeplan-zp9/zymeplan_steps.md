@@ -997,3 +997,27 @@ Susan, 28 Dec 2026. Exploratory design work.
   - Below, copyoff as compiled by pdflatex (`zp18_copyoff_latex.tex`):
 
 <p><img src="zp18_copyoff_latex.png" alt="copyoff's LaTeX, compiled by pdflatex" style="max-width:100%"></p>
+
+## ZP Step 19: LaTeX tweaks, a new indentation rule, reloading a plan
+
+Susan, 28 Dec 2026. Exploratory design work.
+
+- **New indentation rule (editor, Typeset pane and LaTeX):** assertions one unit in (2 spaces, 1em) and actions two
+  units (4 spaces, 2em). `format_plan` in `zymeplan_zp15.py`; Enter now starts a line at action depth.
+- **LaTeX (`latex_plan`):**
+  - no editor header lines: they are no longer in the plans at all;
+  - pointers `\widehat{\mathtt{R}}`;
+  - commas plain `,` (math spacing);
+  - a `%-------------------` line after the `\providecommand` list;
+  - rows end `\\*`, so a page cannot break inside a stage; it may break after a ⊑ line, and also at the blank line
+    between two definitions.
+- **Reloading:** after a load the Plan menu goes back to "Load a plan…", so choosing a plan, even the one already
+  loaded, always replaces the whole editor. The plan loaded is named beside the menu. A load is one undoable edit,
+  so Ctrl+Z brings back what it replaced.
+- **Checks:**
+  - `zp18_latex_check.py`: all 46 plans compile with latexmk, with no errors and no overfull boxes; the 30 designs
+    take 19 pages (17 before, because breaks are now only between stages).
+  - The build: interpreter copy identical, and layout changes no results (46/46).
+  - In the browser, the web results match the stand-alone ones (46/46).
+
+<p><img src="zp19_copyoff_latex.png" alt="copyoff's LaTeX, compiled by pdflatex" style="max-width:100%"></p>

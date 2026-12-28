@@ -961,9 +961,10 @@ def add_lowered(text, only=None):
 # Layout only: the plan means the same before and after (checked for every editor plan by zp16_build_editor.py).
 #   definition and table headers, and "end": column 0 (a table's entries at 2, their stages 2 further in)
 #   ⊑: on a line by itself, at the definition's margin
-#   actions (and a use stage): 2 spaces in; assertions { ... }: 4 spaces in
+#   assertions { ... }: one unit (2 spaces) in; actions (and a use stage): two units (4 spaces) in (ZP Step 19;
+#   it was actions 2, assertions 4 at ZP Step 17)
 #   comments: kept in their column where the code still fits; comment-only and blank lines are unchanged
-IND_ACTION, IND_ASSERT = 2, 4
+IND_ACTION, IND_ASSERT = 4, 2
 
 
 def _split_comment(raw):
@@ -1027,15 +1028,16 @@ def format_plan(text, keep=None):
 LATEX_HEAD = r"""% ZymePlan plan, typeset by zymeplan_zp15.py (latex_plan). Needs \usepackage{amssymb,longtable,array}.
 \providecommand{\zpcmwidth}{\zpcmw}             % comment column width (default: the room beside the code; they wrap)
 \providecommand{\zpkw}[1]{\textsf{#1}}            % keywords: copy, to, toggle, cleave, skip, sem:, req:, table, on
-\providecommand{\zpptr}[1]{\hat{\mathtt{#1}}}     % the pointers R, W, F
+\providecommand{\zpptr}[1]{\widehat{\mathtt{#1}}} % the pointers R, W, F
 \providecommand{\zpatom}[1]{\mathit{#1}}          % atoms (strands and substrands)
 \providecommand{\zpplace}[1]{\mathrm{#1}}         % start, end, bind
 \providecommand{\zpname}[1]{\textit{#1}}          % definition names
 \providecommand{\zpcm}[1]{{\small\itshape #1}}    % comments
-\providecommand{\zpind}[1]{\hspace*{#1em}}        % indentation (two spaces = 1em)
+\providecommand{\zpind}[1]{\hspace*{#1em}}        % indentation, in units (assertions 1, actions 2)
+%-------------------
 """
 _LX_SYM = {"≜": r"\triangleq ", "⊑": r"\sqsubseteq ", "⋗": r"\gtrdot ", "▶": r"\blacktriangleright ",
-           "->": r"\rightarrow ", "⊥": r"\bot ", "@": r"\mathbin{@}", "+": "+", ",": r",\,", ";": r";\;",
+           "->": r"\rightarrow ", "⊥": r"\bot ", "@": r"\mathbin{@}", "+": "+", ",": ",", ";": r";\;",
            "=": "=", ".": ".", "(": "(", ")": ")", ":": ":", "{": r"\{\,", "}": r"\,\}"}
 _LX_KW = {"toggle", "copy", "to", "cleave", "skip", "table", "end", "on", "sem", "req"}
 
@@ -1109,14 +1111,15 @@ def latex_plan(text):
         code, cm, _ = _split_comment(raw)
         cm = _latex_text(re.sub(r"^(%--|--)\s?", "", cm)) if cm else ""
         if not code.strip():
-            rows.append(r"\multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\linewidth}@{}}{\zpcm{%s}}\\" % cm
-                        if cm else r"\multicolumn{2}{@{}l@{}}{}\\")
+            rows.append(r"\multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\linewidth}@{}}{\zpcm{%s}}\\*" % cm
+                        if cm else r"\multicolumn{2}{@{}l@{}}{}\\")      # a page may break at a blank line
             continue
         n = len(code) - len(code.lstrip(" "))
-        ind = r"\zpind{%g}" % (n / 2) if n else ""
+        ind = r"\zpind{%g}" % (n / 2) if n else ""          # 2 spaces = one unit = 1em
         cell = f"{ind}${_latex_code(code)}$"
         cells.append((len(code.rstrip()), cell))
-        rows.append(f"{cell} & " + (r"\zpcm{%s}" % cm if cm else "") + r"\\")
+        # rows end \\* (no page break after them) so a stage is never split; a page may break after a ⊑ line
+        rows.append(f"{cell} & " + (r"\zpcm{%s}" % cm if cm else "") + (r"\\" if code.strip() == "⊑" else r"\\*"))
     while rows and rows[-1] == r"\multicolumn{2}{@{}l@{}}{}\\":
         rows.pop()
     if not cells and not rows:                           # an empty plan: no table (LaTeX has nothing to set)

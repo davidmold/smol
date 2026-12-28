@@ -1,0 +1,324 @@
+[
+ {
+  "name": "new plan (an empty editor)",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "new plan from a template",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "copyoff, Susan's four stages",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "the parasite pair, with its table",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "copyback (copyoff with the strands swapped)",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "twocopy (two copies, and a copy of a copy)",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 2
+ },
+ {
+  "name": "copyall (a bare copy, pointer facts)",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "recopy (a copy of a copy)",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "copycut",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "park (pointers and toggles)",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "all the worked examples (11 chains)",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 5
+ },
+ {
+  "name": "regrow",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "shedover",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "autocopyoff-run",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "retail",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "regrow-over-onto",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "release",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "graft",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "pinch",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "spit2",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "shed-regrow",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "all 30 ZPA designs",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 19
+ },
+ {
+  "name": "syntax: an SStr line without its closing brace",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "syntax: a misspelt arrow",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "syntax: an unknown step",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "syntax: a fact without sem: or req:",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "static: a copy in the initial line",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "static: a copy not followed by an SStr line",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "static: an index on an undivided strand",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "static: an atom the initial line does not have",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "static: a use of an undefined plan",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "static: a use with the wrong number of arguments",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "static: a reserved name as a parameter",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "dynamic: a place on a released atom",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "dynamic: F not placed again after a copy",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "dynamic: an SStr line the copy cannot make",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "dynamic: a sem: fact that does not hold",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "dynamic: R at a binding site with no req:",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "dynamic: a req: that cannot hold",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "dynamic: a copy whose stop is behind R",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "dynamic: a step after the reaction has ended",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "dynamic: a cleave at the end of a strand (Susan's ZP12 typo)",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "refinement: a later stage that drops a design line",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "refinement: a specification the plan does not meet",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "implementable: the worked examples before lowering (final stages with high-level moves)",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ },
+ {
+  "name": "implementable: a move of F to another pointer",
+  "ok": true,
+  "errors": [],
+  "overfull": [],
+  "pages": 1
+ }
+]

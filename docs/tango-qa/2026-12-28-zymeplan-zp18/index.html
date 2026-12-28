@@ -8,7 +8,7 @@
 <p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
 <h2>Prompts</h2>
 <p class="when">Posted 2026-12-28 18:40 UTC</p>
-<blockquote>[2026-12-28 18:40 UTC · https://discord.com/channels/1580620165568012362/1585267267061678261/1587178327029055580] Susan Stepney: more tweaks
+<blockquote>[2026-12-28 18:40 UTC] Susan Stepney: more tweaks
 3. add a &quot;new plan&quot; option to the top of the drop down, to get an empty editing window
 
 4. pretty printing added lower stage -- I loaded copyoff plan, deleted the last stage, then added lowered stage (to get the stage back) -- the lowered stage does not have the updated pretty printing until I move the cursor out of the stage
@@ -17,12 +17,12 @@
 
 6. download -- option to download plain text (that can be copy-pasted into the edit window) or LaTeX (that can be pasted into a LaTeX document)</blockquote>
 <p class="when">Posted 2026-12-28 18:49 UTC</p>
-<blockquote>[2026-12-28 18:49 UTC · https://discord.com/channels/1580620165568012362/1585267267061678261/1587180743078191115] David: LaTeX is now installed on this machine (pdflatex, latexmk, pdftoppm). Please compile the LaTeX for all 46 plans to check they build, and replace the KaTeX preview with a real PNG of the compiled output.</blockquote>
+<blockquote>[2026-12-28 18:49 UTC] David: LaTeX is now installed on this machine (pdflatex, latexmk, pdftoppm). Please compile the LaTeX for all 46 plans to check they build, and replace the KaTeX preview with a real PNG of the compiled output.</blockquote>
 <h2>Discord messages</h2>
 <p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
 <ul>
 <li>Prompt 2026-12-28 18:40 UTC; reply 2026-12-28 18:45 UTC</li>
-<li>Prompt 2026-12-28 18:49 UTC; reply 2026-12-28 18:54 UTC</li>
+<li>Prompt 2026-12-28 18:49 UTC; reply 2026-12-28 18:57 UTC</li>
 </ul>
 <h2>Overview</h2>
 <p>An empty new plan heads the drop-down. Every editor change is laid out first and made as one undoable edit, so a lowered stage appears laid out and Ctrl+Z removes it. Plans download as plain text or as LaTeX (latex_plan in zymeplan_zp15.py, so the stand-alone checker writes the same). The LaTeX of all 46 plans is compiled by pdflatex without errors or overfull boxes (zp18_latex_check.py); it is a longtable, so long plans break across pages.</p>
@@ -53,7 +53,7 @@ Step page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp18/</
 <p><strong>How far I've checked the LaTeX:</strong> there's no LaTeX installation on this machine or on aida, so I couldn't compile it. Instead I parsed every math cell of all 46 drop-down plans with KaTeX: 2,111 cells, none failed. The output is plain ASCII. The image above is a KaTeX preview of copyoff, so treat it as a close approximation of what LaTeX will produce.</p>
 <p><strong>Keeping in sync:</strong> the LaTeX writer is <code>latex_plan</code> in <code>zymeplan_zp15.py</code>, so the stand-alone version gives the same output (<code>python zymeplan_zp15.py plan.txt --latex</code>). The build still checks that the interpreter copy is identical, that layout doesn't change any results (46/46), and that LaTeX is written for every plan (46/46). The browser's results again match the stand-alone ones (46/46).</p>
 <p>Files sent with this reply (copies, as they are now): <a href="index.html"><code>index.html</code></a>, <a href="app.js"><code>app.js</code></a>, <a href="app.css"><code>app.css</code></a>, <a href="zp16_build_editor.py"><code>zp16_build_editor.py</code></a>, <a href="zymeplan_zp15.py"><code>zymeplan_zp15.py</code></a>, <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
-<h3>Reply of 2026-12-28 18:54 UTC</h3>
+<h3>Reply of 2026-12-28 18:57 UTC</h3>
 <p><strong>ZP Step 18 LaTeX, compiled.</strong> All 46 drop-down plans now build with no errors and no overfull boxes. I checked them with <code>latexmk -pdf</code>, pasting each one unchanged into a minimal article that loads only amssymb, longtable and array. Pasting two fragments into one document also builds.</p>
 <p><strong>Compiling found two problems that the KaTeX check had missed.</strong> Both are fixed.</p>
 <ul>
