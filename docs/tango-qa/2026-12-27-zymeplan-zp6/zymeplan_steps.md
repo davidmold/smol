@@ -836,3 +836,39 @@ chain, 41 chains in all. The full listing is `zp12_cast.md`. All can be written 
 - Susan's stage 3 has `F -> B^{c1}.end ; cleave`, which releases nothing, because cleave releases what lies after
   F. It should be `F -> B^{c1}.start` (or A.end, the same place in that line). With that, both her stages match the
   specification on P16 ⋗ PAR.
+
+## ZP Step 13: kinds of assertion, tags, places, copy names
+
+Susan, 28 Dec 2026, comments on ZP Step 12. Exploratory design work.
+
+- **Three kinds of assertion**, all written {…} for now:
+  - (a) SStr lines, which the plan's actions must establish;
+  - (b) facts that follow from ZymeCode semantics and act as checks;
+  - (c) conditions that the implementation must establish.
+  The facts in the 41 recast chains fall into these kinds as follows:
+  - B.bind = B.start is (c).
+  - R @ B.start (replicase), R on B and W on A (copyall), and park's pointer facts are (b).
+  - cut's B₂.end = B₃.start follows from the SStr line, so it is (b).
+  - Other (c) candidates: a search template first matching where the plan means (ZP10's parked "first occurrence"
+    fact), and a POINTERS variant that fixes a pointer to one strand.
+- **Tags are not needed in the plan.** In every case the tag's place is already an SStr atom edge.
+  - replicase: OYHOB is Par's last 5 symbols, so B₂.end = B.end.
+  - virulent and cut: the end of WWRE is the cut, which is B₁.end of the SStr line B₁ + B₂.
+  - So the tag is a ZymeCode detail, and so is the stage that named it: those stages equal the stage before at plan
+    level. ZP Step 12's chain-wide finer atoms go away with it.
+- **"The strand as it is now" is not needed.** The 14 renamed places fall into two patterns:
+  - 6 are the end of something copied on: regrow and its variants, copy to B₁ᶜ¹.end.
+  - 8 are named by the atoms that survive a cleave or overwrite: retail ×4, pinch, shed-regrow ×2, regrow-all's R.
+  - The only remaining uses would be a bare `copy`, which could equally name the last atom, and a definition used
+    after its strands have changed. Neither arises in the 41.
+- **Copy names.** ᶜᵏ is a generation count. Susan proposed B^{c1,2} for a second first-generation copy of B. It works if:
+  - the instance number counts copies of the same atom and generation, in order of creation, over the whole
+    reaction, products included;
+  - it is omitted when it is 1.
+  - The name does not record which copy a later generation came from; the line where it appears does.
+  - A lighter alternative is a prime: Bᶜ¹, Bᶜ¹′.
+- **A place on ⊥ is never needed.** Withdrawn from ZP Step 12. In smol, a cleave that leaves either strand empty ends
+  the reaction (`src/reaction.rs` 695–699, ActiveDestroyed / PassiveDestroyed), so no step follows ⊥.
+- **The in-place copy needs no new action.** R → A.start ; W → A.start ; copy to A.end gives { Aᶜ¹ , B } in ZP11. It
+  belongs only in a ZymeCode-level stage that mirrors the code (for example release's code copies A₃ over itself,
+  giving A₁+A₂+A₃ᶜ¹), which matters for in vivo mutation.

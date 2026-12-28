@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Defining ZymePlan, Step ZP 13: Kinds of assertion; tags, current-strand places, copy names, ⊥, in-place copies</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 4, Defining ZymePlan, Step ZP 13: Kinds of assertion; tags, current-strand places, copy names, ⊥, in-place copies</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 28 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-28 15:35 UTC</p>
+<blockquote>[2026-12-28 15:35 UTC · https://discord.com/channels/1580620165568012362/1585267267061678261/1587131808686940352] Susan Stepney: Step ZP13. Comments/queries on your response to step 12
+
+1. We have three kinds of assertions
+a. pre/post condition assertions about the state of the strands, that need to be established with ZymePlan actions (the SStr assertions)
+b. facts automatically established by ZymeCode semantics, that act like comments (useful checks in case a mistake is made in hand-generating a plan) ({R @ B.bind} from semantics of initialisation, R on B from previous R-&gt;B.end, etc)
+c. new conditions that need to be established by the ZymeCode implementation, mostly (all?) to do with bind site or template matching (like B.bind = B.start), since ZymePlan doesn&#x27;t know about binding sites.
+Let&#x27;s leave these with the samy syntax of {...} for now, but we might want to distinguish them later.
+
+2. You say &quot;A tag the plan stops at or cuts after must be an atom even when the string picture wouldn&#x27;t divide the strand.&quot;  Why? In the plan, it says F -&gt; B_2.end (for example)
+This will be implemented by a search for template B_2 -- but that&#x27;s just an implementation detail.
+Do you have a reason for needing it in the plan?
+
+3. &quot;If you want &quot;the end of B, whatever B is now&quot;...&quot;
+Are there any cases we want this that can&#x27;t be handled by (eg) &quot;I&#x27;m copying X onto the end of B, so I want X^c1.end&quot;?  Or that are needed outside of a copy? 
+
+a. My chain: confirming F -&gt; B^c1.end was a typo as you noted
+
+b. Two separate copies: yes, good point.  ck is a generation count, a copy of a copy of ... -- to indicate how much mutation to expect in vivo.  However, we need unique names for each sub-strand to avoid ambiguity.   For now, consider B: the first copy is B^c1, a copy of that is B^c2, and then a second copy of B is B^{c1,2} -- does that work? Can you suggest something better that is lighter weight? 
+
+c. A place on empty strand: explain why this is needed, and where it might arise.
+
+d. In-place identity copy: explain why a self-copy is needed, rather than using R-&gt; A start; W-&gt; A.start; copy to A.end</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-28 15:35 UTC; reply 2026-12-28 15:35 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Susan's three kinds of assertion (SStr lines to establish; facts from ZymeCode semantics, as checks; conditions for the implementation, such as bind = start). Tags are an implementation detail: every tag place in the plans is already an SStr atom edge. No plan needs 'the strand as it is now'. Copy superscripts are generations; Susan's B^{c1,2} works for a second copy. A place on ⊥ is never needed, since smol ends a reaction that empties a strand. The in-place copy is R -> A.start ; W -> A.start ; copy to A.end.</p>
+<h2>Full response</h2>
+<p><strong>ZP Step 13: replies to your comments</strong> (exploratory design work)</p>
+<p><strong>1. Three kinds of assertion.</strong> Agreed. The facts in the 41 recast chains sort into them like this:</p>
+<ul>
+<li>(c), to be established by the implementation: B.bind = B.start.</li>
+<li>(b), checks that follow from the semantics: R @ B.start (replicase), R on B and W on A (copyall), park's pointer facts, and cut's B₂.end = B₃.start, which just follows from the SStr line.</li>
+<li>(c) is mostly binding, but two other candidates: a search template first matching where the plan means (ZP10's parked "first occurrence" fact), and a POINTERS variant that fixes a pointer to one strand.</li>
+</ul>
+<p><strong>2. Tags.</strong> No, I don't have a reason; you're right. My script added them mechanically because ZP11 named the place by the tag. In every case the place is already an SStr atom edge:</p>
+<ul>
+<li>replicase: OYHOB is Par's last 5 symbols, so B₂.end = B.end.</li>
+<li>virulent and cut: the end of WWRE is the cut, which is B₁.end in the SStr line {A , B₁+B₂}.
+So the tag is a ZymeCode detail. The stages that only added it are the same as the stage before at plan level, and the "atoms fixed for the whole chain" problem goes away with them.</li>
+</ul>
+<p><strong>3. "The strand as it is now".</strong> No, none of the 41 needs it. The 14 renamed places fall into two patterns:</p>
+<ul>
+<li>6 are your case, the end of something copied on: regrow and its variants, copy to B₁ᶜ¹.end.</li>
+<li>8 come after a cleave or an overwrite, and the surviving atoms name the place: retail Ŵ → B₁.end (×4), pinch, shed-regrow (×2), and regrow-all's R̂ → A₁.start.
+That's 8 outside a copy, all handled. The only places it could matter are a bare <code>copy</code>, which could equally name the last atom, and a definition used after its strands have already changed. Neither arises so far.</li>
+</ul>
+<p><strong>a.</strong> Noted.</p>
+<p><strong>b. Copy names.</strong> B^{c1,2} works as a unique name if:</p>
+<ul>
+<li>the second number counts copies of the same atom and generation in order of creation, over the whole reaction, products included;</li>
+<li>it is omitted when it is 1, so Bᶜ¹ = B^{c1,1} and none of the 41 chains changes.
+The name doesn't say which first-generation copy a Bᶜ² came from, but the line where it first appears does, and generation is what matters for mutation. A lighter option is a prime for each extra instance: Bᶜ¹, Bᶜ¹′, Bᶜ¹″. It reads well up to two or three; beyond that, your c1,2 is clearer.</li>
+</ul>
+<p><strong>c. A place on ⊥.</strong> I withdraw it: it's never needed. ⊥ can only come from a cleave, and in smol a cleave that leaves either strand empty ends the reaction (<code>src/reaction.rs</code> lines 695–699, ActiveDestroyed / PassiveDestroyed), so no step ever follows a ⊥. In the 41 it happens only as the last step: shedall, releaseall, regrow-all.</p>
+<p><strong>d. In-place copy.</strong> That's exactly what I meant; it needs no new action. I've checked it in ZP11: { A , B } R̂ → A.start ; Ŵ → A.start ; copy to A.end gives { Aᶜ¹ , B }. It's only needed in a ZymeCode-level stage that mirrors what the code does. release's code copies A₃ over itself before the cut: A₁+A₂+A₃ ⇒ A₁+A₂+A₃ᶜ¹ ⇒ A₁ , B , A₂+A₃ᶜ¹. That matters in vivo because the copy can mutate.</p>
+<p>Page: https://davidmold.github.io/smol/tango-qa/2026-12-28-zymeplan-zp13/</p>
+<p>Files sent with this reply (copies, as they are now): <a href="zymeplan_steps.md"><code>zymeplan_steps.md</code></a>.</p>
+<h2>The grammar at this step (from <code>analyses/zymeplan_steps.md</code>)</h2>
+<h2>ZP Step 13: kinds of assertion, tags, places, copy names</h2>
+<p>Susan, 28 Dec 2026, comments on ZP Step 12. Exploratory design work.</p>
+<ul>
+<li><strong>Three kinds of assertion</strong>, all written {…} for now:</li>
+<li>(a) SStr lines, which the plan's actions must establish;</li>
+<li>(b) facts that follow from ZymeCode semantics and act as checks;</li>
+<li>(c) conditions that the implementation must establish.
+  The facts in the 41 recast chains fall into these kinds as follows:</li>
+<li>B.bind = B.start is (c).</li>
+<li>R @ B.start (replicase), R on B and W on A (copyall), and park's pointer facts are (b).</li>
+<li>cut's B₂.end = B₃.start follows from the SStr line, so it is (b).</li>
+<li>Other (c) candidates: a search template first matching where the plan means (ZP10's parked "first occurrence"
+    fact), and a POINTERS variant that fixes a pointer to one strand.</li>
+<li><strong>Tags are not needed in the plan.</strong> In every case the tag's place is already an SStr atom edge.</li>
+<li>replicase: OYHOB is Par's last 5 symbols, so B₂.end = B.end.</li>
+<li>virulent and cut: the end of WWRE is the cut, which is B₁.end of the SStr line B₁ + B₂.</li>
+<li>So the tag is a ZymeCode detail, and so is the stage that named it: those stages equal the stage before at plan
+    level. ZP Step 12's chain-wide finer atoms go away with it.</li>
+<li><strong>"The strand as it is now" is not needed.</strong> The 14 renamed places fall into two patterns:</li>
+<li>6 are the end of something copied on: regrow and its variants, copy to B₁ᶜ¹.end.</li>
+<li>8 are named by the atoms that survive a cleave or overwrite: retail ×4, pinch, shed-regrow ×2, regrow-all's R.</li>
+<li>The only remaining uses would be a bare <code>copy</code>, which could equally name the last atom, and a definition used
+    after its strands have changed. Neither arises in the 41.</li>
+<li><strong>Copy names.</strong> ᶜᵏ is a generation count. Susan proposed B^{c1,2} for a second first-generation copy of B. It works if:</li>
+<li>the instance number counts copies of the same atom and generation, in order of creation, over the whole
+    reaction, products included;</li>
+<li>it is omitted when it is 1.</li>
+<li>The name does not record which copy a later generation came from; the line where it appears does.</li>
+<li>A lighter alternative is a prime: Bᶜ¹, Bᶜ¹′.</li>
+<li><strong>A place on ⊥ is never needed.</strong> Withdrawn from ZP Step 12. In smol, a cleave that leaves either strand empty ends
+  the reaction (<code>src/reaction.rs</code> 695–699, ActiveDestroyed / PassiveDestroyed), so no step follows ⊥.</li>
+<li><strong>The in-place copy needs no new action.</strong> R → A.start ; W → A.start ; copy to A.end gives { Aᶜ¹ , B } in ZP11. It
+  belongs only in a ZymeCode-level stage that mirrors the code (for example release's code copies A₃ over itself,
+  giving A₁+A₂+A₃ᶜ¹), which matters for in vivo mutation.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>
