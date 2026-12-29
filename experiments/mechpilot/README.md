@@ -191,3 +191,32 @@ Run on aida, `~/mechpilot/v1` (binary `~/smol-mech`, separate checkout), about 2
   without `--det` is byte-identical to the 28 Dec build; pairs with no uncertain draw give the same result in all 7
   replays. On P16 I2R2W2F2 WORLD1 RND01, the old-format output is identical to 28 Dec's, and the
   100k-window counts sum to its 500k counts with every pair column equal.
+
+## v2 results: 560 confirmatory worlds (29 Dec 2026)
+
+All 560 finished, every logged product covered (`~/mechpilot/v2` on aida, 5.1 GB). `validate.py` as in step 2; `soft.py` for the
+rest. Shares of products, pooled over a founder and condition's worlds. how: same first four key parts on all 5 seeds; soft `$`:
+the pair has an uncertain `$` search; best / exact: seeds whose products and end equal the deterministic replay's (every `$` takes
+its best match / only certain `$` matches succeed).
+
+| founder | condition | product + code | code | whole key stable | how stable | soft `$` | best | exact |
+|---|---|---|---|---|---|---|---|---|
+| orig | I2R0W2F2 | 0.990 | 0.998 | 0.999 | 0.999 | 0.052 | 0.999 | 0.976 |
+| orig | I2R2W2F2 | 0.990 | 0.997 | 0.999 | 1.000 | 0.095 | 1.000 | 0.979 |
+| P16 | I2R0W2F2 | 0.962 | 0.998 | 0.869 | 0.999 | 0.565 | 0.971 | 0.575 |
+| P16 | I2R1W2F2 | 0.949 | 0.997 | 0.837 | 0.974 | 0.987 | 0.948 | 0.014 |
+| P16 | I2R2W2F2 | 0.947 | 0.997 | 0.788 | 0.985 | 0.962 | 0.939 | 0.043 |
+| S16 | I2R0W2F2 | 0.954 | 0.997 | 0.828 | 1.000 | 0.411 | 0.962 | 0.898 |
+| S16 | I2R1W2F2 | 0.961 | 0.998 | 0.868 | 0.974 | 0.990 | 0.961 | 0.011 |
+| S16 | I2R2W2F2 | 0.956 | 0.998 | 0.850 | 0.981 | 0.988 | 0.953 | 0.014 |
+| sr4 | I0R1W2F2 | 0.969 | 0.999 | 0.958 | 1.000 | 0.099 | 0.990 | 0.984 |
+| sr4 | I2R0W2F2 | 0.954 | 0.999 | 0.906 | 0.997 | 0.058 | 0.978 | 0.976 |
+| sr4 | I2R1W2F2 | 0.967 | 1.000 | 0.926 | 0.999 | 0.054 | 0.973 | 0.972 |
+| sr4 | I2R2W2F2 | 0.969 | 1.000 | 0.927 | 0.999 | 0.056 | 0.967 | 0.967 |
+
+- How a reaction runs is stable over seeds for 97.4-100% of products; what varies is symbols per pass (a binned ratio). Path,
+  copy modes and toggles are stable for >= 99.9%.
+- P16 and S16 with R on side 1 or free: 1-4% of seeds give the same result when only certain `$` matches succeed, against
+  94-96% when every `$` takes its best match. With R on side 0, S16 0.90 and P16 0.58, and P16's worlds differ widely (0.34-0.99).
+  orig and sr4: 97-98%. This says the outcome needs an imperfect match to succeed, not that softness is an advantage.
+- `keytable.py` makes the mechanism table for review.
