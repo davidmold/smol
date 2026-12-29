@@ -2,7 +2,7 @@
 """Mechanism probe, one world (exploratory; README.md here).
 
 usage: mechprobe.py WORLD_DIR SMOL_MECH OUT_PREFIX [--window W] [--cover C] [--cap N] [--seeds K]
-                    [--upto STEP] [--knockout]
+                    [--upto STEP] [--knockout] [--det] [--split]
 
 Per window of W steps: the productive (act, pas) pairs, by products made (exec.tsv if the world
 has it, else copies.tsv). Pairs are taken in order of products until C of the window's products
@@ -19,9 +19,22 @@ run.conf (mutation off). Writes OUT_PREFIX.pairs.tsv, one row per (window, pair)
 - codes_replay: the modal (product kind, exec letters) list of the replay
 - world_codes: from exec.tsv only: the in-world products of the pair in the window, as
   kind:IRWc:n joined by commas (kind A, P, A~ / P~ for a copy with 1-2 substitutions, or o)
-And OUT_PREFIX.windows.tsv: window, total products, covered products, pairs taken.
+And OUT_PREFIX.windows.tsv: window, total products, covered products, pairs taken (written last, so
+its presence means the world is finished).
+
+--split (for uncapped runs with many windows) writes two gzipped files instead of pairs.tsv, so what
+belongs to a pair is stored once however many windows it is in:
+  OUT_PREFIX.counts.tsv.gz  window act pas n world_codes
+  OUT_PREFIX.mech.tsv.gz    act pas key stab codes_replay len_act len_pas keydist
+With --det (needs --split; smol-mech --det) mech.tsv.gz also has:
+  best exact nbest nexact soft
+- best, exact: the pair's keys in the two deterministic replays (every `$` goes to its best match /
+  only certain `$` matches succeed; `?` takes its likelier branch in both)
+- nbest, nexact: seeds whose products and end are those of that deterministic replay
+- soft: `sU,sS,qU,qS` summed over the seeds: uncertain `$` searches, how many succeeded, uncertain
+  `?` tests, how many succeeded
 """
-import collections, gzip, os, subprocess, sys
+import collections, gzip, itertools, os, subprocess, sys, tempfile
 
 world, smolmech, outp = sys.argv[1], sys.argv[2], sys.argv[3]
 args = sys.argv[4:]
@@ -33,6 +46,10 @@ CAP = opt("--cap", 300, int)
 K = opt("--seeds", 5, int)
 UPTO = opt("--upto", 2_000_000, int)
 KO = "--knockout" in args
+DET = "--det" in args
+SPLIT = "--split" in args
+if DET and not SPLIT:
+    sys.exit("--det needs --split")
 
 
 def zopen(path):
@@ -81,17 +98,6 @@ with zopen(os.path.join(world, "species.tsv")) as f:
 
 # replay every distinct pair once (K seeds)
 uniq = sorted({pr for sel in chosen.values() for (pr, _) in sel})
-inp = "".join(f"{a}_{b} {seqs[a]} {seqs[b]}\n" for a, b in uniq)
-res = subprocess.run([smolmech, os.path.join(world, "run.conf"), "--seeds", str(K)] + (["--knockout"] if KO else []),
-                     input=inp, capture_output=True, text=True, timeout=6 * 3600)
-if res.returncode != 0:
-    sys.exit(f"smol-mech failed: {res.stderr}")
-rows = collections.defaultdict(list)
-for line in res.stdout.splitlines():
-    c = line.split("\t")
-    rows[c[0]].append(c)
-
-
 def per_pass(ncopy, passes):
     if ncopy == 0:
         return "0"
@@ -131,26 +137,77 @@ def kind(prod, a, b):
     return "o"
 
 
-with open(outp + ".pairs.tsv", "w") as out:
-    out.write("window\tact\tpas\tn\tkey\tstab\tcodes_replay\tworld_codes\tlen_act\tlen_pas\tkeydist\n")
-    for w, sel in chosen.items():
-        for (a, b), n in sel:
-            la, lp = len(seqs[a]), len(seqs[b])
-            rs = rows[f"{a}_{b}"]
-            keys = collections.Counter(mechkey(c, la, lp) for c in rs)
-            key, stab = keys.most_common(1)[0]
-            rc = collections.Counter(
-                ",".join(f"{k}:{x}" for k, x in zip(c[5].split(","), c[6].split(","))) if c[2] == "ok" else "x"
-                for c in rs)
-            codes_r = rc.most_common(1)[0][0]
-            wc = "-"
-            if has_exec:
-                agg = collections.Counter()
-                for (prod, code), m in wcodes[(w, a, b)].items():
-                    agg[(kind(prod, a, b), code)] += m
-                wc = ",".join(f"{k}:{code}:{m}" for (k, code), m in agg.most_common())
-            kd = ";".join(f"{k}={m}" for k, m in keys.most_common())
-            out.write(f"{w}\t{a}\t{b}\t{n}\t{key}\t{stab}\t{codes_r}\t{wc}\t{la}\t{lp}\t{kd}\n")
+def summary(c0, rs):
+    """One pair's columns from its smol-mech rows."""
+    a, b = c0.split("_")
+    la, lp = len(seqs[a]), len(seqs[b])
+    seeded, fixed = rs[:K], rs[K:]
+    if len(seeded) != K or len(fixed) != (2 if DET else 0):
+        sys.exit(f"smol-mech: {len(rs)} rows for pair {c0}")
+    keys = collections.Counter(mechkey(c, la, lp) for c in seeded)
+    key, stab = keys.most_common(1)[0]
+    rc = collections.Counter(
+        ",".join(f"{k}:{x}" for k, x in zip(c[5].split(","), c[6].split(","))) if c[2] == "ok" else "x"
+        for c in seeded)
+    kd = ";".join(f"{k}={m}" for k, m in keys.most_common())
+    d = []
+    if DET:
+        assert [c[1] for c in fixed] == ["best", "exact"]
+        d = [mechkey(c, la, lp) for c in fixed]
+        d += [str(sum(f"{m}=same" in c[-1] for c in seeded)) for m in ("best", "exact")]
+        soft = [[int(x) for x in c[-2].split(",")] for c in seeded if c[2] == "ok"]
+        d.append(",".join(str(sum(x)) for x in zip(*soft)) if soft else "-")
+    return key, str(stab), rc.most_common(1)[0][0], str(la), str(lp), kd, d
+
+
+def replays():
+    """Run smol-mech over the distinct pairs; yield (tag, summary) one pair at a time."""
+    with tempfile.TemporaryFile("w+") as inp, tempfile.TemporaryFile("w+") as err:
+        for a, b in uniq:
+            inp.write(f"{a}_{b} {seqs[a]} {seqs[b]}\n")
+        inp.flush()
+        inp.seek(0)
+        cmd = [smolmech, os.path.join(world, "run.conf"), "--seeds", str(K)]
+        cmd += ["--knockout"] * KO + ["--det"] * DET
+        pr = subprocess.Popen(cmd, stdin=inp, stdout=subprocess.PIPE, stderr=err, text=True)
+        n = 0
+        for tag, g in itertools.groupby((ln.rstrip("\n").split("\t") for ln in pr.stdout), key=lambda c: c[0]):
+            n += 1
+            yield tag, summary(tag, list(g))
+        if pr.wait() != 0 or n != len(uniq):
+            err.seek(0)
+            sys.exit(f"smol-mech failed ({n} of {len(uniq)} pairs): {err.read()}")
+
+
+def world_codes(w, a, b):
+    if not has_exec:
+        return "-"
+    agg = collections.Counter()
+    for (prod, code), m in wcodes[(w, a, b)].items():
+        agg[(kind(prod, a, b), code)] += m
+    return ",".join(f"{k}:{code}:{m}" for (k, code), m in agg.most_common())
+
+
+if SPLIT:
+    with gzip.open(outp + ".counts.tsv.gz", "wt", compresslevel=6) as out:
+        out.write("window\tact\tpas\tn\tworld_codes\n")
+        for w, sel in chosen.items():
+            for (a, b), n in sel:
+                out.write(f"{w}\t{a}\t{b}\t{n}\t{world_codes(w, a, b)}\n")
+    wcodes.clear()
+    with gzip.open(outp + ".mech.tsv.gz", "wt", compresslevel=6) as out:
+        out.write("act\tpas\tkey\tstab\tcodes_replay\tlen_act\tlen_pas\tkeydist"
+                  + ("\tbest\texact\tnbest\tnexact\tsoft" if DET else "") + "\n")
+        for tag, (key, stab, codes_r, la, lp, kd, d) in replays():
+            out.write("\t".join(tag.split("_") + [key, stab, codes_r, la, lp, kd] + d) + "\n")
+else:
+    info = dict(replays())
+    with open(outp + ".pairs.tsv", "w") as out:
+        out.write("window\tact\tpas\tn\tkey\tstab\tcodes_replay\tworld_codes\tlen_act\tlen_pas\tkeydist\n")
+        for w, sel in chosen.items():
+            for (a, b), n in sel:
+                key, stab, codes_r, la, lp, kd, _ = info[f"{a}_{b}"]
+                out.write(f"{w}\t{a}\t{b}\t{n}\t{key}\t{stab}\t{codes_r}\t{world_codes(w, a, b)}\t{la}\t{lp}\t{kd}\n")
 with open(outp + ".windows.tsv", "w") as out:
     out.write("window\ttotal\tcovered\tpairs\n")
     for r in wrows:

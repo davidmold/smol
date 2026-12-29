@@ -164,7 +164,7 @@ Run on aida, `~/mechpilot/v1` (binary `~/smol-mech`, separate checkout), about 2
 - **Uncapped.** `mechprobe.py --cap 0 --cover 1` replays every productive pair. Measured on aida: a
   world has 400-650k distinct pairs over 0-2M (the cap-1000 set is under 1% of them; the tail holds
   15-25% of products), and the tail replays at 0.1-0.5 ms per pair (5 seeds, with knockout), so a
-  few minutes per world. Launcher `run_full.sh` (output `~/mechpilot/v2`, about 20 GB).
+  few minutes per world.
 - **Knockout.** `smol-mech --knockout` adds a column `ko`: for each pointer a `^` moved, the same
   seed is replayed with those `^` suppressed (the pointer keeps its side, I advances), giving `X=same`
   (products and end unchanged) or `X=diff`. `mechprobe.py --knockout` then keeps only the `diff`
@@ -176,3 +176,18 @@ Run on aida, `~/mechpilot/v1` (binary `~/smol-mech`, separate checkout), about 2
   default output byte-identical to the v1 binary on all 12; with `--knockout` the first 15 columns are
   unchanged. Knockout tallies: sr4 `F` toggles almost all `same` (I0R1W2F2: 1215 same, 285 diff);
   orig I2R2W2F2 `R` toggles all `diff`; P16 mixed.
+
+## Changes of 29 Dec 2026 (v2 settings; full run not started)
+
+- **Deterministic replays.** `smol-mech --det` adds two replays per pair, `best` (every `$` goes to its
+  best match) and `exact` (a `$` succeeds only if certain); `?` takes its likelier branch in both, so
+  they differ only through `$`. Each seed row gets `det` (same products and end as each of the two?)
+  and `soft` (uncertain `$` and `?` draws, and how many succeeded).
+- **Smaller output, less memory.** `mechprobe.py` reads smol-mech's rows as they come; `--split`
+  writes counts per window and mechanisms per pair to two gzipped files. `validate.py` reads both forms.
+- **Launcher** `run_full.py OUT_DIR` (replaces run_full.sh): 100k windows, uncapped, knockout, det;
+  8 at a time within a memory budget (the largest world needs about 26 GB); resumes if stopped.
+- Checks (aida, `~/smol-mech-det`): on 15 pair sets (top pairs of 12 worlds, tail samples of 3), output
+  without `--det` is byte-identical to the 28 Dec build; pairs with no uncertain draw give the same result in all 7
+  replays. On P16 I2R2W2F2 WORLD1 RND01, the old-format output is identical to 28 Dec's, and the
+  100k-window counts sum to its 500k counts with every pair column equal.
