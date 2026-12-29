@@ -220,3 +220,9 @@ its best match / only certain `$` matches succeed).
   94-96% when every `$` takes its best match. With R on side 0, S16 0.90 and P16 0.58, and P16's worlds differ widely (0.34-0.99).
   orig and sr4: 97-98%. This says the outcome needs an imperfect match to succeed, not that softness is an advantage.
 - `keytable.py` makes the mechanism table for review.
+- `keytable_1pct.tsv`: its rows with at least one world at >= 1% (the whole table: `~/mechpilot/v2val/keytable.tsv` on aida).
+- **Knockout limit:** in a pair of identical molecules, suppressing a `^` on R can leave the products unchanged only because both
+  strands read the same. P16's own self-reaction under I2R2W2F2 is an example (reads side 0 through a `^B`; knockout `same`). So
+  one mechanism can appear both with and without `togR`. The copy modes still show which strand was read.
+- Number of mechanisms (all / >= 1% in some world / >= 1% in 3 or more worlds of one founder and condition): as is 5,489 / 96 / 31;
+  repeated code-path switches collapsed 833 / 72 / 28; toggles dropped as well 144 / 46 / 23. Not decided: for David.
