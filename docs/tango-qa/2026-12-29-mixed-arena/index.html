@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixed arena: Orig and P16 founders together</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+</head>
+<body>
+<main>
+<h1>Mixed arena: Orig and P16 founders together</h1>
+<p><b>Asked by:</b> Simon Hickinbotham, 28 Dec 2026 (runs approved by David). <b>Question:</b> seed an arena with
+half Orig and half P16 founders under POINTERS 2222. Who wins, and how?<br>
+<b>Status: exploratory.</b> New runs, outside the confirmatory plan.</p>
+
+<h2>Runs</h2>
+<ul>
+<li>WORLD1 (125&times;100), POINTERS 2222. All other settings are copied from the T2 confirmatory P16 run
+(decay 0.0005, mutation 0.0002, PHASED, COMPAT_PARTNER, COMPAT_DELETION, ENCOUNTER_TURN, EXECLOG,
+OFFSPRINGLOG), with 2M steps on the CPU <code>smol</code> (tango-v1 build).</li>
+<li>The usual 121 founder cells, split 60/61 between the two founders; which founder gets 61 alternates
+with the seed. There are two arrangements, each with seeds RANDSEED 500001&ndash;500020. <b>Mixed:</b>
+founders are placed in a seeded random order. <b>Segregated:</b> Orig fills the left half of the founder
+cluster and P16 the right.</li>
+<li>Lineage is assigned by copy loop: P16 if a species contains <code>?UBO</code> or <code>UBO&gt;?</code>,
+otherwise Orig if it contains <code>=?&gt;</code> or <code>?&gt;$</code>. Anything else goes to the
+closer founder by sequence similarity, or to "other" if it is not close to either (mostly short
+fragments).</li>
+<li>Per-world results: <a href="winners.tsv">winners.tsv</a>.</li>
+</ul>
+<p><img src="mixed_arena.png" alt="Lineage shares, motif loss and copy flows over time" style="max-width:100%"></p>
+
+<h2>Results</h2>
+<ul>
+<li><b>P16 wins 32 of 40 worlds:</b> 13 of 20 mixed and 19 of 20 segregated (a, b). In every one of these,
+all P16 molecules at 2M have lost the founder's <code>^B&gt;C</code> (c, d). The winner is P16's selfish
+self-copying variant, not the P16 founder.</li>
+<li><b>Orig leads first.</b> The Orig lineage is the majority at 10k in all 40 worlds (a, b), which fits
+Orig being quicker to copy (231 against 290 in-vitro steps). P16 takes the majority between 40k and 130k
+(median about 60k), as its selfish variants spread (c, d).</li>
+<li><b>Orig wins 3 mixed worlds</b> (RND01, 07, 09) and holds 78&ndash;89% of molecules at 2M. The survivors
+are short Orig-derived molecules (3&ndash;35 symbols) that keep Orig's <code>$=?&gt;</code> loop, e.g.
+<code>&gt;=?&gt;$^BR$=?&gt;$EBL%OY</code>. In one segregated world (RND12) an Orig-derived lineage with a mutated
+loop (<code>=?H&gt;</code>) is classed "other".</li>
+<li><b>4 mixed worlds went extinct</b> (at 64k, 110k, 250k and 1.58M). No segregated world did, and neither
+did any of the 40 single-founder P16 I2R2W2F2 worlds.</li>
+<li><b>Coexistence is possible.</b> In 4 P16-won worlds the Orig lineage still holds 6&ndash;26% of molecules
+at 2M (mixed RND04, 15, 17 and segregated RND02).</li>
+<li><b>Little cross-copying in the run (e, f).</b> In vitro the two founders copy each other. In the arena,
+under 2% of placed products come from cross-lineage pairs. Offspring are placed next to their parents,
+so each lineage mostly meets its own kind, and the contest is over space: whichever lineage copies
+itself faster fills the vacancies.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>"Lost <code>^B&gt;C</code>" means something different in each lineage. In P16 it marks the selfish
+variants. Orig's short survivors often keep a toggle of R (<code>^BR</code>) at another site, so the Orig
+curves in (c, d) are not a sign of selfish copying.</li>
+<li>"Executor" in (e, f) is the active molecule of the pair as logged in <code>copies.tsv</code>.</li>
+<li>Whether Orig's short survivors replicate themselves or are kept going by one another is not yet
+checked. A reaction-class analysis of those worlds would tell.</li>
+</ul>
+<p>Scripts (tango-claude project): <code>analyses/mixed_arena_make.py</code> (configs),
+<code>analyses/mixed_lineage_aida.py</code> (lineages and copy flows, on aida), <code>analyses/mixed_plot.py</code>
+(figure and table). Runs: aida <code>~/tango-qa-scratch/mixed/runs/</code>.</p>
+<p><a href="../">All Q&amp;A pages</a></p>
+</main>
+</body>
+</html>
