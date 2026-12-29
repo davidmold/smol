@@ -5,8 +5,9 @@ knockout and the two deterministic replays (README.md here).
 usage: run_full.py OUT_DIR [--jobs 8] [--mem 45] [--only N]
 
 Largest worlds first, at most --jobs at once, and only while their estimated memory fits in --mem GB
-(measured: about 110 bytes per byte of exec.tsv.gz at worst). A world is finished when its .windows.tsv
-exists; finished worlds are skipped, so the same command resumes a stopped run. --only N: the N smallest.
+(measured per byte of exec.tsv.gz: about 110 bytes for orig, 25-42 for the others). A world is finished when its .windows.tsv
+exists; finished worlds are skipped, so the same command resumes a stopped run. Worlds whose
+mechprobe.py is still running (left by a launcher that was stopped) are adopted, not started again. --only N: the N smallest.
 """
 import glob, os, subprocess, sys, time
 
@@ -30,16 +31,45 @@ total, bytes_all = len(todo), sum(t[0] for t in todo)
 todo = [t for t in todo if not os.path.exists(t[2] + ".windows.tsv")]
 done, bytes_done, failed = total - len(todo), bytes_all - sum(t[0] for t in todo), []
 print(f"worlds {total}, already finished {done}", flush=True)
-need = lambda size: 0.3 + size * 120 / 1e9
+need = lambda t: 0.3 + t[0] * (120 if "/orig/" in t[1] else 50) / 1e9
+
+
+class Adopted:
+    """A mechprobe.py process started by an earlier launcher."""
+    returncode = 0  # unknown: success is judged by .windows.tsv
+    def __init__(self, pid):
+        self.pid = pid
+    def poll(self):
+        return None if self.pid in probes() else 0
+
+
+def probes():
+    """pid -> (world, output prefix) of the running mechprobe.py processes."""
+    r = {}
+    for d in glob.glob("/proc/[0-9]*"):
+        try:
+            a = open(d + "/cmdline").read().split("\0")
+        except OSError:
+            continue
+        if len(a) > 4 and a[1].endswith("/mechprobe.py"):
+            r[int(d[6:])] = (a[2], a[4])
+    return r
+
+
 running, t0 = [], time.time()
+for pid, (w, o) in probes().items():
+    for t in [t for t in todo if t[1] == w and t[2] == o]:
+        todo.remove(t)
+        running.append((Adopted(pid), t, open(os.devnull)))
+print(f"adopted {len(running)} running worlds", flush=True)
 while todo or running:
-    used = sum(need(t[0]) for _, t, _ in running)
+    used = sum(need(t) for _, t, _ in running)
     while len(running) < JOBS:
-        i = next((i for i, t in enumerate(todo) if not running or used + need(t[0]) <= MEM), None)
+        i = next((i for i, t in enumerate(todo) if not running or used + need(t) <= MEM), None)
         if i is None:
             break
         t = todo.pop(i)
-        used += need(t[0])
+        used += need(t)
         log = open(t[2] + ".log", "w")
         running.append((subprocess.Popen(
             [sys.executable, f"{HERE}/mechprobe.py", t[1], SMOLMECH, t[2], "--window", "100000", "--cover", "1",
