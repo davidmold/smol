@@ -114,7 +114,8 @@
   .ide .nbc pre { padding: 0.3rem 0.6rem; }
   .ide .nbc .out { border-top: 1px dashed var(--line); padding: 0.3rem 0.6rem; }
   .legend-sw { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 2px; vertical-align: -1px; margin-right: 0.25em; }
-  body.solo > *:not(.solo-keep) { display: none; }
+  body.solo main > *:not(.solo-keep) { display: none; }
+  body.solo main { padding: 0; margin: 0; max-width: none; }
   body.solo { padding: 0; margin: 0; background: #111; }
   body.solo .solo-keep { margin: 0; }
   body.solo .solo-keep figcaption { display: none; }
@@ -130,6 +131,7 @@
 </style>
 </head>
 <body>
+<main>
 <p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a></p>
 <h1>IDE Step 1: a sketch of a Stringmol IDE</h1>
 <p class="meta">Asked by Susan Stepney, 29 Dec 2026, in the topic “Stringmol IDE”. <b>Design sketch, nothing implemented.</b>
@@ -694,7 +696,8 @@ const MECH = ['founder: copy B onto A, cleave', 'copy onto itself, then copy', '
 })();
 // ?solo=m2 shows one mockup alone (used to make the Discord images)
 const solo = new URLSearchParams(location.search).get('solo');
-if (solo) { const f = document.getElementById(solo); document.body.classList.add('solo'); document.body.prepend(f); f.classList.add('solo-keep'); }
+if (solo) { const f = document.getElementById(solo); document.body.classList.add('solo'); document.querySelector('main').prepend(f); f.classList.add('solo-keep'); }
 </script>
+</main>
 </body>
 </html>

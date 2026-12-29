@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDE Step 2: first design iteration of the Stringmol IDE</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>
+  .lede { max-width: 62rem; }
+  .meta { font-size: 0.9rem; opacity: 0.85; }
+  figure.mockfig { margin: 1.2rem 0 2.6rem; }
+  figure.mockfig figcaption { font-size: 0.9rem; margin-top: 0.4rem; max-width: 62rem; }
+  .themelab { font-size: 0.8rem; opacity: 0.75; margin: 0.6rem 0 0.2rem; }
+  .illus { display: inline-block; font-size: 0.75rem; border: 1px dashed currentColor; border-radius: 9px;
+           padding: 0 0.5em; opacity: 0.8; margin-left: 0.2em; }
+  .switch { position: sticky; top: 0; z-index: 5; background: Canvas; padding: 0.4rem 0; border-bottom: 1px solid #8884; }
+  .switch label { margin-right: 1rem; }
+  table.doc { border-collapse: collapse; font-size: 0.88rem; margin: 0.6rem 0 1rem; }
+  table.doc th, table.doc td { border-bottom: 1px solid #8885; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
+  .legend-sw { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 2px; vertical-align: -1px; margin-right: 0.25em; }
+  body.hide-dark .theme-dark, body.hide-light .theme-light { display: none; }
+
+  /* ---- the mockups: an IDE look, with a dark and a light theme ---- */
+  .ide { --bg:#1d1f24; --bg2:#25282e; --bg3:#2c3038; --line:#3a3f48; --fg:#d6d8dc; --dim:#8a919c; --strong:#fff;
+         --acc:#5aa0ff; --ok:#4cc38a; --warn:#e5b454; --bad:#ef6f6c; --sel:#2f4a6e; --hl:#33404f;
+         --kw:#c792ea; --cm:#6f7a87; --ss:#9fc4ff; --ln:#5a616c;
+         --pI:#ff7f7f; --pR:#6fb6ff; --pW:#f0b45a; --pF:#66d08f;
+         --sb:#4a2f6b; --sbc:#6b3d7d; --sc:#24435f; --sf:#3a3d43; --st:#25543b;
+         --g-bg:#1f3d2e; --g-bd:#2f6a4b; --y-bg:#3d351f; --y-bd:#6a5a2f; --r-bg:#3d2222; --r-bd:#6a3434; --n-bg:#2a2c31;
+         --cur:#6b2f2f; --rd:#234a6e; --wr:#5a4520; --status:#2f5fa8; --btnpri:#2f5fa8; --canvas:#05070a;
+         background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px;
+         font: 12px/1.45 system-ui, sans-serif; overflow: hidden; display: grid;
+         grid-template-columns: 40px 215px 1fr 255px; grid-template-rows: 28px 1fr 150px 22px;
+         height: 640px; max-width: 1400px; color-scheme: dark; }
+  .ide.light { --bg:#ffffff; --bg2:#f3f4f6; --bg3:#e8eaee; --line:#d3d7de; --fg:#1f2328; --dim:#6a737d; --strong:#000;
+         --acc:#0b62d6; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --sel:#d4e4fb; --hl:#e8f0fc;
+         --kw:#8250df; --cm:#6e7781; --ss:#0550ae; --ln:#9aa1ab;
+         --pI:#cf222e; --pR:#0969da; --pW:#bc4c00; --pF:#1a7f37;
+         --sb:#e3d3f5; --sbc:#f3dcff; --sc:#d6e6f7; --sf:#e6e7ea; --st:#d2f0dc;
+         --g-bg:#dcf3e5; --g-bd:#7cc49b; --y-bg:#fbefd2; --y-bd:#d6b25a; --r-bg:#fbdcdc; --r-bd:#e08a8a; --n-bg:#f3f4f6;
+         --cur:#ffcccc; --rd:#cfe3fa; --wr:#fbe3bf; --status:#0b62d6; --btnpri:#0b62d6; --canvas:#f7f8fa;
+         color-scheme: light; }
+  .ide * { box-sizing: border-box; }
+  .ide .top { grid-column: 1 / -1; background: var(--bg2); border-bottom: 1px solid var(--line); display: flex;
+              align-items: center; gap: 1rem; padding: 0 0.8rem; }
+  .ide .top b { color: var(--strong); }
+  .ide .top .cmd { margin-left: auto; margin-right: auto; background: var(--bg); border: 1px solid var(--line);
+                   border-radius: 5px; padding: 1px 1rem; width: 34%; color: var(--dim); text-align: center; }
+  .ide .act { grid-row: 2 / 4; background: var(--bg2); border-right: 1px solid var(--line); display: flex;
+              flex-direction: column; align-items: center; gap: 0.9rem; padding-top: 0.7rem; color: var(--dim); font-size: 15px; }
+  .ide .act .on { color: var(--strong); border-left: 2px solid var(--acc); padding-left: 4px; }
+  .ide .side { grid-row: 2 / 4; background: var(--bg2); border-right: 1px solid var(--line); padding: 0.5rem 0.4rem; overflow: hidden; }
+  .ide h5 { margin: 0.2rem 0 0.3rem; font-size: 10.5px; letter-spacing: 0.06em; color: var(--dim); text-transform: uppercase; font-weight: 600; }
+  .ide .tree div { white-space: nowrap; padding: 1px 0.3rem; border-radius: 3px; overflow: hidden; text-overflow: ellipsis; }
+  .ide .tree .d { color: var(--dim); }
+  .ide .tree .sel { background: var(--sel); color: var(--strong); }
+  .ide .tree .p { font-weight: 600; }
+  .ide .i1 { padding-left: 1.1rem; } .ide .i2 { padding-left: 2rem; } .ide .i3 { padding-left: 2.9rem; }
+  .ide .tree div.i1 { padding-left: 1.1rem; } .ide .tree div.i2 { padding-left: 2.5rem; } .ide .tree div.i3 { padding-left: 3.4rem; }
+  .ide .main { grid-column: 3; grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .ide .main.wide { grid-column: 3 / 5; }
+  .ide .main.tall { grid-row: 2 / 4; }
+  .ide .tabs { display: flex; background: var(--bg2); border-bottom: 1px solid var(--line); height: 26px; flex: none; }
+  .ide .tabs span { padding: 4px 0.9rem; border-right: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
+  .ide .tabs span.on { background: var(--bg); color: var(--strong); border-top: 2px solid var(--acc); padding-top: 2px; }
+  .ide .split { display: grid; grid-template-columns: 1fr 1fr; flex: 1; min-height: 0; }
+  .ide .split > div { overflow: hidden; border-right: 1px solid var(--line); min-width: 0; }
+  .ide .pane-h { font-size: 10.5px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; flex: none;
+                 padding: 4px 0.6rem; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; gap: 0.6rem; align-items: center; }
+  .ide .pane-h .btn:first-of-type { margin-left: auto; }
+  .ide .btn { text-transform: none; letter-spacing: 0; background: var(--bg3); border: 1px solid var(--line);
+              border-radius: 4px; padding: 0 0.5rem; color: var(--fg); font-size: 11px; white-space: nowrap; }
+  .ide .btn.pri { background: var(--btnpri); border-color: var(--btnpri); color: #fff; }
+  .ide pre { margin: 0; padding: 0.4rem 0.6rem; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--fg);
+             background: none; border: 0; white-space: pre; overflow: hidden; }
+  .ide .ln { color: var(--ln); display: inline-block; width: 1.8em; text-align: right; margin-right: 0.8em; }
+  .ide .kw { color: var(--kw); } .ide .cm { color: var(--cm); font-style: italic; } .ide .ss { color: var(--ss); }
+  .ide .pW { color: var(--pW); font-weight: 600; } .ide .pR { color: var(--pR); font-weight: 600; }
+  .ide .pF { color: var(--pF); font-weight: 600; } .ide .pI { color: var(--pI); font-weight: 600; }
+  .ide .hl { background: var(--hl); display: inline-block; width: 100%; }
+  .ide .lens { color: var(--dim); font-size: 10.5px; padding-left: 2.6em; font-family: system-ui; }
+  .ide .lens u { color: var(--acc); text-decoration: none; margin-right: 0.8em; }
+  .ide .right { grid-column: 4; grid-row: 2; background: var(--bg2); border-left: 1px solid var(--line); padding: 0.5rem 0.6rem; overflow: hidden; }
+  .ide .right.tall { grid-row: 2 / 4; }
+  .ide .card { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 0.4rem 0.5rem; margin-bottom: 0.6rem; }
+  .ide .bottom { grid-column: 3 / 5; grid-row: 3; border-top: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  .ide .bottom .tabs span.on { border-top: 0; border-bottom: 2px solid var(--acc); }
+  .ide .bottom .body { padding: 0.4rem 0.7rem; overflow: hidden; font-size: 12px; }
+  .ide .status { grid-column: 1 / -1; background: var(--status); color: #fff; display: flex; gap: 1.4rem; align-items: center; padding: 0 0.8rem; font-size: 11px; }
+  .ide .status .r { margin-left: auto; }
+  .ide .ok { color: var(--ok); } .ide .warn { color: var(--warn); } .ide .bad { color: var(--bad); } .ide .dimt { color: var(--dim); }
+  .ide a, .ide .lnk { color: var(--acc); text-decoration: none; }
+  .ide .sq { font: 13px/1.6 ui-monospace, Consolas, monospace; letter-spacing: 0.04em; }
+  .ide .sb { background: var(--sb); } .ide .sbc { background: var(--sbc); } .ide .sc { background: var(--sc); }
+  .ide .sf { background: var(--sf); } .ide .st { background: var(--st); }
+  .ide .m1 { box-shadow: inset 0 -3px 0 var(--pF); } .ide .m2 { box-shadow: inset 0 -3px 0 var(--pW); }
+  .ide .m3 { box-shadow: inset 0 -3px 0 var(--pR); } .ide .m4 { box-shadow: inset 0 -3px 0 var(--kw); }
+  .ide .mk1 { border-left: 3px solid var(--pF); } .ide .mk2 { border-left: 3px solid var(--pW); }
+  .ide .mk3 { border-left: 3px solid var(--pR); } .ide .mk4 { border-left: 3px solid var(--kw); }
+  .ide .mk1, .ide .mk2, .ide .mk3, .ide .mk4 { padding-left: 3px; margin-left: -6px; }
+  .ide table.t { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+  .ide table.t th, .ide table.t td { border-bottom: 1px solid var(--line); padding: 2px 0.4rem; text-align: left; white-space: nowrap; }
+  .ide table.t th { color: var(--dim); font-weight: 500; }
+  .ide table.t tr.sel td { background: var(--sel); }
+  .ide .tagk { font-size: 10px; border-radius: 8px; padding: 0 0.45em; border: 1px solid var(--line); }
+  .ide .tagk.des { background: var(--g-bg); border-color: var(--g-bd); }
+  .ide .tagk.evo { background: var(--y-bg); border-color: var(--y-bd); }
+  .ide .tagk.imp { background: var(--n-bg); }
+  .ide .form div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.6rem; padding: 3px 0; border-bottom: 1px solid var(--line); }
+  .ide .form div > span:first-child { color: var(--dim); }
+  .ide .dbg .row { display: flex; align-items: center; gap: 0.5rem; margin: 0.1rem 0; }
+  .ide .dbg .lab { width: 5em; color: var(--dim); text-align: right; font-size: 11px; }
+  .ide .dbg .cells { font: 11.5px/1.45 ui-monospace, Consolas, monospace; display: flex; }
+  .ide .dbg .cells span { width: 0.95em; text-align: center; }
+  .ide .dbg .ptr span { font-weight: 700; font-size: 10px; }
+  .ide .dbg .cur { background: var(--cur); } .ide .dbg .rd { background: var(--rd); } .ide .dbg .wr { background: var(--wr); }
+  .ide .pm td.c { text-align: center; padding: 3px; }
+  .ide .pm .box { border-radius: 4px; padding: 3px 4px; font-size: 10.5px; line-height: 1.3; min-width: 7.2rem; border: 1px solid var(--line); text-align: left; }
+  .ide .pm .g { background: var(--g-bg); border-color: var(--g-bd); }
+  .ide .pm .y { background: var(--y-bg); border-color: var(--y-bd); }
+  .ide .pm .n { background: var(--n-bg); color: var(--dim); }
+  .ide .pm .r { background: var(--r-bg); border-color: var(--r-bd); }
+  .ide .pm .sel { outline: 2px solid var(--acc); }
+  .ide .bar { display: inline-block; height: 5px; border-radius: 2px; background: var(--ok); vertical-align: 1px; }
+  .ide .bar.o { background: var(--warn); }
+  .ide .cg td { width: 22px; height: 18px; padding: 0; border: 1px solid var(--bg); }
+  .ide .cg th { font-weight: 500; color: var(--dim); font-size: 10px; padding: 0 3px; }
+  .ide .cg td.selc { outline: 2px solid var(--acc); }
+  .ide canvas { display: block; }
+  .ide svg text { fill: var(--fg); font-family: system-ui, sans-serif; }
+  .ide .facet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0.4rem 0.6rem; }
+  .ide .facet > div { border: 1px solid var(--line); border-radius: 3px; }
+  .ide .facet .ft { font-size: 10px; color: var(--dim); padding: 1px 4px; }
+  body.solo main > *:not(.solo-keep) { display: none; }
+  body.solo main { padding: 0; margin: 0; max-width: none; }
+  body.solo { background: #777; }
+  body.solo .solo-keep { margin: 0; }
+  body.solo .solo-keep figcaption, body.solo .themelab { display: none; }
+  /* section 2 diagram */
+  svg.arch text { font: 13px system-ui, sans-serif; fill: currentColor; }
+  svg.arch rect { fill: none; stroke: currentColor; stroke-width: 1.4; }
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a> ·
+<a href="../2026-12-29-stringmol-ide-step1/">IDE Step 1</a></p>
+<h1>IDE Step 2: first design iteration of the Stringmol IDE</h1>
+<p class="meta">Asked by Susan Stepney, 29 Dec 2026, in the topic “Stringmol IDE”. <b>Design sketch, nothing implemented</b>
+(so neither confirmatory nor exploratory). The mockups are hand-made HTML. Strands, plan text, test counts and the
+list of S&amp;H 2024 figures are real; other numbers in the mockups are made up to show the layout and are marked
+<span class="illus">illustrative</span>. Page source: <code>analyses/ide2/index.html</code> in the tango-claude project.</p>
+
+<h2>The request (abridged)</h2>
+<blockquote class="lede">a. show screen mockups in both lightmode and darkmode · b. Mockup 1: allow multiple projects
+(e.g. one designing novel networks, one analysing Tango runs, one examining the Clark et al 2017 Semantic Closure
+“DNA” design) … an extra layer of hierarchy in the Explorer pane? Then a project can have some metadata along with
+its specs, plans, etc · c. Mockup 3: in vitro testing … not sure what is shown in each matrix entry, explain a bit
+more · d. Mockup 4: in vivo analysis: how flexible can the charts be? Can every kind of chart from the S&amp;H2024 OE
+paper be easily specified? How might new charts be specified? Charts should be downloadable for publication.
+<br><br>Answers: 1. initially just us, then other ALife researchers, maybe students · 2. web app definitely, but keep
+an extension in mind · 3. plan step view and ZymeTrack view in parallel, the whole ZymeTrack with the current
+position highlighted · 4. read the data from big aida runs; leave queueing for now · 5. fixed views for now, no
+notebooks · 6. strand sets keep history metadata (designed or evolved, date), not always visible · 7. “Stringmol IDE”
+for now, maybe ZymeIDE later. Make a new set of mockups.</blockquote>
+
+<h2>What changed since Step 1</h2>
+<ul class="lede">
+  <li><b>Both themes.</b> Every mockup is drawn in a dark and a light theme from one set of colour variables, which is
+    how the real IDE would do it: it follows the system setting, with a switch. Use the selector below to see one
+    theme or both. (Also: the Step 1 page now has its margins back.)</li>
+  <li><b>Projects</b> (Mockup 1): the Explorer has a top level of projects. Each project has a metadata file and its
+    own specs, plans, molecule sets, experiments, data sources and charts. Molecule sets can be shared between projects.</li>
+  <li><b>Strand history</b> (Mockup 3, new): every strand carries designed/evolved, date and origin, shown on demand.</li>
+  <li><b>Debugger</b> (Mockup 4): the plan step view and the whole ZymeTrack diagram side by side, with the current
+    position marked, so what goes wrong later is visible too.</li>
+  <li><b>Pair matrix</b> (Mockup 5): a key to each cell, and a detail panel for the selected cell; explained below.</li>
+  <li><b>aida runs</b> (Mockup 6, new): a read-only browser for big runs, starting with the 81 Tango pointer
+    conditions. No job queueing.</li>
+  <li><b>Charts</b> (Mockup 7, new): fixed chart views defined by a small chart language. All twelve figures of
+    S&amp;H 2024 are presets, and charts export for publication; explained below.</li>
+  <li><b>No notebooks</b>, as agreed. Web app only, with the service layer kept separate so that an extension
+    (VS Code or PyCharm/JetBrains) stays possible.</li>
+  <li><b>Audience</b>: for now the three of us, so the mockups assume expert users. Help and examples for other
+    researchers and students come later and need no change to the layout.</li>
+</ul>
+
+<p class="switch">Mockups: <label><input type="radio" name="th" value="both" checked> both themes</label>
+<label><input type="radio" name="th" value="light"> light only</label>
+<label><input type="radio" name="th" value="dark"> dark only</label>
+<span class="meta">· PNG copies are linked under each mockup</span></p>
+
+<!-- ======================= M1 projects ======================= -->
+<h2>Mockup 1: projects</h2>
+<figure class="mockfig" id="m1"><div class="ide">
+  <div class="top"><b>Stringmol IDE</b><span class="dimt">workspace: stringmol</span>
+    <span class="cmd">⌕ Search or run a command (Ctrl+Shift+P)</span><span class="dimt">☾/☀</span></div>
+  <div class="act"><span class="on">▤</span><span>⧉</span><span>▶</span><span>✓</span><span>▦</span><span>⌕</span></div>
+  <div class="side">
+    <h5>Explorer · projects</h5>
+    <div class="tree">
+      <div class="p">▾ Novel networks</div>
+      <div class="i1 d">▸ specs <span class="dimt">3</span></div><div class="i1 d">▸ plans <span class="dimt">12</span></div>
+      <div class="i1 d">▸ molecules <span class="dimt">4</span></div><div class="i1 d">▸ experiments <span class="dimt">2</span></div>
+      <div class="p sel">▾ Tango runs analysis</div>
+      <div class="i1">project.zproj</div>
+      <div class="i1 d">▾ data sources</div><div class="i2">aida: tango (81 conditions)</div>
+      <div class="i1 d">▾ molecules</div><div class="i2">orig2222-examples.zmol</div>
+      <div class="i1 d">▾ charts</div><div class="i2">S&amp;H 2024 figure set</div><div class="i2">survival by condition</div>
+      <div class="i1 d">▾ plans</div><div class="i2">zpa-designs.zplan</div>
+      <div class="p">▸ Semantic closure (Clark et al. 2017)</div>
+      <div class="p">▸ Shared</div><div class="i1 dimt">founders.zmol · alphabet · chemistries</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tabs"><span class="on">Tango runs analysis · project</span><span>Semantic closure · project</span></div>
+    <div class="split" style="grid-template-columns: 1.15fr 1fr">
+      <div style="padding:0.5rem 0.8rem">
+        <h5>Project metadata</h5>
+        <div class="form">
+          <div><span>Title</span><span>Tango runs analysis</span></div>
+          <div><span>Purpose</span><span>Analyse the Two to Tango runs: the 81 POINTERS conditions, and the mechanisms that evolve in them</span></div>
+          <div><span>People</span><span>Susan Stepney, Simon Hickinbotham, David Mold</span></div>
+          <div><span>Created · changed</span><span>29 Dec 2026 · 29 Dec 2026</span></div>
+          <div><span>Chemistry</span><span>classic · POINTERS per run (from run.conf)</span></div>
+          <div><span>Data sources</span><span>aida ~/smol/runs (read-only)</span></div>
+          <div><span>Documents</span><span>two_to_tango.md · tango_confirmatory.md</span></div>
+          <div><span>Status</span><span><span class="tagk evo">exploratory</span> confirmatory tests live in the frozen plan, not here</span></div>
+          <div><span>Tags</span><span>tango · pointers · ALife 2027</span></div>
+        </div>
+      </div>
+      <div style="padding:0.5rem 0.8rem">
+        <h5>Contents</h5>
+        <div class="card">1 data source (81 conditions · 3,240 runs <span class="illus">illustrative</span>)<br>
+          1 molecule set (19 strands, all evolved)<br>2 chart sets (13 charts)<br>1 plan file (13 designs)</div>
+        <h5>Other projects</h5>
+        <div class="card"><b>Novel networks</b><br><span class="dimt">Design new reaction networks with ZymeSpec → ZymePlan → ZymeCode. Founder FND, cross-replicators.</span></div>
+        <div class="card"><b>Semantic closure (Clark et al. 2017)</b><br><span class="dimt">The universal constructor architecture of
+          Clark, Hickinbotham &amp; Stepney (J. R. Soc. Interface 14: 20161033): genome, copier and constructor. Re-express its
+          design as plans; test it in vitro and in vivo.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="right">
+    <h5>Recent activity</h5>
+    <div class="card">29 Dec · chart <b>S&amp;H Fig 10</b> exported (PDF)<br><span class="dimt">for I2R2W2F2, 40 seeds</span></div>
+    <div class="card">28 Dec · 53 pairs decompiled<br><span class="dimt">orig2222-examples.zmol (ZP26)</span></div>
+    <h5>Links out of this project</h5>
+    <div class="card">uses Shared/founders.zmol<br>feeds Novel networks: 2 evolved strands</div>
+  </div>
+  <div class="bottom">
+    <div class="tabs"><span class="on">Problems 0</span><span>Output</span><span>Console</span></div>
+    <div class="body"><span class="ok">✓</span> project.zproj is valid. <span class="dimt">A project is a folder with a project.zproj
+      (metadata, as text) plus its files; the workspace is a folder of projects.</span></div>
+  </div>
+  <div class="status"><span>project: Tango runs analysis</span><span>✓ 0 problems</span><span class="r">aida: connected (read-only)</span></div>
+</div>
+<figcaption><b>Projects.</b> The Explorer's top level is a list of projects. Each project folder has a
+<code>project.zproj</code> metadata file: purpose, people, dates, the default chemistry, data sources, documents and
+status. A <b>Shared</b> area holds things several projects use, such as the founders, the alphabet and the named
+chemistries (pointer rules). A project can also link to another project, as when an evolved strand from an analysis
+project is used as a starting point in a design project.</figcaption></figure>
+
+<!-- ======================= M2 design ======================= -->
+<h2>Mockup 2: designing, plan and strands together</h2>
+<figure class="mockfig" id="m2"><div class="ide">
+  <div class="top"><b>Stringmol IDE</b><span class="dimt">Novel networks</span>
+    <span class="cmd">⌕ Search or run a command (Ctrl+Shift+P)</span><span class="dimt">POINTERS 2222</span></div>
+  <div class="act"><span class="on">▤</span><span>⧉</span><span>▶</span><span>✓</span><span>▦</span><span>⌕</span></div>
+  <div class="side">
+    <h5>Explorer · projects</h5>
+    <div class="tree">
+      <div class="p">▾ Novel networks</div>
+      <div class="i1">project.zproj</div>
+      <div class="i1 d">▾ specs</div><div class="i2">replicator.zspec</div>
+      <div class="i1 d">▾ plans</div><div class="i2">copyoff.zplan</div><div class="i2 sel">founder.zplan</div><div class="i2">cross.zplan</div>
+      <div class="i1 d">▾ molecules</div><div class="i2">↗ Shared/founders.zmol</div>
+      <div class="i1 d">▾ experiments</div><div class="i2">fnd-arena.zexp</div>
+      <div class="p">▸ Tango runs analysis</div>
+      <div class="p">▸ Semantic closure (Clark et al. 2017)</div>
+      <div class="p">▸ Shared</div>
+    </div>
+    <h5 style="margin-top:0.6rem">Links · founder.zplan</h5>
+    <div class="tree"><div class="d">made from</div><div class="i1">replicator.zspec <span class="dimt">(by hand)</span></div>
+      <div class="d">made into</div><div class="i1">founders.zmol : FND</div></div>
+  </div>
+  <div class="main">
+    <div class="tabs"><span class="on">founder.zplan</span><span>founders.zmol</span><span>replicator.zspec</span></div>
+    <div class="split">
+      <div>
+        <div class="pane-h">ZymePlan · final stage <span class="btn">Lower</span><span class="btn">Optimise</span></div>
+<pre><span class="ln">8</span><span class="kw">⊑</span> { <span class="kw">req:</span> B.bind = B.start }
+<span class="lens"><u>show SStr</u><u>step in debugger</u></span>
+<span class="ln">9</span>  <span class="ss">{ A , B }</span>
+<span class="ln">10</span>  <span class="mk1"><span class="pF">F</span> -&gt; A.end</span>          <span class="cm">%-- a search</span>
+<span class="ln">11</span>  <span class="mk2"><span class="pW">W</span> -&gt; <span class="pF">F</span></span>              <span class="cm">%-- W after A</span>
+<span class="ln">12</span>  <span class="mk3"><span class="kw">toggle</span> <span class="pR">R</span></span>           <span class="cm">%-- R to B.bind</span>
+<span class="ln">13</span>  { <span class="kw">sem:</span> <span class="pR">R</span> @ B.bind }
+<span class="ln">14</span>  <span class="hl"><span class="mk4"><span class="kw">copy</span></span>                <span class="cm">%-- all of B</span></span>
+<span class="ln">15</span>  <span class="ss">{ A+B^1 , B }</span>
+<span class="ln">16</span>  <span class="pF">F</span> -&gt; B^1.start
+<span class="ln">17</span>  <span class="kw">cleave</span>
+<span class="ln">18</span>  <span class="ss">{ A , B , B^1 }</span>
+<span class="ln">20</span><span class="kw">table</span> founders
+<span class="ln">21</span>  FND ⋗ FND ≜ founder
+<span class="ln">22</span><span class="kw">end</span></pre>
+      </div>
+      <div>
+        <div class="pane-h">ZymeCode · compiled <span class="btn pri">Compile</span><span class="btn">Decompile</span><span class="btn">Round trip</span></div>
+        <pre class="sq">FND  <span class="sb">EEEEEE</span><span class="sbc">RRRRRR</span><span class="sc"><span class="m3">^B</span><span class="m1">$TUV</span><span class="m2">&gt;C</span><span class="m4">$=?&gt;A</span>$TUV%}</span><span class="sf">LML</span><span class="st">GHI</span></pre>
+        <pre><span class="dimt">37 symbols · exact copy in smol-react · 132 steps</span>
+
+<span class="mk3"><span class="sq">^B</span>     toggle R</span>
+<span class="mk1"><span class="sq">$TUV</span>   F to FND.end (search for tag GHI)</span>
+<span class="mk2"><span class="sq">&gt;C</span>     W to F</span>
+<span class="mk4"><span class="sq">$=?&gt;A</span>  copy loop to the strand's end</span>
+<span class="sq">$TUV</span>   F to B^1.start
+<span class="sq">%</span>      cleave
+<span class="sq">}</span>      end
+<span class="sq">EEEEEE</span> partner binds here (E half)
+<span class="sq">RRRRRR</span> executor binds here (R half)</pre>
+      </div>
+    </div>
+  </div>
+  <div class="right">
+    <h5>State at cursor · line 14</h5>
+    <div class="card"><span class="ss">{ A , B }</span> before the copy<br><span class="pR">R</span> @ B.bind = B.start (side 0)<br>
+      <span class="pW">W</span> @ A.end (side 1)<br><span class="pF">F</span> @ A.end<br><span class="dimt">after: { A+B^1 , B }</span></div>
+    <h5>SStr</h5>
+    <div class="card sq" style="font-size:12px">A <span class="sf">&nbsp;A&nbsp;</span><span class="sc">&nbsp;B¹&nbsp;</span><br>B <span class="sc">&nbsp;B&nbsp;&nbsp;</span>
+      <div class="dimt" style="font:11px system-ui">B¹ written after A, then cut off</div></div>
+    <h5>Binding (smol-react)</h5>
+    <div class="card">FND ⋗ FND: P(bind) 1.00<br>executor: the initiator<br><span class="dimt">site EEEEEERRRRRR</span></div>
+  </div>
+  <div class="bottom">
+    <div class="tabs"><span class="on">Problems 0</span><span>Output</span><span>Trace</span><span>Console</span></div>
+    <div class="body"><span class="ok">✓</span> founder.zplan: 1 chain checked; every stage executes, meets its specification and keeps the earlier stage's lines; every final stage is implementable.<br>
+      <span class="ok">✓</span> compiled: FND ⋗ FND behaves as planned in smol-react (exact).<br>
+      <span class="dimt">ⓘ Round trip: compile ; decompile gives this plan up to moves (normal form at round 1).</span></div>
+  </div>
+  <div class="status"><span>⎇ main</span><span>✓ 0 problems</span><span>chemistry: classic · POINTERS 2222</span><span class="r">smol wasm · checker ZP15 · compiler ZP26</span></div>
+</div>
+<figcaption><b>Design</b> (Step 1's Mockup 1, now inside a project). The plan and its compiled strands are side by
+side. Each plan step and the code it became share a colour.</figcaption></figure>
+
+<!-- ======================= M3 molecule set with history ======================= -->
+<h2>Mockup 3: a molecule set, with strand history</h2>
+<figure class="mockfig" id="m3"><div class="ide">
+  <div class="top"><b>Stringmol IDE</b><span class="dimt">Shared</span>
+    <span class="cmd">⌕ Search or run a command (Ctrl+Shift+P)</span><span class="dimt">POINTERS 2222</span></div>
+  <div class="act"><span>▤</span><span class="on">⧉</span><span>▶</span><span>✓</span><span>▦</span><span>⌕</span></div>
+  <div class="side">
+    <h5>Molecules</h5>
+    <div class="tree"><div class="p">▾ Shared</div><div class="i1 sel">founders.zmol <span class="dimt">5</span></div>
+      <div class="p">▾ Tango runs analysis</div><div class="i1">orig2222-examples.zmol <span class="dimt">19</span></div>
+      <div class="p">▾ Novel networks</div><div class="i1">cross.zmol <span class="dimt">2</span></div>
+      <div class="p">▸ Semantic closure (Clark et al. 2017)</div></div>
+    <h5 style="margin-top:0.6rem">Filter</h5>
+    <div class="tree"><div>☑ designed ☑ evolved ☑ imported</div><div>☐ show history columns</div></div>
+  </div>
+  <div class="main">
+    <div class="tabs"><span class="on">founders.zmol</span></div>
+    <div class="pane-h">5 strands <span class="btn">Pair matrix</span><span class="btn">Seed arena</span><span class="btn">Decompile pairs</span></div>
+    <div style="padding:0.4rem 0.6rem; overflow:hidden">
+    <table class="t">
+      <tr><th>name</th><th>kind</th><th>date</th><th>len</th><th>sequence</th><th>origin</th></tr>
+      <tr><td>FND</td><td><span class="tagk des">designed</span></td><td>28 Dec 2026</td><td>37</td>
+        <td class="sq" style="font-size:11.5px"><span class="sb">EEEEEE</span><span class="sbc">RRRRRR</span><span class="sc">^B$TUV&gt;C$=?&gt;A$TUV%}</span><span class="sf">LML</span><span class="st">GHI</span></td><td>compiled from founder.zplan</td></tr>
+      <tr class="sel"><td>FND-17</td><td><span class="tagk evo">evolved</span></td><td>29 Dec 2026</td><td>38</td>
+        <td class="sq" style="font-size:11.5px">EEEEEERRRRRR^B$TUV&gt;C<b class="bad">D</b>$=?&gt;A$TUV%}LMLGHI</td><td>fnd-arena · seed 18018 · species 17</td></tr>
+      <tr><td>selfrep_a A</td><td><span class="tagk evo">evolved</span></td><td>— </td><td>18</td>
+        <td class="sq" style="font-size:11.5px">$=?&gt;$VB^BC$=?&gt;$B%O</td><td>orig 2222 · W1_20 · species 210917</td></tr>
+      <tr><td>sr4</td><td><span class="tagk imp">imported</span></td><td>—</td><td>51</td>
+        <td class="sq" style="font-size:11.5px">$^$?$^$?$$$BLU&gt;C$=?BLU&gt;?BLU&gt;?…</td><td>smol designs/ (Simon's self-replicator, short)</td></tr>
+      <tr><td>FND-B</td><td><span class="tagk des">designed</span></td><td>29 Dec 2026</td><td>40</td>
+        <td class="sq" style="font-size:11.5px">EEEEEERRRRRR^B$TUV&gt;C$=?&gt;A$TUV%}LMLMLMGHI</td><td>hand edit of FND</td></tr>
+    </table>
+    <div class="dimt" style="margin-top:0.4rem">Dates and FND-17, FND-B are <span class="illus">illustrative</span>. A date is “—” where the source does not record one.</div>
+    </div>
+  </div>
+  <div class="right">
+    <h5>History · FND-17</h5>
+    <div class="card"><b>evolved</b> · first seen 29 Dec 2026<br>
+      <span class="dimt">run</span> fnd-arena, seed 18018 (local)<br><span class="dimt">first step</span> 233,100 · <span class="dimt">last</span> alive at 412,000<br>
+      <span class="dimt">peak count</span> 844 · <span class="dimt">role</span> copied, never copies</div>
+    <h5>Lineage</h5>
+    <div class="card" style="line-height:1.6">FND <span class="tagk des">designed</span><br>
+      <span class="dimt">│ compiled from founder.zplan (rev 3), 28 Dec</span><br>
+      <span class="dimt">│ insertion of D at 20, step 233,100</span><br>FND-17 <span class="tagk evo">evolved</span></div>
+    <h5>Also</h5>
+    <div class="card">decompiled: <span class="lnk">FND-17 ⋗ FND plan</span><br>notes: <span class="dimt">free text, e.g. what was found</span></div>
+  </div>
+  <div class="bottom">
+    <div class="tabs"><span class="on">Strand file</span><span>Problems</span></div>
+    <div class="body sq" style="font-size:11.5px; line-height:1.45">strand FND-17 = EEEEEERRRRRR^B$TUV&gt;CD$=?&gt;A$TUV%}LMLGHI<br>
+      <span class="dimt">&nbsp;&nbsp;kind evolved · seen 2026-12-29 · run fnd-arena/18018 · species 17 · parent FND · change ins 20 D · step 233100</span></div>
+  </div>
+  <div class="status"><span>founders.zmol · 5 strands</span><span class="r">history kept in the file, shown on demand</span></div>
+</div>
+<figcaption><b>Strand history.</b> Each strand in a molecule set records whether it was designed, evolved or imported,
+its date, and where it came from: a plan, a run and species, a parent and the mutation, or a source file. The table
+shows only the main columns; the history panel and the extra columns open on demand. The record is plain text in the
+<code>.zmol</code> file (bottom panel), so it survives copying between projects.</figcaption></figure>
+
+<!-- ======================= M4 debugger + ZymeTrack ======================= -->
+<h2>Mockup 4: the reaction debugger, with plan steps and the whole ZymeTrack</h2>
+<figure class="mockfig" id="m4"><div class="ide" style="grid-template-columns: 40px 190px 1fr 0">
+  <div class="top"><b>Stringmol IDE</b><span class="dimt">Novel networks</span>
+    <span class="cmd">⌕ Search or run a command (Ctrl+Shift+P)</span><span class="dimt">POINTERS 2222</span></div>
+  <div class="act"><span>▤</span><span>⧉</span><span class="on">▶</span><span>✓</span><span>▦</span><span>⌕</span></div>
+  <div class="side">
+    <h5>Debug · FND ⋗ FND</h5>
+    <div class="tree"><div><span class="btn">▶ Run</span> <span class="btn">⤼ Step</span> <span class="btn">⤴ Back</span></div>
+      <div style="margin-top:0.3rem"><span class="btn">Next plan step</span> <span class="btn">Seed 1</span></div></div>
+    <h5 style="margin-top:0.7rem">Pointers</h5>
+    <div class="tree"><div><span class="pI">I</span> A:21 <span class="dimt">(=)</span></div><div><span class="pR">R</span> B:14</div>
+      <div><span class="pW">W</span> A:51</div><div><span class="pF">F</span> A:20</div></div>
+    <h5 style="margin-top:0.7rem">Breakpoints</h5>
+    <div class="tree"><div>● on cleave</div><div>● on R reaching strand end</div><div class="dimt">○ when a ? test passes</div></div>
+    <h5 style="margin-top:0.7rem">Chance</h5>
+    <div class="tree"><div>this path: 1.0000</div></div>
+    <h5 style="margin-top:0.7rem">Click to jump</h5>
+    <div class="tree dimt"><div>a plan step, a ZymeTrack row</div><div>or a trace line moves “now”</div></div>
+  </div>
+  <div class="main wide tall" style="grid-column:3/5">
+    <div class="tabs"><span class="on">Debug: FND ⋗ FND</span><span>founder.zplan</span></div>
+    <div style="display:grid; grid-template-columns: 1fr 470px; flex:1; min-height:0">
+      <div style="display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--line)">
+        <div class="pane-h">Strands now · step 77 of 132</div>
+        <div class="dbg dbgrows" style="padding:0.4rem 0.4rem"></div>
+        <div class="pane-h" style="border-top:1px solid var(--line)">Plan steps · founder, final stage</div>
+<pre><span class="ln">10</span>  <span class="pF">F</span> -&gt; A.end            <span class="ok">✓</span>  <span class="cm">steps 1–5</span>
+<span class="ln">11</span>  <span class="pW">W</span> -&gt; <span class="pF">F</span>                <span class="ok">✓</span>  <span class="cm">step 12</span>
+<span class="ln">12</span>  <span class="kw">toggle</span> <span class="pR">R</span>             <span class="ok">✓</span>  <span class="cm">step 0</span>
+<span class="ln">14</span>  <span class="hl"><span class="kw">copy</span>                  ▸  <span class="cm">steps 14–121 · now 14 of 37 copied</span></span>
+<span class="ln">15</span>  <span class="ss">{ A+B^1 , B }</span>        <span class="cm">… expected after step 121</span>
+<span class="ln">16</span>  <span class="pF">F</span> -&gt; B^1.start        <span class="cm">steps 122–126</span>
+<span class="ln">17</span>  <span class="kw">cleave</span>                <span class="cm">step 130</span>
+<span class="ln">18</span>  <span class="ss">{ A , B , B^1 }</span>      <span class="cm">checked at the end</span></pre>
+        <div class="pane-h" style="border-top:1px solid var(--line)">Trace</div>
+        <pre class="sq" style="font-size:11px"><span class="dimt">75</span> ?  R not at end: no skip
+<span class="dimt">76</span> &gt;A I → F+1 (A:21)
+<span class="dimt">77</span> =  next: copy B:14 '$' → A:51</pre>
+      </div>
+      <div style="display:flex; flex-direction:column; min-height:0">
+        <div class="pane-h">ZymeTrack · whole reaction <span class="btn">fit</span><span class="btn">export SVG</span></div>
+        <div class="ztrack" style="flex:1; min-height:0"></div>
+      </div>
+    </div>
+  </div>
+  <div class="status"><span>⏸ paused at step 77 / 132</span><span>chemistry: classic · POINTERS 2222</span><span class="r">smol wasm (same engine as smol-react)</span></div>
+</div>
+<figcaption><b>Debugger.</b> The plan steps (left) and the whole ZymeTrack diagram (right) are side by side. The
+ZymeTrack is the variant B composite of ZPA Step 5: pointer tracks by step for side 1 and side 0, grey compressed
+stretches, and SStr strips at the start, after each changing stretch and at the end. It is drawn for the whole
+reaction, and the current position is the red line, so you can see what happens after the bug as well as before.
+Clicking a plan step, a ZymeTrack row or a trace line moves the debugger there; the run is deterministic, so stepping
+back is just replay. The ZymeTrack here is a simplified drawing of FND ⋗ FND; step numbers are
+<span class="illus">illustrative</span>.</figcaption></figure>
+
+<!-- ======================= M5 pair matrix ======================= -->
+<h2>Mockup 5: in vitro testing, the pair matrix</h2>
+<figure class="mockfig" id="m5"><div class="ide">
+  <div class="top"><b>Stringmol IDE</b><span class="dimt">Novel networks</span>
+    <span class="cmd">⌕ Search or run a command (Ctrl+Shift+P)</span><span class="dimt">POINTERS 2222</span></div>
+  <div class="act"><span>▤</span><span>⧉</span><span>▶</span><span class="on">✓</span><span>▦</span><span>⌕</span></div>
+  <div class="side">
+    <h5>Tests</h5>
+    <div class="tree">
+      <div><span class="ok">✓</span> plans check (ZP15) <span class="dimt">47/47</span></div>
+      <div><span class="ok">✓</span> compiled, in smol-react <span class="dimt">42/42</span></div>
+      <div><span class="ok">✓</span> compile ; decompile <span class="dimt">40/40</span></div>
+      <div><span class="ok">✓</span> decompile orig 2222 <span class="dimt">53/55</span></div>
+      <div class="i1"><span class="warn">!</span> repl2_a B with A: no end</div>
+      <div class="i1"><span class="warn">!</span> repl2_a B with B: no end</div>
+      <div><span class="dimt">○</span> ZymeSpec properties <span class="dimt">(future)</span></div>
+    </div>
+    <h5 style="margin-top:0.7rem">Cell key</h5>
+    <div class="card" style="font-size:10.5px; line-height:1.35; padding:0.3rem 0.4rem">
+      <b>row ⋗ column</b>: the row molecule initiates<br>
+      1 · P(bind) and who executes<br>2 · what is made (+ new molecules)<br>3 · how reliable: share of seeds giving that result<br>
+      4 · plan: matches its plan ✓ / ✗, or the decompiled plan family<br>
+      <span class="legend-sw" style="background:var(--g-bd)"></span>makes a set member, copied from its partner<br>
+      <span class="legend-sw" style="background:var(--y-bd)"></span>makes a set member, other ways<br>
+      <span class="legend-sw" style="background:var(--r-bd)"></span>makes something not in the set<br>
+      <span class="legend-sw" style="background:var(--line)"></span>binds, makes nothing · blank: no binding</div>
+  </div>
+  <div class="main">
+    <div class="tabs"><span class="on">Pair matrix: mix.zmol</span><span>Reaction network</span></div>
+    <div class="pane-h">row initiates with column · 2000 seeds per cell · mutation off <span class="btn">Settings</span><span class="btn pri">Run all</span></div>
+    <div style="padding:0.4rem 0.6rem; overflow:hidden">
+    <table class="t pm">
+      <tr><th></th><th>FND</th><th>selfrep_a A</th><th>repl1_a A</th><th>repl1_a B</th></tr>
+      <tr><th>FND</th>
+        <td class="c"><div class="box g">P 1.00 · row executes<br>+ FND<br><span class="bar" style="width:60px"></span> 100%<br>plan founder ✓</div></td>
+        <td class="c"><div class="box y">P 0.41 · row executes<br>+ selfrep_a A<br><span class="bar" style="width:58px"></span> 97%<br>copy partner, cleave</div></td>
+        <td class="c"><div class="box n">P 0.18 · col executes<br>nothing made<br><span class="bar" style="width:60px"></span> 100%<br>no change</div></td>
+        <td class="c"></td></tr>
+      <tr><th>selfrep_a A</th>
+        <td class="c"><div class="box y">P 0.41 · row executes<br>+ FND<br><span class="bar" style="width:55px"></span> 92%<br>copy onto itself, lowered</div></td>
+        <td class="c"><div class="box g">P 0.90 · row executes<br>+ selfrep_a A<br><span class="bar" style="width:60px"></span> 100%<br>copy onto itself, lowered</div></td>
+        <td class="c"><div class="box n">P 0.22 · col executes<br>nothing made<br><span class="bar" style="width:60px"></span> 100%</div></td>
+        <td class="c"><div class="box n">P 0.05 · row executes<br>nothing made</div></td></tr>
+      <tr><th>repl1_a A</th>
+        <td class="c"><div class="box n">P 0.18 · row executes<br>nothing made</div></td>
+        <td class="c"><div class="box r sel">P 0.22 · row executes<br>+ new (9) ⚠<br><span class="bar o" style="width:38px"></span> 63%<br>shed a fragment</div></td>
+        <td class="c"><div class="box g">P 0.77 · col executes<br>+ repl1_a A<br><span class="bar" style="width:60px"></span> 100%<br>optimised plan</div></td>
+        <td class="c"><div class="box g">P 0.95 · row executes<br>+ repl1_a A<br><span class="bar" style="width:60px"></span> 100%<br>optimised plan</div></td></tr>
+      <tr><th>repl1_a B</th><td class="c"></td>
+        <td class="c"><div class="box n">P 0.05 · col executes<br>nothing made</div></td>
+        <td class="c"><div class="box n">P 0.95 · row executes<br>nothing made</div></td>
+        <td class="c"><div class="box n">P 0.60 · row executes<br>nothing made</div></td></tr>
+    </table></div>
+  </div>
+  <div class="right">
+    <h5>Selected · repl1_a A ⋗ selfrep_a A</h5>
+    <div class="card">P(bind) 0.22 (score 3.1, alignment 5)<br>executes: repl1_a A (row), from its position 22</div>
+    <div class="card"><b>Outcomes over 2000 seeds</b><br>
+      <span class="bar o" style="width:76px"></span> 63% &nbsp;+ new strand, 9 symbols<br>
+      <span class="bar" style="width:36px;background:var(--dim)"></span> 30% &nbsp;nothing made<br>
+      <span class="bar" style="width:8px;background:var(--bad)"></span> 7% &nbsp;runs out of steps<br>
+      <span class="dimt">they differ at a ? test (choice)</span></div>
+    <div class="card">plan of the likeliest outcome:<br><span class="lnk">shed a fragment</span> (decompiled)<br>
+      <span class="lnk">open in debugger</span> · <span class="lnk">add product to set</span></div>
+  </div>
+  <div class="bottom">
+    <div class="tabs"><span class="on">Output</span><span>Problems</span></div>
+    <div class="body">16 ordered pairs · 2000 seeds each · decompiled 16/16 · 1 pair makes something outside the set
+      <span class="illus">illustrative</span></div>
+  </div>
+  <div class="status"><span>✓ 4 test groups pass · 2 warnings</span><span>chemistry: classic · POINTERS 2222</span><span class="r">smol wasm · decompiler ZP26</span></div>
+</div>
+<figcaption><b>Pair matrix</b> (explained below the mockups). Every ordered pair of a molecule set is reacted
+in vitro, the row molecule initiating. Each cell gives four lines: the binding, what is made, how reliably, and the
+plan. The selected cell's full outcome distribution is on the right. Matrix values are <span class="illus">illustrative</span>.</figcaption></figure>
+
+<!-- ======================= M6 aida runs ======================= -->
+<h2>Mockup 6: reading big runs from aida</h2>
+<figure class="mockfig" id="m6"><div class="ide">
+  <div class="top"><b>Stringmol IDE</b><span class="dimt">Tango runs analysis</span>
+    <span class="cmd">⌕ Search or run a command (Ctrl+Shift+P)</span><span class="dimt">aida (read-only)</span></div>
+  <div class="act"><span>▤</span><span>⧉</span><span>▶</span><span>✓</span><span class="on">▦</span><span>⌕</span></div>
+  <div class="side">
+    <h5>Data sources</h5>
+    <div class="tree"><div class="p sel">▾ aida: tango</div><div class="i1">pointer sweep · 81 × 40 seeds</div>
+      <div class="i1">long runs</div><div class="i1">orig · 40 seeds</div>
+      <div class="p">▸ local runs</div><div class="i1 dimt">fnd-arena · 2 seeds</div></div>
+    <h5 style="margin-top:0.7rem">Colour cells by</h5>
+    <div class="tree"><div>◉ survival at the end</div><div>○ mean population</div><div>○ species count</div><div>○ any chart value</div></div>
+    <h5 style="margin-top:0.7rem">Filter</h5>
+    <div class="tree"><div>☑ leave out simon3 <span class="dimt">(project rule)</span></div><div>founder: orig ▾</div></div>
+  </div>
+  <div class="main">
+    <div class="tabs"><span class="on">Conditions: pointer sweep</span><span>I2R2W2F2 · seeds</span></div>
+    <div class="pane-h">81 POINTERS conditions · rows I R · columns W F · digits 0 1 2 <span class="btn">Chart these</span><span class="btn">Compare 2</span></div>
+    <div style="display:flex; gap:1rem; padding:0.5rem 0.7rem; overflow:hidden">
+      <table class="cg condgrid"></table>
+      <div style="flex:1; min-width:0">
+        <h5>Seeds · I2R2W2F2 (selected)</h5>
+        <table class="t">
+          <tr><th>seed</th><th>end</th><th>final pop</th><th>species</th><th></th></tr>
+          <tr><td>18018</td><td class="ok">alive</td><td>6,110</td><td>212</td><td><span class="lnk">open</span></td></tr>
+          <tr class="sel"><td>19019</td><td class="ok">alive</td><td>5,874</td><td>187</td><td><span class="lnk">open</span></td></tr>
+          <tr><td>20020</td><td class="bad">died 88k</td><td>0</td><td>0</td><td><span class="lnk">open</span></td></tr>
+          <tr><td>21021</td><td class="ok">alive</td><td>6,032</td><td>240</td><td><span class="lnk">open</span></td></tr>
+          <tr><td class="dimt" colspan="5">… 36 more</td></tr>
+        </table>
+        <h5 style="margin-top:0.6rem">Run 19019 · files</h5>
+        <div class="dimt">run.conf · popdy001.dat · species.tsv · copies.tsv · lives.tsv · grid.snap · checkpoints · log.txt</div>
+      </div>
+    </div>
+  </div>
+  <div class="right">
+    <h5>Reading from aida</h5>
+    <div class="card">read-only; nothing is started or changed there<br><span class="dimt">a small file server lists runs and serves files and summaries</span></div>
+    <div class="card"><b>Summaries cached</b><br>per run: survival, population and species series, top species<br>
+      <span class="dimt">built once, so the 81-condition view opens quickly</span></div>
+    <div class="card"><b>Open run 19019</b><br><span class="lnk">charts</span> · <span class="lnk">arena replay from checkpoints</span> · <span class="lnk">top species to a .zmol</span></div>
+  </div>
+  <div class="bottom">
+    <div class="tabs"><span class="on">Output</span><span>Problems</span></div>
+    <div class="body">aida: 3,240 runs indexed · summaries for 3,240 · 0 unreadable <span class="illus">illustrative</span></div>
+  </div>
+  <div class="status"><span>aida: connected (read-only)</span><span class="r">no jobs are queued from the IDE</span></div>
+</div>
+<figcaption><b>aida runs.</b> A read-only browser for big runs. The 81 Tango conditions are laid out as a 9 × 9 grid
+(rows: the I and R digits; columns: the W and F digits), coloured by any per-run summary. Picking a condition lists its
+seeds; picking a seed opens its files, its charts, an arena replay from its checkpoints, or its top species as a
+molecule set. Nothing is queued or changed on aida. All values are <span class="illus">illustrative</span>.</figcaption></figure>
+
+<!-- ======================= M7 charts ======================= -->
+<h2>Mockup 7: charts</h2>
+<figure class="mockfig" id="m7"><div class="ide">
+  <div class="top"><b>Stringmol IDE</b><span class="dimt">Tango runs analysis</span>
+    <span class="cmd">⌕ Search or run a command (Ctrl+Shift+P)</span><span class="dimt">aida (read-only)</span></div>
+  <div class="act"><span>▤</span><span>⧉</span><span>▶</span><span>✓</span><span class="on">▦</span><span>⌕</span></div>
+  <div class="side">
+    <h5>Charts · S&amp;H 2024 set</h5>
+    <div class="tree">
+      <div>1 QNN</div><div>2 cumulative QNN</div><div>3 population + violin</div><div>4 species count + violin</div>
+      <div>5 stacked population by species</div><div>6 twelve most abundant</div><div>7 length vs life span</div>
+      <div>8 length density</div><div>9 species by class</div><div class="sel">10 reaction types, stacked</div>
+      <div>11 reaction types, log lines</div><div>12 toggle usage density</div></div>
+    <h5 style="margin-top:0.6rem">My charts</h5>
+    <div class="tree"><div>survival by condition</div><div>mechanism census</div><div class="lnk">+ new chart…</div></div>
+  </div>
+  <div class="main">
+    <div class="tabs"><span class="on">Chart: reaction types, stacked</span><span>spec</span></div>
+    <div class="pane-h">data: I2R2W2F2 · 8 seeds · per record point <span class="btn">Edit spec</span><span class="btn pri">Export…</span></div>
+    <div class="facet chartfacets"></div>
+    <div class="dimt" style="padding:0 0.7rem; font-size:10.5px" ><span class="legend-sw" style="background:#4e79a7"></span>parasitic
+      <span class="legend-sw" style="background:#f28e2b"></span>mutual + self-replication
+      <span class="legend-sw" style="background:#59a14f"></span>hypercycle
+      <span class="legend-sw" style="background:#e15759"></span>non-replication · <span class="illus">illustrative data</span></div>
+  </div>
+  <div class="right">
+    <h5>Export</h5>
+    <div class="card">format: ☑ PDF ☑ SVG ☐ PNG (300 dpi)<br>width: ◉ 1 column (85 mm) ○ 2 columns (178 mm)<br>
+      font: 8 pt · palette: colour-blind safe<br>☑ data as CSV ☑ chart spec ☑ provenance</div>
+    <div class="card"><b>Provenance file</b><br><span class="dimt">runs, conditions and seeds used; file checksums; IDE and
+      measure versions; date. It goes with the figure into a paper's supplement.</span></div>
+    <h5>Spec</h5>
+<pre style="padding:0.2rem 0; font-size:10.5px">chart "reaction types" <span class="cm">-- S&amp;H Fig 10</span>
+  data   bound_pairs(run)
+  derive type = repl_class(pair)
+  mark   area stacked
+  x      record_point
+  y      count
+  colour type
+  facet  seed  columns 4</pre>
+  </div>
+  <div class="bottom">
+    <div class="tabs"><span class="on">Spec problems 0</span><span>Measures</span><span>Output</span></div>
+    <div class="body">measure <b>repl_class</b>: each bound pair, its flip and both self-reactions reacted in vitro → parasitic / mutual + self / hypercycle / other (S&amp;H 2024 §4.6.1)<br>
+      <span class="dimt">data: bound pairs from the checkpoints</span> · <span class="warn">sampling: every 100k steps (checkpoints), the paper used 20k</span></div>
+  </div>
+  <div class="status"><span>chart: 8 facets</span><span class="r">rendered with Vega-Lite (SVG)</span></div>
+</div>
+<figcaption><b>Charts.</b> Each chart is a short text spec: data, derived measures, mark, encodings, facets. Presets
+reproduce the twelve figures of S&amp;H 2024; any chart can be copied and edited, either in the spec or in a form
+that writes the spec. Export gives PDF/SVG/PNG at journal sizes, with the plotted data, the spec and a provenance
+file. The facets show <span class="illus">illustrative</span> data drawn in the style of S&amp;H 2024 Fig 10.</figcaption></figure>
+
+<!-- ======================= M8 arena ======================= -->
+<h2>Mockup 8: in vivo, the arena</h2>
+<figure class="mockfig" id="m8"><div class="ide">
+  <div class="top"><b>Stringmol IDE</b><span class="dimt">Novel networks</span>
+    <span class="cmd">⌕ Search or run a command (Ctrl+Shift+P)</span><span class="dimt">POINTERS 2222</span></div>
+  <div class="act"><span>▤</span><span>⧉</span><span class="on">▶</span><span>✓</span><span>▦</span><span>⌕</span></div>
+  <div class="side">
+    <h5>Experiment · fnd-arena.zexp</h5>
+    <div class="tree"><div>founders: Shared/founders.zmol : FND</div><div>grid 125 × 100 · block 11 × 11</div>
+      <div>mutation 0.0002 · decay 0.0005</div><div>update: phased (Tango)</div><div>seeds: 18018, 19019</div>
+      <div style="margin-top:0.3rem"><span class="btn pri">Run here</span></div></div>
+    <h5 style="margin-top:0.7rem">Probe · cell (61, 48)</h5>
+    <div class="tree"><div>species 17, bound to species 3</div><div class="lnk">open pair in debugger</div>
+      <div class="lnk">decompile pair</div><div class="lnk">add both to a .zmol (with history)</div></div>
+  </div>
+  <div class="main">
+    <div class="tabs"><span class="on">Arena: seed 18018</span></div>
+    <div class="pane-h">step 412,000 · molecules 3,904 · species 61 <span class="btn">⏸</span><span class="btn">+1,000</span><span class="btn">snapshot</span></div>
+    <div style="display:flex; gap:0.6rem; padding:0.5rem 0.6rem; min-height:0">
+      <canvas class="gridc" width="300" height="240" style="border:1px solid var(--line)"></canvas>
+      <div style="flex:1; min-width:0">
+        <h5>Mechanism census (decompiled top pairs, every 20k steps)</h5>
+        <canvas class="census" width="420" height="200"></canvas>
+        <div class="censusleg dimt" style="font-size:10.5px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="right">
+    <h5>Most abundant species</h5>
+    <table class="t"><tr><th>n</th><th>species</th><th>role</th></tr>
+      <tr><td>1210</td><td><span class="legend-sw" style="background:#4e79a7"></span>3</td><td>replicator</td></tr>
+      <tr><td>844</td><td><span class="legend-sw" style="background:#e15759"></span>17</td><td>parasite</td></tr>
+      <tr><td>390</td><td><span class="legend-sw" style="background:#59a14f"></span>FND</td><td>replicator</td></tr>
+      <tr><td>212</td><td><span class="legend-sw" style="background:#f28e2b"></span>29</td><td>copied only</td></tr>
+      <tr><td>96</td><td><span class="legend-sw" style="background:#b07aa1"></span>40</td><td>inert</td></tr></table>
+    <div class="dimt" style="margin-top:0.3rem">role from who copies whom (copies.tsv)</div>
+  </div>
+  <div class="bottom">
+    <div class="tabs"><span class="on">Population</span><span>Lineage</span><span>Copies network</span><span>Events</span></div>
+    <div class="body" style="padding:0.2rem 0.6rem"><canvas class="pop" width="900" height="110"></canvas></div>
+  </div>
+  <div class="status"><span>▶ running · 1,000 steps/s</span><span class="r">smol wasm (same engine as the aida runs)</span></div>
+</div>
+<figcaption><b>Arena</b> (Step 1's Mockup 4, now with fixed chart views instead of a notebook). The cell probe can
+save a bound pair to a molecule set, and the history is recorded with it. All data <span class="illus">illustrative</span>.</figcaption></figure>
+
+<!-- ======================= M9 spec ======================= -->
+<h2>Mockup 9: ZymeSpec beside ZymePlan</h2>
+<figure class="mockfig" id="m9"><div class="ide" style="grid-template-rows: 28px 1fr 0 22px; height: 440px">
+  <div class="top"><b>Stringmol IDE</b><span class="dimt">Semantic closure (Clark et al. 2017)</span>
+    <span class="cmd">⌕ Search or run a command (Ctrl+Shift+P)</span><span class="dimt">POINTERS 2222</span></div>
+  <div class="act"><span class="on">▤</span><span>⧉</span><span>▶</span><span>✓</span><span>▦</span><span>⌕</span></div>
+  <div class="side">
+    <h5>Explorer · projects</h5>
+    <div class="tree"><div class="p">▸ Novel networks</div><div class="p">▸ Tango runs analysis</div>
+      <div class="p">▾ Semantic closure (Clark et al. 2017)</div><div class="i1">project.zproj</div>
+      <div class="i1 d">▾ specs</div><div class="i2 sel">uca.zspec</div>
+      <div class="i1 d">▾ plans</div><div class="i2">uca-copier.zplan</div><div class="i2">uca-constructor.zplan</div>
+      <div class="i1 d">▾ molecules</div><div class="i2">uca-2017.zmol <span class="dimt">imported</span></div>
+      <div class="i1 d">▾ documents</div><div class="i2">rsif.2016.1033.pdf</div></div>
+    <h5 style="margin-top:0.6rem">Refinement links</h5>
+    <div class="tree"><div>copier ⟶ uca-copier.zplan</div><div class="i1 dimt">checked by hand</div>
+      <div>constructor ⟶ uca-constructor.zplan</div><div class="i1 warn">spec changed since link</div></div>
+  </div>
+  <div class="main">
+    <div class="tabs"><span class="on">uca.zspec</span><span>uca-copier.zplan</span></div>
+    <div class="split">
+      <div><div class="pane-h">ZymeSpec</div>
+<pre><span class="cm">-- the universal constructor architecture,</span>
+<span class="cm">-- as reaction properties (placeholder text)</span>
+<span class="hl">copier(C, G)      ≜ C ⋗ G ⟶ C , G , G</span>
+constructor(K, G) ≜ K ⋗ G ⟶ K , G , machines(G)
+<span class="cm">-- closure: G describes C and K</span></pre></div>
+      <div><div class="pane-h">ZymePlan · first stage <span class="btn">Make plan skeleton</span></div>
+<pre><span class="hl">copier ≜</span>
+<span class="hl">  <span class="ss">{ C , G }</span></span>
+<span class="hl">  <span class="ss">{ C , G , G^1 }</span></span>
+<span class="cm">  table uca  C ⋗ G ≜ copier</span></pre></div>
+    </div>
+  </div>
+  <div class="right">
+    <h5>Link check</h5>
+    <div class="card">spec: C ⋗ G gives C, G, G<br>plan: { C , G } to { C , G , G¹ }<br><span class="ok">✓ same, by hand</span><br>
+      <span class="dimt">a formal check is future work</span></div>
+  </div>
+  <div class="status"><span>1 link out of date</span><span class="r">ZymeSpec: syntax only</span></div>
+</div>
+<figcaption><b>ZymeSpec beside ZymePlan</b>, here in the Semantic closure project. The ZymeSpec text is a
+<span class="illus">placeholder</span>, not the Step 13 grammar, and not a claim about how the 2017 design works.</figcaption></figure>
+
+<h2>c. What is in a pair-matrix cell</h2>
+<p class="lede">The matrix is for one molecule set and one chemistry. The cell in row X, column Y is the in vitro
+reaction X ⋗ Y: X initiates the encounter with Y. Because smol's executor is the molecule whose binding alignment starts
+later, X ⋗ Y and Y ⋗ X can be different reactions, so the matrix is not symmetric. Each cell is reacted with N seeds
+(e.g. 2000) by the same engine as smol-react, with mutation off unless set, and shows four lines:</p>
+<table class="doc lede">
+  <tr><th>line</th><th>shows</th><th>where it comes from</th></tr>
+  <tr><td>1 binding</td><td>P(bind) for this encounter, and who executes (row or column molecule)</td><td>smol's alignment rule, as smol-pairprob</td></tr>
+  <tr><td>2 products</td><td>what is made: a set member by name, or “new (length)”; also changed inputs</td><td>the reaction's end state</td></tr>
+  <tr><td>3 reliability</td><td>share of the N seeds giving the result on line 2. Below 100% means a choice (a <code>?</code> test) or a run that does not end</td><td>N seeded runs</td></tr>
+  <tr><td>4 plan</td><td>for designed molecules, ✓/✗ against the plan they were compiled from; otherwise the family name of the decompiled plan (its normal form)</td><td>checker, compiler source map, decompiler</td></tr>
+</table>
+<p class="lede">The colour sums the cell up. Green: it makes a member of the set by copying its partner (replication
+within the set). Amber: it makes a member some other way. Red: it makes something outside the set, which is worth a
+look, since the network is then not closed. Grey: it binds but nothing is made. Blank: no binding. The panel on the
+right gives the selected cell's full outcome distribution and opens it in the debugger. The second tab draws the same
+data as a reaction network (molecules as nodes, reactions as arrows to products), which is where ZymeSpec properties
+of a network would later be checked.</p>
+
+<h2>d. How flexible are the charts?</h2>
+<p class="lede"><b>The chart language.</b> A chart is a short text spec in the project, built from:</p>
+<ul class="lede">
+  <li><b>data</b>: per-run tables read from run files: populations by species and record point (popdy), species (sequence,
+    parents, birth), copies (who copied whom), lives, bound pairs (from checkpoints), and optional smol logs (exec.tsv);</li>
+  <li><b>derive</b>: named measures computed from the tables, e.g. QNN, cumulative sums, string length, life span,
+    replication class;</li>
+  <li><b>transforms</b>: filter, top-k, bin, aggregate, cumulative;</li>
+  <li><b>marks</b>: line, stacked area, scatter (with size), density/heatmap, box, violin, reference line;</li>
+  <li><b>encodings</b>: x, y, colour, size, facet, log scales.</li>
+</ul>
+<p class="lede">This is the grammar of graphics, as in ggplot2 and Vega-Lite. I suggest compiling the spec to Vega-Lite,
+an open-source (BSD) library that draws SVG in the browser and handles facets, log scales and interaction. The IDE's
+own part is then the data tables and the measure library.</p>
+<p class="lede"><b>Can every S&amp;H 2024 chart be specified?</b> I went through the twelve figures of Stepney &amp;
+Hickinbotham, “On the open-endedness of detecting open-endedness”, Artificial Life 30: 390–416 (2024), using the
+inventory already in the smol repo (<code>experiments/tango/oe_inventory.md</code>, 17 Dec 2026). That file maps each
+of the paper's measures (from Susan's <code>figures.py</code> and Simon's Rstringmol package) onto what Tango runs
+record. Yes: each figure is one spec using the parts above. Four of them also need in vitro reactions, which the IDE's
+engine provides.</p>
+<table class="doc lede">
+  <tr><th>fig (page)</th><th>chart</th><th>mark and transforms</th><th>data in Tango runs</th></tr>
+  <tr><td>1 (393)</td><td>QNN by record point, per run</td><td>line, facet by run</td><td>popdy; QNN already coded and checked against the paper (<code>experiments/part_b/b1_qnn.py</code>)</td></tr>
+  <tr><td>2 (394)</td><td>cumulative QNN</td><td>line, cumulative</td><td>as Fig 1</td></tr>
+  <tr><td>3 (396)</td><td>population size with theoretical maximum; abundance per run</td><td>line + reference line; box over violin</td><td>popdy</td></tr>
+  <tr><td>4 (397)</td><td>species count, total and new; distribution per run</td><td>two lines; box over violin</td><td>popdy, species.tsv births</td></tr>
+  <tr><td>5 (399)</td><td>population stacked by species</td><td>stacked area, many categories</td><td>popdy</td></tr>
+  <tr><td>6 (400)</td><td>twelve most abundant species</td><td>line, top-k = 12</td><td>popdy</td></tr>
+  <tr><td>7 (401)</td><td>string length against life span, dot size = total individuals</td><td>scatter with size; filters (length 3–150, life span &gt; 1)</td><td>popdy + species.tsv</td></tr>
+  <tr><td>8 (402)</td><td>density of string length by record point</td><td>heatmap, bin</td><td>popdy + species.tsv (already drawn in each Tango founder report)</td></tr>
+  <tr><td>9 (404)</td><td>species by class: self-replicating, no product, other</td><td>lines, colour by class</td><td>every species present reacted with itself <b>in vitro</b> (the costliest chart)</td></tr>
+  <tr><td>10 (405)</td><td>reaction types, stacked</td><td>stacked area, colour by class</td><td>bound pairs, each reacted <b>in vitro</b> with its flip and both self-reactions; bound pairs are in the checkpoints</td></tr>
+  <tr><td>11 (406)</td><td>reaction types, lines</td><td>line, log y</td><td>as Fig 10</td></tr>
+  <tr><td>12 (407)</td><td>toggle opcodes executed per reaction</td><td>heatmap, weighted</td><td>bound pairs reacted <b>in vitro</b>, counting <code>^</code></td></tr>
+</table>
+<p class="lede">The one real limit is sampling, not the chart language. The paper's record points are every 20k steps.
+Tango popdy is every 1k steps, so Figs 1–9 can be matched by sampling every 20k. But Tango has bound pairs only at the
+checkpoints, every 100k steps: 20 censuses per run rather than the paper's 100. Between checkpoints, copies.tsv logs
+only reactions that released a product. So Figs 10–12 on Tango runs are either coarser or of productive reactions only
+(the inventory, rows 8–9). The IDE should state the sampling on every chart and flag a mismatch when a chart is
+compared with the paper. The measure library would port the checked code that exists: <code>b1_qnn.py</code>,
+<code>experiments/published/oe_classify.py</code> and <code>oe_scan.py</code>.</p>
+<p class="lede"><b>New charts</b>, in order of effort: (1) copy a preset and change a line of its spec (e.g. facet by
+condition instead of seed); (2) use the chart form, which writes the spec for you; (3) add a new measure. This is the
+only step that needs code: a short Python function, run by Pyodide, registered with a name, description and reference
+so other charts can use it. Specs are fixed views, and they stay text files in the project, so no notebook is needed.</p>
+<p class="lede"><b>Downloads for publication.</b> Every chart exports as PDF and SVG (vector) or PNG (300 dpi), at one-
+or two-column journal widths, with a set font size and a colour-blind-safe palette. The export also writes the plotted
+data as CSV, the spec, and a provenance file (runs, conditions, seeds, file checksums, IDE and measure versions, date),
+so a figure can be remade and can go into a supplement.</p>
+
+<h2>Other answers folded in</h2>
+<ul class="lede">
+  <li><b>Extension later:</b> the service layer (check, compile, decompile, react, trace, read run, chart) is separate
+    from the web UI. A language server (Language Server Protocol) built on it would give ZymePlan editing support
+    in VS Code, and in JetBrains IDEs such as PyCharm through an LSP plugin.</li>
+  <li><b>Name:</b> “Stringmol IDE” throughout. On “Studio”: names such as “Visual Studio” and “Android Studio” are trademarks, though the
+    word itself is widely used in product names. Whether a given name is clear is a legal question; ZymeIDE avoids it.</li>
+</ul>
+
+<h2>Open questions for the next iteration</h2>
+<ol class="lede">
+  <li>Projects: should a molecule set live in one project and be linked from others (as drawn), or be copied?</li>
+  <li>Pair matrix: are the four lines the right ones? Should mutation-on runs be a second number in line 3?</li>
+  <li>Charts: for Figs 10–12 on Tango runs, use the 100k-step checkpoint censuses, the productive reactions in copies.tsv, or both?</li>
+  <li>aida: is a small read-only file server there acceptable (David)? Without it, runs can be copied to the browser by hand.</li>
+</ol>
+
+<script>
+// Draws the illustrative canvases, the debugger rows and the ZymeTrack in every copy of the mockups (light and dark).
+// Fixed pseudo-random numbers, so the mockups look the same each time.
+function mkrnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const css = (el, v) => getComputedStyle(el.closest('.ide')).getPropertyValue(v).trim();
+const PAL = ['#4e79a7', '#e15759', '#59a14f', '#f28e2b', '#b07aa1'];
+const FND = "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI";
+function cells(str, cls) { return '<div class="cells">' + [...str].map((ch, i) => `<span class="${cls(i) || ''}">${ch}</span>`).join('') + '</div>'; }
+function ptr(n, marks) { let a = Array(n).fill(''); for (const [i, t, c] of marks) a[i] = `<span class="${c}">${t}</span>`;
+  return '<div class="cells ptr">' + a.map(x => x || '<span></span>').join('') + '</div>'; }
+
+function drawDbg(el) {
+  const copied = 14, A = FND + FND.slice(0, copied), wpos = A.length;
+  el.innerHTML = `<div class="row"><span class="lab"></span>${ptr(wpos + 1, [[21, 'I', 'pI'], [20, 'F', 'pF'], [wpos, 'W', 'pW']])}</div>
+    <div class="row"><span class="lab">A side 1</span>${cells(A + ' ', i => i === 21 ? 'cur' : i >= 37 && i < wpos ? 'wr' : '')}</div>
+    <div class="row"><span class="lab">B side 0</span>${cells(FND, i => i < copied ? 'rd' : '')}</div>
+    <div class="row"><span class="lab"></span>${ptr(FND.length, [[copied, 'R', 'pR']])}</div>`;
+}
+
+let TRK = 0;
+function drawTrack(el) {
+  const hid = 'hatch' + (TRK++);
+  // simplified variant-B ZymeTrack of FND ⋗ FND: side 1 (A, 0..76) and side 0 (B, 0..38)
+  const fg = css(el, '--fg'), dim = css(el, '--dim'), line = css(el, '--line'), bad = css(el, '--bad');
+  const cI = css(el, '--fg'), cR = css(el, '--pR'), cW = css(el, '--pW'), cF = css(el, '--pF');
+  const grey = css(el, '--bg3');
+  const sx = 3.6, X1 = p => 42 + p * sx, X0 = p => 330 + p * sx;
+  // y mapping: steps 0..14 -> 58..150 ; band 14..122 -> 150..250 ; 122..132 -> 290..370
+  const Y = t => t <= 14 ? 58 + t * 6.5 : t < 122 ? 150 + (t - 14) / 108 * 100 : 282 + (t - 122) * 9;
+  const strip = (x0, p0, p1, y, col, hatch, label) =>
+    `<rect x="${x0(p0)}" y="${y}" width="${(p1 - p0) * sx}" height="13" fill="${col}" stroke="${fg}" stroke-width="0.6"/>` +
+    (hatch ? `<rect x="${x0(p0)}" y="${y}" width="${(p1 - p0) * sx}" height="13" fill="url(#${hid})"/>` : '') +
+    `<text x="${x0((p0 + p1) / 2)}" y="${y + 10}" font-size="9" text-anchor="middle" style="fill:#222">${label}</text>`;
+  const pl = (pts, x0, col, dash) => `<polyline fill="none" stroke="${col}" stroke-width="1.8" ${dash ? `stroke-dasharray="${dash}"` : ''} points="${pts.map(([p, t]) => `${x0(p)},${Y(t)}`).join(' ')}"/>`;
+  const A_ = '#9ecae1', B_ = '#fdae6b';
+  let s = `<svg viewBox="0 0 470 470" width="100%" height="100%" preserveAspectRatio="xMidYMin meet">
+    <defs><pattern id="${hid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#333" stroke-width="1"/></pattern></defs>
+    <text x="${X1(38)}" y="14" font-size="11" text-anchor="middle">side 1</text>
+    <text x="${X0(19)}" y="14" font-size="11" text-anchor="middle">side 0</text>
+    <rect x="${X1(0)}" y="150" width="${76 * sx}" height="100" fill="${grey}"/>
+    <rect x="${X0(0)}" y="150" width="${38 * sx}" height="100" fill="${grey}"/>
+    <text x="${X1(76) - 3}" y="162" font-size="9.5" text-anchor="end" style="fill:${dim}">compressed: copy loop,</text><text x="${X1(76) - 3}" y="174" font-size="9.5" text-anchor="end" style="fill:${dim}">37 × ( = ? &gt;A )</text>`;
+  s += strip(X1, 0, 37, 24, A_, false, 'A') + strip(X0, 0, 37, 24, B_, false, 'B');
+  s += strip(X1, 0, 37, 257, A_, false, 'A') + strip(X1, 37, 74, 257, B_, true, 'B¹') + strip(X0, 0, 37, 257, B_, false, 'B');
+  s += strip(X1, 0, 37, 382, A_, false, 'A') + strip(X0, 0, 37, 382, B_, false, 'B') + strip(X1, 37, 74, 404, B_, true, 'B¹ released');
+  // ticks
+  for (const t of [0, 5, 12, 14, 121.99, 122, 126, 130, 132]) s += `<text x="30" y="${Y(t) + 3}" font-size="9" text-anchor="end" style="fill:${dim}">${Math.round(t)}</text><line x1="34" x2="40" y1="${Y(t)}" y2="${Y(t)}" stroke="${dim}"/>`;
+  s += `<text x="10" y="210" font-size="9" transform="rotate(-90 10 210)" style="fill:${dim}">reaction step (compressed)</text>`;
+  // pointer tracks side 1
+  s += pl([[12, 0], [13, 1], [14, 2], [18, 5], [19, 12], [20, 13], [21, 14]], X1, cI);
+  s += pl([[21, 14], [24, 30], [21, 31], [24, 60], [21, 61], [24, 100], [21, 101], [24, 121.99]].map(([p, t]) => [p, t]), X1, cI, '2 2');
+  s += pl([[25, 122], [29, 128], [30, 132]], X1, cI);
+  s += pl([[12, 0], [12, 12], [37, 12], [37, 14]], X1, cW) + pl([[37, 14], [74, 121.99]], X1, cW, '1 2') + pl([[74, 122], [74, 132]], X1, cW);
+  s += pl([[12, 0], [12, 5], [37, 5], [37, 13], [20, 13], [20, 14]], X1, cF) + pl([[20, 14], [20, 121.99]], X1, cF, '4 2') + pl([[20, 122], [20, 125], [37, 125], [37, 132]], X1, cF);
+  s += pl([[12, 0], [12, 1]], X1, cR) + `<circle cx="${X1(12)}" cy="${Y(1)}" r="3" fill="none" stroke="${cR}"/>`;
+  // side 0
+  s += `<circle cx="${X0(0)}" cy="${Y(1)}" r="3" fill="${cR}"/>` + pl([[0, 1], [0, 14]], X0, cR) + pl([[0, 14], [37, 121.99]], X0, cR, '1 2') + pl([[37, 122], [37, 132]], X0, cR);
+  // opcode labels
+  s += `<text x="${X1(15)}" y="${Y(1) + 3}" font-size="9">^B</text><text x="${X1(22)}" y="${Y(5) + 3}" font-size="9">$TUV</text>
+        <text x="${X1(40)}" y="${Y(12) - 2}" font-size="9">&gt;C</text><text x="${X1(39)}" y="${Y(125) + 3}" font-size="9">$TUV</text>
+        <text x="${X1(39)}" y="${Y(130) + 3}" font-size="9">% cleave</text>`;
+  // now line: step 77
+  const yn = Y(77);
+  s += `<line x1="${X1(0) - 6}" x2="${X0(38)}" y1="${yn}" y2="${yn}" stroke="${bad}" stroke-width="2"/>
+        <text x="${X0(38)}" y="${yn - 4}" font-size="10" text-anchor="end" style="fill:${bad}">now · step 77</text>`;
+  // legend
+  s += `<g font-size="9.5" transform="translate(42,440)">
+    <line x1="0" x2="16" y1="0" y2="0" stroke="${cI}" stroke-width="2"/><text x="20" y="3">I</text>
+    <line x1="40" x2="56" y1="0" y2="0" stroke="${cR}" stroke-width="2"/><text x="60" y="3">R</text>
+    <line x1="80" x2="96" y1="0" y2="0" stroke="${cW}" stroke-width="2"/><text x="100" y="3">W</text>
+    <line x1="120" x2="136" y1="0" y2="0" stroke="${cF}" stroke-width="2"/><text x="140" y="3">F</text>
+    <rect x="165" y="-6" width="12" height="10" fill="${A_}"/><text x="181" y="3">part of A</text>
+    <rect x="230" y="-6" width="12" height="10" fill="${B_}"/><rect x="230" y="-6" width="12" height="10" fill="url(#${hid})"/><text x="246" y="3">copy of B</text>
+    <text x="0" y="18" style="fill:${dim}">grey: compressed stretch · SStr strips at start, after the copy, and at the end</text></g></svg>`;
+  el.innerHTML = s;
+}
+
+function condGrid(tbl) {
+  const r = mkrnd(11); const d = ['0', '1', '2']; const pairs = []; for (const a of d) for (const b of d) pairs.push(a + b);
+  const ok = css(tbl, '--ok'), bg = css(tbl, '--bg');
+  let h = '<tr><th></th>' + pairs.map(p => `<th>W${p[0]}F${p[1]}</th>`).join('') + '</tr>';
+  for (const ir of pairs) {
+    h += `<tr><th>I${ir[0]}R${ir[1]}</th>`;
+    for (const wf of pairs) {
+      const v = Math.max(0, Math.min(1, 0.55 + 0.25 * Math.sin(+ir * 0.9 + +wf * 0.4) - 0.3 * (ir[1] === '0') + 0.2 * (r() - 0.5)));
+      const sel = ir === '22' && wf === '22';
+      h += `<td class="${sel ? 'selc' : ''}" title="I${ir[0]}R${ir[1]}W${wf[0]}F${wf[1]}" style="background:color-mix(in srgb, ${ok} ${Math.round(v * 100)}%, ${bg})"></td>`;
+    }
+    h += '</tr>';
+  }
+  tbl.innerHTML = h + `<tr><td colspan="10" style="border:0; padding-top:4px; width:auto; height:auto; font-size:10px; color:${css(tbl, '--dim')}">fraction of 40 seeds alive at the end: 0 <span class="legend-sw" style="background:${bg};border:1px solid ${css(tbl, '--line')}"></span> → 1 <span class="legend-sw" style="background:${ok}"></span></td></tr>`;
+}
+
+function facets(el) {
+  const fg = css(el, '--dim'); let h = '';
+  for (let k = 0; k < 8; k++) h += `<div><div class="ft">seed ${18018 + 1001 * k}</div><canvas width="170" height="92"></canvas></div>`;
+  el.innerHTML = h;
+  el.querySelectorAll('canvas').forEach((c, k) => {
+    const g = c.getContext('2d'), r = mkrnd(100 + k), n = 40;
+    const raw = [...Array(n)].map((_, t) => { const ph = Math.sin(t / (4 + k % 3) + k);
+      return [Math.max(0, 0.5 + 0.4 * ph + 0.1 * r()), 0.6 + 0.2 * r(), Math.max(0, 0.2 * Math.sin(t / 6 + k * 2)) + 0.05 * r(), 0.3 + 0.1 * r()]; });
+    const Xs = t => 2 + t * (c.width - 4) / (n - 1), Ys = v => c.height - 2 - v / 2.2 * (c.height - 6);
+    for (let j = 3; j >= 0; j--) { g.beginPath();
+      for (let t = 0; t < n; t++) { const top = raw[t].slice(0, j + 1).reduce((a, b) => a + b); t ? g.lineTo(Xs(t), Ys(top)) : g.moveTo(Xs(t), Ys(top)); }
+      g.lineTo(Xs(n - 1), Ys(0)); g.lineTo(Xs(0), Ys(0)); g.closePath(); g.fillStyle = [PAL[0], PAL[3], PAL[2], PAL[1]][j]; g.fill(); }
+    g.strokeStyle = fg; g.strokeRect(0.5, 0.5, c.width - 1, c.height - 1);
+  });
+}
+
+function gridc(c) {
+  const g = c.getContext('2d'), r = mkrnd(7); g.fillStyle = css(c, '--canvas'); g.fillRect(0, 0, c.width, c.height);
+  const nx = 125, ny = 100, w = c.width / nx, h = c.height / ny;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const blob = Math.sin(i / 9) + Math.cos(j / 7) + Math.sin((i + j) / 13);
+    if (r() < 0.32 + 0.12 * blob) { const k = Math.floor(((blob + 3) / 6) * 4 + r() * 1.6) % 5;
+      g.globalAlpha = r() < 0.3 ? 1 : 0.5; g.fillStyle = PAL[k]; g.fillRect(i * w, j * h, w, h); } }
+  g.globalAlpha = 1; g.strokeStyle = css(c, '--fg'); g.strokeRect(61 * w - 2, 48 * h - 2, w + 4, h + 4);
+}
+const MECH = ['founder: copy B onto A, cleave', 'copy onto itself, then copy', 'copied, never copies', 'shed a fragment', 'no reaction'];
+function census(c) {
+  const g = c.getContext('2d'), r = mkrnd(5), n = 21;
+  const raw = [...Array(n)].map((_, t) => [Math.max(0.05, 1 - t / 14), Math.min(0.5, t / 20 + 0.02 * r()),
+    0.05 + 0.25 * Math.max(0, Math.sin(t / 3.3)), 0.04 + 0.05 * r(), 0.05 + 0.05 * r()]);
+  const share = raw.map(x => { const s = x.reduce((a, b) => a + b); return x.map(v => v / s); });
+  const X = t => 30 + t * (c.width - 40) / (n - 1), Y = v => 8 + (1 - v) * (c.height - 30);
+  for (let k = MECH.length - 1; k >= 0; k--) { g.beginPath();
+    for (let t = 0; t < n; t++) { const top = share[t].slice(0, k + 1).reduce((a, b) => a + b); t ? g.lineTo(X(t), Y(top)) : g.moveTo(X(t), Y(top)); }
+    g.lineTo(X(n - 1), Y(0)); g.lineTo(X(0), Y(0)); g.closePath(); g.fillStyle = [PAL[2], PAL[0], PAL[1], PAL[3], PAL[4]][k]; g.fill(); }
+  g.fillStyle = css(c, '--dim'); g.font = '10px system-ui';
+  g.fillText('0', 26, c.height - 8); g.fillText('400k steps', c.width - 60, c.height - 8); g.fillText('share', 0, 14);
+  c.parentNode.querySelector('.censusleg').innerHTML = MECH.map((m, k) => `<span class="legend-sw" style="background:${[PAL[2], PAL[0], PAL[1], PAL[3], PAL[4]][k]}"></span>${m}`).join(' &nbsp; ');
+}
+function pop(c) {
+  const g = c.getContext('2d'), r = mkrnd(9), n = 200;
+  const ser = [0, 1, 2, 3].map(k => [...Array(n)].map((_, t) => {
+    const base = k === 2 ? 0.9 * Math.exp(-t / 50) + 0.1 : k === 0 ? 0.6 * (1 - Math.exp(-t / 60)) : k === 1 ? 0.35 * Math.max(0, Math.sin(t / 22)) * (t > 50) : 0.15 * (t > 90);
+    return base + 0.03 * r(); }));
+  g.strokeStyle = css(c, '--line'); g.strokeRect(0.5, 0.5, c.width - 1, c.height - 1);
+  ser.forEach((sr, k) => { g.beginPath(); sr.forEach((v, t) => { const x = 4 + t * (c.width - 8) / (n - 1), y = c.height - 6 - v * (c.height - 14);
+    t ? g.lineTo(x, y) : g.moveTo(x, y); }); g.strokeStyle = PAL[k]; g.lineWidth = 1.5; g.stroke(); });
+  g.fillStyle = css(c, '--dim'); g.font = '10px system-ui'; g.fillText('count by species · 0 to 412k steps', 8, 12);
+}
+
+// make a light copy of every mockup, label both, then draw
+document.querySelectorAll('figure.mockfig').forEach(f => {
+  const dark = f.querySelector('.ide'); const light = dark.cloneNode(true); light.classList.add('light');
+  const ld = document.createElement('div'); ld.className = 'themelab theme-dark'; ld.textContent = 'Dark theme · PNG: ' ;
+  const ll = document.createElement('div'); ll.className = 'themelab theme-light'; ll.textContent = 'Light theme · PNG: ';
+  const a1 = document.createElement('a'); a1.href = f.id + '_dark.png'; a1.textContent = f.id + '_dark.png'; ld.appendChild(a1);
+  const a2 = document.createElement('a'); a2.href = f.id + '_light.png'; a2.textContent = f.id + '_light.png'; ll.appendChild(a2);
+  const wl = document.createElement('div'); wl.className = 'theme-light'; wl.appendChild(light);
+  const wd = document.createElement('div'); wd.className = 'theme-dark';
+  dark.replaceWith(wd); wd.appendChild(dark);
+  f.insertBefore(ll, wd); f.insertBefore(wl, wd); f.insertBefore(ld, wd);
+});
+document.querySelectorAll('.dbgrows').forEach(drawDbg);
+document.querySelectorAll('.ztrack').forEach(drawTrack);
+document.querySelectorAll('.condgrid').forEach(condGrid);
+document.querySelectorAll('.chartfacets').forEach(facets);
+document.querySelectorAll('canvas.gridc').forEach(gridc);
+document.querySelectorAll('canvas.census').forEach(census);
+document.querySelectorAll('canvas.pop').forEach(pop);
+document.querySelectorAll('input[name=th]').forEach(i => i.addEventListener('change', () => {
+  document.body.classList.toggle('hide-dark', i.value === 'light' && i.checked);
+  document.body.classList.toggle('hide-light', i.value === 'dark' && i.checked);
+}));
+// ?solo=m4&theme=light shows one mockup alone (used to make the PNG copies)
+const q = new URLSearchParams(location.search), solo = q.get('solo');
+if (solo) { const f = document.getElementById(solo); document.body.classList.add('solo', q.get('theme') === 'light' ? 'hide-dark' : 'hide-light');
+  document.querySelector('main').prepend(f); f.classList.add('solo-keep'); }
+</script>
+</main>
+</body>
+</html>
