@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDE Step 5: linking ZymeSpec, ZymePlan and ZymeCode</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>
+  .meta { font-size: 0.9rem; opacity: 0.85; }
+  .go { font-size: 1.15rem; margin: 1rem 0 1.4rem; }
+  .go a { font-weight: 600; }
+  figure.shot { margin: 1rem 0 2.2rem; }
+  figure.shot img { max-width: 100%; border: 1px solid #8885; border-radius: 6px; }
+  figure.shot figcaption { font-size: 0.9rem; margin-top: 0.4rem; max-width: 62rem; }
+  pre.zs { font: 0.88rem/1.45 ui-monospace, "IBM Plex Mono", monospace; padding: 0.7rem 1rem; border: 1px solid #8885;
+           border-radius: 6px; overflow-x: auto; max-width: 62rem; }
+  section p, section li { max-width: 62rem; }
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a> ·
+<a href="../2026-12-30-stringmol-ide-step4/">IDE Step 4</a></p>
+<h1>IDE Step 5: linking ZymeSpec, ZymePlan and ZymeCode</h1>
+<p class="meta">Asked by Susan Stepney, 30 Dec 2026, in the topic “Stringmol IDE”. <b>Language design and a software
+build.</b> The checker results are <b>exploratory</b>: none of them is a Tango confirmatory result. Sources, all in the
+tango-claude project: the IDE <code>analyses/web/stringmol-ide/</code>; the editors <code>analyses/web/zymespec-editor/</code>
+and <code>analyses/web/zymeplan-editor/</code>; the ZymeSpec checker <code>analyses/zymespec_ide4.py</code>; the
+examples <code>analyses/zp15_examples_src.txt</code> and <code>analyses/zymespec_defs.txt</code>; builds
+<code>analyses/zp16_build_editor.py</code> and <code>analyses/ide4_build.py</code>; tests <code>analyses/zs4_test.py</code>
+(27/27) and <code>analyses/zp21_test.py</code> (41/41 compiled plans in smol-react). Page source:
+<code>analyses/ide5/index.html</code>.</p>
+
+<p class="go">Open the IDE: <a href="../stringmol-ide/">davidmold.github.io/smol/tango-qa/stringmol-ide/</a>
+(if an old layout is remembered, Settings → Reset local changes)</p>
+
+<h2>The request</h2>
+<blockquote><p>Step IDE 5: tweaks</p>
+<p>Open qs: 1. Name clashes -- for now, point out there is a name clash, and let the user change the name of their own
+plan to remove the ambiguity. Keep this as a question for potential later change 2. link back -- Yes, have links in
+both directions: ZymeSpec &lt;-&gt; ZymePlan &lt;-&gt; ZymeCode 1. currently, the link from ZymeSpec to ZymePlan is
+buried at the bottom of the Refinement tab pane. Move it to a higher level tab, after Refinement 2. currently, ZymePlan
+has a tab saying ZymeCode -- this does not link to the ZymeCode (reaction applet) pane -- design a more uniform way of
+moving between Spec/Plan/Code views 3. String structure -- give an example of what you mean here -- what is the
+issue/proposed solution? 4. bound -- yes, 3, 3-5 is a good default -- leave as is for now, but include making it a
+setting in your list of potential changes 5. conv laws -- if these came from your work, change them -- we will be doing
+a purge/simplification/recasting/renaming of all the definitions and laws at some stage</p>
+<p>Also: 6. in each project directory on the left pane: design a clearer separation into specs/plans/codes, eg as
+subdirectories of specs, plans etc, so that clicking on the directory-like name opens the relevant component screen --
+or some other, equivalent, way of more easily navigating between components without having to return to the Welcome
+screen 7. in ZymeSpec, if you load a spec, then click "Refinement" nothing happens -- it says "Put the cursor in a
+definition." -- you shouldn't need to do this -- it should work the way Problems and Typeset do. 8. Look at the
+ZymePlan for "parasite pair" with its table. […] Either change the example to be (more) like this, or explain why
+this doesn't work</p></blockquote>
+
+<section>
+<h2>What changed</h2>
+<ol>
+<li><b>Name clashes.</b> The first plan with the name is still used. If another file defines a plan or table with the
+same name and a <i>different specification</i>, the link's result could depend on which one is used, so the checker
+gives a warning: “rename your own plan”. If the two differ only in their later stages, the link's result is the same,
+so it gives a note instead. Identical copies get neither. This rule is labelled L4 in the book. It turned up one real
+case: the ZPA designs library has its own <code>copyoff</code>, with the same specification and different stages, so
+<i>copier</i> now shows a note. The library's deliberately broken examples (“with an error”) are no longer link
+targets in the IDE.</li>
+<li><b>Links both ways.</b>
+ <ul>
+ <li>The ZymeSpec editor has a new <b>Links</b> tab, after Refinement. For every chain with a link it shows the plan,
+ its file, its specification read as reactions, any clash, and two buttons: <i>open the plan</i> and <i>open its
+ ZymeCode</i>. The Refinement tab now just says “link … details in Links”.</li>
+ <li>The uniform way of moving between the layers is the IDE's <b>trail bar</b>, above every spec, plan and reaction:
+ <b>≜ ZymeSpec ▸ ✎ ZymePlan ▸ ⚗ ZymeCode</b> for the item at the cursor. It shows the specs whose chains link to this
+ plan, the plan, the plan's ZymeCode, and the reactions run from it. Each is a chip that opens it, so every layer can be
+ reached from every other.</li>
+ <li>The ZymePlan editor's ZymeCode tab now has a <i>react in the applet</i> button for each reaction. In the IDE it opens
+ a reaction tab that remembers its plan, so its trail leads back to the plan and the spec. On its own, the editor
+ opens the applet in a new window.</li>
+ </ul></li>
+<li><b>Strand structure</b>: see the next section.</li>
+<li><b>Bound</b>: unchanged. Making it a setting is on the list of possible changes below.</li>
+<li><b>conv laws.</b> These came from my work: the conv properties are from my orig 2222 property screen, where I wrote
+“implies repl2”. I added the missing premise. The laws are now <code>conv1(A ⋗ B) ∧ intact2(A ⋗ B) ⇒ repl2(A ⋗ B)</code>
+and <code>conv2(A ⋗ B) ∧ intact1(A ⋗ B) ⇒ repl1(A ⋗ B)</code>. Of the library's 10 laws, 9 now hold within the bound
+and 1 can't be checked (it uses lengths). One more thing for the purge: <code>autocat</code> (line 93 of
+<code>zymespec_defs.txt</code>) has a name, T, that its where-clause doesn't bind (S4). That was already there.</li>
+<li><b>Explorer folders.</b> Each project now has <b>specs</b>, <b>plans</b> and <b>code</b> folders. Code holds strands
+(.zmol), reactions in vitro (.zrx) and arenas in vivo (.zexp). Clicking a folder's name opens its component on the
+file you last used in it, or the first file, or a new spec or plan if the folder is empty. The arrow still shows or
+hides the files. Mockups are in their own folder.</li>
+<li><b>Refinement tab.</b> It now works like Problems and Typeset: it shows every chain in the spec. The chain the
+cursor is in comes first, marked “the cursor is here”.</li>
+<li><b>The parasite pair</b>: changed to your form (see below).</li>
+</ol>
+<p>The book has been updated to match (draft 0.3): the parasite table in Chapters 1 to 3 and its figure, rule L4, and
+the laws.</p>
+</section>
+
+<section>
+<h2>Item 8: the parasite pair</h2>
+<p>Your form works almost as written. A table entry can be a use, and ZP15 already accepted that, so the example is
+now:</p>
+<pre class="zs">virulent(Y, X) ≜
+  { Y , X_1+X_2 }
+  { Y , X_1 , X_2 }
+⊑ { Y , X_1+X_2 }
+  toggle F
+  F -> X_1.end
+  cleave
+  { Y , X_1 , X_2 }
+
+table parasite
+  P16 ⋗ PAR ≜ copyoff(A, B)
+  PAR ⋗ P16 ≜ virulent(A, B)
+end</pre>
+<p><code>replicase</code> is gone, and <code>virulent</code> has parameters, like <code>copyoff</code>. It compiles to
+exactly the same strands as before, and both reactions behave as planned: P16 ⋗ PAR in 80 steps and PAR ⋗ P16 in 16.</p>
+<p>The one part that doesn't work is writing the entries as <code>A ⋗ B</code> and <code>B ⋗ A</code>. A table's strand
+names are the network's strands, P16 and PAR. Inside each entry, A and B mean <i>that reaction's</i> strand A and
+strand B, and they swap between entries. In <code>B ⋗ A ≜ virulent(A, B)</code>, the A on the right would be the
+table's B, so the same letter would name different strands on the two sides of ≜. That is why rule T3 forbids A and B
+as table names.</p>
+<p>A small possible change would let entries use the table's own names, <code>PAR ⋗ P16 ≜ virulent(PAR, P16)</code>,
+which reads more directly. ZP15 rejects that at the moment (“argument PAR is not a strand here (A, B)”). Changing it
+would mean reopening the frozen ZymePlan, so it is on the list below.</p>
+</section>
+
+<section>
+<h2>Item 3: strand structure, with an example</h2>
+<p><b>The issue.</b> Some library properties talk about what a strand is made of. For example:</p>
+<pre class="zs">cleave1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A′ ≠ ⊥ ∧ ∃C ∈ L: A = A′·C ∨ A = C·A′</pre>
+<p>This says A is cut in two: one piece stays, and the other is released. The bounded checker treats every strand as a
+name with no inside. It knows whether two strands are equal, but not whether A is A′ followed by C. So any stage that
+uses <code>·</code>, <code>⊏</code> or <code>|X|</code> is reported as <i>not checked</i>. That covers cleave1, cleave2,
+chimera, overrun2, rotate1, trunc1 and synth. A chain like <code>shedder ≜ cleave1(A ⋗ B) ⊑ A ⋗ B → [A′, B] + [C]
+where A = A′·C</code> can't be checked at all. The checker can only say that the plan link's outcome has the right shape.</p>
+<p><b>The proposed solution.</b> Give each strand in the bounded model a structure: a short word over a few abstract
+subunits. For example, each parameter is a word of 1 to 3 subunits, new strands are words over the same subunits, and
+⊥ is the empty word. Then <code>A′·C</code>, <code>⊏</code> and <code>|X|</code> can be computed, and these stages
+are checked within a stated bound, just as the others are. These are the same subunits ZymePlan already uses. A link
+could therefore take its structure from the plan's schemas: virulent's <code>{ Y , X_1+X_2 } → { Y , X_1 , X_2 }</code>
+shows directly that X = X₁·X₂.</p>
+<p><b>The cost.</b> The number of models grows quickly with word length, so this would be a setting, off by default, or
+used only for stages that need it.</p>
+</section>
+
+<section>
+<h2>Possible later changes (kept as questions)</h2>
+<ul>
+<li>Name clashes: let a link name its file, or qualify a plan name by library (item 1).</li>
+<li>Make the checking bound a setting (default 3 new strands, 3 to 5 released strands) (item 4).</li>
+<li>Check strand structure with words over abstract subunits, perhaps taken from the linked plan (item 3).</li>
+<li>Let table entries use the table's own strand names as arguments (item 8; this reopens ZP15).</li>
+<li>A terminology sweep of the checkers' messages. The editors' text now says schema, subunit and strand, but some
+messages from the frozen ZymePlan checker and the compiler still say “SStr line” and “atom”.</li>
+</ul>
+</section>
+
+<section>
+<h2>Screenshots</h2>
+<figure class="shot"><img src="s3_spec_links.jpg" alt="The IDE with replicator.zspec, its Links tab and the trail bar">
+<figcaption>A spec with its trail bar (ZymeSpec copier ▸ ZymePlan copyoff ▸ ZymeCode) and the new Links tab. The
+Explorer shows the specs, plans and code folders.</figcaption></figure>
+<figure class="shot"><img src="s2_plan_trail.jpg" alt="A plan with the spec that links to it in its trail bar">
+<figcaption>A plan, my-founder.zplan. The trail bar's ZymeSpec chip is the chain that links to it (founder-spec in
+replicator.zspec): the link back.</figcaption></figure>
+<figure class="shot"><img src="s1_reaction_trail.jpg" alt="A reaction opened from the ZymeCode tab, with its trail">
+<figcaption>The reaction Y ⋗ X, opened with the ZymeCode tab's <i>react in the applet</i> button. Its trail leads back
+to the plan copyoff and to the spec copier.</figcaption></figure>
+</section>
+</main>
+</body>
+</html>

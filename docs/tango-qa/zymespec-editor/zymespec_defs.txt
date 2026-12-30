@@ -66,8 +66,8 @@ cleave1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A′ ≠ ⊥ ∧ ∃C �
 cleave2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where B′ ≠ ⊥ ∧ ∃C ∈ L: B = B′·C ∨ B = C·B′
 conv1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ A′ = B
 conv2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ B′ = A
-conv1(A ⋗ B) ⇒ repl2(A ⋗ B)
-conv2(A ⋗ B) ⇒ repl1(A ⋗ B)
+conv1(A ⋗ B) ∧ intact2(A ⋗ B) ⇒ repl2(A ⋗ B)     -- B survives unchanged, so there is one more B
+conv2(A ⋗ B) ∧ intact1(A ⋗ B) ⇒ repl1(A ⋗ B)     -- A survives unchanged, so there is one more A
 chimera(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L_new: ∃U, V: U ≠ ε ∧ V ≠ ε ∧ C = U·V ∧ \
     ((U ⊏ A ∧ V ⊏ B) ∨ (U ⊏ B ∧ V ⊏ A))
 chimera2(A, B) ≜ chimera(A ⋗ B) ∨ chimera(B ⋗ A)             -- renamed: one pname, one shape

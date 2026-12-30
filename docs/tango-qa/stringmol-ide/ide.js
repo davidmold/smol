@@ -1,4 +1,6 @@
-// Stringmol IDE shell (IDE Steps 3 and 4, Susan Stepney, 30 Dec 2026; design work, not a result).
+// Stringmol IDE shell (IDE Steps 3 to 5, Susan Stepney, 30 Dec 2026; design work, not a result).
+// IDE Step 5 adds the trail bar (ZymeSpec ▸ ZymePlan ▸ ZymeCode for the item at the cursor, with links both ways),
+// and splits each project in the Explorer into specs, plans and code folders that open their component.
 // IDE Step 4 adds the ZymeSpec editor (../zymespec-editor/): .zspec files open in it, with the project's spec
 // libraries and plans as its context, so refinement chains can use library properties and link to plans.
 // The shell: projects and libraries, an explorer, tabs, panels, a command palette and light/dark themes. Three
@@ -17,7 +19,7 @@ const ICON = { zspec: "≜", zplan: "✎", zmol: "⧉", zrx: "⚗", zexp: "▦",
 let WS = null;                                   // the workspace: workspace.json plus the local changes in `store`
 let FILES = new Map();                           // uid -> file
 let store = { saved: {}, created: [], imports: {}, tabs: [], active: null, theme: "system", act: "explorer",
-              open: {}, project: null, side: true, panel: true, ptab: "output", pins: {} };
+              open: {}, project: null, side: true, panel: true, ptab: "output", pins: {}, last: {} };
 const tabs = [];                                 // open tabs: {id, uid, kind, mock, title}
 let activeTab = null;
 const log = [];
@@ -116,7 +118,12 @@ function waitEd(E) {
   const api = apiOf(E);
   if (!api) { setTimeout(() => waitEd(E), 200); return; }
   api.onChange = () => edChanged(E);
-  if (E === SE) { api.onOpenPlan = openPlanFromSpec; api.onChecked = () => { renderPanel(); renderStatus(); }; }
+  if (E === SE) { api.onOpenPlan = openPlanFromSpec; api.onOpenCode = (name, def) => goCode(PLANFILES[name], def);
+    api.onChecked = () => { renderPanel(); renderStatus(); }; }
+  if (E === ED) api.onReact = (o) => {
+    const f = FILES.get(ED.cur);
+    openReaction({ a: o.a, b: o.b, name: `${o.name} ${o.entry}`, from: f ? f.path : "plan", plan_uid: ED.cur, def: o.name });
+  };
   if (E.pending) { const u = E.pending; E.pending = null; loadInto(E, u); }
   const tick = () => { if (api.ready()) { say(`${E.label.replace(" editor", "")} checker ready.`); renderStatus(); renderPanel(); } else setTimeout(tick, 500); };
   tick();
@@ -171,7 +178,8 @@ function specContext(f) {
   const imported = p.imports.map(lib).filter(Boolean);
   const text = (g) => (EDS[g.kind] && EDS[g.kind].buf[g.uid] !== undefined ? EDS[g.kind].buf[g.uid] : fileText(g));
   const libs = imported.flatMap((l) => l.files.filter((g) => g.kind === "zspec")).concat(p.files.filter((g) => g.kind === "zspec" && (!f || g.uid !== f.uid)));
-  const plans = p.files.filter((g) => g.kind === "zplan").concat(imported.flatMap((l) => l.files.filter((g) => g.kind === "zplan")));
+  // the library's deliberately broken examples ("with an error") are not link targets (IDE Step 5)
+  const plans = p.files.filter((g) => g.kind === "zplan").concat(imported.flatMap((l) => l.files.filter((g) => g.kind === "zplan" && g.group !== "with an error")));
   PLANFILES = {};
   const named = plans.map((g) => { const name = g.lib ? `${lib(g.lib).title}/${g.path}` : g.path; PLANFILES[name] = g.uid; return { name, text: text(g) }; });
   return { lib: libs.map(text), plans: named };
@@ -179,16 +187,135 @@ function specContext(f) {
 function openPlanFromSpec(name, def) {
   const uid = PLANFILES[name];
   if (!uid) { say(`The plan file ${esc(name)} is not in this project or its imports.`, "warn"); return; }
+  goPlan(uid, def);
+}
+// Open a plan file at a definition (and, for goCode, show its ZymeCode tab), once the editor has the file.
+function goPlan(uid, def, then) {
+  if (!uid || !FILES.has(uid)) { say(`No such plan file.`, "warn"); return; }
   openFile(uid);
   const go = (k) => {
     const api = edApi();
-    if (!api || !api.ready() || ED.cur !== uid) { if (k < 100) setTimeout(() => go(k + 1), 200); return; }
-    const lines = api.getText().split("\n");
-    const re = new RegExp(`^(?:table\\s+)?${def.replace(/[-]/g, "\\-")}\\b`);
-    const n = lines.findIndex((l) => re.test(l));
-    if (n >= 0) api.gotoLine(n + 1);
+    if (!api || !api.ready() || ED.cur !== uid) { if (k < 150) setTimeout(() => go(k + 1), 200); return; }
+    if (def) {
+      const lines = api.getText().split("\n");
+      const re = new RegExp(`^(?:table\\s+)?${def.replace(/[-]/g, "\\-")}\\b`);
+      const n = lines.findIndex((l) => re.test(l));
+      if (n >= 0) api.gotoLine(n + 1);
+    }
+    if (then) then(api);
   };
   go(0);
+}
+function goCode(uid, def) {
+  if (!uid) { say("The plan this links to is not in this project or its imports.", "warn"); return; }
+  goPlan(uid, def, (api) => { api.showTab("zymecode"); say(`ZymeCode of <b>${esc(def)}</b>: the ZymePlan editor's ZymeCode tab. Its <i>react in the applet</i> buttons open each reaction.`); });
+}
+function goSpec(uid, line) {
+  openFile(uid);
+  const go = (k) => {
+    const api = apiOf(SE);
+    if (!api || !api.ready() || SE.cur !== uid) { if (k < 150) setTimeout(() => go(k + 1), 200); return; }
+    if (line) api.gotoLine(line);
+  };
+  go(0);
+}
+
+// ---------- IDE Step 5: the trail bar. For the item at the cursor (a spec's chain, a plan's definition, a reaction),
+// the specs that link to it, its plan and its code, each a chip that opens it. The layers are ZymeSpec (what),
+// ZymePlan (how) and ZymeCode (the strands, and the reactions and arenas run from them).
+const LAYER = { zspec: "spec", zplan: "plan", zmol: "code", zrx: "code", zexp: "code" };
+function filesInScope(p, kind) {
+  return p.files.filter((g) => g.kind === kind).concat(p.imports.map(lib).filter(Boolean).flatMap((l) => l.files.filter((g) => g.kind === kind)));
+}
+function bufText(g) { return EDS[g.kind] && EDS[g.kind].buf[g.uid] !== undefined ? EDS[g.kind].buf[g.uid] : fileText(g); }
+// specs whose chains end in "⊑ plan def(…)" or "⊑ plan table def(…)": [{uid, path, chain, line}]
+function specsLinking(p, def) {
+  if (!def) return [];
+  const out = [], re = new RegExp(`\\bplan\\s+(?:table\\s+)?${def.replace(/[-]/g, "\\-")}\\b`);
+  for (const g of filesInScope(p, "zspec")) {
+    const lines = bufText(g).split("\n");
+    let chain = null, cline = 0;
+    lines.forEach((l, i) => {
+      const m = l.match(/^([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\s*\([^)]*\)\s*≜/);
+      if (m) { chain = m[1]; cline = i + 1; }
+      if (re.test(l.replace(/--.*$/, "")) && chain && !out.some((o) => o.uid === g.uid && o.chain === chain)) out.push({ uid: g.uid, path: g.path, chain, line: cline, lib: g.lib });
+    });
+  }
+  return out;
+}
+function reactionsOf(p, planUid, def) { return p.files.filter((g) => (g.kind === "zrx" || g.kind === "zexp") && g.plan_uid === planUid && (!def || g.def === def)); }
+function trailModel(t) {
+  const f = t.uid ? FILES.get(t.uid) : null, p = f && f.pid ? proj(f.pid) : curProject(), layer = LAYER[t.kind];
+  const m = { here: layer, spec: [], plan: null, code: [], hint: {} };
+  const short = (g) => g.lib ? `${lib(g.lib).title}/${g.path}` : g.path;
+  if (t.kind === "zspec") {
+    const api = apiOf(SE), def = api && api.ready() ? api.definitionAtCursor() : null, res = api && api.ready() ? api.results() : null;
+    m.spec.push({ label: def ? `${def} · ${f.path}` : f.path, cur: true });
+    const ch = res && res.chains ? res.chains.find((c) => c.name === def) : null, link = ch ? ch.stages.find((s) => s.kind === "plan") : null;
+    if (link && link.file && PLANFILES[link.file]) {
+      m.plan = { label: `${link.plan} · ${link.file}`, uid: PLANFILES[link.file], def: link.plan };
+      m.code.push({ label: `ZymeCode of ${link.plan}`, code: m.plan.uid, def: link.plan });
+      for (const r of reactionsOf(p, m.plan.uid, link.plan)) m.code.push({ label: r.path, uid: r.uid });
+    } else m.hint.plan = def ? (link ? `link to ${link.plan}: not found` : "no link yet: end the chain with ⊑ plan name(…)") : "put the cursor in a chain";
+  } else if (t.kind === "zplan") {
+    const api = edApi(), def = api && api.ready() ? api.definitionAtCursor() : null;
+    for (const sp of specsLinking(p, def)) m.spec.push({ label: `${sp.chain} · ${sp.lib ? lib(sp.lib).title + "/" : ""}${sp.path}`, spec: sp.uid, line: sp.line });
+    if (!m.spec.length) m.hint.spec = def ? `no spec links to ${def}` : "";
+    m.plan = { label: def ? `${def} · ${short(f)}` : short(f), cur: true };
+    if (def) m.code.push({ label: `ZymeCode of ${def}`, code: t.uid, def });
+    for (const r of reactionsOf(p, t.uid, def)) m.code.push({ label: r.path, uid: r.uid });
+  } else if (layer === "code") {
+    if (f.plan_uid && FILES.has(f.plan_uid)) {
+      const pf = FILES.get(f.plan_uid);
+      m.plan = { label: `${f.def} · ${short(pf)}`, uid: f.plan_uid, def: f.def };
+      for (const sp of specsLinking(p, f.def)) m.spec.push({ label: `${sp.chain} · ${sp.path}`, spec: sp.uid, line: sp.line });
+      m.code.push({ label: `ZymeCode of ${f.def}`, code: f.plan_uid, def: f.def });
+    } else m.hint.plan = f.kind === "zmol" ? "a molecule set (strands): no single plan" : "not made from a plan";
+    if (!m.spec.length) m.hint.spec = m.plan ? `no spec links to ${f.def}` : "";
+    m.code.push({ label: f.path, cur: true });
+  }
+  return m;
+}
+let trailHtml = "";
+function renderTrail() {
+  const t = tabs.find((x) => x.id === activeTab), bar = $("trail");
+  if (!t || !LAYER[t.kind]) { bar.hidden = true; trailHtml = ""; return; }
+  const m = trailModel(t);
+  const chip = (c) => `<span class="chip${c.cur ? " cur" : ""}"` + (c.uid ? ` data-go="${esc(c.uid)}"` : "") + (c.def ? ` data-def="${esc(c.def)}"` : "") +
+    (c.code ? ` data-code="${esc(c.code)}"` : "") + (c.spec ? ` data-spec="${esc(c.spec)}" data-line="${c.line || ""}"` : "") + `>${esc(c.label)}</span>`;
+  const seg = (key, name, icon, list, hint) => `<span class="seg${m.here === key ? " here" : ""}"><span class="lay">${icon} ${name}</span>` +
+    (list.length ? list.map(chip).join("") : `<span class="none">${esc(hint || "—")}</span>`) + `</span>`;
+  const h = seg("spec", "ZymeSpec", ICON.zspec, m.spec, m.hint.spec) + `<span class="sep">▸</span>` +
+    seg("plan", "ZymePlan", ICON.zplan, m.plan ? [m.plan] : [], m.hint.plan) + `<span class="sep">▸</span>` +
+    seg("code", "ZymeCode", ICON.zrx, m.code, "compile the plan (its ZymeCode tab)");
+  bar.hidden = false;
+  if (h !== trailHtml) { bar.innerHTML = h; trailHtml = h; }
+}
+function trailClick(e) {
+  const c = e.target.closest(".chip"); if (!c || c.classList.contains("cur")) return;
+  if (c.dataset.code) goCode(c.dataset.code, c.dataset.def);
+  else if (c.dataset.spec) goSpec(c.dataset.spec, +c.dataset.line);
+  else if (c.dataset.go && c.dataset.def && FILES.get(c.dataset.go).kind === "zplan") goPlan(c.dataset.go, c.dataset.def);
+  else if (c.dataset.go) openFile(c.dataset.go);
+}
+
+// ---------- IDE Step 5: the Explorer's folders. Clicking a folder opens its component on the file last used there
+// (or the first one, or a new spec or plan).
+const FOLDERS = [
+  { id: "spec", name: "specs", comp: "ZymeSpec editor", ic: ICON.zspec, kinds: ["zspec"] },
+  { id: "plan", name: "plans", comp: "ZymePlan editor", ic: ICON.zplan, kinds: ["zplan"] },
+  { id: "code", name: "code", comp: "ZymeCode: strands (⧉), reactions in vitro (⚗) and arenas in vivo (▦)", ic: ICON.zrx, kinds: ["zmol", "zrx", "zexp"] },
+  { id: "mock", name: "mockups", comp: "illustrative mockups", ic: ICON.mock, kinds: ["mock"] },
+];
+function openLayer(pid, layer) {
+  const p = proj(pid), F = FOLDERS.find((x) => x.id === layer);
+  store.project = pid;
+  const last = store.last[`${pid}:${layer}`];
+  if (last && FILES.has(last)) { openFile(last); return; }
+  const files = p.files.filter((g) => F.kinds.includes(g.kind)).sort((a, b) => F.kinds.indexOf(a.kind) - F.kinds.indexOf(b.kind));
+  if (files.length) { openFile(files[0].uid); return; }
+  if (layer === "spec") newSpec(); else if (layer === "plan") newPlan();
+  else say(`${esc(p.title)} has no ${esc(F.name)} yet.`, "warn");
 }
 
 // ---------- compiling from the editor: the plan → strands → applet / live loop
@@ -199,7 +326,7 @@ function compileHere() {
   if (!r) { say("Compile: put the cursor in a definition or a table.", "warn"); return; }
   if (!r.ok) { say(`Cannot compile: ${esc(r.error)}`, "bad"); return; }
   const mols = r.molecules, src = FILES.get(ED.cur);
-  compileHere.last = { mols, from: src ? src.path : "plan", name: api.definitionAtCursor() };
+  compileHere.last = { mols, from: src ? src.path : "plan", name: api.definitionAtCursor(), plan_uid: ED.cur };
   let h = `<b>Compiled ${esc(compileHere.last.name)}</b>: ` + Object.entries(mols).map(([m, s]) => `${esc(m)} = <span class="sq">${esc(s)}</span>`).join(" · ");
   h += `<div class="cmp">` + r.entries.map((e, i) => `<button class="btn" data-cmp="react" data-i="${i}">React ${esc(e.entry)} in the applet</button>`).join("") +
     Object.keys(mols).map((m) => `<button class="btn" data-cmp="live" data-m="${esc(m)}">Seed an arena with ${esc(m)}</button>`).join("") +
@@ -212,9 +339,9 @@ function compiledAction(b) {
   const L = compileHere.last; if (!L) return;
   if (b.dataset.cmp === "react") {
     const [x, y] = compileHere.entries[+b.dataset.i].entry.split(" ⋗ ").map((s) => s.trim());
-    openReaction({ a: L.mols[x], b: L.mols[y], name: `${L.name} ${x} ⋗ ${y}`, from: L.from });
+    openReaction({ a: L.mols[x], b: L.mols[y], name: `${L.name} ${x} ⋗ ${y}`, from: L.from, plan_uid: L.plan_uid, def: L.name });
   } else if (b.dataset.cmp === "live") {
-    openArena({ seq: L.mols[b.dataset.m], name: `${L.name}-${b.dataset.m}`, from: L.from });
+    openArena({ seq: L.mols[b.dataset.m], name: `${L.name}-${b.dataset.m}`, from: L.from, plan_uid: L.plan_uid, def: L.name });
   } else {
     const p = curProject(), path = "compiled.zmol", uid = `proj:${p.id}/${path}`;
     const old = FILES.get(uid), strands = old ? old.strands.slice() : [];
@@ -251,12 +378,14 @@ const APPLET_CSS = ".band.top>h1,.band.top>.sub{display:none}";
 const LIVE_CSS = "body>header{display:none}";
 function openReaction(o) {
   const p = curProject(), path = uniquePath(p.id, o.name.replace(/[^\w⋗ -]+/g, "").replace(/\s*⋗\s*/g, "⋗").replace(/\s+/g, "-") || "reaction", "zrx");
-  const uid = addLocal(p.id, { path, kind: "zrx", name: o.name, a: o.a, b: o.b, p: o.p || "2222", seed: 1, created: today(), from: o.from });
+  const uid = addLocal(p.id, { path, kind: "zrx", name: o.name, a: o.a, b: o.b, p: o.p || "2222", seed: 1, created: today(), from: o.from,
+    plan_uid: o.plan_uid, def: o.def });
   openFile(uid);
 }
 function openArena(o) {
   const p = curProject(), path = uniquePath(p.id, (o.name || "arena") + "-arena", "zexp");
-  const uid = addLocal(p.id, { path, kind: "zexp", name: o.name, live: Object.assign({}, LIVE_DEF, { seq: o.seq, f: 5 }), created: today(), from: o.from });
+  const uid = addLocal(p.id, { path, kind: "zexp", name: o.name, live: Object.assign({}, LIVE_DEF, { seq: o.seq, f: 5 }), created: today(), from: o.from,
+    plan_uid: o.plan_uid, def: o.def });
   openFile(uid);
 }
 
@@ -290,6 +419,7 @@ function showTab(id) {
   const v = viewFor(t);
   for (const el of document.querySelectorAll(".view")) el.classList.toggle("on", el === v);
   const f = t.uid ? FILES.get(t.uid) : null;
+  if (f && f.pid && LAYER[t.kind]) store.last[`${f.pid}:${LAYER[t.kind]}`] = t.uid;
   if (EDS[t.kind]) loadInto(EDS[t.kind], t.uid);
   else if (t.kind === "zmol") renderZmol(v, f);
   else if (t.kind === "zproj") renderProject(v, proj(f.pid));
@@ -297,6 +427,7 @@ function showTab(id) {
   else if (t.kind === "welcome") renderWelcome(v);
   else if (t.kind === "mock") renderMock(v, t.mock, f);
   renderTabs(); renderStatus(); renderPanel(); renderSide(); saveStore();
+  trailHtml = ""; renderTrail();
 }
 function closeTab(id, quiet) {
   const i = tabs.findIndex((t) => t.id === id); if (i < 0) return;
@@ -321,6 +452,7 @@ function renderTabs() {
 function treeItem(o) {
   return `<div class="ti${o.cls ? " " + o.cls : ""}${o.uid && o.uid === activeTab ? " sel" : ""}" style="padding-left:${0.3 + (o.depth || 0) * 0.95}rem"` +
     (o.uid ? ` data-uid="${esc(o.uid)}"` : "") + (o.tog ? ` data-tog="${esc(o.tog)}"` : "") + (o.mock ? ` data-mock="${esc(o.mock)}"` : "") +
+    (o.folder ? ` data-folder="${esc(o.folder)}"` : "") +
     ` title="${esc(o.tip || o.name)}"><span class="tw">${o.tog ? (store.open[o.tog] ? "▾" : "▸") : ""}</span>` +
     `<span class="ic">${o.ic || ""}</span><span class="nm">${esc(o.name)}</span>${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}</div>`;
 }
@@ -356,7 +488,17 @@ function renderSide() {
         const ik = key + ":imports";
         h += treeItem({ name: `imports (${p.imports.length})`, tog: ik, depth: 1, ic: "⇲", tip: "libraries this project imports: read-only" });
         if (store.open[ik]) for (const id of p.imports) { const l = lib(id); if (l) h += libItems(l, 2, ik + ":" + id, (store.pins[p.id] || {})[id]); }
-        h += fileItems(p.files, 1, false);
+        // IDE Step 5: specs, plans and code as folders; clicking a folder's name opens its component
+        for (const F of FOLDERS) {
+          const fs = p.files.filter((g) => F.kinds.includes(g.kind)), fk = `${key}:${F.id}`;
+          if (F.id === "mock" && !fs.length) continue;
+          if (store.open[fk] === undefined) store.open[fk] = F.id !== "mock";
+          h += treeItem({ name: F.name, tog: fk, depth: 1, ic: F.ic, cls: "folder", folder: `${p.id}|${F.id}`, tag: String(fs.length),
+            tip: `${F.name}: click to open the ${F.comp}; the arrow shows or hides the files` });
+          if (store.open[fk]) h += fileItems(fs, 2, false);
+        }
+        const rest = p.files.filter((g) => !FOLDERS.some((F) => F.kinds.includes(g.kind)));
+        if (rest.length) h += fileItems(rest, 1, false);
       }
     }
     h += `</div><h5>Libraries</h5><div class="tree">`;
@@ -419,6 +561,11 @@ function renderWelcome(v) {
   definitions, with three live components. IDE Step 4 adds a fourth, the ZymeSpec editor, where a specification is a
   chain of refinements that can end in a link to a ZymePlan plan. The rest of the IDE Step 2 design is shown as
   illustrative mockups, marked <span class="mk warn">◇</span> and with a yellow banner.</p>
+  <p>IDE Step 5 links the three layers. The <b>trail bar</b> above each spec, plan or reaction shows
+  <b>≜ ZymeSpec ▸ ✎ ZymePlan ▸ ⚗ ZymeCode</b> for the item at the cursor: the specs that link to it, its plan, and its
+  code (the plan's ZymeCode tab, and the reactions run from it). Each chip opens it. In the Explorer, each project has
+  <b>specs</b>, <b>plans</b> and <b>code</b> folders: clicking a folder's name opens its component on the file you
+  last used there.</p>
   <h2>Live components</h2><div class="cards">
    <div class="card" data-uid="proj:novel-networks/replicator.zspec"><b>≜ ZymeSpec editor</b><br><span class="dim">Specs open in it: refinement chains (⊑), checked by bounded model checking, using the project's spec libraries; a chain can end <i>⊑ plan name(…)</i>, checked against the project's plans.</span></div>
    <div class="card" data-uid="lib:zymeplan-examples/plans/founder.zplan"><b>✎ ZymePlan editor</b><br><span class="dim">Plans open in it; the checker feeds the Problems panel; <i>Compile</i> (Ctrl+Shift+B) sends strands to the applet or an arena.</span></div>
@@ -524,6 +671,7 @@ function renderPanel() {
   $("pbody").querySelectorAll("[data-line]").forEach((d) => d.addEventListener("click", () => { if (d.dataset.line && api) api.gotoLine(+d.dataset.line); }));
 }
 function renderStatus() {
+  renderTrail();
   const t = tabs.find((x) => x.id === activeTab), f = t && t.uid ? FILES.get(t.uid) : null, p = curProject();
   $("projname").textContent = p ? p.title : "";
   const what = !t ? "" : t.kind === "mock" ? `<span class="mockst">◇ mockup: ${esc(t.title)}</span>` :
@@ -638,11 +786,14 @@ function wire() {
       problems: () => { store.ptab = "problems"; showPanel(true); } })[cmd.dataset.cmd](); return; }
     const cb = e.target.closest("[data-cmp]"); if (cb) { compiledAction(cb); return; }
     const th = e.target.closest("[data-theme]"); if (th && th.closest("#side")) { setTheme(th.dataset.theme); return; }
+    const fo = e.target.closest("[data-folder]");
+    if (fo && !e.target.closest(".tw")) { const [pid, layer] = fo.dataset.folder.split("|"); openLayer(pid, layer); return; }
     const tog = e.target.closest("[data-tog]");
     if (tog && (e.target.closest(".tw") || !tog.dataset.uid)) { store.open[tog.dataset.tog] = !store.open[tog.dataset.tog]; saveStore(); renderSide(); return; }
     const u = e.target.closest("[data-uid]"); if (u) { e.preventDefault(); openFile(u.dataset.uid); return; }
     const m = e.target.closest("[data-mock]"); if (m && !e.target.closest(".mockbody")) { openFile(null, m.dataset.mock); return; }
   });
+  $("trail").addEventListener("click", trailClick);
   $("ptabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) { store.ptab = b.dataset.p; saveStore(); renderPanel(); } });
   $("panelclose").onclick = () => showPanel(false);
   $("palin").addEventListener("input", palFilter);

@@ -83,7 +83,7 @@
   \Large ZymeSpec, ZymePlan, ZymeCode and ZymeTrack:\\ specifying, designing, coding and tracing Stringmol reactions}
 \author{Draft prepared by Claude for the Stringmol group\\[0.5ex]
   \small (Susan Stepney, Simon Hickinbotham, David Mold)}
-\date{Draft 0.2, 30 December 2026}
+\date{Draft 0.3, 30 December 2026}
 
 \begin{document}
 \frontmatter
@@ -435,8 +435,16 @@ where $T_i$ is $S_i$ with its copy superscripts removed (a copy $P_2^{1}$ is the
 \end{conditions}
 
 The plans that a link can name come from a context. In the IDE, these are the project's \texttt{.zplan} files,
-then those of the libraries it imports. The first definition with the name is used, and the checker reports
-which file it came from.
+then those of the libraries it imports (not the libraries' deliberately broken examples). The first definition
+with the name is used, and the checker reports which file it came from.
+
+\begin{conditions}
+\item[L4] \emph{Name clash.} If another file in the context defines a plan or table with the same name and a
+  different specification, the link's result could depend on which is used: this is a warning, and the user should
+  rename their own plan (and the link) so the name is unique. If the other definition has the same specification
+  and differs only in its later stages, the link's result is the same, and this is a note. Identical copies are
+  neither.
+\end{conditions}
 
 \section{Checking within a bound}
 \label{zs:bound}
@@ -534,25 +542,26 @@ its host, to the \ZP{} reaction table of the parasite pair:
 \]
 Stage 2 chooses the $\pn{para2}$ branch, with the harm done when $P$ is strand A. Stage 3 names $R$'s reaction
 exactly, but leaves $P$'s open: $R$ changes, and no copy of $R$ is released. The link maps the table's strands to
-the parameters. Its entry $\mathit{P16} \bnd \mathit{PAR} \defs \pn{replicase}$ gives $R \bnd P \to [R, P, P]$,
-and its entry $\mathit{PAR} \bnd \mathit{P16} \defs \pn{virulent}$ gives $P \bnd R \to [P, N_1, N_2]$, with new
+the parameters. Its entry $\mathit{P16} \bnd \mathit{PAR} \defs \pn{copyoff}(A, B)$ gives $R \bnd P \to [R, P, P]$,
+and its entry $\mathit{PAR} \bnd \mathit{P16} \defs \pn{virulent}(A, B)$ gives $P \bnd R \to [P, N_1, N_2]$, with new
 strands $N_1$ and $N_2$ (the two pieces of the cut $R$). The checker reports that the link holds (L1, L3) and is
 not exact (L2): stage 3 still allows 52 outcomes for $P \bnd R$ within the bound, and the table resolves them.
 
 \subsection{Laws}
 
-The definition library's laws are checked for validity. Of the ten in \texttt{zymespec\_defs.txt}, seven hold
-within the bound and one cannot be checked, because it uses lengths. Two fail:
+The definition library's laws are checked for validity. Of the ten in \texttt{zymespec\_defs.txt}, nine hold
+within the bound, and one cannot be checked, because it uses lengths. Two of them show why a law may need more than
+its obvious premise:
 \[
-  \pn{conv1}(A \bnd B) \Rightarrow \pn{repl2}(A \bnd B)
+  \pn{conv1}(A \bnd B) \land \pn{intact2}(A \bnd B) \Rightarrow \pn{repl2}(A \bnd B)
   \qquad
-  \pn{conv2}(A \bnd B) \Rightarrow \pn{repl1}(A \bnd B),
+  \pn{conv2}(A \bnd B) \land \pn{intact1}(A \bnd B) \Rightarrow \pn{repl1}(A \bnd B),
 \]
 where $\pn{conv1}(A \bnd B) \defs A \bnd B \to [A', B'] + L \ \kw{where}\ A \neq B \land A' = B$ ($A$ is converted
-into a $B$). The counterexample to the first is $A \bnd B \to [B, \bot]$: $A$ becomes $B$, but $B$ is destroyed, so
-there are no more $B$ than before. The second fails on the mirror case, $A \bnd B \to [\bot, A]$. Both laws hold if
-the other strand survives unchanged ($B' = B$ in $\pn{conv1}$, and $A' = A$ in $\pn{conv2}$). Which fix to adopt is
-an open question.
+into a $B$), and $\pn{intact2}(A \bnd B) \defs A \bnd B \to [A', B] + L$ ($B$ survives unchanged). Without the
+$\pn{intact}$ premise the laws fail: the checker's counterexample to the first is $A \bnd B \to [B, \bot]$, where $A$
+becomes a $B$ but $B$ is destroyed, so there are no more $B$ than before. The second fails without it on the mirror
+case, $A \bnd B \to [\bot, A]$.
 
 % =====================================================================================================
 \chapter{ZymePlan}
@@ -729,8 +738,9 @@ A \ZP{} chain $d \defs s_1 \refby \cdots \refby s_n$ is checked with these condi
 
 Together, P1--P3 mean that the final stage establishes the reaction the specification asks for, through the
 intermediate states the design describes. P4 means that \ZC{} can carry it out. A use stage stands for the used
-definition's specification, with its arguments substituted. So $\pn{replicase} \defs \pn{copyoff}(A, B)$ says
-that the replicase reaction is $\pn{copyoff}$ with $Y := A$ and $X := B$, and refines it no further.
+definition's specification, with its arguments substituted. So the table entry
+$\mathit{P16} \bnd \mathit{PAR} \defs \pn{copyoff}(A, B)$ says that this reaction is $\pn{copyoff}$ with $Y := A$
+and $X := B$, and refines it no further.
 
 \section{Implementable stages}
 \label{zp:impl}
@@ -825,36 +835,38 @@ $X^1$. $\pF$ is not drawn after the copy, because its position is then unknown.}
 \subsection{The parasite table: parasitic}
 
 The parasite pair has two strands: P16, a replicase, and PAR, its parasite. P16 copies PAR, as $\pn{copyoff}$
-does. PAR does not copy P16, but cuts it and releases its tail $B_2$. With $P = \mathit{PAR}$ and
+does. PAR does not copy P16, but cuts it and releases its tail. With $P = \mathit{PAR}$ and
 $R = \mathit{P16}$, this is $\pn{parasitic}(P, R)$ (in fact $\pn{para2}$), and the cut harms the host.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[style=zp,mathescape]
-replicase $\triangleq$ copyoff(A, B)
-
-virulent $\triangleq$
-  { A , B_1+B_2 }
-  { A , B_1 , B_2 }
-$\sqsubseteq$ { A , B_1+B_2 }
-  F -> B_1.end                 %-- PAR cuts P16 just past its tag
+virulent(Y, X) $\triangleq$
+  { Y , X_1+X_2 }
+  { Y , X_1 , X_2 }
+$\sqsubseteq$ { Y , X_1+X_2 }
+  F -> X_1.end                 %-- Y cuts X just past X_1's tag
   cleave
-  { A , B_1 , B_2 }
-$\sqsubseteq$ { A , B_1+B_2 }
+  { Y , X_1 , X_2 }
+$\sqsubseteq$ { Y , X_1+X_2 }
   toggle F
-  F -> B_1.end
+  F -> X_1.end
   cleave
-  { A , B_1 , B_2 }
+  { Y , X_1 , X_2 }
 
 table parasite
-  P16 $\gtrdot$ PAR $\triangleq$ replicase
-  PAR $\gtrdot$ P16 $\triangleq$ virulent
+  P16 $\gtrdot$ PAR $\triangleq$ copyoff(A, B)
+  PAR $\gtrdot$ P16 $\triangleq$ virulent(A, B)
 end
 \end{lstlisting}
 \end{minipage}\par
 
-$\pn{replicase}$ is a use: it stands for $\pn{copyoff}$'s specification with $Y := A$ and $X := B$. In
-$\pn{virulent}$, the middle stage moves $\pF$ to a place on $B$ while $\pF$ is on $A$, which is magic. The final
-stage toggles $\pF$ to $B$ first, so that the search looks on the right strand (Figure~\ref{fig:schema-virulent}).
+Each table entry is a use. In an entry $X \bnd Y$, $A$ is $X$ and $B$ is $Y$ (strand A and strand B of that
+reaction), so $\mathit{P16} \bnd \mathit{PAR} \defs \pn{copyoff}(A, B)$ stands for $\pn{copyoff}$'s specification with
+$Y := \mathit{P16}$ and $X := \mathit{PAR}$, and $\mathit{PAR} \bnd \mathit{P16} \defs \pn{virulent}(A, B)$ for
+$\pn{virulent}$'s with $Y := \mathit{PAR}$ and $X := \mathit{P16}$. The table's own strand names may not be $A$ or
+$B$ (T3), because in each entry those names mean that reaction's strands, which change from entry to entry. In
+$\pn{virulent}$, the middle stage moves $\pF$ to a place on $X$ while $\pF$ is on $Y$, which is magic. The final
+stage toggles $\pF$ to $X$ first, so that the search looks on the right strand (Figure~\ref{fig:schema-virulent}).
 The search tags that \ZC{} needs (!GHJ! and !GHI! in the compiled code) are code detail, not subunits, so the plan
 does not mention them.
 
@@ -864,7 +876,7 @@ does not mention them.
 \caption{Schema diagram of $\pn{virulent}$'s final stage. The x-axis is position along each strand, by subunit,
 with schematic widths, in three columns: strand A (PAR), strand B (P16), and the released strands. The y-axis is
 the sequence of the stage's schemas. This shows $\pF$ toggled to strand B, and the cleave at the edge between
-P16's subunits $B_1$ and $B_2$ releasing $B_2$. Shades distinguish the subunits of a strand.}
+P16's subunits $X_1$ and $X_2$ releasing $X_2$. Shades distinguish the subunits of a strand.}
 \label{fig:schema-virulent}
 \end{figure}
 
@@ -1306,7 +1318,7 @@ PAR has somewhere to cut. The pair is a program whichever of them is strand A:
 \item P16 $\bnd$ PAR runs the replicase code on P16. It searches for !GHI! at the end of P16, and writes a copy of
   PAR there. It takes 80 steps, and PAR's copy is released.
 \item PAR $\bnd$ P16 runs !^D$TUW%}! on PAR. !^D! toggles $\pF$ to P16 (!D! is not A, B or C). !$TUW! searches P16
-  for !GHJ!, the tag at the end of $B_1$. !%! cuts P16 there and releases $B_2$ = !MLMGHI!. It takes 16 steps,
+  for !GHJ!, the tag at the end of $X_1$. !%! cuts P16 there and releases $X_2$ = !MLMGHI!. It takes 16 steps,
   and P16 is left without its tail.
 \end{itemize}
 P16 copies PAR and PAR does not copy P16, so $\pn{parasitic}(\mathit{PAR}, \mathit{P16})$ holds, through
@@ -1322,8 +1334,8 @@ strand A in PAR $\bnd$ P16.}
 \toprule
 strand & subunit & binding site & code & fill & tag \\
 \midrule
-P16 & $B_1$ & \texttt{EEFFEEFF} & \texttt{\^{}B\$TUV>C\$=?>A\$TUV\%\}} & \texttt{LML} & \texttt{GHJ} \\
-    & $B_2$ & & & \texttt{MLM} & \texttt{GHI} \\
+P16 & $X_1$ & \texttt{EEFFEEFF} & \texttt{\^{}B\$TUV>C\$=?>A\$TUV\%\}} & \texttt{LML} & \texttt{GHJ} \\
+    & $X_2$ & & & \texttt{MLM} & \texttt{GHI} \\
 PAR & & \texttt{RRSSRRSS} & \texttt{\^{}D\$TUW\%\}} & \texttt{MMM} & \\
 \bottomrule
 \end{tabular}
@@ -1450,7 +1462,7 @@ strand A, and the cleave at step 54 releasing it. The instruction pointer stays 
 \end{figure}
 
 \paragraph{virulent} (Figure~\ref{fig:zt-virulent}). The whole reaction takes 16 steps. PAR's !^D! sends $\pF$ to
-P16 (strand B) at step 8. !$TUW! moves it to the edge between $B_1$ and $B_2$, and !%! cuts there. The tail $B_2$
+P16 (strand B) at step 8. !$TUW! moves it to the edge between $X_1$ and $X_2$, and !%! cuts there. The tail $X_2$
 is released. Nothing is copied, so there is no grey band and no hatching.
 
 \begin{figure}[tp]
@@ -1459,7 +1471,7 @@ is released. Nothing is copied, so there is no grey band and no hatching.
 \caption{\ZT{} diagram of the $\pn{virulent}$ execution: the compiled $\pn{parasite}$ table's PAR $\bnd$ P16, run
 in \smol{} (classic chemistry, in vitro, binding forced, mutation off, seed 1). The x-axis is position along the
 strand, one panel per strand. The y-axis is reaction step, downwards. This shows the flow pointer toggling to
-strand B (P16) at step 8 and moving to the end of $B_1$, and the cleave releasing P16's tail $B_2$.}
+strand B (P16) at step 8 and moving to the end of $X_1$, and the cleave releasing P16's tail $X_2$.}
 \label{fig:zt-virulent}
 \end{figure}
 

@@ -198,7 +198,7 @@ if __name__ == "__main__":
     res = {}
     res["schema_copyoff"] = schema_figure("copyoff", {"Y": 3, "X": 2.5}, "schema_copyoff")
     print("schema copyoff:", res["schema_copyoff"], flush=True)
-    res["schema_virulent"] = schema_figure("virulent", {"A": 3, "B_1": 3, "B_2": 1.5}, "schema_virulent")
+    res["schema_virulent"] = schema_figure("virulent", {"Y": 3, "X_1": 3, "X_2": 1.5}, "schema_virulent")
     print("schema virulent:", res["schema_virulent"], flush=True)
     res["schema_recopy"] = schema_figure("recopy", {"A": 3, "B": 2.5}, "schema_recopy")
     print("schema recopy:", res["schema_recopy"], flush=True)
@@ -215,8 +215,8 @@ if __name__ == "__main__":
     print("ZymeTrack copyoff: steps", r["steps"], "products", r["products"], flush=True)
     P16, PAR = pa["molecules"]["P16"], pa["molecules"]["PAR"]
     n1 = len(pa["parts"]["P16"][0]["parts"][0][1]) + sum(len(p[1]) for p in pa["parts"]["P16"][0]["parts"][1:])
-    r = zymetrack("virulent", "compiled parasite table, PAR ⋗ P16 (virulent)", PAR, P16, [("A", 0, None)],
-                  [("B1", 0, n1), ("B2", n1, None)])
+    r = zymetrack("virulent", "compiled parasite table, PAR ⋗ P16 (virulent)", PAR, P16, [("Y", 0, None)],
+                  [("X1", 0, n1), ("X2", n1, None)])
     res["zt_virulent"] = dict(steps=r["steps"], products=r["products"], PAR=PAR, P16=P16, n1=n1)
     print("ZymeTrack virulent: steps", r["steps"], "products", r["products"], flush=True)
     json.dump(res, open(os.path.join(OUT, "figs.json"), "w"), ensure_ascii=False, indent=1)

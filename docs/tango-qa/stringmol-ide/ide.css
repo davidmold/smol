@@ -63,6 +63,20 @@ kbd{font:11px var(--mono);border:1px solid var(--line);border-radius:3px;padding
 .tab.dirty .x::before{content:"● ";color:var(--fg)}
 .tab .mk{font-size:10px;color:var(--warn)}
 .views{flex:1;position:relative;min-height:0}
+/* IDE Step 5: the trail bar, ZymeSpec ▸ ZymePlan ▸ ZymeCode for the item the cursor is in */
+.trail{display:flex;align-items:center;gap:0.35rem;flex:none;flex-wrap:wrap;padding:3px 0.6rem;min-height:28px;
+  background:var(--bg);border-bottom:1px solid var(--line);font-size:12px}
+.trail[hidden]{display:none}
+.trail .seg{display:flex;align-items:center;gap:0.3rem;padding:1px 6px;border-radius:4px}
+.trail .seg.here{background:var(--hl)}
+.trail .lay{font-weight:600;color:var(--dim)}
+.trail .seg.here .lay{color:var(--strong)}
+.trail .sep{color:var(--dim)}
+.trail .chip{border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:0 7px;cursor:pointer;white-space:nowrap}
+.trail .chip:hover{border-color:var(--acc)}
+.trail .chip.cur{border-color:var(--acc);color:var(--strong);cursor:default}
+.trail .none{color:var(--dim);font-style:italic}
+.ti.folder .nm{font-weight:600}
 .view{position:absolute;inset:0;overflow:auto;display:none}
 .view.on{display:block}
 .view.frame{overflow:hidden}

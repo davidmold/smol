@@ -62,9 +62,9 @@
     <div id="tab-zymecode" class="tab zymecode"><p class="mute">The compiler is loading.</p></div>
     <div id="tab-help" class="tab help">
       <p><b>Plans.</b> A definition is <code>name(Y, X) ≜</code> followed by stages separated by <code>⊑</code>.
-        Each stage starts with its initial SStr line (no copies) and ends with an SStr line, its result. Steps go one
+        Each stage starts with its initial schema (no copies) and ends with a schema, its result. Steps go one
         per line or are separated by <code>;</code>. A comment starts with <code>%--</code>.</p>
-      <p><b>Assertions.</b> <code>{ A+B^1 , B }</code> is an SStr line (the two strands, then the products).
+      <p><b>Assertions.</b> <code>{ A+B^1 , B }</code> is a schema (strands A and B, then the released strands).
         <code>{sem: R @ B.bind}</code> follows from the semantics and is checked. <code>{req: B.bind = B.start}</code>
         is a condition ZymeCode must establish.</p>
       <p><b>Names.</b> Atoms refer to the original state: <code>B</code>, or <code>B_1</code>, <code>B_2</code>… if
@@ -72,16 +72,16 @@
         <code>B^{1,1}</code>.</p>
       <p><b>Actions.</b> <code>R -> B.start</code>, <code>W -> F</code>, <code>toggle R</code>,
         <code>copy to B.end</code>, <code>copy</code>, <code>cleave</code>, <code>skip</code>.</p>
-      <p><b>Checks.</b> syntax; static (names, the initial line, an SStr line after every copy and cleave); dynamic
+      <p><b>Checks.</b> syntax; static (names, the initial line, a schema after every copy and cleave); dynamic
         (symbolic execution); refinement (every stage meets the specification and keeps the earlier stage's lines);
         implementation (a problem if the final stage does not use only what Stringmol's opcodes can do: F moves by a search on its own
         strand, R and W move only to F, any pointer can toggle).</p>
       <p><b>The palette</b> offers only what makes sense at the cursor: places that exist there, the lines a copy can
-        make, true sem: facts. With "fill in the line" on, a copy or cleave is followed by its SStr line when there is
+        make, true sem: facts. With "fill in the line" on, a copy or cleave is followed by its schema when there is
         only one possibility.</p>
       <p><b>ZymeCode</b> (ZP Step 21) compiles the final stage of the definition or table at the cursor to Stringmol
         strands: a binding site at the start of each strand, the executor's code after it, and a tag at the end of
-        each atom a search must find. The tab shows the strands, the code with what each part is for, and the result
+        each subunit a search must find. The tab shows the strands, the code with what each part is for, and the result
         of running them in a Python copy of smol's reaction (the same code is checked against the real smol-react).
         "smol-react pairs" is a file to give to smol-react.</p>
     </div>

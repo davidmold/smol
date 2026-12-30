@@ -1,4 +1,6 @@
-// ZymeSpec editor and refinement checker (IDE Step 4, Susan Stepney, 30 Dec 2026; exploratory).
+// ZymeSpec editor and refinement checker (IDE Steps 4 and 5, Susan Stepney, 30 Dec 2026; exploratory).
+// IDE Step 5: the Refinement tab shows every chain (the cursor's first); links have their own tab (Links), with
+// buttons to the plan and its ZymeCode.
 // The checker is analyses/zymespec_ide4.py itself, run by Pyodide (with zymeplan_zp15.py, for plan links):
 // web_check, web_format and web_latex are its web interface. This file is the editor, in the style of the
 // ZymePlan editor: highlighting, a palette, problems, the refinement of the chain at the cursor, typeset view.
@@ -118,6 +120,7 @@ function check() {
   }));
   render();
   refine();
+  links();
   typeset();
   if (zsEmbed.onChecked) zsEmbed.onChecked();
 }
@@ -145,9 +148,19 @@ function chainAt(line) {
 
 function refine() {
   const box = $("tab-refine");
-  const c = chainAt(caretLine());
-  if (!c) { box.innerHTML = `<p class="mute">Put the cursor in a definition.</p>`; return; }
-  let h = `<h2 class="sec">${esc(c.name)}</h2>`;
+  if (!lastRes) { box.innerHTML = `<p class="mute">The checker is loading.</p>`; return; }
+  if (!lastRes.chains.length) { box.innerHTML = `<p class="mute">This spec has no definitions (refinement chains).</p>`; return; }
+  // IDE Step 5: like Problems and Typeset, the tab shows the whole spec. The chain the cursor is in comes first and
+  // is marked; the others follow, so loading a spec and opening the tab shows every chain.
+  const cur = chainAt(caretLine());
+  const order = cur ? [cur].concat(lastRes.chains.filter((c) => c !== cur)) : lastRes.chains;
+  box.innerHTML = fixGlyphs(order.map((c) => chainHtml(c, c === cur)).join(""));
+  box.querySelectorAll(".stg").forEach((d) => d.addEventListener("click", () => gotoLine(+d.dataset.line)));
+  box.querySelectorAll("[data-golinks]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); showTabByName("links"); }));
+}
+
+function chainHtml(c, isCur) {
+  let h = `<h2 class="sec">${esc(c.name)}${isCur ? ` <span class="mute">(the cursor is here)</span>` : ""}</h2>`;
   if (c.bound) h += `<p class="mute">Checked over ${esc(c.bound)}, and every way the parameters can be equal or distinct.</p>`;
   if (!c.stages.length) h += `<p class="mute">${c.notes.map(esc).join("<br>")}</p>`;
   c.stages.forEach((s, i) => {
@@ -158,11 +171,8 @@ function refine() {
     h += `<div class="stg" data-line="${s.line}"><div class="h"><span class="n">stage ${s.stage}</span>${badge}
       <span class="mute">line ${s.line}</span></div>`;
     if (s.kind === "plan") {
-      h += `<div>ZymePlan ${s.table ? "table" : "definition"} <b>${esc(s.plan)}</b>${s.file ? ` in <i>${esc(s.file)}</i>` : ""}</div>`;
-      if (s.plan_lines) h += `<ul>${s.plan_lines.map((x) => `<li class="sq">${esc(x)}</li>`).join("")}</ul>`;
-      if (s.plan_gives) h += `<div>as reactions: ${s.plan_gives.map((x) => `<span class="sq">${esc(x)}</span>`).join("; ")}</div>`;
-      if (s.note) h += `<div class="mute">${esc(s.note)}</div>`;
-      if (s.file) h += `<div style="margin-top:4px"><button data-open="${esc(s.file)}" data-def="${esc(s.plan)}">open the plan</button></div>`;
+      h += `<div>link to the ZymePlan ${s.table ? "table" : "definition"} <b>${esc(s.plan)}</b>${s.file ? ` in <i>${esc(s.file)}</i>` : ""}:
+        <button data-golinks="1">details in Links</button></div>`;
     } else if (s.admits) {
       h += `<ul>` + s.admits.map((a) => `<li>${esc(a.pair)}: ${a.n === 1 ? "one outcome" : `${a.n} outcomes`}: ` +
         a.show.map((x) => `<span class="sq">${esc(x.split(" → ")[1] || x)}</span>`).join(", ") + (a.n > a.show.length ? ", …" : "") + `</li>`).join("") + `</ul>`;
@@ -172,15 +182,50 @@ function refine() {
   });
   const notes = c.notes.filter((n) => !/not checked/.test(n));
   if (notes.length) h += `<p class="mute">${notes.map(esc).join("<br>")}</p>`;
+  return h;
+}
+
+// ---------------------------------------------------------------- links: ZymeSpec → ZymePlan → ZymeCode (IDE Step 5)
+// Every chain that ends in a plan link, with the plan's specification read as reactions, and buttons to open the
+// plan and its ZymeCode. In the IDE these go to its tabs; on its own, the editor opens the ZymePlan editor.
+function links() {
+  const box = $("tab-links");
+  if (!lastRes) { box.innerHTML = `<p class="mute">The checker is loading.</p>`; return; }
+  const rows = [];
+  for (const c of lastRes.chains) for (const s of c.stages) if (s.kind === "plan") rows.push([c, s]);
+  const none = lastRes.chains.length - new Set(rows.map(([c]) => c)).size;
+  let h = `<p class="mute">ZymeSpec → ZymePlan → ZymeCode. A chain whose last stage is <code>⊑ plan …</code> links to a plan;
+    the plan compiles to ZymeCode (strands A and B).${none ? ` ${none} chain${none === 1 ? " has" : "s have"} no link yet.` : ""}</p>`;
+  if (!rows.length) h += `<p class="mute">No links in this spec.</p>`;
+  for (const [c, s] of rows) {
+    const badge = s.status === "ok" ? `<span class="b ok">ok</span>` : s.status === "bad" ? `<span class="b bad">problem</span>` : `<span class="b un">not checked</span>`;
+    h += `<div class="stg" data-line="${s.line}"><div class="h"><span class="n">${esc(c.name)}</span> ⊑ <b>plan ${s.table ? "table " : ""}${esc(s.plan)}</b>${badge}
+      <span class="mute">line ${s.line}</span></div>`;
+    if (s.file) h += `<div>from <i>${esc(s.file)}</i></div>`;
+    if (s.clash) h += `<div class="zbad">name clash: also defined, differently, in ${s.clash.map((x) => `<i>${esc(x)}</i>`).join(", ")}; rename your own plan so the name is unique</div>`;
+    if (s.plan_lines) h += `<ul>${s.plan_lines.map((x) => `<li class="sq">${esc(x)}</li>`).join("")}</ul>`;
+    if (s.note) h += `<div class="mute">${esc(s.note)}</div>`;
+    if (s.also_note) h += `<div class="mute">${esc(s.also_note)}</div>`;
+    if (s.why) h += `<div class="mute">${esc(s.why)}</div>`;
+    if (s.file) h += `<div style="margin-top:4px"><button data-open="${esc(s.file)}" data-def="${esc(s.plan)}">open the plan (ZymePlan)</button>
+      <button data-code="${esc(s.file)}" data-def="${esc(s.plan)}">open its ZymeCode</button></div>`;
+    h += `</div>`;
+  }
   box.innerHTML = fixGlyphs(h);
-  box.querySelectorAll(".stg").forEach((d) => d.addEventListener("click", (e) => {
-    if (e.target.dataset.open) return;
-    gotoLine(+d.dataset.line);
-  }));
+  box.querySelectorAll(".stg").forEach((d) => d.addEventListener("click", (e) => { if (!e.target.closest("button")) gotoLine(+d.dataset.line); }));
   box.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
     if (zsEmbed.onOpenPlan) zsEmbed.onOpenPlan(b.dataset.open, b.dataset.def);
     else window.open("../zymeplan-editor/", "_blank");
   }));
+  box.querySelectorAll("[data-code]").forEach((b) => b.addEventListener("click", () => {
+    if (zsEmbed.onOpenCode) zsEmbed.onOpenCode(b.dataset.code, b.dataset.def);
+    else window.open("../zymeplan-editor/#code", "_blank");
+  }));
+}
+
+function showTabByName(name) {
+  const b = document.querySelector(`.tabs button[data-tab="${name}"]`);
+  if (b) b.click();
 }
 
 // ---------------------------------------------------------------- the palette
@@ -408,7 +453,8 @@ const zsEmbed = window.zsEmbed = {
   definitionAtCursor: () => defAtCursor(),
   gotoLine: (n) => gotoLine(n),
   setTheme: (t) => { document.documentElement.style.colorScheme = t || ""; },
-  onChange: null, onChecked: null, onOpenPlan: null,
+  onChange: null, onChecked: null, onOpenPlan: null, onOpenCode: null,
+  showTab: (name) => showTabByName(name),
 };
 if (EMBED) { document.body.classList.add("embed"); $("palette").open = false; }   // the IDE is narrower: the palette starts closed
 init();

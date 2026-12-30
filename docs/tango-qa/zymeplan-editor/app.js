@@ -146,7 +146,7 @@ function showState(s, line) {
     const p = s.pointers[X];
     h += `<span class="k">${ptrSpan(X)}</span><span>on ${p.on}, ${p.at ? "at " + esc(p.at) : "position unknown"}</span>`;
   }
-  if (s.pending) h += `<span class="k">copy</span><span>waiting for its SStr line: ${s.pending.map((x) => `<span class="sline">${x.html}</span>`).join(" or ")}</span>`;
+  if (s.pending) h += `<span class="k">copy</span><span>waiting for its schema: ${s.pending.map((x) => `<span class="sline">${x.html}</span>`).join(" or ")}</span>`;
   if (s.ended) h += `<span class="k">reaction</span><span>ended (a cleave emptied a strand)</span>`;
   if (s.derived.length) h += `<span class="k">length conditions</span><span>${s.derived.map(esc).join("<br>")}</span>`;
   if (s.issues.length) h += `<span class="k">problem</span><span>${s.issues.map((e) => esc(e.msg)).join("<br>")}</span>`;
@@ -161,7 +161,7 @@ function opt(list, sel) {
 function palette(s, line) {
   const box = $("palbody");
   const auto = `<label class="chk"><input type="checkbox" id="autofill" ${localStorage.getItem("zpAuto") === "0" ? "" : "checked"}>
-    fill in the SStr line after a copy or cleave when there is only one possibility</label>`;
+    fill in the schema after a copy or cleave when there is only one possibility</label>`;
   if (!s.ok && !ed.value.trim()) {
     box.innerHTML = `<p class="mute">An empty plan: click <b>New definition</b> for a definition to start from, or type one
       (<code>name(Y, X) ≜</code> and its stages).</p>`; return;
@@ -181,7 +181,7 @@ function palette(s, line) {
     h += `<div class="prow"><span class="lab">the copy's line</span>` +
       s.pending.map((x) => `<button class="need" data-ins="${esc(x.tex)}">${x.html}</button>`).join("") + `</div>`;
   } else {
-    h += `<div class="prow"><span class="lab">SStr line</span><button data-ins="${esc(s.line.tex)}">${s.line.html}</button>
+    h += `<div class="prow"><span class="lab">schema</span><button data-ins="${esc(s.line.tex)}">${s.line.html}</button>
       <span class="mute">(the state here)</span></div>`;
   }
   h += `<div class="prow"><span class="lab">move</span><select id="mvX"><option>F</option><option>R</option><option>W</option></select>
@@ -364,9 +364,9 @@ function zymecode(force) {
   }
   let h = `<h2 class="sec">ZymeCode for ${esc(name)}</h2>`;
   const allOk = r.entries.every((e) => e.ok);
-  h += `<p class="${allOk ? "okmsg" : "zbad"}">${allOk ? "Run in the Python copy of smol, the strands do what the final SStr line says" : "The strands do not do what the final SStr line says"}` +
+  h += `<p class="${allOk ? "okmsg" : "zbad"}">${allOk ? "Run in the Python copy of smol, the strands do what the final schema says" : "The strands do not do what the final schema says"}` +
     r.entries.map((e) => (r.entries.length > 1 ? ` (${esc(e.entry)}: ${e.ok ? "yes" : "no"})` : "")).join("") + `.</p>`;
-  h += `<div class="zlegend"><span class="zbind">binding site</span> <span class="zbindc">its complement</span> <span class="zcode">code</span> <span class="zfill">filler</span> <span class="ztag">tag</span> <span class="mute">(a thin line between atoms; hover for names)</span></div>`;
+  h += `<div class="zlegend"><span class="zbind">binding site</span> <span class="zbindc">its complement</span> <span class="zcode">code</span> <span class="zfill">filler</span> <span class="ztag">tag</span> <span class="mute">(a thin line between subunits; hover for names)</span></div>`;
   for (const [m, atoms] of Object.entries(r.parts)) {
     h += `<div class="zmol"><span class="lab">${esc(m)}</span><span class="zstr mono">${strandHtml(atoms)}</span><span class="mute">${r.molecules[m].length} symbols</span></div>`;
   }
@@ -376,8 +376,8 @@ function zymecode(force) {
   }
   for (const e of r.entries) {
     const pr = e.prob >= 0.99995 ? "1" : e.prob.toFixed(4);
-    h += `<h2 class="sec">${esc(e.entry)}</h2><ul class="zres">
-      <li>binding P = ${e.bind.toFixed(3)}; ${e.entry.split(" ⋗ ")[0] === e.entry.split(" ⋗ ")[1] ? "either molecule may execute (they are the same)" : e.active === "x" ? "the initiator executes" : "<b>the partner executes</b>"}; ${e.steps} steps; ${esc(e.end)}</li>
+    h += `<h2 class="sec">${esc(e.entry)} <button data-react="${esc(e.entry)}">react in the applet</button></h2><ul class="zres">
+      <li>binding P = ${e.bind.toFixed(3)}; ${e.entry.split(" ⋗ ")[0] === e.entry.split(" ⋗ ")[1] ? "either strand may be strand A (they are the same)" : e.active === "x" ? "the initiator is strand A" : "<b>the partner is strand A</b>"}; ${e.steps} steps; ${esc(e.end)}</li>
       <li>chance it gives exactly the planned result: ${pr}${e.branches ? ` (every branch of its ? tests followed: ${e.branches} states)` : ""}</li>
       <li>strands after: ${e.final.map((x) => `<span class="mono">${esc(x)}</span>`).join(" , ")}</li>
       <li>products: ${e.products.length ? e.products.map((x) => `<span class="mono">${esc(x)}</span>`).join(" , ") : "none"}</li>
@@ -387,6 +387,14 @@ function zymecode(force) {
   h += `<h2 class="sec">smol-react pairs</h2><pre class="mono zpairs">${esc(r.pairs)}</pre>
     <button id="zdl">Download pairs file</button> <span class="mute">run: smol-react zymecode.${esc(name)}.txt 20000 --final</span>`;
   box.innerHTML = h;
+  // IDE Step 5: ZymePlan → ZymeCode. Each reaction opens in the reaction applet: in the IDE as a tab (onReact), on
+  // its own in a new window.
+  box.querySelectorAll("[data-react]").forEach((b) => b.addEventListener("click", () => {
+    const [x, y] = b.dataset.react.split(" ⋗ ").map((t) => t.trim());
+    if (zpEmbed.onReact) { zpEmbed.onReact({ name, entry: b.dataset.react, a: r.molecules[x], b: r.molecules[y], molecules: r.molecules }); return; }
+    const q = new URLSearchParams({ a: r.molecules[x], b: r.molecules[y], seed: 1, max: 5000, mut: 0, p: "2222" });
+    window.open(`../../applet.html#${q}`, "_blank");
+  }));
   $("zdl").onclick = () => download(`zymecode.${name.replace(/[^A-Za-z0-9_-]/g, "_")}.txt`, "text/plain", r.pairs);
 }
 
@@ -485,6 +493,7 @@ async function init() {
     download(`zymeplan.${planName()}.tex`, "application/x-tex", Z.web_latex(ed.value));
   };
   zpEmbed.inited = true;
+  if (location.hash === "#code") setTimeout(() => $("zcode").click(), 0);
   loadInterpreter();
 }
 
@@ -499,6 +508,9 @@ const zpEmbed = window.zpEmbed = {
   issues: () => lastIssues,
   definitionAtCursor: () => defAtCursor(),
   gotoLine: (n) => gotoLine(n),
+  showTab: (t) => { const b = document.querySelector(`.tabs button[data-tab="${t}"]`); if (b) b.click(); },
+  definitions: () => [...ed.value.matchAll(/^(?:table\s+([a-z][a-z0-9-]*)|([a-z][a-z0-9-]*)\s*(?:\([^)]*\))?\s*≜)/gm)].map((m) => m[1] || m[2]),
+  onReact: null,
   compile: (name) => (ZC && (name || defAtCursor())) ? JSON.parse(ZC.web_compile(ed.value, name || defAtCursor())) : null,
   setTheme: (t) => { document.documentElement.style.colorScheme = t || ""; },
   onChange: null,

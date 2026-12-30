@@ -514,7 +514,7 @@ def static(items, lib):
                         issues.append(Issue("static", f"{where}: {s} in the link is not a parameter of "
                                             f"{it['name']}", sg["line"]))
                     if sg["maps"] and params - got:
-                        issues.append(Issue("static", f"{where}: the link does not say which molecule "
+                        issues.append(Issue("static", f"{where}: the link does not say which strand "
                                             f"{', '.join(sorted(params - got))} is", sg["line"]))
                 continue
             bound = set(params or ())
@@ -650,7 +650,7 @@ class Compiler:
         pconds = []
         if wtext is not None:
             if where is None:
-                raise Unsup(f"the where-predicate uses string structure or a quantifier: {wtext}")
+                raise Unsup(f"the where-predicate uses strand structure or a quantifier: {wtext}")
             w = rename_pred(where, term)
 
             def conjuncts(x):
@@ -1163,6 +1163,20 @@ def link_reactions(sg, it, plans):
                     f"plans available ({len(idx)} file{'s' if len(idx) != 1 else ''}){why}", sg["line"])
     f, by, _ = hits[0]
     d = by[sg["name"]]
+    # IDE Step 5: a name clash. Another file defines a different plan with the same name: the first is used. If the
+    # two specifications differ, the link's result depends on which is used, so it is a warning (rename your own
+    # plan); if only the later stages differ, the link's result is the same and it is a note. Identical copies are
+    # neither.
+    clash = []
+    for g, b2, _ in hits[1:]:
+        d2 = b2[sg["name"]]
+        if _shape(d2) == _shape(d):
+            continue
+        try:
+            samespec = _spec_shape(d, by) == _spec_shape(d2, b2)
+        except Exception:
+            samespec = False
+        clash.append((g, samespec))
     params = head_params(it["head"])
     fresh = {}
 
@@ -1204,10 +1218,10 @@ def link_reactions(sg, it, plans):
             desc.append(f"{e['x']} ⋗ {e['y']}: {zp.sstr_text(init, 'uni')} → {zp.sstr_text(fin, 'uni')}")
         for s in params:
             if s not in maps:
-                raise Issue("link", f"the table link does not say which molecule {s} is", sg["line"])
+                raise Issue("link", f"the table link does not say which strand {s} is", sg["line"])
             mol = [m for m in [e["x"] for e in d["entries"]] + [e["y"] for e in d["entries"]] if m == maps[s]]
             if not mol:
-                raise Issue("link", f"{maps[s]} (for {s}) is not a molecule of table {sg['name']} in {f}",
+                raise Issue("link", f"{maps[s]} (for {s}) is not a strand of table {sg['name']} in {f}",
                             sg["line"])
         same = {s: mol2p[maps[s]] for s in params}
     if any(p not in same for p in params):
@@ -1227,7 +1241,24 @@ def link_reactions(sg, it, plans):
             continue
         cv = lambda t: None if t is None else (pv[t[1]] if t[0] == "p" else ncls + t[1])
         conc[(pv[x], pv[y])] = (cv(o[0]), cv(o[1]), tuple(sorted((cv(t) for t in o[2]), key=_k)))
-    return f, conc, cls, len(fresh), desc
+    return f, conc, cls, len(fresh), desc, clash
+
+
+def _spec_shape(d, by):
+    """A plan's specification (its initial and final schemas), or each table entry's, to compare two plans."""
+    if d["kind"] == "table":
+        return tuple((e["x"], e["op"], e["y"], None if e["op"] == "▶" else _shape(plan_spec(e["chain"], ["A", "B"], by)))
+                     for e in d["entries"])
+    return (tuple(d["params"] or []), _shape(plan_spec(d["chain"], d["params"] or ["A", "B"], by)))
+
+
+def _shape(x):
+    """A plan definition without its line numbers, to compare two definitions."""
+    if isinstance(x, dict):
+        return tuple(sorted((k, _shape(v)) for k, v in x.items() if k not in ("line", "lines")))
+    if isinstance(x, (list, tuple)):
+        return tuple(_shape(v) for v in x)
+    return x
 
 
 def check_chain(it, defs, plans):
@@ -1245,7 +1276,7 @@ def check_chain(it, defs, plans):
             cores.append(("unsup", str(u)))
     atoms = comp.atoms
     nprod = nprod_for(atoms)
-    res["bound"] = f"outcomes with up to {nprod} products and {NEW_STRINGS} new strings"
+    res["bound"] = f"outcomes with up to {nprod} released strands and {NEW_STRINGS} new strands"
     for si, (sg, (st, core)) in enumerate(zip(it["chain"], cores)):
         where = f"{it['name']}, stage {si + 1}"
         r = dict(stage=si + 1, line=sg["line"], kind=sg["kind"])
@@ -1254,12 +1285,27 @@ def check_chain(it, defs, plans):
             r.update(plan=sg["name"], table=sg["table"])
             prev = cores[si - 1] if si else None
             try:
-                f, conc, cls, nf, desc = link_reactions(sg, it, plans)
+                f, conc, cls, nf, desc, clash = link_reactions(sg, it, plans)
             except Issue as e:
                 issues.append(e)
                 r["status"] = "bad"
                 continue
             r.update(file=f, plan_lines=desc)
+            what = "table" if sg["table"] else "plan"
+            bad = [g for g, same in clash if not same]
+            if bad:
+                r["clash"] = bad
+                issues.append(Issue("warning", f"name clash: {what} {sg['name']} is defined with a different "
+                                    f"specification in {f} and in {', '.join(bad)}; the link uses the one in {f}",
+                                    sg["line"], fix=f"rename your own {sg['name']} (and this link) so the name is "
+                                    f"unique"))
+            alts = [g for g, same in clash if same]
+            if alts:
+                r["also"] = alts
+                r["also_note"] = (
+                    f"{what.capitalize()} {sg['name']} is also defined in {', '.join(alts[:2])}"
+                    f"{f' and {len(alts) - 2} more file' + ('s' if len(alts) > 3 else '') if len(alts) > 2 else ''}, with the same "
+                    f"specification but different stages: the link's result is the same, and the one in {f} is opened.")
             if not prev or prev[0] != "ok":
                 r["status"] = "unchecked"
                 r["why"] = "the stage before the link cannot be checked" if prev else ""

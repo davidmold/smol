@@ -51,11 +51,13 @@
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="problems" class="on">Problems <span id="pcount" class="count"></span></button>
       <button role="tab" data-tab="refine">Refinement</button>
+      <button role="tab" data-tab="links">Links</button>
       <button role="tab" data-tab="typeset">Typeset</button>
       <button role="tab" data-tab="help">Help</button>
     </div>
     <div id="tab-problems" class="tab on"></div>
     <div id="tab-refine" class="tab"></div>
+    <div id="tab-links" class="tab"></div>
     <div id="tab-typeset" class="tab typeset"></div>
     <div id="tab-help" class="tab help">
       <p><b>Chains.</b> A definition is <code>name(A ⋗ B) ≜</code> followed by stages separated by <code>⊑</code>,
@@ -69,13 +71,16 @@
       <p><b>Links.</b> <code>⊑ plan copyoff(A, B)</code> as the last stage says that the ZymePlan definition copyoff
         (strands A, B in its parameter order) implements the stage before. <code>⊑ plan table parasite(P = PAR,
         R = P16)</code> links a table. The checker reads the plan's specification as a reaction (copies are the
-        string they copy; an empty strand is ⊥; anything else is a new string) and checks it against the stage.</p>
+        strand they copy; an empty strand is ⊥; anything else is a new strand) and checks it against the stage.</p>
       <p><b>Checks.</b> syntax; static (S1–S4 of Step 13, parameters, links); refinement (every stage can hold, and
         implies the one before); link. Refinement is decided by bounded model checking: every way the parameters can
-        be equal or distinct, and every outcome with up to 3 new strings and 3 products (more if a pattern names
-        more). Stages with string structure (·, ⊏, |X|) or set quantifiers are shown as not checked.</p>
-      <p><b>The Refinement tab</b> shows the chain at the cursor: for each stage, whether it refines the one before,
-        and the outcomes it still allows (counted within the bound).</p>
+        be equal or distinct, and every outcome with up to 3 new strands and 3 released strands (more if a pattern names
+        more). Stages with strand structure (·, ⊏, |X|) or set quantifiers are shown as not checked.</p>
+      <p><b>The Refinement tab</b> shows every chain, the one the cursor is in first: for each stage, whether it
+        refines the one before, and the outcomes it still allows (counted within the bound).</p>
+      <p><b>The Links tab</b> shows each chain's link to ZymePlan: the plan, the file it came from, its specification
+        read as reactions, and buttons to open the plan and its ZymeCode. If two files define different plans with the
+        same name, the first is used and a name clash is reported: rename your own plan.</p>
     </div>
   </section>
 </main>
