@@ -64,3 +64,22 @@ Positive control: the handshake in orig I2R2W2F2 won the takeover tests, so it s
 1. Primary baseline: drift among working copiers (recommended), or pure drift?
 2. Run ZPA6 labels alongside mechanisms (recommended), or mechanisms only?
 3. Start with steps 1-3 and stop?
+
+## Step 1 result (30 Dec 2026): mixed, stopped here for David
+
+All 367 surviving worlds (`experiments/mechpilot/selfmech.py`, `selfmech_check.py`, `selfmech_diag.py`). Copying mechanisms newly
+abundant (at least 1% of a window, not in 0-500k), self-reaction measure against the pair-based one:
+
+| groups | worlds | self | pairs | rank correlation over worlds | at a 3% threshold |
+|---|---|---|---|---|---|
+| I2R1 and I2R2, all founders | 275 | 251 | 264 | 0.73 | 238 / 248, 0.83 |
+| I2R0 and I0R1 | 92 | 45 | 93 | 0.12 | 36 / 56, 0.28 |
+| all | 367 | 296 | 357 | 0.50 | 274 / 304, 0.70 |
+
+- 222 new mechanisms are found by both (207 in the same window), 74 by self-reactions only (57 of these were already abundant at the
+  start by pairs), 135 by pairs only.
+- Over the 12 groups the rank correlation of the mean per world is 0.04 at 1%, so the measure does not carry the published ordering of groups.
+- Pairs-only cases are mostly small mechanisms (below 3% at their peak: sr4 I0R1, orig I2R2) or ones used almost only on a different
+  partner (sr4 I2R0, orig I2R0). A drift simulation based on self-reactions can't see the second kind.
+- By the stop rule, the plan as written does not go on. The split into I2R1/I2R2 and the rest, and the thresholds other than 1%, were
+  looked at after seeing the disagreement.
