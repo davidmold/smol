@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDE Step 4: a ZymeSpec editor, with refinement</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>
+  .lede { max-width: 62rem; }
+  .meta { font-size: 0.9rem; opacity: 0.85; }
+  .go { font-size: 1.15rem; margin: 1rem 0 1.4rem; }
+  .go a { font-weight: 600; }
+  figure.shot { margin: 1rem 0 2.2rem; }
+  figure.shot img { max-width: 100%; border: 1px solid #8885; border-radius: 6px; }
+  figure.shot figcaption { font-size: 0.9rem; margin-top: 0.4rem; max-width: 62rem; }
+  table.doc { border-collapse: collapse; font-size: 0.9rem; margin: 0.6rem 0 1rem; }
+  table.doc th, table.doc td { border-bottom: 1px solid #8885; padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
+  pre.zs { font: 0.88rem/1.45 ui-monospace, "IBM Plex Mono", monospace; padding: 0.7rem 1rem; border: 1px solid #8885;
+           border-radius: 6px; overflow-x: auto; max-width: 62rem; }
+  .ok { color: #1a7f37; font-weight: 600; } .warn { color: #9a6700; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .ok { color: #4cc38a; } .warn { color: #e5b454; } }
+  section p, section li { max-width: 62rem; }
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a> ·
+<a href="../2026-12-29-stringmol-ide-step1/">IDE Step 1</a> · <a href="../2026-12-29-stringmol-ide-step2/">IDE Step 2</a> ·
+<a href="../2026-12-30-stringmol-ide-step3/">IDE Step 3</a></p>
+<h1>IDE Step 4: a ZymeSpec editor, with refinement</h1>
+<p class="meta">Asked by Susan Stepney, 30 Dec 2026, in the topic “Stringmol IDE”. <b>Language design and a software
+build.</b> The checker results below are <b>exploratory</b>: none of them is a Tango confirmatory result. Language
+definition: <code>analyses/zymespec_definition_ide4.md</code>. Checker: <code>analyses/zymespec_ide4.py</code>.
+Examples: <code>analyses/zymespec_examples_ide4.txt</code>. Problem cases: <code>analyses/zs4_errors.py</code>. Tests:
+<code>analyses/zs4_test.py</code>. Editor source: <code>analyses/web/zymespec-editor/</code>. Build:
+<code>analyses/ide4_build.py</code>. All are in the tango-claude project. Page source: <code>analyses/ide4/index.html</code>.</p>
+
+<p class="go">Open the ZymeSpec editor: <a href="../zymespec-editor/">davidmold.github.io/smol/tango-qa/zymespec-editor/</a><br>
+Open the IDE (the editor opens for any <code>.zspec</code> file): <a href="../stringmol-ide/">davidmold.github.io/smol/tango-qa/stringmol-ide/</a></p>
+
+<h2>The request</h2>
+<blockquote class="lede">Answers to your Step IDE 3 questions: Next mockup – see below – this is an extension to
+ZymeSpec · Libraries – default to latest, but allow versions if wanted · Where the data lives – git for now.<br>
+Next step: Working on ZymeSpec. A ZymeSpec is high level, and needs to be refined before it can move to a ZymePlan.
+Refinement at ZymeSpec level is resolution of non-determinism – for example, choosing one branch of a disjunction,
+or a specific value for how much bigger/smaller Z is before/after (eg in repl1). Extend the ZymeSpec language to
+allow a list of specs related by refinement, as in ZymePlan. Implement an Editor in the same style as the ZymePlan
+editor/checker/interpreter, and add it to the IDE. Make the ZymeSpec and ZymePlan syntaxes as consistent as much as
+possible (eg same names for analogous terms), but do not overcomplicate each individual language. In a case where a
+ZymeSpec final definition is in the form A ⋗ B → simple list of names, so that it is compatible with the first
+definition in a ZymePlan, provide a means to link them.</blockquote>
+
+<section>
+<h2>Your Step 3 answers, and what I did with them</h2>
+<ul>
+<li><b>Next mockup → the ZymeSpec extension.</b> The IDE's ZymeSpec tab was a mockup. It is now the real editor
+(below). The other mockups are unchanged.</li>
+<li><b>Libraries: latest by default, versions if wanted.</b> Each import on a project page now has a selector:
+“latest (now X)” or “pin to X”. The explorer tags a pinned import with “pinned X”. Each library has only one
+version so far, so a pin is recorded but changes nothing yet. A new library, <i>ZymeSpec properties</i> (the S&amp;H
+2021 and later definitions, <code>zymespec_defs.txt</code>), is imported by all three projects.</li>
+<li><b>Where the data lives: git, for now.</b> Recorded as the decision. The published IDE is a static page, so it
+cannot write to git itself: edits are still kept in the browser, and “save” downloads the file. The plan is that a
+project becomes a folder of files in a git repository (one file per definition set, as now), so nothing about the
+file layout has to change when that is wired up.</li>
+</ul>
+</section>
+
+<section>
+<h2>The language change</h2>
+<p>A ZymeSpec definition is now a <b>chain of stages</b>, written as in ZymePlan:</p>
+<pre class="zs">copier(A, B) ≜
+  repl(A, B)                                      -- B is copied, by A or by itself
+⊑
+  repl2(A ⋗ B)                                    -- choose: A copies B
+⊑
+  A ⋗ B → [A′, B′] + L
+    where #B in [A′, B′] + L = #B in [A, B] + 1   -- exactly one more B
+⊑
+  A ⋗ B → [A, B, B]                               -- A and B unchanged; the product is a copy of B
+⊑
+  plan copyoff(A, B)                              -- ZymePlan: copyoff(Y, X) with Y = A, X = B</pre>
+<ul>
+<li>Each stage is a Step 13 formula with its <b>own where-clause</b>. Each later stage <b>refines</b> the one before:
+everything it allows, the earlier stage allows too. In the example, stage 2 chooses one branch of
+<code>repl = repl2(A ⋗ B) ∨ repl1(B ⋗ A)</code>. Stage 3 fixes “more B” to “exactly one more B”. Stage 4 names the
+outcome.</li>
+<li>The <b>last stage may be a link to ZymePlan</b>: <code>plan copyoff(A, B)</code> names a ZymePlan definition, and
+<code>plan table parasite(P = PAR, R = P16)</code> names a ZymePlan reaction table, saying which molecule each
+parameter is. A link must come last, after at least one formula stage.</li>
+<li><b>Layout</b> is ZymePlan's: <code>⊑</code> at the left on its own line, stage lines indented. An item starts on
+an unindented line. <code>\</code> still continues a line, so <b>every Step 13 file reads the same</b>. The
+checker reads <code>zymespec_defs.txt</code> (97 items, 58 definitions) with the same single problem as before
+(autocat's minimality clause).</li>
+<li>ASCII forms can be typed for every symbol (<code>[=</code> for ⊑, <code>.&gt;</code> for ⋗, <code>-&gt;</code>,
+<code>=def</code>, …), and the layout step turns them into symbols.</li>
+</ul>
+
+<h3>Terms shared with ZymePlan</h3>
+<p>The two Step 13 nonterminals that had different names from ZymePlan's are renamed:
+<code>&lt;pname&gt;</code> → <code>&lt;def_name&gt;</code> and <code>&lt;rname&gt;</code> → <code>&lt;name&gt;</code>.
+Otherwise each language keeps only what it needs: ZymeSpec has outcomes, primes and where-clauses, and ZymePlan has
+atoms, copies, pointers and actions.</p>
+<table class="doc">
+<tr><th>term</th><th>ZymeSpec</th><th>ZymePlan</th></tr>
+<tr><td>a definition</td><td><code>&lt;def_name&gt;(…) ≜ &lt;chain&gt;</code></td><td>the same</td></tr>
+<tr><td>the refinement chain</td><td><code>&lt;stage&gt; { "⊑" &lt;stage&gt; }</code></td><td>the same</td></tr>
+<tr><td>a stage</td><td>a formula, with its where</td><td>a sequence of steps</td></tr>
+<tr><td>the specification</td><td>the first stage</td><td>the first stage</td></tr>
+<tr><td>using another definition</td><td>a property in a formula stands for its first stage</td><td>a use stands for its specification</td></tr>
+<tr><td>a strand or molecule</td><td><code>&lt;name&gt;</code></td><td><code>&lt;name&gt;</code></td></tr>
+<tr><td>binds / does not bind</td><td><code>X ⋗ Y</code> / <code>X ▶ Y</code></td><td>the same (in a table)</td></tr>
+<tr><td>a link</td><td><code>plan &lt;use&gt;</code>, where <code>&lt;use&gt;</code> is exactly ZymePlan's</td><td>—</td></tr>
+<tr><td>layout, comments</td><td><code>⊑</code> on its own line; <code>--</code></td><td>the same</td></tr>
+</table>
+<p>The full grammar, static rules (S1–S6) and meaning are in
+<a href="../zymespec-editor/zymespec_definition_ide4.md">zymespec_definition_ide4.md</a>.</p>
+</section>
+
+<section>
+<h2>What “refines” means, and how it is checked</h2>
+<p>A model gives every ordered pair (X, Y) either no binding or one outcome <code>[X′, Y′] + L</code>. Stage
+<i>k+1</i> refines stage <i>k</i> when every model and assignment of strings to the parameters that satisfies
+stage <i>k+1</i> also satisfies stage <i>k</i>. So the chain only ever removes possibilities. A stage that can never
+hold is an error, because refining to “false” would vacuously refine everything. A stage equivalent to the one before
+is allowed, and noted.</p>
+<p>The checker decides this by <b>bounded model checking</b>. It tries every way the parameters can be equal or
+distinct (so <code>repl(A, B)</code> includes A = B). For each pair the stages mention, it tries every outcome built
+from the parameters and up to 3 new strings, with up to 3 products (more if a pattern names more, up to 5), counted
+up to renaming the new strings. Within that bound the answers are exact, and a failure comes with a counterexample.
+A refinement that failed only with 4 new strings, say, would be missed. Stages that use string structure
+(<code>·</code>, <code>⊏</code>, <code>|X|</code>), multisets, <code>L_new</code> or set quantifiers are reported as
+<b>not checked</b>, never as checked.</p>
+
+<h3>The link</h3>
+<p><code>⊑ plan d(X, Y)</code> reads the specification of ZymePlan definition <i>d</i> (its first stage's initial
+and final SStr lines, using the ZymePlan checker itself) as a reaction X ⋗ Y. Copy superscripts are removed. A final
+strand equal to an initial strand is that parameter, an empty strand is ⊥, and any other strand is a new string.
+The link holds if that reaction satisfies the stage before it. The result also says whether the plan's
+specification is <i>exactly</i> that stage, or whether the stage allows more and the plan resolves the rest. A table
+link does the same for each entry of the table. In the IDE a link resolves to the project's own
+<code>.zplan</code> files first, then those of its imported libraries, and the result names the file. “Open the
+plan” jumps to the definition.</p>
+</section>
+
+<section>
+<h2>The five examples, and what the checker says</h2>
+<p>These are in the editor's menu (“Refinement examples”), and in the IDE as
+<code>novel-networks/replicator.zspec</code>. All five check with no problems.</p>
+<table class="doc">
+<tr><th>chain</th><th>what each step resolves</th><th>result</th></tr>
+<tr><td>copier(A, B)</td><td>repl → repl2 (a branch) → exactly one more B (a value) → [A, B, B] → plan copyoff</td>
+<td><span class="ok">each stage strictly refines the last</span>; the link is exactly stage 4</td></tr>
+<tr><td>self-copier(A ⋗ B)</td><td>repl1 (“more A”) → exactly one more A → [A, B] + [A]</td>
+<td><span class="ok">strict</span>; no plan yet</td></tr>
+<tr><td>founder-spec(X)</td><td>repl(X, X) → one product, X → [X, X, X] → plan founder(X, X)</td>
+<td><span class="warn">stage 3 is equivalent to stage 2</span> (noted, not an error); the link is exact</td></tr>
+<tr><td>virulent-pair(P, R)</td><td>virulent → R copies P and P harms R → both reactions as patterns → plan table parasite(P = PAR, R = P16)</td>
+<td><span class="ok">strict</span>; the link holds, and stage 3 still allows 52 outcomes for P ⋗ R, so the table
+resolves more</td></tr>
+<tr><td>shedder(A ⋗ B)</td><td>self-mod ∧ new-prod → A changes, a product → [A′, B, C] → plan shed(A, B)</td>
+<td><span class="ok">strict</span>; the link holds, and stage 3 allows 2 outcomes (the plan picks one)</td></tr>
+</table>
+<p>The menu also has ten problem cases (<code>zs4_errors.py</code>): one syntax error, four static, three
+refinement (a stage that never holds, a stage that allows more, choosing a branch that is not there) and two link
+errors (a plan that makes something else, a plan that is not there). There is also one “not checked” case. Each gives the expected
+message, in Python and in the browser (18/18 menu entries the same).</p>
+
+<h3>One finding in the Step 2 laws (exploratory)</h3>
+<p>Run on <code>zymespec_defs.txt</code>, the checker finds that 7 of the file's laws hold within the bound, 1
+cannot be checked, and <b>2 fail</b>:</p>
+<ul>
+<li><code>conv1(A ⋗ B) ⇒ repl2(A ⋗ B)</code> fails with <code>A ⋗ B → [B, ⊥]</code>. A becomes B, but B is
+destroyed, so there is no more B than before.</li>
+<li><code>conv2(A ⋗ B) ⇒ repl1(A ⋗ B)</code> fails with <code>A ⋗ B → [⊥, A]</code>, the mirror case.</li>
+</ul>
+<p>Both laws hold if the other molecule survives unchanged (add <code>B′ = B</code> to conv1, or <code>A′ = A</code>
+to conv2). Which fix is wanted is your call.</p>
+</section>
+
+<section>
+<h2>Screenshots</h2>
+<figure class="shot"><img src="s1_spec_dark.png" alt="The IDE with replicator.zspec open in the ZymeSpec editor, Refinement tab">
+<figcaption>The IDE (dark theme) with <code>replicator.zspec</code> open. The Refinement tab shows each stage of
+copier as a card, says how it refines the one before, and lists what it still allows.</figcaption></figure>
+<figure class="shot"><img src="s2_link_light.png" alt="The virulent-pair chain, with its table link resolved">
+<figcaption>virulent-pair's table link (light theme). It resolves to the parasite pair's <code>.zplan</code>, and the
+result says the table resolves more than stage 3 does. “Open the plan” jumps to the ZymePlan definition.</figcaption></figure>
+<figure class="shot"><img src="s3_problem_dark.png" alt="A refinement error in the IDE's Problems panel">
+<figcaption>A refinement error, with its counterexample, in the IDE's Problems panel.</figcaption></figure>
+<figure class="shot"><img src="s4_project_light.png" alt="A project page with library version pins">
+<figcaption>A project page. Each import is “latest” by default, or pinned to a version. The ZymeSpec properties
+library is imported, and <code>replicator.zspec</code> is a local definition.</figcaption></figure>
+<figure class="shot"><img src="s5_latex.png" alt="The examples typeset by the editor's LaTeX export" style="max-width:520px">
+<figcaption>The editor's LaTeX export of the examples (a <code>longtable</code>; needs amssymb). The tests compile the
+examples and the whole library with latexmk, with no overfull lines.</figcaption></figure>
+</section>
+
+<section>
+<h2>Open questions for Step 5</h2>
+<ol>
+<li><b>Name clashes in links.</b> When two plan files define the same name, the project's own file wins. Should
+a link be able to name the file (<code>plan copyoff in "copyoff.zplan"</code>)?</li>
+<li><b>A link back.</b> Should a ZymePlan definition be able to say which ZymeSpec stage it implements, so the
+IDE can show the link from either side?</li>
+<li><b>String structure.</b> Refinement involving <code>·</code>, <code>⊏</code> and lengths is reported as “not
+checked”. Is that enough for now, or should the checker build strings for these, at a much larger bound?</li>
+<li><b>The bound.</b> Is 3 new strings and up to 3–5 products a reasonable default? It could be a setting.</li>
+<li><b>The conv laws</b>: fix them as above, or keep them as they were and note the exception?</li>
+</ol>
+</section>
+</main>
+</body>
+</html>

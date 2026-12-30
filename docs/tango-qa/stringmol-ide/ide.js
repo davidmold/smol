@@ -1,4 +1,6 @@
-// Stringmol IDE shell (IDE Step 3, Susan Stepney, 30 Dec 2026; design work, not a result).
+// Stringmol IDE shell (IDE Steps 3 and 4, Susan Stepney, 30 Dec 2026; design work, not a result).
+// IDE Step 4 adds the ZymeSpec editor (../zymespec-editor/): .zspec files open in it, with the project's spec
+// libraries and plans as its context, so refinement chains can use library properties and link to plans.
 // The shell: projects and libraries, an explorer, tabs, panels, a command palette and light/dark themes. Three
 // components are live, each in an iframe on the same site: the ZymePlan editor (with its checker and the ZymeCode
 // compiler, run by Pyodide), the reaction applet and Stringmol live (both smol compiled to WebAssembly). The other
@@ -6,16 +8,16 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const PATHS = { editor: "../zymeplan-editor/?embed=1", applet: "../../applet.html", live: "../../live.html" };
+const PATHS = { editor: "../zymeplan-editor/?embed=1", spec: "../zymespec-editor/?embed=1", applet: "../../applet.html", live: "../../live.html" };
 const LIVE_DEF = { p: "2222", f: 5, seq: "", lay: "box", blk: 11, rs: 18018, up: 1, mu: 0.0002, de: 0.0005 };
 const KEY = "smolide.v1";
 const today = () => new Date().toISOString().slice(0, 10);
-const ICON = { zplan: "✎", zmol: "⧉", zrx: "⚗", zexp: "▦", zproj: "ⓘ", mock: "◇", lib: "▣" };
+const ICON = { zspec: "≜", zplan: "✎", zmol: "⧉", zrx: "⚗", zexp: "▦", zproj: "ⓘ", mock: "◇", lib: "▣" };
 
 let WS = null;                                   // the workspace: workspace.json plus the local changes in `store`
 let FILES = new Map();                           // uid -> file
 let store = { saved: {}, created: [], imports: {}, tabs: [], active: null, theme: "system", act: "explorer",
-              open: {}, project: null, side: true, panel: true, ptab: "output" };
+              open: {}, project: null, side: true, panel: true, ptab: "output", pins: {} };
 const tabs = [];                                 // open tabs: {id, uid, kind, mock, title}
 let activeTab = null;
 const log = [];
@@ -94,64 +96,99 @@ function applyTheme() {
   renderStatus();
 }
 
-// ---------- the ZymePlan editor (one iframe, shared by all plan tabs: Pyodide is loaded once)
-const ED = { frame: null, view: null, cur: null, buf: {}, base: {}, pending: null };
-function edWin() { try { return ED.frame && ED.frame.contentWindow; } catch (e) { return null; } }
-function edApi() { const w = edWin(); return w && w.zpEmbed && w.zpEmbed.inited ? w.zpEmbed : null; }
-function ensureEditor() {
-  if (ED.frame) return;
-  ED.view = document.createElement("div"); ED.view.className = "view frame"; ED.view.id = "view-editor";
-  ED.frame = document.createElement("iframe"); ED.frame.title = "ZymePlan editor"; ED.frame.src = PATHS.editor;
-  ED.frame.addEventListener("load", () => { frameLoaded(ED.frame, ""); waitEditor(); });
-  ED.view.appendChild(ED.frame); $("views").appendChild(ED.view);
-  say("Loading the ZymePlan editor (Pyodide, the ZP15 checker and the ZymeCode compiler; the first load takes a while).");
+// ---------- the two editors: one iframe each, shared by all the tabs of its kind (so Pyodide loads once per editor)
+function mkEditor(kind, src, apiName, label) { return { kind, src, apiName, label, frame: null, view: null, cur: null, buf: {}, base: {}, pending: null }; }
+const ED = mkEditor("zplan", PATHS.editor, "zpEmbed", "ZymePlan editor");
+const SE = mkEditor("zspec", PATHS.spec, "zsEmbed", "ZymeSpec editor");
+const EDS = { zplan: ED, zspec: SE };
+function apiOf(E) { try { const w = E.frame && E.frame.contentWindow; return w && w[E.apiName] && w[E.apiName].inited ? w[E.apiName] : null; } catch (e) { return null; } }
+function edApi() { return apiOf(ED); }
+function ensureEd(E) {
+  if (E.frame) return;
+  E.view = document.createElement("div"); E.view.className = "view frame"; E.view.id = "view-editor-" + E.kind;
+  E.frame = document.createElement("iframe"); E.frame.title = E.label; E.frame.src = E.src;
+  E.frame.addEventListener("load", () => { frameLoaded(E.frame, ""); waitEd(E); });
+  E.view.appendChild(E.frame); $("views").appendChild(E.view);
+  say(E === ED ? "Loading the ZymePlan editor (Pyodide, the ZP15 checker and the ZymeCode compiler; the first load takes a while)."
+    : "Loading the ZymeSpec editor (Pyodide and the IDE Step 4 refinement checker, with the ZymePlan interpreter for plan links).");
 }
-function waitEditor() {
-  const api = edApi();
-  if (!api) { setTimeout(waitEditor, 200); return; }
-  api.onChange = edChanged;
-  if (ED.pending) { const u = ED.pending; ED.pending = null; loadIntoEditor(u); }
-  const tick = () => { if (api.ready()) { say("ZymePlan checker ready."); renderStatus(); renderPanel(); } else setTimeout(tick, 500); };
+function waitEd(E) {
+  const api = apiOf(E);
+  if (!api) { setTimeout(() => waitEd(E), 200); return; }
+  api.onChange = () => edChanged(E);
+  if (E === SE) { api.onOpenPlan = openPlanFromSpec; api.onChecked = () => { renderPanel(); renderStatus(); }; }
+  if (E.pending) { const u = E.pending; E.pending = null; loadInto(E, u); }
+  const tick = () => { if (api.ready()) { say(`${E.label.replace(" editor", "")} checker ready.`); renderStatus(); renderPanel(); } else setTimeout(tick, 500); };
   tick();
 }
-function loadIntoEditor(uid) {
-  const api = edApi();
-  if (!api) { ED.pending = uid; return; }
-  if (ED.cur && ED.cur !== uid && FILES.has(ED.cur)) ED.buf[ED.cur] = api.getText();
-  if (ED.cur === uid) return;
+function loadInto(E, uid) {
+  const api = apiOf(E);
+  if (!api) { E.pending = uid; return; }
+  if (E.cur && E.cur !== uid && FILES.has(E.cur)) E.buf[E.cur] = api.getText();
   const f = FILES.get(uid);
-  api.setText(ED.buf[uid] !== undefined ? ED.buf[uid] : fileText(f));
-  if (ED.base[uid] === undefined) ED.base[uid] = api.getText();
-  ED.cur = uid;
+  if (E === SE) api.setContext(specContext(f));         // the project's spec libraries and plans, as they are now
+  if (E.cur === uid) return;
+  api.setText(E.buf[uid] !== undefined ? E.buf[uid] : fileText(f));
+  if (E.base[uid] === undefined) E.base[uid] = api.getText();
+  E.cur = uid;
   markDirty();
   setTimeout(renderPanel, 400);
 }
-function edChanged() {
-  const api = edApi(); if (!api || !ED.cur) return;
-  ED.buf[ED.cur] = api.getText();
+function edChanged(E) {
+  const api = apiOf(E); if (!api || !E.cur) return;
+  E.buf[E.cur] = api.getText();
   markDirty();
-  clearTimeout(edChanged.t); edChanged.t = setTimeout(() => { renderPanel(); renderStatus(); }, 500);
+  clearTimeout(E.t); E.t = setTimeout(() => { renderPanel(); renderStatus(); }, 500);
 }
-function isDirty(uid) { return ED.buf[uid] !== undefined && ED.base[uid] !== undefined && ED.buf[uid] !== ED.base[uid]; }
+function isDirty(uid) { return Object.values(EDS).some((E) => E.buf[uid] !== undefined && E.base[uid] !== undefined && E.buf[uid] !== E.base[uid]); }
 function markDirty() { for (const el of document.querySelectorAll(".tab")) el.classList.toggle("dirty", isDirty(el.dataset.id)); }
 function savePlan() {
-  const t = tabs.find((x) => x.id === activeTab);
-  if (!t || t.kind !== "zplan") { say("Save: only plans can be edited in this build."); return; }
-  const api = edApi(); if (!api) return;
+  const t = tabs.find((x) => x.id === activeTab), E = t && EDS[t.kind];
+  if (!E) { say("Save: only plans and specs can be edited in this build."); return; }
+  const api = apiOf(E); if (!api) return;
   const text = api.getText(), f = FILES.get(t.uid);
   if (f.lib) {
     // a library file is read-only: saving makes a local definition in the current project (it shadows the import)
-    const p = curProject(), path = uniquePath(p.id, f.path.replace(/\.zplan$/, "").split("/").pop() + "-local", "zplan");
-    const uid = addLocal(p.id, { path, kind: "zplan", text, from: f.uid, created: today() });
-    ED.buf[uid] = text; ED.base[uid] = text; delete ED.buf[f.uid];
+    const p = curProject(), path = uniquePath(p.id, f.path.replace(/\.z(plan|spec)$/, "").split("/").pop() + "-local", t.kind);
+    const uid = addLocal(p.id, { path, kind: t.kind, text, from: f.uid, created: today() });
+    E.buf[uid] = text; E.base[uid] = text; delete E.buf[f.uid];
     closeTab(t.id, true); openFile(uid);
     say(`<b>${esc(f.path)}</b> is in the library <b>${esc(lib(f.lib).title)}</b>, which is read-only, so it was saved as a local definition <b>${esc(path)}</b> in ${esc(p.title)}.`);
     return;
   }
-  store.saved[t.uid] = text; ED.base[t.uid] = text; ED.buf[t.uid] = text;
+  store.saved[t.uid] = text; E.base[t.uid] = text; E.buf[t.uid] = text;
   if (f.local) { const c = store.created.find((c) => `proj:${c.pid}/${c.file.path}` === t.uid); if (c) c.file.text = text; }
   saveStore(); markDirty();
   say(`Saved ${esc(f.path)} (in this browser).`);
+}
+
+// ---------- the ZymeSpec editor's context: what a spec in this project can use and link to (IDE Step 4)
+// lib: the .zspec files of the libraries the project imports, and the project's other .zspec files;
+// plans: the project's own .zplan files first, then those of its imports (the first definition with a name wins).
+let PLANFILES = {};
+function specContext(f) {
+  const p = f && f.pid ? proj(f.pid) : curProject();
+  const imported = p.imports.map(lib).filter(Boolean);
+  const text = (g) => (EDS[g.kind] && EDS[g.kind].buf[g.uid] !== undefined ? EDS[g.kind].buf[g.uid] : fileText(g));
+  const libs = imported.flatMap((l) => l.files.filter((g) => g.kind === "zspec")).concat(p.files.filter((g) => g.kind === "zspec" && (!f || g.uid !== f.uid)));
+  const plans = p.files.filter((g) => g.kind === "zplan").concat(imported.flatMap((l) => l.files.filter((g) => g.kind === "zplan")));
+  PLANFILES = {};
+  const named = plans.map((g) => { const name = g.lib ? `${lib(g.lib).title}/${g.path}` : g.path; PLANFILES[name] = g.uid; return { name, text: text(g) }; });
+  return { lib: libs.map(text), plans: named };
+}
+function openPlanFromSpec(name, def) {
+  const uid = PLANFILES[name];
+  if (!uid) { say(`The plan file ${esc(name)} is not in this project or its imports.`, "warn"); return; }
+  openFile(uid);
+  const go = (k) => {
+    const api = edApi();
+    if (!api || !api.ready() || ED.cur !== uid) { if (k < 100) setTimeout(() => go(k + 1), 200); return; }
+    const lines = api.getText().split("\n");
+    const re = new RegExp(`^(?:table\\s+)?${def.replace(/[-]/g, "\\-")}\\b`);
+    const n = lines.findIndex((l) => re.test(l));
+    if (n >= 0) api.gotoLine(n + 1);
+  };
+  go(0);
 }
 
 // ---------- compiling from the editor: the plan → strands → applet / live loop
@@ -238,7 +275,7 @@ function openFile(uid, mockName) {
   showTab(id);
 }
 function viewFor(t) {
-  if (t.kind === "zplan") { ensureEditor(); return ED.view; }
+  if (EDS[t.kind]) { ensureEd(EDS[t.kind]); return EDS[t.kind].view; }
   let v = document.getElementById("view-" + t.id);
   if (v) return v;
   const f = t.uid ? FILES.get(t.uid) : null;
@@ -253,7 +290,7 @@ function showTab(id) {
   const v = viewFor(t);
   for (const el of document.querySelectorAll(".view")) el.classList.toggle("on", el === v);
   const f = t.uid ? FILES.get(t.uid) : null;
-  if (t.kind === "zplan") loadIntoEditor(t.uid);
+  if (EDS[t.kind]) loadInto(EDS[t.kind], t.uid);
   else if (t.kind === "zmol") renderZmol(v, f);
   else if (t.kind === "zproj") renderProject(v, proj(f.pid));
   else if (t.kind === "lib") renderLib(v, lib(f.lib));
@@ -264,9 +301,9 @@ function showTab(id) {
 function closeTab(id, quiet) {
   const i = tabs.findIndex((t) => t.id === id); if (i < 0) return;
   const t = tabs[i];
-  if (!quiet && t.kind === "zplan" && isDirty(t.uid) && !confirm(`${t.title} has unsaved changes. Close it anyway?`)) return;
+  if (!quiet && EDS[t.kind] && isDirty(t.uid) && !confirm(`${t.title} has unsaved changes. Close it anyway?`)) return;
   tabs.splice(i, 1);
-  if (t.kind === "zplan") { if (ED.cur === t.uid) { delete ED.buf[t.uid]; ED.cur = null; } delete ED.buf[t.uid]; delete ED.base[t.uid]; }
+  if (EDS[t.kind]) { const E = EDS[t.kind]; if (E.cur === t.uid) E.cur = null; delete E.buf[t.uid]; delete E.base[t.uid]; }
   else { const v = document.getElementById("view-" + t.id); if (v) v.remove(); }
   if (activeTab === id) { const n = tabs[Math.min(i, tabs.length - 1)]; if (n) showTab(n.id); else { activeTab = null; for (const el of document.querySelectorAll(".view")) el.classList.remove("on"); renderTabs(); renderStatus(); } }
   else renderTabs();
@@ -275,7 +312,7 @@ function closeTab(id, quiet) {
 function renderTabs() {
   $("tabbar").innerHTML = tabs.map((t) => {
     const mk = t.kind === "mock" ? `<span class="mk" title="illustrative mockup">◇</span>` : "";
-    return `<div class="tab${t.id === activeTab ? " on" : ""}${t.kind === "zplan" && isDirty(t.uid) ? " dirty" : ""}" data-id="${esc(t.id)}" role="tab" title="${esc(t.uid || t.title)}">` +
+    return `<div class="tab${t.id === activeTab ? " on" : ""}${EDS[t.kind] && isDirty(t.uid) ? " dirty" : ""}" data-id="${esc(t.id)}" role="tab" title="${esc(t.uid || t.title)}">` +
       `${mk}<span class="nm">${esc(t.title)}</span><button class="x" title="Close (Alt+W)">✕</button></div>`;
   }).join("");
 }
@@ -293,8 +330,8 @@ function fileItems(files, depth, ro) {
     treeItem({ uid: f.uid, name: f.path, depth, ic: ICON[f.kind], cls: (ro ? "ro " : "") + (f.kind === "mock" ? "mockf" : ""),
       tag: f.local ? "local" : f.kind === "mock" ? "mockup" : "", tip: f.kind === "mock" ? `${f.path}: illustrative mockup, not built yet` : f.uid })).join("");
 }
-function libItems(l, depth, key) {
-  let h = treeItem({ name: `${l.title}`, tog: key, depth, ic: ICON.lib, tag: l.version, uid: `lib:${l.id}`, tip: l.desc });
+function libItems(l, depth, key, pin) {
+  let h = treeItem({ name: `${l.title}`, tog: key, depth, ic: ICON.lib, tag: pin ? `pinned ${pin}` : l.version, uid: `lib:${l.id}`, tip: l.desc });
   if (store.open[key]) {
     const groups = {};
     for (const f of l.files) (groups[f.group || ""] = groups[f.group || ""] || []).push(f);
@@ -310,7 +347,7 @@ function renderSide() {
   document.querySelectorAll(".activity button").forEach((b) => b.classList.toggle("on", b.dataset.act === a));
   let h = "";
   if (a === "explorer") {
-    h += `<h5>Projects <span class="act"><button class="btn" data-cmd="new-plan" title="New plan in the current project">+ plan</button></span></h5><div class="tree">`;
+    h += `<h5>Projects <span class="act"><button class="btn" data-cmd="new-spec" title="New spec in the current project">+ spec</button> <button class="btn" data-cmd="new-plan" title="New plan in the current project">+ plan</button></span></h5><div class="tree">`;
     for (const p of WS.projects) {
       const key = "p:" + p.id;
       h += treeItem({ name: p.title, tog: key, cls: "proj" + (p.id === curProject().id ? " cur" : ""), ic: "◆", tip: p.meta.purpose });
@@ -318,7 +355,7 @@ function renderSide() {
         h += treeItem({ uid: `proj:${p.id}/project.zproj`, name: "project.zproj", depth: 1, ic: ICON.zproj, tip: "the project's metadata, imports and exports" });
         const ik = key + ":imports";
         h += treeItem({ name: `imports (${p.imports.length})`, tog: ik, depth: 1, ic: "⇲", tip: "libraries this project imports: read-only" });
-        if (store.open[ik]) for (const id of p.imports) { const l = lib(id); if (l) h += libItems(l, 2, ik + ":" + id); }
+        if (store.open[ik]) for (const id of p.imports) { const l = lib(id); if (l) h += libItems(l, 2, ik + ":" + id, (store.pins[p.id] || {})[id]); }
         h += fileItems(p.files, 1, false);
       }
     }
@@ -357,7 +394,7 @@ function renderSide() {
       <h5>Workspace</h5><p><button class="btn" data-cmd="export-ws">Download workspace (JSON)</button></p>
       <p><button class="btn" data-cmd="reset">Reset local changes</button></p>
       <p>Local changes (saved plans, new reactions, arenas and molecule sets) are kept in this browser only.</p>
-      <h5>Components</h5><p><a href="../zymeplan-editor/" target="_blank">ZymePlan editor</a> · <a href="../../applet.html" target="_blank">reaction applet</a> · <a href="../../live.html" target="_blank">Stringmol live</a> (each also works on its own)</p>
+      <h5>Components</h5><p><a href="../zymespec-editor/" target="_blank">ZymeSpec editor</a> · <a href="../zymeplan-editor/" target="_blank">ZymePlan editor</a> · <a href="../../applet.html" target="_blank">reaction applet</a> · <a href="../../live.html" target="_blank">Stringmol live</a> (each also works on its own)</p>
       <p>Built ${esc(WS.built)}.</p>`;
   }
   $("side").innerHTML = h;
@@ -369,7 +406,7 @@ function searchResults(q) {
   const hits = [];
   for (const f of FILES.values()) {
     if (!f.path || f.kind === "lib") continue;
-    const hay = (f.path + " " + (f.kind === "zplan" ? fileText(f) : "") + " " + (f.strands ? f.strands.map((s) => s.name + " " + s.seq).join(" ") : "")).toLowerCase();
+    const hay = (f.path + " " + (f.kind === "zplan" || f.kind === "zspec" ? fileText(f) : "") + " " + (f.strands ? f.strands.map((s) => s.name + " " + s.seq).join(" ") : "")).toLowerCase();
     if (hay.includes(q)) hits.push(f);
   }
   return hits.length ? hits.slice(0, 80).map((f) => treeItem({ uid: f.uid, name: f.path, ic: ICON[f.kind], tag: f.lib ? lib(f.lib).title : proj(f.pid).title })).join("") : `<p>No matches.</p>`;
@@ -378,10 +415,12 @@ function searchResults(q) {
 // ---------- views of the shell's own files (real, not mockups)
 function renderWelcome(v) {
   v.innerHTML = `<div class="page"><h1>Stringmol IDE: the shell</h1>
-  <p>IDE Step 3 (Susan Stepney, 30 Dec 2026): the first build. The workspace has projects, which import libraries and
-  keep local definitions. Three components are live inside it, and the rest of the IDE Step 2 design is shown as
+  <p>IDE Step 3 (Susan Stepney, 30 Dec 2026) built the shell: projects, which import libraries and keep local
+  definitions, with three live components. IDE Step 4 adds a fourth, the ZymeSpec editor, where a specification is a
+  chain of refinements that can end in a link to a ZymePlan plan. The rest of the IDE Step 2 design is shown as
   illustrative mockups, marked <span class="mk warn">◇</span> and with a yellow banner.</p>
   <h2>Live components</h2><div class="cards">
+   <div class="card" data-uid="proj:novel-networks/replicator.zspec"><b>≜ ZymeSpec editor</b><br><span class="dim">Specs open in it: refinement chains (⊑), checked by bounded model checking, using the project's spec libraries; a chain can end <i>⊑ plan name(…)</i>, checked against the project's plans.</span></div>
    <div class="card" data-uid="lib:zymeplan-examples/plans/founder.zplan"><b>✎ ZymePlan editor</b><br><span class="dim">Plans open in it; the checker feeds the Problems panel; <i>Compile</i> (Ctrl+Shift+B) sends strands to the applet or an arena.</span></div>
    <div class="card" data-uid="proj:novel-networks/FND-self.zrx"><b>⚗ Reaction applet</b><br><span class="dim">A .zrx file is one reaction, A ⋗ B, stepped in vitro.</span></div>
    <div class="card" data-uid="proj:novel-networks/fnd-arena.zexp"><b>▦ Stringmol live</b><br><span class="dim">A .zexp file is an arena of founders in vivo.</span></div>
@@ -390,20 +429,27 @@ function renderWelcome(v) {
   <h2>Mockups (not built yet)</h2><div class="cards">` +
     Object.entries(MOCKS).map(([k, m]) => `<div class="card" data-mock="${k}"><b>◇ ${esc(m.title)}</b><br><span class="dim">${esc(m.blurb)}</span></div>`).join("") +
   `</div><h2>Keys</h2><p><kbd>Ctrl+Shift+P</kbd> commands · <kbd>Ctrl+P</kbd> files · <kbd>Ctrl+S</kbd> save ·
-  <kbd>Ctrl+Shift+B</kbd> compile the plan at the cursor · <kbd>Ctrl+B</kbd> side bar · <kbd>Ctrl+J</kbd> panel · <kbd>Alt+W</kbd> close tab</p>
+  <kbd>Ctrl+Shift+B</kbd> compile the plan at the cursor (in a plan tab) · <kbd>Ctrl+B</kbd> side bar · <kbd>Ctrl+J</kbd> panel · <kbd>Alt+W</kbd> close tab</p>
   <p class="dim">Design work for the Two to Tango project, not a result. Local changes stay in this browser.</p></div>`;
 }
 function renderProject(v, p) {
   const libs = WS.libraries;
   v.innerHTML = `<div class="page"><h1>${esc(p.title)}</h1><div class="form">` +
     Object.entries(p.meta).map(([k, x]) => `<div><span>${esc(k)}</span><span>${esc(x)}</span></div>`).join("") + `</div>
-    <h2>Imports</h2><p class="dim">Libraries are read-only modules of well-defined strands and plans. A project imports them, and its own local definitions can shadow them.</p>
-    <div class="tree">` + libs.map((l) => `<label class="ti"><input type="checkbox" data-imp="${esc(l.id)}" ${p.imports.includes(l.id) ? "checked" : ""}> <span class="nm">${esc(l.title)} <span class="dim">${esc(l.version)} · ${l.files.length} file${l.files.length === 1 ? "" : "s"}</span></span></label>`).join("") + `</div>
+    <h2>Imports</h2><p class="dim">Libraries are read-only modules of well-defined strands, plans and specs. A project imports them, and its own local definitions can shadow them. An import follows the library's latest version unless it is pinned to one (IDE Step 4). Each library has one version so far, so a pin is recorded but changes nothing yet.</p>
+    <div class="tree">` + libs.map((l) => { const pin = (store.pins[p.id] || {})[l.id];
+      return `<div class="ti improw"><label><input type="checkbox" data-imp="${esc(l.id)}" ${p.imports.includes(l.id) ? "checked" : ""}> <span class="nm">${esc(l.title)} <span class="dim">${l.files.length} file${l.files.length === 1 ? "" : "s"}</span></span></label>
+      <select data-pin="${esc(l.id)}" title="Follow the library's latest version, or pin this project to one version" ${p.imports.includes(l.id) ? "" : "disabled"}><option value="">latest (now ${esc(l.version)})</option><option value="${esc(l.version)}" ${pin ? "selected" : ""}>pin to ${esc(l.version)}</option></select></div>`; }).join("") + `</div>
     <h2>Local definitions</h2><table class="t"><tr><th>file</th><th>kind</th><th>made</th><th>from</th></tr>` +
     p.files.map((f) => `<tr><td><a href="#" data-uid="${esc(f.uid)}">${esc(f.path)}</a></td><td>${esc(f.kind === "mock" ? "mockup" : f.kind)}</td><td>${esc(f.created || "")}</td><td class="dim">${esc(f.from || "")}</td></tr>`).join("") + `</table>
     <h2>Export</h2><div class="banner"><b>◇ Mockup.</b> “Export to library…” would write chosen local definitions into a new library
     (or a new version of one), with a version number and a list of what changed; other projects could then import it.</div>
     <button class="btn" disabled>Export to library…</button></div>`;
+  v.querySelectorAll("[data-pin]").forEach((c) => c.addEventListener("change", () => {
+    store.pins[p.id] = store.pins[p.id] || {};
+    if (c.value) store.pins[p.id][c.dataset.pin] = c.value; else delete store.pins[p.id][c.dataset.pin];
+    saveStore(); renderSide(); say(`${esc(p.title)}: ${esc(lib(c.dataset.pin).title)} ${c.value ? "pinned to " + esc(c.value) : "follows its latest version"}.`);
+  }));
   v.querySelectorAll("[data-imp]").forEach((c) => c.addEventListener("change", () => {
     const set = new Set(p.imports); if (c.checked) set.add(c.dataset.imp); else set.delete(c.dataset.imp);
     p.imports = store.imports[p.id] = libs.map((l) => l.id).filter((id) => set.has(id));
@@ -457,15 +503,15 @@ function renderMock(v, name, f) {
 function showPanel(on) { store.panel = on; $("app").classList.toggle("nopanel", !on); saveStore(); if (on) renderPanel(); }
 function renderPanel() {
   document.querySelectorAll("#ptabs button[data-p]").forEach((b) => b.classList.toggle("on", b.dataset.p === store.ptab));
-  const t = tabs.find((x) => x.id === activeTab), api = edApi();
-  const iss = t && t.kind === "zplan" && api && api.ready() ? api.issues() : null;
+  const t = tabs.find((x) => x.id === activeTab), E = t && EDS[t.kind], api = E ? apiOf(E) : null;
+  const iss = E && api && api.ready() ? api.issues() : null;
   $("pcount").textContent = iss && iss.length ? iss.length : ""; $("pcount").className = "count" + (iss && iss.length ? " bad" : "");
   if (!store.panel) return;
   let h = "";
   if (store.ptab === "problems") {
-    if (!t || t.kind !== "zplan") h = `<span class="dim">Problems come from the ZymePlan checker for the plan in the active tab.</span>`;
+    if (!E) h = `<span class="dim">Problems come from the ZymePlan or ZymeSpec checker for the plan or spec in the active tab.</span>`;
     else if (!api || !api.ready()) h = `<span class="dim">The checker is loading.</span>`;
-    else if (!iss.length) h = `<span class="ok">✓ No problems</span> <span class="dim">in ${esc(t.title)} (ZP15 checker).</span>`;
+    else if (!iss.length) h = `<span class="ok">✓ No problems</span> <span class="dim">in ${esc(t.title)} (${E === ED ? "ZP15 checker" : "ZymeSpec IDE Step 4 checker; see its Refinement tab"}).</span>`;
     else h = iss.map((e) => `<div class="logline" data-line="${e.line || ""}" style="cursor:pointer"><b class="${e.kind === "warning" ? "warn" : "bad"}">${esc(e.kind)}</b> ${e.line ? `<span class="dim">line ${e.line}</span> ` : ""}${esc(e.msg)}</div>`).join("");
   } else if (store.ptab === "output") {
     h = log.map((l) => `<div class="logline ${l.cls || ""}"><span class="t">${l.t}</span>${l.html}</div>`).join("") || `<span class="dim">Nothing yet.</span>`;
@@ -481,14 +527,16 @@ function renderStatus() {
   const t = tabs.find((x) => x.id === activeTab), f = t && t.uid ? FILES.get(t.uid) : null, p = curProject();
   $("projname").textContent = p ? p.title : "";
   const what = !t ? "" : t.kind === "mock" ? `<span class="mockst">◇ mockup: ${esc(t.title)}</span>` :
-    t.kind === "zplan" ? "ZymePlan editor" : t.kind === "zrx" ? "reaction applet" : t.kind === "zexp" ? "Stringmol live" : t.kind === "zmol" ? "molecule set" : "";
+    t.kind === "zplan" ? "ZymePlan editor" : t.kind === "zspec" ? "ZymeSpec editor" : t.kind === "zrx" ? "reaction applet" : t.kind === "zexp" ? "Stringmol live" : t.kind === "zmol" ? "molecule set" : "";
   const ptr = f && (f.p || (f.live && f.live.p)) ? f.p || f.live.p : "2222";
-  const api = edApi();
+  const api = edApi(), sapi = apiOf(SE);
   const ed = !ED.frame ? "not loaded" : !api ? "loading" : api.ready() ? (api.compilerReady() ? "ready" : "checker ready, compiler loading") : "loading Pyodide";
-  const iss = t && t.kind === "zplan" && api && api.ready() ? api.issues().length : null;
+  const se = !SE.frame ? "not loaded" : !sapi ? "loading" : sapi.ready() ? "ready" : "loading Pyodide";
+  const E = t && EDS[t.kind], ea = E ? apiOf(E) : null;
+  const iss = ea && ea.ready() ? ea.issues().length : null;
   $("status").innerHTML = `<span>◆ ${esc(p ? p.title : "")}</span>${what ? `<span>${what}</span>` : ""}` +
     (iss !== null ? `<button data-cmd="problems">${iss ? "⚠ " + iss + " problem" + (iss === 1 ? "" : "s") : "✓ 0 problems"}</button>` : "") +
-    `<span>chemistry: classic · POINTERS ${esc(ptr)}</span><span class="r">editor: ${ed} · theme: ${store.theme}</span>`;
+    `<span>chemistry: classic · POINTERS ${esc(ptr)}</span><span class="r">plan editor: ${ed} · spec editor: ${se} · theme: ${store.theme}</span>`;
 }
 
 // ---------- commands and the palette
@@ -501,7 +549,7 @@ const COMMANDS = [
   ["Save", savePlan, "Ctrl+S"], ["Close tab", () => activeTab && closeTab(activeTab), "Alt+W"],
   ["ZymePlan: compile the definition at the cursor", compileHere, "Ctrl+Shift+B"],
   ["ZymePlan: show problems", () => { store.ptab = "problems"; showPanel(true); }],
-  ["New plan in the current project", newPlan], ["New reaction (applet)", newReaction], ["New arena (Stringmol live)", newArena],
+  ["New plan in the current project", newPlan], ["New spec in the current project", newSpec], ["New reaction (applet)", newReaction], ["New arena (Stringmol live)", newArena],
   ["Open the welcome page", () => openWelcome()],
   ["Download the workspace (JSON)", exportWs], ["Reset local changes", resetWs],
   ...Object.entries(MOCKS).map(([k, m]) => [`Open mockup: ${m.title}`, () => openFile(null, k)]),
@@ -512,6 +560,11 @@ function newPlan() {
   const p = curProject(), path = uniquePath(p.id, "newplan", "zplan");
   const text = "newplan(Y, X) ≜\n  { Y , X }\n  { Y , X , X^1 }\n⊑ { Y , X }\n  %-- actions here: use the palette\n  { Y , X , X^1 }\n";
   openFile(addLocal(p.id, { path, kind: "zplan", text, created: today() }));
+}
+function newSpec() {
+  const p = curProject(), path = uniquePath(p.id, "newspec", "zspec");
+  const text = "newspec(A ⋗ B) ≜\n  repl2(A ⋗ B)                -- the specification\n⊑\n  A ⋗ B → [A, B, B]           -- a refinement: the outcome named\n";
+  openFile(addLocal(p.id, { path, kind: "zspec", text, created: today() }));
 }
 function newReaction() {
   const a = prompt("Molecule A (initiates):", "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI"); if (!a) return;
@@ -581,7 +634,7 @@ function wire() {
   $("tabbar").addEventListener("auxclick", (e) => { const tab = e.target.closest(".tab"); if (tab && e.button === 1) closeTab(tab.dataset.id); });
   document.body.addEventListener("click", (e) => {
     const cmd = e.target.closest("[data-cmd]");
-    if (cmd) { e.preventDefault(); ({ "new-plan": newPlan, "new-reaction": newReaction, "new-arena": newArena, "export-ws": exportWs, reset: resetWs,
+    if (cmd) { e.preventDefault(); ({ "new-plan": newPlan, "new-spec": newSpec, "new-reaction": newReaction, "new-arena": newArena, "export-ws": exportWs, reset: resetWs,
       problems: () => { store.ptab = "problems"; showPanel(true); } })[cmd.dataset.cmd](); return; }
     const cb = e.target.closest("[data-cmp]"); if (cb) { compiledAction(cb); return; }
     const th = e.target.closest("[data-theme]"); if (th && th.closest("#side")) { setTheme(th.dataset.theme); return; }

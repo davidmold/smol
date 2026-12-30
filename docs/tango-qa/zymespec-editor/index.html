@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZymeSpec editor and refinement checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="band top">
+  <h1>ZymeSpec editor and refinement checker</h1>
+  <p class="sub">Write ZymeSpec specifications as refinement chains (IDE Step 4 form) and check them. The checker is the
+    same Python file as the stand-alone one (<code>zymespec_ide4.py</code>), run in your browser by Pyodide. It uses
+    the S&amp;H 2021 and later definitions as a library, and the ZymePlan editor's example plans for links.
+    Exploratory design work for the Two to Tango project (Susan Stepney's IDE Step 4).
+    <a href="zymespec_definition_ide4.md">Language definition</a> ·
+    <a href="../2026-12-30-stringmol-ide-step4/">IDE Step 4 page</a> ·
+    <a href="../zymeplan-editor/">ZymePlan editor</a> ·
+    <a href="../2026-12-27-susan-thread-toc/">thread contents</a></p>
+  <div class="bar">
+    <label class="lbl" for="spec">Spec</label>
+    <select id="spec" title="Choose a spec to load: it replaces everything in the editor (Ctrl+Z undoes it)"></select>
+    <span id="loaded" class="lbl"></span>
+    <button id="newdef" title="Insert a template for a new refinement chain after the cursor's definition">New definition</button>
+    <button id="dltext" title="the spec as plain text, laid out">Download text</button>
+    <button id="dltex" title="the spec as a LaTeX longtable (needs amssymb and longtable)">Download LaTeX</button>
+    <label class="lbl"><input type="checkbox" id="pretty" checked> lay out as you go</label>
+    <span id="status" class="status">Loading the checker…</span>
+  </div>
+</header>
+
+<main class="band work">
+  <section class="edcol">
+    <div class="edwrap">
+      <div id="gutter" class="gutter mono" aria-hidden="true"></div>
+      <div class="edbox">
+        <pre id="hl" class="hl mono" aria-hidden="true"></pre>
+        <textarea id="ed" class="ed mono" spellcheck="false" autocomplete="off" autocapitalize="off"
+                  aria-label="ZymeSpec text"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="side">
+    <details id="palette" class="palette" open>
+      <summary class="sec">Insert at the cursor</summary>
+      <div id="palbody" class="palbody"><p class="mute">The checker is loading.</p></div>
+    </details>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="problems" class="on">Problems <span id="pcount" class="count"></span></button>
+      <button role="tab" data-tab="refine">Refinement</button>
+      <button role="tab" data-tab="typeset">Typeset</button>
+      <button role="tab" data-tab="help">Help</button>
+    </div>
+    <div id="tab-problems" class="tab on"></div>
+    <div id="tab-refine" class="tab"></div>
+    <div id="tab-typeset" class="tab typeset"></div>
+    <div id="tab-help" class="tab help">
+      <p><b>Chains.</b> A definition is <code>name(A ⋗ B) ≜</code> followed by stages separated by <code>⊑</code>,
+        as in ZymePlan. The first stage is the specification; each later stage must imply the one before (it resolves
+        some non-determinism: a branch of a disjunction, a count, the outcome itself). A stage is a formula with its
+        own <code>where</code>.</p>
+      <p><b>Layout.</b> An item starts on a line that is not indented; indented lines and <code>⊑</code> lines
+        continue it. A comment starts with <code>--</code> or <code>%--</code>. ASCII works too:
+        <code>.&gt;</code> ⋗, <code>|&gt;</code> ▶, <code>-&gt;</code> →, <code>[=</code> ⊑, <code>=def</code> ≜,
+        <code>_|_</code> ⊥, <code>'</code> ′, <code>!=</code> ≠, <code>not and or</code>.</p>
+      <p><b>Links.</b> <code>⊑ plan copyoff(A, B)</code> as the last stage says that the ZymePlan definition copyoff
+        (strands A, B in its parameter order) implements the stage before. <code>⊑ plan table parasite(P = PAR,
+        R = P16)</code> links a table. The checker reads the plan's specification as a reaction (copies are the
+        string they copy; an empty strand is ⊥; anything else is a new string) and checks it against the stage.</p>
+      <p><b>Checks.</b> syntax; static (S1–S4 of Step 13, parameters, links); refinement (every stage can hold, and
+        implies the one before); link. Refinement is decided by bounded model checking: every way the parameters can
+        be equal or distinct, and every outcome with up to 3 new strings and 3 products (more if a pattern names
+        more). Stages with string structure (·, ⊏, |X|) or set quantifiers are shown as not checked.</p>
+      <p><b>The Refinement tab</b> shows the chain at the cursor: for each stage, whether it refines the one before,
+        and the outcomes it still allows (counted within the bound).</p>
+    </div>
+  </section>
+</main>
+<footer class="band foot mute">
+  <p>Checker: <span id="ver" class="mono"></span>. Source in the tango-claude project:
+    <code>analyses/zymespec_ide4.py</code> (with <code>analyses/zymeplan_zp15.py</code> for links) and
+    <code>analyses/web/zymespec-editor/</code>, built by <code>analyses/ide4_build.py</code>. Status: exploratory.</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

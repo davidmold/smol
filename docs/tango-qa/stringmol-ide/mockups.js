@@ -192,17 +192,6 @@
       <tr><td class="dim">○</td><td>ZymeSpec properties of a molecule set</td><td>—</td><td class="dim">future</td></tr></table>
       <p><button class="btn" disabled>Run all</button> <span class="dim">Running the tests in the browser is not built yet.</span></p></div>`;
   }
-  function zspecMock(el) {
-    el.innerHTML = `<div class="mk-split" style="grid-template-columns:1fr 1fr">
-      <div style="border-right:1px solid var(--line)"><div class="pane-h">ZymeSpec · uca.zspec</div><pre class="code"><span class="cm">-- the universal constructor architecture, as</span>
-<span class="cm">-- reaction properties (placeholder text, not the Step 13 grammar)</span>
-<span class="hlr">copier(C, G)      ≜ C ⋗ G ⟶ C , G , G</span>
-constructor(K, G) ≜ K ⋗ G ⟶ K , G , machines(G)</pre></div>
-      <div><div class="pane-h">ZymePlan · first stage <button class="btn">Make plan skeleton</button></div><pre class="code"><span class="hlr">copier ≜</span>
-<span class="hlr">  <span class="ss">{ C , G }</span></span>
-<span class="hlr">  <span class="ss">{ C , G , G^1 }</span></span></pre>
-        <div class="card" style="margin:0.6rem">Refinement link: copier ⟶ uca-copier.zplan · <span class="ok">checked by hand</span>. A formal check is future work.</div></div></div>`;
-  }
   function aidaMock(el) {
     el.innerHTML = `<div class="page"><h1>aida runs <span class="dim">(parked)</span></h1>
       <p>Reading big runs from aida is parked (Susan, IDE Step 3, 30 Dec 2026). The IDE Step 2 design is a read-only browser: the 81 POINTERS
@@ -215,7 +204,6 @@ constructor(K, G) ≜ K ⋗ G ⟶ K , G , machines(G)</pre></div>
     tests: { title: "Test explorer", blurb: "Plan checks, compiled-strand checks and round trips as one runner.", render: testsMock },
     charts: { title: "Charts", blurb: "S&H 2024 presets; samples drawn as samples, with the interval stated.", render: chartsMock },
     census: { title: "Mechanism census", blurb: "Decompiled top pairs grouped by normal-form plan, per sample.", render: censusMock },
-    zspec: { title: "ZymeSpec beside ZymePlan", blurb: "A spec and a plan side by side, with refinement links.", render: zspecMock },
     aida: { title: "aida runs (parked)", blurb: "Read-only browser for big runs: parked for now.", render: aidaMock },
   };
 })();
