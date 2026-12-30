@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Admin Step 4 (Susan Stepney, 30 Dec 2026): figures for the language book zyme/zyme.tex (exploratory).
+
+1. SStr stage diagrams (the ZymePlan assertion bars), drawn from the frozen ZP15 interpreter zymeplan_zp15.py:
+   one row per SStr line of a final stage, atoms as bars (blue from A, orange from B; hatched: a copy,
+   cross-hatched: a copy of a copy), with the pointers R, W, F marked where the symbolic execution has them when
+   the line is asserted; the actions that led to the row are its label.
+   Cases: copyoff, virulent and recopy (final stages), from zymeplan_examples_zp15.txt.
+2. ZymeTrack diagrams (composite variant B, zpa4_composite.composite, unchanged) of the ZymeCode that
+   zymecode_zp21.py compiles for the same two reactions, run in the real smol-react (classic, mutation off,
+   seed 1): copyoff Y ⋗ X, the parasite table's PAR ⋗ P16 (virulent), and recopy A ⋗ B.
+Writes zyme/fig/*.pdf and *.png. Usage: zyme_figs.py   (ends with "done")
+"""
+import json, os, sys
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import zymeplan_zp15 as Z  # noqa: E402
+import zymecode_zp21 as ZC  # noqa: E402
+
+OUT = os.path.join(HERE, "zyme", "fig")
+ACOL = ["#9ecae1", "#4f9fd1", "#c6dbef"]
+BCOL = ["#fdae6b", "#f47a2a", "#fdd0a2"]
+HATCH = [None, "////", "xxxx"]
+PCOL = {"R": "#1f77b4", "W": "#d62728", "F": "#2ca02c"}
+EX = open(os.path.join(HERE, "zymeplan_examples_zp15.txt"), encoding="utf-8").read()
+
+
+def mt(html):
+    """HTML sub/superscripts as matplotlib mathtext."""
+    return (html.replace("<sub>", "$_{").replace("</sub>", "}$").replace("<sup>", "$^{").replace("</sup>", "}$")
+            .replace("}$$^{", "}^{").replace("}$$_{", "}_{"))
+
+
+def final_stage(name):
+    for d in Z.parse(EX):
+        if d["kind"] == "def" and d["name"] == name:
+            return d, d["chain"][-1]
+    raise KeyError(name)
+
+
+def sstr_figure(name, widths, fname):
+    d, sg = final_stage(name)
+    strands = d["params"] or ["A", "B"]
+    steps = sg["steps"]
+    rows, label = [], []
+    first = next(k for k, s in enumerate(steps) if s["kind"] == "sstr")
+    for k, s in enumerate(steps):
+        if s["kind"] != "sstr":
+            if k > first and s["kind"] not in ("sem", "req"):
+                label.append(mt(Z.step_text(s, "html")))
+            continue
+        _, iss, st = Z.run_stage(dict(sg, steps=steps[:k + 1]), strands, name)
+        assert not iss, iss
+        ptr = {}
+        for X in "RWF":
+            sd = st.side[X]
+            v = st.pos[X][sd]
+            if v == "bind":
+                v = st.bind[sd] if st.bind[sd] is not None else 0
+            ptr[X] = (sd, v)
+        rows.append(dict(line=st.line(), ptr=ptr, label="start" if k == first else " ; ".join(label)))
+        label = []
+    init = rows[0]["line"]
+    home = {a[0]: sd for sd in (0, 1) for a in init[sd]}
+    order = {a[:2]: j for sd in (0, 1) for j, a in enumerate(init[sd])}
+
+    def w(a):
+        return widths.get(a[0] + (f"_{a[1]}" if a[1] else ""), 3)
+
+    ncol = max(len(r["line"]) for r in rows)
+    colw = [max(sum(w(a) for a in r["line"][c]) if c < len(r["line"]) else 0 for r in rows) + 1.2 for c in range(ncol)]
+    x0 = [sum(colw[:c]) for c in range(ncol)]
+    fig_w = 2.4 + 0.42 * sum(colw)
+    fig, ax = plt.subplots(figsize=(fig_w, 0.55 + 0.62 * len(rows)))
+    ax.set_xlim(-0.5, sum(colw))
+    ax.set_ylim(len(rows) - 0.4, -0.9)
+    ax.axis("off")
+    for c, t in enumerate([f"side 1 ({strands[0]})", f"side 0 ({strands[1]})"] + ["released"] * (ncol - 2)):
+        if c < 2 or c == 2:
+            ax.text(x0[c], -0.75, t, fontsize=9, va="center")
+    for i, r in enumerate(rows):
+        ax.text(-0.8, i, r["label"].replace("->", "→"), ha="right", va="center", fontsize=7.5, color="#222")
+        edges = {}
+        for c, strand in enumerate(r["line"]):
+            x = x0[c]
+            for j, a in enumerate(strand):
+                g = len(a[2]) if a[2] else 0
+                col = ACOL if strands.index(a[0]) == 0 else BCOL
+                ax.add_patch(Rectangle((x, i - 0.22), w(a), 0.44, fc=col[order[a[:2]] % 3], ec="#333", lw=0.6,
+                                       hatch=HATCH[min(g, 2)]))
+                ax.text(x + w(a) / 2, i, mt(Z.aname(a, "html")),
+                        ha="center", va="center", fontsize=8,
+                        bbox=dict(fc="white", ec="none", pad=0.15, alpha=0.85) if g else None)
+                if c < 2:
+                    edges[(c, j)] = x
+                x += w(a)
+            if c < 2:
+                edges[(c, len(strand))] = x
+        seen = {}
+        for X in "RWF":
+            sd, v = r["ptr"][X]
+            if v is None:
+                continue
+            c = sd
+            xp = edges.get((c, v))
+            if xp is None:
+                continue
+            n = seen.get((c, v), 0)
+            seen[(c, v)] = n + 1
+            ax.annotate("", xy=(xp, i - 0.24), xytext=(xp, i - 0.52),
+                        arrowprops=dict(arrowstyle="-|>", color=PCOL[X], lw=1.1, mutation_scale=7))
+            ax.text(xp + 0.12 + 0.55 * n, i - 0.47, X, color=PCOL[X], fontsize=7.5, va="center", fontfamily="monospace")
+    fig.tight_layout(pad=0.3)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(OUT, f"{fname}.{ext}"), dpi=200)
+    plt.close(fig)
+    return [Z.sstr_text(r["line"], "html") for r in rows]
+
+
+def zymetrack(key, title, A, B, lay1, lay0):
+    import zpa4_composite as C
+    import zpa1_explore as E
+    import exec_paths_compressed as cep
+    C.OUT = OUT
+
+    def case(_k):
+        b, al = E.run(A, B, 1)["A"]
+        rows = b["rows"]
+        prods, pi = [], iter([x for x in b["prods"] if x])
+        for i in range(1, len(rows)):
+            for sd, c in ((1, 10), (0, 11)):
+                if rows[i][c] < rows[i - 1][c]:
+                    prods.append(dict(seq=next(pi), row=i, side=sd, x0=rows[i][c]))
+        for sq in pi:
+            prods.append(dict(seq=sq, row=len(rows) - 1, side=rows[-1][8], x0=rows[-1][9]))
+        return dict(key=key, cond="I2R2W2F2", head=f"Code level: {title}",
+                    head2=f"side 1 ({len(A)}), side 0 ({len(B)}); A initiating; P(bind) {b['p']:.3f}; "
+                          f"{len(rows)} steps; seed 1", rows=rows, segs=cep.segments(rows),
+                    initial={"side1": A, "side0": B},
+                    final={"side1": b["final"].get(1, ""), "side0": b["final"].get(0, "")}, prods=prods)
+
+    class Shim:
+        code_case = staticmethod(case)
+    C.Z3 = Shim
+    C.CASES = {key: (title, key, lay1, lay0)}
+    r = C.composite(key, "B")
+    for ext in ("png", "pdf"):
+        os.replace(os.path.join(OUT, f"compB_{key}.{ext}"), os.path.join(OUT, f"zt_{key}.{ext}"))
+    return r
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    res = {}
+    res["sstr_copyoff"] = sstr_figure("copyoff", {"Y": 3, "X": 2.5}, "sstr_copyoff")
+    print("SStr copyoff:", res["sstr_copyoff"], flush=True)
+    res["sstr_virulent"] = sstr_figure("virulent", {"A": 3, "B_1": 3, "B_2": 1.5}, "sstr_virulent")
+    print("SStr virulent:", res["sstr_virulent"], flush=True)
+    res["sstr_recopy"] = sstr_figure("recopy", {"A": 3, "B": 2.5}, "sstr_recopy")
+    print("SStr recopy:", res["sstr_recopy"], flush=True)
+    rc = ZC.compile_def(EX, "recopy")
+    r = zymetrack("recopy", "compiled recopy, A ⋗ B", rc["molecules"]["A"], rc["molecules"]["B"],
+                  [("A", 0, None)], [("B", 0, None)])
+    res["zt_recopy"] = dict(steps=r["steps"], products=r["products"], A=rc["molecules"]["A"], B=rc["molecules"]["B"])
+    print("ZymeTrack recopy: steps", r["steps"], flush=True)
+    co = ZC.compile_def(EX, "copyoff")
+    pa = ZC.compile_def(EX, "parasite")
+    Y, X = co["molecules"]["Y"], co["molecules"]["X"]
+    r = zymetrack("copyoff", "compiled copyoff, Y ⋗ X", Y, X, [("Y", 0, None)], [("X", 0, None)])
+    res["zt_copyoff"] = dict(steps=r["steps"], products=r["products"], Y=Y, X=X)
+    print("ZymeTrack copyoff: steps", r["steps"], "products", r["products"], flush=True)
+    P16, PAR = pa["molecules"]["P16"], pa["molecules"]["PAR"]
+    n1 = len(pa["parts"]["P16"][0]["parts"][0][1]) + sum(len(p[1]) for p in pa["parts"]["P16"][0]["parts"][1:])
+    r = zymetrack("virulent", "compiled parasite table, PAR ⋗ P16 (virulent)", PAR, P16, [("A", 0, None)],
+                  [("B1", 0, n1), ("B2", n1, None)])
+    res["zt_virulent"] = dict(steps=r["steps"], products=r["products"], PAR=PAR, P16=P16, n1=n1)
+    print("ZymeTrack virulent: steps", r["steps"], "products", r["products"], flush=True)
+    json.dump(res, open(os.path.join(OUT, "figs.json"), "w"), ensure_ascii=False, indent=1)
+    print("done")

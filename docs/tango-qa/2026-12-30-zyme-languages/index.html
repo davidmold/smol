@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Step 4: the Zyme languages (LaTeX book, draft 0.1)</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>
+  .meta { font-size: 0.9rem; opacity: 0.85; }
+  .go { font-size: 1.15rem; margin: 1rem 0 1.4rem; }
+  .go a { font-weight: 600; }
+  section p, section li { max-width: 62rem; }
+  figure.shot img { max-width: 100%; border: 1px solid #8885; border-radius: 6px; }
+  figure.shot figcaption { font-size: 0.9rem; max-width: 62rem; }
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a></p>
+<h1>Admin Step 4: the Zyme languages</h1>
+<p class="meta">Asked by Susan Stepney, 30 Dec 2026 (topic “Admin”). <b>Documentation of design work</b>: nothing in it is
+a Tango confirmatory result, and the checker results it quotes are exploratory. Source: <code>analyses/zyme/zyme.tex</code>,
+figures made by <code>analyses/zyme_figs.py</code>, in the tango-claude project.</p>
+
+<p class="go">Read the book: <a href="zyme.pdf">zyme.pdf</a> (35 pages, draft 0.1) · LaTeX source: <a href="zyme.tex">zyme.tex</a>
+(builds with <code>latexmk -pdf zyme.tex</code>, with the <a href="fig/">fig/</a> folder next to it)</p>
+
+<h2>The request</h2>
+<blockquote>Document the various languages. Write a new document (in LaTeX) using “book” format, with four chapters,
+one each on ZymeSpec, ZymePlan, ZymeCode, and ZymeTrack. In ZymeSpec and ZymeCode, define the language syntax (use a
+format like that in the naive-ebnf package, but that package is a bit flakey), and the check conditions between
+refinement steps. In ZymeCode, define the operational semantics of the executing language in pseudocode, using
+notation consistent with ZymePlan where it overlaps (eg, notation for pointers), that is consistent with the smol
+implementation. In ZymeTrack, describe the visual language (the ZymePlan assertion bars, and the pointer movements).
+In all cases, give a worked examples: use repl2, and parasitic from S&amp;H2021, and another example that illustrates
+features not covered by those, if needed. Write in a prose style similar to v0.3. Arrange sections within each chapter
+for a good narrative flow. Save the output as a buildable zyme.tex file, and a zyme.pdf</blockquote>
+
+<section>
+<h2>What is in it</h2>
+<ul>
+<li><b>Introduction</b>: the four languages, how they connect (a ZymeSpec link to a ZymePlan, and ZymePlan compiled to
+ZymeCode), and the shared conventions (X ⋗ Y, A/B = side 1/side 0, pointers R̂ Ŵ F̂ and Î).</li>
+<li><b>Ch. 1 ZymeSpec</b> (IDE Step 4 form): grammar, static conditions S1–S7, models and satisfaction, refinement
+conditions R1–R4, the link conditions L1–L3, the bounded checker, and worked examples: <i>repl2</i> (the copier
+chain to <code>plan copyoff</code>, plus <i>repl1</i>), <i>parasitic</i> (the virulent pair, linked to the parasite
+table), and the laws, including the two Step 2 laws that fail.</li>
+<li><b>Ch. 2 ZymePlan</b> (frozen ZP15): strands, atoms and copy paths, grammar, static conditions T1–T8, symbolic
+execution, refinement conditions P1–P4, implementability and lowering, tables, and worked examples: copyoff (a repl2
+reaction in four stages), the parasite table, and recopy (a copy of a copy, writing onto the partner), each with
+an SStr diagram.</li>
+<li><b>Ch. 3 ZymeCode</b>: the alphabet and how the instruction pointer reads it, the reaction state (the same pointer
+model as ZymePlan, with Î), binding, pseudocode for each instruction from smol's <code>src/reaction.rs</code>, mutation, the
+POINTERS variant, the refinement conditions K1–K2 from a ZymePlan final stage to code, and the compiled examples.</li>
+<li><b>Ch. 4 ZymeTrack</b>: assertion bars, SStr diagrams, pointer tracks, compression, the composite (variant B),
+and readings of the three compiled reactions run in real smol-react.</li>
+</ul>
+<p>The figures are new: SStr diagrams drawn from the ZP15 interpreter's symbolic execution, and ZymeTrack diagrams of
+the code that <code>zymecode_zp21.py</code> compiles, run in smol-react (classic, in vitro, mutation off, seed 1).
+The ZymeTrack figure below is one of them.</p>
+<figure class="shot"><img src="fig/zt_copyoff.png" alt="ZymeTrack diagram of the compiled copyoff">
+<figcaption>ZymeTrack diagram of the compiled copyoff, Y ⋗ X (exploratory).</figcaption></figure>
+</section>
+
+<section>
+<h2>Notes on the draft</h2>
+<ul>
+<li>The v0.3 draft did not reach this project with the request, so the prose follows the style of the earlier
+documents in this thread rather than v0.3. ZymeCode follows the smol code where the v0.2 report and the code
+differ.</li>
+<li>The request asks for syntax and refinement checks “in ZymeSpec and ZymeCode”. All three textual languages get a
+grammar. Refinement conditions are given for ZymeSpec (R1–R4, L1–L3), for ZymePlan (P1–P4), and for the step from a
+ZymePlan final stage to ZymeCode (K1–K2).</li>
+<li>TikZ is not installed on this machine, so the grammars are set as tables in the naive-ebnf style, and the figures
+are matplotlib PDFs.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>
