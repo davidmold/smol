@@ -280,3 +280,41 @@ and its `%` cuts at the wrong place: nothing is released. So a new molecule fini
 
 Limits: only the first new molecule and its template were compared, not the rest of the population; a species' parents are those of its
 first birth; the takeover itself was not re-run with the `^A` removed.
+
+### Takeover test (30 Dec 2026; written before the runs)
+
+Does the handshake cause the takeover? Three worlds are restarted from the last checkpoint before their new molecule appeared (WORLD1
+RND22 at 500k, WORLD3 RND08 at 500k, WORLD3 RND24 at 1.1M) with 20 molecules added in random empty cells, 20 replicates each, 200k steps,
+all settings as in the original (mutation on). Groups, with the same cells and the same random state in replicate k:
+
+- `none`: nothing added;
+- `new`: the world's first molecule with the mechanism;
+- `LA`: the same with `^A` written `LA`: same length and loops, copies itself, no handshake.
+
+`^B` for `^A` was planned but that molecule can't copy itself, so losing would say nothing. By replay (10 seeds, all three worlds) `LA`, like
+the old type, copies the old type and the short fragments that are common in these worlds; `new` copies neither, only its own kind. So
+the test covers the handshake as a whole and can't say which refusal matters.
+
+Measure: share of products in the last 50k steps that descend from the added molecule (a new species descends from the parent
+nearer in edit distance) and are at least 80% of its length. Takeover = at least 10%. Prediction: `new` takes over in most
+replicates, `LA` in few.
+
+**Results** (`takeover_report.py`, `takeover_results.tsv`; all 180 runs finished; an unedited checkpoint repeats the original run exactly
+over 10k steps):
+
+| | takeovers (>= 10% at the end) | ever >= 30% (10k-step window) | >= 0.1% of products at 20-30k | mechanism >= 10% at the end, any origin |
+|---|---:|---:|---:|---:|
+| none | 0 of 60 | 0 | - | 24 |
+| new | 7 of 60 (4, 2, 1 by world) | 9 | 9 | 26 |
+| LA | 0 of 60 | 0 | 7 | 20 |
+
+- The prediction for `new` ("most replicates") was wrong: 7 of 60. `LA` as predicted: none. new against LA: p = 0.013 (Fisher, two-sided).
+- Most added molecules were lost early in both groups (51 and 53 of 60 below 0.1% of products by 20-30k steps). Of those that got past
+  that, all 9 `new` went on to 46-73% of products and none of the 7 `LA` did (best 29%, then nearly or wholly lost). This split was made
+  after seeing the data.
+- Two of the 9 had fallen below 10% by the end, so a rise is not always lasting.
+- With nothing added, the mechanism still reached 10% in 24 of 60 (10, 1, 13 by world), from other origins: it arises readily from these
+  states. So adding `new` hardly changed how often the mechanism is there at the end.
+
+Not settled: whether refusing the old type or refusing the fragments matters; and why most are lost early (20 molecules spread at
+random seldom meet their own kind; not tested).
