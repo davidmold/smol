@@ -9,8 +9,9 @@ from multiprocessing import Pool
 CODE, REACT, T2C, REAL, PILOT, OUT = sys.argv[1:7]
 PROCS = int(sys.argv[sys.argv.index("--procs") + 1]) if "--procs" in sys.argv else 12
 sys.path.insert(0, CODE)
-sys.argv = ["census_run.py", "-", "-", REACT]                # census_run sets census.REACT and the faster time limit
+argv, sys.argv = sys.argv, ["census_run.py", "-", "-", REACT]                # census_run sets census.REACT and the faster time limit
 import census_run as R
+sys.argv = argv                                              # the pool starts workers from these
 load = lambda f: json.load(gzip.open(f, "rt"))
 
 
