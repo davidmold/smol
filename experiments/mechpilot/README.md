@@ -255,3 +255,28 @@ Checks: worlds seen and worlds >= 1% equal `keytable.py`'s for all 7,346 rows; `
 abundant and 1 newly established would move within that error); newly abundant in the last window cannot be judged for
 establishment; the set of merged mechanisms is small, so a fall is partly expected as a world uses them up; no comparison with
 neutral drift.
+
+### How `Iapa|pa+aa` arises in orig I2R2W2F2 (30 Dec 2026)
+
+`lineage.py` traces the main carrier back to the founder by the reaction each species was first made in; `lineage_check.py` compares the
+first molecule with the mechanism (new) and its template (old). All 24 worlds: `lineage_orig_I2R2.tsv`; three read step by step
+(WORLD1 RND22, WORLD3 RND08, WORLD3 RND24).
+
+1. The founder has one copy loop: `^B` moves R to side 0, which is copied. In the three worlds a mutation breaks that `^B`.
+2. A broken, shortened molecule meets an intact one and copies onto its strand (or its own); the uncut join has two loops, one
+   before the `^B` and one after. It then loses its front (52-56 to 30-33 symbols). It copies side 1, then side 0, and releases one copy.
+   Every world's old molecule has this form (RND21's already has a third loop).
+3. In 21 of 24 worlds a piece holding only the first loop, its `^B` turned into `^A`, is joined in front of a complete old molecule in one
+   reaction. In RND28 and RND40 the `^A` is a small insertion; RND21's join came earlier in its lineage.
+
+**What `^A` does** (traces, RND22): it moves I to side 0, which runs side 0's first loop to its own `^`. If that is `^A`, I returns to
+side 1, which copies side 0 and releases the copy. If it is `^B`, side 0's code stays in charge, copies side 0 onto the end of side 1,
+and its `%` cuts at the wrong place: nothing is released. So a new molecule finishes copying only a partner that has the `^A` too.
+
+- Replay, 20 seeds, all 24 worlds: side 1 old, side 0 new gives a copy of new every time. Side 1 new, side 0 old gives no product in 23
+  (in RND21 the roles never fall that way). Each copies its own kind.
+- Logged in the worlds, 100k steps after new was made: old + new pairs released new and never old, and new + old pairs released nothing.
+- It wins although it is longer and slower (RND22: 36 against 26 symbols, 282 against 197 steps per copy).
+
+Limits: only the first new molecule and its template were compared, not the rest of the population; a species' parents are those of its
+first birth; the takeover itself was not re-run with the `^A` removed.
