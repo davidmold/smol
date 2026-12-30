@@ -1,6 +1,13 @@
 # Plan: a drift baseline for new mechanisms (exploratory)
 
-30 Dec 2026. Draft for David; nothing built or run.
+30 Dec 2026. David agreed: drift among working copiers as primary, ZPA6 labels alongside, steps 1-3 and then stop.
+
+**Changes made while building (before any comparison with real counts):**
+- Molecules that can't copy themselves are kept as a second drifting group at its real size, not left out: the front piece of the `^A`
+  handshake came from one, so without them drift would be too easy to beat. A changed copy joins whichever group it belongs to.
+- The rate of change is the world's own number of new species per 1,000 steps, and each change repeats a real one from its species list
+  (child and both parents), which covers strands changed inside a reaction as well as released copies.
+- A copier must copy something and release a copy of itself in at least 3 of 5 replays; one that only cuts itself loose doesn't count.
 
 ## Question
 
