@@ -56,6 +56,19 @@ def one(d):
     r = replay(d, [(str(x), S[x], S[x]) for x in top]) if top else {}
     m["mechanism"] = sum(last[x] for x in top if r[str(x)].most_common(1)[0][0].startswith("Iapa|pa+aa|")) / N if N else 0
     m["products_last"] = N
+    # molecules whose species can't copy itself, 10k / 50k / 200k steps on (species with at least 3 molecules)
+    pop = {m["ckpt"] + t: ctr() for t in (10000, 50000, m["steps"])}
+    for ln in lines(d, "popdy001.dat"):
+        t, x, k = ln.split(",")[:3]
+        if int(t) in pop:
+            pop[int(t)][int(x)] += int(k)
+    need = {x for c in pop.values() for x, k in c.items() if k >= 3 and S[x]}
+    r2 = replay(d, [(str(x), S[x], S[x]) for x in need]) if need else {}
+    able = {x: any("A" in q.split("|")[4].split(",") for q in r2[str(x)] if "|" in q) for x in need}
+    m["unable"] = []
+    for c in pop.values():
+        n3 = sum(k for x, k in c.items() if x in able)
+        m["unable"].append(sum(k for x, k in c.items() if x in able and not able[x]) / n3 if n3 else 0)
     m["top"] = S[last.most_common(1)[0][0]] if last else ""
     return m
 
@@ -70,9 +83,9 @@ if __name__ == "__main__":
     with Pool(int(sys.argv[sys.argv.index("--procs") + 1]) if "--procs" in sys.argv else 5) as p:
         R = p.map(one, ds, chunksize=2)
     with open(OUT, "w") as f:
-        f.write("world\tgroup\treplicate\tfinal_share\tmechanism_share\tproducts_last_50k\tcommonest_product\tshare_per_10k\n")
+        f.write("world\tgroup\treplicate\tfinal_share\tmechanism_share\tproducts_last_50k\tcommonest_product\tunable_10k_50k_200k\tshare_per_10k\n")
         for m in R:
-            f.write(f"{m['world']}\t{m['group']}\t{m['rep']}\t{m['final']:.4f}\t{m['mechanism']:.4f}\t{m['products_last']}\t{m['top']}\t{','.join(f'{x:.4f}' for x in m['share'])}\n")
+            f.write(f"{m['world']}\t{m['group']}\t{m['rep']}\t{m['final']:.4f}\t{m['mechanism']:.4f}\t{m['products_last']}\t{m['top']}\t{','.join(f'{x:.3f}' for x in m['unable'])}\t{','.join(f'{x:.4f}' for x in m['share'])}\n")
     g = collections.defaultdict(list)
     for m in R:
         g[m["world"], m["group"]].append(m)
@@ -80,5 +93,6 @@ if __name__ == "__main__":
         q = sorted(m["final"] for m in v)
         z = sorted(m["mechanism"] for m in v)
         print(*k, "n", len(v), "| takeovers", sum(x >= .1 for x in q), "| descendants gone", sum(m["share"][-1] == 0 for m in v), "| median, range", [round(x, 3) for x in (q[len(q) // 2], q[0], q[-1])],
-              "| mechanism >= 10% in", sum(x >= .1 for x in z), "median", round(z[len(z) // 2], 3), "| products", sum(m["products_last"] for m in v) // len(v))
+              "| mechanism >= 10% in", sum(x >= .1 for x in z), "median", round(z[len(z) // 2], 3), "| can't copy themselves", [round(sum(m["unable"][i] for m in v) / len(v), 2) for i in range(3)],
+              "| early survivors", sum(m["share"][2] >= .001 for m in v), "| ever >= 30%", sum(max(m["share"]) >= .3 for m in v), "| products", sum(m["products_last"] for m in v) // len(v))
     print("done")

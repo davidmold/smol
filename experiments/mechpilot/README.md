@@ -318,3 +318,33 @@ over 10k steps):
 
 Not settled: whether refusing the old type or refusing the fragments matters; and why most are lost early (20 molecules spread at
 random seldom meet their own kind; not tested).
+
+### Takeover test 2: a clump, with and without parasites (30 Dec 2026; written before the runs)
+
+Same three worlds, checkpoints, settings, length and measure; 20 replicates of 4 groups (240 runs). The 20 molecules are added together: a
+random 6 x 6 box is cleared and they go into it. Groups: `new` and `LA`, each with the population as it was, or (`-clean`) after removing every
+molecule whose species can't copy itself (none of 5 replays against itself gives a copy). Replicate k has the same box, cells and
+random state in `new` and `LA`. Removed types can form again, so the share of such molecules is followed at 10k, 50k and 200k steps.
+
+Predictions: (1) more of the added molecules survive the first 20-30k steps than when scattered (16 of 120), if early loss comes from
+not meeting their own kind; (2) `new` takes over more often than `LA`; (3) if refusing parasites is what matters, `new`'s advantage over
+`LA` is smaller in `-clean`; if refusing the old type is, it is not smaller.
+
+**Results of test 2** (`takeover2_results.tsv`; 240 runs, all finished; molecules that can't copy themselves were 59%, 51% and 50% of the three
+starting populations):
+
+| of 60 | takeovers (by world) | >= 0.1% of products at 20-30k | ever >= 30% | can't copy themselves, 10k / 50k / 200k |
+|---|---:|---:|---:|---:|
+| new | 51 (15, 18, 18) | 56 | 56 | 41 / 38 / 41% |
+| LA | 3 (0, 0, 3) | 27 | 6 | 42 / 50 / 46% |
+| new-clean | 33 (9, 11, 13) | 40 | 39 | 14 / 47 / 44% |
+| LA-clean | 0 | 38 | 1 | 14 / 54 / 48% |
+
+- (1) holds: a clump survives the first 20-30k steps far more often (new 56 of 60 against 9 scattered, LA 27 against 7).
+- (2) holds: new against LA 51 to 3 (p < 1e-19), and 33 to 0 with the parasites removed (p < 1e-12; Fisher).
+- (3) the advantage shrinks, 48 to 33 takeovers more than LA (p = 0.004, permutation within replicate pairs), as expected if refusing
+  parasites is part of it. It does not vanish, but the parasites were back to about half by 50k steps, so this can't tell what is left of
+  it without them. Removing half the molecules also frees space for the old type, which could itself make invasion harder.
+
+So the handshake is enough to take over once the first few molecules are together. In the worlds it starts from one molecule, whose
+neighbours' copies of it land nearby, which is closer to the clump than to the scattered start.
