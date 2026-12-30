@@ -1,12 +1,12 @@
 {
- "checker": "zymespec_ide4 (IDE Step 4, 30 Dec 2026)",
- "sha256": "83fd454ba82abd762922d3e34828d6dddbe42a5df982df6e80faf2d2c61bb53f",
+ "checker": "zymespec_ide4 (IDE Step 4, 30 Dec 2026; strand structure, IDE Step 6)",
+ "sha256": "de9f81b8ad4b26ea7665f1639f7718076354f9b045299d1c7a9c9b6cd8661134",
  "built": "2026-12-30",
  "specs": [
   {
    "group": "Refinement examples (IDE Step 4)",
    "name": "copier(A, B)",
-   "text": "-- 1. Choosing one branch of a disjunction: repl(A, B) is repl2(A ⋗ B) ∨ repl1(B ⋗ A).\ncopier(A, B) ≜\n  repl(A, B)                                      -- B is copied, by A or by itself\n⊑\n  repl2(A ⋗ B)                                    -- choose: A copies B\n⊑\n  A ⋗ B → [A′, B′] + L\n    where #B in [A′, B′] + L = #B in [A, B] + 1   -- exactly one more B\n⊑\n  A ⋗ B → [A, B, B]                               -- A and B unchanged; the released strand is a copy of B\n⊑\n  plan copyoff(A, B)                              -- ZymePlan: copyoff(Y, X) with Y = A, X = B\n",
+   "text": "-- 1. Choosing one branch of a disjunction: repl(A, B) is repl2(A ⋗ B) ∨ repl1(B ⋗ A).\ncopier(A, B) ≜\n  repl(A, B)                                      -- B is copied, by A or by itself\n⊑\n  repl2(A ⋗ B)                                    -- choose: A copies B\n⊑\n  A ⋗ B → [A′, B′] + L\n    where #B in [A′, B′] + L = #B in [A, B] + 1   -- exactly one more B\n⊑\n  A ⋗ B → [A, B, B]                               -- A and B unchanged; the released strand is a copy of B\n⊑\n  plan copyoff(A, B)                              -- ZymePlan: copyoff(X ⋗ Y) with X = A, Y = B\n",
    "expect": {
     "summary": {},
     "chains": 1,
@@ -57,12 +57,13 @@
   {
    "group": "Refinement examples (IDE Step 4)",
    "name": "virulent-pair(P, R)",
-   "text": "-- 4. A network property refined to a reaction table: the virulent parasite pair.\nvirulent-pair(P, R) ≜\n  virulent(P, R)                                  -- P parasitises R and harms it\n⊑\n  repl2(R ⋗ P) ∧ ¬repl(P, R) ∧ harm(P ⋗ R; R)     -- choose: R copies P, and P harms R when P executes\n⊑\n  R ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R′] + L where R′ ≠ R ∧ R ∉ L\n⊑\n  plan table parasite(P = PAR, R = P16)           -- ZymePlan table: P16 ⋗ PAR ≜ copyoff(A, B), PAR ⋗ P16 ≜ virulent(A, B)\n",
+   "text": "-- 4. A network property refined to a reaction table: the virulent parasite pair.\nvirulent-pair(P, R) ≜\n  virulent(P, R)                                  -- P parasitises R and harms it\n⊑\n  repl2(R ⋗ P) ∧ ¬repl(P, R) ∧ harm(P ⋗ R; R)     -- choose: R copies P, and P harms R when P executes\n⊑\n  R ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R′] + L where R′ ≠ R ∧ R ∉ L\n⊑\n  R ⋗ P → [R, P, P] ∧ P ⋗ R_1+R_2 → [P, R_1, R_2] where R_1, R_2 ≠ ⊥     -- strand structure: P cuts R in two\n⊑\n  plan table parasite(P = Y, R = X)               -- ZymePlan table: X ⋗ Y ≜ copyoff(X, Y), Y ⋗ X ≜ virulent(Y, X)\n",
    "expect": {
     "summary": {},
     "chains": 1,
     "stages": [
      [
+      "ok",
       "ok",
       "ok",
       "ok",
@@ -73,8 +74,24 @@
   },
   {
    "group": "Refinement examples (IDE Step 4)",
+   "name": "cutter(A ⋗ B)",
+   "text": "-- 5. Strand structure (IDE Step 6): A_1+A_2 divides A into two subunits, so the cut can be named.\ncutter(A ⋗ B) ≜\n  cleave1(A ⋗ B)                                  -- A is cut in two, and one piece is released\n⊑\n  cleave1-tail(A ⋗ B)                             -- choose: A keeps its front\n⊑\n  A_1+A_2 ⋗ B → [A_1, B, A_2] where A_1, A_2 ≠ ⊥  -- B unchanged; the tail is the only released strand\n",
+   "expect": {
+    "summary": {},
+    "chains": 1,
+    "stages": [
+     [
+      "ok",
+      "ok",
+      "ok"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "Refinement examples (IDE Step 4)",
    "name": "shedder(A ⋗ B)",
-   "text": "-- 5. A shed: A keeps a part of itself and releases the rest with a copy of B (ZPA design shed).\nshedder(A ⋗ B) ≜\n  self-mod(A ⋗ B) ∧ new-prod(A ⋗ B)\n⊑\n  A ⋗ B → [A′, B] + L where A′ ≠ A ∧ A′ ≠ ⊥ ∧ L \\ {A, B} ≠ [ ]\n⊑\n  A ⋗ B → [A′, B, C] where A′ ∉ {A, B, ⊥} ∧ C ∉ {A, B}\n⊑\n  plan shed(A, B)\n",
+   "text": "-- 6. A shed: A keeps a part of itself and releases the rest with a copy of B (ZPA design shed).\nshedder(A ⋗ B) ≜\n  self-mod(A ⋗ B) ∧ new-prod(A ⋗ B)\n⊑\n  A ⋗ B → [A′, B] + L where A′ ≠ A ∧ A′ ≠ ⊥ ∧ L \\ {A, B} ≠ [ ]\n⊑\n  A ⋗ B → [A′, B, C] where A′ ∉ {A, B, ⊥} ∧ C ∉ {A, B}\n⊑\n  plan shed(A, B)\n",
    "expect": {
     "summary": {},
     "chains": 1,
@@ -91,10 +108,10 @@
   {
    "group": "Refinement examples (IDE Step 4)",
    "name": "all five examples",
-   "text": "-- ZymeSpec refinement chains (IDE Step 4 form; Susan Stepney's IDE Step 4, 30 Dec 2026; exploratory).\n-- A definition is a chain of stages; each stage refines (⊑) the one before by resolving some non-determinism.\n-- A chain may end in a link to a ZymePlan definition or table: \"plan name(…)\" or \"plan table name(…)\".\n-- The properties used (repl, repl1, repl2, harm, parasitic, …) are the S&H 2021 and Step 7 definitions\n-- (zymespec_defs.txt), which the checker is given as a library.\n\n-- 1. Choosing one branch of a disjunction: repl(A, B) is repl2(A ⋗ B) ∨ repl1(B ⋗ A).\ncopier(A, B) ≜\n  repl(A, B)                                      -- B is copied, by A or by itself\n⊑\n  repl2(A ⋗ B)                                    -- choose: A copies B\n⊑\n  A ⋗ B → [A′, B′] + L\n    where #B in [A′, B′] + L = #B in [A, B] + 1   -- exactly one more B\n⊑\n  A ⋗ B → [A, B, B]                               -- A and B unchanged; the released strand is a copy of B\n⊑\n  plan copyoff(A, B)                              -- ZymePlan: copyoff(Y, X) with Y = A, X = B\n\n-- 2. A specific value for how much bigger: repl1 says only that A gains copies of itself.\nself-copier(A ⋗ B) ≜\n  repl1(A ⋗ B)                                    -- more A after than before\n⊑\n  A ⋗ B → [A′, B′] + L\n    where #A in [A′, B′] + L = #A in [A, B] + 1   -- exactly one more A\n⊑\n  A ⋗ B → [A, B] + [A]                            -- both unchanged, one released strand: a copy of A\n\n-- 3. The founder (ZP Step 24): a strand that copies another strand of its own kind.\nfounder-spec(X) ≜\n  repl(X, X)\n⊑\n  X ⋗ X → [X, X] + L where #X in L = 1 ∧ L \\ {X} = [ ]\n⊑\n  X ⋗ X → [X, X, X]\n⊑\n  plan founder(X, X)                              -- the plan's A and B are both X\n\n-- 4. A network property refined to a reaction table: the virulent parasite pair.\nvirulent-pair(P, R) ≜\n  virulent(P, R)                                  -- P parasitises R and harms it\n⊑\n  repl2(R ⋗ P) ∧ ¬repl(P, R) ∧ harm(P ⋗ R; R)     -- choose: R copies P, and P harms R when P executes\n⊑\n  R ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R′] + L where R′ ≠ R ∧ R ∉ L\n⊑\n  plan table parasite(P = PAR, R = P16)           -- ZymePlan table: P16 ⋗ PAR ≜ copyoff(A, B), PAR ⋗ P16 ≜ virulent(A, B)\n\n-- 5. A shed: A keeps a part of itself and releases the rest with a copy of B (ZPA design shed).\nshedder(A ⋗ B) ≜\n  self-mod(A ⋗ B) ∧ new-prod(A ⋗ B)\n⊑\n  A ⋗ B → [A′, B] + L where A′ ≠ A ∧ A′ ≠ ⊥ ∧ L \\ {A, B} ≠ [ ]\n⊑\n  A ⋗ B → [A′, B, C] where A′ ∉ {A, B, ⊥} ∧ C ∉ {A, B}\n⊑\n  plan shed(A, B)\n",
+   "text": "-- ZymeSpec refinement chains (IDE Step 4 form; Susan Stepney's IDE Step 4, 30 Dec 2026; exploratory).\n-- A definition is a chain of stages; each stage refines (⊑) the one before by resolving some non-determinism.\n-- A chain may end in a link to a ZymePlan definition or table: \"plan name(…)\" or \"plan table name(…)\".\n-- The properties used (repl, repl1, repl2, harm, parasitic, …) are the S&H 2021 and Step 7 definitions\n-- (zymespec_defs.txt), which the checker is given as a library.\n\n-- 1. Choosing one branch of a disjunction: repl(A, B) is repl2(A ⋗ B) ∨ repl1(B ⋗ A).\ncopier(A, B) ≜\n  repl(A, B)                                      -- B is copied, by A or by itself\n⊑\n  repl2(A ⋗ B)                                    -- choose: A copies B\n⊑\n  A ⋗ B → [A′, B′] + L\n    where #B in [A′, B′] + L = #B in [A, B] + 1   -- exactly one more B\n⊑\n  A ⋗ B → [A, B, B]                               -- A and B unchanged; the released strand is a copy of B\n⊑\n  plan copyoff(A, B)                              -- ZymePlan: copyoff(X ⋗ Y) with X = A, Y = B\n\n-- 2. A specific value for how much bigger: repl1 says only that A gains copies of itself.\nself-copier(A ⋗ B) ≜\n  repl1(A ⋗ B)                                    -- more A after than before\n⊑\n  A ⋗ B → [A′, B′] + L\n    where #A in [A′, B′] + L = #A in [A, B] + 1   -- exactly one more A\n⊑\n  A ⋗ B → [A, B] + [A]                            -- both unchanged, one released strand: a copy of A\n\n-- 3. The founder (ZP Step 24): a strand that copies another strand of its own kind.\nfounder-spec(X) ≜\n  repl(X, X)\n⊑\n  X ⋗ X → [X, X] + L where #X in L = 1 ∧ L \\ {X} = [ ]\n⊑\n  X ⋗ X → [X, X, X]\n⊑\n  plan founder(X, X)                              -- the plan's A and B are both X\n\n-- 4. A network property refined to a reaction table: the virulent parasite pair.\nvirulent-pair(P, R) ≜\n  virulent(P, R)                                  -- P parasitises R and harms it\n⊑\n  repl2(R ⋗ P) ∧ ¬repl(P, R) ∧ harm(P ⋗ R; R)     -- choose: R copies P, and P harms R when P executes\n⊑\n  R ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R′] + L where R′ ≠ R ∧ R ∉ L\n⊑\n  R ⋗ P → [R, P, P] ∧ P ⋗ R_1+R_2 → [P, R_1, R_2] where R_1, R_2 ≠ ⊥     -- strand structure: P cuts R in two\n⊑\n  plan table parasite(P = Y, R = X)               -- ZymePlan table: X ⋗ Y ≜ copyoff(X, Y), Y ⋗ X ≜ virulent(Y, X)\n\n-- 5. Strand structure (IDE Step 6): A_1+A_2 divides A into two subunits, so the cut can be named.\ncutter(A ⋗ B) ≜\n  cleave1(A ⋗ B)                                  -- A is cut in two, and one piece is released\n⊑\n  cleave1-tail(A ⋗ B)                             -- choose: A keeps its front\n⊑\n  A_1+A_2 ⋗ B → [A_1, B, A_2] where A_1, A_2 ≠ ⊥  -- B unchanged; the tail is the only released strand\n\n-- 6. A shed: A keeps a part of itself and releases the rest with a copy of B (ZPA design shed).\nshedder(A ⋗ B) ≜\n  self-mod(A ⋗ B) ∧ new-prod(A ⋗ B)\n⊑\n  A ⋗ B → [A′, B] + L where A′ ≠ A ∧ A′ ≠ ⊥ ∧ L \\ {A, B} ≠ [ ]\n⊑\n  A ⋗ B → [A′, B, C] where A′ ∉ {A, B, ⊥} ∧ C ∉ {A, B}\n⊑\n  plan shed(A, B)\n",
    "expect": {
     "summary": {},
-    "chains": 5,
+    "chains": 6,
     "stages": [
      [
       "ok",
@@ -116,6 +133,12 @@
      ],
      [
       "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ],
+     [
       "ok",
       "ok",
       "ok"
@@ -209,6 +232,36 @@
   },
   {
    "group": "With a problem (zs4_errors.py)",
+   "name": "syntax: a divided strand with its subunits out of order",
+   "text": "badcut(A ⋗ B) ≜\n  A_2+A_1 ⋗ B → [A_1, B, A_2]\n",
+   "want": "syntax",
+   "sub": "subunits in order",
+   "expect": {
+    "summary": {
+     "syntax": 1
+    },
+    "chains": 0,
+    "stages": []
+   }
+  },
+  {
+   "group": "With a problem (zs4_errors.py)",
+   "name": "static: a subunit of a strand that is not divided",
+   "text": "loosecut(A ⋗ B) ≜\n  A_1+A_2 ⋗ B → [A_1, B_1] + L where A_2 ∈ L\n",
+   "want": "static",
+   "sub": "S8 B_1",
+   "expect": {
+    "summary": {
+     "static": 1
+    },
+    "chains": 1,
+    "stages": [
+     []
+    ]
+   }
+  },
+  {
+   "group": "With a problem (zs4_errors.py)",
    "name": "refinement: a stage that never holds",
    "text": "never(A ⋗ B) ≜\n  repl1(A ⋗ B)\n⊑\n  A ⋗ B → [A, B] + L where #A in L = 1 ∧ L = [ ]\n",
    "want": "refinement",
@@ -267,6 +320,25 @@
   },
   {
    "group": "With a problem (zs4_errors.py)",
+   "name": "refinement: the wrong end of a cut (strand structure)",
+   "text": "wrongend(A ⋗ B) ≜\n  cleave1-tail(A ⋗ B)\n⊑\n  A_1+A_2 ⋗ B → [A_2, B, A_1] where A_1, A_2 ≠ ⊥\n",
+   "want": "refinement",
+   "sub": "does not refine stage 1",
+   "expect": {
+    "summary": {
+     "refinement": 1
+    },
+    "chains": 1,
+    "stages": [
+     [
+      "ok",
+      "bad"
+     ]
+    ]
+   }
+  },
+  {
+   "group": "With a problem (zs4_errors.py)",
    "name": "link: a plan that makes something else",
    "text": "copier(A, B) ≜\n  repl2(A ⋗ B)\n⊑\n  A ⋗ B → [A, B, B]\n⊑\n  plan release(A, B)\n",
    "want": "link",
@@ -306,8 +378,8 @@
   },
   {
    "group": "Not checked (outside the bound)",
-   "name": "not checked: strand structure in a where-predicate",
-   "text": "cutter(A ⋗ B) ≜\n  cleave1(A ⋗ B)\n⊑\n  A ⋗ B → [A′, B, C] where A′ ≠ ⊥ ∧ A = A′·C\n",
+   "name": "not checked: · and ⊏ in a where-predicate (IDE Step 6: divide the strand into subunits instead)",
+   "text": "oldcut(A ⋗ B) ≜\n  A ⋗ B → [A′, B′] + L where A′ ≠ ⊥ ∧ ∃C ∈ L: A = A′·C\n⊑\n  A ⋗ B → [A′, B, C] where A′ ≠ ⊥ ∧ A = A′·C\n",
    "expect": {
     "summary": {},
     "chains": 1,
@@ -322,12 +394,13 @@
   {
    "group": "Library",
    "name": "S&H 2021 and later definitions (Step 13, zymespec_defs.txt)",
-   "text": "-- ZymeSpec (provisional name), Step 13 form: every published definition, example and law rewritten.\n-- Checked by zymespec.py. Sources: S&H 2021 (isal_a_00413) eqn numbers; Step 2 page (orig2222_newprops_page.py);\n-- Step 7 page (kappa_page_v1.py, net_page.py); Step 9 page (dsrl_designs_page.py).\n-- One item per line; '\\' continues a line. ♦ is now ',' throughout.\n\n-- ===== S&H 2021, reaction properties =====\nreact(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L                          -- 6\nno-bind(A ▶ B) ≜ A ▶ B                                        -- 7\nreact(A ⋗ B) ≡ ¬no-bind(A ▶ B)                                -- 8\nself-pres(A ⋗ B) ≜ A ⋗ B → [A, B] + L                         -- 9\nA ⋗ B → [A, B]                                                -- 10\nA ⋗ B → [A, B, C]                                             -- 11\nself-mod(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ A′ ∨ B ≠ B′  -- 12\nA ⋗ B → [A′, B]                                               -- 13\nA ⋗ B → [A, B′, C]                                            -- 14\nA ⋗ B → [⊥, B, A]                                             -- 15\nA ⋗ B → [⊥, ⊥]                                                -- 16\nreact(A ⋗ B) ≡ self-pres(A ⋗ B) XOR self-mod(A ⋗ B)           -- 17\nA ⋗ B → [A, B] + [C, D]                                       -- 18\nA ⋗ B → [C, D] + [A, B]                                       -- 19\nproduct(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where L ≠ [ ]           -- 20\nno-product(A ⋗ B) ≜ A ⋗ B → [A′, B′]                          -- 21\nreact(A ⋗ B) ≡ product(A ⋗ B) XOR no-product(A ⋗ B)           -- 22\nnull(A ⋗ B) ≜ self-pres(A ⋗ B) ∧ no-product(A ⋗ B)           -- 23\nnew-prod(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where L \\ {A, B} ≠ [ ] -- 25\nA ⋗ B → [A, B, C]                                             -- 26\nA ⋗ B → [A, B′, C, D]                                         -- 27\nA ⋗ B → [A′, B, B, C]                                         -- 28\nrepl2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where #B in [A, B] < #B in [A′, B′] + L   -- 29\nrepl1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where #A in [A, B] < #A in [A′, B′] + L   -- 30\nA ⋗ B → [A, B, B]                                             -- 31\nA ⋗ B → [A, B′, B, B]                                         -- 32\nA ⋗ B → [A′, B, B, B, B, C]                                   -- 33\nA ⋗ B → [B, B′, B]                                            -- 34\nA ⋗ B → [A, B, B, A]                                          -- 35\nrepl(A, B) ≜ repl2(A ⋗ B) ∨ repl1(B ⋗ A)                      -- 36\njumper2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where B′ ≠ B ∧ B ∈ L    -- 37\njumper1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A′ ≠ A ∧ A ∈ L    -- 38\nA ⋗ B → [A, ⊥, B]                                             -- 39\nA ⋗ B → [A, B′, A, B]                                         -- 40\nA ⋗ B → [A, B′, B, B]                                         -- 41\njumper(A, B) ≜ jumper1(B ⋗ A) ∨ jumper2(A ⋗ B)                -- 42\n\n-- ===== S&H 2021, network properties =====\nmutual-repl(A, B) ≜ repl(A, B) ∧ repl(B, A)                   -- 43\nA ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A]                         -- 44\nA ⋗ B → [A, B, A] ∧ B ⋗ A → [B, A, B]                         -- 45\nA ⋗ B → [A, B, A, B] ∧ B ▶ A                                  -- 46\nhypercycle(A, B) ≜ mutual-repl(A, B) ∧ ¬repl(A, A) ∧ ¬repl(B, B)                        -- 47\nA ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A] ∧ A ▶ A ∧ B ▶ B                                   -- 48\nA ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A] ∧ A ⋗ A → [A, A, A′] ∧ B ⋗ B → [B, B, B′]         -- 49\nparasitic(P, R) ≜ repl(R, P) ∧ ¬repl(P, R)                    -- 50\nR ⋗ P → [R, P, P] ∧ P ▶ R                                     -- 51\nR ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R, A]                         -- 52\nR ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R′, R]                        -- 53\nP ⋗ R → [P, R, P] ∧ R ▶ P                                     -- 54\npara2(P, R) ≜ repl2(R ⋗ P) ∧ ¬repl(P, R)                      -- 55\npara1(P, R) ≜ repl1(P ⋗ R) ∧ ¬repl(P, R)                      -- 56\nparasitic(P, R) ≡ para1(P, R) ∨ para2(P, R)                   -- 57\npara2(P, R) ≡ repl2(R ⋗ P) ∧ ¬repl(P, R)                      -- 58 (as printed, with the counterfactual)\npara1(P, R) ≡ repl1(P ⋗ R) ∧ ¬repl(P, R)                      -- 59\nrepl(A, B) ≡ mutual-repl(A, B) XOR parasitic(B, A)            -- 60\n\n-- ===== Step 2 (string structure in the where clause: ·, ⊏, |C|, L_new = L \\ {A, B}) =====\ncleave1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A′ ≠ ⊥ ∧ ∃C ∈ L: A = A′·C ∨ A = C·A′\ncleave2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where B′ ≠ ⊥ ∧ ∃C ∈ L: B = B′·C ∨ B = C·B′\nconv1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ A′ = B\nconv2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ B′ = A\nconv1(A ⋗ B) ∧ intact2(A ⋗ B) ⇒ repl2(A ⋗ B)     -- B survives unchanged, so there is one more B\nconv2(A ⋗ B) ∧ intact1(A ⋗ B) ⇒ repl1(A ⋗ B)     -- A survives unchanged, so there is one more A\nchimera(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L_new: ∃U, V: U ≠ ε ∧ V ≠ ε ∧ C = U·V ∧ \\\n    ((U ⊏ A ∧ V ⊏ B) ∨ (U ⊏ B ∧ V ⊏ A))\nchimera2(A, B) ≜ chimera(A ⋗ B) ∨ chimera(B ⋗ A)             -- renamed: one pname, one shape\noverrun2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L: ∃V: V ⊏ B ∧ C = B·V\nrotate1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L_new: |C| = |A| ∧ C ⊏ A·A\ntrunc1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L ∧ ¬cleave1(A ⋗ B) where A′ ≠ ⊥ ∧ A′ ⊏ A\n\n-- ===== Step 7 =====\ngain(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where #Z in [A, B] < #Z in [A′, B′] + L\nharm(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where Z ∈ {A, B} ∧ #Z in [A, B] > #Z in [A′, B′] + L\nconv(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (A′ = Z ∧ Z ≠ A) ∨ (B′ = Z ∧ Z ≠ B)\nmake(A, B; Z) ≜ gain(A ⋗ B; Z) ∨ gain(B ⋗ A; Z)\nharm2(A, B; Z) ≜ harm(A ⋗ B; Z) ∨ harm(B ⋗ A; Z)             -- renamed from harm(A ♦ B; Z)\nproduces(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where Z ∈ L       -- new, for conv-maintained\nconv-maintained(Y; S) ≜ (∃X, W ∈ S: conv(X ⋗ W; Y)) ∧ (∀A, B ∈ S: ¬produces(A ⋗ B; Y))\nconversion-coupled(X, Y) ≜ X ⋗ X → [X, Y, X] ∧ X ⋗ Y → [X, Y, X] ∧ Y ⋗ X → [X, Y, X] ∧ Y ⋗ Y → [X, Y, X]\nself-provisioned(X; C) ≜ gain(X ⋗ X; C) ∧ repl(C, X) ∧ ¬repl(X, X) where C ≠ X\npseudo-hypercycle(A, B) ≜ hypercycle(A, B) ∧ repl1(A ⋗ B) ∧ repl1(B ⋗ A) ∧ ¬repl2(A ⋗ B) ∧ ¬repl2(B ⋗ A)\ncompetitive-pseudo-hypercycle(A, B) ≜ pseudo-hypercycle(A, B) ∧ harm2(A, B; A) ∧ harm2(A, B; B)\ncross-hypercycle(A, B) ≜ hypercycle(A, B) ∧ repl2(A ⋗ B) ∧ repl2(B ⋗ A)\nvirulent(P, R) ≜ parasitic(P, R) ∧ harm2(P, R; R)\nautocat0(S) ≜ (∀Z ∈ S ∃X, Y ∈ S: make(X, Y; Z)) ∧ (∀X ∈ S: ¬repl(X, X))\nautocat(S) ≜ autocat0(S) where no proper subset T ⊂ S has autocat0(T)   -- minimality: outside the formula language\nhyperparasite(H, P, R) ≜ parasitic(H, P) ∧ parasitic(P, R) ∧ ¬repl(R, H)\nobligate-hyperparasite(H, P, R) ≜ hyperparasite(H, P, R) ∧ ¬repl(P, P)\n\n-- ===== Step 9, written out in full (Step 13 item 7, 8) =====\nsynth(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where |A′| + |B′| + Σ_{x ∈ L} |x| > |A| + |B|   -- with |⊥| = 0\nintact(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (Z = A ∧ A′ = A) ∨ (Z = B ∧ B′ = B)\nintact1(A ⋗ B) ≜ A ⋗ B → [A, B′] + L                          -- positional forms: no where needed\nintact2(A ⋗ B) ≜ A ⋗ B → [A′, B] + L\nnet(A ⋗ B; N) ≜ A ⋗ B → [A′, B′] + L where N = ⟅A′, B′⟆ ⊎ ⟅L⟆ ∖ ⟅A, B⟆   -- ⊥ dropped; N a multiset\nnet1(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where ⟅A′, B′⟆ ⊎ ⟅L⟆ = ⟅A, B, Z⟆     -- net effect: exactly one more Z\nrepl2-copy(A ⋗ B) ≜ repl2(A ⋗ B) ∧ synth(A ⋗ B) ∧ A ⋗ B → [A′, B′] + L where B ∈ L\nrepl2-release(A ⋗ B) ≜ repl2(A ⋗ B) ∧ ¬synth(A ⋗ B) ∧ A ⋗ B → [A′, B′] + L where B ∈ L\nrepl2-conv(A ⋗ B) ≜ repl2(A ⋗ B) ∧ conv(A ⋗ B; B) ∧ ¬produces(A ⋗ B; B)\nclean-repl2-copy(A ⋗ B) ≜ repl2-copy(A ⋗ B) ∧ intact1(A ⋗ B) ∧ intact2(A ⋗ B)\njumper1-release(A ⋗ B) ≜ jumper1(A ⋗ B) ∧ ¬synth(A ⋗ B)\njumper1-copy(A ⋗ B) ≜ jumper1(A ⋗ B) ∧ synth(A ⋗ B)\nmutual-conv(A, B) ≜ conv(A ⋗ B; A) ∧ conv(B ⋗ A; B)\nA ⋗ B → [A, B, B] ⇒ clean-repl2-copy(A ⋗ B) ∧ net1(A ⋗ B; B)  -- example check: the S&H replicase\nB ⋗ A → [B, A, B]                                             -- swap example\n-- parked (Step 13 items 6, 9): carries(B; A), same-outcome\n",
+   "text": "-- ZymeSpec (provisional name), Step 13 form: every published definition, example and law rewritten.\n-- Checked by zymespec.py. Sources: S&H 2021 (isal_a_00413) eqn numbers; Step 2 page (orig2222_newprops_page.py);\n-- Step 7 page (kappa_page_v1.py, net_page.py); Step 9 page (dsrl_designs_page.py).\n-- One item per line; '\\' continues a line. ♦ is now ',' throughout.\n\n-- ===== S&H 2021, reaction properties =====\nreact(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L                          -- 6\nno-bind(A ▶ B) ≜ A ▶ B                                        -- 7\nreact(A ⋗ B) ≡ ¬no-bind(A ▶ B)                                -- 8\nself-pres(A ⋗ B) ≜ A ⋗ B → [A, B] + L                         -- 9\nA ⋗ B → [A, B]                                                -- 10\nA ⋗ B → [A, B, C]                                             -- 11\nself-mod(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ A′ ∨ B ≠ B′  -- 12\nA ⋗ B → [A′, B]                                               -- 13\nA ⋗ B → [A, B′, C]                                            -- 14\nA ⋗ B → [⊥, B, A]                                             -- 15\nA ⋗ B → [⊥, ⊥]                                                -- 16\nreact(A ⋗ B) ≡ self-pres(A ⋗ B) XOR self-mod(A ⋗ B)           -- 17\nA ⋗ B → [A, B] + [C, D]                                       -- 18\nA ⋗ B → [C, D] + [A, B]                                       -- 19\nproduct(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where L ≠ [ ]           -- 20\nno-product(A ⋗ B) ≜ A ⋗ B → [A′, B′]                          -- 21\nreact(A ⋗ B) ≡ product(A ⋗ B) XOR no-product(A ⋗ B)           -- 22\nnull(A ⋗ B) ≜ self-pres(A ⋗ B) ∧ no-product(A ⋗ B)           -- 23\nnew-prod(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where L \\ {A, B} ≠ [ ] -- 25\nA ⋗ B → [A, B, C]                                             -- 26\nA ⋗ B → [A, B′, C, D]                                         -- 27\nA ⋗ B → [A′, B, B, C]                                         -- 28\nrepl2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where #B in [A, B] < #B in [A′, B′] + L   -- 29\nrepl1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where #A in [A, B] < #A in [A′, B′] + L   -- 30\nA ⋗ B → [A, B, B]                                             -- 31\nA ⋗ B → [A, B′, B, B]                                         -- 32\nA ⋗ B → [A′, B, B, B, B, C]                                   -- 33\nA ⋗ B → [B, B′, B]                                            -- 34\nA ⋗ B → [A, B, B, A]                                          -- 35\nrepl(A, B) ≜ repl2(A ⋗ B) ∨ repl1(B ⋗ A)                      -- 36\njumper2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where B′ ≠ B ∧ B ∈ L    -- 37\njumper1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A′ ≠ A ∧ A ∈ L    -- 38\nA ⋗ B → [A, ⊥, B]                                             -- 39\nA ⋗ B → [A, B′, A, B]                                         -- 40\nA ⋗ B → [A, B′, B, B]                                         -- 41\njumper(A, B) ≜ jumper1(B ⋗ A) ∨ jumper2(A ⋗ B)                -- 42\n\n-- ===== S&H 2021, network properties =====\nmutual-repl(A, B) ≜ repl(A, B) ∧ repl(B, A)                   -- 43\nA ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A]                         -- 44\nA ⋗ B → [A, B, A] ∧ B ⋗ A → [B, A, B]                         -- 45\nA ⋗ B → [A, B, A, B] ∧ B ▶ A                                  -- 46\nhypercycle(A, B) ≜ mutual-repl(A, B) ∧ ¬repl(A, A) ∧ ¬repl(B, B)                        -- 47\nA ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A] ∧ A ▶ A ∧ B ▶ B                                   -- 48\nA ⋗ B → [A, B, B] ∧ B ⋗ A → [B, A, A] ∧ A ⋗ A → [A, A, A′] ∧ B ⋗ B → [B, B, B′]         -- 49\nparasitic(P, R) ≜ repl(R, P) ∧ ¬repl(P, R)                    -- 50\nR ⋗ P → [R, P, P] ∧ P ▶ R                                     -- 51\nR ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R, A]                         -- 52\nR ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R′, R]                        -- 53\nP ⋗ R → [P, R, P] ∧ R ▶ P                                     -- 54\npara2(P, R) ≜ repl2(R ⋗ P) ∧ ¬repl(P, R)                      -- 55\npara1(P, R) ≜ repl1(P ⋗ R) ∧ ¬repl(P, R)                      -- 56\nparasitic(P, R) ≡ para1(P, R) ∨ para2(P, R)                   -- 57\npara2(P, R) ≡ repl2(R ⋗ P) ∧ ¬repl(P, R)                      -- 58 (as printed, with the counterfactual)\npara1(P, R) ≡ repl1(P ⋗ R) ∧ ¬repl(P, R)                      -- 59\nrepl(A, B) ≡ mutual-repl(A, B) XOR parasitic(B, A)            -- 60\n\n-- ===== Step 2, with strand structure (IDE Step 6: A_1+A_2 divides A into subunits; ⊥ is the empty strand) =====\n-- Each was written with ·, ⊏ and |X| before IDE Step 6 (shown in the comment); zs6_equiv.py checks that the new\n-- form means the same, reading ⊏ as \"is a substring of\".\ncleave1-tail(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A_1, B′] + L where A_1, A_2 ≠ ⊥ ∧ A_2 ∈ L     -- A keeps its front\ncleave1-front(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A_2, B′] + L where A_1, A_2 ≠ ⊥ ∧ A_1 ∈ L    -- A keeps its back\ncleave1(A ⋗ B) ≜ cleave1-tail(A ⋗ B) ∨ cleave1-front(A ⋗ B)   -- was: A′ ≠ ⊥ ∧ ∃C ∈ L: A = A′·C ∨ A = C·A′\ncleave2-tail(A ⋗ B) ≜ A ⋗ B_1+B_2 → [A′, B_1] + L where B_1, B_2 ≠ ⊥ ∧ B_2 ∈ L\ncleave2-front(A ⋗ B) ≜ A ⋗ B_1+B_2 → [A′, B_2] + L where B_1, B_2 ≠ ⊥ ∧ B_1 ∈ L\ncleave2(A ⋗ B) ≜ cleave2-tail(A ⋗ B) ∨ cleave2-front(A ⋗ B)   -- was: B′ ≠ ⊥ ∧ ∃C ∈ L: B = B′·C ∨ B = C·B′\nconv1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ A′ = B\nconv2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ B′ = A\nconv1(A ⋗ B) ∧ intact2(A ⋗ B) ⇒ repl2(A ⋗ B)     -- B survives unchanged, so there is one more B\nconv2(A ⋗ B) ∧ intact1(A ⋗ B) ⇒ repl1(A ⋗ B)     -- A survives unchanged, so there is one more A\nchimera(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B_1+B_2+B_3 → [A′, B′] + L where A_2, B_2 ≠ ⊥ ∧ \\\n    ((A_2+B_2 ∈ L ∧ A_2+B_2 ∉ {A, B}) ∨ (B_2+A_2 ∈ L ∧ B_2+A_2 ∉ {A, B}))\n    -- was: ∃C ∈ L_new: ∃U, V: U ≠ ε ∧ V ≠ ε ∧ C = U·V ∧ ((U ⊏ A ∧ V ⊏ B) ∨ (U ⊏ B ∧ V ⊏ A))\nchimera2(A, B) ≜ chimera(A ⋗ B) ∨ chimera(B ⋗ A)             -- renamed: one pname, one shape\noverrun2(A ⋗ B) ≜ A ⋗ B_1+B_2+B_3 → [A′, B′] + L where B_2 ≠ ⊥ ∧ B_1+B_2+B_3+B_2 ∈ L\n    -- was: ∃C ∈ L: ∃V: V ⊏ B ∧ C = B·V (V not empty)\nrotate1(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A′, B′] + L where A_2+A_1 ∈ L ∧ A_2+A_1 ∉ {A, B}\n    -- was: ∃C ∈ L_new: |C| = |A| ∧ C ⊏ A·A\ntrunc1(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B → [A_2, B′] + L ∧ ¬cleave1(A ⋗ B) where A_2 ≠ ⊥\n    -- was: A′ ≠ ⊥ ∧ A′ ⊏ A; as written it includes A′ = A (A_1 = A_3 = ⊥)\ncleave1(A ⋗ B) ⇒ self-mod(A ⋗ B)\nrotate1(A ⋗ B) ⇒ new-prod(A ⋗ B)\nchimera(A ⋗ B) ⇒ new-prod(A ⋗ B)\noverrun2(A ⋗ B) ⇒ new-prod(A ⋗ B)                   -- fails: B·V can be A, and A is not a new product\n\n-- ===== Step 7 =====\ngain(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where #Z in [A, B] < #Z in [A′, B′] + L\nharm(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where Z ∈ {A, B} ∧ #Z in [A, B] > #Z in [A′, B′] + L\nconv(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (A′ = Z ∧ Z ≠ A) ∨ (B′ = Z ∧ Z ≠ B)\nmake(A, B; Z) ≜ gain(A ⋗ B; Z) ∨ gain(B ⋗ A; Z)\nharm2(A, B; Z) ≜ harm(A ⋗ B; Z) ∨ harm(B ⋗ A; Z)             -- renamed from harm(A ♦ B; Z)\nproduces(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where Z ∈ L       -- new, for conv-maintained\nconv-maintained(Y; S) ≜ (∃X, W ∈ S: conv(X ⋗ W; Y)) ∧ (∀A, B ∈ S: ¬produces(A ⋗ B; Y))\nconversion-coupled(X, Y) ≜ X ⋗ X → [X, Y, X] ∧ X ⋗ Y → [X, Y, X] ∧ Y ⋗ X → [X, Y, X] ∧ Y ⋗ Y → [X, Y, X]\nself-provisioned(X; C) ≜ gain(X ⋗ X; C) ∧ repl(C, X) ∧ ¬repl(X, X) where C ≠ X\npseudo-hypercycle(A, B) ≜ hypercycle(A, B) ∧ repl1(A ⋗ B) ∧ repl1(B ⋗ A) ∧ ¬repl2(A ⋗ B) ∧ ¬repl2(B ⋗ A)\ncompetitive-pseudo-hypercycle(A, B) ≜ pseudo-hypercycle(A, B) ∧ harm2(A, B; A) ∧ harm2(A, B; B)\ncross-hypercycle(A, B) ≜ hypercycle(A, B) ∧ repl2(A ⋗ B) ∧ repl2(B ⋗ A)\nvirulent(P, R) ≜ parasitic(P, R) ∧ harm2(P, R; R)\nautocat0(S) ≜ (∀Z ∈ S ∃X, Y ∈ S: make(X, Y; Z)) ∧ (∀X ∈ S: ¬repl(X, X))\nautocat(S) ≜ autocat0(S) where no proper subset T ⊂ S has autocat0(T)   -- minimality: outside the formula language\nhyperparasite(H, P, R) ≜ parasitic(H, P) ∧ parasitic(P, R) ∧ ¬repl(R, H)\nobligate-hyperparasite(H, P, R) ≜ hyperparasite(H, P, R) ∧ ¬repl(P, P)\n\n-- ===== Step 9, written out in full (Step 13 item 7, 8) =====\nsynth(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where |[A′, B′] + L| > |[A, B]|   -- |list|: all its strands' lengths; |⊥| = 0\n    -- was: |A′| + |B′| + Σ_{x ∈ L} |x| > |A| + |B|\nintact(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (Z = A ∧ A′ = A) ∨ (Z = B ∧ B′ = B)\nintact1(A ⋗ B) ≜ A ⋗ B → [A, B′] + L                          -- positional forms: no where needed\nintact2(A ⋗ B) ≜ A ⋗ B → [A′, B] + L\nnet(A ⋗ B; N) ≜ A ⋗ B → [A′, B′] + L where N = ⟅A′, B′⟆ ⊎ ⟅L⟆ ∖ ⟅A, B⟆   -- ⊥ dropped; N a multiset\nnet1(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where ⟅A′, B′⟆ ⊎ ⟅L⟆ = ⟅A, B, Z⟆     -- net effect: exactly one more Z\nrepl2-copy(A ⋗ B) ≜ repl2(A ⋗ B) ∧ synth(A ⋗ B) ∧ A ⋗ B → [A′, B′] + L where B ∈ L\nrepl2-release(A ⋗ B) ≜ repl2(A ⋗ B) ∧ ¬synth(A ⋗ B) ∧ A ⋗ B → [A′, B′] + L where B ∈ L\nrepl2-conv(A ⋗ B) ≜ repl2(A ⋗ B) ∧ conv(A ⋗ B; B) ∧ ¬produces(A ⋗ B; B)\nclean-repl2-copy(A ⋗ B) ≜ repl2-copy(A ⋗ B) ∧ intact1(A ⋗ B) ∧ intact2(A ⋗ B)\njumper1-release(A ⋗ B) ≜ jumper1(A ⋗ B) ∧ ¬synth(A ⋗ B)\njumper1-copy(A ⋗ B) ≜ jumper1(A ⋗ B) ∧ synth(A ⋗ B)\nmutual-conv(A, B) ≜ conv(A ⋗ B; A) ∧ conv(B ⋗ A; B)\nA ⋗ B → [A, B, B] ⇒ clean-repl2-copy(A ⋗ B) ∧ net1(A ⋗ B; B)  -- example check: the S&H replicase\nB ⋗ A → [B, A, B]                                             -- swap example\n-- parked (Step 13 items 6, 9): carries(B; A), same-outcome\n",
    "expect": {
     "summary": {
+     "warning": 2,
      "static": 1
     },
-    "chains": 58,
+    "chains": 62,
     "stages": [
      [
       "ok"
@@ -387,10 +460,10 @@
       "ok"
      ],
      [
-      "unchecked"
+      "ok"
      ],
      [
-      "unchecked"
+      "ok"
      ],
      [
       "ok"
@@ -399,19 +472,31 @@
       "ok"
      ],
      [
-      "unchecked"
+      "ok"
      ],
      [
-      "unchecked"
+      "ok"
      ],
      [
-      "unchecked"
+      "ok"
      ],
      [
-      "unchecked"
+      "ok"
      ],
      [
-      "unchecked"
+      "ok"
+     ],
+     [
+      "ok"
+     ],
+     [
+      "ok"
+     ],
+     [
+      "ok"
+     ],
+     [
+      "ok"
      ],
      [
       "ok"
@@ -463,6 +548,21 @@
       "ok"
      ],
      [
+      "ok"
+     ],
+     [
+      "ok"
+     ],
+     [
+      "ok"
+     ],
+     [
+      "ok"
+     ],
+     [
+      "unchecked"
+     ],
+     [
       "unchecked"
      ],
      [
@@ -475,28 +575,13 @@
       "ok"
      ],
      [
-      "unchecked"
-     ],
-     [
-      "unchecked"
-     ],
-     [
-      "unchecked"
-     ],
-     [
-      "unchecked"
+      "ok"
      ],
      [
       "ok"
      ],
      [
-      "unchecked"
-     ],
-     [
-      "unchecked"
-     ],
-     [
-      "unchecked"
+      "ok"
      ],
      [
       "ok"

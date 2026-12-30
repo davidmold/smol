@@ -8,7 +8,8 @@
    Cases: copyoff, virulent and recopy (final stages), from zymeplan_examples_zp15.txt.
 2. ZymeTrack diagrams (the composite of zpa4_composite.composite, variant B, redrawn here without its text header,
    with the panels titled by strand) of the ZymeCode that zymecode_zp21.py compiles for the same three reactions, run in the real smol-react (classic, mutation off,
-   seed 1): copyoff Y ⋗ X, the parasite table's PAR ⋗ P16 (virulent), and recopy A ⋗ B.
+   seed 1): copyoff X ⋗ Y, the parasite table's Y ⋗ X (virulent), and recopy X ⋗ Y.
+IDE Step 6: parameters renamed X ⋗ Y (X executing), and the parasite table's strands are X and Y.
 Writes zyme/fig/*.pdf and *.png. Usage: zyme_figs.py   (ends with "done")
 """
 import json, os, sys
@@ -196,28 +197,28 @@ def zymetrack(key, title, A, B, lay1, lay0):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     res = {}
-    res["schema_copyoff"] = schema_figure("copyoff", {"Y": 3, "X": 2.5}, "schema_copyoff")
+    res["schema_copyoff"] = schema_figure("copyoff", {"X": 3, "Y": 2.5}, "schema_copyoff")
     print("schema copyoff:", res["schema_copyoff"], flush=True)
-    res["schema_virulent"] = schema_figure("virulent", {"Y": 3, "X_1": 3, "X_2": 1.5}, "schema_virulent")
+    res["schema_virulent"] = schema_figure("virulent", {"X": 3, "Y_1": 3, "Y_2": 1.5}, "schema_virulent")
     print("schema virulent:", res["schema_virulent"], flush=True)
-    res["schema_recopy"] = schema_figure("recopy", {"A": 3, "B": 2.5}, "schema_recopy")
+    res["schema_recopy"] = schema_figure("recopy", {"X": 3, "Y": 2.5}, "schema_recopy")
     print("schema recopy:", res["schema_recopy"], flush=True)
     rc = ZC.compile_def(EX, "recopy")
-    r = zymetrack("recopy", "compiled recopy, A ⋗ B", rc["molecules"]["A"], rc["molecules"]["B"],
-                  [("A", 0, None)], [("B", 0, None)])
-    res["zt_recopy"] = dict(steps=r["steps"], products=r["products"], A=rc["molecules"]["A"], B=rc["molecules"]["B"])
+    r = zymetrack("recopy", "compiled recopy, X ⋗ Y", rc["molecules"]["X"], rc["molecules"]["Y"],
+                  [("X", 0, None)], [("Y", 0, None)])
+    res["zt_recopy"] = dict(steps=r["steps"], products=r["products"], X=rc["molecules"]["X"], Y=rc["molecules"]["Y"])
     print("ZymeTrack recopy: steps", r["steps"], flush=True)
     co = ZC.compile_def(EX, "copyoff")
     pa = ZC.compile_def(EX, "parasite")
-    Y, X = co["molecules"]["Y"], co["molecules"]["X"]
-    r = zymetrack("copyoff", "compiled copyoff, Y ⋗ X", Y, X, [("Y", 0, None)], [("X", 0, None)])
-    res["zt_copyoff"] = dict(steps=r["steps"], products=r["products"], Y=Y, X=X)
+    X, Y = co["molecules"]["X"], co["molecules"]["Y"]
+    r = zymetrack("copyoff", "compiled copyoff, X ⋗ Y", X, Y, [("X", 0, None)], [("Y", 0, None)])
+    res["zt_copyoff"] = dict(steps=r["steps"], products=r["products"], X=X, Y=Y)
     print("ZymeTrack copyoff: steps", r["steps"], "products", r["products"], flush=True)
-    P16, PAR = pa["molecules"]["P16"], pa["molecules"]["PAR"]
-    n1 = len(pa["parts"]["P16"][0]["parts"][0][1]) + sum(len(p[1]) for p in pa["parts"]["P16"][0]["parts"][1:])
-    r = zymetrack("virulent", "compiled parasite table, PAR ⋗ P16 (virulent)", PAR, P16, [("Y", 0, None)],
+    TX, TY = pa["molecules"]["X"], pa["molecules"]["Y"]
+    n1 = len(pa["parts"]["X"][0]["parts"][0][1]) + sum(len(p[1]) for p in pa["parts"]["X"][0]["parts"][1:])
+    r = zymetrack("virulent", "compiled parasite table, Y ⋗ X (virulent)", TY, TX, [("Y", 0, None)],
                   [("X1", 0, n1), ("X2", n1, None)])
-    res["zt_virulent"] = dict(steps=r["steps"], products=r["products"], PAR=PAR, P16=P16, n1=n1)
+    res["zt_virulent"] = dict(steps=r["steps"], products=r["products"], Y=TY, X=TX, n1=n1)
     print("ZymeTrack virulent: steps", r["steps"], "products", r["products"], flush=True)
     json.dump(res, open(os.path.join(OUT, "figs.json"), "w"), ensure_ascii=False, indent=1)
     print("done")

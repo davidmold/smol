@@ -83,7 +83,7 @@
   \Large ZymeSpec, ZymePlan, ZymeCode and ZymeTrack:\\ specifying, designing, coding and tracing Stringmol reactions}
 \author{Draft prepared by Claude for the Stringmol group\\[0.5ex]
   \small (Susan Stepney, Simon Hickinbotham, David Mold)}
-\date{Draft 0.3, 30 December 2026}
+\date{Draft 0.4, 30 December 2026}
 
 \begin{document}
 \frontmatter
@@ -116,7 +116,9 @@ The tools that implement each language are in the \texttt{tango-claude} project'
 \item \texttt{zymeplan\_zp15.py}: the \ZP{} parser, static checker and symbolic interpreter;
 \item \texttt{zymecode\_zp21.py}: the compiler from a \ZP{} final stage to \ZC, with a Python port of
   \smol's reaction;
-\item \texttt{zyme\_figs.py}: makes this document's figures.
+\item \texttt{zyme\_figs.py}: makes this document's figures;
+\item \texttt{zs6\_equiv.py}: checks, without the checker, that the strand-structure forms of Table~\ref{tab:structure}
+  mean the same as the forms they replace.
 \end{itemize}
 The design discussion behind the languages is archived at
 \url{https://davidmold.github.io/smol/tango-qa/2026-12-27-susan-thread-toc/}.
@@ -236,11 +238,15 @@ expanded.
 \nt{use} & \is & \nt{def\_name} \opt{\lit{(} \nt{name} \lit{,} \nt{name} \lit{)}} \gcom{exactly \ZP's \nt{use}} \\
 \nt{property} & \is & \nt{def\_name} \lit{(} \nt{reactants} \opt{\lit{;} \nt{names}} \lit{)} \\
 \nt{reactants} & \is & \nt{pair} \alt \nt{names} \\
-\nt{pair} & \is & \nt{name} ( \lit{$\gtrdot$} \alt \lit{$\blacktriangleright$} ) \nt{name} \\
+\nt{pair} & \is & \nt{reactant} ( \lit{$\gtrdot$} \alt \lit{$\blacktriangleright$} ) \nt{reactant} \\
+\nt{reactant} & \is & \nt{name} \alt \nt{sub} \lit{+} \nt{sub} \rep{\lit{+} \nt{sub}} \gcom{$X_1 + \dots + X_n$: $X$ divided} \\
+\nt{sub} & \is & \nt{name} \lit{\_} \nt{nat} \gcom{a subunit of a divided reactant} \\
 \nt{formula} & \is & \nt{reaction} \alt \nt{property} \alt \ph{predicate over \nt{formula}s} \\
 \nt{reaction} & \is & \nt{pair} \opt{\lit{$\rightarrow$} \nt{outcome}} \\
-\nt{outcome} & \is & \lit{[} \nt{names} \lit{]} \opt{\lit{+} \nt{prod\_list}} \\
-\nt{prod\_list} & \is & \nt{name} \alt \lit{[} \opt{\nt{names}} \lit{]} \gcom{released strands} \\
+\nt{outcome} & \is & \lit{[} \nt{sterms} \lit{]} \opt{\lit{+} \nt{prod\_list}} \\
+\nt{prod\_list} & \is & \nt{name} \alt \lit{[} \opt{\nt{sterms}} \lit{]} \gcom{released strands} \\
+\nt{sterm} & \is & \nt{name} \alt \nt{sub} \alt \nt{sterm} \lit{+} \nt{sterm} \gcom{a strand, a subunit, or their concatenation} \\
+\nt{sterms} & \is & \nt{sterm} \rep{\lit{,} \nt{sterm}} \\
 \nt{def\_name} & \is & lower \rep{lower \alt digit \alt \lit{-}} \\
 \nt{name} & \is & upper \rep{upper \alt digit} \rep{\lit{$'$}} \alt \lit{$\bot$} \gcom{a strand} \\
 \nt{names} & \is & \nt{name} \rep{\lit{,} \nt{name}} \\
@@ -255,9 +261,11 @@ $\neg$, $\land$, $\lor$, then $\mathbin{\mathrm{XOR}}$ and $\Rightarrow$, then $
 \item $=$ and $\neq$ between names or lists, and $\in$, $\notin$ with a list or a set $\{\dots\}$;
 \item lists joined by $+$, compared as multisets, and $L \setminus \{\dots\}$;
 \item counts $\cnt{X}{\mathit{list}}$, with $+\,n$, compared by $<, >, \leq, \geq, =, \neq$;
-\item the structure of strands: concatenation $U \cdot V$, the part-of relation $\sqsubset$, and lengths $|X|$;
-\item $\Lnew = L \setminus \{A, B\}$, and sums $\Sigma$.
+\item subunits $X_i$ of a divided reactant, and concatenations $X_2 + Y_1$ of strands (not lists);
+\item lengths $|E|$: of a strand, or the total length of the strands of a list, with $|\bot| = 0$;
+\item $X_1, X_2 \neq \bot$ for $X_1 \neq \bot \land X_2 \neq \bot$ (likewise with $=$, $\in$, $\notin$).
 \end{itemize}
+Strand structure is the subject of Section~\ref{zs:structure}.
 
 \paragraph{Items and layout.} A \nt{formula} that stands alone is an \emph{example} if it has no top-level
 $\equiv$ or $\Rightarrow$, and a \emph{law} if it has one. An item starts on a line that is not indented.
@@ -333,9 +341,12 @@ A specification is well formed when it parses and meets these conditions.
 \item[S6] A plan link is the last stage of a chain, and comes after at least one other stage. Its property has
   no extra components. For a definition link, the head names one reaction ($X \bnd Y$, or one or two names), and
   the link's arguments are two of the head's parameters: by default the head's reactants, or $(X, X)$ for a
-  single name $X$. For a table link, the bindings $P = \mathit{PAR}, \dots$ cover every parameter; without
+  single name $X$. For a table link, the bindings $P = Y, \dots$ cover every parameter; without
   bindings, the parameters must be the table's strand names.
 \item[S7] A definition name is defined once.
+\item[S8] A subunit $X_i$ in an outcome or a where-predicate belongs to a reactant divided in the same reaction
+  ($X_1 + \dots + X_n \bnd \dots$, with $i \leq n$). A concatenation in an outcome is of subunits and reactants
+  only.
 \end{conditions}
 
 \section{Meaning}
@@ -356,6 +367,9 @@ A stage holds in a model $M$ under an assignment $\rho$ of strands to its parame
 \item $X \bnd Y \to [X', Y'] + L$ holds if $M$ gives $(\rho X, \rho Y)$ an outcome that \emph{matches} the
   pattern. The pattern's other names ($X'$, $L$, $C$, \dots) are bound by the match. Equal names must be equal
   strands. Different names may still be the same strand, as in S\&H: $\pn{repl}(A, B)$ includes $A = B$.
+\item $X_1 + \dots + X_n \bnd Y \to \dots$ holds if the strand $\rho X$ can be cut into $n$ consecutive parts,
+  $\rho X = x_1 x_2 \cdots x_n$, such that the pattern holds with $X_i := x_i$. A part may be empty: the empty
+  strand is $\bot$. Each reaction pattern chooses its own cut (Section~\ref{zs:structure}).
 \item $X \nob Y$ holds if $M$ gives $(\rho X, \rho Y)$ no binding.
 \item A property used in a formula stands for the \emph{first stage} of its definition, with its arguments
   substituted. In the same way, a \ZP{} use stands for the used definition's specification.
@@ -432,6 +446,11 @@ where $T_i$ is $S_i$ with its copy superscripts removed (a copy $P_2^{1}$ is the
 \item[L3] For a table link, each table entry $X \bnd Y \defs \mathit{chain}$ gives that pair's reaction as
   above, and $X \nob Y$ gives no binding. Pairs that the table does not list stay open: the link holds if
   $s_{n-1}$ is satisfied whatever they do.
+\item[L5] \emph{Structure.} If $s_{n-1}$ uses strand structure (Section~\ref{zs:structure}), the plan's schemas
+  are read as structure too. A divided initial strand $\{X, Y_1 + Y_2\}$ is cut into its subunits, each
+  non-empty, in every possible way, and a final strand made of initial subunits is their concatenation. The plan
+  then gives a family of outcomes, one per cut. The link holds if every outcome in the family satisfies $s_{n-1}$,
+  and it is exact if $s_{n-1}$ allows no other outcome.
 \end{conditions}
 
 The plans that a link can name come from a context. In the IDE, these are the project's \texttt{.zplan} files,
@@ -465,12 +484,69 @@ Each stage is compiled into facts about single pairs (``no binding'', ``reacts''
 where-conjuncts that bind to it) and conditions on the parameters alone. The checker then combines the possible
 truth values of each pair's facts, so a chain over several pairs stays cheap.
 
-Some stages are reported as \emph{not checked}, never as checked:
+Stages with strand structure are checked in a bound of their own (Section~\ref{zs:structure}). Some stages are
+reported as \emph{not checked}, never as checked:
 \begin{itemize}
-\item a where-predicate that uses strand structure ($\cdot$, $\sqsubset$, $|X|$), $\Lnew$, or sums;
+\item a where-predicate that uses multisets ($\{\!|\dots|\!\}$), $\Lnew$, sums $\Sigma$, or a quantifier;
 \item quantifiers over sets ($\forall X \in S$);
 \item a where-condition that ties two different reactions together.
 \end{itemize}
+
+\section{Strand structure}
+\label{zs:structure}
+
+A property often says what a strand is made of: that $A$ is cut in two, or that a released strand is a rotation
+of $A$. \ZS{} says this the way \ZP's schemas do, by dividing a reactant into subunits. In
+\[
+  \pn{cleave1\text{-}tail}(A \bnd B) \defs A_1 + A_2 \bnd B \to [A_1, B'] + L \ \ \kw{where}\ A_1, A_2 \neq \bot
+  \land A_2 \in L,
+\]
+$A_1 + A_2$ divides $A$ into a front $A_1$ and a tail $A_2$. The pattern holds if some cut of $A$ makes it hold:
+$A$ keeps its front, and its tail is among the released strands. A subunit may be empty, since $\bot$ is the empty
+strand, so the where-predicate says when a part must not be. Outcomes and where-predicates can use subunits,
+concatenations of them ($A_2 + A_1$) and lengths. Table~\ref{tab:structure} gives the properties that S\&H and
+the later steps wrote with $\cdot$, $\sqsubset$ and $|X|$, in this form.
+
+\begin{table}[tp]
+\centering\small
+\caption{Properties with strand structure, as written in \texttt{zymespec\_defs.txt}. Each row is a definition;
+read across from its name to its formula. $\pn{cleave2}$ (on $B$) is $\pn{cleave1}$ with the roles of $A$ and $B$
+exchanged. Notice that every one is a single reaction pattern: the structure is in the reactants and the
+released strands, not in quantifiers.}
+\label{tab:structure}
+\begin{tabular}{@{}l@{\quad}l@{}}
+\toprule
+property & definition \\
+\midrule
+$\pn{cleave1\text{-}tail}(A \bnd B)$ & $A_1 + A_2 \bnd B \to [A_1, B'] + L \ \kw{where}\ A_1, A_2 \neq \bot \land A_2 \in L$ \\
+$\pn{cleave1\text{-}front}(A \bnd B)$ & $A_1 + A_2 \bnd B \to [A_2, B'] + L \ \kw{where}\ A_1, A_2 \neq \bot \land A_1 \in L$ \\
+$\pn{cleave1}(A \bnd B)$ & $\pn{cleave1\text{-}tail}(A \bnd B) \lor \pn{cleave1\text{-}front}(A \bnd B)$ \\
+$\pn{chimera}(A \bnd B)$ & $A_1 + A_2 + A_3 \bnd B_1 + B_2 + B_3 \to [A', B'] + L \ \kw{where}\ A_2, B_2 \neq \bot \ \land$ \\
+ & \quad $((A_2 + B_2 \in L \land A_2 + B_2 \notin \{A, B\}) \lor (B_2 + A_2 \in L \land B_2 + A_2 \notin \{A, B\}))$ \\
+$\pn{overrun2}(A \bnd B)$ & $A \bnd B_1 + B_2 + B_3 \to [A', B'] + L \ \kw{where}\ B_2 \neq \bot \land B_1 + B_2 + B_3 + B_2 \in L$ \\
+$\pn{rotate1}(A \bnd B)$ & $A_1 + A_2 \bnd B \to [A', B'] + L \ \kw{where}\ A_2 + A_1 \in L \land A_2 + A_1 \notin \{A, B\}$ \\
+$\pn{trunc1}(A \bnd B)$ & $A_1 + A_2 + A_3 \bnd B \to [A_2, B'] + L \land \neg\pn{cleave1}(A \bnd B) \ \kw{where}\ A_2 \neq \bot$ \\
+$\pn{synth}(A \bnd B)$ & $A \bnd B \to [A', B'] + L \ \kw{where}\ |[A', B'] + L| > |[A, B]|$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each new form means the same as the old one, with $\sqsubset$ read as ``is a substring of'' (possibly the
+whole). \texttt{zs6\_equiv.py} checks this without the checker: it evaluates both forms directly on every pair of
+words of 1 to 3 letters over $\{a, b\}$, with all the outcomes the properties can tell apart. No outcome
+distinguishes the two forms. If $\sqsubset$ meant a \emph{proper} substring, $\pn{chimera}$, $\pn{overrun2}$ and
+$\pn{trunc1}$ would differ. Read as written, $\pn{trunc1}$ includes the case $A' = A$, in which nothing is
+truncated; a proper truncation would add $A_1 + A_3 \neq \bot$.
+
+\paragraph{Checking with structure.} A stage that uses structure is checked in models in which every class of
+equal parameters is a word of 1 to 3 letters over $\{a, b\}$, up to renaming the letters. The outcomes are those
+of Section~\ref{zs:bound} plus every outcome that a divided pattern builds from the parts of the words. In such an
+outcome, a free name ranges over $\bot$, the parameters, the words of the cut and one new strand, and a free list
+holds at most two further strands. If that is more than about 800{,}000 matching steps, the words are shortened,
+to 2 letters and then 1, and a warning says so. The result is still exact within the smaller bound. Of the
+properties in Table~\ref{tab:structure}, only $\pn{chimera}$, which divides both strands into three, needs the
+shorter words (and so does $\pn{chimera2}$, which uses it). A counterexample shows each strand's word, for example $A \bnd B \to [b, B, B]$ with $A = ab$ and
+$B = a$.
 
 \section{Worked examples}
 \label{zs:examples}
@@ -496,12 +572,12 @@ The chain below refines it to the outcome that the \ZP{} definition $\pn{copyoff
 \refby & \kw{plan}\ \pn{copyoff}(A, B) & \text{the link to \ZP}
 \end{array}
 \]
-In the link, $\pn{copyoff}(Y, X)$ is used with $Y = A$ and $X = B$. The checker reports the following.
+In the link, $\pn{copyoff}(X \bnd Y)$ is used with $X = A$ and $Y = B$. The checker reports the following.
 \begin{itemize}
 \item Each stage strictly refines the one before: R2 holds, and R3 notes no equivalence.
 \item R2 is not trivial here. S\&H's example $A \bnd B \to [A, B', B, B]$ (eq.~32) refines stage 2 but not
   stage 3, because $B'$ may itself be another $B$. The checker's counterexample is $A \bnd B \to [A, B, B, B]$.
-\item The link holds and is exact (L1, L2). $\pn{copyoff}$'s specification $\{Y, X\} \to \{Y, X, X^1\}$ reads as
+\item The link holds and is exact (L1, L2). $\pn{copyoff}$'s specification $\{X, Y\} \to \{X, Y, Y^1\}$ reads as
   $A \bnd B \to [A, B] + [B]$, and stage 4 allows only that outcome.
 \end{itemize}
 
@@ -537,21 +613,41 @@ its host, to the \ZP{} reaction table of the parasite pair:
 \pn{virulent\text{-}pair}(P, R) \defs & \pn{virulent}(P, R) \\
 \refby & \pn{repl2}(R \bnd P) \land \neg\pn{repl}(P, R) \land \pn{harm}(P \bnd R; R) \\
 \refby & R \bnd P \to [R, P, P] \ \land\ P \bnd R \to [P, R'] + L \ \ \kw{where}\ R' \neq R \land R \notin L \\
-\refby & \kw{plan}\ \kw{table}\ \pn{parasite}(P = \mathit{PAR}, R = \mathit{P16})
+\refby & R \bnd P \to [R, P, P] \ \land\ P \bnd R_1 + R_2 \to [P, R_1, R_2] \ \ \kw{where}\ R_1, R_2 \neq \bot \\
+\refby & \kw{plan}\ \kw{table}\ \pn{parasite}(P = Y, R = X)
 \end{array}
 \]
 Stage 2 chooses the $\pn{para2}$ branch, with the harm done when $P$ is strand A. Stage 3 names $R$'s reaction
-exactly, but leaves $P$'s open: $R$ changes, and no copy of $R$ is released. The link maps the table's strands to
-the parameters. Its entry $\mathit{P16} \bnd \mathit{PAR} \defs \pn{copyoff}(A, B)$ gives $R \bnd P \to [R, P, P]$,
-and its entry $\mathit{PAR} \bnd \mathit{P16} \defs \pn{virulent}(A, B)$ gives $P \bnd R \to [P, N_1, N_2]$, with new
-strands $N_1$ and $N_2$ (the two pieces of the cut $R$). The checker reports that the link holds (L1, L3) and is
-not exact (L2): stage 3 still allows 52 outcomes for $P \bnd R$ within the bound, and the table resolves them.
+exactly, but leaves $P$'s open: $R$ changes, and no copy of $R$ is released. Within the bound it still allows 52
+outcomes for $P \bnd R$. Stage 4 uses strand structure to say how $R$ changes: $P$ cuts it in two, keeps the front
+on $R$ and releases the tail. The link maps the table's strands to the parameters ($P$ is the table's $Y$, $R$ its
+$X$). Its entry $X \bnd Y \defs \pn{copyoff}(X, Y)$ gives $R \bnd P \to [R, P, P]$. Its entry $Y \bnd X \defs
+\pn{virulent}(Y, X)$ has the specification $\{Y, X_1 + X_2\} \to \{Y, X_1, X_2\}$, which with structure (L5) is
+$P \bnd R_1 + R_2 \to [P, R_1, R_2]$ for every cut of $R$ into two non-empty parts. The checker reports that each
+stage refines the one before, and that the link holds and is exact (L1, L3, L5).
+
+\subsection{cleave1: a cut, with strand structure}
+
+$\pn{cleave1}(A \bnd B)$ says that $A$ is cut in two and one piece is released (Table~\ref{tab:structure}). This
+chain chooses which piece $A$ keeps, then names the outcome:
+\[
+\begin{array}{@{}r@{\ \ }l@{\quad}l@{}}
+\pn{cutter}(A \bnd B) \defs & \pn{cleave1}(A \bnd B) & \text{$A$ is cut in two}\\
+\refby & \pn{cleave1\text{-}tail}(A \bnd B) & \text{choose: $A$ keeps its front}\\
+\refby & A_1 + A_2 \bnd B \to [A_1, B, A_2] \ \ \kw{where}\ A_1, A_2 \neq \bot & \text{the tail released}
+\end{array}
+\]
+Both steps strictly refine. Exchanging $A_1$ and $A_2$ in the last stage breaks R2: that is a front cut, and the
+checker's counterexample is $A \bnd B \to [b, B, B]$ with $A = ab$ and $B = a$, where $A$ keeps $b$, its tail.
 
 \subsection{Laws}
 
-The definition library's laws are checked for validity. Of the ten in \texttt{zymespec\_defs.txt}, nine hold
-within the bound, and one cannot be checked, because it uses lengths. Two of them show why a law may need more than
-its obvious premise:
+The definition library's laws are checked for validity. Of the fourteen in \texttt{zymespec\_defs.txt}, twelve
+hold within the bound, one fails, and one cannot be checked, because it uses multisets. Four of the laws are about
+strand structure, such as $\pn{cleave1}(A \bnd B) \Rightarrow \pn{self\text{-}mod}(A \bnd B)$. The one that fails is
+$\pn{overrun2}(A \bnd B) \Rightarrow \pn{new\text{-}prod}(A \bnd B)$: the overrun copy $B \cdot V$ can be $A$ itself,
+which is not a new product. The checker's counterexample is $A \bnd B \to [\bot, \bot, A]$ with $A = aa$ and
+$B = a$. Two other laws show why a law may need more than its obvious premise:
 \[
   \pn{conv1}(A \bnd B) \land \pn{intact2}(A \bnd B) \Rightarrow \pn{repl2}(A \bnd B)
   \qquad
@@ -587,9 +683,11 @@ A \ZP{} definition is a refinement chain, like a \ZS{} one.
 \section{Strands, subunits and copies}
 \label{zp:names}
 
-\paragraph{Strands.} $A$ and $B$ are the reaction's strand A and strand B. A definition with parameters, such as
-$\pn{copyoff}(Y, X)$, names its two strands, in that order. $\pR$, $\pW$ and $\pF$ are the pointers. The names $A$,
-$B$, $R$, $W$ and $F$ are reserved.
+\paragraph{Strands.} $A$ and $B$ are the reaction's strand A and strand B. A definition with parameters names
+its two strands $X$ and $Y$, in alphabetical order, with the head $\pn{copyoff}(X \bnd Y)$: $X$ binds $Y$ and
+executes, so $X$ is strand A and $Y$ is strand B. A \ZP{} definition is always one reaction, so the order always
+matters. The head $\pn{copyoff}(X, Y)$ is also read, with the same meaning. $\pR$, $\pW$ and $\pF$ are the
+pointers. The names $A$, $B$, $R$, $W$ and $F$ are reserved.
 
 \paragraph{Subunits.} Every name refers to the \emph{initial} state. The initial schema divides each strand into
 its subunits. A strand $S$ that is not divided is the single subunit $S$. A divided strand is written
@@ -608,16 +706,16 @@ In a schema, a strand is a list of subunits joined by $+$, and $\bot$ is the emp
 \end{itemize}
 
 \paragraph{Schemas.} A \emph{schema} lists the strands in parameter order ($A$, $B$ if there are no parameters),
-then the released strands in the order they were released. For example, $\{\,Y + X^1 ,\ X\,\}$ says that a copy
-of $X$ has been written onto the end of $Y$ and not yet released.
+then the released strands in the order they were released. For example, $\{\,X + Y^1 ,\ Y\,\}$ says that a copy
+of $Y$ has been written onto the end of $X$ and not yet released.
 
 \section{Syntax}
 \label{zp:syntax}
 
 \begin{grammar}
 \nt{plan} & \is & \rep{\nt{definition}} \\
-\nt{definition} & \is & \nt{def\_name} \opt{\lit{(} \nt{name} \lit{,} \nt{name} \lit{)}} \lit{$\triangleq$}
-  \nt{chain} \gcom{two strand parameters, or none (A, B)} \\
+\nt{definition} & \is & \nt{def\_name} \opt{\lit{(} \nt{name} ( \lit{$\gtrdot$} \alt \lit{,} ) \nt{name} \lit{)}}
+  \lit{$\triangleq$} \nt{chain} \gcom{two strand parameters, or none (A, B)} \\
  & \alt & \lit{table} \nt{def\_name} \nt{entry} \rep{\nt{entry}} \lit{end} \\
 \nt{entry} & \is & \nt{name} \lit{$\gtrdot$} \nt{name} \lit{$\triangleq$} \nt{chain} \gcom{one entry per line} \\
  & \alt & \nt{name} \lit{$\blacktriangleright$} \nt{name} \\
@@ -658,7 +756,8 @@ as $S_i$ and \texttt{S\^{}\{p,q\}} as $S^{p,q}$, so \texttt{B\_1\^{}\{1,1\}} is 
 \item[T1] Definition names are unique. Parameters are distinct and not reserved.
 \item[T2] A use names a chain definition, not a table, and has two arguments that are different strands of the
   caller. A use is a whole stage. It stands for the used definition's specification, with the arguments
-  substituted.
+  substituted. In a table entry $X \bnd Y$, the caller's strands are $X$ and $Y$ (strand A and strand B of that
+  reaction), which may also be written $A$ and $B$; in an entry $X \bnd X$ they must be written $A$ and $B$.
 \item[T3] A table lists each ordered pair at most once, and its strand names are not reserved.
 \item[T4] The initial schema has exactly the two strands, with no copies (no superscripts), no released strands
   and no $\bot$. Only \lit{req:} facts may come before it.
@@ -739,8 +838,8 @@ A \ZP{} chain $d \defs s_1 \refby \cdots \refby s_n$ is checked with these condi
 Together, P1--P3 mean that the final stage establishes the reaction the specification asks for, through the
 intermediate states the design describes. P4 means that \ZC{} can carry it out. A use stage stands for the used
 definition's specification, with its arguments substituted. So the table entry
-$\mathit{P16} \bnd \mathit{PAR} \defs \pn{copyoff}(A, B)$ says that this reaction is $\pn{copyoff}$ with $Y := A$
-and $X := B$, and refines it no further.
+$X \bnd Y \defs \pn{copyoff}(X, Y)$ says that this reaction is $\pn{copyoff}$ with its $X$ and $Y$ the entry's
+strands A and B, and refines it no further.
 
 \section{Implementable stages}
 \label{zp:impl}
@@ -766,12 +865,15 @@ The checker suggests a \emph{lowering} for the first two: \lit{toggle F ; F -> p
 
 A \emph{table} gives the reactions between named strands:
 \begin{itemize}
-\item $X \bnd Y \defs \mathit{chain}$ gives the reaction when $X$ binds $Y$ as strand A. In the chain, $A$ is $X$
-  and $B$ is $Y$.
+\item $X \bnd Y \defs \mathit{chain}$ gives the reaction when $X$ binds $Y$ as strand A. In the chain, $X$ is
+  strand A and $Y$ is strand B, and a use names them in that order: $Y \bnd X \defs \pn{virulent}(Y, X)$. They
+  may also be written $A$ and $B$.
 \item $X \nob Y$ says that $X$ does not bind $Y$ as strand A.
 \item A pair that is not listed is unspecified. So \ZS{} properties of a table are three-valued: true, false, or
   not determined by the table.
 \end{itemize}
+A table's strands are named generically, $X$ and $Y$, not after particular molecules: a table gives reactions,
+which can have different implementations. \ZC{} names the strands it compiles after the table's.
 
 \section{Worked examples}
 \label{zp:examples}
@@ -780,45 +882,45 @@ The examples are in \texttt{zymeplan\_examples\_zp15.txt}, and all pass the chec
 
 \subsection{copyoff: a repl2 reaction in four stages}
 
-$\pn{copyoff}(Y, X)$ is the reaction of the classic replicase. $Y$ copies all of $X$ onto its own end, then cuts
-the copy off and releases it. Its specification, $\{Y, X\} \to \{Y, X, X^1\}$, is the $\pn{repl2}$ reaction
-$Y \bnd X \to [Y, X, X]$.
+$\pn{copyoff}(X \bnd Y)$ is the reaction of the classic replicase. $X$ copies all of $Y$ onto its own end, then cuts
+the copy off and releases it. Its specification, $\{X, Y\} \to \{X, Y, Y^1\}$, is the $\pn{repl2}$ reaction
+$X \bnd Y \to [X, Y, Y]$.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[style=zp,mathescape]
-copyoff(Y, X) $\triangleq$
-  { Y , X }                    %-- the input strands
-  { Y , X , X^1 }              %-- Y and X unchanged; X^1, a copy of X, is released
-$\sqsubseteq$ { Y , X }
-  { Y+X^1 , X }                %-- design: copy X onto the end of Y
-  { Y , X , X^1 }
-$\sqsubseteq$ { Y , X }
-  W -> Y.end                   %-- where writing starts
-  R -> X.start                 %-- where reading starts
-  copy to X.end                %-- how much to copy: all of X
-  { Y+X^1 , X }
-  F -> X^1.start               %-- where to cleave
-  cleave                       %-- cleave off the copy of X
-  { Y , X , X^1 }
-$\sqsubseteq$ { req: X.bind = X.start }    %-- needed by toggle R; the binding must give it
-  { Y , X }
-  F -> Y.end                   %-- a search
-  W -> F                       %-- W at Y.end
-  toggle R                     %-- R to its instance on X: X.bind
-  { sem: R @ X.bind }          %-- from initialisation and toggle
-  copy to X.end
-  { Y+X^1 , X }
-  F -> X^1.start
+copyoff(X $\gtrdot$ Y) $\triangleq$
+  { X , Y }                    %-- the input strands
+  { X , Y , Y^1 }              %-- X and Y unchanged; Y^1, a copy of Y, is released
+$\sqsubseteq$ { X , Y }
+  { X+Y^1 , Y }                %-- design: copy Y onto the end of X
+  { X , Y , Y^1 }
+$\sqsubseteq$ { X , Y }
+  W -> X.end                   %-- where writing starts
+  R -> Y.start                 %-- where reading starts
+  copy to Y.end                %-- how much to copy: all of Y
+  { X+Y^1 , Y }
+  F -> Y^1.start               %-- where to cleave
+  cleave                       %-- cleave off the copy of Y
+  { X , Y , Y^1 }
+$\sqsubseteq$ { req: Y.bind = Y.start }    %-- needed by toggle R; the binding must give it
+  { X , Y }
+  F -> X.end                   %-- a search
+  W -> F                       %-- W at X.end
+  toggle R                     %-- R to its instance on Y: Y.bind
+  { sem: R @ Y.bind }          %-- from initialisation and toggle
+  copy to Y.end
+  { X+Y^1 , Y }
+  F -> Y^1.start
   cleave
-  { Y , X , X^1 }
+  { X , Y , Y^1 }
 \end{lstlisting}
 \end{minipage}\par
 
-Stage 2 adds the design schema $\{Y + X^1, X\}$, and keeps stage 1's schemas in order (P2). Stage 3 adds actions
+Stage 2 adds the design schema $\{X + Y^1, Y\}$, and keeps stage 1's schemas in order (P2). Stage 3 adds actions
 that establish each schema (P3), but its first two moves are magic: $\pW$ and $\pR$ are moved straight to places.
-Stage 4 is implementable (P4). $\pF$ is put at $Y.\mathit{end}$ by a search on its own strand, and $\pW$ follows
-it. $\pR$ toggles to its instance on $X$, which is at $X.\mathit{bind}$. The \lit{req:} fact ties that site to
-$X.\mathit{start}$, and the \lit{sem:} fact records what the semantics then guarantee.
+Stage 4 is implementable (P4). $\pF$ is put at $X.\mathit{end}$ by a search on its own strand, and $\pW$ follows
+it. $\pR$ toggles to its instance on $Y$, which is at $Y.\mathit{bind}$. The \lit{req:} fact ties that site to
+$Y.\mathit{start}$, and the \lit{sem:} fact records what the semantics then guarantee.
 Figure~\ref{fig:schema-copyoff} draws the final stage as a schema diagram.
 
 \begin{figure}[tp]
@@ -828,45 +930,45 @@ Figure~\ref{fig:schema-copyoff} draws the final stage as a schema diagram.
 with schematic widths, in three columns: strand A, strand B, and the released strands. The y-axis is the
 sequence of the stage's schemas, top to bottom, each labelled with the actions that lead to it. This shows $\pR$
 toggled to strand B and $\pW$ following $\pF$ to the end of strand A before the copy, and the cleave releasing
-$X^1$. $\pF$ is not drawn after the copy, because its position is then unknown.}
+$Y^1$. $\pF$ is not drawn after the copy, because its position is then unknown.}
 \label{fig:schema-copyoff}
 \end{figure}
 
 \subsection{The parasite table: parasitic}
 
-The parasite pair has two strands: P16, a replicase, and PAR, its parasite. P16 copies PAR, as $\pn{copyoff}$
-does. PAR does not copy P16, but cuts it and releases its tail. With $P = \mathit{PAR}$ and
-$R = \mathit{P16}$, this is $\pn{parasitic}(P, R)$ (in fact $\pn{para2}$), and the cut harms the host.
+The parasite pair has two strands, $X$ and $Y$. $X$ is a replicase, like the evolved P16, and $Y$ is its
+parasite, like PAR. $X$ copies $Y$, as $\pn{copyoff}$ does. $Y$ does not copy $X$, but cuts it and releases its
+tail. With $P = Y$ and $R = X$, this is $\pn{parasitic}(P, R)$ (in fact $\pn{para2}$), and the cut harms the host.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[style=zp,mathescape]
-virulent(Y, X) $\triangleq$
-  { Y , X_1+X_2 }
-  { Y , X_1 , X_2 }
-$\sqsubseteq$ { Y , X_1+X_2 }
-  F -> X_1.end                 %-- Y cuts X just past X_1's tag
+virulent(X $\gtrdot$ Y) $\triangleq$
+  { X , Y_1+Y_2 }
+  { X , Y_1 , Y_2 }
+$\sqsubseteq$ { X , Y_1+Y_2 }
+  F -> Y_1.end                 %-- X cuts Y just past Y_1's tag
   cleave
-  { Y , X_1 , X_2 }
-$\sqsubseteq$ { Y , X_1+X_2 }
+  { X , Y_1 , Y_2 }
+$\sqsubseteq$ { X , Y_1+Y_2 }
   toggle F
-  F -> X_1.end
+  F -> Y_1.end
   cleave
-  { Y , X_1 , X_2 }
+  { X , Y_1 , Y_2 }
 
 table parasite
-  P16 $\gtrdot$ PAR $\triangleq$ copyoff(A, B)
-  PAR $\gtrdot$ P16 $\triangleq$ virulent(A, B)
+  X $\gtrdot$ Y $\triangleq$ copyoff(X, Y)
+  Y $\gtrdot$ X $\triangleq$ virulent(Y, X)
 end
 \end{lstlisting}
 \end{minipage}\par
 
-Each table entry is a use. In an entry $X \bnd Y$, $A$ is $X$ and $B$ is $Y$ (strand A and strand B of that
-reaction), so $\mathit{P16} \bnd \mathit{PAR} \defs \pn{copyoff}(A, B)$ stands for $\pn{copyoff}$'s specification with
-$Y := \mathit{P16}$ and $X := \mathit{PAR}$, and $\mathit{PAR} \bnd \mathit{P16} \defs \pn{virulent}(A, B)$ for
-$\pn{virulent}$'s with $Y := \mathit{PAR}$ and $X := \mathit{P16}$. The table's own strand names may not be $A$ or
-$B$ (T3), because in each entry those names mean that reaction's strands, which change from entry to entry. In
-$\pn{virulent}$, the middle stage moves $\pF$ to a place on $X$ while $\pF$ is on $Y$, which is magic. The final
-stage toggles $\pF$ to $X$ first, so that the search looks on the right strand (Figure~\ref{fig:schema-virulent}).
+Each table entry is a use, and names the entry's strands in the entry's order. So $X \bnd Y \defs
+\pn{copyoff}(X, Y)$ is $\pn{copyoff}$ with its $X$ the table's $X$ and its $Y$ the table's $Y$, and
+$Y \bnd X \defs \pn{virulent}(Y, X)$ is $\pn{virulent}$ with its $X$ the table's $Y$ (the cutter) and its $Y$ the
+table's $X$ (the strand that is cut). The table's strand names may not be $A$ or $B$ (T3), because in each entry
+those names mean that reaction's strand A and strand B, which change from entry to entry: in $Y \bnd X$, $A$ is $Y$.
+In $\pn{virulent}$, the middle stage moves $\pF$ to a place on $Y$ while $\pF$ is on $X$, which is magic. The final
+stage toggles $\pF$ to $Y$ first, so that the search looks on the right strand (Figure~\ref{fig:schema-virulent}).
 The search tags that \ZC{} needs (!GHJ! and !GHI! in the compiled code) are code detail, not subunits, so the plan
 does not mention them.
 
@@ -874,9 +976,10 @@ does not mention them.
 \centering
 \includegraphics[width=0.92\linewidth]{fig/schema_virulent.pdf}
 \caption{Schema diagram of $\pn{virulent}$'s final stage. The x-axis is position along each strand, by subunit,
-with schematic widths, in three columns: strand A (PAR), strand B (P16), and the released strands. The y-axis is
-the sequence of the stage's schemas. This shows $\pF$ toggled to strand B, and the cleave at the edge between
-P16's subunits $X_1$ and $X_2$ releasing $X_2$. Shades distinguish the subunits of a strand.}
+with schematic widths, in three columns: strand A ($X$, the cutter), strand B ($Y$, which is cut), and the
+released strands. The y-axis is the sequence of the stage's schemas. This shows $\pF$ toggled to strand B, and the
+cleave at the edge between $Y$'s subunits $Y_1$ and $Y_2$ releasing $Y_2$. Shades distinguish the subunits of a
+strand.}
 \label{fig:schema-virulent}
 \end{figure}
 
@@ -887,43 +990,43 @@ writing onto strand B.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[style=zp,mathescape]
-recopy $\triangleq$
-  { A , B }
-  { A+B^1 , B+B^{1,1} }
-$\sqsubseteq$ { A , B }
-  W -> A.end ; R -> B.start ; copy to B.end
-  { A+B^1 , B }
-  W -> B.end ; R -> B^1.start ; copy to B^1.end
-  { A+B^1 , B+B^{1,1} }
-$\sqsubseteq$ { A , B }
-  F -> A.end
+recopy(X $\gtrdot$ Y) $\triangleq$
+  { X , Y }
+  { X+Y^1 , Y+Y^{1,1} }
+$\sqsubseteq$ { X , Y }
+  W -> X.end ; R -> Y.start ; copy to Y.end
+  { X+Y^1 , Y }
+  W -> Y.end ; R -> Y^1.start ; copy to Y^1.end
+  { X+Y^1 , Y+Y^{1,1} }
+$\sqsubseteq$ { X , Y }
+  F -> X.end
   W -> F
   toggle F
-  F -> B.start
+  F -> Y.start
   R -> F
-  copy to B.end
-  { A+B^1 , B }
-  F -> B.end
+  copy to Y.end
+  { X+Y^1 , Y }
+  F -> Y.end
   W -> F
   toggle F
-  F -> B^1.start
+  F -> Y^1.start
   R -> F
-  copy to B^1.end
-  { A+B^1 , B+B^{1,1} }
+  copy to Y^1.end
+  { X+Y^1 , Y+Y^{1,1} }
 \end{lstlisting}
 \end{minipage}\par
 
-The first copy writes $B^1$ onto $A$'s end. The second copy reads $B^1$ and writes $B^{1,1}$, the first copy of
-$B^1$, onto $B$'s end. Its generation is two, so in vivo it is the subunit most likely to be mutated. Nothing is
+The first copy writes $Y^1$ onto $X$'s end. The second copy reads $Y^1$ and writes $Y^{1,1}$, the first copy of
+$Y^1$, onto $Y$'s end. Its generation is two, so in vivo it is the subunit most likely to be mutated. Nothing is
 released. Figure~\ref{fig:schema-recopy} shows the cross-hatching that marks the second generation.
 
 \begin{figure}[tp]
 \centering
 \includegraphics[width=0.85\linewidth]{fig/schema_recopy.pdf}
 \caption{Schema diagram of $\pn{recopy}$'s final stage. The x-axis is position along each strand, by subunit,
-with schematic widths. The y-axis is the sequence of the stage's schemas. This shows the first copy, $B^1$
-(hatched), written onto strand A, then $\pR$ moved onto $B^1$ and $\pW$ onto the end of strand B for the second
-copy, $B^{1,1}$ (cross-hatched).}
+with schematic widths. The y-axis is the sequence of the stage's schemas. This shows the first copy, $Y^1$
+(hatched), written onto strand A ($X$), then $\pR$ moved onto $Y^1$ and $\pW$ onto the end of strand B ($Y$) for the second
+copy, $Y^{1,1}$ (cross-hatched).}
 \label{fig:schema-recopy}
 \end{figure}
 
@@ -1269,19 +1372,19 @@ example has also been run in the real \texttt{smol-react}: all 40 gave the plann
 
 The compiler turns $\pn{copyoff}$'s final stage into the program of Table~\ref{tab:copyoff-strands}. The binding
 sites are complementary and start at index 0 on both strands, so the alignment ties and the initiating strand
-becomes strand A, as $Y \bnd X$ requires. The code follows the final stage step by step
+becomes strand A, as $X \bnd Y$ requires. The code follows the final stage step by step
 (Table~\ref{tab:copyoff-code}).
 
 \begin{table}[tp]
 \centering\small
-\caption{The program compiled from $\pn{copyoff}$'s final stage: strand A is $Y$, and strand B is $X$.}
+\caption{The program compiled from $\pn{copyoff}$'s final stage: strand A is $X$, and strand B is $Y$.}
 \label{tab:copyoff-strands}
 \begin{tabular}{@{}lllll@{}}
 \toprule
 strand & binding site & code & fill & tag \\
 \midrule
-$Y$ (strand A) & \texttt{EEFFEEFF} & \texttt{\^{}B\$TUV>C\$=?>A\$TUV\%\}} & \texttt{LML} & \texttt{GHI} \\
-$X$ (strand B) & \texttt{RRSSRRSS} & --- & \texttt{MLM} & --- \\
+$X$ (strand A) & \texttt{EEFFEEFF} & \texttt{\^{}B\$TUV>C\$=?>A\$TUV\%\}} & \texttt{LML} & \texttt{GHI} \\
+$Y$ (strand B) & \texttt{RRSSRRSS} & --- & \texttt{MLM} & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1294,49 +1397,49 @@ $X$ (strand B) & \texttt{RRSSRRSS} & --- & \texttt{MLM} & --- \\
 \toprule
 code & \ZP{} step & effect \\
 \midrule
-\texttt{\^{}B} & \lit{toggle R} & $\pR$ to its instance on $X$, at $X$'s alignment start: $X.\mathit{start}$ \\
-\texttt{\$TUV} & \lit{F -> Y.end} & search $Y$ for \texttt{GHI}, the complement of \texttt{TUV}: $\pF$ just past it \\
-\texttt{>C} & \lit{W -> F} & $\pW$ to $Y$'s end \\
-\texttt{\$=?>A} & \lit{copy to X.end} & the copy loop: all of $X$ is written onto $Y$'s end \\
-\texttt{\$TUV} & \lit{F -> X\^{}1.start} & search again: \texttt{GHI} now ends where the copy starts \\
-\texttt{\%} & \lit{cleave} & cut $Y$ there: the copy is released \\
+\texttt{\^{}B} & \lit{toggle R} & $\pR$ to its instance on $Y$, at $Y$'s alignment start: $Y.\mathit{start}$ \\
+\texttt{\$TUV} & \lit{F -> X.end} & search $X$ for \texttt{GHI}, the complement of \texttt{TUV}: $\pF$ just past it \\
+\texttt{>C} & \lit{W -> F} & $\pW$ to $X$'s end \\
+\texttt{\$=?>A} & \lit{copy to Y.end} & the copy loop: all of $Y$ is written onto $X$'s end \\
+\texttt{\$TUV} & \lit{F -> Y\^{}1.start} & search again: \texttt{GHI} now ends where the copy starts \\
+\texttt{\%} & \lit{cleave} & cut $X$ there: the copy is released \\
 \texttt{\}} & & end of the reaction \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Run in \smol, the reaction takes 56 steps, ends with $Y$ and $X$ unchanged, and releases one copy of $X$, with
-probability 1. That is $Y \bnd X \to [Y, X, X]$, a $\pn{repl2}$ reaction. The code is the same as the classic
+Run in \smol, the reaction takes 56 steps, ends with $X$ and $Y$ unchanged, and releases one copy of $Y$, with
+probability 1. That is $X \bnd Y \to [X, Y, Y]$, a $\pn{repl2}$ reaction. The code is the same as the classic
 replicase's !$BLUBO^B>C$=?>$$BLUBO%}!, except for the order of the first two instructions, the tag, and !>$! in
 place of !>A! (both move $\pI$).
 
 \subsection{The parasite pair in code}
 
-The table compiles to the two strands of Table~\ref{tab:parasite-strands}. P16's second subunit is a tail, so that
-PAR has somewhere to cut. The pair is a program whichever of them is strand A:
+The table compiles to the two strands of Table~\ref{tab:parasite-strands}. $X$'s second subunit is a tail, so that
+$Y$ has somewhere to cut. The pair is a program whichever of them is strand A:
 \begin{itemize}
-\item P16 $\bnd$ PAR runs the replicase code on P16. It searches for !GHI! at the end of P16, and writes a copy of
-  PAR there. It takes 80 steps, and PAR's copy is released.
-\item PAR $\bnd$ P16 runs !^D$TUW%}! on PAR. !^D! toggles $\pF$ to P16 (!D! is not A, B or C). !$TUW! searches P16
-  for !GHJ!, the tag at the end of $X_1$. !%! cuts P16 there and releases $X_2$ = !MLMGHI!. It takes 16 steps,
-  and P16 is left without its tail.
+\item $X \bnd Y$ runs the replicase code on $X$. It searches for !GHI! at the end of $X$, and writes a copy of
+  $Y$ there. It takes 80 steps, and $Y$'s copy is released.
+\item $Y \bnd X$ runs !^D$TUW%}! on $Y$. !^D! toggles $\pF$ to $X$ (!D! is not A, B or C). !$TUW! searches $X$
+  for !GHJ!, the tag at the end of $X_1$. !%! cuts $X$ there and releases $X_2$ = !MLMGHI!. It takes 16 steps,
+  and $X$ is left without its tail.
 \end{itemize}
-P16 copies PAR and PAR does not copy P16, so $\pn{parasitic}(\mathit{PAR}, \mathit{P16})$ holds, through
+$X$ copies $Y$ and $Y$ does not copy $X$, so $\pn{parasitic}(Y, X)$ holds, through
 $\pn{para2}$. The two tags differ only in their last symbol. The alignment picks the best-scoring match, so !TUV!
 finds !GHI! and !TUW! finds !GHJ!, and an exact match of three template codes succeeds with probability 1.
 
 \begin{table}[tp]
 \centering\small
-\caption{The strands compiled from the $\pn{parasite}$ table. P16 is strand A in P16 $\bnd$ PAR, and PAR is
-strand A in PAR $\bnd$ P16.}
+\caption{The strands compiled from the $\pn{parasite}$ table, named after the table's strands. $X$ is strand A in
+$X \bnd Y$, and $Y$ is strand A in $Y \bnd X$. They implement a pair like the evolved P16 and its parasite PAR.}
 \label{tab:parasite-strands}
 \begin{tabular}{@{}llllll@{}}
 \toprule
 strand & subunit & binding site & code & fill & tag \\
 \midrule
-P16 & $X_1$ & \texttt{EEFFEEFF} & \texttt{\^{}B\$TUV>C\$=?>A\$TUV\%\}} & \texttt{LML} & \texttt{GHJ} \\
+$X$ & $X_1$ & \texttt{EEFFEEFF} & \texttt{\^{}B\$TUV>C\$=?>A\$TUV\%\}} & \texttt{LML} & \texttt{GHJ} \\
     & $X_2$ & & & \texttt{MLM} & \texttt{GHI} \\
-PAR & & \texttt{RRSSRRSS} & \texttt{\^{}D\$TUW\%\}} & \texttt{MMM} & \\
+$Y$ & & \texttt{RRSSRRSS} & \texttt{\^{}D\$TUW\%\}} & \texttt{MMM} & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1346,9 +1449,9 @@ PAR & & \texttt{RRSSRRSS} & \texttt{\^{}D\$TUW\%\}} & \texttt{MMM} & \\
 $\pn{recopy}$ compiles to strand A = !EEFFEEFF! !^B$TUV>C$=?>A$TUV>B^D$TUW>C$=?>A}! !LMLGHI! and strand B =
 !RRSSRRSS! !MLMGHJ!. The second half of the code uses features that the first two examples do not:
 \begin{itemize}
-\item !$TUV>B! puts $\pR$ at the start of $B^1$ (just past A's tag !GHI!, where the first copy began);
-\item !^D$TUW>C! toggles $\pF$ to strand B, finds B's end tag !GHJ!, and moves $\pW$ there, onto strand B;
-\item the second loop then copies $B^1$ onto B's end, so strand B itself grows. Copying onto the partner like this
+\item !$TUV>B! puts $\pR$ at the start of $Y^1$ (just past $X$'s tag !GHI!, where the first copy began);
+\item !^D$TUW>C! toggles $\pF$ to strand B, finds $Y$'s end tag !GHJ!, and moves $\pW$ there, onto strand B;
+\item the second loop then copies $Y^1$ onto $Y$'s end, so strand B itself grows. Copying onto the partner like this
   is what lets a reaction modify it.
 \end{itemize}
 Run in \smol, it takes 117 steps and releases nothing.
@@ -1444,46 +1547,46 @@ blue & red & purple & orange & black & green & pink & grey \\
 \label{zt:examples}
 
 \paragraph{copyoff} (Figure~\ref{fig:zt-copyoff}). At step 8 the !^B! sends $\pR$ (blue) from strand A to strand
-B, where it lands at $X$'s start. At step 10, !$TUV! makes $\pF$ (green) jump to $Y$'s end, and at step 14 !>C!
-brings $\pW$ (red) there. Steps 20--47 are the copy loop, a grey band, with $\pR$ sloping across $X$ and $\pW$
-across $Y$'s new end. The bar at the end of the band shows $Y + X^1$, hatched where the copy is. Then !$TUV! moves
-$\pF$ to where the copy starts, and the !%! at step 54 cuts it off. Below the panels are $Y$ and $X$, unchanged, and
+B, where it lands at $Y$'s start. At step 10, !$TUV! makes $\pF$ (green) jump to $X$'s end, and at step 14 !>C!
+brings $\pW$ (red) there. Steps 20--47 are the copy loop, a grey band, with $\pR$ sloping across $Y$ and $\pW$
+across $X$'s new end. The bar at the end of the band shows $X + Y^1$, hatched where the copy is. Then !$TUV! moves
+$\pF$ to where the copy starts, and the !%! at step 54 cuts it off. Below the panels are $X$ and $Y$, unchanged, and
 the released copy. This is the plan of Figure~\ref{fig:schema-copyoff}, drawn on the real strands.
 
 \begin{figure}[tp]
 \centering
 \includegraphics[width=0.84\linewidth]{fig/zt_copyoff.pdf}
-\caption{\ZT{} diagram of the $\pn{copyoff}$ execution: the compiled program $Y \bnd X$, run in \smol{} (classic
+\caption{\ZT{} diagram of the $\pn{copyoff}$ execution: the compiled program $X \bnd Y$, run in \smol{} (classic
 chemistry, in vitro, binding forced, mutation off, seed 1). The x-axis is position along the strand, one panel per
 strand. The y-axis is reaction step, downwards, compressed in the grey band. This shows the read pointer toggling
-to strand B at step 8, the flow and write pointers moving to the end of strand A, the copy loop writing $X^1$ onto
+to strand B at step 8, the flow and write pointers moving to the end of strand A, the copy loop writing $Y^1$ onto
 strand A, and the cleave at step 54 releasing it. The instruction pointer stays on strand A throughout.}
 \label{fig:zt-copyoff}
 \end{figure}
 
-\paragraph{virulent} (Figure~\ref{fig:zt-virulent}). The whole reaction takes 16 steps. PAR's !^D! sends $\pF$ to
-P16 (strand B) at step 8. !$TUW! moves it to the edge between $X_1$ and $X_2$, and !%! cuts there. The tail $X_2$
+\paragraph{virulent} (Figure~\ref{fig:zt-virulent}). The whole reaction takes 16 steps. $Y$'s !^D! sends $\pF$ to
+$X$ (strand B) at step 8. !$TUW! moves it to the edge between $X_1$ and $X_2$, and !%! cuts there. The tail $X_2$
 is released. Nothing is copied, so there is no grey band and no hatching.
 
 \begin{figure}[tp]
 \centering
 \includegraphics[width=0.84\linewidth]{fig/zt_virulent.pdf}
-\caption{\ZT{} diagram of the $\pn{virulent}$ execution: the compiled $\pn{parasite}$ table's PAR $\bnd$ P16, run
+\caption{\ZT{} diagram of the $\pn{virulent}$ execution: the compiled $\pn{parasite}$ table's $Y \bnd X$, run
 in \smol{} (classic chemistry, in vitro, binding forced, mutation off, seed 1). The x-axis is position along the
 strand, one panel per strand. The y-axis is reaction step, downwards. This shows the flow pointer toggling to
-strand B (P16) at step 8 and moving to the end of $X_1$, and the cleave releasing P16's tail $X_2$.}
+strand B ($X$) at step 8 and moving to the end of $X_1$, and the cleave releasing $X$'s tail $X_2$.}
 \label{fig:zt-virulent}
 \end{figure}
 
 \paragraph{recopy} (Figure~\ref{fig:zt-recopy}). There are two grey bands, one for each copy loop. After the
-first, strand A carries $B^1$ (hatched). Between the bands, !>B! moves $\pR$ to the start of $B^1$ on strand A,
-!^D! toggles $\pF$ to strand B, !$TUW! finds B's end, and !>C! moves $\pW$ to it. After the second band, strand B
-carries $B^{1,1}$, cross-hatched as a copy of a copy.
+first, strand A carries $Y^1$ (hatched). Between the bands, !>B! moves $\pR$ to the start of $Y^1$ on strand A,
+!^D! toggles $\pF$ to strand B, !$TUW! finds $Y$'s end, and !>C! moves $\pW$ to it. After the second band, strand B
+carries $Y^{1,1}$, cross-hatched as a copy of a copy.
 
 \begin{figure}[tp]
 \centering
 \includegraphics[width=0.84\linewidth]{fig/zt_recopy.pdf}
-\caption{\ZT{} diagram of the $\pn{recopy}$ execution: the compiled program $A \bnd B$, run in \smol{} (classic
+\caption{\ZT{} diagram of the $\pn{recopy}$ execution: the compiled program $X \bnd Y$, run in \smol{} (classic
 chemistry, in vitro, binding forced, mutation off, seed 1). The x-axis is position along the strand, one panel per
 strand. The y-axis is reaction step, downwards, compressed in the grey bands. This shows the read pointer moving
 to strand B for the first copy and back to strand A for the second, while the write pointer moves from strand A

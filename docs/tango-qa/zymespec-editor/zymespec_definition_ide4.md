@@ -19,7 +19,7 @@ Files:
    - it fixes a value left open: "more A" ⊑ "exactly one more A";
    - it names the outcome: `A ⋗ B → [A, B] + L where …` ⊑ `A ⋗ B → [A, B, B]`.
 2. **A chain can end in a link to ZymePlan.** `⊑ plan copyoff(A, B)` says the ZymePlan definition copyoff
-   implements the stage before it. `⊑ plan table parasite(P = PAR, R = P16)` does the same for a ZymePlan reaction
+   implements the stage before it. `⊑ plan table parasite(P = Y, R = X)` does the same for a ZymePlan reaction
    table, naming which molecule each parameter is.
 3. **Each stage has its own where-clause.** In Step 13 the where-clause closed the whole body.
 4. **Layout.** An item starts on a line that is not indented. Indented lines, and lines starting with `⊑`,
@@ -58,8 +58,51 @@ The connectives and quantifiers are those of Step 13. In a where-predicate, the 
 - counts `#X in list`, with `+ n`, compared by `< > ≤ ≥ = ≠`;
 - `¬ ∧ ∨ ⇒` and parentheses.
 
-Anything else is allowed but not evaluated, and the checker says so. That covers string structure (`·`, `⊏`,
-`|X|`), multisets (`⟅ ⟆`), `L_new`, and quantifiers inside the predicate.
+Anything else is allowed but not evaluated, and the checker says so. That covers the old string-structure forms
+(`·`, `⊏`), multisets (`⟅ ⟆`), `L_new`, and quantifiers inside the predicate. Strand structure is written with
+subunits instead (next section).
+
+## Strand structure (IDE Step 6)
+
+Asked for by Susan Stepney, 30 Dec 2026, inspired by ZymePlan's schemas.
+
+```
+<reactant>    := <name> | <sub> "+" <sub> { "+" <sub> }        % X_1+X_2+…+X_n: X divided into n subunits, in order
+<sub>         := <name> "_" <nat>                              % a subunit of a divided reactant
+<sterm>       := <name> | <sub> | <sterm> "+" <sterm> | "⊥"    % in an outcome list, or a where list or set
+<pair>        := <reactant> ( "⋗" | "▶" ) <reactant>
+```
+
+and in a where-predicate:
+- `X_2+Y_1` between two strands (not lists) is their concatenation;
+- `|E|` is the length of a strand, or the total length of the strands of a list (`|⊥| = 0`);
+- `A_1, A_2 ≠ ⊥` is `A_1 ≠ ⊥ ∧ A_2 ≠ ⊥` (likewise for `=`, `∈`, `∉`).
+
+**Meaning.** `A_1+A_2 ⋗ B → …` holds if A can be cut into two consecutive parts A_1 and A_2 so that the rest holds.
+A subunit may be empty: ⊥ is the empty strand. Say `A_1 ≠ ⊥` for a non-empty one. Each reaction pattern chooses
+its own cut. Example (S8 below):
+
+```
+cleave1-tail(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A_1, B′] + L where A_1, A_2 ≠ ⊥ ∧ A_2 ∈ L
+```
+
+S8: a subunit in an outcome or a where-predicate belongs to a reactant divided in the same reaction, and a
+concatenation in an outcome is of subunits and reactants only.
+
+**Checking.** A stage that uses structure is checked in models where every class of equal parameters is a word of
+1 to 3 letters over {a, b} (up to renaming the letters). The outcomes are those without structure plus every outcome
+a divided pattern builds from the parts of the words: its free names range over ⊥, the parameters, the words of
+the cut and one new strand, and a free list has at most 2 further strands. If that is more than about 800,000
+matching steps, the words are shortened (to 2 letters, then 1) and a **warning** says so; the result is still exact
+within the smaller bound.
+
+**Links with structure.** If the stage before a link uses structure, the plan's schemas are read as structure too:
+a divided initial strand `{ X , Y_1+Y_2 }` is cut into its subunits (each non-empty) in every way, and a final strand
+that is made of initial subunits is their concatenation. The link holds if every such outcome satisfies the stage.
+
+The Step 2 properties that used `·`, `⊏` and `|X|` are rewritten this way in `zymespec_defs.txt` (cleave1, cleave2,
+chimera, overrun2, rotate1, trunc1, synth). `zs6_equiv.py` checks, without the checker, that each new form means
+the same as the old one, reading `⊏` as "is a substring of".
 
 You can type ASCII forms instead of the symbols:
 
@@ -170,7 +213,7 @@ and the checker combines the possible truth values of each reaction's atoms, so 
 cheap.
 
 Stages it cannot evaluate are reported as **not checked**, never as checked. These are:
-- string structure in a where-predicate;
+- the old string-structure forms (`·`, `⊏`) in a where-predicate;
 - quantifiers over sets (`∀X ∈ S`);
 - a where-condition that ties two different reactions together.
 

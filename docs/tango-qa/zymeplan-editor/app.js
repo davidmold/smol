@@ -164,7 +164,7 @@ function palette(s, line) {
     fill in the schema after a copy or cleave when there is only one possibility</label>`;
   if (!s.ok && !ed.value.trim()) {
     box.innerHTML = `<p class="mute">An empty plan: click <b>New definition</b> for a definition to start from, or type one
-      (<code>name(Y, X) ≜</code> and its stages).</p>`; return;
+      (<code>name(X ⋗ Y) ≜</code> and its stages).</p>`; return;
   }
   if (!s.ok) { box.innerHTML = `<p class="mute">${esc(s.error.msg)}.</p>`; return; }
   if (s.kind === "use") { box.innerHTML = `<p class="mute">This stage is a use of ${esc(s.use)}.</p>`; return; }
@@ -480,8 +480,8 @@ async function init() {
     $("status").textContent = `Added a lowered stage to ${r.changed.join(", ")}.`;
   };
   $("newdef").onclick = () => {
-    const t = "\n\nnewplan(Y, X) ≜\n  { Y , X }                %-- the specification: initial and final lines\n  { Y , X , X^1 }\n" +
-      "⊑ { Y , X }\n  %-- actions here: use the palette\n  { Y , X , X^1 }\n";
+    const t = "\n\nnewplan(X ⋗ Y) ≜\n  { X , Y }                %-- the specification: initial and final lines\n  { X , Y , Y^1 }\n" +
+      "⊑ { X , Y }\n  %-- actions here: use the palette\n  { X , Y , Y^1 }\n";
     const f = laid(ed.value.replace(/\s*$/, "") + t);
     const n = f.text.split("\n").findLastIndex((l) => l.includes("actions here: use the palette"));
     applyText(f.text, n + 1, Infinity);

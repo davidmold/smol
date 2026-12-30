@@ -61,19 +61,33 @@ para2(P, R) ≡ repl2(R ⋗ P) ∧ ¬repl(P, R)                      -- 58 (as p
 para1(P, R) ≡ repl1(P ⋗ R) ∧ ¬repl(P, R)                      -- 59
 repl(A, B) ≡ mutual-repl(A, B) XOR parasitic(B, A)            -- 60
 
--- ===== Step 2 (string structure in the where clause: ·, ⊏, |C|, L_new = L \ {A, B}) =====
-cleave1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A′ ≠ ⊥ ∧ ∃C ∈ L: A = A′·C ∨ A = C·A′
-cleave2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where B′ ≠ ⊥ ∧ ∃C ∈ L: B = B′·C ∨ B = C·B′
+-- ===== Step 2, with strand structure (IDE Step 6: A_1+A_2 divides A into subunits; ⊥ is the empty strand) =====
+-- Each was written with ·, ⊏ and |X| before IDE Step 6 (shown in the comment); zs6_equiv.py checks that the new
+-- form means the same, reading ⊏ as "is a substring of".
+cleave1-tail(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A_1, B′] + L where A_1, A_2 ≠ ⊥ ∧ A_2 ∈ L     -- A keeps its front
+cleave1-front(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A_2, B′] + L where A_1, A_2 ≠ ⊥ ∧ A_1 ∈ L    -- A keeps its back
+cleave1(A ⋗ B) ≜ cleave1-tail(A ⋗ B) ∨ cleave1-front(A ⋗ B)   -- was: A′ ≠ ⊥ ∧ ∃C ∈ L: A = A′·C ∨ A = C·A′
+cleave2-tail(A ⋗ B) ≜ A ⋗ B_1+B_2 → [A′, B_1] + L where B_1, B_2 ≠ ⊥ ∧ B_2 ∈ L
+cleave2-front(A ⋗ B) ≜ A ⋗ B_1+B_2 → [A′, B_2] + L where B_1, B_2 ≠ ⊥ ∧ B_1 ∈ L
+cleave2(A ⋗ B) ≜ cleave2-tail(A ⋗ B) ∨ cleave2-front(A ⋗ B)   -- was: B′ ≠ ⊥ ∧ ∃C ∈ L: B = B′·C ∨ B = C·B′
 conv1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ A′ = B
 conv2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ≠ B ∧ B′ = A
 conv1(A ⋗ B) ∧ intact2(A ⋗ B) ⇒ repl2(A ⋗ B)     -- B survives unchanged, so there is one more B
 conv2(A ⋗ B) ∧ intact1(A ⋗ B) ⇒ repl1(A ⋗ B)     -- A survives unchanged, so there is one more A
-chimera(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L_new: ∃U, V: U ≠ ε ∧ V ≠ ε ∧ C = U·V ∧ \
-    ((U ⊏ A ∧ V ⊏ B) ∨ (U ⊏ B ∧ V ⊏ A))
+chimera(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B_1+B_2+B_3 → [A′, B′] + L where A_2, B_2 ≠ ⊥ ∧ \
+    ((A_2+B_2 ∈ L ∧ A_2+B_2 ∉ {A, B}) ∨ (B_2+A_2 ∈ L ∧ B_2+A_2 ∉ {A, B}))
+    -- was: ∃C ∈ L_new: ∃U, V: U ≠ ε ∧ V ≠ ε ∧ C = U·V ∧ ((U ⊏ A ∧ V ⊏ B) ∨ (U ⊏ B ∧ V ⊏ A))
 chimera2(A, B) ≜ chimera(A ⋗ B) ∨ chimera(B ⋗ A)             -- renamed: one pname, one shape
-overrun2(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L: ∃V: V ⊏ B ∧ C = B·V
-rotate1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where ∃C ∈ L_new: |C| = |A| ∧ C ⊏ A·A
-trunc1(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L ∧ ¬cleave1(A ⋗ B) where A′ ≠ ⊥ ∧ A′ ⊏ A
+overrun2(A ⋗ B) ≜ A ⋗ B_1+B_2+B_3 → [A′, B′] + L where B_2 ≠ ⊥ ∧ B_1+B_2+B_3+B_2 ∈ L
+    -- was: ∃C ∈ L: ∃V: V ⊏ B ∧ C = B·V (V not empty)
+rotate1(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A′, B′] + L where A_2+A_1 ∈ L ∧ A_2+A_1 ∉ {A, B}
+    -- was: ∃C ∈ L_new: |C| = |A| ∧ C ⊏ A·A
+trunc1(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B → [A_2, B′] + L ∧ ¬cleave1(A ⋗ B) where A_2 ≠ ⊥
+    -- was: A′ ≠ ⊥ ∧ A′ ⊏ A; as written it includes A′ = A (A_1 = A_3 = ⊥)
+cleave1(A ⋗ B) ⇒ self-mod(A ⋗ B)
+rotate1(A ⋗ B) ⇒ new-prod(A ⋗ B)
+chimera(A ⋗ B) ⇒ new-prod(A ⋗ B)
+overrun2(A ⋗ B) ⇒ new-prod(A ⋗ B)                   -- fails: B·V can be A, and A is not a new product
 
 -- ===== Step 7 =====
 gain(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where #Z in [A, B] < #Z in [A′, B′] + L
@@ -95,7 +109,8 @@ hyperparasite(H, P, R) ≜ parasitic(H, P) ∧ parasitic(P, R) ∧ ¬repl(R, H)
 obligate-hyperparasite(H, P, R) ≜ hyperparasite(H, P, R) ∧ ¬repl(P, P)
 
 -- ===== Step 9, written out in full (Step 13 item 7, 8) =====
-synth(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where |A′| + |B′| + Σ_{x ∈ L} |x| > |A| + |B|   -- with |⊥| = 0
+synth(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where |[A′, B′] + L| > |[A, B]|   -- |list|: all its strands' lengths; |⊥| = 0
+    -- was: |A′| + |B′| + Σ_{x ∈ L} |x| > |A| + |B|
 intact(A ⋗ B; Z) ≜ A ⋗ B → [A′, B′] + L where (Z = A ∧ A′ = A) ∨ (Z = B ∧ B′ = B)
 intact1(A ⋗ B) ≜ A ⋗ B → [A, B′] + L                          -- positional forms: no where needed
 intact2(A ⋗ B) ≜ A ⋗ B → [A′, B] + L

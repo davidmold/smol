@@ -61,9 +61,14 @@
     <div id="tab-typeset" class="tab typeset"></div>
     <div id="tab-zymecode" class="tab zymecode"><p class="mute">The compiler is loading.</p></div>
     <div id="tab-help" class="tab help">
-      <p><b>Plans.</b> A definition is <code>name(Y, X) ≜</code> followed by stages separated by <code>⊑</code>.
+      <p><b>Plans.</b> A definition is <code>name(X ⋗ Y) ≜</code> (X binds Y and executes: X is strand A, Y strand
+        B; the older <code>name(X, Y)</code> means the same) followed by stages separated by <code>⊑</code>.
         Each stage starts with its initial schema (no copies) and ends with a schema, its result. Steps go one
         per line or are separated by <code>;</code>. A comment starts with <code>%--</code>.</p>
+      <p><b>Tables.</b> <code>table parasite</code>, then entries <code>X ⋗ Y ≜ copyoff(X, Y)</code> and
+        <code>Y ⋗ X ≜ virulent(Y, X)</code>, then <code>end</code>. In an entry, a use names the entry's own strands
+        (or A and B, strand A and strand B of that reaction). Name a table's strands generically (X, Y), not after
+        particular molecules: the compiled strands are named after them.</p>
       <p><b>Assertions.</b> <code>{ A+B^1 , B }</code> is a schema (strands A and B, then the released strands).
         <code>{sem: R @ B.bind}</code> follows from the semantics and is checked. <code>{req: B.bind = B.start}</code>
         is a condition ZymeCode must establish.</p>

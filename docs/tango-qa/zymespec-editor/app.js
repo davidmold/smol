@@ -132,7 +132,9 @@ function lawsHtml(laws) {
     <p class="mute">${n("holds")} hold, ${n("fails")} fail, ${n("unchecked")} not checked (within the bound).</p>
     <ul class="laws">` + laws.filter((l) => l.status !== "holds").map((l) =>
     `<li data-line="${l.line}" class="${l.status === "fails" ? "bad" : "un"}">line ${l.line}: ${l.status === "fails" ?
-      "fails, for example " : "not checked: "}${esc(l.why)}</li>`).join("") + `</ul>`;
+      "fails, for example " : "not checked: "}${esc(l.why)}${l.structure ? ` (${esc(l.structure)})` : ""}</li>`).join("") +
+    `</ul>` + (laws.some((l) => l.warning) ? `<p class="mute">Some laws were checked with shorter words: ` +
+    laws.filter((l) => l.warning).map((l) => `line ${l.line}`).join(", ") + `.</p>` : "");
 }
 
 function scheduleCheck() { clearTimeout(checkTimer); checkTimer = setTimeout(check, 350); }
@@ -178,6 +180,7 @@ function chainHtml(c, isCur) {
         a.show.map((x) => `<span class="sq">${esc(x.split(" → ")[1] || x)}</span>`).join(", ") + (a.n > a.show.length ? ", …" : "") + `</li>`).join("") + `</ul>`;
     }
     if (s.why) h += `<div class="mute">${esc(s.why)}</div>`;
+    if (s.structure) h += `<div class="mute">with strand structure: ${esc(s.structure)}</div>`;
     h += `</div>`;
   });
   const notes = c.notes.filter((n) => !/not checked/.test(n));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Zyme languages (LaTeX book, draft 0.3)</title>
+<title>The Zyme languages (LaTeX book, draft 0.4)</title>
 <link rel="stylesheet" href="../../tango-report/assets/report.css">
 <style>
   .meta { font-size: 0.9rem; opacity: 0.85; }
@@ -22,7 +22,7 @@
 nothing in it is a Tango confirmatory result, and the checker results it quotes are exploratory. Source:
 <code>analyses/zyme/zyme.tex</code>, figures made by <code>analyses/zyme_figs.py</code>, in the tango-claude project.</p>
 
-<p class="go">Read the book: <a href="zyme.pdf">zyme.pdf</a> (37 pages, draft 0.3) · LaTeX source: <a href="zyme.tex">zyme.tex</a>
+<p class="go">Read the book: <a href="zyme.pdf">zyme.pdf</a> (40 pages, draft 0.4) · LaTeX source: <a href="zyme.tex">zyme.tex</a>
 (builds with <code>latexmk -pdf zyme.tex</code>, with the <a href="fig/">fig/</a> folder next to it)</p>
 
 <section>
@@ -30,7 +30,7 @@ nothing in it is a Tango confirmatory result, and the checker results it quotes 
 <ul>
 <li><b>Introduction</b>: the four languages, how they connect (a ZymeSpec link to a ZymePlan, and ZymePlan compiled to
 ZymeCode), and the conventions: strands, strand A (side 1) and strand B (side 0), X ⋗ Y, and the pointers Î R̂ Ŵ F̂.</li>
-<li><b>Ch. 1 ZymeSpec</b>: grammar, static conditions S1–S7, models and satisfaction, refinement conditions R1–R4, link
+<li><b>Ch. 1 ZymeSpec</b>: grammar, static conditions S1–S8, strand structure, models and satisfaction, refinement conditions R1–R4, link
 conditions L1–L3, the bounded checker, and worked examples (repl2, repl1, parasitic and the laws).</li>
 <li><b>Ch. 2 ZymePlan</b>: strands, subunits and copy paths, grammar, static conditions T1–T8, symbolic execution,
 refinement conditions P1–P4, implementability, tables, and worked examples (copyoff, the parasite table, recopy),
@@ -57,6 +57,7 @@ ZymeCode programs are pairs of strands; all figures and tables float to the top 
 moved to its own chapter; the text now describes only the current languages; structured figure captions; v0.3 notation
 for pointer instances and activators; an appendix on v0.3 against smol.</li>
 <li>Draft 0.3 (IDE Step 5): the parasite pair's table now uses parameterised definitions (<code>P16 ⋗ PAR ≜ copyoff(A, B)</code>, <code>PAR ⋗ P16 ≜ virulent(A, B)</code>); the conversion laws gain intactness premises (nine laws hold, one unchecked); new link condition L4 on name clashes.</li>
+<li>Draft 0.4 (IDE Step 6): ZymeSpec strand structure (divided reactants <code>A_1+A_2 ⋗ B</code>, rule S8, a new section and table of the rewritten Step 2 properties, the cutter example, 14 laws: 12 hold, 1 fails, 1 unchecked); ZymePlan heads <code>name(X ⋗ Y)</code>, table entries that name their own strands, and the generic parasite table <code>X ⋗ Y ≜ copyoff(X, Y)</code>, <code>Y ⋗ X ≜ virulent(Y, X)</code>.</li>
 </ul>
 </section>
 </main>

@@ -21,8 +21,13 @@ against the outcome (as S&H 2021: A′ may equal A, and ⊥ marks a destroyed re
 formula stands for its first stage (its specification), as a use does in ZymePlan. The checker enumerates
 every way the parameters can be equal or distinct, and every outcome built from the parameters, up to 3 new
 strings and up to 3 products (more if a pattern names more), so its answers are exact within that bound and are
-reported with it. Stages it cannot evaluate (string structure ·, ⊏, |X|, multisets, quantifiers over sets)
-are reported as not checked, never as checked.
+reported with it. Stages it cannot evaluate (the old ·, ⊏, multisets, quantifiers over sets) are reported as not
+checked, never as checked.
+
+IDE Step 6 (Susan Stepney, 30 Dec 2026): strand structure. A reactant can be divided into subunits, A_1+A_2 ⋗ B,
+and outcomes and where-predicates can use subunits, concatenations (A_2+A_1) and lengths |E|. Stages that do are
+checked in models where each strand is a word over {a, b} (Space, STRUCT_*); plan links then read the plan's
+schemas as structure too (struct_fixed).
 
 Usage: zymespec_ide4.py FILE [--lib SPECFILE ...] [--plans PLANFILE ...] [--format] [--latex]
 """
@@ -33,7 +38,7 @@ try:
 except ImportError:                      # pragma: no cover
     zp = None
 
-VERSION = "zymespec_ide4 (IDE Step 4, 30 Dec 2026)"
+VERSION = "zymespec_ide4 (IDE Step 4, 30 Dec 2026; strand structure, IDE Step 6)"
 NEW_STRINGS = 3                          # new strings in an outcome (besides the parameters)
 MIN_PRODUCTS = 3                         # products in an outcome, at least (more if a pattern names more)
 MAX_PRODUCTS = 5
@@ -59,8 +64,8 @@ ASCII = {"=def": "≜", "[=": "⊑", "->": "→", ".>": "⋗", "|>": "▶", "=="
 WORDS = {"not": "¬", "and": "∧", "or": "∨", "forall": "∀", "exists": "∃"}
 KEYWORDS = {"where", "plan", "table", "in"}
 TOKRE = re.compile(r"""(?P<sp>[ \t]+)|(?P<ascii>=def|\[=|->|\.>|\|>|==|=>|!=|<=|>=|_\|_|∖)
-    |(?P<sym>[≜⊑→⋗▶¬∧∨⇒≡∀∃∈∉≠≤≥<>=()\[\]{},;:+\#\\⊥])|(?P<opq>[·⊏⊂⊆|Σ⟅⟆⊎ε_^∪∩])|(?P<nat>\d+)
-    |(?P<up>[A-Z][A-Z0-9]*(?:′|')*)|(?P<low>[a-z][a-z0-9]*(?:-[a-z0-9]+)*)|(?P<bad>.)""", re.X)
+    |(?P<sym>[≜⊑→⋗▶¬∧∨⇒≡∀∃∈∉≠≤≥<>=()\[\]{},;:+\#\\⊥|])|(?P<opq>[·⊏⊂⊆Σ⟅⟆⊎ε_^∪∩])|(?P<nat>\d+)
+    |(?P<sub>[A-Z][A-Z0-9]*_\d+)|(?P<up>[A-Z][A-Z0-9]*(?:′|')*)|(?P<low>[a-z][a-z0-9]*(?:-[a-z0-9]+)*)|(?P<bad>.)""", re.X)
 
 
 def strip_comment(s):
@@ -147,6 +152,49 @@ class Parser:
             out.append(self.name(bot))
         return out
 
+    # IDE Step 6: strand structure. A subunit is X_i (a part of strand X); a strand term is a name, a subunit, or
+    # a concatenation of names and subunits, X_1+Y_2.
+    def sterm(self, bot=False):
+        k, v, ln = self.peek()
+        if bot and v == "⊥":
+            self.i += 1
+            return v
+        if k not in ("up", "sub"):
+            raise Issue("syntax", f"expected a name, got {v if v is not None else 'the end'!r}", ln)
+        parts = [self.take()]
+        while self.at("+") and self.peek(1)[0] in ("up", "sub"):
+            self.take("+")
+            parts.append(self.take())
+        return parts[0] if len(parts) == 1 else ("cat", tuple(parts))
+
+    def sterms(self, bot=False):
+        out = [self.sterm(bot)]
+        while self.at(",") and (self.peek(1)[0] in ("up", "sub") or (bot and self.peek(1)[1] == "⊥")):
+            self.take(",")
+            out.append(self.sterm(bot))
+        return out
+
+    def reactant(self):
+        """A reactant: a name X, or X divided into its subunits, X_1+X_2+…+X_n (indices 1..n in order)."""
+        k, v, ln = self.peek()
+        if k == "up":
+            return self.take(), 0
+        if k != "sub":
+            raise Issue("syntax", f"expected a name, got {v if v is not None else 'the end'!r}", ln)
+        parts = [self.take()]
+        while self.at("+") and self.peek(1)[0] == "sub":
+            self.take("+")
+            parts.append(self.take())
+        base = parts[0].split("_")[0]
+        want = [f"{base}_{i}" for i in range(1, len(parts) + 1)]
+        if parts != want:
+            raise Issue("syntax", f"a divided strand is written {'+'.join(want)}: its subunits in order, from 1, "
+                        f"all of one strand (got {'+'.join(parts)})", ln)
+        if len(parts) < 2:
+            raise Issue("syntax", f"{parts[0]} alone does not divide {base}: write {base}_1+{base}_2 (or more parts)",
+                        ln)
+        return base, len(parts)
+
     def prop(self):
         ln = self.peek()[2]
         nm = self.take(kind="low", what="a property name")
@@ -221,18 +269,21 @@ class Parser:
             return f
         if k == "low" and self.peek(1)[1] == "(":
             return self.prop()
-        if k == "up":
-            a = self.take()
+        if k in ("up", "sub"):
+            a, na = self.reactant()
             op = self.peek()[1]
             if op not in ("⋗", "▶"):
                 raise Issue("syntax", f"expected ⋗ or ▶ after {a}, got {op if op is not None else 'the end'!r}", ln)
             self.take()
-            b = self.name()
+            b, nb = self.reactant()
+            divs = {x: n for x, n in ((a, na), (b, nb)) if n}
+            if a == b and na and nb and na != nb:
+                raise Issue("syntax", f"{a} is divided in two ways in one reaction", ln)
             out = None
             if self.at("→"):
                 self.take()
                 self.take("[")
-                first = self.names(bot=True)
+                first = self.sterms(bot=True)
                 self.take("]")
                 prods, lv = list(first[2:]), None
                 first = first[:2]
@@ -241,11 +292,13 @@ class Parser:
                     if self.at("["):
                         self.take("[")
                         if not self.at("]"):
-                            prods += self.names(bot=True)
+                            prods += self.sterms(bot=True)
                         self.take("]")
                     else:
                         lv = self.name()
-                out = (first, prods, lv)
+                out = (first, prods, lv, divs)
+            elif divs:
+                raise Issue("syntax", "a divided strand needs an outcome (→ […]) that uses its subunits", ln)
             return ("reaction", op, a, b, out, ln)
         raise Issue("syntax", f"unexpected {v if v is not None else 'end'!r} in a formula", ln)
 
@@ -280,18 +333,25 @@ class Parser:
             f = self.pred()
             self.take(")")
             return f
-        lhs = self.sexpr()
+        lhs = [self.sexpr()]
+        while self.at(",") and self.peek(1)[0] in ("up", "sub"):       # A_1, A_2 ≠ ⊥: each of them
+            self.take(",")
+            lhs.append(self.sexpr())
         op = self.peek()[1]
         if op not in ("=", "≠", "<", ">", "≤", "≥", "∈", "∉"):
             raise Issue("syntax", f"expected a comparison, got {op!r}", self.peek()[2])
         self.take()
-        return ("rel", op, lhs, self.sexpr())
+        rhs = self.sexpr()
+        f = ("rel", op, lhs[0], rhs)
+        for x in lhs[1:]:
+            f = ("∧", f, ("rel", op, x, rhs))
+        return f
 
     def sexpr(self):
         k, v, ln = self.peek()
-        if v in ("#",) or k == "nat":
+        if v in ("#", "|") or k == "nat":
             e = self.aterm()
-            while self.at("+") and (self.peek(1)[1] == "#" or self.peek(1)[0] == "nat"):
+            while self.at("+") and (self.peek(1)[1] in ("#", "|") or self.peek(1)[0] == "nat"):
                 self.take("+")
                 e = ("add", e, self.aterm())
             return e
@@ -308,25 +368,32 @@ class Parser:
             n = self.name(bot=True)
             self.take("in", what="in")
             return ("count", n, self.lexpr())
+        if self.at("|"):                       # IDE Step 6: |E|, the length of a strand, or of all strands in a list
+            self.take("|")
+            e = self.lexpr()
+            self.take("|")
+            return ("len", e)
         return ("nat", int(self.take(kind="nat")))
 
     def setlit(self):
         self.take("{")
-        ns = [] if self.at("}") else self.names(bot=True)
+        ns = [] if self.at("}") else self.sterms(bot=True)
         self.take("}")
         return ("set", ns)
 
     def lprimary(self):
         if self.at("["):
             self.take("[")
-            ns = [] if self.at("]") else self.names(bot=True)
+            ns = [] if self.at("]") else self.sterms(bot=True)
             self.take("]")
             return ("list", ns)
+        if self.peek()[0] == "sub":
+            return ("name", self.take())
         return ("name", self.name())
 
     def lexpr(self):
         e = self.lprimary()
-        while self.at("+") and (self.peek(1)[1] == "[" or self.peek(1)[0] == "up"):
+        while self.at("+") and (self.peek(1)[1] == "[" or self.peek(1)[0] in ("up", "sub")):
             self.take("+")
             e = ("cat", e, self.lprimary())
         if self.at("\\"):
@@ -518,6 +585,7 @@ def static(items, lib):
                                             f"{', '.join(sorted(params - got))} is", sg["line"]))
                 continue
             bound = set(params or ())
+            subs = set()                            # the subunits the stage's divided reactants give
             quant = set()
             for f in walk(sg["f"]):
                 if f[0] == "q":
@@ -536,11 +604,25 @@ def static(items, lib):
                     if op == "▶" and out:
                         issues.append(Issue("static", f"{where}: S2 a ▶ reaction has no outcome", ln))
                     if out:
-                        first, prods, lv = out
+                        first, prods, lv, divs = out
                         if "⊥" in prods:
                             issues.append(Issue("static", f"{where}: S1 ⊥ as a product (only the first two names "
                                                 "can be ⊥)", ln))
-                        bound |= set(first) | set(prods) | ({lv} if lv else set())
+                        mine = {f"{x}_{i}" for x, n in divs.items() for i in range(1, n + 1)}
+                        subs |= mine
+                        for t in first + prods:
+                            parts = t[1] if isinstance(t, tuple) else (t,)
+                            for q in parts:
+                                if "_" in q and q not in mine:
+                                    issues.append(Issue("static", f"{where}: S8 {q} is not a subunit of a divided "
+                                                        f"reactant of {a} {op} {b}", ln,
+                                                        fix=f"divide {q.split('_')[0]} in the reaction, as "
+                                                        f"{q.split('_')[0]}_1+{q.split('_')[0]}_2"))
+                                if isinstance(t, tuple) and "_" not in q and q not in (a, b) and \
+                                        (params is None or q not in params):
+                                    issues.append(Issue("static", f"{where}: S8 {q} in {'+'.join(parts)}: a "
+                                                        "concatenation is of subunits and reactants only", ln))
+                        bound |= {t for t in first + prods if isinstance(t, str)} | ({lv} if lv else set())
                 elif f[0] == "prop":
                     _, nm, reac, extra, ln = f
                     if params is not None:
@@ -561,7 +643,7 @@ def static(items, lib):
                 inner = set(re.findall(r"[∃∀]\s*([A-Za-z][A-Za-z0-9′, ]*?)\s*(?:∈|·|:|⊏)", w))
                 inner = {x.strip() for grp in inner for x in grp.split(",")}
                 names = set(re.findall(r"(?<![A-Za-z0-9_])([A-Z][A-Z0-9]*′*)(?![A-Za-z0-9_])", w)) - {"XOR"}
-                free = names - bound - inner
+                free = (names - bound - inner) | (set(re.findall(r"[A-Z][A-Z0-9]*_\d+", w)) - subs)
                 if free:
                     issues.append(Issue("static", f"{where}: S4 not bound in the where-predicate: "
                                         f"{', '.join(sorted(free))}", sg["line"]))
@@ -592,6 +674,8 @@ class Compiler:
         leaves = []
 
         def term(n):
+            if isinstance(n, tuple):            # a concatenation X_1+Y_2: of subunits and parameters
+                return ("cat", tuple(term(q) for q in n[1]))
             if n == "⊥":
                 return ("bot",)
             if n in sub:
@@ -638,11 +722,22 @@ class Compiler:
                 if a not in sub or b not in sub:
                     raise Unsup(f"the reaction {a} {op} {b} is not between parameters")
                 pat = None
+                struct = False
                 if out:
-                    first, prods, lv = out
+                    first, prods, lv, divs = out
+                    dv = tuple((("p", sub[x]), tuple(("v", f"{x}_{i}#{uid}") for i in range(1, n + 1)))
+                               for x, n in divs.items())
                     pat = (term(first[0]), term(first[1]), tuple(term(x) for x in prods),
-                           term(lv) if lv else None)
-                leaves.append(dict(pair=(sub[a], sub[b]), op=op, pat=pat, top=top, conds=[]))
+                           term(lv) if lv else None, dv)
+                    divvars = {v[1] for _, vs in dv for v in vs}
+                    for t in (pat[0], pat[1]) + pat[2]:
+                        if t[0] == "cat":
+                            struct = True
+                            for q in t[1]:
+                                if q[0] == "v" and q[1] not in divvars:
+                                    raise Unsup("a concatenation names something no division binds")
+                    struct = struct or bool(dv)
+                leaves.append(dict(pair=(sub[a], sub[b]), op=op, pat=pat, top=top, conds=[], struct=struct))
                 return ("leaf", len(leaves) - 1)
             raise Unsup(f"cannot evaluate {k}")
 
@@ -651,7 +746,8 @@ class Compiler:
         if wtext is not None:
             if where is None:
                 raise Unsup(f"the where-predicate uses strand structure or a quantifier: {wtext}")
-            w = rename_pred(where, term)
+            lvs = {lf["pat"][3][1] for lf in leaves if lf["pat"] and lf["pat"][3] and lf["pat"][3][0] == "v"}
+            w = rename_pred(where, term, lvs)
 
             def conjuncts(x):
                 if x[0] == "∧":
@@ -672,6 +768,8 @@ class Compiler:
                     if len(owners) > 1 and not leaves[i]["top"]:
                         raise Unsup("a where-condition ties two patterns that are not both conjuncts")
                 leaves[first]["conds"].append(c)
+                if _structural(c):
+                    leaves[first]["struct"] = True
                 for i in owners:
                     if i != first:
                         leaves[i]["merge"] = first
@@ -694,7 +792,21 @@ class Compiler:
             else:
                 pats = [x["pat"] for x in group if x["pat"]]
                 conds = [c for x in group for c in x["conds"]]
-                ids[i] = self.atom(dict(kind="pat", pair=lf["pair"], pats=pats, conds=conds))
+                if any(p[4] for p in pats):       # IDE Step 6: the names this atom uses, to merge equal cuts
+                    used = set().union(*(pat_vars(p) - {v[1] for _, vs in p[4] for v in vs} for p in pats))
+                    for c in conds:
+                        used |= pred_vars(c)
+                    for p in pats:
+                        occ = []
+                        for t in _pat_terms(p):
+                            _term_vars(t, occ)
+                        used |= set(occ)
+                    # conditions on the cut alone (A_1 ≠ ⊥, A_2+A_1 ∉ {A, B}) are checked once per cut
+                    pats = [p + (frozenset(used), tuple(c for c in conds if pred_vars(c) <=
+                                                        {v[1] for _, vs in p[4] for v in vs}))
+                            for p in pats]
+                ids[i] = self.atom(dict(kind="pat", pair=lf["pair"], pats=pats, conds=conds,
+                                        struct=any(x["struct"] for x in group)))
 
         def place(node):
             if node[0] == "leaf":
@@ -707,22 +819,37 @@ class Compiler:
             return node
         core = place(core)
         for c in pconds:
-            core = ("and", core, self.atom(dict(kind="pc", cond=c)))
+            core = ("and", core, self.atom(dict(kind="pc", cond=c, struct=_structural(c))))
         return core
 
 
-def rename_pred(w, term):
+def _structural(c):
+    """Does a renamed where-condition need strand structure (a concatenation, a subunit or a length)?"""
+    if isinstance(c, tuple):
+        if c and c[0] in ("scat", "len", "cat") and (c[0] != "cat" or all(isinstance(x, tuple) and x and
+                                                                          x[0] in ("p", "v", "bot", "cat")
+                                                                          for x in c[1])):
+            return True
+        if c and c[0] == "v" and "_" in c[1].split("#")[0]:
+            return True
+        return any(_structural(x) for x in c)
+    if isinstance(c, list):
+        return any(_structural(x) for x in c)
+    return False
+
+
+def rename_pred(w, term, lvs=frozenset()):
     k = w[0]
     if k in ("∧", "∨", "⇒"):
-        return (k, rename_pred(w[1], term), rename_pred(w[2], term))
+        return (k, rename_pred(w[1], term, lvs), rename_pred(w[2], term, lvs))
     if k == "¬":
-        return ("¬", rename_pred(w[1], term))
+        return ("¬", rename_pred(w[1], term, lvs))
     if k == "rel":
-        return ("rel", w[1], rename_expr(w[2], term), rename_expr(w[3], term))
+        return ("rel", w[1], rename_expr(w[2], term, lvs), rename_expr(w[3], term, lvs))
     raise Unsup(f"cannot evaluate {k}")
 
 
-def rename_expr(e, term):
+def rename_expr(e, term, lvs=frozenset()):
     k = e[0]
     if k == "name":
         return ("t", term(e[1]))
@@ -731,15 +858,23 @@ def rename_expr(e, term):
     if k in ("list", "set"):
         return (k, [term(n) for n in e[1]])
     if k == "cat":
-        return ("cat", rename_expr(e[1], term), rename_expr(e[2], term))
+        a, b = rename_expr(e[1], term, lvs), rename_expr(e[2], term, lvs)
+
+        def is_list(x):
+            return x[0] in ("list", "set", "cat", "minus") or (x[0] == "t" and x[1][0] == "v" and x[1][1] in lvs)
+        if not is_list(a) and not is_list(b):
+            return ("scat", a, b)          # IDE Step 6: X_1 + Y_2 between strands is concatenation
+        return ("cat", a, b)
     if k == "minus":
-        return ("minus", rename_expr(e[1], term), rename_expr(e[2], term))
+        return ("minus", rename_expr(e[1], term, lvs), rename_expr(e[2], term, lvs))
     if k == "count":
-        return ("count", term(e[1]), rename_expr(e[2], term))
+        return ("count", term(e[1]), rename_expr(e[2], term, lvs))
     if k == "nat":
         return e
     if k == "add":
-        return ("add", rename_expr(e[1], term), rename_expr(e[2], term))
+        return ("add", rename_expr(e[1], term, lvs), rename_expr(e[2], term, lvs))
+    if k == "len":
+        return ("len", rename_expr(e[1], term, lvs))
     raise Unsup(f"cannot evaluate {k}")
 
 
@@ -749,6 +884,9 @@ def pred_vars(w):
     def t(x):
         if x[0] == "v":
             out.add(x[1])
+        elif x[0] == "cat":
+            for q in x[1]:
+                t(q)
 
     def ex(e):
         k = e[0]
@@ -757,10 +895,12 @@ def pred_vars(w):
         elif k in ("list", "set"):
             for x in e[1]:
                 t(x)
-        elif k in ("cat", "minus", "add"):
+        elif k in ("cat", "minus", "add", "scat"):
             ex(e[1]); ex(e[2])
         elif k == "count":
             t(e[1]); ex(e[2])
+        elif k == "len":
+            ex(e[1])
 
     def pr(w):
         if w[0] in ("∧", "∨", "⇒"):
@@ -774,12 +914,47 @@ def pred_vars(w):
 
 
 def pat_vars(p):
-    a, b, prods, lv = p
-    return {x[1] for x in (a, b) + tuple(prods) + ((lv,) if lv else ()) if x[0] == "v"}
+    a, b, prods, lv, dv = p[:5]
+    out = set()
+    for x in (a, b) + tuple(prods) + ((lv,) if lv else ()):
+        if x[0] == "v":
+            out.add(x[1])
+        elif x[0] == "cat":
+            out |= {q[1] for q in x[1] if q[0] == "v"}
+    for _, vs in dv:
+        out |= {v[1] for v in vs}
+    return out
 
 
 # ---------------------------------------------------------------- evaluation
 NOBIND = "nobind"
+
+
+class Words:
+    """IDE Step 6: strand structure. In a model with structure, every value (a strand) has a word: a tuple of
+    letters. Values are still small ints, one per distinct word, so equality is unchanged; ⊥ is the empty word."""
+
+    def __init__(self):
+        self.w, self.id, self.reserved, self.splits = {}, {}, 0, {}
+
+    def add(self, word, v=None):
+        word = tuple(word)
+        if not word:
+            return None
+        if word not in self.id:
+            v = len(self.w) if v is None else v
+            self.id[word], self.w[v] = v, word
+        return self.id[word]
+
+    def word(self, v):
+        return () if v is None else self.w[v]
+
+
+def _W(pv):
+    W = pv.get("#W")
+    if W is None:
+        raise Unsup("strand structure outside a model with structure")
+    return W
 
 
 def tval(t, env, pv):
@@ -787,6 +962,9 @@ def tval(t, env, pv):
         return None
     if t[0] == "p":
         return pv[t[1]]
+    if t[0] == "cat":
+        W = _W(pv)
+        return W.add(sum((W.word(tval(q, env, pv)) for q in t[1]), ()))
     return env[t[1]]
 
 
@@ -811,6 +989,16 @@ def eval_expr(e, env, pv):
         return e[1]
     if k == "add":
         return eval_expr(e[1], env, pv) + eval_expr(e[2], env, pv)
+    if k == "scat":
+        W = _W(pv)
+        a, b = eval_expr(e[1], env, pv), eval_expr(e[2], env, pv)
+        if isinstance(a, (tuple, frozenset)) or isinstance(b, (tuple, frozenset)):
+            raise Unsup("a concatenation of lists")
+        return W.add(W.word(a) + W.word(b))
+    if k == "len":
+        W = _W(pv)
+        v = eval_expr(e[1], env, pv)
+        return sum(len(W.word(x)) for x in _aslist(v))
     raise Unsup(k)
 
 
@@ -857,6 +1045,8 @@ def bind(t, v, env, pv):
         return v is None
     if t[0] == "p":
         return pv[t[1]] == v
+    if t[0] == "cat":
+        return tval(t, env, pv) == v
     n = t[1]
     if n in env:
         return env[n] == v
@@ -864,9 +1054,42 @@ def bind(t, v, env, pv):
     return True
 
 
+def compositions(n, k):
+    """Every way to cut a word of length n into k consecutive parts, each possibly empty: [(start, end)]."""
+    for cuts in itertools.combinations_with_replacement(range(n + 1), k - 1):
+        b = (0,) + cuts + (n,)
+        yield [(b[i], b[i + 1]) for i in range(k)]
+
+
+def split_envs(dv, env, pv):
+    """The environments binding each divided reactant's subunits to the parts of its word (IDE Step 6)."""
+    if not dv:
+        yield env
+        return
+    (pt, vs), rest = dv[0], dv[1:]
+    W = _W(pv)
+    word = W.word(pv[pt[1]])
+    for comp in compositions(len(word), len(vs)):
+        e = dict(env)
+        if all(bind(v, W.add(word[i:j]), e, pv) for v, (i, j) in zip(vs, comp)):
+            yield from split_envs(rest, e, pv)
+
+
 def matches(pat, out, env, pv):
     """Generate the environments in which `pat` matches `out` (extending env)."""
-    a, b, prods, lv = pat
+    if pat[4]:
+        if not env:                       # the cuts of a world's words are the same for every outcome: cached
+            envs = pat_splits(pat, pv)
+        else:
+            envs = split_envs(pat[4], env, pv)
+        for e in envs:
+            yield from _matches(pat, out, e, pv)
+        return
+    yield from _matches(pat, out, env, pv)
+
+
+def _matches(pat, out, env, pv):
+    a, b, prods, lv, _ = pat[:5]
     e0 = dict(env)
     if not bind(a, out[0], e0, pv) or not bind(b, out[1], e0, pv):
         return
@@ -978,43 +1201,129 @@ def _okey(o):
     return (_k(o[0]), _k(o[1]), tuple(_k(x) for x in o[2]))
 
 
+STRUCT_LEN = 3          # IDE Step 6: with strand structure, each parameter is a word of 1 to 3 letters (a, b)
+STRUCT_LETTERS = "ab"
+STRUCT_FREE = 2         # in an outcome a divided pattern builds, a free list (+ L) has at most 2 strands
+STRUCT_NEW = 1          # ... and its free names range over ⊥, the parameters, the pattern's words and 1 new strand
+STRUCT_BUDGET = 800000  # matching steps; above it the words are shortened, with a warning
+
+
+def struct_words(ncls, maxlen, letters=STRUCT_LETTERS):
+    """Every assignment of distinct non-empty words (length ≤ maxlen) to ncls classes, up to renaming letters."""
+    words = [w for n in range(1, maxlen + 1) for w in itertools.product(letters, repeat=n)]
+    for combo in itertools.permutations(words, ncls):
+        seen = {}
+        for w in combo:
+            for ch in w:
+                if ch not in seen:
+                    seen[ch] = letters[len(seen)]
+        if all(seen[ch] == ch for ch in seen):     # the canonical lettering: letters appear in order a, b, …
+            yield combo
+
+
 class Space:
     """The models of a set of atoms: for every way the parameters can be equal or distinct, every outcome of every
-    pair the atoms mention (or the outcomes a plan link fixes)."""
+    pair the atoms mention (or the outcomes a plan link fixes).
 
-    def __init__(self, atoms, params, nprod, fixed=None, part=None, nnew=NEW_STRINGS, use=None):
+    IDE Step 6: if an atom uses strand structure, every class of parameters also gets a word (struct_words), and
+    the outcomes are those without structure (over the parameters and the new strands) plus every outcome a divided
+    pattern builds from the parts of the words. If that is too much work (STRUCT_BUDGET), the words are shortened
+    and self.warning says so."""
+
+    def __init__(self, atoms, params, nprod, fixed=None, part=None, nnew=NEW_STRINGS, use=None, sfixed=None):
         self.atoms, self.params, self.nprod, self.nnew = atoms, params, nprod, nnew
-        self.fixed, self.part = fixed, part
+        self.fixed, self.part, self.sfixed = fixed, part, sfixed
         self.use = set(range(len(atoms))) if use is None else set(use)
+        self.struct = any(atoms[i].get("struct") for i in self.use)
+        self.wlen, self.warning, self.prepared = STRUCT_LEN, None, None
+        if self.struct:
+            while True:
+                prep, work = self.prepare(self.wlen)
+                if work <= STRUCT_BUDGET:
+                    self.prepared = prep
+                    break
+                if self.wlen == 1:
+                    raise Unsup(f"too many models with strand structure ({work:,} matching steps even with "
+                                "one-letter words)")
+                self.wlen -= 1
+                self.warning = (f"too many models with strand structure, so the strands are words of up to "
+                                f"{self.wlen} letters only, not {STRUCT_LEN}")
 
-    def worlds(self):
+    def prepare(self, wlen):
+        """The worlds with words up to wlen letters, with every pair's outcomes, and the matching work they need."""
+        out, work = [], 0
         parts = [self.part] if self.part is not None else list(partitions(self.params))
         for cls in parts:
-            pv = dict(zip(self.params, cls))
             ncls = max(cls) + 1 if cls else 0
-            pairs = {}
-            consts = {}
-            for i, a in enumerate(self.atoms):
-                if i not in self.use:
-                    continue
-                if a["kind"] == "pc":
-                    consts[i] = eval_pred(a["cond"], {}, pv)
-                else:
-                    pairs.setdefault((pv[a["pair"][0]], pv[a["pair"][1]]), []).append(i)
-            vecs = {}
-            for key, ats in pairs.items():
-                vm = {}
-                outs = self.fixed[key] if self.fixed and key in self.fixed else \
+            for words in struct_words(ncls, wlen):
+                pv = dict(zip(self.params, cls))
+                W = Words()
+                for c, w in enumerate(words):
+                    W.add(w, c)
+                W.reserved = max(self.nnew, STRUCT_NEW)
+                for j in range(W.reserved):
+                    W.add((f"#{j}",), ncls + j)
+                pv["#W"] = W
+                pairs = self.pairs(pv)
+                outs = {}
+                for key, ats in pairs.items():
+                    if self.sfixed and key in self.sfixed:
+                        o = struct_fixed(self.sfixed[key], pv)
+                    elif self.fixed and key in self.fixed:
+                        o = [self.fixed[key]]
+                    else:
+                        base = outcomes(ncls, self.nnew, self.nprod)
+                        seen = set(base)
+                        o = list(base) + [x for x in struct_outcomes([self.atoms[i] for i in ats], pv, ncls,
+                                                                     self.nprod) if x not in seen]
+                    outs[key] = o
+                    cost = 1 + sum(len(pat_splits(pt, pv)) for i in ats for pt in self.atoms[i].get("pats", ())
+                                   if pt[4])
+                    work += len(o) * cost
+                out.append((cls, pv, ncls, pairs, outs))
+                if work > STRUCT_BUDGET:
+                    return None, work
+        return out, work
+
+    def pairs(self, pv):
+        pairs = {}
+        for i, a in enumerate(self.atoms):
+            if i in self.use and a["kind"] != "pc":
+                pairs.setdefault((pv[a["pair"][0]], pv[a["pair"][1]]), []).append(i)
+        return pairs
+
+    def worlds(self):
+        if self.struct:
+            for cls, pv, ncls, pairs, outs in self.prepared:
+                yield self.world(cls, pv, ncls, pairs, outs)
+            return
+        parts = [self.part] if self.part is not None else list(partitions(self.params))
+        for cls in parts:
+            ncls = max(cls) + 1 if cls else 0
+            pv = dict(zip(self.params, cls))
+            outs = {}
+            pairs = self.pairs(pv)
+            for key in pairs:
+                outs[key] = [self.fixed[key]] if self.fixed and key in self.fixed else \
                     outcomes(ncls, self.nnew, self.nprod)
-                for o in ([outs] if self.fixed and key in self.fixed else outs):
-                    v = tuple(eval_atom(self.atoms[i], o, pv) for i in ats)
-                    vm.setdefault(v, []).append(o)
-                vecs[key] = (ats, vm)
-            keys = list(vecs)
-            yield cls, pv, ncls, consts, keys, vecs
+            yield self.world(cls, pv, ncls, pairs, outs)
+
+    def world(self, cls, pv, ncls, pairs, outs):
+        consts = {i: eval_pred(a["cond"], {}, pv) for i, a in enumerate(self.atoms)
+                  if i in self.use and a["kind"] == "pc"}
+        vecs = {}
+        for key, ats in pairs.items():
+            vm = {}
+            for o in outs[key]:
+                v = tuple(eval_atom(self.atoms[i], o, pv) for i in ats)
+                vm.setdefault(v, []).append(o)
+            vecs[key] = (ats, vm)
+        keys = list(vecs)
+        return cls, pv, ncls, consts, keys, vecs
 
     def combos(self, limit=500000):
         for cls, pv, ncls, consts, keys, vecs in self.worlds():
+            W = pv.get("#W")
             lists = [list(vecs[k][1].items()) for k in keys]
             n = 1
             for l in lists:
@@ -1026,7 +1335,157 @@ class Space:
                 for k, (v, outs) in zip(keys, combo):
                     for i, b in zip(vecs[k][0], v):
                         val[i] = b
-                yield dict(cls=cls, ncls=ncls, keys=keys, outs=[os[0] for _, os in combo], val=val)
+                yield dict(cls=cls, ncls=ncls, keys=keys, outs=[os[0] for _, os in combo], val=val, W=W)
+
+
+def _pat_terms(pt):
+    return (pt[0], pt[1]) + tuple(pt[2])
+
+
+def pat_splits(pat, pv):
+    """The ways to cut a divided pattern's reactants into its subunits, in this world, keeping only the subunits
+    the pattern and its atom's where-conditions use (so cuts that differ only elsewhere count once). Cached."""
+    W = pv["#W"]
+    key = id(pat)
+    envs = W.splits.get(key)
+    if envs is None:
+        used = pat[5] if len(pat) > 5 else None
+        seen, envs = set(), []
+        static = pat[6] if len(pat) > 6 else ()
+        for e in split_envs(pat[4], {}, pv):
+            if static and not all(eval_pred(c, e, pv) for c in static):
+                continue
+            if used is not None:
+                e = {k: v for k, v in e.items() if k in used}
+            k = tuple(sorted(e.items(), key=lambda kv: (kv[0], _k(kv[1]))))
+            if k not in seen:
+                seen.add(k)
+                envs.append(e)
+        W.splits[key] = envs
+    return envs
+
+
+def _term_vars(t, out):
+    if t[0] == "v":
+        out.append(t[1])
+    elif t[0] == "cat":
+        for q in t[1]:
+            _term_vars(q, out)
+
+
+def struct_outcomes(ats, pv, ncls, nprod):
+    """IDE Step 6: the outcomes the divided patterns of these atoms build, in this world. For each cut of the
+    divided reactants into their subunits:
+      - the pattern's subunit and concatenation terms fix their strands;
+      - a name that occurs only once (A′, say) ranges over ⊥ (first two places), the parameters and STRUCT_NEW
+        new strands; a name used again (in the where-condition, say) also ranges over the words of this cut;
+      - a free list (+ L) has at most STRUCT_FREE strands, from the parameters, the words of this cut and a new
+        strand."""
+    W = pv["#W"]
+    out = set()
+    base = list(range(ncls + STRUCT_NEW))
+    for at in ats:
+        conds = at.get("conds", ())
+        cvars = set()
+        for c in conds:
+            cvars |= pred_vars(c)
+        for pt in at.get("pats", ()):
+            if not pt[4]:
+                continue
+            a, b, prods, lv, dv = pt[:5]
+            occ = []
+            for t in _pat_terms(pt):
+                _term_vars(t, occ)
+            for e in pat_splits(pt, pv):
+                words = set()
+                for v in e.values():
+                    if v is not None:
+                        words.add(v)
+                for t in _pat_terms(pt):
+                    if t[0] == "cat":
+                        v = tval(t, e, pv)
+                        if v is not None:
+                            words.add(v)
+                for c in conds:
+                    for v in _words_in(c, e, pv):
+                        if v is not None:
+                            words.add(v)
+                vals = sorted(set(base) | words)
+
+                def opts(t, first):
+                    if t[0] == "v" and t[1] not in e:
+                        wide = occ.count(t[1]) > 1 or t[1] in cvars
+                        return ([None] if first else []) + (vals if wide else base)
+                    return [tval(t, e, pv)]
+                rests = [()]
+                if lv is not None:
+                    rests += [tuple(c) for k in range(1, STRUCT_FREE + 1)
+                              for c in itertools.combinations_with_replacement(vals, k)]
+                for a0 in opts(a, True):
+                    for b0 in opts(b, True):
+                        for ps in itertools.product(*[opts(t, False) for t in prods]):
+                            for r in rests:
+                                out.add((a0, b0, tuple(sorted(ps + r, key=_k))))
+    return sorted(out, key=lambda o: (_k(o[0]), _k(o[1]), tuple(_k(x) for x in o[2])))
+
+
+def _words_in(c, env, pv):
+    """The values of the concatenations and subunits in a where-condition that env binds."""
+    res = []
+    if not isinstance(c, tuple) or not c:
+        return res
+    if c[0] == "scat":
+        try:
+            res.append(eval_expr(c, env, pv))
+        except (KeyError, Unsup):
+            pass
+    if c[0] in ("cat", "v") and (c[0] == "v" or (isinstance(c[1], tuple) and all(
+            isinstance(x, tuple) and x and x[0] in ("p", "v", "bot", "cat") for x in c[1]))):
+        try:
+            res.append(tval(c, env, pv))
+        except KeyError:
+            pass
+        return res
+    for x in c:
+        if isinstance(x, tuple):
+            res += _words_in(x, env, pv)
+        elif isinstance(x, list):
+            for y in x:
+                res += _words_in(y, env, pv)
+    return res
+
+
+def struct_fixed(spec, pv):
+    """The outcomes a plan link's specification gives in a world with structure: each divided initial strand is
+    cut into its (non-empty) subunits in every way, and each final strand is the concatenation of its subunits."""
+    W = pv["#W"]
+    divs, fin = spec                       # divs: {class: number of subunits}; fin: one descriptor per strand
+    if fin == NOBIND:
+        return [NOBIND]
+    items = list(divs.items())
+    res = []
+
+    def go(i, cut):
+        if i == len(items):
+            def v(d):
+                if d is None:
+                    return None
+                if d[0] == "p":
+                    return d[1]
+                if d[0] == "n":
+                    return d[1]
+                return W.add(sum((cut[c][j] for c, j in d[1]), ()))
+            o = [v(d) for d in fin]
+            res.append((o[0], o[1], tuple(sorted(o[2:], key=_k))))
+            return
+        c, n = items[i]
+        word = W.word(c)
+        for comp in compositions(len(word), n):
+            if any(j == k for j, k in comp):
+                continue                   # a plan's subunits are not empty
+            go(i + 1, {**cut, c: [word[j:k] for j, k in comp]})
+    go(0, {})
+    return res
 
 
 # ---------------------------------------------------------------- showing models
@@ -1042,28 +1501,47 @@ def new_names(params, n):
     return pool[:n] if len(pool) >= n else [f"N{i + 1}" for i in range(n)]
 
 
-def out_text(key, o, params, cls, ncls):
+def word_text(W, v, ncls, params):
+    """A value's word, for showing a model with structure: letters, with new strands' letters as C, D, …"""
+    nn = new_names(params, 8)
+    return "".join(nn[int(ch[1:])].lower() if ch.startswith("#") else ch for ch in W.word(v))
+
+
+def out_text(key, o, params, cls, ncls, W=None):
     cn = class_names(params, cls)
     nn = new_names(params, 8)
-    nm = lambda v: "⊥" if v is None else cn.get(v, nn[v - ncls] if v - ncls < len(nn) else f"N{v - ncls + 1}")
+    if W is not None:
+        def nm(v):
+            if v is None:
+                return "⊥"
+            if v in cn:
+                return cn[v]
+            if ncls <= v < ncls + W.reserved:
+                return nn[v - ncls]
+            return word_text(W, v, ncls, params)
+    else:
+        nm = lambda v: "⊥" if v is None else cn.get(v, nn[v - ncls] if v - ncls < len(nn) else f"N{v - ncls + 1}")
     x, y = cn[key[0]], cn[key[1]]
     if o == NOBIND:
         return f"{x} ▶ {y}"
     return f"{x} ⋗ {y} → [{', '.join(nm(v) for v in (o[0], o[1]) + tuple(o[2]))}]"
 
 
-def part_text(params, cls):
+def part_text(params, cls, W=None):
     groups = {}
     for p, c in zip(params, cls):
         groups.setdefault(c, []).append(p)
+    if W is not None:                  # with structure: each strand's word
+        return "with " + ", ".join(f"{' = '.join(g)} = {word_text(W, c, 0, params)}" for c, g in groups.items())
     eq = [" = ".join(g) for g in groups.values() if len(g) > 1]
     return ("when " + " and ".join(eq)) if eq else ""
 
 
 def world_text(w, params, only=None):
-    s = "; ".join(out_text(k, o, params, w["cls"], w["ncls"]) for k, o in zip(w["keys"], w["outs"])
+    W = w.get("W")
+    s = "; ".join(out_text(k, o, params, w["cls"], w["ncls"], W) for k, o in zip(w["keys"], w["outs"])
                   if only is None or k in only)
-    p = part_text(params, w["cls"])
+    p = part_text(params, w["cls"], W)
     return (s + (f" ({p})" if p else "")) if s else (p or "any outcome")
 
 
@@ -1092,9 +1570,17 @@ def nprod_for(atoms):
 
 
 def admitted(space, core, limit=6):
-    """Per pair (in the all-distinct case), the outcomes some model of `core` gives it."""
-    res = {}
-    for cls, pv, ncls, consts, keys, vecs in space.worlds():
+    """Per pair (in the all-distinct case), the outcomes some model of `core` gives it. With strand structure, the
+    outcomes of the first all-distinct world (assignment of words) in which every pair has some are shown."""
+    res = None
+    worlds = space.worlds()
+    if space.struct:                   # show a world whose words are as varied as possible (fewest coincidences)
+        def pref(p):
+            W = p[1]["#W"]
+            ws = [W.w[c] for c in range(p[2])]
+            return (-sum(len(set(w)) for w in ws), -min(len(w) for w in ws), -sum(len(w) for w in ws))
+        worlds = (space.world(*p) for p in sorted(space.prepared, key=pref))
+    for cls, pv, ncls, consts, keys, vecs in worlds:
         if len(set(cls)) != len(cls):
             continue
         lists = [list(vecs[k][1].items()) for k in keys]
@@ -1112,12 +1598,47 @@ def admitted(space, core, limit=6):
             if eval_core(core, val):
                 for k, (v, outs) in zip(keys, combo):
                     ok[k].add(v)
+        cur = {}
+        W = pv.get("#W")
         for k in keys:
             outs = [o for v in ok[k] for o in vecs[k][1][v]]
             outs.sort(key=lambda o: (o != NOBIND, len(o[2]) if o != NOBIND else 0, str(o)))
-            res[k] = dict(n=len(outs), show=[out_text(k, o, space.params, cls, ncls) for o in outs[:limit]],
+            cur[k] = dict(n=len(outs), show=[out_text(k, o, space.params, cls, ncls, W) +
+                                             (f" ({part_text(space.params, cls, W)})" if W else "")
+                                             for o in outs[:limit]],
                           pair=out_text(k, NOBIND, space.params, cls, ncls).replace(" ▶ ", " ⋗ "))
-    return res
+        if res is None:
+            res = cur
+        if not space.struct or all(v["n"] for v in cur.values()):
+            res = cur
+            break
+    return res or {}
+
+
+def struct_more(space, core, sconc, params, cls):
+    """IDE Step 6: for a link with structure, the pairs for which some world lets the stage give an outcome that
+    the plan's family does not contain, with the number of such outcomes (summed over the worlds)."""
+    extra = {}
+    for cls_, pv, ncls, consts, keys, vecs in space.worlds():
+        lists = [list(vecs[k][1].items()) for k in keys]
+        ok = {k: set() for k in keys}
+        for combo in itertools.product(*lists):
+            val = dict(consts)
+            for k, (v, outs) in zip(keys, combo):
+                for i, b in zip(vecs[k][0], v):
+                    val[i] = b
+            if eval_core(core, val):
+                for k, (v, outs) in zip(keys, combo):
+                    ok[k].add(v)
+        for k in keys:
+            if k not in sconc:
+                continue
+            fam = set(struct_fixed(sconc[k], pv))
+            n = sum(1 for v in ok[k] for o in vecs[k][1][v] if o not in fam)
+            if n:
+                extra[k] = extra.get(k, 0) + n
+    cn = class_names(params, cls)
+    return [f"{cn[k[0]]} ⋗ {cn[k[1]]}: {n} more" for k, n in extra.items()]
 
 
 def plan_index(plans):
@@ -1189,6 +1710,21 @@ def link_reactions(sg, it, plans):
                 return ("p", p)
         return ("n", fresh.setdefault((k, id(strands_init)), len(fresh)))
 
+    def sval(s, strands_init, who, divs):
+        """IDE Step 6: a final strand as structure: ⊥, a parameter, a concatenation of the initial strands'
+        subunits, or a new strand. divs records how many subunits each initial strand has."""
+        v = val(s, strands_init, who)
+        if v is None or v[0] == "p":
+            return v
+        loc = {}
+        for init, p in zip(strands_init, who):
+            for j, (b, i, _) in enumerate(init):
+                loc[(b, i)] = (p, j)
+                divs.setdefault(p, len(init))
+        if all((b, i) in loc for b, i, _ in s):
+            return ("cat", [loc[(b, i)] for b, i, _ in s])
+        return v
+
     if not sg["table"]:
         strands = d["params"] or ["A", "B"]
         rs = it["head"][2][1]
@@ -1196,6 +1732,8 @@ def link_reactions(sg, it, plans):
         init, fin = plan_spec(d["chain"], strands, by)
         a0 = [val(s, init, args) for s in fin]
         fixed = {(args[0], args[1]): (a0[0], a0[1], a0[2:])}
+        dv = {}
+        sfix = {(args[0], args[1]): (dv, [sval(s, init, args, dv) for s in fin])}
         same = {args[0]: args[0], args[1]: args[0] if args[1] == args[0] else args[1]}
         desc = [f"{sg['name']} in {f}: {zp.sstr_text(init, 'uni')} → {zp.sstr_text(fin, 'uni')}"]
     else:
@@ -1203,18 +1741,21 @@ def link_reactions(sg, it, plans):
         mol2p = {}
         for s, m in maps.items():
             mol2p.setdefault(m, s)
-        fixed, desc = {}, []
+        fixed, desc, sfix = {}, [], {}
         for e in d["entries"]:
             if e["x"] not in mol2p or e["y"] not in mol2p:
                 continue
             x, y = mol2p[e["x"]], mol2p[e["y"]]
             if e["op"] == "▶":
                 fixed[(x, y)] = NOBIND
+                sfix[(x, y)] = ({}, NOBIND)
                 desc.append(f"{e['x']} ▶ {e['y']}")
                 continue
             init, fin = plan_spec(e["chain"], ["A", "B"], by)
             a0 = [val(s, init, [x, y]) for s in fin]
             fixed[(x, y)] = (a0[0], a0[1], a0[2:])
+            dv = {}
+            sfix[(x, y)] = (dv, [sval(s, init, [x, y], dv) for s in fin])
             desc.append(f"{e['x']} ⋗ {e['y']}: {zp.sstr_text(init, 'uni')} → {zp.sstr_text(fin, 'uni')}")
         for s in params:
             if s not in maps:
@@ -1241,7 +1782,22 @@ def link_reactions(sg, it, plans):
             continue
         cv = lambda t: None if t is None else (pv[t[1]] if t[0] == "p" else ncls + t[1])
         conc[(pv[x], pv[y])] = (cv(o[0]), cv(o[1]), tuple(sorted((cv(t) for t in o[2]), key=_k)))
-    return f, conc, cls, len(fresh), desc, clash
+    sconc = {}
+    for (x, y), (dv, fin) in sfix.items():
+        if fin == NOBIND:
+            sconc[(pv[x], pv[y])] = ({}, NOBIND)
+            continue
+
+        def sc(t):
+            if t is None:
+                return None
+            if t[0] == "p":
+                return ("p", pv[t[1]])
+            if t[0] == "n":
+                return ("n", ncls + t[1])
+            return ("cat", [(pv[p], j) for p, j in t[1]])
+        sconc[(pv[x], pv[y])] = ({pv[p]: n for p, n in dv.items()}, [sc(t) for t in fin])
+    return f, conc, cls, len(fresh), desc, clash, sconc
 
 
 def _spec_shape(d, by):
@@ -1264,6 +1820,18 @@ def _shape(x):
 def check_chain(it, defs, plans):
     issues, res = [], dict(name=it["name"], stages=[], notes=[])
     params = head_params(it["head"])
+    warned = set()
+
+    def warn(space, r, sg):
+        """IDE Step 6: a stage with strand structure says so, with its bound; a shortened bound is a warning."""
+        if not space.struct:
+            return
+        r["structure"] = f"strands are words of up to {space.wlen} letters"
+        if space.warning and sg["line"] not in warned:
+            warned.add(sg["line"])
+            issues.append(Issue("warning", f"{it['name']}, stage {r['stage']}: {space.warning}", sg["line"],
+                                fix="the check is still exact within the smaller bound; split the stage, or "
+                                "divide fewer strands, for the full bound"))
     comp = Compiler(defs)
     cores = []
     for si, sg in enumerate(it["chain"]):
@@ -1277,6 +1845,10 @@ def check_chain(it, defs, plans):
     atoms = comp.atoms
     nprod = nprod_for(atoms)
     res["bound"] = f"outcomes with up to {nprod} released strands and {NEW_STRINGS} new strands"
+    if any(a.get("struct") for a in atoms):
+        res["bound"] += (f"; with strand structure, strands are words of up to {STRUCT_LEN} letters over "
+                         f"{{{', '.join(STRUCT_LETTERS)}}}, and divided patterns build outcomes with up to "
+                         f"{STRUCT_FREE} further released strands")
     for si, (sg, (st, core)) in enumerate(zip(it["chain"], cores)):
         where = f"{it['name']}, stage {si + 1}"
         r = dict(stage=si + 1, line=sg["line"], kind=sg["kind"])
@@ -1285,7 +1857,7 @@ def check_chain(it, defs, plans):
             r.update(plan=sg["name"], table=sg["table"])
             prev = cores[si - 1] if si else None
             try:
-                f, conc, cls, nf, desc, clash = link_reactions(sg, it, plans)
+                f, conc, cls, nf, desc, clash, sconc = link_reactions(sg, it, plans)
             except Issue as e:
                 issues.append(e)
                 r["status"] = "bad"
@@ -1310,15 +1882,39 @@ def check_chain(it, defs, plans):
                 r["status"] = "unchecked"
                 r["why"] = "the stage before the link cannot be checked" if prev else ""
                 continue
-            sp = Space(atoms, params, nprod, fixed=conc, part=cls, nnew=max(NEW_STRINGS, nf),
-                       use=core_atoms(prev[1]))
             try:
+                sp = Space(atoms, params, nprod, fixed=conc, part=cls, nnew=max(NEW_STRINGS, nf),
+                           use=core_atoms(prev[1]), sfixed=sconc)
+                warn(sp, r, sg)
                 bad = next((w for w in sp.combos() if not eval_core(prev[1], w["val"])), None)
                 good = any(eval_core(prev[1], w["val"]) for w in sp.combos())
             except Unsup as u:
                 r["status"], r["why"] = "unchecked", str(u)
                 continue
             shown = [out_text(k, o, params, cls, max(cls) + 1) for k, o in conc.items()]
+            if sp.struct:                      # IDE Step 6: the plan's outcome with its subunits
+                cn = class_names(params, cls)
+                nn = new_names(params, 8)
+
+                def dtext(d, divs):
+                    if d is None:
+                        return "⊥"
+                    if d[0] == "p":
+                        return cn[d[1]]
+                    if d[0] == "n":
+                        return nn[d[1] - (max(cls) + 1)]
+                    return "+".join(cn[c] if divs.get(c, 1) == 1 else f"{cn[c]}_{j + 1}" for c, j in d[1])
+                shown = []
+                for k, (divs, fin) in sconc.items():
+                    x, y = cn[k[0]], cn[k[1]]
+                    if fin == NOBIND:
+                        shown.append(f"{x} ▶ {y}")
+                        continue
+                    xs = f"{x}_1+…" if divs.get(k[0], 1) > 1 else x
+                    ys = "+".join(f"{y}_{j + 1}" for j in range(divs[k[1]])) if divs.get(k[1], 1) > 1 else y
+                    if divs.get(k[0], 1) > 1:
+                        xs = "+".join(f"{x}_{j + 1}" for j in range(divs[k[0]]))
+                    shown.append(f"{xs} ⋗ {ys} → [{', '.join(dtext(d, divs) for d in fin)}]")
             r["plan_gives"] = shown
             if bad is not None:
                 others = [k for k in bad["keys"] if k not in conc]
@@ -1328,12 +1924,21 @@ def check_chain(it, defs, plans):
                 r["status"] = "bad"
                 continue
             r["status"] = "ok"
-            try:
-                adm = admitted(Space(atoms, params, nprod, part=cls if len(set(cls)) == len(cls) else None,
-                                     use=core_atoms(prev[1])), prev[1])
-            except Unsup:
-                adm = {}
-            more = [f"{v['pair']}: {v['n']}" for k, v in adm.items() if k in conc and v["n"] > 1]
+            if sp.struct:
+                # IDE Step 6: with structure the plan gives a family of outcomes (one per cut), so the link is exact
+                # if, in every world, the stage allows no outcome the plan does not give
+                try:
+                    more = struct_more(Space(atoms, params, nprod, part=cls, use=core_atoms(prev[1])), prev[1],
+                                       sconc, params, cls)
+                except Unsup:
+                    more = []
+            else:
+                try:
+                    adm = admitted(Space(atoms, params, nprod, part=cls if len(set(cls)) == len(cls) else None,
+                                         use=core_atoms(prev[1])), prev[1])
+                except Unsup:
+                    adm = {}
+                more = [f"{v['pair']}: {v['n']}" for k, v in adm.items() if k in conc and v["n"] > 1]
             r["exact"] = not more
             r["note"] = ("the plan's specification is exactly stage " + str(si)) if not more else \
                 (f"stage {si} allows more than the plan gives (" + "; ".join(more) + " outcomes), so the plan also "
@@ -1343,8 +1948,9 @@ def check_chain(it, defs, plans):
             r["status"], r["why"] = "unchecked", core
             res["notes"].append(f"stage {si + 1} not checked: {core}")
             continue
-        space = Space(atoms, params, nprod, use=core_atoms(core))
         try:
+            space = Space(atoms, params, nprod, use=core_atoms(core))
+            warn(space, r, sg)
             sat = next((w for w in space.combos() if eval_core(core, w["val"])), None)
         except Unsup as u:
             r["status"], r["why"] = "unchecked", str(u)
@@ -1364,8 +1970,9 @@ def check_chain(it, defs, plans):
             if pst != "ok":
                 r["refines"] = "unchecked"
                 continue
-            space = Space(atoms, params, nprod, use=core_atoms(core, pcore))
             try:
+                space = Space(atoms, params, nprod, use=core_atoms(core, pcore))
+                warn(space, r, sg)
                 cex = next((w for w in space.combos() if eval_core(core, w["val"]) and
                             not eval_core(pcore, w["val"])), None)
                 strict = any(eval_core(pcore, w["val"]) and not eval_core(core, w["val"]) for w in space.combos())
@@ -1406,9 +2013,14 @@ def check_law(it, defs):
         cex = next((w for w in space.combos() if not eval_core(core, w["val"])), None)
     except Unsup as u:
         return dict(line=it["line"], text=it["text"], status="unchecked", why=str(u))
+    extra = {}
+    if space.struct:
+        extra["structure"] = f"strands are words of up to {space.wlen} letters"
+        if space.warning:
+            extra["warning"] = space.warning
     if cex is None:
-        return dict(line=it["line"], text=it["text"], status="holds")
-    return dict(line=it["line"], text=it["text"], status="fails", why=world_text(cex, params))
+        return dict(line=it["line"], text=it["text"], status="holds", **extra)
+    return dict(line=it["line"], text=it["text"], status="fails", why=world_text(cex, params), **extra)
 
 
 def check(text, lib=None, plans=None):

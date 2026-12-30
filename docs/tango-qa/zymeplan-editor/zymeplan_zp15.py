@@ -20,6 +20,8 @@ Checks, in order, with the kind of each problem found:
                   a search ($), which looks only on F's own strand; R and W move only to F (>); a pointer can
                   toggle (^); copy, cleave. A direct move of R or W to a place, a move of F to the other strand,
                   or a move to another pointer than F is "magic" there. A suggested lowering is given.
+Amended at IDE Step 6 (Susan Stepney, 30 Dec 2026): a head may be name(X ⋗ Y); a table entry's use may name the
+entry's own strands (they are mapped to A and B when parsed). Plans written before mean the same.
 Usage: zymeplan_zp15.py FILE [--lower]    (--lower prints each chain's final stage with its magic moves lowered)
 """
 import re, sys
@@ -124,7 +126,15 @@ class Parser:
                 y = self.take(kind="up")
                 if op == "⋗":
                     self.take("≜")
-                    entries.append(dict(x=x, op=op, y=y, chain=self.chain(table=True), line=eln))
+                    ch = self.chain(table=True)
+                    # IDE Step 6: in the entry X ⋗ Y a use may name the strands X and Y (they are strand A and
+                    # strand B of this reaction), so Y ⋗ X ≜ virulent(Y, X) is virulent(A, B). A and B still work.
+                    if x != y:
+                        for sg in ch:
+                            if sg["kind"] == "use":
+                                sg["args_src"] = list(sg["args"])
+                                sg["args"] = [{x: "A", y: "B"}.get(a, a) for a in sg["args"]]
+                    entries.append(dict(x=x, op=op, y=y, chain=ch, line=eln))
                 else:
                     entries.append(dict(x=x, op=op, y=y, line=eln))
                 self.skip_nl()
@@ -132,17 +142,23 @@ class Parser:
             return dict(kind="table", name=name, entries=entries, line=ln)
         name = self.take(kind="low")
         params = []
+        head_op = None
         if self.peek()[1] == "(":
-            params = self.names()
+            params, head_op = self.names(head=True)
         self.take("≜")
-        return dict(kind="def", name=name, params=params, chain=self.chain(), line=ln)
+        return dict(kind="def", name=name, params=params, head_op=head_op, chain=self.chain(), line=ln)
 
-    def names(self):
+    def names(self, head=False):
+        """(X, Y), or in a definition's head also (X ⋗ Y) (IDE Step 6: X binds Y and executes; the same meaning)."""
         self.take("(")
         out = [self.take(kind="up")]
-        while self.peek()[1] == ",":
-            self.take(",")
+        sep = None
+        while self.peek()[1] == "," or (head and self.peek()[1] == "⋗" and sep is None):
+            sep = self.take()
             out.append(self.take(kind="up"))
+        if head:
+            self.take(")")
+            return out, sep
         self.take(")")
         return out
 
@@ -386,7 +402,8 @@ def static(defs):
                         issues.append(Issue("static", f"table {d['name']}: {m} is reserved, not a molecule name",
                                             e["line"]))
                 if e["op"] == "⋗":
-                    issues += static_chain(e["chain"], ["A", "B"], names, f"{e['x']} ⋗ {e['y']}")
+                    issues += static_chain(e["chain"], ["A", "B"], names, f"{e['x']} ⋗ {e['y']}",
+                                           shown=["A", "B"] + ([e["x"], e["y"]] if e["x"] != e["y"] else []))
     return issues
 
 
@@ -413,7 +430,7 @@ def atoms_of_initial(line, strands):
     return n
 
 
-def static_chain(chain, strands, names, where):
+def static_chain(chain, strands, names, where, shown=None):
     issues = []
     init = None
     for si, sg in enumerate(chain):
@@ -427,10 +444,10 @@ def static_chain(chain, strands, names, where):
                 if len(sg["args"]) != len(d["params"]):
                     issues.append(Issue("static", f"{where}: {sg['name']} takes {len(d['params'])} arguments, given "
                                         f"{len(sg['args'])}", sg["line"]))
-                for a in sg["args"]:
-                    if a not in strands:
-                        issues.append(Issue("static", f"{where}: argument {a} is not a strand here ({', '.join(strands)})",
-                                            sg["line"]))
+                for a in sg.get("args_src", sg["args"]) if shown else sg["args"]:
+                    if a not in (shown or strands):
+                        issues.append(Issue("static", f"{where}: argument {a} is not a strand here "
+                                            f"({', '.join(shown or strands)})", sg["line"]))
                 if len(set(sg["args"])) != len(sg["args"]):
                     issues.append(Issue("static", f"{where}: the two arguments must be different strands", sg["line"]))
             continue

@@ -11,12 +11,13 @@
 <body>
 <header class="band top">
   <h1>ZymeSpec editor and refinement checker</h1>
-  <p class="sub">Write ZymeSpec specifications as refinement chains (IDE Step 4 form) and check them. The checker is the
+  <p class="sub">Write ZymeSpec specifications as refinement chains (IDE Step 4 form, with strand structure from IDE Step 6) and check them. The checker is the
     same Python file as the stand-alone one (<code>zymespec_ide4.py</code>), run in your browser by Pyodide. It uses
     the S&amp;H 2021 and later definitions as a library, and the ZymePlan editor's example plans for links.
-    Exploratory design work for the Two to Tango project (Susan Stepney's IDE Step 4).
+    Exploratory design work for the Two to Tango project (Susan Stepney's IDE Steps 4–6).
     <a href="zymespec_definition_ide4.md">Language definition</a> ·
     <a href="../2026-12-30-stringmol-ide-step4/">IDE Step 4 page</a> ·
+    <a href="../2026-12-30-stringmol-ide-step6/">IDE Step 6 page</a> ·
     <a href="../zymeplan-editor/">ZymePlan editor</a> ·
     <a href="../2026-12-27-susan-thread-toc/">thread contents</a></p>
   <div class="bar">
@@ -69,13 +70,20 @@
         <code>.&gt;</code> ⋗, <code>|&gt;</code> ▶, <code>-&gt;</code> →, <code>[=</code> ⊑, <code>=def</code> ≜,
         <code>_|_</code> ⊥, <code>'</code> ′, <code>!=</code> ≠, <code>not and or</code>.</p>
       <p><b>Links.</b> <code>⊑ plan copyoff(A, B)</code> as the last stage says that the ZymePlan definition copyoff
-        (strands A, B in its parameter order) implements the stage before. <code>⊑ plan table parasite(P = PAR,
-        R = P16)</code> links a table. The checker reads the plan's specification as a reaction (copies are the
+        (strands A, B in its parameter order) implements the stage before. <code>⊑ plan table parasite(P = Y,
+        R = X)</code> links a table, naming the table strand each parameter is. The checker reads the plan's specification as a reaction (copies are the
         strand they copy; an empty strand is ⊥; anything else is a new strand) and checks it against the stage.</p>
       <p><b>Checks.</b> syntax; static (S1–S4 of Step 13, parameters, links); refinement (every stage can hold, and
         implies the one before); link. Refinement is decided by bounded model checking: every way the parameters can
         be equal or distinct, and every outcome with up to 3 new strands and 3 released strands (more if a pattern names
-        more). Stages with strand structure (·, ⊏, |X|) or set quantifiers are shown as not checked.</p>
+        more). Stages with set quantifiers, multisets, or the old · and ⊏ are shown as not checked.</p>
+      <p><b>Strand structure</b> (IDE Step 6). A reactant can be divided into subunits: <code>A_1+A_2 ⋗ B → [A_1, B′]
+        + L where A_1, A_2 ≠ ⊥ ∧ A_2 ∈ L</code> says A is cut in two, keeps its front and releases its tail. A
+        subunit may be empty (⊥) unless the where-predicate says otherwise. Outcomes and where-predicates can use
+        subunits and concatenations (<code>A_2+A_1</code>), and <code>|E|</code>, the length of a strand or the total
+        length of a list's strands. Stages that use them are checked with each strand a word of up to 3 letters over
+        {a, b}; if that is too much work, the words are shortened and a warning says so. A plan link reads the plan's
+        schemas the same way: <code>{ X , Y_1+Y_2 } → { X , Y_1 , Y_2 }</code> cuts Y into two non-empty subunits.</p>
       <p><b>The Refinement tab</b> shows every chain, the one the cursor is in first: for each stage, whether it
         refines the one before, and the outcomes it still allows (counted within the bound).</p>
       <p><b>The Links tab</b> shows each chain's link to ZymePlan: the plan, the file it came from, its specification

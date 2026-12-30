@@ -7,6 +7,10 @@ This version replaces ZP11's splits and free part names with SStr textual lines 
 frozen versions are kept unchanged: `zymeplan_definition_zp11.md` (ZP11) and `zymeplan_definition.md` (ZP10).
 History: `zymeplan_steps.md`.
 
+**Amended at IDE Step 6** (Susan Stepney, 30 Dec 2026): a definition's head may be written `name(X ⋗ Y)`, and a
+table entry's use may name the entry's own strands. Plans written before still mean the same. See
+[Amendments](#amendments-ide-step-6).
+
 Files:
 - Interpreter and checker: `zymeplan_zp15.py`.
 - Examples: `zymeplan_examples_zp15.txt` (copyoff in four stages, the parasite pair and its table, the other
@@ -29,7 +33,7 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
 
 ```
 <plan>        := { <definition> }
-<definition>  := <def_name> [ "(" <name> "," <name> ")" ] "≜" <chain>    % two strand parameters, or none (A, B)
+<definition>  := <def_name> [ "(" <name> ( "⋗" | "," ) <name> ")" ] "≜" <chain>   % two strand parameters, or none (A, B)
                | "table" <def_name> <entry> { <entry> } "end"
 <entry>       := <mol> "⋗" <mol> "≜" <chain>                            % one entry per line
                | <mol> "▶" <mol>
@@ -165,52 +169,69 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
 
 **The table.**
 - `X ⋗ Y ≜ chain` gives the reaction when molecule X binds Y and executes. In the chain, A is X's strand and B is
-  Y's.
+  Y's. A use in the entry may name them X and Y (IDE Step 6), or A and B.
 - `X ▶ Y` means X does not bind Y as the first molecule.
 - An unlisted pair is unspecified, so ZymeSpec properties on a table are three-valued.
 
 ## Example
 
+In the IDE Step 6 form (`zymeplan_examples_zp15.txt`):
+
 ```
-copyoff(Y, X) ≜
-  { Y , X }
-  { Y , X , X^1 }
-⊑ { Y , X }
-  { Y+X^1 , X }
-  { Y , X , X^1 }
-⊑ { Y , X }
-  W -> Y.end ; R -> X.start ; copy to X.end
-  { Y+X^1 , X }
-  F -> X^1.start ; cleave
-  { Y , X , X^1 }
-⊑ { req: X.bind = X.start }
-  { Y , X }
-  F -> Y.end ; W -> F ; toggle R
-  { sem: R @ X.bind }
-  copy to X.end
-  { Y+X^1 , X }
-  F -> X^1.start ; cleave
-  { Y , X , X^1 }
+copyoff(X ⋗ Y) ≜
+  { X , Y }
+  { X , Y , Y^1 }
+⊑ { X , Y }
+  { X+Y^1 , Y }
+  { X , Y , Y^1 }
+⊑ { X , Y }
+  W -> X.end ; R -> Y.start ; copy to Y.end
+  { X+Y^1 , Y }
+  F -> Y^1.start ; cleave
+  { X , Y , Y^1 }
+⊑ { req: Y.bind = Y.start }
+  { X , Y }
+  F -> X.end ; W -> F ; toggle R
+  { sem: R @ Y.bind }
+  copy to Y.end
+  { X+Y^1 , Y }
+  F -> Y^1.start ; cleave
+  { X , Y , Y^1 }
 
-replicase ≜ copyoff(A, B)
-
-virulent ≜
-  { A , B_1+B_2 }
-  { A , B_1 , B_2 }
-⊑ { A , B_1+B_2 }
-  F -> B_1.end ; cleave
-  { A , B_1 , B_2 }
-⊑ { A , B_1+B_2 }
-  toggle F ; F -> B_1.end ; cleave
-  { A , B_1 , B_2 }
+virulent(X ⋗ Y) ≜
+  { X , Y_1+Y_2 }
+  { X , Y_1 , Y_2 }
+⊑ { X , Y_1+Y_2 }
+  F -> Y_1.end ; cleave
+  { X , Y_1 , Y_2 }
+⊑ { X , Y_1+Y_2 }
+  toggle F ; F -> Y_1.end ; cleave
+  { X , Y_1 , Y_2 }
 
 table parasite
-  P16 ⋗ PAR ≜ replicase
-  PAR ⋗ P16 ≜ virulent
+  X ⋗ Y ≜ copyoff(X, Y)
+  Y ⋗ X ≜ virulent(Y, X)
 end
 ```
 
 The search tags (OYHOB, WWRE) are ZymeCode detail (ZP Step 13), so they are not atoms.
+
+## Amendments (IDE Step 6)
+
+Asked for by Susan Stepney, 30 Dec 2026. The checker is still `zymeplan_zp15.py`; old plans mean the same.
+
+1. **Parameters.** Name a definition's strand parameters X and Y, in alphabetical order, and write the head
+   `name(X ⋗ Y)` when the order matters: X binds Y and executes, so X is strand A and Y is strand B. In ZymePlan a
+   definition is always one reaction, so the order always matters. The older head `name(X, Y)` is still read, with
+   the same meaning (the first parameter is strand A).
+2. **Table entries name their own strands.** In an entry `X ⋗ Y ≜ chain`, a use may name the strands X and Y:
+   `Y ⋗ X ≜ virulent(Y, X)` is the use `virulent(A, B)` with A the strand of Y. A and B still work. (In an entry
+   `X ⋗ X`, the two strands have the same name, so the use must say A and B.)
+3. **Generic table strands.** The parasite table names its strands X and Y, not P16 and PAR: the reactions are
+   generic and can have different implementations. Rule T3 (A and B are not table names) is unchanged.
+
+The worked examples and the 30 ZPA designs (`zp15_make.py`) are rewritten in this form; the compiled strands are
+unchanged (`zp21_test.py`: 41/41 compiled plans behave in smol-react as their final line says).
 
 ## Parked
 

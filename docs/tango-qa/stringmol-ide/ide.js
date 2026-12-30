@@ -706,7 +706,7 @@ function act(a) { store.act = a; if (!store.side) { store.side = true; $("app").
 function setTheme(m) { store.theme = m; saveStore(); applyTheme(); renderSide(); }
 function newPlan() {
   const p = curProject(), path = uniquePath(p.id, "newplan", "zplan");
-  const text = "newplan(Y, X) ≜\n  { Y , X }\n  { Y , X , X^1 }\n⊑ { Y , X }\n  %-- actions here: use the palette\n  { Y , X , X^1 }\n";
+  const text = "newplan(X ⋗ Y) ≜\n  { X , Y }\n  { X , Y , Y^1 }\n⊑ { X , Y }\n  %-- actions here: use the palette\n  { X , Y , Y^1 }\n";
   openFile(addLocal(p.id, { path, kind: "zplan", text, created: today() }));
 }
 function newSpec() {

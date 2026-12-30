@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDE Step 6: generic table strands and strand structure in ZymeSpec</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>
+  .meta { font-size: 0.9rem; opacity: 0.85; }
+  .go { font-size: 1.15rem; margin: 1rem 0 1.4rem; }
+  .go a { font-weight: 600; }
+  figure.shot { margin: 1rem 0 2.2rem; }
+  figure.shot img { max-width: 100%; border: 1px solid #8885; border-radius: 6px; }
+  figure.shot figcaption { font-size: 0.9rem; margin-top: 0.4rem; max-width: 62rem; }
+  pre.zs { font: 0.88rem/1.45 ui-monospace, "IBM Plex Mono", monospace; padding: 0.7rem 1rem; border: 1px solid #8885;
+           border-radius: 6px; overflow-x: auto; max-width: 62rem; }
+  section p, section li { max-width: 62rem; }
+  table.st { border-collapse: collapse; font-size: 0.9rem; max-width: 70rem; }
+  table.st td, table.st th { border-top: 1px solid #8885; padding: 0.35rem 0.6rem; vertical-align: top; text-align: left; }
+  table.st code { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a> ·
+<a href="../2026-12-30-stringmol-ide-step5/">IDE Step 5</a></p>
+<h1>IDE Step 6: generic table strands and strand structure in ZymeSpec</h1>
+<p class="meta">Asked by Susan Stepney, 30 Dec 2026, in the topic “Stringmol IDE”. <b>Language design and a software
+build.</b> The checker results are <b>exploratory</b>: none of them is a Tango confirmatory result. Sources, all in the
+tango-claude project: the ZymeSpec checker <code>analyses/zymespec_ide4.py</code> and its library
+<code>analyses/zymespec_defs.txt</code>; examples <code>analyses/zymespec_examples_ide4.txt</code>; the equivalence
+check <code>analyses/zs6_equiv.py</code>; the ZymePlan checker <code>analyses/zymeplan_zp15.py</code>, examples
+<code>analyses/zp15_examples_src.txt</code> and designs <code>analyses/zp15_make.py</code>; definitions
+<code>analyses/zymespec_definition_ide4.md</code> and <code>analyses/zymeplan_definition_zp15.md</code>; tests
+<code>analyses/zs4_test.py</code> (33/33) and <code>analyses/zp21_test.py</code> (41/41 compiled plans in smol-react).
+Page source: <code>analyses/ide6/index.html</code>.</p>
+
+<p class="go">Open the IDE: <a href="../stringmol-ide/">davidmold.github.io/smol/tango-qa/stringmol-ide/</a>
+(Settings → Reset local changes to load the new examples). The book is now
+<a href="../2026-12-30-zyme-languages/">draft 0.4</a>.</p>
+
+<h2>The request</h2>
+<blockquote><p>Step IDE 6: more tweaks</p>
+<p>1. Parasite pair explanation : Understood why we can't have A,B on LHS of table entries. However, the actual names
+used on the LHS should be those also used on the RHS, as they are the same arguments. So it should be
+X .&gt; Y =^= copyoff (X,Y) ; Y .&gt; X =^= virulent (Y,X) -- (don't use explicit P16, PAR names -- these are specific
+strands, but the reaction is more generic, and can have different implementations) -- also, when defining named
+reactions, use parameters (X,Y), alphabetical order -- and use (X.&gt;Y) when the order matters in the definition, ie
+when prop(X .&gt; Y) doesn't imply prop(Y .&gt; X)</p>
+<p>2. strand structure -- yes, this sounds like an opportunity to extend ZymeSpec language, inspired by ZymePlan, to
+give more readable specs anyway, I suggest something like: cleave_tail(A .&gt; B) =^= A_1+A_2 .&gt; B -&gt; [A_1, B] + L
+where A_1,A_2 != _|_ and A_2 in L (and another definition for cleave_front) -- can the bounded checker check such a
+form? -- does the new syntax work for the other cases you list, too? To be used only on stages that need it, and with a
+warning if the number of models gets too big.</p></blockquote>
+
+<section>
+<h2>Item 1: table entries use their own strand names</h2>
+<p>The parasite table is now:</p>
+<pre class="zs">virulent(X ⋗ Y) ≜
+  { X , Y_1+Y_2 }
+  { X , Y_1 , Y_2 }
+⊑ { X , Y_1+Y_2 }
+  F -&gt; Y_1.end                 %-- X cuts Y just past Y_1's tag
+  cleave
+  { X , Y_1 , Y_2 }
+
+table parasite
+  X ⋗ Y ≜ copyoff(X, Y)
+  Y ⋗ X ≜ virulent(Y, X)
+end</pre>
+<ul>
+<li><b>Entries name their own strands.</b> In an entry <code>Y ⋗ X ≜ …</code>, a use may now name Y and X, in the
+same order as the entry's left side. The checker reads <code>virulent(Y, X)</code> as <code>virulent(A, B)</code>
+with A the strand of Y. A and B still work there. Rule T3 (A and B are not table names) is unchanged. In an entry
+<code>X ⋗ X</code> both strands have the same name, so its use must still say A and B.</li>
+<li><b>Generic names.</b> The table's strands are X and Y, not P16 and PAR. It compiles to the same two strands as
+before (now named X and Y), and both reactions still behave as planned in smol-react.</li>
+<li><b>Parameters (X ⋗ Y).</b> Definition heads are now written <code>name(X ⋗ Y)</code>, with parameters X and Y in
+alphabetical order. A ZymePlan definition is always one reaction, so its order always matters and the head always
+uses ⋗. The old head <code>name(X, Y)</code> is still read, with the same meaning. All the worked examples and all 30
+ZPA designs have been rewritten this way. Where a design used A, B (twocopy, copyall, recopy, copycut, park), it now
+uses X, Y. Where it had Y as the executing strand (copyoff, virulent, copyback), the names are swapped, so X is always
+strand A. <code>zp15_make.py</code>: 30 design chains and 10 example chains, no problems. <code>zp21_test.py</code>:
+41/41 compiled plans behave as their final line says.</li>
+<li>These are amendments to the frozen ZymePlan, not a new version. Old plans mean the same. They are written up in
+<code>zymeplan_definition_zp15.md</code> (section “Amendments (IDE Step 6)”).</li>
+</ul>
+<p><b>ZymeSpec already follows the order rule.</b> Its heads are <code>p(A ⋗ B)</code> when the order matters
+(cleave1, repl2, …) and <code>p(A, B)</code> when it doesn't (mutual-repl, repl, chimera2). Static rule S3 makes every
+use of a property have the head's shape. <b>Open question:</b> should ZymeSpec's parameters also become X, Y? Now that
+the book uses “strand A” and “strand B” as role names, <code>cleave1(A ⋗ B)</code> could be read as being about roles
+rather than parameters. Renaming would touch every library definition, so I have not done it without your say-so.</p>
+</section>
+
+<section>
+<h2>Item 2: strand structure in ZymeSpec</h2>
+<p><b>Yes, the bounded checker can check this form, and the syntax works for all the other cases.</b> All seven
+properties that used <code>·</code>, <code>⊏</code> or <code>|X|</code> are rewritten, and all are now checked.</p>
+
+<h3>The syntax</h3>
+<ul>
+<li>A reactant may be divided into subunits: <code>A_1+A_2 ⋗ B</code>, <code>A ⋗ B_1+B_2+B_3</code>. The subunits are
+numbered in order from 1, and there are at least two. A subunit may be ⊥ (empty) unless the where-clause says it
+isn't. This is the ZymePlan notation, read the same way.</li>
+<li>In the outcome and the where-clause, a subunit is a strand (<code>A_1</code>), and <code>+</code> joins subunits
+into one strand (<code>A_2+A_1</code>, <code>B_1+B_2+B_3+B_2</code>).</li>
+<li><code>A_1, A_2 ≠ ⊥</code> is short for <code>A_1 ≠ ⊥ ∧ A_2 ≠ ⊥</code>, and <code>|E|</code> is the length of a
+strand or the total length of a list.</li>
+<li>New static rule S8: a subunit must belong to a reactant divided in the same reaction, and a <code>+</code> join may
+contain only subunits and reactants.</li>
+</ul>
+
+<h3>The rewritten library (zymespec_defs.txt, Step 2 section)</h3>
+<table class="st">
+<tr><th>property</th><th>new form</th><th>was</th></tr>
+<tr><td>cleave1-tail</td><td><code>A_1+A_2 ⋗ B → [A_1, B′] + L where A_1, A_2 ≠ ⊥ ∧ A_2 ∈ L</code></td>
+<td rowspan="3"><code>A′ ≠ ⊥ ∧ ∃C ∈ L: A = A′·C ∨ A = C·A′</code></td></tr>
+<tr><td>cleave1-front</td><td><code>A_1+A_2 ⋗ B → [A_2, B′] + L where A_1, A_2 ≠ ⊥ ∧ A_1 ∈ L</code></td></tr>
+<tr><td>cleave1</td><td><code>cleave1-tail(A ⋗ B) ∨ cleave1-front(A ⋗ B)</code></td></tr>
+<tr><td>cleave2 (-tail, -front)</td><td><code>A ⋗ B_1+B_2 → [A′, B_1] + L where B_1, B_2 ≠ ⊥ ∧ B_2 ∈ L</code>, and the
+front one</td><td><code>B′ ≠ ⊥ ∧ ∃C ∈ L: B = B′·C ∨ B = C·B′</code></td></tr>
+<tr><td>chimera</td><td><code>A_1+A_2+A_3 ⋗ B_1+B_2+B_3 → [A′, B′] + L where A_2, B_2 ≠ ⊥ ∧
+((A_2+B_2 ∈ L ∧ A_2+B_2 ∉ {A, B}) ∨ (B_2+A_2 ∈ L ∧ B_2+A_2 ∉ {A, B}))</code></td>
+<td><code>∃C ∈ L_new: ∃U, V: U ≠ ε ∧ V ≠ ε ∧ C = U·V ∧ ((U ⊏ A ∧ V ⊏ B) ∨ (U ⊏ B ∧ V ⊏ A))</code></td></tr>
+<tr><td>overrun2</td><td><code>A ⋗ B_1+B_2+B_3 → [A′, B′] + L where B_2 ≠ ⊥ ∧ B_1+B_2+B_3+B_2 ∈ L</code></td>
+<td><code>∃C ∈ L: ∃V: V ⊏ B ∧ C = B·V</code> (V not empty)</td></tr>
+<tr><td>rotate1</td><td><code>A_1+A_2 ⋗ B → [A′, B′] + L where A_2+A_1 ∈ L ∧ A_2+A_1 ∉ {A, B}</code></td>
+<td><code>∃C ∈ L_new: |C| = |A| ∧ C ⊏ A·A</code></td></tr>
+<tr><td>trunc1</td><td><code>A_1+A_2+A_3 ⋗ B → [A_2, B′] + L ∧ ¬cleave1(A ⋗ B) where A_2 ≠ ⊥</code></td>
+<td><code>A′ ≠ ⊥ ∧ A′ ⊏ A</code></td></tr>
+<tr><td>synth</td><td><code>A ⋗ B → [A′, B′] + L where |[A′, B′] + L| &gt; |[A, B]|</code></td>
+<td>the same, but |X| could not be checked before</td></tr>
+</table>
+<p>Notes on the table:</p>
+<ul>
+<li><b>Names.</b> Your <code>cleave_tail</code> is <code>cleave1-tail</code> here. <code>_</code> followed by a number
+now marks a subunit, and definition names already use <code>-</code>. The 1 says which strand is cut, as in the
+other Step 2 names (cleave2 cuts B).</li>
+<li><b>B′ versus B.</b> Your example keeps B unchanged (<code>[A_1, B]</code>). The library's cleave1 allowed any B′, so
+the library form keeps B′, and B unchanged is a refinement. Example 5 in the examples file is that chain:
+<pre class="zs">cutter(A ⋗ B) ≜
+  cleave1(A ⋗ B)
+⊑ cleave1-tail(A ⋗ B)                             -- choose: A keeps its front
+⊑ A_1+A_2 ⋗ B → [A_1, B, A_2] where A_1, A_2 ≠ ⊥  -- B unchanged; the tail is the only released strand</pre>
+Both steps check as strict refinements.</li>
+<li><b>chimera</b> needs three-part divisions, with the middle part non-empty, to say “a substring of A then a
+substring of B”. <b>trunc1</b> as written includes A′ = A (A_1 = A_3 = ⊥). That was also true of the old form, and I
+have kept it, but it is probably not what was meant. Adding <code>A_2 ≠ A</code> would make trunc1 a proper truncation.</li>
+</ul>
+
+<h3>Do the new forms mean the same as the old ones?</h3>
+<p><code>zs6_equiv.py</code> checks this independently of the checker. It evaluates both forms directly on concrete
+words over {a, b}: A and B of length 1 to 3, with products and released lists drawn from the words each property could
+mention. Reading ⊏ as “is a substring of”, the two forms agree on every outcome. cleave1 and cleave2 were tested on
+1,251,072 outcomes, chimera, overrun2 and rotate1 on 156,384, trunc1 on 1,251,072, and synth on 10,008,576. If ⊏
+means <i>proper</i> substring, chimera, overrun2 and trunc1 differ (in 27,584, 3,744 and 39,096 outcomes). So the
+rewrite fixes the substring reading, which is how I read the old forms. Say if you meant proper.</p>
+
+<h3>How the checker does it</h3>
+<ul>
+<li><b>Only where needed.</b> Words are used only when a stage, or a property it uses, divides a strand or uses
+<code>|E|</code>. Other stages are checked exactly as before, at the same cost.</li>
+<li><b>Words.</b> In a stage that needs structure, each strand in the model gets a word of length 0 to 3 (0 is ⊥) over
+the letters a and b. The words are taken up to renaming of the letters, which removes models that are the same
+apart from the letter names. Each division of a reactant is then tried at every cut point. The outcomes are the usual
+ones plus the strands that the divided patterns build (for example A₂·A₁ for rotate1).</li>
+<li><b>Warning when it gets too big.</b> Before checking, the checker counts the work. If that count is above a budget
+(800,000 pattern matches per stage), it shortens the words and reports a warning. The check is still exact within the
+smaller bound. Only chimera does this in the library, because it divides both strands into three parts. It drops to
+words of up to 2 letters and says so in Problems, with the fix “split the stage, or divide fewer strands, for the full bound”. Every
+stage that is checked with structure says so, for example “strands are words of up to 3 letters”.</li>
+<li><b>Counterexamples show the words</b>, for example <code>A ⋗ B → [b, B, B] (with A = ab, B = a)</code>. That one
+is from a refinement that cuts the wrong end; it is in <code>zs4_errors.py</code>.</li>
+<li><b>Links with structure.</b> A plan link now uses the plan's subunits. The parasite pair spec now ends in a stage
+with structure:
+<pre class="zs">virulent-pair(P, R) ≜
+  virulent(P, R)
+⊑ repl2(R ⋗ P) ∧ ¬repl(P, R) ∧ harm(P ⋗ R; R)
+⊑ R ⋗ P → [R, P, P] ∧ P ⋗ R → [P, R′] + L where R′ ≠ R ∧ R ∉ L
+⊑ R ⋗ P → [R, P, P] ∧ P ⋗ R_1+R_2 → [P, R_1, R_2] where R_1, R_2 ≠ ⊥    -- P cuts R in two
+⊑ plan table parasite(P = Y, R = X)</pre>
+The checker reads virulent's schema <code>{ X , Y_1+Y_2 } → { X , Y_1 , Y_2 }</code> as
+<code>P ⋗ R_1+R_2 → [P, R_1, R_2]</code>, with the plan's subunits non-empty. All four steps are strict refinements and
+the link is exact. If the plan is changed to keep the front piece and release only part, the link fails and the
+checker names the stage it doesn't satisfy.</li>
+</ul>
+
+<h3>New laws, now that the Step 2 properties can be checked</h3>
+<ul>
+<li><code>cleave1(A ⋗ B) ⇒ self-mod(A ⋗ B)</code>, <code>rotate1 ⇒ new-prod</code> and <code>chimera ⇒ new-prod</code>
+hold.</li>
+<li><code>overrun2(A ⋗ B) ⇒ new-prod(A ⋗ B)</code> <b>fails</b>: B·V can equal A (for example B = a, V = a and A = aa).
+Then the overrun product is A, which is not a new product. This was true of the old form too. It just couldn't be
+checked before.</li>
+<li>Library totals: 14 laws (12 hold, 1 fails, 1 not checked). The unchecked one is net1, which needs multisets. 5 of the
+62 definitions are still not checked: two use quantifiers over a set (conv-maintained, autocat0), two use
+multisets (net, net1), and autocat has a static problem (its minimality clause).</li>
+</ul>
+</section>
+
+<section>
+<h2>Also updated</h2>
+<ul>
+<li>The ZymeSpec and ZymePlan editors and the IDE: help text (a new “Strand structure” paragraph, heads, tables),
+templates <code>newplan(X ⋗ Y)</code>, and the structure bound and warnings shown on each stage.</li>
+<li>The book, <a href="../2026-12-30-zyme-languages/">draft 0.4</a> (40 pages). It has a new section “Strand
+structure” (§1.7, with the table above as Table 1.4), the rule S8, the cutter example, the X ⋗ Y heads, the generic
+parasite table, and the ZymeTrack figures redrawn with X and Y.</li>
+</ul>
+</section>
+
+<section>
+<h2>Possible later changes (kept as questions)</h2>
+<ul>
+<li>ZymeSpec parameters as X, Y (item 1, above).</li>
+<li>trunc1: add <code>A_2 ≠ A</code> for a proper truncation.</li>
+<li>Make the word length and work budget settings, alongside the checking bound (IDE Step 5, item 4).</li>
+<li>From IDE Step 5, still open: qualifying plan names by library, and a terminology sweep of checker messages.</li>
+</ul>
+</section>
+<section>
+<h2>Screenshot</h2>
+<figure class="shot"><img src="s1_virulent_pair.jpg" alt="The ZymeSpec editor's Refinement tab for virulent-pair">
+<figcaption>The ZymeSpec editor's Refinement tab for virulent-pair. Stage 4 is checked with strand structure. Its
+admitted outcomes are shown with the words used (with P = aab, R = aba: [P, a, ba] and [P, ab, a]), and the table link
+to <code>parasite</code> holds.</figcaption></figure>
+</section>
+</main>
+</body>
+</html>
