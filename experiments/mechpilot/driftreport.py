@@ -27,12 +27,16 @@ def labelled(top, lab, nw):
         for l, p in lab[s].items():
             for w in range(nw):
                 sh[w][l] += v[w] * p
-    return [dict(c) for c in sh], [sum(v[w] for _, v in top) for w in range(nw)]
+    return [{l: x for l, x in c.items() if x} for c in sh], [sum(v[w] for _, v in top) for w in range(nw)]
 
 
-def compare(D, what):
+SET = (.01, 0, "newly abundant, 1%"), (.03, 0, "newly abundant, 3%"), (.01, 1, "of those at 1%, established")
+LATE = (.1, 0, "new at 10%"), (.25, 0, "new at 25%"), (.5, 0, "new at 50%")       # chosen after seeing the results above
+
+
+def compare(D, what, sets=SET):
     """D: world -> (real shares, {kind: [replicate shares]})."""
-    for th, est, nm in ((.01, 0, "newly abundant, 1%"), (.03, 0, "newly abundant, 3%"), (.01, 1, "of those at 1%, established")):
+    for th, est, nm in sets:
         print(f"\n== {what}, {nm}\nworld | real | viable mean sd range, one-sided p | pure mean")
         dif, C = {"viable": [], "pure": []}, []
         for w, (r, K) in D.items():
@@ -90,6 +94,8 @@ def main():
             a, ca = labelled([(t[1], t[2]) for t in r["top"]], lab, 4)
             K = {}
             for k, v in P.items():
+                if not v:
+                    continue
                 K[k] = []
                 for q in v:
                     b, cb = labelled(q["top"], lab, 3)
@@ -97,8 +103,18 @@ def main():
                     cov[f"labelled part of copiers, {k}"].append(st.mean(cb))
             cov["labelled part of copiers, real"].append(st.mean(ca[1:]))
             L[w] = (a, K)
-    print("worlds", len(M), {k: (round(st.mean(v), 3), "lowest", round(min(v), 3)) for k, v in cov.items()})
+    print("worlds", len(M), {k: (round(st.mean(v), 3), "lowest", round(min(v), 3)) for k, v in cov.items() if v})
     compare(M, "mechanisms")
+    print("\n== how the mix of mechanisms moves (chosen after the results): world | change of shares from 0-500k to 1.5-2M, real, viable mean and range | diversity in 1.5-2M, real, viable mean")
+    tv = lambda x, y: sum(abs(x.get(k, 0) - y.get(k, 0)) for k in set(x) | set(y)) / 2
+    dv = lambda s: 1 - sum(x * x for x in s.values())
+    DV = []
+    for w, (r, K) in M.items():
+        t = [tv(s[0], s[3]) for s in K["viable"]]
+        d = [dv(s[3]) for s in K["viable"]]
+        DV.append(dv(r[3]) - st.mean(d))
+        print(w, f"{tv(r[0], r[3]):.2f}, {st.mean(t):.2f} {min(t):.2f}-{max(t):.2f}{' outside' if not min(t) <= tv(r[0], r[3]) <= max(t) else ''}", f"{dv(r[3]):.2f}, {st.mean(d):.2f}", sep=" | ")
+    print(f"diversity, real - viable {st.mean(DV):+.2f}, sign flips p {flips(DV):.4f}")
     print("\n== handshake (Iapa|pa+aa) in orig I2R2W2F2: world | share 0-500k | highest later, real | five highest of the viable replicates")
     for h in H:
         print(*h, sep=" | ")
@@ -106,8 +122,12 @@ def main():
     for k, (n, e) in sorted(ex.items(), key=lambda x: x[1][1] - x[1][0]):
         if n or e >= .5:
             print(k, n, round(e, 2), sep=" | ")
+    compare(M, "mechanisms, chosen after the results", LATE)
     if LAB:
         compare(L, "ZPA6 labels")
+        compare(L, "ZPA6 labels, chosen after the results", LATE)
+        norm = lambda sh: [{l: x / sum(s.values()) for l, x in s.items()} for s in sh]
+        compare({w: (norm(a), {k: [norm(b) for b in v] for k, v in K.items()}) for w, (a, K) in L.items()}, "ZPA6 labels, shares among labelled copiers")
 
 
 if __name__ == "__main__":

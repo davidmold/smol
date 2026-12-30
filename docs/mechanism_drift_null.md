@@ -96,3 +96,27 @@ David agreed to go on with the I2R1 and I2R2 groups only.
 - **Tests:** per world, the real count against its 20 replicates; over the 12 worlds, sign flips on real minus the mean of the replicates.
   One world per group can't support a test per group.
 - **False positives:** each replicate in turn stands in for the real world against the other 19; about 5% should come out significant.
+
+## Pilot result, drift among working copiers (30 Dec 2026; pure drift still running)
+
+`experiments/mechpilot/driftreport.py`, output in `aida:~/mechpilot/drift/report1.txt`. 12 worlds, 20 replicates each. Totals over the worlds:
+
+| count | real | drift | sign flips p | false positives |
+|---|---|---|---|---|
+| new mechanisms at 1% (main) | 11 | 21.6 | 0.02 | 5.4% |
+| at 3% | 11 | 17.5 | 0.11 | 4.3% |
+| at 1%, established | 7 | 12.8 | 0.07 | 5.5% |
+| ZPA6 labels at 1% | 15 | 52.4 | 0.0005 | 4.8% |
+| *new at 10% / 25% / 50% (chosen after the results)* | 7 / 6 / 6 | 10.1 / 6.2 / 3.5 | 0.19 / 0.93 / 0.23 | 4.9 / 5.0 / 7.0% |
+
+- **The real worlds have fewer new mechanisms than drift, not more** (3 worlds above their drift mean, 8 below, 1 equal). Fits selection
+  among working copiers removing most variants. No single world has more than its replicates at p < 0.05.
+- **ZPA6**: same direction, stronger. Labels cover 78% of copiers in the real worlds and 51% in drift, which should lower the drift
+  count; with shares among labelled copiers it is 17 against 87.5 (its false positives are 8%, so that p is a little too small).
+- **Handshake (positive control)**: 21% and 56% of copiers in the two worlds drawn for having it; the highest of their 40 replicates is 5.4%.
+  Those worlds were chosen for the outcome, so this is not a test by itself; over all 35 surviving orig I2R2 worlds 24 reach 10% by the same measure,
+  against 0 of the 60 replicates of the three pilot worlds.
+- **After the results:** new mechanisms becoming the majority: 6 of 12 worlds against 3.5 expected, not significant. The mix is less diverse in the real worlds
+  (-0.15, p 0.05): they mostly either change completely or hardly at all.
+- **Cost:** 83 core hours for 12 worlds x 20 replicates. All 275 I2R1/I2R2 survivors: about 6.6 days on aida with 20 replicates, 1.7 with 5
+  (more if the worlds passed over here for size are included). Drift sd within a world 1.18, sd of real - drift over worlds 1.05, so 5 replicates lose little.
