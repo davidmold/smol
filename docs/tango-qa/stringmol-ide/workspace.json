@@ -1,0 +1,793 @@
+{
+"built": "2026-12-30",
+"version": "IDE Step 3",
+"libraries": [
+{
+"id": "zymeplan-examples",
+"title": "ZymePlan examples",
+"version": "ZP26",
+"desc": "The 45 plans of the ZymePlan editor's menu: Susan's worked examples, the ZPA designs and the error cases (zymeplan_zp15.py (ZP Step 15)).",
+"files": [
+{
+"path": "plans/copyoff.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "copyoff, Susan's four stages",
+"text": "-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/the-parasite-pair.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "the parasite pair, with its table",
+"text": "-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n\n-- the parasite pair (ZP Step 5 onwards; the tags OYHOB and WWRE are ZymeCode detail, ZP Step 13)\nreplicase ≜ copyoff(A, B)\n\nvirulent ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> B_1.end               %-- Par cuts P16 just past WWRE\n    cleave\n  { A , B_1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    toggle F\n    F -> B_1.end\n    cleave\n  { A , B_1 , B_2 }\n\ntable parasite\n  P16 ⋗ PAR ≜ replicase\n  PAR ⋗ P16 ≜ virulent\nend\n"
+},
+{
+"path": "plans/copyback.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "copyback (copyoff with the strands swapped)",
+"text": "-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n\n-- a definition used with its strands swapped: B copies A\ncopyback(Y, X) ≜ copyoff(X, Y)\n"
+},
+{
+"path": "plans/twocopy.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "twocopy (two copies, and a copy of a copy)",
+"text": "-- twocopy (ZP Step 14; illustrative, not an observed reaction): two copies of B, and a copy of part of the first\ntwocopy ≜\n  { A , B_1+B_2 }\n  { A , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 , B_1^1+B_2^1 }\n⊑\n  { req: B.bind = B_1.start }\n  { A , B_1+B_2 }\n    F -> A.end\n    W -> F\n    toggle R\n  { sem: R @ B.bind }\n    copy to B_2.end            %-- the first copy of B\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    R -> B_1.start\n    copy to B_2.end            %-- the second copy of B, after the first\n  { A+B_1^1+B_2^1+B_1^2+B_2^2 , B_1+B_2 }\n    F -> B_1^2.start\n    cleave                     %-- release the second copy\n  { A+B_1^1+B_2^1 , B_1+B_2 , B_1^2+B_2^2 }\n    W -> B_2.end\n    R -> B_2^1.start\n    copy to B_2^1.end          %-- copy part of the first copy back onto B\n  { A+B_1^1+B_2^1 , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 }\n    F -> B_1^1.start\n    cleave                     %-- release the first copy\n  { A , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 , B_1^1+B_2^1 }\n⊑\n  { req: B.bind = B_1.start }\n  { A , B_1+B_2 }\n    F -> A.end\n    W -> F\n    toggle R\n  { sem: R @ B.bind }\n    copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    toggle F\n    F -> B_1.start\n    R -> F\n    copy to B_2.end\n  { A+B_1^1+B_2^1+B_1^2+B_2^2 , B_1+B_2 }\n    toggle F\n    F -> B_1^2.start\n    cleave\n  { A+B_1^1+B_2^1 , B_1+B_2 , B_1^2+B_2^2 }\n    toggle F\n    F -> B_2.end\n    W -> F\n    toggle F\n    F -> B_2^1.start\n    R -> F\n    copy to B_2^1.end\n  { A+B_1^1+B_2^1 , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 }\n    F -> B_1^1.start\n    cleave\n  { A , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 , B_1^1+B_2^1 }\n"
+},
+{
+"path": "plans/copyall.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "copyall (a bare copy, pointer facts)",
+"text": "-- a bare copy (to the end of R's strand), with pointer facts\ncopyall ≜\n  { A , B }\n  { A , B , B^1 }\n⊑\n  { req: B.bind = B.start }\n  { A , B }\n    F -> A.end\n    W -> F\n    toggle R\n  { sem: R on B }\n  { sem: W on A }\n    copy\n  { A+B^1 , B }\n    F -> B^1.start\n    cleave\n  { A , B , B^1 }\n"
+},
+{
+"path": "plans/recopy.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "recopy (a copy of a copy)",
+"text": "-- a copy of a copy\nrecopy ≜\n  { A , B }\n  { A+B^1 , B+B^{1,1} }\n⊑\n  { A , B }\n    W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n    W -> B.end ; R -> B^1.start ; copy to B^1.end\n  { A+B^1 , B+B^{1,1} }\n⊑\n  { A , B }\n    F -> A.end\n    W -> F\n    toggle F\n    F -> B.start\n    R -> F\n    copy to B.end\n  { A+B^1 , B }\n    F -> B.end\n    W -> F\n    toggle F\n    F -> B^1.start\n    R -> F\n    copy to B^1.end\n  { A+B^1 , B+B^{1,1} }\n"
+},
+{
+"path": "plans/copycut.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "copycut",
+"text": "-- copy B off, then cut B\ncopycut ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    W -> A.end ; R -> B_1.start ; copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    F -> B_1^1.start ; cleave\n  { A , B_1+B_2 , B_1^1+B_2^1 }\n    F -> B_1.end ; cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> A.end\n    W -> F\n    toggle F\n    F -> B_1.start\n    R -> F\n    copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    toggle F\n    F -> B_1^1.start\n    cleave\n  { A , B_1+B_2 , B_1^1+B_2^1 }\n    toggle F\n    F -> B_1.end\n    cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n"
+},
+{
+"path": "plans/park.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "park (pointers and toggles)",
+"text": "-- pointer to pointer, and toggle there and back\npark ≜\n  { A , B }\n    F -> B.end ; R -> F\n  { sem: R @ B.end }\n    F -> A.start ; toggle F\n  { sem: F @ B.end }\n    toggle F\n  { sem: F @ A.start }\n  { A , B }\n⊑\n  { A , B }\n    toggle F\n    F -> B.end\n    R -> F\n  { sem: R @ B.end }\n    toggle F\n    F -> A.start\n    toggle F\n  { sem: F @ B.end }\n    toggle F\n  { sem: F @ A.start }\n  { A , B }\n"
+},
+{
+"path": "plans/all-the-worked-examples.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "all the worked examples (11 chains)",
+"text": "-- ZymePlan ZP Step 15 (Susan Stepney, 28 Dec 2026; exploratory). The worked examples in the frozen ZP15 syntax.\n-- Made by zp15_make.py from zp15_examples_src.txt, which adds, to each chain whose final stage has magic moves,\n-- a last stage with them lowered by the ZP15 interpreter.\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n\n-- the parasite pair (ZP Step 5 onwards; the tags OYHOB and WWRE are ZymeCode detail, ZP Step 13)\nreplicase ≜ copyoff(A, B)\n\nvirulent ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> B_1.end               %-- Par cuts P16 just past WWRE\n    cleave\n  { A , B_1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    toggle F\n    F -> B_1.end\n    cleave\n  { A , B_1 , B_2 }\n\ntable parasite\n  P16 ⋗ PAR ≜ replicase\n  PAR ⋗ P16 ≜ virulent\nend\n\n-- a definition used with its strands swapped: B copies A\ncopyback(Y, X) ≜ copyoff(X, Y)\n\n-- twocopy (ZP Step 14; illustrative, not an observed reaction): two copies of B, and a copy of part of the first\ntwocopy ≜\n  { A , B_1+B_2 }\n  { A , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 , B_1^1+B_2^1 }\n⊑\n  { req: B.bind = B_1.start }\n  { A , B_1+B_2 }\n    F -> A.end\n    W -> F\n    toggle R\n  { sem: R @ B.bind }\n    copy to B_2.end            %-- the first copy of B\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    R -> B_1.start\n    copy to B_2.end            %-- the second copy of B, after the first\n  { A+B_1^1+B_2^1+B_1^2+B_2^2 , B_1+B_2 }\n    F -> B_1^2.start\n    cleave                     %-- release the second copy\n  { A+B_1^1+B_2^1 , B_1+B_2 , B_1^2+B_2^2 }\n    W -> B_2.end\n    R -> B_2^1.start\n    copy to B_2^1.end          %-- copy part of the first copy back onto B\n  { A+B_1^1+B_2^1 , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 }\n    F -> B_1^1.start\n    cleave                     %-- release the first copy\n  { A , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 , B_1^1+B_2^1 }\n⊑\n  { req: B.bind = B_1.start }\n  { A , B_1+B_2 }\n    F -> A.end\n    W -> F\n    toggle R\n  { sem: R @ B.bind }\n    copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    toggle F\n    F -> B_1.start\n    R -> F\n    copy to B_2.end\n  { A+B_1^1+B_2^1+B_1^2+B_2^2 , B_1+B_2 }\n    toggle F\n    F -> B_1^2.start\n    cleave\n  { A+B_1^1+B_2^1 , B_1+B_2 , B_1^2+B_2^2 }\n    toggle F\n    F -> B_2.end\n    W -> F\n    toggle F\n    F -> B_2^1.start\n    R -> F\n    copy to B_2^1.end\n  { A+B_1^1+B_2^1 , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 }\n    F -> B_1^1.start\n    cleave\n  { A , B_1+B_2+B_2^{1,1} , B_1^2+B_2^2 , B_1^1+B_2^1 }\n\n-- a bare copy (to the end of R's strand), with pointer facts\ncopyall ≜\n  { A , B }\n  { A , B , B^1 }\n⊑\n  { req: B.bind = B.start }\n  { A , B }\n    F -> A.end\n    W -> F\n    toggle R\n  { sem: R on B }\n  { sem: W on A }\n    copy\n  { A+B^1 , B }\n    F -> B^1.start\n    cleave\n  { A , B , B^1 }\n\n-- a copy of a copy\nrecopy ≜\n  { A , B }\n  { A+B^1 , B+B^{1,1} }\n⊑\n  { A , B }\n    W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n    W -> B.end ; R -> B^1.start ; copy to B^1.end\n  { A+B^1 , B+B^{1,1} }\n⊑\n  { A , B }\n    F -> A.end\n    W -> F\n    toggle F\n    F -> B.start\n    R -> F\n    copy to B.end\n  { A+B^1 , B }\n    F -> B.end\n    W -> F\n    toggle F\n    F -> B^1.start\n    R -> F\n    copy to B^1.end\n  { A+B^1 , B+B^{1,1} }\n\n-- copy B off, then cut B\ncopycut ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    W -> A.end ; R -> B_1.start ; copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    F -> B_1^1.start ; cleave\n  { A , B_1+B_2 , B_1^1+B_2^1 }\n    F -> B_1.end ; cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> A.end\n    W -> F\n    toggle F\n    F -> B_1.start\n    R -> F\n    copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    toggle F\n    F -> B_1^1.start\n    cleave\n  { A , B_1+B_2 , B_1^1+B_2^1 }\n    toggle F\n    F -> B_1.end\n    cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n\n-- pointer to pointer, and toggle there and back\npark ≜\n  { A , B }\n    F -> B.end ; R -> F\n  { sem: R @ B.end }\n    F -> A.start ; toggle F\n  { sem: F @ B.end }\n    toggle F\n  { sem: F @ A.start }\n  { A , B }\n⊑\n  { A , B }\n    toggle F\n    F -> B.end\n    R -> F\n  { sem: R @ B.end }\n    toggle F\n    F -> A.start\n    toggle F\n  { sem: F @ B.end }\n    toggle F\n  { sem: F @ A.start }\n  { A , B }\n"
+},
+{
+"path": "plans/founder.zplan",
+"kind": "zplan",
+"group": "worked examples",
+"title": "founder: copies another molecule of its kind (ZP Step 24)",
+"text": "-- founder (ZP Step 24; Susan Stepney, 28 Dec 2026; exploratory): a molecule that copies itself the way the Tango\n-- founders do. A founder does not copy its own strand: it binds a second molecule of its own kind and copies that\n-- one, so the product is a new founder. In the table, FND ⋗ FND says the two strands are the same molecule.\nfounder ≜\n  { A , B }                    %-- A executes; B is another copy of the same molecule\n  { A , B , B^1 }              %-- A and B unchanged; the product is a copy of B, a new founder\n⊑\n  { A , B }\n  { A+B^1 , B }                %-- design: copy B onto the end of A\n  { A , B , B^1 }\n⊑\n  { req: B.bind = B.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { A , B }\n    F -> A.end                 %-- a search: the end of A\n    W -> F                     %-- W writes after A\n    toggle R                   %-- R to where it last was on B: B.bind\n  { sem: R @ B.bind }\n    copy                       %-- all of B\n  { A+B^1 , B }\n    F -> B^1.start             %-- where to cleave\n    cleave                     %-- release the new founder\n  { A , B , B^1 }\n\ntable founders\n  FND ⋗ FND ≜ founder\nend\n"
+},
+{
+"path": "plans/regrow.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "regrow",
+"text": "-- regrow: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nregrow(Y, X) ≜\n  { Y , X_1+X_2+X_3 }\n  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }\n⊑\n  { Y , X_1+X_2+X_3 }\n    W -> Y.end\n    R -> X_1.start\n    copy to X_1.end\n  { Y+X_1^1 , X_1+X_2+X_3 }\n    W -> X_3.start\n    R -> Y.start\n    copy to X_1^1.end\n  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }\n    F -> X_2.end\n    cleave\n  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }\n⊑\n  { Y , X_1+X_2+X_3 }\n    F -> Y.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y+X_1^1 , X_1+X_2+X_3 }\n    F -> X_3.start\n    W -> F\n    toggle F\n    F -> Y.start\n    R -> F\n    copy to X_1^1.end\n  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }\n    toggle F\n    F -> X_2.end\n    cleave\n  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }\n"
+},
+{
+"path": "plans/shedover.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "shedover",
+"text": "-- shedover: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nshedover(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X }\n  { Y_1 , X , X^1+Y_3 }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    W -> Y_2.start\n    R -> X.start\n    copy to X.end\n  { Y_1+X^1+Y_3 , X }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , X^1+Y_3 }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    F -> Y_2.start\n    W -> F\n    toggle F\n    F -> X.start\n    R -> F\n    copy to X.end\n  { Y_1+X^1+Y_3 , X }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , X^1+Y_3 }\n"
+},
+{
+"path": "plans/autocopyoff-run.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "autocopyoff-run",
+"text": "-- autocopyoff-run: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nautocopyoff-run(Y, X) ≜\n  { Y_1+Y_2 , X }\n  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }\n⊑\n  { Y_1+Y_2 , X }\n    W -> Y_2.end\n    R -> Y_1.start\n    copy to Y_2.end\n  { Y_1+Y_2+Y_1^1+Y_2^1 , X }\n    copy to Y_1^1.end\n  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }\n    F -> Y_1^1.start\n    cleave\n  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_2.end\n    W -> F\n    F -> Y_1.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2+Y_1^1+Y_2^1 , X }\n    copy to Y_1^1.end\n  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }\n    F -> Y_1^1.start\n    cleave\n  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }\n"
+},
+{
+"path": "plans/retail.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "retail",
+"text": "-- retail: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nretail(Y, X) ≜\n  { Y , X_1+X_2 }\n  { Y , X_1+Y^1 , X_2 }\n⊑\n  { Y , X_1+X_2 }\n    F -> X_1.end\n    cleave\n  { Y , X_1 , X_2 }\n    W -> X_1.end\n    R -> Y.start\n    copy to Y.end\n  { Y , X_1+Y^1 , X_2 }\n⊑\n  { Y , X_1+X_2 }\n    toggle F\n    F -> X_1.end\n    cleave\n  { Y , X_1 , X_2 }\n    F -> X_1.end\n    W -> F\n    toggle F\n    F -> Y.start\n    R -> F\n    copy to Y.end\n  { Y , X_1+Y^1 , X_2 }\n"
+},
+{
+"path": "plans/regrow-over-onto.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "regrow-over-onto",
+"text": "-- regrow-over-onto: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nregrow-over-onto(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n    W -> Y_3.start\n    R -> X_1.start\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2 }\n    W -> X_2.end\n    R -> Y_1.end\n    copy to X_1^1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n    F -> Y_3.start\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2 }\n    F -> X_2.end\n    W -> F\n    toggle F\n    F -> Y_1.end\n    R -> F\n    copy to X_1^1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }\n    toggle F\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n"
+},
+{
+"path": "plans/release.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "release",
+"text": "release(Y, X) ≜\n  { Y_1+Y_2 , X }\n  { Y_1 , X , Y_2 }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_1.start\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2 }\n"
+},
+{
+"path": "plans/graft.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "graft",
+"text": "-- graft: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\ngraft(Y, X) ≜\n  { Y , X_1+X_2 }\n  { Y+X_1^1 , X_1+X_2 , X_2^1 }\n⊑\n  { Y , X_1+X_2 }\n    W -> Y.end\n    R -> X_1.start\n    copy to X_2.end\n  { Y+X_1^1+X_2^1 , X_1+X_2 }\n    F -> X_2^1.start\n    cleave\n  { Y+X_1^1 , X_1+X_2 , X_2^1 }\n⊑\n  { Y , X_1+X_2 }\n    F -> Y.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_2.end\n  { Y+X_1^1+X_2^1 , X_1+X_2 }\n    toggle F\n    F -> X_2^1.start\n    cleave\n  { Y+X_1^1 , X_1+X_2 , X_2^1 }\n"
+},
+{
+"path": "plans/pinch.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "pinch",
+"text": "-- pinch: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\npinch(Y, X) ≜\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n  { Y_1+X_2^1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n⊑\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n    W -> Y_2.end\n    R -> X_1.start\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n    W -> Y_1.end\n    R -> X_2.start\n    copy to X_2.end\n  { Y_1+X_2^1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n⊑\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n    F -> Y_2.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { Y_1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n    F -> Y_1.end\n    W -> F\n    toggle F\n    F -> X_2.start\n    R -> F\n    copy to X_2.end\n  { Y_1+X_2^1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n"
+},
+{
+"path": "plans/spit2.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "spit2",
+"text": "-- spit2: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nspit2(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n  { Y_1+Y_2+Y_3 , X_1+X_2 , X_1^1+Y_2^1 }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n    W -> Y_3.end\n    R -> X_1.start\n    copy to X_1.end\n  { Y_1+Y_2+Y_3+X_1^1 , X_1+X_2 }\n    R -> Y_2.start\n    copy to Y_2.end\n  { Y_1+Y_2+Y_3+X_1^1+Y_2^1 , X_1+X_2 }\n    F -> X_1^1.start\n    cleave\n  { Y_1+Y_2+Y_3 , X_1+X_2 , X_1^1+Y_2^1 }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n    F -> Y_3.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y_1+Y_2+Y_3+X_1^1 , X_1+X_2 }\n    toggle F\n    F -> Y_2.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2+Y_3+X_1^1+Y_2^1 , X_1+X_2 }\n    F -> X_1^1.start\n    cleave\n  { Y_1+Y_2+Y_3 , X_1+X_2 , X_1^1+Y_2^1 }\n"
+},
+{
+"path": "plans/shed-regrow.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "shed-regrow",
+"text": "-- shed-regrow: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nshed-regrow(Y, X) ≜\n  { Y_1+Y_2 , X }\n  { Y_1+Y_1^1 , X , Y_2 }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2 }\n    W -> Y_1.end\n    R -> Y_1.start\n    copy to Y_1.end\n  { Y_1+Y_1^1 , X , Y_2 }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2 }\n    F -> Y_1.end\n    W -> F\n    F -> Y_1.start\n    R -> F\n    copy to Y_1.end\n  { Y_1+Y_1^1 , X , Y_2 }\n"
+},
+{
+"path": "plans/all-30-zpa-designs.zplan",
+"kind": "zplan",
+"group": "ZPA designs",
+"title": "all 30 ZPA designs",
+"text": "-- ZymePlan ZP Step 15 (Susan Stepney, 28 Dec 2026; exploratory). The 30 ZPA designs in the frozen ZP15\n-- syntax: stage 1 the specification, stage 2 the design, stage 3 (where needed) the design with its\n-- magic moves lowered (R and W moved only to F; F placed by a search on its own strand). Written by\n-- zp15_make.py; checked by zymeplan_zp15.py.\n\n-- copyoff: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\ncopyoff(Y, X) ≜\n  { Y , X }\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end\n    R -> X.start\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    F -> Y.end\n    W -> F\n    toggle F\n    F -> X.start\n    R -> F\n    copy to X.end\n  { Y+X^1 , X }\n    toggle F\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n\n-- shed: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nshed(Y, X) ≜\n  { Y_1+Y_2 , X }\n  { Y_1 , X , Y_2+X^1 }\n⊑\n  { Y_1+Y_2 , X }\n    W -> Y_2.end\n    R -> X.start\n    copy to X.end\n  { Y_1+Y_2+X^1 , X }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2+X^1 }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_2.end\n    W -> F\n    toggle F\n    F -> X.start\n    R -> F\n    copy to X.end\n  { Y_1+Y_2+X^1 , X }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2+X^1 }\n\n-- shedpart: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nshedpart(Y, X) ≜\n  { Y_1+Y_2 , X_1+X_2 }\n  { Y_1 , X_1+X_2 , Y_2+X_2^1 }\n⊑\n  { Y_1+Y_2 , X_1+X_2 }\n    W -> Y_2.end\n    R -> X_2.start\n    copy to X_2.end\n  { Y_1+Y_2+X_2^1 , X_1+X_2 }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X_1+X_2 , Y_2+X_2^1 }\n⊑\n  { Y_1+Y_2 , X_1+X_2 }\n    F -> Y_2.end\n    W -> F\n    toggle F\n    F -> X_2.start\n    R -> F\n    copy to X_2.end\n  { Y_1+Y_2+X_2^1 , X_1+X_2 }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { Y_1 , X_1+X_2 , Y_2+X_2^1 }\n\n-- shedall: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nshedall(Y, X) ≜\n  { Y , X }\n  { ⊥ , X , Y+X^1 }\n⊑\n  { Y , X }\n    W -> Y.end\n    R -> X.start\n    copy to X.end\n  { Y+X^1 , X }\n    F -> Y.start\n    cleave\n  { ⊥ , X , Y+X^1 }\n⊑\n  { Y , X }\n    F -> Y.end\n    W -> F\n    toggle F\n    F -> X.start\n    R -> F\n    copy to X.end\n  { Y+X^1 , X }\n    toggle F\n    F -> Y.start\n    cleave\n  { ⊥ , X , Y+X^1 }\n\n-- retail: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nretail(Y, X) ≜\n  { Y , X_1+X_2 }\n  { Y , X_1+Y^1 , X_2 }\n⊑\n  { Y , X_1+X_2 }\n    F -> X_1.end\n    cleave\n  { Y , X_1 , X_2 }\n    W -> X_1.end\n    R -> Y.start\n    copy to Y.end\n  { Y , X_1+Y^1 , X_2 }\n⊑\n  { Y , X_1+X_2 }\n    toggle F\n    F -> X_1.end\n    cleave\n  { Y , X_1 , X_2 }\n    F -> X_1.end\n    W -> F\n    toggle F\n    F -> Y.start\n    R -> F\n    copy to Y.end\n  { Y , X_1+Y^1 , X_2 }\n\n-- retailpart: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nretailpart(Y, X) ≜\n  { Y_1+Y_2 , X_1+X_2 }\n  { Y_1+Y_2 , X_1+Y_2^1 , X_2 }\n⊑\n  { Y_1+Y_2 , X_1+X_2 }\n    F -> X_1.end\n    cleave\n  { Y_1+Y_2 , X_1 , X_2 }\n    W -> X_1.end\n    R -> Y_2.start\n    copy to Y_2.end\n  { Y_1+Y_2 , X_1+Y_2^1 , X_2 }\n⊑\n  { Y_1+Y_2 , X_1+X_2 }\n    toggle F\n    F -> X_1.end\n    cleave\n  { Y_1+Y_2 , X_1 , X_2 }\n    F -> X_1.end\n    W -> F\n    toggle F\n    F -> Y_2.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2 , X_1+Y_2^1 , X_2 }\n\n-- retail2: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nretail2(Y, X) ≜\n  { Y , X_1+X_2 }\n  { Y , X_1 , X_2 , Y^1 }\n⊑\n  { Y , X_1+X_2 }\n    F -> X_1.end\n    cleave\n  { Y , X_1 , X_2 }\n    W -> X_1.end\n    R -> Y.start\n    copy to Y.end\n  { Y , X_1+Y^1 , X_2 }\n    F -> X_1.end\n    cleave\n  { Y , X_1 , X_2 , Y^1 }\n⊑\n  { Y , X_1+X_2 }\n    toggle F\n    F -> X_1.end\n    cleave\n  { Y , X_1 , X_2 }\n    F -> X_1.end\n    W -> F\n    toggle F\n    F -> Y.start\n    R -> F\n    copy to Y.end\n  { Y , X_1+Y^1 , X_2 }\n    toggle F\n    F -> X_1.end\n    cleave\n  { Y , X_1 , X_2 , Y^1 }\n\n-- retailpart2: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nretailpart2(Y, X) ≜\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n  { Y_1+Y_2 , X_1 , X_3 , X_2+Y_2^1 }\n⊑\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2 , X_1+X_2 , X_3 }\n    W -> X_2.end\n    R -> Y_2.start\n    copy to Y_2.end\n  { Y_1+Y_2 , X_1+X_2+Y_2^1 , X_3 }\n    F -> X_1.end\n    cleave\n  { Y_1+Y_2 , X_1 , X_3 , X_2+Y_2^1 }\n⊑\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n    toggle F\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2 , X_1+X_2 , X_3 }\n    F -> X_2.end\n    W -> F\n    toggle F\n    F -> Y_2.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2 , X_1+X_2+Y_2^1 , X_3 }\n    toggle F\n    F -> X_1.end\n    cleave\n  { Y_1+Y_2 , X_1 , X_3 , X_2+Y_2^1 }\n\n-- regrow: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nregrow(Y, X) ≜\n  { Y , X_1+X_2+X_3 }\n  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }\n⊑\n  { Y , X_1+X_2+X_3 }\n    W -> Y.end\n    R -> X_1.start\n    copy to X_1.end\n  { Y+X_1^1 , X_1+X_2+X_3 }\n    W -> X_3.start\n    R -> Y.start\n    copy to X_1^1.end\n  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }\n    F -> X_2.end\n    cleave\n  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }\n⊑\n  { Y , X_1+X_2+X_3 }\n    F -> Y.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y+X_1^1 , X_1+X_2+X_3 }\n    F -> X_3.start\n    W -> F\n    toggle F\n    F -> Y.start\n    R -> F\n    copy to X_1^1.end\n  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }\n    toggle F\n    F -> X_2.end\n    cleave\n  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }\n\n-- regrow-onto: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nregrow-onto(Y, X) ≜\n  { Y , X_1+X_2 }\n  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }\n⊑\n  { Y , X_1+X_2 }\n    W -> Y.end\n    R -> X_1.start\n    copy to X_1.end\n  { Y+X_1^1 , X_1+X_2 }\n    W -> X_2.end\n    R -> Y.start\n    copy to X_1^1.end\n  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }\n    F -> X_2.end\n    cleave\n  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }\n⊑\n  { Y , X_1+X_2 }\n    F -> Y.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y+X_1^1 , X_1+X_2 }\n    F -> X_2.end\n    W -> F\n    toggle F\n    F -> Y.start\n    R -> F\n    copy to X_1^1.end\n  { Y+X_1^1 , X_1+X_2+Y^1+X_1^{1,1} }\n    toggle F\n    F -> X_2.end\n    cleave\n  { Y+X_1^1 , X_1+X_2 , Y^1+X_1^{1,1} }\n\n-- regrow-from: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nregrow-from(Y, X) ≜\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n    W -> Y_2.end\n    R -> X_1.start\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }\n    W -> X_3.start\n    R -> Y_1.end\n    copy to X_1^1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n    F -> Y_2.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }\n    F -> X_3.start\n    W -> F\n    toggle F\n    F -> Y_1.end\n    R -> F\n    copy to X_1^1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }\n    toggle F\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n\n-- regrow-over: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nregrow-over(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X_1+X_2+X_3 }\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2+X_3 }\n    W -> Y_3.start\n    R -> X_1.start\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }\n    W -> X_3.start\n    R -> Y_1.end\n    copy to X_1^1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2+X_3 }\n    F -> Y_3.start\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }\n    F -> X_3.start\n    W -> F\n    toggle F\n    F -> Y_1.end\n    R -> F\n    copy to X_1^1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }\n    toggle F\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n\ninert ≜\n  { A , B }\n  { A , B }\n⊑\n  { A , B }\n    skip\n  { A , B }\n\n-- copyoffpart: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\ncopyoffpart(Y, X) ≜\n  { Y , X_1+X_2+X_3 }\n  { Y , X_1+X_2+X_3 , X_2^1 }\n⊑\n  { Y , X_1+X_2+X_3 }\n    W -> Y.end\n    R -> X_2.start\n    copy to X_2.end\n  { Y+X_2^1 , X_1+X_2+X_3 }\n    F -> X_2^1.start\n    cleave\n  { Y , X_1+X_2+X_3 , X_2^1 }\n⊑\n  { Y , X_1+X_2+X_3 }\n    F -> Y.end\n    W -> F\n    toggle F\n    F -> X_2.start\n    R -> F\n    copy to X_2.end\n  { Y+X_2^1 , X_1+X_2+X_3 }\n    toggle F\n    F -> X_2^1.start\n    cleave\n  { Y , X_1+X_2+X_3 , X_2^1 }\n\n-- graft: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\ngraft(Y, X) ≜\n  { Y , X_1+X_2 }\n  { Y+X_1^1 , X_1+X_2 , X_2^1 }\n⊑\n  { Y , X_1+X_2 }\n    W -> Y.end\n    R -> X_1.start\n    copy to X_2.end\n  { Y+X_1^1+X_2^1 , X_1+X_2 }\n    F -> X_2^1.start\n    cleave\n  { Y+X_1^1 , X_1+X_2 , X_2^1 }\n⊑\n  { Y , X_1+X_2 }\n    F -> Y.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_2.end\n  { Y+X_1^1+X_2^1 , X_1+X_2 }\n    toggle F\n    F -> X_2^1.start\n    cleave\n  { Y+X_1^1 , X_1+X_2 , X_2^1 }\n\n-- spit2: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nspit2(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n  { Y_1+Y_2+Y_3 , X_1+X_2 , X_1^1+Y_2^1 }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n    W -> Y_3.end\n    R -> X_1.start\n    copy to X_1.end\n  { Y_1+Y_2+Y_3+X_1^1 , X_1+X_2 }\n    R -> Y_2.start\n    copy to Y_2.end\n  { Y_1+Y_2+Y_3+X_1^1+Y_2^1 , X_1+X_2 }\n    F -> X_1^1.start\n    cleave\n  { Y_1+Y_2+Y_3 , X_1+X_2 , X_1^1+Y_2^1 }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n    F -> Y_3.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y_1+Y_2+Y_3+X_1^1 , X_1+X_2 }\n    toggle F\n    F -> Y_2.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2+Y_3+X_1^1+Y_2^1 , X_1+X_2 }\n    F -> X_1^1.start\n    cleave\n  { Y_1+Y_2+Y_3 , X_1+X_2 , X_1^1+Y_2^1 }\n\n-- shedover: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nshedover(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X }\n  { Y_1 , X , X^1+Y_3 }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    W -> Y_2.start\n    R -> X.start\n    copy to X.end\n  { Y_1+X^1+Y_3 , X }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , X^1+Y_3 }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    F -> Y_2.start\n    W -> F\n    toggle F\n    F -> X.start\n    R -> F\n    copy to X.end\n  { Y_1+X^1+Y_3 , X }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , X^1+Y_3 }\n\n-- pinch: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\npinch(Y, X) ≜\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n  { Y_1+X_2^1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n⊑\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n    W -> Y_2.end\n    R -> X_1.start\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n    W -> Y_1.end\n    R -> X_2.start\n    copy to X_2.end\n  { Y_1+X_2^1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n⊑\n  { Y_1+Y_2 , X_1+X_2+X_3 }\n    F -> Y_2.end\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+X_3 }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { Y_1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n    F -> Y_1.end\n    W -> F\n    toggle F\n    F -> X_2.start\n    R -> F\n    copy to X_2.end\n  { Y_1+X_2^1 , X_1+X_2+X_3 , Y_2+X_1^1 }\n\n-- donateshed: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\ndonateshed(Y, X) ≜\n  { Y_1+Y_2 , X }\n  { Y_1 , X+Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { Y_1+Y_2 , X }\n    W -> X.end\n    R -> Y_1.start\n    copy to Y_2.end\n  { Y_1+Y_2 , X+Y_1^1+Y_2^1 }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X+Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { Y_1+Y_2 , X }\n    toggle F\n    F -> X.end\n    W -> F\n    toggle F\n    F -> Y_1.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2 , X+Y_1^1+Y_2^1 }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X+Y_1^1+Y_2^1 , Y_2 }\n\n-- regrow-over-onto: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nregrow-over-onto(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n    W -> Y_3.start\n    R -> X_1.start\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2 }\n    W -> X_2.end\n    R -> Y_1.end\n    copy to X_1^1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2+Y_3 , X_1+X_2 }\n    F -> Y_3.start\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2 }\n    F -> X_2.end\n    W -> F\n    toggle F\n    F -> Y_1.end\n    R -> F\n    copy to X_1^1.end\n  { Y_1+Y_2+X_1^1 , X_1+X_2+Y_2^1+X_1^{1,1} }\n    toggle F\n    F -> X_2.end\n    cleave\n  { Y_1+Y_2+X_1^1 , X_1+X_2 , Y_2^1+X_1^{1,1} }\n\n-- regrow-all: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nregrow-all(Y, X) ≜\n  { Y_1+Y_2 , X_1+X_2 }\n  { Y_1+X_1^1 , ⊥ , X_1+X_2+Y_1^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2 , X_1+X_2 }\n    W -> Y_2.start\n    R -> X_1.start\n    copy to X_1.end\n  { Y_1+X_1^1 , X_1+X_2 }\n    W -> X_2.end\n    R -> Y_1.start\n    copy to X_1^1.end\n  { Y_1+X_1^1 , X_1+X_2+Y_1^1+X_1^{1,1} }\n    F -> X_1.start\n    cleave\n  { Y_1+X_1^1 , ⊥ , X_1+X_2+Y_1^1+X_1^{1,1} }\n⊑\n  { Y_1+Y_2 , X_1+X_2 }\n    F -> Y_2.start\n    W -> F\n    toggle F\n    F -> X_1.start\n    R -> F\n    copy to X_1.end\n  { Y_1+X_1^1 , X_1+X_2 }\n    F -> X_2.end\n    W -> F\n    toggle F\n    F -> Y_1.start\n    R -> F\n    copy to X_1^1.end\n  { Y_1+X_1^1 , X_1+X_2+Y_1^1+X_1^{1,1} }\n    toggle F\n    F -> X_1.start\n    cleave\n  { Y_1+X_1^1 , ⊥ , X_1+X_2+Y_1^1+X_1^{1,1} }\n\nrelease(Y, X) ≜\n  { Y_1+Y_2 , X }\n  { Y_1 , X , Y_2 }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_1.start\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2 }\n\nreleaseall(Y, X) ≜\n  { Y , X }\n  { ⊥ , X , Y }\n⊑\n  { Y , X }\n    F -> Y.start\n    cleave\n  { ⊥ , X , Y }\n\n-- autocopyoff: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nautocopyoff(Y, X) ≜\n  { Y , X }\n  { Y , X , Y^1 }\n⊑\n  { Y , X }\n    W -> Y.end\n    R -> Y.start\n    copy to Y.end\n  { Y+Y^1 , X }\n    F -> Y^1.start\n    cleave\n  { Y , X , Y^1 }\n⊑\n  { Y , X }\n    F -> Y.end\n    W -> F\n    F -> Y.start\n    R -> F\n    copy to Y.end\n  { Y+Y^1 , X }\n    F -> Y^1.start\n    cleave\n  { Y , X , Y^1 }\n\n-- autocopyoffpart: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nautocopyoffpart(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X }\n  { Y_1+Y_2+Y_3 , X , Y_2^1 }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    W -> Y_3.end\n    R -> Y_2.start\n    copy to Y_2.end\n  { Y_1+Y_2+Y_3+Y_2^1 , X }\n    F -> Y_2^1.start\n    cleave\n  { Y_1+Y_2+Y_3 , X , Y_2^1 }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    F -> Y_3.end\n    W -> F\n    F -> Y_2.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2+Y_3+Y_2^1 , X }\n    F -> Y_2^1.start\n    cleave\n  { Y_1+Y_2+Y_3 , X , Y_2^1 }\n\n-- autocopyoff-run: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nautocopyoff-run(Y, X) ≜\n  { Y_1+Y_2 , X }\n  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }\n⊑\n  { Y_1+Y_2 , X }\n    W -> Y_2.end\n    R -> Y_1.start\n    copy to Y_2.end\n  { Y_1+Y_2+Y_1^1+Y_2^1 , X }\n    copy to Y_1^1.end\n  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }\n    F -> Y_1^1.start\n    cleave\n  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_2.end\n    W -> F\n    F -> Y_1.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2+Y_1^1+Y_2^1 , X }\n    copy to Y_1^1.end\n  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }\n    F -> Y_1^1.start\n    cleave\n  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }\n\n-- autocopyoff-over: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nautocopyoff-over(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X }\n  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    W -> Y_3.start\n    R -> Y_1.start\n    copy to Y_2.end\n  { Y_1+Y_2+Y_1^1+Y_2^1 , X }\n    copy to Y_1^1.end\n  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }\n    F -> Y_1^1.start\n    cleave\n  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    F -> Y_3.start\n    W -> F\n    F -> Y_1.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2+Y_1^1+Y_2^1 , X }\n    copy to Y_1^1.end\n  { Y_1+Y_2+Y_1^1+Y_2^1+Y_1^{1,1} , X }\n    F -> Y_1^1.start\n    cleave\n  { Y_1+Y_2 , X , Y_1^1+Y_2^1+Y_1^{1,1} }\n\n-- autocopyoff-shed: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nautocopyoff-shed(Y, X) ≜\n  { Y_1+Y_2 , X }\n  { Y_1 , X , Y_2+Y_1^1+Y_2^1 }\n⊑\n  { Y_1+Y_2 , X }\n    W -> Y_2.end\n    R -> Y_1.start\n    copy to Y_2.end\n  { Y_1+Y_2+Y_1^1+Y_2^1 , X }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2+Y_1^1+Y_2^1 }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_2.end\n    W -> F\n    F -> Y_1.start\n    R -> F\n    copy to Y_2.end\n  { Y_1+Y_2+Y_1^1+Y_2^1 , X }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2+Y_1^1+Y_2^1 }\n\n-- shed-regrow: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nshed-regrow(Y, X) ≜\n  { Y_1+Y_2 , X }\n  { Y_1+Y_1^1 , X , Y_2 }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2 }\n    W -> Y_1.end\n    R -> Y_1.start\n    copy to Y_1.end\n  { Y_1+Y_1^1 , X , Y_2 }\n⊑\n  { Y_1+Y_2 , X }\n    F -> Y_1.end\n    cleave\n  { Y_1 , X , Y_2 }\n    F -> Y_1.end\n    W -> F\n    F -> Y_1.start\n    R -> F\n    copy to Y_1.end\n  { Y_1+Y_1^1 , X , Y_2 }\n\n-- shedover-keep: from the ZPA designs (ZP Step 12 recast); stage 3 is stage 2 lowered by the ZP15 interpreter\nshedover-keep(Y, X) ≜\n  { Y_1+Y_2+Y_3 , X }\n  { Y_1+X^1 , X , Y_3 }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    W -> Y_2.start\n    R -> X.start\n    copy to X.end\n  { Y_1+X^1+Y_3 , X }\n    F -> X^1.end\n    cleave\n  { Y_1+X^1 , X , Y_3 }\n⊑\n  { Y_1+Y_2+Y_3 , X }\n    F -> Y_2.start\n    W -> F\n    toggle F\n    F -> X.start\n    R -> F\n    copy to X.end\n  { Y_1+X^1+Y_3 , X }\n    toggle F\n    F -> X^1.end\n    cleave\n  { Y_1+X^1 , X , Y_3 }\n"
+},
+{
+"path": "plans/syntax-an-sstr-line-without-its-closing-brace.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "syntax: an SStr line without its closing brace",
+"text": "%-- syntax: an SStr line without its closing brace\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/syntax-a-misspelt-arrow.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "syntax: a misspelt arrow",
+"text": "%-- syntax: a misspelt arrow\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R => X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/syntax-an-unknown-step.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "syntax: an unknown step",
+"text": "%-- syntax: an unknown step\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy upto X.end            %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/syntax-a-fact-without-sem-or-req.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "syntax: a fact without sem: or req:",
+"text": "%-- syntax: a fact without sem: or req:\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/static-a-copy-in-the-initial-line.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "static: a copy in the initial line",
+"text": "%-- static: a copy in the initial line\n\n-- a bare copy (to the end of R's strand), with pointer facts\ncopyall ≜\n  { A , B^1 }\n  { A , B , B^1 }\n⊑\n  { req: B.bind = B.start }\n  { A , B }\n    F -> A.end\n    W -> F\n    toggle R\n  { sem: R on B }\n  { sem: W on A }\n    copy\n  { A+B^1 , B }\n    F -> B^1.start\n    cleave\n  { A , B , B^1 }\n"
+},
+{
+"path": "plans/static-a-copy-not-followed-by-an-sstr-line.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "static: a copy not followed by an SStr line",
+"text": "%-- static: a copy not followed by an SStr line\n\n-- copy B off, then cut B\ncopycut ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    W -> A.end ; R -> B_1.start ; copy to B_2.end\n    F -> B_1^1.start ; cleave\n  { A , B_1+B_2 , B_1^1+B_2^1 }\n    F -> B_1.end ; cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> A.end\n    W -> F\n    toggle F\n    F -> B_1.start\n    R -> F\n    copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    toggle F\n    F -> B_1^1.start\n    cleave\n  { A , B_1+B_2 , B_1^1+B_2^1 }\n    toggle F\n    F -> B_1.end\n    cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n"
+},
+{
+"path": "plans/static-an-index-on-an-undivided-strand.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "static: an index on an undivided strand",
+"text": "%-- static: an index on an undivided strand\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X_1^1.start           %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/static-an-atom-the-initial-line-does-not-have.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "static: an atom the initial line does not have",
+"text": "%-- static: an atom the initial line does not have\n\nvirulent ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> B_3.end               %-- Par cuts P16 just past WWRE\n    cleave\n  { A , B_1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    toggle F\n    F -> B_1.end\n    cleave\n  { A , B_1 , B_2 }\n"
+},
+{
+"path": "plans/static-a-use-of-an-undefined-plan.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "static: a use of an undefined plan",
+"text": "%-- static: a use of an undefined plan\n\n-- the parasite pair (ZP Step 5 onwards; the tags OYHOB and WWRE are ZymeCode detail, ZP Step 13)\nreplicase ≜ copyof(A, B)\n"
+},
+{
+"path": "plans/static-a-use-with-the-wrong-number-of-arguments.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "static: a use with the wrong number of arguments",
+"text": "%-- static: a use with the wrong number of arguments\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n\n-- a definition used with its strands swapped: B copies A\ncopyback(Y, X) ≜ copyoff(X)\n"
+},
+{
+"path": "plans/static-a-reserved-name-as-a-parameter.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "static: a reserved name as a parameter",
+"text": "%-- static: a reserved name as a parameter\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n\n-- a definition used with its strands swapped: B copies A\ncopyback(A, X) ≜ copyoff(X, A)\n"
+},
+{
+"path": "plans/dynamic-a-place-on-a-released-atom.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "dynamic: a place on a released atom",
+"text": "%-- dynamic: a place on a released atom\n\n-- copy B off, then cut B\ncopycut ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    W -> A.end ; R -> B_1.start ; copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    F -> B_1^1.start ; cleave\n  { A , B_1+B_2 , B_1^1+B_2^1 }\n    F -> B_1^1.end ; cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> A.end\n    W -> F\n    toggle F\n    F -> B_1.start\n    R -> F\n    copy to B_2.end\n  { A+B_1^1+B_2^1 , B_1+B_2 }\n    toggle F\n    F -> B_1^1.start\n    cleave\n  { A , B_1+B_2 , B_1^1+B_2^1 }\n    toggle F\n    F -> B_1.end\n    cleave\n  { A , B_1 , B_1^1+B_2^1 , B_2 }\n"
+},
+{
+"path": "plans/dynamic-f-not-placed-again-after-a-copy.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "dynamic: F not placed again after a copy",
+"text": "%-- dynamic: F not placed again after a copy\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/dynamic-an-sstr-line-the-copy-cannot-make.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "dynamic: an SStr line the copy cannot make",
+"text": "%-- dynamic: an SStr line the copy cannot make\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y , X+X^1 }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/dynamic-a-sem-fact-that-does-not-hold.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "dynamic: a sem: fact that does not hold",
+"text": "%-- dynamic: a sem: fact that does not hold\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.end }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/dynamic-r-at-a-binding-site-with-no-req.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "dynamic: R at a binding site with no req:",
+"text": "%-- dynamic: R at a binding site with no req:\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/dynamic-a-req-that-cannot-hold.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "dynamic: a req: that cannot hold",
+"text": "%-- dynamic: a req: that cannot hold\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.start = X.end }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/dynamic-a-copy-whose-stop-is-behind-r.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "dynamic: a copy whose stop is behind R",
+"text": "%-- dynamic: a copy whose stop is behind R\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.end                 %-- where reading starts\n    copy to X.start              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/dynamic-a-step-after-the-reaction-has-ended.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "dynamic: a step after the reaction has ended",
+"text": "%-- dynamic: a step after the reaction has ended\n\nreleaseall(Y, X) ≜\n  { Y , X }\n  { ⊥ , X , Y }\n⊑\n  { Y , X }\n    F -> Y.start\n    cleave\n  { ⊥ , X , Y }\n    F -> X.start\n    cleave\n  { ⊥ , ⊥ , Y , X }\n"
+},
+{
+"path": "plans/dynamic-a-cleave-at-the-end-of-a-strand.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "dynamic: a cleave at the end of a strand (Susan's ZP12 typo)",
+"text": "%-- dynamic: a cleave at the end of a strand (Susan's ZP12 typo)\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.end               %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/refinement-a-later-stage-that-drops-a-design-lin.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "refinement: a later stage that drops a design line",
+"text": "%-- refinement: a later stage that drops a design line\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { X^1+Y , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    W -> F                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+},
+{
+"path": "plans/refinement-a-specification-the-plan-does-not-mee.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "refinement: a specification the plan does not meet",
+"text": "%-- refinement: a specification the plan does not meet\n\n-- a copy of a copy\nrecopy ≜\n  { A , B }\n  { A+B^1 , B+B^1 }\n⊑\n  { A , B }\n    W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n    W -> B.end ; R -> B^1.start ; copy to B^1.end\n  { A+B^1 , B+B^{1,1} }\n⊑\n  { A , B }\n    F -> A.end\n    W -> F\n    toggle F\n    F -> B.start\n    R -> F\n    copy to B.end\n  { A+B^1 , B }\n    F -> B.end\n    W -> F\n    toggle F\n    F -> B^1.start\n    R -> F\n    copy to B^1.end\n  { A+B^1 , B+B^{1,1} }\n"
+},
+{
+"path": "plans/implementation-the-worked-examples-before-loweri.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "implementation: the worked examples before lowering (final stages with high-level moves)",
+"text": "%-- implementation: the worked examples before lowering (final stages with high-level moves)\n%-- Put the cursor in a definition and press 'Add lowered stage'.\n\nvirulent ≜\n  { A , B_1+B_2 }\n  { A , B_1 , B_2 }\n⊑\n  { A , B_1+B_2 }\n    F -> B_1.end               %-- Par cuts P16 just past WWRE\n    cleave\n  { A , B_1 , B_2 }\n\n-- a copy of a copy\nrecopy ≜\n  { A , B }\n  { A+B^1 , B+B^{1,1} }\n⊑\n  { A , B }\n    W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n    W -> B.end ; R -> B^1.start ; copy to B^1.end\n  { A+B^1 , B+B^{1,1} }\n\n-- pointer to pointer, and toggle there and back\npark ≜\n  { A , B }\n    F -> B.end ; R -> F\n  { sem: R @ B.end }\n    F -> A.start ; toggle F\n  { sem: F @ B.end }\n    toggle F\n  { sem: F @ A.start }\n  { A , B }\n"
+},
+{
+"path": "plans/implementation-a-move-of-f-to-another-pointer.zplan",
+"kind": "zplan",
+"group": "with an error",
+"title": "implementation: a move of F to another pointer",
+"text": "%-- implementation: a move of F to another pointer\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(Y, X) ≜\n  { Y , X }                    %-- the names of the input strands\n  { Y , X , X^1 }              %-- Y and X unchanged; the product is a copy of X\n⊑\n  { Y , X }\n  { Y+X^1 , X }                %-- design: copy X onto the end of Y\n  { Y , X , X^1 }\n⊑\n  { Y , X }\n    W -> Y.end                 %-- where writing starts\n    R -> X.start               %-- where reading starts\n    copy to X.end              %-- how much to copy: all of X\n  { Y+X^1 , X }\n    F -> X^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of X\n  { Y , X , X^1 }\n⊑\n  { req: X.bind = X.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { Y , X }\n    F -> Y.end                 %-- a search\n    F -> W                     %-- W at Y.end\n    toggle R                   %-- R to where it last was on X: X.bind\n  { sem: R @ X.bind }          %-- from the semantics of initialisation and toggle\n    copy to X.end\n  { Y+X^1 , X }\n    F -> X^1.start\n    cleave\n  { Y , X , X^1 }\n"
+}
+]
+},
+{
+"id": "founders",
+"title": "Founders",
+"version": "2026-12-30",
+"desc": "Founder molecules: FND (designed in ZP Step 24) and the founders of Stringmol live. simon3 is left out.",
+"files": [
+{
+"path": "founders.zmol",
+"kind": "zmol",
+"strands": [
+{
+"name": "FND",
+"seq": "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI",
+"kind": "designed",
+"date": "2026-12-28",
+"origin": "compiled from founder.zplan (ZP Step 24)"
+},
+{
+"name": "orig",
+"seq": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+"kind": "imported",
+"date": "",
+"origin": "the original seed replicator (smol; the Tango 'orig' founder)"
+},
+{
+"name": "sr4",
+"seq": "$^$?$^$?$$$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
+"kind": "imported",
+"date": "",
+"origin": "smol designs/ (Simon's self-replicator, short)"
+},
+{
+"name": "sr1",
+"seq": "$^$?$^$?RERERE$$$OX$BLUBO>C$=?BLUBO>?BLUBO>?BLUBO>?BLUBO>$$BLUBO=====%}OYHOB",
+"kind": "imported",
+"date": "",
+"origin": "smol designs/ (Simon's self-replicator)"
+},
+{
+"name": "pi1",
+"seq": "RAKEDQWGENXRQDJT$Z>B$BLU>C$=?BLU>?BLU>?BLU>?BLU>$$BLU===%}OYH",
+"kind": "imported",
+"date": "",
+"origin": "smol designs/ (position-independent)"
+}
+]
+}
+]
+},
+{
+"id": "orig2222-examples",
+"title": "orig 2222 examples",
+"version": "ZPA1",
+"desc": "The 19 example pairs of the preliminary orig POINTERS 2222 runs (data/orig2222_examples.json): evolved strands.",
+"files": [
+{
+"path": "orig2222-examples.zmol",
+"kind": "zmol",
+"strands": [
+{
+"name": "selfrep_a A",
+"seq": "$=?>$VB^BC$=?>$B%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_20 · species 210917 · self-replication"
+},
+{
+"name": "selfrep_b A",
+"seq": "^=?==?>UTBJC^BQ$=?A>^$BB%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_08 · species 573087 · self-replication"
+},
+{
+"name": "selfrep_c A",
+"seq": "=^=?>DD?M=BP^B$=?>$LU%}Y",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_04 · species 534396 · self-replication"
+},
+{
+"name": "repl2_a A",
+"seq": "$=?>$VB^BC$=?>$B%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_20 · species 210917 · repl2"
+},
+{
+"name": "repl2_a B",
+"seq": "$=K>$VA^BC",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_20 · species 231208 · repl2"
+},
+{
+"name": "repl2_b A",
+"seq": "=^=?>DD?M=BP^B$=?>$LU%}Y",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_04 · species 534396 · repl2"
+},
+{
+"name": "repl2_b B",
+"seq": "=^=?>DD?M=BP^B",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_04 · species 537929 · repl2"
+},
+{
+"name": "repl2_c A",
+"seq": "$=?>$U^ANO$=?>$A^BA$=?>$$BU%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W3_15 · species 212666 · repl2"
+},
+{
+"name": "repl2_c B",
+"seq": "$=?>$A^BA$=?>$$BU%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W3_15 · species 212569 · repl2"
+},
+{
+"name": "repl1_a A",
+"seq": "$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_13 · species 2545097 · repl1"
+},
+{
+"name": "repl1_a B",
+"seq": "$RO",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_13 · species 172151 · repl1"
+},
+{
+"name": "repl1_b A",
+"seq": "HHHR?UYFWJJJRJUUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYHU",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_04 · species 301468 · repl1"
+},
+{
+"name": "repl1_b B",
+"seq": "UUVDGHLSWXRE$BLUBO^B>C$^=?>$DBLUO%}OY$OYH",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_04 · species 109098 · repl1"
+},
+{
+"name": "repl1_c A",
+"seq": "U?IRVOHJVO^$B%>C$=?Q>",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_09 · species 2837036 · repl1"
+},
+{
+"name": "repl1_c B",
+"seq": "HJVOU?IRVOHJVO^$B%>C$=?Q>",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_09 · species 2840348 · repl1"
+},
+{
+"name": "jumper1_a A",
+"seq": "$=?DDBB%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_20 · species 246543 · jumper1"
+},
+{
+"name": "jumper1_b A",
+"seq": "%$=?>$U^^ZBC>B^C$=?>D$LUOI%OY",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W3_11 · species 263369 · jumper1"
+},
+{
+"name": "jumper1_b B",
+"seq": "%$=?>$U^^ZCC>B^C$=?>D$LUOI%OY",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W3_11 · species 264214 · jumper1"
+},
+{
+"name": "jumper2_a A",
+"seq": ">$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_14 · species 405077 · jumper2"
+},
+{
+"name": "jumper2_a B",
+"seq": ">$$$LMVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_14 · species 409322 · jumper2"
+},
+{
+"name": "mutual_a A",
+"seq": "$=?>$VB^BC$=?>$B%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_20 · species 210917 · mutual-repl"
+},
+{
+"name": "mutual_a B",
+"seq": "$=?>D^ZC$=?R$VA^BC$=?F>$B%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_20 · species 275227 · mutual-repl"
+},
+{
+"name": "mutual_b A",
+"seq": "^=?>UDN=?>UNTBBJ^B$=?L>^$B%TBG%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_08 · species 460485 · mutual-repl"
+},
+{
+"name": "mutual_b B",
+"seq": "^=?==?>VM$B^B$=?K>^$BTB%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_08 · species 604605 · mutual-repl"
+},
+{
+"name": "hyper_a A",
+"seq": "$RO$EB^$B%>C$==?>GCQDO",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_13 · species 2542823 · hypercycle"
+},
+{
+"name": "hyper_a B",
+"seq": "$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_13 · species 2545097 · hypercycle"
+},
+{
+"name": "para2_a R",
+"seq": "$=?>$VB^BC$=?>$B%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_20 · species 210917 · para2"
+},
+{
+"name": "para2_a P",
+"seq": "$=K>$VA^BC",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_20 · species 231208 · para2"
+},
+{
+"name": "para2_b R",
+"seq": "$=?>=$OBO^B$=?>$BLU%}GYH",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_06 · species 319993 · para2"
+},
+{
+"name": "para2_b P",
+"seq": "$=?>=$O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_06 · species 322304 · para2"
+},
+{
+"name": "para2_c R",
+"seq": "$=?>$A^BA$=?>$$BU%O",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W3_15 · species 212569 · para2"
+},
+{
+"name": "para2_c P",
+"seq": "$=?$U^^AO",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W3_15 · species 241612 · para2"
+},
+{
+"name": "para12_a R",
+"seq": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_14 · species 414113 · para1+para2"
+},
+{
+"name": "para12_a P",
+"seq": ">$$$LDVCA^B>C$^=?D>VD$ALUAO%}QXHQ$Y>",
+"kind": "evolved",
+"date": "",
+"origin": "orig 2222 · world W1_14 · species 413928 · para1+para2"
+}
+]
+}
+]
+}
+],
+"projects": [
+{
+"id": "novel-networks",
+"title": "Novel networks",
+"imports": [
+"zymeplan-examples",
+"founders"
+],
+"meta": {
+"purpose": "Design new reaction networks: ZymeSpec → ZymePlan → ZymeCode, tested in vitro and in vivo.",
+"people": "Susan Stepney, Simon Hickinbotham, David Mold",
+"created": "2026-12-30",
+"chemistry": "classic · POINTERS 2222",
+"status": "design work",
+"tags": "founders · cross-replicators"
+},
+"files": [
+{
+"path": "my-founder.zplan",
+"kind": "zplan",
+"created": "2026-12-30",
+"text": "-- founder (ZP Step 24; Susan Stepney, 28 Dec 2026; exploratory): a molecule that copies itself the way the Tango\n-- founders do. A founder does not copy its own strand: it binds a second molecule of its own kind and copies that\n-- one, so the product is a new founder. In the table, FND ⋗ FND says the two strands are the same molecule.\nfounder ≜\n  { A , B }                    %-- A executes; B is another copy of the same molecule\n  { A , B , B^1 }              %-- A and B unchanged; the product is a copy of B, a new founder\n⊑ { A , B }\n  { A+B^1 , B }                %-- design: copy B onto the end of A\n  { A , B , B^1 }\n⊑ { req: B.bind = B.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { A , B }\n  F -> A.end                   %-- a search: the end of A\n  W -> F                       %-- W writes after A\n  toggle R                     %-- R to where it last was on B: B.bind\n  { sem: R @ B.bind }\n  copy                         %-- all of B\n  { A+B^1 , B }\n  F -> B^1.start               %-- where to cleave\n  cleave                       %-- release the new founder\n  { A , B , B^1 }\n\ntable founders\n  FND ⋗ FND ≜ founder\nend\n",
+"from": "lib:zymeplan-examples/plans/founder.zplan"
+},
+{
+"path": "FND-self.zrx",
+"kind": "zrx",
+"name": "FND ⋗ FND",
+"a": "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI",
+"b": "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI",
+"p": "2222",
+"seed": 1,
+"created": "2026-12-30"
+},
+{
+"path": "fnd-arena.zexp",
+"kind": "zexp",
+"name": "FND",
+"created": "2026-12-30",
+"live": {
+"p": "2222",
+"f": 5,
+"seq": "EEEEEERRRRRR^B$TUV>C$=?>A$TUV%}LMLGHI",
+"lay": "box",
+"blk": 11,
+"rs": 18018,
+"up": 1,
+"mu": 0.0002,
+"de": 0.0005
+}
+},
+{
+"path": "replicator.zspec",
+"kind": "mock",
+"mock": "zspec"
+},
+{
+"path": "mix.pairs",
+"kind": "mock",
+"mock": "pairs"
+},
+{
+"path": "FND-self.debug",
+"kind": "mock",
+"mock": "debugger"
+}
+]
+},
+{
+"id": "tango-runs",
+"title": "Tango runs analysis",
+"imports": [
+"orig2222-examples",
+"founders",
+"zymeplan-examples"
+],
+"meta": {
+"purpose": "Analyse the Two to Tango runs: the 81 POINTERS conditions, and the mechanisms that evolve in them.",
+"people": "Susan Stepney, Simon Hickinbotham, David Mold",
+"created": "2026-12-30",
+"chemistry": "classic · POINTERS per run (from run.conf)",
+"status": "exploratory (the confirmatory tests live in the frozen plan, not here)",
+"documents": "two_to_tango.md · tango_confirmatory.md",
+"tags": "tango · pointers · ALife 2027"
+},
+"files": [
+{
+"path": "orig-arena.zexp",
+"kind": "zexp",
+"name": "orig",
+"created": "2026-12-30",
+"live": {
+"p": "2222",
+"f": 1,
+"seq": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+"lay": "box",
+"blk": 11,
+"rs": 18018,
+"up": 1,
+"mu": 0.0002,
+"de": 0.0005
+}
+},
+{
+"path": "selfrep_a-self.zrx",
+"kind": "zrx",
+"name": "selfrep_a A ⋗ selfrep_a A",
+"a": "$=?>$VB^BC$=?>$B%O",
+"b": "$=?>$VB^BC$=?>$B%O",
+"p": "2222",
+"seed": 1,
+"created": "2026-12-30"
+},
+{
+"path": "repl1_a-AB.zrx",
+"kind": "zrx",
+"name": "repl1_a A ⋗ repl1_a B",
+"a": "$EB^$B%>C$==?>GCQDO$RO$EB^$B%>C$==?>GCQDO",
+"b": "$RO",
+"p": "2222",
+"seed": 1,
+"created": "2026-12-30"
+},
+{
+"path": "SH2024.charts",
+"kind": "mock",
+"mock": "charts"
+},
+{
+"path": "census.charts",
+"kind": "mock",
+"mock": "census"
+},
+{
+"path": "aida-runs",
+"kind": "mock",
+"mock": "aida"
+}
+]
+},
+{
+"id": "semantic-closure",
+"title": "Semantic closure (Clark et al. 2017)",
+"imports": [
+"founders"
+],
+"meta": {
+"purpose": "Examine the universal constructor architecture of Clark, Hickinbotham & Stepney (J. R. Soc. Interface 14: 20161033): genome, copier and constructor. Re-express its design as plans; test it in vitro and in vivo.",
+"people": "Susan Stepney, Simon Hickinbotham, David Mold",
+"created": "2026-12-30",
+"chemistry": "classic",
+"status": "not started",
+"documents": "rsif.2016.1033.pdf"
+},
+"files": [
+{
+"path": "uca.zspec",
+"kind": "mock",
+"mock": "zspec"
+}
+]
+}
+]
+}

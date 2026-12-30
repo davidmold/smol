@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stringmol IDE (shell, IDE Step 3)</title>
+<link rel="stylesheet" href="ide.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <span class="brand">Stringmol IDE</span>
+    <span class="dim" id="projname"></span>
+    <button class="cmdbox" id="cmdbox" title="Search files and commands (Ctrl+Shift+P, or Ctrl+P for files)">⌕ Search files and commands <kbd>Ctrl+Shift+P</kbd></button>
+    <span class="topright">
+      <span class="pill" title="IDE Step 3: the shell, with the three existing components live and the rest as illustrative mockups">shell build · IDE Step 3</span>
+      <button class="iconbtn" id="themebtn" title="Theme: system, light or dark">◐</button>
+    </span>
+  </header>
+  <nav class="activity" id="activity" aria-label="Activities">
+    <button data-act="explorer" title="Explorer: projects and libraries (Ctrl+Shift+E)">▤</button>
+    <button data-act="molecules" title="Molecule sets">⧉</button>
+    <button data-act="run" title="Run: reactions in vitro and arenas in vivo">▶</button>
+    <button data-act="tests" title="Tests (mockup)">✓</button>
+    <button data-act="data" title="Data and charts (mockup)">▦</button>
+    <button data-act="search" title="Search (Ctrl+Shift+F)">⌕</button>
+    <span class="grow"></span>
+    <button data-act="settings" title="Settings">⚙</button>
+  </nav>
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="tabbar" id="tabbar" role="tablist"></div>
+    <div class="views" id="views"></div>
+  </main>
+  <section class="panel" id="panel">
+    <div class="ptabs" id="ptabs">
+      <button data-p="problems">Problems <span class="count" id="pcount"></span></button>
+      <button data-p="output">Output</button>
+      <button data-p="trace">Trace</button>
+      <button data-p="console">Console</button>
+      <span class="grow"></span>
+      <button class="iconbtn" id="panelclose" title="Hide the panel (Ctrl+J)">✕</button>
+    </div>
+    <div class="pbody" id="pbody"></div>
+  </section>
+  <footer class="status" id="status"></footer>
+</div>
+<div class="palette" id="palette" hidden>
+  <div class="pal">
+    <input id="palin" type="text" placeholder="Type a file name or a command" autocomplete="off" spellcheck="false">
+    <div id="pallist" class="pallist"></div>
+  </div>
+</div>
+<script src="mockups.js"></script>
+<script src="ide.js"></script>
+</body>
+</html>

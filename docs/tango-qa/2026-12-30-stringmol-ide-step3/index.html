@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDE Step 3: first shell build of the Stringmol IDE</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>
+  .lede { max-width: 62rem; }
+  .meta { font-size: 0.9rem; opacity: 0.85; }
+  .go { font-size: 1.15rem; margin: 1rem 0 1.4rem; }
+  .go a { font-weight: 600; }
+  figure.shot { margin: 1rem 0 2.2rem; }
+  figure.shot img { max-width: 100%; border: 1px solid #8885; border-radius: 6px; }
+  figure.shot figcaption { font-size: 0.9rem; margin-top: 0.4rem; max-width: 62rem; }
+  table.doc { border-collapse: collapse; font-size: 0.9rem; margin: 0.6rem 0 1rem; }
+  table.doc th, table.doc td { border-bottom: 1px solid #8885; padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
+  .live { color: #1a7f37; font-weight: 600; } .mock { color: #9a6700; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .live { color: #4cc38a; } .mock { color: #e5b454; } }
+  kbd { font: 0.85em ui-monospace, monospace; border: 1px solid #8887; border-radius: 3px; padding: 0 0.3em; }
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a> ·
+<a href="../2026-12-29-stringmol-ide-step1/">IDE Step 1</a> · <a href="../2026-12-29-stringmol-ide-step2/">IDE Step 2</a></p>
+<h1>IDE Step 3: first shell build of the Stringmol IDE</h1>
+<p class="meta">Asked by Susan Stepney, 30 Dec 2026, in the topic “Stringmol IDE”. <b>Software build, no analysis</b>
+(so neither confirmatory nor exploratory). The three working parts are the existing tools. Everything else is an
+illustrative mockup, marked as one, and its numbers are made up. Built by <code>analyses/ide3_build.py</code> from
+<code>analyses/web/stringmol-ide/</code> in the tango-claude project. Page source: <code>analyses/ide3/index.html</code>.</p>
+
+<p class="go">Open the IDE: <a href="../stringmol-ide/">davidmold.github.io/smol/tango-qa/stringmol-ide/</a></p>
+
+<h2>The request</h2>
+<blockquote class="lede">Answers to your Step IDE 2 open qs: 1. Projects – strand sets, plans etc – share through
+libraries or modules – allow libraries/modules of well-defined existing strands etc; that each project can “import”,
+and have its own local definitions, which can be exported to new/other modules · 2. Pair matrix – allow user to
+reorder columns/rows as they wish (drag/drop) · 3. Charts – should state/draw what the sampling interval is, and not
+try to interpolate · 4. aida data – park for now. Go ahead and do your first build step: the “shell” with the three
+existing active components: ZymePlan editor, reaction applet, and live smol – build the whole IDE set of tabs etc,
+but put illustrative mockups for the as yet unimplemented parts.</blockquote>
+
+<h2>What works and what is a mockup</h2>
+<table class="doc">
+<tr><th>part</th><th>state</th><th>what it does</th></tr>
+<tr><td>Shell: top bar, activity bar, side bar, tabs, bottom panel, status bar, command palette, light/dark/system theme</td><td class="live">works</td>
+<td>Tabs, open folders, panel and theme are kept in the browser between visits. Keys are listed below.</td></tr>
+<tr><td>Explorer: projects → files, imports, libraries</td><td class="live">works</td><td>Three projects (Novel networks, Tango runs analysis,
+Semantic closure) and three read-only libraries: ZymePlan examples (the editor's 45 plans), Founders (FND, orig, sr4, sr1, pi1; no simon3),
+orig 2222 examples (34 evolved strands).</td></tr>
+<tr><td>Project page (<code>project.zproj</code>)</td><td class="live">works</td><td>Metadata, import tick boxes (they really change what the
+project imports), and a table of local definitions with where each came from. “Export to library” is a <span class="mock">mockup</span>.</td></tr>
+<tr><td><code>.zplan</code> → ZymePlan editor</td><td class="live">works</td><td>The ZP16 editor (ZP15 checker and ZP21 compiler under Pyodide),
+loaded once and shared by every plan tab. Its problems appear in the IDE's Problems panel; clicking one goes to the line.</td></tr>
+<tr><td>Compile (<kbd>Ctrl+Shift+B</kbd>)</td><td class="live">works</td><td>Compiles the definition at the cursor. The Output panel then offers:
+react a pair in the applet, seed an arena with one strand, or save the strands to the project's <code>compiled.zmol</code>, each with its
+history (designed, date, “compiled from &lt;plan&gt; : &lt;definition&gt;”).</td></tr>
+<tr><td><code>.zrx</code> → reaction applet</td><td class="live">works</td><td>The smol site's applet, unchanged, opened on the file's A, B, seed and POINTERS.</td></tr>
+<tr><td><code>.zexp</code> → Stringmol live</td><td class="live">works</td><td>The smol site's live arena, unchanged, opened with the file's founder and settings.</td></tr>
+<tr><td><code>.zmol</code> molecule sets</td><td class="live">works</td><td>Pick strands, react two in the applet, seed an arena; history columns
+can be shown or hidden (IDE Step 2 answer 6).</td></tr>
+<tr><td>Debugger with ZymeTrack, pair matrix, charts, mechanism census, tests, ZymeSpec, aida runs; Trace and Console panels</td>
+<td class="mock">mockup</td><td>Each opens with a yellow “Illustrative mockup” banner. Pair-matrix drag and drop and the chart sampling
+switch do work, so the design can be tried.</td></tr>
+</table>
+
+<h2>How each answer is handled</h2>
+<ol>
+<li><b>Libraries and modules.</b> A library is a read-only, versioned module of well-defined strands and plans. A project imports libraries
+(tick boxes on its project page) and has its own local definitions next to them. Opening a library file is read-only, but you can edit it:
+<kbd>Ctrl+S</kbd> then saves a local copy (<code>&lt;name&gt;-local.zplan</code>) into the current project, and the library stays as it
+was. Local files say where they came from. Exporting local definitions into a new library, or a new version of one, is drawn as a mockup
+on the project page; that is the next piece to build here.</li>
+<li><b>Pair matrix reordering.</b> Drag a row name or a column name to move it. Rows and columns move separately, and each cell moves with
+its row and column. The order is kept (in the browser for now). “Reset order” puts it back.</li>
+<li><b>Chart sampling.</b> Every chart states its sampling interval in words above the chart, in its spec (<code>sample every …</code>) and
+in the export's provenance. One bar is drawn per record point, and nothing is drawn between them. The switch shows 100k (the Tango
+checkpoints, which are the only record of bound pairs) and 20k (the S&amp;H 2024 interval). For Tango data the IDE would refuse 20k for a
+bound-pair chart such as Fig 10 and say why, rather than fill the gaps.</li>
+<li><b>aida data.</b> Parked. The “aida runs” file is a placeholder page that points back to <a href="../2026-12-29-stringmol-ide-step2/#m6">IDE Step 2's mockup 6</a>.</li>
+</ol>
+
+<h2>Screenshots</h2>
+<figure class="shot"><img src="s1_editor_dark.png" alt="IDE with the ZymePlan editor open on my-founder.zplan, dark theme">
+<figcaption>1 · Dark theme. <code>my-founder.zplan</code> (a local copy of the library's founder plan) in the ZymePlan editor. The explorer shows
+the three projects and three libraries; ◇ marks mockup files.</figcaption></figure>
+<figure class="shot"><img src="s2_applet_light.png" alt="Reaction applet tab, light theme">
+<figcaption>2 · Light theme. <code>FND-self.zrx</code> opens the reaction applet on FND ⋗ FND under POINTERS 2222.</figcaption></figure>
+<figure class="shot"><img src="s3_live_dark.png" alt="Stringmol live tab, dark theme">
+<figcaption>3 · Dark theme. <code>fnd-arena.zexp</code> opens Stringmol live with FND as a custom founder; this is about 12,600 steps in.</figcaption></figure>
+<figure class="shot"><img src="s4_pairs_light.png" alt="Pair matrix mockup after reordering, light theme">
+<figcaption>4 · Light theme, mockup. The pair matrix after dragging <code>repl1_a A</code> to the front of the rows and of the columns.
+The cell values are made up.</figcaption></figure>
+<figure class="shot"><img src="s5_charts_dark.png" alt="Charts mockup with sampling stated, dark theme">
+<figcaption>5 · Dark theme, mockup. S&amp;H Fig 10 style chart at 20k sampling: the interval is stated, one bar per record point, no
+interpolation. The data are made up.</figcaption></figure>
+<figure class="shot"><img src="s6_project_light.png" alt="Project page with imports and local definitions, light theme">
+<figcaption>6 · Light theme. The project page: metadata, imported libraries, local definitions with their origin, and the export mockup.</figcaption></figure>
+
+<h2>Using it</h2>
+<ul>
+<li>Click a file in the explorer to open it in a tab. <kbd>Ctrl+P</kbd> finds a file. <kbd>Ctrl+Shift+P</kbd> (or <kbd>F1</kbd>) lists commands.</li>
+<li><kbd>Ctrl+S</kbd> save · <kbd>Ctrl+Shift+B</kbd> compile the definition at the cursor · <kbd>Ctrl+B</kbd> side bar · <kbd>Ctrl+J</kbd> bottom panel ·
+<kbd>Alt+W</kbd> close tab · <kbd>Ctrl+Shift+E</kbd> explorer · <kbd>Ctrl+Shift+F</kbd> search. The keys also work while focus is inside the editor, applet or live view.</li>
+<li>The button at the top right switches between system, light and dark, and the editor, applet and live views switch with it.</li>
+<li>The first plan you open loads Pyodide, which takes a few seconds; after that, plan tabs switch at once.</li>
+<li>Everything you make or change is kept only in your own browser (localStorage). Nothing is sent anywhere. The “Reset local changes” command clears it, and “Download the workspace (JSON)” saves a copy.</li>
+</ul>
+
+<h2>How it is built</h2>
+<ul>
+<li>A static web app: <code>index.html</code>, <code>ide.css</code>, <code>ide.js</code> (the shell) and <code>mockups.js</code> (the unbuilt views),
+plus <code>workspace.json</code>, which <code>ide3_build.py</code> makes from the editor's plan set, the founders and the orig 2222 strands.</li>
+<li>The applet and live are the smol site's own pages, loaded as same-origin frames and not changed. The shell hides their page headers
+and sets their theme. They read their settings from the URL, so each <code>.zrx</code> and <code>.zexp</code> file is a set of those settings.</li>
+<li>The ZymePlan editor gained a small embedding interface (get and set the text, the problems list, go to a line, compile, theme). It was
+rebuilt with <code>zp16_build_editor.py</code>, and its checks still pass: 47/47 plans, the compiler 64/64. The standalone editor works as before.</li>
+</ul>
+
+<h2>Open questions for IDE Step 4</h2>
+<ol>
+<li>Which mockup should be built next? I suggest the library export (it finishes answer 1), then the pair matrix, since it only needs smol-react
+runs in the browser.</li>
+<li>Libraries: should versions be fixed (a project pins “Founders 2026-12-30”), or should a project always follow the latest version?</li>
+<li>Where should projects live once they are shared: files in a git repository (which gives history and review), or browser storage with export and import?</li>
+</ol>
+</main>
+</body>
+</html>

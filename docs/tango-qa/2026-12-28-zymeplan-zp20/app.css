@@ -116,3 +116,4 @@ button:disabled{opacity:.5;cursor:default}
 .zres .mono{overflow-wrap:anywhere}
 .zpairs{background:var(--panel);padding:8px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .zbad{color:var(--err)}
+.embed .top h1,.embed .top .sub{display:none}

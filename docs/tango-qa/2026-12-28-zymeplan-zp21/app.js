@@ -484,6 +484,25 @@ async function init() {
     if (!Z) return;
     download(`zymeplan.${planName()}.tex`, "application/x-tex", Z.web_latex(ed.value));
   };
+  zpEmbed.inited = true;
   loadInterpreter();
 }
+
+// IDE Step 3: a small API for the Stringmol IDE shell, which embeds this editor in an iframe (?embed=1 hides the
+// page header). The shell loads and saves files through it; the standalone editor does not use it.
+const zpEmbed = window.zpEmbed = {
+  inited: false,
+  ready: () => !!Z,
+  compilerReady: () => !!ZC,
+  getText: () => ed.value,
+  setText: (t) => { setText(t); showLoaded(-1); localStorage.setItem("zpText", ed.value); },
+  issues: () => lastIssues,
+  definitionAtCursor: () => defAtCursor(),
+  gotoLine: (n) => gotoLine(n),
+  compile: (name) => (ZC && (name || defAtCursor())) ? JSON.parse(ZC.web_compile(ed.value, name || defAtCursor())) : null,
+  setTheme: (t) => { document.documentElement.style.colorScheme = t || ""; },
+  onChange: null,
+};
+if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("embed");
+$("ed").addEventListener("input", () => { if (zpEmbed.onChange) zpEmbed.onChange(); });
 init();
