@@ -120,3 +120,6 @@ David agreed to go on with the I2R1 and I2R2 groups only.
   (-0.15, p 0.05): they mostly either change completely or hardly at all.
 - **Cost:** 83 core hours for 12 worlds x 20 replicates. All 275 I2R1/I2R2 survivors: about 6.6 days on aida with 20 replicates, 1.7 with 5
   (more if the worlds passed over here for size are included). Drift sd within a world 1.18, sd of real - drift over worlds 1.05, so 5 replicates lose little.
+
+**Decision (David, 30 Dec 2026):** step 4 is not run, with 20 or with 5 replicates. The pilot stands as the result; pure drift for the 12 pilot worlds
+finishes and is added here.
