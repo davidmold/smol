@@ -83,3 +83,16 @@ abundant (at least 1% of a window, not in 0-500k), self-reaction measure against
   partner (sr4 I2R0, orig I2R0). A drift simulation based on self-reactions can't see the second kind.
 - By the stop rule, the plan as written does not go on. The split into I2R1/I2R2 and the rest, and the thresholds other than 1%, were
   looked at after seeing the disagreement.
+
+## Pilot, as set before its results (30 Dec 2026)
+
+David agreed to go on with the I2R1 and I2R2 groups only.
+
+- **Worlds:** 12 over the seven groups, drawn with a fixed seed ("drift pilot 1"): two for each I2R2 group and one for each I2R1 group, plus a
+  third for orig I2R2. Two of the three orig I2R2 worlds were drawn from those where the `^A` handshake reached 10% (the positive control).
+  Worlds with over 1,000,000 new species from 500k to 2M were passed over for cost (two draws, both S16 I2R1), so the pilot leans to quieter worlds.
+- **Replicates:** 20 viable, 10 pure, 500k to 2M. The first window (0-500k) of every replicate is the real world's.
+- **Main count:** mechanisms newly abundant at 1%; 3% and newly established as checks; ZPA6 labels likewise.
+- **Tests:** per world, the real count against its 20 replicates; over the 12 worlds, sign flips on real minus the mean of the replicates.
+  One world per group can't support a test per group.
+- **False positives:** each replicate in turn stands in for the real world against the other 19; about 5% should come out significant.

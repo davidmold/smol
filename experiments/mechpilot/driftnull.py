@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Drift baselines for new mechanisms (docs/mechanism_drift_null.md). One world, all its replicates in step.
+"""Drift baselines for new mechanisms (docs/mechanism_drift_null.md). Replicates of a world run in step.
 
 usage: driftnull.py T2C_DIR SMOL_MECH OUT WORLD[,WORLD...] [--reps 20] [--pure 10] [--procs 12] [--end 2000000] [--nochange]
+Worlds run in parts of up to 10 replicates of one kind (OUT/WORLD.viable0.json.gz, ...), all viable parts first; finished parts are skipped.
 
 From the world's population at 500k. Every 1,000 steps molecules die at random at the world's own rate and random survivors are copied.
 As many copies are changed as the world made new species then; each change repeats a real one (species.tsv: child and both
@@ -11,12 +12,12 @@ parents), taken from the world's 0.5-2M list: which parts of which strand, in wh
           copier is made to a random copier, and so on. Within a group all are equal.
   pure    one group.
 Output: shares of mechanisms among copiers per 500k window, as selfmech.py, and the main species for the ZPA6 labels."""
-import bisect, collections, gzip, json, os, random, sys, time
+import collections, gzip, hashlib, json, os, random, sys, time
 from multiprocessing import Pool
 import numpy as np
 from selfmech import population, self_mech
 ctr = collections.Counter
-START, STEP, MAXL = 500000, 1000, 2000
+START, STEP, MAXL, MAIN = 500000, 1000, 2000, 25   # MAIN: far below 0.1% of a window's copiers
 opt = lambda k, d: int(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
 
 
@@ -96,27 +97,45 @@ def apply(op, X, Y, rng):
 class Mechs:
     """Sequence -> mechanisms of its self-reaction, or None if not a copier; numbered."""
     def __init__(self, exe, conf):
-        self.exe, self.conf, self.id, self.seq, self.m = exe, conf, {}, [], []
+        self.exe, self.conf, self.id, self.seq, self.m, self.free, self.same, self.made = exe, conf, {}, [], [], [], {}, 0
 
     def add(self, seqs):
         new = sorted({s for s in seqs if s not in self.id})
         for s, m in zip(new, self_mech(self.exe, self.conf, new)):
-            self.id[s] = len(self.seq)
-            self.seq.append(s)
-            self.m.append(m)
+            if m is not None:                                # one object per distinct answer
+                m = self.same.setdefault(tuple(m.items()), m)
+            if self.free:
+                i = self.free.pop()
+                self.seq[i], self.m[i] = s, m
+            else:
+                i = len(self.seq)
+                self.seq.append(s)
+                self.m.append(m)
+            self.id[s] = i
+        self.made += len(new)
         return [self.id[s] for s in seqs]
+
+    def drop(self, keep):
+        """Forget all but `keep` (a set of numbers); the numbers are used again. A sequence that returns is replayed again, with the
+        same answer."""
+        gone = [i for i, s in enumerate(self.seq) if s is not None and i not in keep]
+        for i in gone:
+            del self.id[self.seq[i]]
+            self.seq[i] = self.m[i] = None
+        self.free += gone
 
 
 def one(arg):
-    t2c, exe, out, w, R, PURE, END, nochange = arg
-    dst = f"{out}/{w}.json.gz"
+    t2c, exe, out, w, kind, first, n_rep, END, nochange = arg
+    part = f"{w}.{kind}{first}"
+    dst = f"{out}/{part}.json.gz"
     if os.path.exists(dst):
-        return w, 0
+        return part, 0
     t0 = time.time()
     fo, run = w.split("__")
     wd = f"{t2c}/{fo}/{run}"
-    rng = random.Random(f"driftnull/{w}")
-    nrng = np.random.default_rng(int.from_bytes(f"driftnull/{w}".encode()[-16:], "little"))
+    rng = random.Random(f"driftnull/{part}")
+    nrng = np.random.default_rng(int.from_bytes(hashlib.sha256(f"driftnull/{part}".encode()).digest(), "little"))
     pop, seq = population(wd)
     S, births, ev = {}, ctr(), []
     with gzip.open(wd + "/species.tsv.gz", "rt") as f:
@@ -154,12 +173,24 @@ def one(arg):
     for s, n in pop[START].items():
         if s in real:
             p0[MM.m[real[s]] is None] += [real[s]] * n
-    G = [("viable", r) for r in range(R)] + [("pure", r) for r in range(PURE)]
+    G = [(kind, r) for r in range(first, first + n_rep)]
     P = [[np.array(p0[0]), np.array(p0[1])] if g == "viable" else [np.array(p0[0] + p0[1]), np.array([], int)] for g, _ in G]
     nw = (END - START) // 500000 or 1
     num = [[ctr() for _ in range(nw)] for _ in G]
     cop = [[0, 0] for _ in G]
-    novel = ctr()
+    # species no longer present are added up here and forgotten: sums per mechanism, and counts of those that might be main species
+    tot, acc, main = ([[mk() for _ in range(nw)] for _ in G] for mk in (lambda: [0, 0], ctr, ctr))
+
+    def fold(q, v, keep):
+        c = num[q][v]
+        for x in [x for x in c if x not in keep]:
+            n = c.pop(x)
+            tot[q][v][0] += n
+            tot[q][v][1] += 1
+            for m, y in MM.m[x].items():
+                acc[q][v][m] += n * y
+            if n >= MAIN:
+                main[q][v][MM.seq[x]] += n
     for t in T:
         d = min(dead[t] / max(sum(size[t - 1]), 1), 1)
         made = []
@@ -176,9 +207,7 @@ def one(arg):
                     if c and len(c) <= MAXL:
                         M.append(c)
             made.append(M)
-        n0 = len(MM.seq)
         MM.add([c for M in made for c in M])
-        novel["sequences"] += len(MM.seq) - n0
         v = (t - START // STEP) // 500
         for q, (g, _) in enumerate(G):
             kids = [[], []]
@@ -206,30 +235,37 @@ def one(arg):
                     num[q][v][x] += y
                     cop[q][0] += y
             cop[q][1] += len(P[q][0]) + len(P[q][1])
+        if t % 25 == 24 or t % 500 == 499:
+            alive = {x for p in P for a in p for x in np.unique(a).tolist()}
+            for q in range(len(G)):
+                fold(q, v, () if t % 500 == 499 else alive)
+            MM.drop(alive)
         if t % 100 == 99:
-            print(f"  {w} step {(t + 1) * STEP}, {len(MM.seq)} sequences, {time.time() - t0:.0f} s", flush=True)
+            print(f"  {part} step {(t + 1) * STEP}, {MM.made} sequences, {len(MM.id)} held, {time.time() - t0:.0f} s", flush=True)
     res = []
     for q, (g, r) in enumerate(G):
         sh, top = [], collections.defaultdict(lambda: [0] * nw)
         for v in range(nw):
-            tot, s = sum(num[q][v].values()), ctr()
-            for x, n in num[q][v].items():
-                for m, y in MM.m[x].items():
-                    s[m] += n * y / tot
-                if n >= .001 * tot:
-                    top[x][v] = n / tot
+            fold(q, v, ())
+            n_all = tot[q][v][0]
+            s = {m: y / n_all for m, y in acc[q][v].items()}
+            for x, n in main[q][v].items():
+                if n >= .001 * n_all:
+                    top[x][v] = n / n_all
             sh.append(dict(s))
-        res.append(dict(kind=g, rep=r, shares=sh, copier_part=cop[q][0] / max(cop[q][1], 1), species=sum(len(c) for c in num[q]), top=[[MM.seq[x], v] for x, v in top.items()]))
+        res.append(dict(kind=g, rep=r, shares=sh, copier_part=cop[q][0] / max(cop[q][1], 1), species=sum(c[1] for c in tot[q]), top=[[x, v] for x, v in top.items()]))
     with gzip.open(dst + ".tmp", "wt") as f:
-        json.dump(dict(name=w, changes=len(ops), kinds=dict(kinds), births=sum(births.values()), sequences=len(MM.seq), seconds=time.time() - t0, reps=res), f)
+        json.dump(dict(name=w, changes=len(ops), kinds=dict(kinds), births=sum(births.values()), sequences=MM.made, seconds=time.time() - t0, reps=res), f)
     os.rename(dst + ".tmp", dst)
-    return w, time.time() - t0
+    return part, time.time() - t0
 
 
 if __name__ == "__main__":
     T2C, EXE, OUT, WS = sys.argv[1:5]
     os.makedirs(OUT, exist_ok=True)
+    n = {"viable": opt("--reps", 20), "pure": opt("--pure", 10)}
+    jobs = [(T2C, EXE, OUT, w, k, i, min(10, n[k] - i), opt("--end", 2000000), "--nochange" in sys.argv) for k in n for w in WS.split(",") for i in range(0, n[k], 10)]
     with Pool(opt("--procs", 12), maxtasksperchild=1) as p:
-        for i, (w, t) in enumerate(p.imap_unordered(one, [(T2C, EXE, OUT, w, opt("--reps", 20), opt("--pure", 10), opt("--end", 2000000), "--nochange" in sys.argv) for w in WS.split(",")], chunksize=1), 1):
-            print(f"{i}/{len(WS.split(','))} {w} {t / 60:.1f} min", flush=True)
+        for i, (w, t) in enumerate(p.imap_unordered(one, jobs, chunksize=1), 1):
+            print(f"{i}/{len(jobs)} {w} {t / 60:.1f} min", flush=True)
     print("done")
