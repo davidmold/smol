@@ -226,3 +226,32 @@ its best match / only certain `$` matches succeed).
   one mechanism can appear both with and without `togR`. The copy modes still show which strand was read.
 - Number of mechanisms (all / >= 1% in some world / >= 1% in 3 or more worlds of one founder and condition): as is 5,489 / 96 / 31;
   repeated code-path switches collapsed 833 / 72 / 28; toggles dropped as well 144 / 46 / 23. Not decided: for David.
+
+## New mechanisms over time (30 Dec 2026)
+
+David's decisions: path cut to no / one / two or more switches and toggles dropped; symbols per pass kept as 1 / 2 / 3+; copy,
+fragment and longer are outcomes. That is the 144 / 46 above. (Worlds with >= 1% counted after merging gives 25 mechanisms in 3 or
+more worlds of a group; the 23 above took the largest unmerged row.) `newmech.py` counts, per world and 500k window, when a
+mechanism is first detected (any product from a pair that gives it; every pair is replayed), abundant (>= 1% of products) and
+established (>= 1% in two windows in a row). New = first in a window after 0-500k. Outputs: `~/mechpilot/newmech` (events.tsv,
+log), `newmech_groups.tsv`, `newmech_sensitivity.tsv` here. 367 worlds alive at 2M:
+
+| | 0.5-1M | 1-1.5M | 1.5-2M | all |
+|---|---:|---:|---:|---:|
+| newly abundant | 168 | 128 | 94 | 390 |
+| newly established | 122 | 112 | cannot be seen | 234 |
+
+- The fall is not chance across worlds (first against last period, sign-flip test over worlds, p < 0.0001). It holds at 0.5% and 2%, with the merges
+  undone, with symbols per pass dropped and with outcomes added.
+- 364 of the 390 were already detected in 0-500k, and 241 differ only in symbols per pass from a mechanism abundant earlier in the
+  same world. One mechanism, `Ia|aa|pp2` (side 1 copies itself, two symbols per pass), is 126 of the 390 and 107 of the 234.
+  Without symbols per pass: 141 newly abundant (67 / 42 / 32), 81 newly established.
+- 26 of the 390 (17 worlds) were not detected in 0-500k; 24 are in orig I2R2W2F2, 22 of them `Iapa|pa+aa`: code runs on both strands in
+  turn and side 1 is written from both. It becomes abundant in 24 of that condition's 35 survivors, never in 0-500k, established in 22, up
+  to 80% of a window, and abundant in no other condition's survivors.
+- Newly abundant per 500k steps is highest in orig (0.77-0.84) and 0.18-0.50 elsewhere. S16 I2R0W2F2 has 4 survivors only.
+
+Checks: worlds seen and worlds >= 1% equal `keytable.py`'s for all 7,346 rows; `test_newmech.py`. Limits: 5 seeds per pair (3 newly
+abundant and 1 newly established would move within that error); newly abundant in the last window cannot be judged for
+establishment; the set of merged mechanisms is small, so a fall is partly expected as a world uses them up; no comparison with
+neutral drift.
