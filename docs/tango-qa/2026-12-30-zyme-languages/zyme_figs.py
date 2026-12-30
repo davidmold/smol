@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Admin Step 4 (Susan Stepney, 30 Dec 2026): figures for the language book zyme/zyme.tex (exploratory).
+"""Admin Steps 4-5 (Susan Stepney, 30 Dec 2026): figures for the language book zyme/zyme.tex (exploratory).
 
-1. SStr stage diagrams (the ZymePlan assertion bars), drawn from the frozen ZP15 interpreter zymeplan_zp15.py:
-   one row per SStr line of a final stage, atoms as bars (blue from A, orange from B; hatched: a copy,
+1. Schema diagrams (the ZymePlan assertion bars), drawn from the ZymePlan interpreter zymeplan_zp15.py:
+   one row per schema line of a final stage, subunits as bars (blue from A, orange from B; hatched: a copy,
    cross-hatched: a copy of a copy), with the pointers R, W, F marked where the symbolic execution has them when
    the line is asserted; the actions that led to the row are its label.
    Cases: copyoff, virulent and recopy (final stages), from zymeplan_examples_zp15.txt.
-2. ZymeTrack diagrams (composite variant B, zpa4_composite.composite, unchanged) of the ZymeCode that
-   zymecode_zp21.py compiles for the same two reactions, run in the real smol-react (classic, mutation off,
+2. ZymeTrack diagrams (the composite of zpa4_composite.composite, variant B, redrawn here without its text header,
+   with the panels titled by strand) of the ZymeCode that zymecode_zp21.py compiles for the same three reactions, run in the real smol-react (classic, mutation off,
    seed 1): copyoff Y ⋗ X, the parasite table's PAR ⋗ P16 (virulent), and recopy A ⋗ B.
 Writes zyme/fig/*.pdf and *.png. Usage: zyme_figs.py   (ends with "done")
 """
@@ -44,7 +44,7 @@ def final_stage(name):
     raise KeyError(name)
 
 
-def sstr_figure(name, widths, fname):
+def schema_figure(name, widths, fname):
     d, sg = final_stage(name)
     strands = d["params"] or ["A", "B"]
     steps = sg["steps"]
@@ -81,7 +81,8 @@ def sstr_figure(name, widths, fname):
     ax.set_xlim(-0.5, sum(colw))
     ax.set_ylim(len(rows) - 0.4, -0.9)
     ax.axis("off")
-    for c, t in enumerate([f"side 1 ({strands[0]})", f"side 0 ({strands[1]})"] + ["released"] * (ncol - 2)):
+    for c, t in enumerate([f"strand A = {strands[0]} (side 1)", f"strand B = {strands[1]} (side 0)"]
+                          + ["released"] * (ncol - 2)):
         if c < 2 or c == 2:
             ax.text(x0[c], -0.75, t, fontsize=9, va="center")
     for i, r in enumerate(rows):
@@ -124,46 +125,83 @@ def sstr_figure(name, widths, fname):
 
 
 def zymetrack(key, title, A, B, lay1, lay0):
+    """The composite (variant B) of zpa4_composite.composite, for the book: the same drawing, without the text
+    header (the book's caption carries it), with 'schema' in the legend and panels titled by strand."""
     import zpa4_composite as C
     import zpa1_explore as E
     import exec_paths_compressed as cep
-    C.OUT = OUT
-
-    def case(_k):
-        b, al = E.run(A, B, 1)["A"]
-        rows = b["rows"]
-        prods, pi = [], iter([x for x in b["prods"] if x])
-        for i in range(1, len(rows)):
-            for sd, c in ((1, 10), (0, 11)):
-                if rows[i][c] < rows[i - 1][c]:
-                    prods.append(dict(seq=next(pi), row=i, side=sd, x0=rows[i][c]))
-        for sq in pi:
-            prods.append(dict(seq=sq, row=len(rows) - 1, side=rows[-1][8], x0=rows[-1][9]))
-        return dict(key=key, cond="I2R2W2F2", head=f"Code level: {title}",
-                    head2=f"side 1 ({len(A)}), side 0 ({len(B)}); A initiating; P(bind) {b['p']:.3f}; "
-                          f"{len(rows)} steps; seed 1", rows=rows, segs=cep.segments(rows),
-                    initial={"side1": A, "side0": B},
-                    final={"side1": b["final"].get(1, ""), "side0": b["final"].get(0, "")}, prods=prods)
-
-    class Shim:
-        code_case = staticmethod(case)
-    C.Z3 = Shim
-    C.CASES = {key: (title, key, lay1, lay0)}
-    r = C.composite(key, "B")
+    from matplotlib.patches import Patch
+    b, al = E.run(A, B, 1)["A"]
+    rows = b["rows"]
+    prods, pi = [], iter([x for x in b["prods"] if x])
+    for i in range(1, len(rows)):
+        for sd, c in ((1, 10), (0, 11)):
+            if rows[i][c] < rows[i - 1][c]:
+                prods.append(dict(seq=next(pi), row=i, side=sd, x0=rows[i][c]))
+    for sq in pi:
+        prods.append(dict(seq=sq, row=len(rows) - 1, side=rows[-1][8], x0=rows[-1][9]))
+    d = dict(key=key, cond="I2R2W2F2", head=" ", rows=rows, segs=cep.segments(rows),
+             initial={"side1": A, "side0": B},
+             final={"side1": b["final"].get(1, ""), "side0": b["final"].get(0, "")}, prods=prods)
+    snaps, pr = C.provenance(d, lay1, lay0)
+    W = max(cep.fig_width([d]), 6.4)
+    PH = 4.3
+    top = 0.45
+    H = PH + top + 1.15
+    fig = plt.figure(figsize=(W, H))
+    real_bar = cep.bar
+    cep.bar = lambda *a, **k: None
+    try:
+        cep.draw_case(fig, d, H - top, PH)
+    finally:
+        cep.bar = real_bar
+    axa, axp = fig.axes[-2], fig.axes[-1]
+    axa.set_title("strand A (side 1)", fontsize=9)
+    axp.set_title("strand B (side 0)", fontsize=9)
+    axes = {1: axa, 0: axp}
+    y, gaps, ymax = cep.ylayout(d)
+    hbar = max(ymax * 0.03, 1.0)
+    ytop = -3.0 * hbar
+    nm = {1: "side1", 0: "side0"}
+    for sd in (1, 0):
+        rim = d["initial"][nm[sd]]
+        C.strip(axes[sd], C.provenance_initial(snaps, d, lay1, lay0, sd), ytop + 0.45 * hbar, 1.15 * hbar, rim=rim)
+        fin = snaps[-1][sd][1]
+        C.strip(axes[sd], fin, ymax + 1.45 * hbar, 1.15 * hbar, rim=d["final"][nm[sd]])
+        if not fin:
+            axes[sd].text(0, ymax + 1.8 * hbar, "⊥ destroyed", fontsize=7, va="center", ha="left", color="#333")
+    for k, (seq, prov, fs, fp) in enumerate(pr):
+        C.strip(axes[fs], prov, ymax + (4.05 + 2.2 * k) * hbar, 1.15 * hbar, x0=fp, rim=seq)
+    last = {sd: [q[:3] for q in C.provenance_initial(snaps, d, lay1, lay0, sd)] for sd in (1, 0)}
+    for y0, y1, i0, i1 in gaps:
+        snap = snaps[i1 - 1]
+        now = {sd: [q[:3] for q in snap[sd][1]] for sd in (1, 0)}
+        if now == last:
+            continue
+        last = now
+        hs = min(1.6 * hbar, 0.32 * (y1 - y0))
+        for sd in (1, 0):
+            C.strip(axes[sd], snap[sd][1], y1 - hs - 0.15, hs, text=hs >= 1.2)
+    hs = [Patch(fc=ACOL[0], ec="#333", lw=0.5), Patch(fc=BCOL[0], ec="#333", lw=0.5),
+          Patch(fc="white", ec="#333", lw=0.5, hatch="////"), Patch(fc="white", ec="#333", lw=0.5, hatch="xxxx")]
+    fig.legend(hs, ["schema: from strand A", "schema: from strand B", "a copy", "a copy of a copy"],
+               loc="lower center", ncol=4, frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, 0.42 / H))
+    cep.legend(fig, 0.0)
     for ext in ("png", "pdf"):
-        os.replace(os.path.join(OUT, f"compB_{key}.{ext}"), os.path.join(OUT, f"zt_{key}.{ext}"))
-    return r
+        fig.savefig(os.path.join(OUT, f"zt_{key}.{ext}"), dpi=140)
+    plt.close(fig)
+    return dict(steps=len(rows), products=[q[0] for q in pr], final=[snaps[-1][1][0], snaps[-1][0][0]])
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     res = {}
-    res["sstr_copyoff"] = sstr_figure("copyoff", {"Y": 3, "X": 2.5}, "sstr_copyoff")
-    print("SStr copyoff:", res["sstr_copyoff"], flush=True)
-    res["sstr_virulent"] = sstr_figure("virulent", {"A": 3, "B_1": 3, "B_2": 1.5}, "sstr_virulent")
-    print("SStr virulent:", res["sstr_virulent"], flush=True)
-    res["sstr_recopy"] = sstr_figure("recopy", {"A": 3, "B": 2.5}, "sstr_recopy")
-    print("SStr recopy:", res["sstr_recopy"], flush=True)
+    res["schema_copyoff"] = schema_figure("copyoff", {"Y": 3, "X": 2.5}, "schema_copyoff")
+    print("schema copyoff:", res["schema_copyoff"], flush=True)
+    res["schema_virulent"] = schema_figure("virulent", {"A": 3, "B_1": 3, "B_2": 1.5}, "schema_virulent")
+    print("schema virulent:", res["schema_virulent"], flush=True)
+    res["schema_recopy"] = schema_figure("recopy", {"A": 3, "B": 2.5}, "schema_recopy")
+    print("schema recopy:", res["schema_recopy"], flush=True)
     rc = ZC.compile_def(EX, "recopy")
     r = zymetrack("recopy", "compiled recopy, A ⋗ B", rc["molecules"]["A"], rc["molecules"]["B"],
                   [("A", 0, None)], [("B", 0, None)])

@@ -1,0 +1,39 @@
+{
+ "schema_copyoff": [
+  "{ Y , X }",
+  "{ Y+X<sup>1</sup> , X }",
+  "{ Y , X , X<sup>1</sup> }"
+ ],
+ "schema_virulent": [
+  "{ A , B<sub>1</sub>+B<sub>2</sub> }",
+  "{ A , B<sub>1</sub> , B<sub>2</sub> }"
+ ],
+ "schema_recopy": [
+  "{ A , B }",
+  "{ A+B<sup>1</sup> , B }",
+  "{ A+B<sup>1</sup> , B+B<sup>1,1</sup> }"
+ ],
+ "zt_recopy": {
+  "steps": 117,
+  "products": [],
+  "A": "EEFFEEFF^B$TUV>C$=?>A$TUV>B^D$TUW>C$=?>A}LMLGHI",
+  "B": "RRSSRRSSMLMGHJ"
+ },
+ "zt_copyoff": {
+  "steps": 56,
+  "products": [
+   "RRSSRRSSMLM"
+  ],
+  "Y": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHI",
+  "X": "RRSSRRSSMLM"
+ },
+ "zt_virulent": {
+  "steps": 16,
+  "products": [
+   "MLMGHI"
+  ],
+  "PAR": "RRSSRRSS^D$TUW%}MMM",
+  "P16": "EEFFEEFF^B$TUV>C$=?>A$TUV%}LMLGHJMLMGHI",
+  "n1": 33
+ }
+}
