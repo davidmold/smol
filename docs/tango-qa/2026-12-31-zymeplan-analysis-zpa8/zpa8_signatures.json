@@ -1,0 +1,1393 @@
+{
+ "products": 340720800,
+ "matched": 305050327,
+ "ident_share": 0.643559136391288,
+ "q5": {
+  "full": {
+   "forms": 262,
+   "named_mixed_forms": 0,
+   "named_mixed_mass": 0.0,
+   "any_mixed_forms": 3,
+   "any_mixed_mass": 0.033657459413246264,
+   "minority_mass": 2.9339421098211118e-06,
+   "zpa5_sigs_per_form_max": 5,
+   "multi_sig_forms": 31,
+   "mixed": [
+    {
+     "form": "[[[[1, 0, 0], [1, 1, 0]], [[0, 0, 0], [0, 1, 0]]], [[[1, 0, 0], [0, 0, 1]], [[0, 0, 0], [0, 1, 0]]], [[[1, 0, 0], [0, 0, 1]], [[0, 0, 0], [0, 1, 0], [1, 0, 1], [0, 0, 2]]], [[[1, 0, 0], [0, 0, 1]], [[0, 0, 0], [0, 1, 0]], [[1, 0, 1], [0, 0, 2]]]]",
+     "fams": {
+      "regrow": 10248284,
+      "other": 104
+     },
+     "n": 10248388,
+     "named": 1
+    },
+    {
+     "form": "[[[[1, 0, 0], [1, 1, 0]], [[0, 0, 0], [0, 1, 0]]], [[[1, 0, 0], [0, 0, 1], [0, 1, 1]], [[0, 0, 0], [0, 1, 0]]], [[[1, 0, 0], [0, 0, 1]], [[0, 0, 0], [0, 1, 0]], [[0, 1, 1]]]]",
+     "fams": {
+      "other": 17198,
+      "shed": 285
+     },
+     "n": 17483,
+     "named": 1
+    },
+    {
+     "form": "[[[[1, 0, 0], [1, 1, 0]], [[0, 0, 0], [0, 1, 0], [0, 2, 0]]], [[[1, 0, 0], [0, 1, 1], [0, 2, 1]], [[0, 0, 0], [0, 1, 0], [0, 2, 0]]], [[[1, 0, 0], [0, 1, 1]], [[0, 0, 0], [0, 1, 0], [0, 2, 0]], [[0, 2, 1]]]]",
+     "fams": {
+      "other": 506,
+      "shed": 842
+     },
+     "n": 1348,
+     "named": 1
+    }
+   ]
+  },
+  "prop": {
+   "forms": 258,
+   "named_mixed_forms": 0,
+   "named_mixed_mass": 0.0,
+   "any_mixed_forms": 5,
+   "any_mixed_mass": 0.033690152379348214,
+   "minority_mass": 1.2774941231254605e-05,
+   "zpa5_sigs_per_form_max": 5,
+   "multi_sig_forms": 34,
+   "mixed": [
+    {
+     "form": "[[[[1, 0, 0], [1, 1, 0]], [[0, 0, 0], [0, 1, 0]]], [[[1, 0, 0], [0, 0, 1]], [[0, 0, 0], [0, 1, 0]], [[1, 0, 1], [0, 0, 2]]]]",
+     "fams": {
+      "regrow": 10248284,
+      "other": 104
+     },
+     "n": 10248388,
+     "named": 1
+    },
+    {
+     "form": "[[[[1, 0, 0], [1, 1, 0]], [[0, 0, 0], [0, 1, 0]]], [[[1, 0, 0], [0, 0, 1]], [[0, 0, 0], [0, 1, 0]], [[0, 1, 1]]]]",
+     "fams": {
+      "other": 17198,
+      "shed": 285
+     },
+     "n": 17483,
+     "named": 1
+    },
+    {
+     "form": "[[[[1, 0, 0]], [[0, 0, 0], [0, 1, 0], [0, 2, 0]]], [[[1, 0, 0]], [[0, 0, 0], [0, 1, 0], [0, 2, 0]], [[0, 1, 1]]]]",
+     "fams": {
+      "copyoffpart": 4682,
+      "other": 2517
+     },
+     "n": 7199,
+     "named": 1
+    },
+    {
+     "form": "[[[[1, 0, 0], [1, 1, 0], [1, 2, 0]], [[0, 0, 0], [0, 1, 0], [0, 2, 0]]], [[[1, 0, 0], [1, 1, 1], [1, 2, 0]], [[0, 0, 0], [0, 1, 0], [0, 2, 0]], [[0, 1, 1]]]]",
+     "fams": {
+      "copyoffpart": 485,
+      "other": 2289
+     },
+     "n": 2774,
+     "named": 1
+    },
+    {
+     "form": "[[[[1, 0, 0], [1, 1, 0]], [[0, 0, 0], [0, 1, 0], [0, 2, 0]]], [[[1, 0, 0], [0, 1, 1]], [[0, 0, 0], [0, 1, 0], [0, 2, 0]], [[0, 2, 1]]]]",
+     "fams": {
+      "other": 506,
+      "shed": 842
+     },
+     "n": 1348,
+     "named": 1
+    }
+   ]
+  }
+ },
+ "prop_forms": 258,
+ "full_forms": 262,
+ "zpa5_sigs": 200,
+ "full_per_prop": {
+  "2": 23,
+  "1": 215,
+  "4": 1,
+  "3": 2,
+  "7": 1
+ },
+ "full_per_prop_joined": {
+  "1": 254,
+  "2": 4
+ },
+ "split": [
+  {
+   "prop": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082\u1d9c\u00b9 , B\u2081 , B\u2082",
+   "joined": false,
+   "n": 8956,
+   "fulls": [
+    {
+     "rows": [
+      "A\u2081+A\u2082 , B\u2081+B\u2082",
+      "A\u2081+A\u2082 , B\u2081 , B\u2082",
+      "A\u2081+A\u2082\u1d9c\u00b9 , B\u2081 , B\u2082"
+     ],
+     "n": 40,
+     "fams": {
+      "release B": 40
+     },
+     "joined": false
+    },
+    {
+     "rows": [
+      "A\u2081+A\u2082 , B\u2081+B\u2082",
+      "A\u2081+A\u2082\u1d9c\u00b9 , B\u2081+B\u2082",
+      "A\u2081+A\u2082\u1d9c\u00b9 , B\u2081 , B\u2082"
+     ],
+     "n": 8916,
+     "fams": {
+      "release B": 8916
+     },
+     "joined": false
+    }
+   ]
+  },
+  {
+   "prop": "A \u22d7 B\u2081+B\u2082+B\u2083 \u2192 A , B\u2081+B\u2082+B\u2083 , B\u2082\u1d9c\u00b9",
+   "joined": false,
+   "n": 7199,
+   "fulls": [
+    {
+     "rows": [
+      "A , B\u2081+B\u2082+B\u2083",
+      "A+B\u2081\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083",
+      "A+B\u2082\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083",
+      "A , B\u2081+B\u2082+B\u2083 , B\u2082\u1d9c\u00b9"
+     ],
+     "n": 2517,
+     "fams": {
+      "other": 2517
+     },
+     "joined": false
+    },
+    {
+     "rows": [
+      "A , B\u2081+B\u2082+B\u2083",
+      "A+B\u2082\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083",
+      "A , B\u2081+B\u2082+B\u2083 , B\u2082\u1d9c\u00b9"
+     ],
+     "n": 4682,
+     "fams": {
+      "copyoffpart": 4682
+     },
+     "joined": false
+    }
+   ]
+  },
+  {
+   "prop": "A\u2081+A\u2082+A\u2083 \u22d7 B\u2081+B\u2082+B\u2083 \u2192 A\u2081+A\u2082\u1d9c\u00b9+A\u2083 , B\u2081+B\u2082+B\u2083 , B\u2082\u1d9c\u00b9",
+   "joined": false,
+   "n": 2774,
+   "fulls": [
+    {
+     "rows": [
+      "A\u2081+A\u2082+A\u2083 , B\u2081+B\u2082+B\u2083",
+      "A\u2081+A\u2082\u1d9c\u00b9+A\u2083 , B\u2081+B\u2082+B\u2083",
+      "A\u2081+A\u2082\u1d9c\u00b9+A\u2083+B\u2081\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083",
+      "A\u2081+A\u2082\u1d9c\u00b9+A\u2083+B\u2082\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083",
+      "A\u2081+A\u2082\u1d9c\u00b9+A\u2083 , B\u2081+B\u2082+B\u2083 , B\u2082\u1d9c\u00b9"
+     ],
+     "n": 2289,
+     "fams": {
+      "other": 2289
+     },
+     "joined": false
+    },
+    {
+     "rows": [
+      "A\u2081+A\u2082+A\u2083 , B\u2081+B\u2082+B\u2083",
+      "A\u2081+A\u2082\u1d9c\u00b9+A\u2083 , B\u2081+B\u2082+B\u2083",
+      "A\u2081+A\u2082\u1d9c\u00b9+A\u2083+B\u2082\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083",
+      "A\u2081+A\u2082\u1d9c\u00b9+A\u2083 , B\u2081+B\u2082+B\u2083 , B\u2082\u1d9c\u00b9"
+     ],
+     "n": 485,
+     "fams": {
+      "copyoffpart": 485
+     },
+     "joined": false
+    }
+   ]
+  },
+  {
+   "prop": "A\u2081+A\u2082 \u22d7 B \u2192 A\u2081 , B , B\u1d9c\u00b9",
+   "joined": false,
+   "n": 1245,
+   "fulls": [
+    {
+     "rows": [
+      "A\u2081+A\u2082 , B",
+      "A\u2081+A\u2082\u1d9c\u00b9 , B",
+      "A\u2081+B\u1d9c\u00b9 , B",
+      "A\u2081 , B , B\u1d9c\u00b9"
+     ],
+     "n": 788,
+     "fams": {
+      "shed": 788
+     },
+     "joined": false
+    },
+    {
+     "rows": [
+      "A\u2081+A\u2082 , B",
+      "A\u2081+B\u1d9c\u00b9 , B",
+      "A\u2081 , B , B\u1d9c\u00b9"
+     ],
+     "n": 457,
+     "fams": {
+      "shed": 457
+     },
+     "joined": false
+    }
+   ]
+  }
+ ],
+ "multisig": [
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+B\u2081\u1d9c\u00b9 , B\u2081+B\u2082 , A\u2081\u1d9c\u00b9+B\u2081\u1d9c\u00b2",
+   "n": 10248388,
+   "sigs": {
+    "wr B[start..mid 1]->A.last ; wr A[start..end]->B.end ; cut B@oldend": 10248284,
+    "wr B[start..mid]->A.mid ; wr A[start..end]->B.end ; cut B@oldend": 104
+   },
+   "fams": {
+    "regrow": 10248284,
+    "other": 104
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082 , B\u2081+A\u2082\u1d9c\u00b9 , B\u2082",
+   "n": 9287070,
+   "sigs": {
+    "cut B@mid ; wr A[bind..end]->B.end": 8468649,
+    "cut B@bind ; wr A[bind..end]->B.end | cut B@mid ; wr A[bind..end]->B.end": 429487,
+    "cut B@bind ; wr A[bind..end]->B.end": 387890,
+    "cut B@mid ; wr A[mid..end]->B.end": 684,
+    "cut B@bind ; wr A[mid..end]->B.end": 360
+   },
+   "fams": {
+    "retail": 9287070
+   }
+  },
+  {
+   "form": "A \u22d7 B\u2081+B\u2082+B\u2083 \u2192 A+B\u2081\u1d9c\u00b9 , B\u2081+B\u2082 , A\u1d9c\u00b9+B\u2081\u1d9c\u00b2",
+   "n": 6347152,
+   "sigs": {
+    "wr B[start..mid 1]->A.end ; wr A[start..end]->B.last ; cut B@incopy": 6346562,
+    "wr B[start..mid 1]->A.end ; wr A[start..end]->B.mid ; cut B@incopy": 590
+   },
+   "fams": {
+    "regrow": 6347152
+   }
+  },
+  {
+   "form": "A \u22d7 B\u2081+B\u2082 \u2192 A\u1d9c\u00b9 , B\u2081+B\u2082 , B\u2081\u1d9c\u00b9",
+   "n": 928764,
+   "sigs": {
+    "wr B[start..mid 1]->A.end ; cut A@oldend": 865551,
+    "wr B[start..mid]->A.end ; cut A@oldend": 63213
+   },
+   "fams": {
+    "copyoffpart": 928764
+   }
+  },
+  {
+   "form": "A \u22d7 B\u2081+B\u2082 \u2192 A , B\u2081+B\u2082 , B\u2081\u1d9c\u00b9",
+   "n": 444009,
+   "sigs": {
+    "wr B[start..mid 1]->A.end ; cut A@oldend": 381797,
+    "wr B[start..mid]->A.end ; cut A@oldend": 62212
+   },
+   "fams": {
+    "copyoffpart": 444009
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082 , B\u2081+A\u2082\u1d9c\u00b9 , B\u2082",
+   "n": 249011,
+   "sigs": {
+    "cut B@bind ; wr A[bind..end]->B.end | cut B@mid ; wr A[start..end]->B.end": 205830,
+    "cut B@mid ; wr A[bind..end]->B.end | cut B@mid ; wr A[start..end]->B.end": 43181
+   },
+   "fams": {
+    "retail": 249011
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B \u2192 A\u2081 , B , A\u2082",
+   "n": 199836,
+   "sigs": {
+    "cut A@bind": 159886,
+    "cut A@mid": 39950
+   },
+   "fams": {
+    "release A": 199836
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081\u1d9c\u00b9+A\u2082 , B\u2081+B\u2082 , B\u2081\u1d9c\u00b9",
+   "n": 150214,
+   "sigs": {
+    "wr B[start..mid 1]->A.end ; cut A@oldend": 108059,
+    "wr B[start..mid]->A.end ; cut A@oldend": 42155
+   },
+   "fams": {
+    "copyoffpart": 150214
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082+A\u2083 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082\u1d9c\u00b9+A\u2083 , B\u2081+B\u2082 , B\u2081\u1d9c\u00b9",
+   "n": 101312,
+   "sigs": {
+    "wr B[start..mid 1]->A.end ; cut A@oldend": 86529,
+    "wr B[start..mid]->A.end ; cut A@oldend": 14783
+   },
+   "fams": {
+    "copyoffpart": 101312
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082+A\u2083 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082+A\u2083 , B\u2081+A\u2082\u1d9c\u00b9 , B\u2082 , A\u2083\u1d9c\u00b9",
+   "n": 44586,
+   "sigs": {
+    "cut B@mid ; wr A[bind..end]->B.end ; cut B@oldend": 34245,
+    "cut B@mid ; wr A[bind..end]->B.end ; cut B@incopy": 10341
+   },
+   "fams": {
+    "retail": 44586
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B \u2192 A\u2081+A\u2082 , A\u2081\u1d9c\u00b9+A\u2082\u1d9c\u00b9 , A\u2081\u1d9c\u00b2",
+   "n": 33669,
+   "sigs": {
+    "wr A[start..end]->B.start ; wr B[start..mid 1]->A.end ; cut A@oldend": 32629,
+    "wr A[start..end]->B.start ; wr B[start..mid]->A.end ; cut A@oldend": 1040
+   },
+   "fams": {
+    "other": 33669
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082\u1d9c\u00b9 , B\u2081+B\u2082 , B\u2081\u1d9c\u00b9",
+   "n": 23500,
+   "sigs": {
+    "wr B[start..mid 1]->A.end ; cut A@oldend": 21687,
+    "wr B[start..mid]->A.end ; cut A@oldend": 1813
+   },
+   "fams": {
+    "copyoffpart": 23500
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082 , B\u2081+A\u2082\u1d9c\u00b9 , B\u2082",
+   "n": 19864,
+   "sigs": {
+    "cut B@mid ; wr A[bind..end]->B.end | cut B@mid ; wr A[start..end]->B.end ; cut B@incopy": 10146,
+    "cut B@bind ; wr A[bind..end]->B.end | cut B@mid ; wr A[start..end]->B.end ; cut B@incopy": 9718
+   },
+   "fams": {
+    "retail": 19864
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082+A\u2083 \u22d7 B\u2081+B\u2082 \u2192 A\u2081\u1d9c\u00b9+A\u2082+B\u2081\u1d9c\u00b9 , B\u2081+B\u2082 , A\u2083",
+   "n": 18914,
+   "sigs": {
+    "cut A@mid ; wr B[start..mid]->A.end": 9521,
+    "cut A@mid ; wr B[start..mid 1]->A.end": 9393
+   },
+   "fams": {
+    "other": 18914
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+B\u2081\u1d9c\u00b9 , B\u2081+B\u2082 , B\u2082\u1d9c\u00b9",
+   "n": 17483,
+   "sigs": {
+    "wr B[start..end]->A.mid ; cut A@oldend": 17067,
+    "wr B[start..end]->A.mid ; cut A@incopy": 285,
+    "wr B[start..end]->A.last ; cut A@oldend": 131
+   },
+   "fams": {
+    "other": 17198,
+    "shed": 285
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082\u1d9c\u00b9 , B\u2081 , B\u2082",
+   "n": 8916,
+   "sigs": {
+    "cut B@mid": 8593,
+    "cut B@bind": 323
+   },
+   "fams": {
+    "release B": 8916
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082 , B\u2081+A\u2081\u1d9c\u00b9 , B\u2082 , A\u2082\u1d9c\u00b9",
+   "n": 5121,
+   "sigs": {
+    "cut B@mid ; wr A[start..end]->B.end ; cut B@oldend": 4063,
+    "cut B@mid ; wr A[start..end]->B.end ; cut B@incopy": 1058
+   },
+   "fams": {
+    "retail": 5121
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082+B\u2083 \u2192 A\u2081\u1d9c\u00b9+B\u2082\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083 , A\u2082\u1d9c\u00b9+B\u2081\u1d9c\u00b9",
+   "n": 4643,
+   "sigs": {
+    "wr B[start..mid 1]->A.end ; cut A@mid ; wr B[mid..mid 1]->A.end": 4265,
+    "wr B[start..mid 1]->A.end ; cut A@mid ; wr B[mid..mid]->A.end": 378
+   },
+   "fams": {
+    "pinch": 4643
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082+B\u2083 \u2192 A\u2081+A\u2082\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083 , B\u2082\u1d9c\u00b9",
+   "n": 4554,
+   "sigs": {
+    "wr B[bind..mid]->A.end ; cut A@oldend": 2940,
+    "wr B[bind..mid 1]->A.end ; cut A@oldend": 1614
+   },
+   "fams": {
+    "copyoffpart": 4554
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082+A\u2083+A\u2084 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082\u1d9c\u00b9+A\u2083+B\u2081\u1d9c\u00b9 , B\u2081+B\u2082 , B\u2082\u1d9c\u00b9",
+   "n": 4333,
+   "sigs": {
+    "wr B[start..end]->A.last ; cut A@oldend": 4113,
+    "wr B[start..end]->A.mid ; cut A@oldend": 220
+   },
+   "fams": {
+    "other": 4333
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082 , B\u2081 , B\u2082 , A\u2082\u1d9c\u00b9",
+   "n": 4147,
+   "sigs": {
+    "cut B@mid ; wr A[bind..end]->B.end ; cut B@incopy": 2983,
+    "cut B@bind ; wr A[bind..end]->B.end ; cut B@bind": 1164
+   },
+   "fams": {
+    "retail": 4147
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082+A\u2083 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082+A\u2083 , B\u2081+A\u2082\u1d9c\u00b9 , B\u2082",
+   "n": 2958,
+   "sigs": {
+    "cut B@mid ; wr A[bind..mid 1]->B.end": 2130,
+    "cut B@mid ; wr A[bind..mid]->B.end": 828
+   },
+   "fams": {
+    "retail": 2958
+   }
+  },
+  {
+   "form": "A \u22d7 B\u2081+B\u2082+B\u2083 \u2192 A , B\u2081+B\u2082+A\u1d9c\u00b9+B\u2081\u1d9c\u00b2 , B\u2081\u1d9c\u00b9",
+   "n": 2915,
+   "sigs": {
+    "wr B[start..mid 1]->A.end ; wr A[start..end]->B.mid ; cut A@oldend": 2798,
+    "wr B[start..mid 1]->A.end ; wr A[start..end]->B.last ; cut A@oldend": 117
+   },
+   "fams": {
+    "other": 2915
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082+A\u2083 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082+A\u2083 , B\u2081+A\u2083\u1d9c\u00b9 , B\u2082 , A\u2082\u1d9c\u00b9",
+   "n": 2046,
+   "sigs": {
+    "cut B@mid ; wr A[bind..mid]->B.end ; cut B@incopy ; wr A[mid..end]->B.end": 1894,
+    "cut B@mid ; wr A[bind..mid 1]->B.end ; cut B@incopy ; wr A[mid..end]->B.end": 152
+   },
+   "fams": {
+    "retail": 2046
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082+B\u2083 \u2192 A\u2081+B\u2082\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083 , B\u2083\u1d9c\u00b9",
+   "n": 1348,
+   "sigs": {
+    "wr B[bind..end]->A.mid ; cut A@incopy": 842,
+    "wr B[bind..end]->A.mid ; cut A@oldend": 506
+   },
+   "fams": {
+    "other": 506,
+    "shed": 842
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082+B\u2083 \u2192 A\u2081+A\u2082 , B\u2081+B\u2082+A\u2082\u1d9c\u00b9+B\u2081\u1d9c\u00b2 , B\u2081\u1d9c\u00b9",
+   "n": 1190,
+   "sigs": {
+    "wr B[start..mid 1]->A.end ; wr A[bind..end]->B.mid ; cut A@oldend": 1035,
+    "wr B[start..mid 1]->A.end ; wr A[bind..end]->B.last ; cut A@oldend": 155
+   },
+   "fams": {
+    "other": 1190
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082+A\u2083 \u22d7 B \u2192 A\u2081+A\u2082+A\u2083 , B , A\u2082\u1d9c\u00b9",
+   "n": 1144,
+   "sigs": {
+    "wr A[bind..mid 1]->A.end ; cut A@oldend": 620,
+    "wr A[bind..mid]->A.end ; cut A@oldend": 524
+   },
+   "fams": {
+    "autocopyoff": 1144
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B \u2192 A\u2081\u1d9c\u00b9 , B , B\u1d9c\u00b9",
+   "n": 852,
+   "sigs": {
+    "wr B[start..end]->A.mid ; cut A@incopy": 627,
+    "wr B[start..end]->A.last ; cut A@incopy": 225
+   },
+   "fams": {
+    "shed": 852
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081 , B\u2081+A\u2081\u1d9c\u00b9+A\u2082\u1d9c\u00b9 , B\u2082 , A\u2082",
+   "n": 704,
+   "sigs": {
+    "cut B@bind ; wr A[bind..end]->B.end | cut B@mid ; wr A[start..end]->B.end ; cut A@mid": 388,
+    "cut B@mid ; wr A[bind..end]->B.end | cut B@mid ; wr A[start..end]->B.end ; cut A@mid": 316
+   },
+   "fams": {
+    "retail": 704
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082+A\u2083 \u22d7 B\u2081+B\u2082+B\u2083+B\u2084+B\u2085 \u2192 A\u2081+A\u2082+B\u2083\u1d9c\u00b9 , B\u2081+B\u2082+B\u2083+B\u2084+A\u2082\u1d9c\u00b9+B\u2082\u1d9c\u00b2 , B\u2082\u1d9c\u00b9",
+   "n": 348,
+   "sigs": {
+    "wr B[bind..mid 1]->A.last ; wr A[bind..end]->B.mid ; cut A@incopy ; wr B[mid..mid 1]->A.end": 218,
+    "wr B[bind..mid 1]->A.last ; wr A[bind..end]->B.last ; cut A@incopy ; wr B[mid..mid 1]->A.end": 130
+   },
+   "fams": {
+    "other": 348
+   }
+  },
+  {
+   "form": "A\u2081+A\u2082 \u22d7 B\u2081+B\u2082 \u2192 A\u2081+A\u2082 , B\u2081 , B\u2082 , A\u2082\u1d9c\u00b9",
+   "n": 238,
+   "sigs": {
+    "cut B@bind ; wr A[bind..end]->B.end | cut B@mid ; wr A[bind..end]->B.end ; cut B@incopy": 147,
+    "cut B@bind ; wr A[bind..end]->B.end ; cut B@bind | cut B@mid ; wr A[bind..end]->B.end": 91
+   },
+   "fams": {
+    "retail": 238
+   }
+  }
+ ],
+ "bins": [
+  {
+   "bin": 0,
+   "start": 0,
+   "products": 11160196,
+   "covered": 9959140,
+   "runs": 40,
+   "prop": 27,
+   "full": 27,
+   "zpa5": 18,
+   "prop_run_median": 6.0,
+   "full_run_median": 6.0
+  },
+  {
+   "bin": 1,
+   "start": 50000,
+   "products": 8090512,
+   "covered": 7405034,
+   "runs": 37,
+   "prop": 41,
+   "full": 42,
+   "zpa5": 28,
+   "prop_run_median": 6,
+   "full_run_median": 6
+  },
+  {
+   "bin": 2,
+   "start": 100000,
+   "products": 9540828,
+   "covered": 8815200,
+   "runs": 25,
+   "prop": 49,
+   "full": 49,
+   "zpa5": 32,
+   "prop_run_median": 10,
+   "full_run_median": 10
+  },
+  {
+   "bin": 3,
+   "start": 150000,
+   "products": 9166083,
+   "covered": 8443927,
+   "runs": 20,
+   "prop": 44,
+   "full": 44,
+   "zpa5": 28,
+   "prop_run_median": 10.5,
+   "full_run_median": 10.5
+  },
+  {
+   "bin": 4,
+   "start": 200000,
+   "products": 9731749,
+   "covered": 8938556,
+   "runs": 19,
+   "prop": 44,
+   "full": 45,
+   "zpa5": 29,
+   "prop_run_median": 11,
+   "full_run_median": 11
+  },
+  {
+   "bin": 5,
+   "start": 250000,
+   "products": 10088518,
+   "covered": 9351768,
+   "runs": 19,
+   "prop": 56,
+   "full": 56,
+   "zpa5": 39,
+   "prop_run_median": 9,
+   "full_run_median": 9
+  },
+  {
+   "bin": 6,
+   "start": 300000,
+   "products": 8738323,
+   "covered": 8087860,
+   "runs": 19,
+   "prop": 54,
+   "full": 54,
+   "zpa5": 37,
+   "prop_run_median": 8,
+   "full_run_median": 8
+  },
+  {
+   "bin": 7,
+   "start": 350000,
+   "products": 8842165,
+   "covered": 8241574,
+   "runs": 17,
+   "prop": 60,
+   "full": 60,
+   "zpa5": 40,
+   "prop_run_median": 12,
+   "full_run_median": 12
+  },
+  {
+   "bin": 8,
+   "start": 400000,
+   "products": 8650097,
+   "covered": 8095915,
+   "runs": 17,
+   "prop": 58,
+   "full": 58,
+   "zpa5": 37,
+   "prop_run_median": 11,
+   "full_run_median": 11
+  },
+  {
+   "bin": 9,
+   "start": 450000,
+   "products": 8818833,
+   "covered": 8235698,
+   "runs": 17,
+   "prop": 59,
+   "full": 59,
+   "zpa5": 43,
+   "prop_run_median": 11,
+   "full_run_median": 11
+  },
+  {
+   "bin": 10,
+   "start": 500000,
+   "products": 9709747,
+   "covered": 9146580,
+   "runs": 17,
+   "prop": 60,
+   "full": 60,
+   "zpa5": 42,
+   "prop_run_median": 9,
+   "full_run_median": 9
+  },
+  {
+   "bin": 11,
+   "start": 550000,
+   "products": 9816510,
+   "covered": 9212381,
+   "runs": 17,
+   "prop": 58,
+   "full": 58,
+   "zpa5": 43,
+   "prop_run_median": 8,
+   "full_run_median": 8
+  },
+  {
+   "bin": 12,
+   "start": 600000,
+   "products": 9155032,
+   "covered": 8625016,
+   "runs": 17,
+   "prop": 58,
+   "full": 59,
+   "zpa5": 41,
+   "prop_run_median": 7,
+   "full_run_median": 7
+  },
+  {
+   "bin": 13,
+   "start": 650000,
+   "products": 8970314,
+   "covered": 8404248,
+   "runs": 15,
+   "prop": 68,
+   "full": 69,
+   "zpa5": 49,
+   "prop_run_median": 9,
+   "full_run_median": 9
+  },
+  {
+   "bin": 14,
+   "start": 700000,
+   "products": 8533672,
+   "covered": 7977667,
+   "runs": 15,
+   "prop": 70,
+   "full": 70,
+   "zpa5": 52,
+   "prop_run_median": 8,
+   "full_run_median": 8
+  },
+  {
+   "bin": 15,
+   "start": 750000,
+   "products": 7625595,
+   "covered": 7051778,
+   "runs": 15,
+   "prop": 76,
+   "full": 76,
+   "zpa5": 58,
+   "prop_run_median": 7,
+   "full_run_median": 7
+  },
+  {
+   "bin": 16,
+   "start": 800000,
+   "products": 7657384,
+   "covered": 6993747,
+   "runs": 14,
+   "prop": 77,
+   "full": 77,
+   "zpa5": 61,
+   "prop_run_median": 9.5,
+   "full_run_median": 9.5
+  },
+  {
+   "bin": 17,
+   "start": 850000,
+   "products": 7547501,
+   "covered": 6913455,
+   "runs": 14,
+   "prop": 80,
+   "full": 80,
+   "zpa5": 57,
+   "prop_run_median": 9.5,
+   "full_run_median": 9.5
+  },
+  {
+   "bin": 18,
+   "start": 900000,
+   "products": 8053936,
+   "covered": 7391699,
+   "runs": 14,
+   "prop": 86,
+   "full": 86,
+   "zpa5": 66,
+   "prop_run_median": 11.0,
+   "full_run_median": 11.0
+  },
+  {
+   "bin": 19,
+   "start": 950000,
+   "products": 8335860,
+   "covered": 7539889,
+   "runs": 14,
+   "prop": 93,
+   "full": 93,
+   "zpa5": 72,
+   "prop_run_median": 10.5,
+   "full_run_median": 10.5
+  },
+  {
+   "bin": 20,
+   "start": 1000000,
+   "products": 8150451,
+   "covered": 7123946,
+   "runs": 14,
+   "prop": 80,
+   "full": 80,
+   "zpa5": 60,
+   "prop_run_median": 12.5,
+   "full_run_median": 12.5
+  },
+  {
+   "bin": 21,
+   "start": 1050000,
+   "products": 8154005,
+   "covered": 7023716,
+   "runs": 14,
+   "prop": 73,
+   "full": 73,
+   "zpa5": 58,
+   "prop_run_median": 12.5,
+   "full_run_median": 12.5
+  },
+  {
+   "bin": 22,
+   "start": 1100000,
+   "products": 7600712,
+   "covered": 6644417,
+   "runs": 14,
+   "prop": 74,
+   "full": 75,
+   "zpa5": 60,
+   "prop_run_median": 11.5,
+   "full_run_median": 11.5
+  },
+  {
+   "bin": 23,
+   "start": 1150000,
+   "products": 7835096,
+   "covered": 6856243,
+   "runs": 13,
+   "prop": 77,
+   "full": 77,
+   "zpa5": 57,
+   "prop_run_median": 11,
+   "full_run_median": 11
+  },
+  {
+   "bin": 24,
+   "start": 1200000,
+   "products": 7365226,
+   "covered": 6342999,
+   "runs": 13,
+   "prop": 70,
+   "full": 70,
+   "zpa5": 56,
+   "prop_run_median": 13,
+   "full_run_median": 13
+  },
+  {
+   "bin": 25,
+   "start": 1250000,
+   "products": 7322104,
+   "covered": 6236993,
+   "runs": 13,
+   "prop": 78,
+   "full": 78,
+   "zpa5": 59,
+   "prop_run_median": 12,
+   "full_run_median": 12
+  },
+  {
+   "bin": 26,
+   "start": 1300000,
+   "products": 7540340,
+   "covered": 6481461,
+   "runs": 13,
+   "prop": 77,
+   "full": 77,
+   "zpa5": 56,
+   "prop_run_median": 12,
+   "full_run_median": 12
+  },
+  {
+   "bin": 27,
+   "start": 1350000,
+   "products": 7626150,
+   "covered": 6534578,
+   "runs": 13,
+   "prop": 77,
+   "full": 77,
+   "zpa5": 57,
+   "prop_run_median": 13,
+   "full_run_median": 13
+  },
+  {
+   "bin": 28,
+   "start": 1400000,
+   "products": 7045599,
+   "covered": 6021684,
+   "runs": 13,
+   "prop": 73,
+   "full": 73,
+   "zpa5": 57,
+   "prop_run_median": 14,
+   "full_run_median": 14
+  },
+  {
+   "bin": 29,
+   "start": 1450000,
+   "products": 7934978,
+   "covered": 6835637,
+   "runs": 13,
+   "prop": 67,
+   "full": 67,
+   "zpa5": 58,
+   "prop_run_median": 12,
+   "full_run_median": 12
+  },
+  {
+   "bin": 30,
+   "start": 1500000,
+   "products": 7587146,
+   "covered": 6386849,
+   "runs": 13,
+   "prop": 78,
+   "full": 78,
+   "zpa5": 66,
+   "prop_run_median": 10,
+   "full_run_median": 10
+  },
+  {
+   "bin": 31,
+   "start": 1550000,
+   "products": 7969902,
+   "covered": 6776320,
+   "runs": 13,
+   "prop": 67,
+   "full": 67,
+   "zpa5": 57,
+   "prop_run_median": 10,
+   "full_run_median": 10
+  },
+  {
+   "bin": 32,
+   "start": 1600000,
+   "products": 8503283,
+   "covered": 7231327,
+   "runs": 13,
+   "prop": 58,
+   "full": 58,
+   "zpa5": 51,
+   "prop_run_median": 9,
+   "full_run_median": 9
+  },
+  {
+   "bin": 33,
+   "start": 1650000,
+   "products": 8272029,
+   "covered": 7095679,
+   "runs": 13,
+   "prop": 70,
+   "full": 70,
+   "zpa5": 60,
+   "prop_run_median": 11,
+   "full_run_median": 11
+  },
+  {
+   "bin": 34,
+   "start": 1700000,
+   "products": 8651005,
+   "covered": 7493116,
+   "runs": 13,
+   "prop": 63,
+   "full": 63,
+   "zpa5": 55,
+   "prop_run_median": 7,
+   "full_run_median": 7
+  },
+  {
+   "bin": 35,
+   "start": 1750000,
+   "products": 8312651,
+   "covered": 7106339,
+   "runs": 13,
+   "prop": 74,
+   "full": 74,
+   "zpa5": 64,
+   "prop_run_median": 7,
+   "full_run_median": 7
+  },
+  {
+   "bin": 36,
+   "start": 1800000,
+   "products": 8382095,
+   "covered": 7233402,
+   "runs": 13,
+   "prop": 82,
+   "full": 82,
+   "zpa5": 69,
+   "prop_run_median": 9,
+   "full_run_median": 9
+  },
+  {
+   "bin": 37,
+   "start": 1850000,
+   "products": 9668306,
+   "covered": 8542898,
+   "runs": 13,
+   "prop": 75,
+   "full": 75,
+   "zpa5": 67,
+   "prop_run_median": 11,
+   "full_run_median": 11
+  },
+  {
+   "bin": 38,
+   "start": 1900000,
+   "products": 9918051,
+   "covered": 8805739,
+   "runs": 13,
+   "prop": 81,
+   "full": 81,
+   "zpa5": 75,
+   "prop_run_median": 9,
+   "full_run_median": 9
+  },
+  {
+   "bin": 39,
+   "start": 1950000,
+   "products": 8648816,
+   "covered": 7445852,
+   "runs": 13,
+   "prop": 88,
+   "full": 88,
+   "zpa5": 77,
+   "prop_run_median": 11,
+   "full_run_median": 11
+  }
+ ],
+ "tops": {
+  "prop": [
+   {
+    "n": 149925857,
+    "share": 0.49147908961264614,
+    "html": [
+     "A , B",
+     "A<sup>c1</sup> , B , B<sup>c1</sup>"
+    ],
+    "overall": "A \u22d7 B \u2192 A<sup>c1</sup> , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": 2
+   },
+   {
+    "n": 67805128,
+    "share": 0.22227521821341958,
+    "html": [
+     "A , B",
+     "A , B , B<sup>c1</sup>"
+    ],
+    "overall": "A \u22d7 B \u2192 A , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": 2
+   },
+   {
+    "n": 12984378,
+    "share": 0.04256470769165902,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B",
+     "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B , B<sup>c1</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B \u2192 A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": 1
+   },
+   {
+    "n": 10356218,
+    "share": 0.033949211272276396,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B",
+     "A<sub>1</sub>+A<sub>2</sub><sup>c1</sup>+A<sub>3</sub> , B , B<sup>c1</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> \u22d7 B \u2192 A<sub>1</sub>+A<sub>2</sub><sup>c1</sup>+A<sub>3</sub> , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": 2
+   },
+   {
+    "n": 10248388,
+    "share": 0.033595728615626104,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+     "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B<sub>1</sub>+B<sub>2</sub> \u2192 A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "fam": "regrow",
+    "joined": false,
+    "nfull": 1
+   },
+   {
+    "n": 9287070,
+    "share": 0.03044438631268866,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+     "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B<sub>1</sub>+B<sub>2</sub> \u2192 A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub>",
+    "fam": "retail",
+    "joined": false,
+    "nfull": 7
+   },
+   {
+    "n": 7214970,
+    "share": 0.02365173665262126,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B",
+     "\u22a5 , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B \u2192 \u22a5 , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub>",
+    "fam": "release A",
+    "joined": false,
+    "nfull": 1
+   },
+   {
+    "n": 6347152,
+    "share": 0.02080690115110088,
+    "html": [
+     "A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+     "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+    ],
+    "overall": "A \u22d7 B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> \u2192 A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "fam": "regrow",
+    "joined": false,
+    "nfull": 1
+   },
+   {
+    "n": 6266549,
+    "share": 0.02054267261939372,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B",
+     "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , \u22a5 , B"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B \u2192 A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , \u22a5 , B",
+    "fam": "release B",
+    "joined": false,
+    "nfull": 1
+   },
+   {
+    "n": 4935681,
+    "share": 0.016179890867646898,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B",
+     "A<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B , B<sup>c1</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B \u2192 A<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": 2
+   },
+   {
+    "n": 3419218,
+    "share": 0.011208701310456225,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+     "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> \u2192 A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "fam": "regrow",
+    "joined": false,
+    "nfull": 1
+   },
+   {
+    "n": 2554319,
+    "share": 0.008373434721805757,
+    "html": [
+     "A , B",
+     "\u22a5 , B , A"
+    ],
+    "overall": "A \u22d7 B \u2192 \u22a5 , B , A",
+    "fam": "release A",
+    "joined": false,
+    "nfull": 1
+   }
+  ],
+  "full": [
+   {
+    "n": 149925857,
+    "share": 0.49147908961264614,
+    "html": [
+     "A , B",
+     "A<sup>c1</sup> , B",
+     "A<sup>c1</sup>+B<sup>c1</sup> , B",
+     "A<sup>c1</sup> , B , B<sup>c1</sup>"
+    ],
+    "overall": "A \u22d7 B \u2192 A<sup>c1</sup> , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 67805128,
+    "share": 0.22227521821341958,
+    "html": [
+     "A , B",
+     "A+B<sup>c1</sup> , B",
+     "A , B , B<sup>c1</sup>"
+    ],
+    "overall": "A \u22d7 B \u2192 A , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 12984378,
+    "share": 0.04256470769165902,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B",
+     "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B",
+     "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub>+B<sup>c1</sup> , B",
+     "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B , B<sup>c1</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B \u2192 A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 10356218,
+    "share": 0.033949211272276396,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> , B",
+     "A<sub>1</sub>+A<sub>2</sub><sup>c1</sup>+A<sub>3</sub> , B",
+     "A<sub>1</sub>+A<sub>2</sub><sup>c1</sup>+A<sub>3</sub>+B<sup>c1</sup> , B",
+     "A<sub>1</sub>+A<sub>2</sub><sup>c1</sup>+A<sub>3</sub> , B , B<sup>c1</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub>+A<sub>3</sub> \u22d7 B \u2192 A<sub>1</sub>+A<sub>2</sub><sup>c1</sup>+A<sub>3</sub> , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 10248388,
+    "share": 0.033595728615626104,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+     "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>",
+     "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+     "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B<sub>1</sub>+B<sub>2</sub> \u2192 A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "fam": "regrow",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 9287070,
+    "share": 0.03044438631268866,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>",
+     "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub> , B<sub>2</sub>",
+     "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B<sub>1</sub>+B<sub>2</sub> \u2192 A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B<sub>2</sub>",
+    "fam": "retail",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 7214970,
+    "share": 0.02365173665262126,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B",
+     "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B",
+     "\u22a5 , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B \u2192 \u22a5 , B , A<sub>1</sub><sup>c1</sup>+A<sub>2</sub>",
+    "fam": "release A",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 6347152,
+    "share": 0.02080690115110088,
+    "html": [
+     "A , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+     "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+     "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+     "A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+    ],
+    "overall": "A \u22d7 B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> \u2192 A+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "fam": "regrow",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 6266549,
+    "share": 0.02054267261939372,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B",
+     "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , B",
+     "A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , \u22a5 , B"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B \u2192 A<sub>1</sub><sup>c1</sup>+A<sub>2</sub> , \u22a5 , B",
+    "fam": "release B",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 4935681,
+    "share": 0.016179890867646898,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B",
+     "A<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B",
+     "A<sub>1</sub>+A<sub>2</sub><sup>c1</sup>+B<sup>c1</sup> , B",
+     "A<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B , B<sup>c1</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B \u2192 A<sub>1</sub>+A<sub>2</sub><sup>c1</sup> , B , B<sup>c1</sup>",
+    "fam": "copyoff",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 3419218,
+    "share": 0.011208701310456225,
+    "html": [
+     "A<sub>1</sub>+A<sub>2</sub> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+     "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub>",
+     "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub>+A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+     "A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>"
+    ],
+    "overall": "A<sub>1</sub>+A<sub>2</sub> \u22d7 B<sub>1</sub>+B<sub>2</sub>+B<sub>3</sub> \u2192 A<sub>1</sub>+B<sub>1</sub><sup>c1</sup> , B<sub>1</sub>+B<sub>2</sub> , A<sub>1</sub><sup>c1</sup>+B<sub>1</sub><sup>c2</sup>",
+    "fam": "regrow",
+    "joined": false,
+    "nfull": null
+   },
+   {
+    "n": 2554319,
+    "share": 0.008373434721805757,
+    "html": [
+     "A , B",
+     "\u22a5 , B , A"
+    ],
+    "overall": "A \u22d7 B \u2192 \u22a5 , B , A",
+    "fam": "release A",
+    "joined": false,
+    "nfull": null
+   }
+  ]
+ },
+ "fails": {}
+}

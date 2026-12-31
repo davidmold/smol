@@ -1,0 +1,170 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Using ZymePlan for analysis, Step ZPA 8: reaction signatures, and the t3 parasite defence of HS&amp;H 2021</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 8: reaction signatures, and the t3 parasite defence of HS&amp;H 2021</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 31 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-31 13:00 UTC</p>
+<blockquote>Susan Stepney: ZPA step 8. reaction signatures 
+Returning to topic 6, ZymePlan for analysis, using updated terminology.
+
+in Step ZPA 6, we started looking at using schemas as reaction signatures, and found different levels of detail gave different resolutions of ambiguity.  We&#x27;ll continue with this, with some definitions (note: these are not part of any of the languages, just a way to label given reactions):
+
+1. a (reaction) **signature** is a list of schemas
+2. a **full signature** is the list of schemas appearing in the final stage of an implementable plan
+3. a **property signature** is the first and last schema in the final stage of an implementable plan (just the inputs and outputs with no intermediate steps, corresponding to the final refinement of the spec of the plan) -- several full signatures are compatible with a given property signature
+4. Use property signatures as a basis for coarse classification, with full signatures as subsequent finer classification.
+
+5. You have said that the full signature form is enough to distinguish all examples found in orig 2222 results.  Confirm if this is the case, or say which ones don&#x27;t hold.
+
+6. Give a chart of how many unique property signatures, and full signatures, are in the orig 2222 results at the sampled timesteps.
+
+7. Check H,S&amp;H 2021 Nothing makes sense... paper, figure 4.  Look at the kind of parasite defence mechanism sketched there.  Write a plan for the &quot;reactions at t3&quot; example.  Build an implementation.  Or say if you can&#x27;t, and why.  If you can, can you build two distinct implementations, one which keeps I on strand 1, and one which toggles it as shown in the figure.</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-31 13:00 UTC; reply 2026-12-31 13:15 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Full and property signatures of every orig 2222 reaction pair with at least 100 products: the full signature (and already the property signature) separates all named families, the full level hardly refines the property level, and the counts over time. Then a ZymePlan plan for the figure 4 t3 defence, with two implementations (I toggled, I kept on strand 1) tested against a parasite in the port and smol-react.</p>
+<h2>Full response</h2>
+<p><strong>Using ZymePlan for analysis, ZPA Step 8: reaction signatures</strong></p>
+<p>All exploratory. Page with the chart, plan and molecules: https://davidmold.github.io/smol/tango-qa/2026-12-31-zymeplan-analysis-zpa8/
+Scripts: <code>analyses/zpa8_signatures.py</code>, <code>zpa8_chart.py</code>, <code>zpa8_defence.py</code>.</p>
+<p><strong>Method.</strong> I re-ran every orig 2222 pair with ≥ 100 in vivo products in vitro, both initiations (293,109 distinct sequence pairs). Each (pair, product) gets the signatures of the initiations that make that product, as in ZPA5. That covers 305.05M of 340.72M products (89.5%).</p>
+<ul>
+<li>Signatures are at code level. A copy step is a maximal contiguous copy, and identity copies are kept (ZPA7).</li>
+<li>64% of products come from a reaction that includes an identity copy.</li>
+</ul>
+<p><strong>5. Does the full signature distinguish everything? Yes for the named families, with one qualification.</strong></p>
+<ul>
+<li>There are 262 full signatures. None contains two named ZPA5 families.</li>
+<li>3 full signatures mix a named family with ZPA5's unnamed "other": regrow + 104 other (of 10.2M), and two shed/other mixes. Together that is 2.9 products per million.</li>
+<li>In all three, the ZPA5 action signatures differ only in a position name (<code>A.last</code> vs <code>A.mid</code>, <code>cut A@oldend</code> vs <code>A@incopy</code>). ZPA5's family rule reads those names, but the schemas are the same.</li>
+<li>The qualification: 31 full signatures each cover 2–5 ZPA5 action signatures that differ only in position names, so the full signature lumps position-only differences.</li>
+<li>My earlier statement rested on a sample of ≤ 25 pairs per signature (ZPA6). It now holds on all pairs with ≥ 100 products.</li>
+</ul>
+<p><strong>4. Coarse and fine.</strong> The property signature already separates the named families: 258 classes, none mixing two named families.</p>
+<ul>
+<li>254 of the 258 property classes hold a single full signature. Only 4 split in two (7 products per 100,000 together).</li>
+<li>Two splits are an identity copy present or absent before the cleave (release B, shed).</li>
+<li>The other two are an extra intermediate copy that is later overwritten (copyoffpart vs "other").</li>
+<li>So in orig the finer level adds almost nothing. The code does one self-scan, one copy and one cleave, and the inputs and outputs nearly fix that order.</li>
+<li>Top property signatures:</li>
+<li>A ⋗ B → Aᶜ¹ , B , Bᶜ¹ (self-scan, then copy-off) 49%</li>
+<li>A ⋗ B → A , B , Bᶜ¹ 22%</li>
+<li>A₁+A₂ ⋗ B → A₁ᶜ¹+A₂ , B , Bᶜ¹ 4.3%</li>
+</ul>
+<p><strong>6. Chart</strong> (attached; below on the page): unique signatures per 50k-step bin, pooled over the runs alive, plus the per-run median and the runs alive.</p>
+<ul>
+<li>Pooled: 27 in the first bin, about 60 by 0.4M, a peak of 93 at 0.95–1.0M, then 58–88.</li>
+<li>Full and property differ by at most 1 in any bin. Their per-run medians (6–14) are identical in every bin.</li>
+<li>Runs alive fall from 40 to 13. Coverage is 84–94% of each bin's products.</li>
+</ul>
+<p><img alt="signatures" src="signatures.png" /></p>
+<p><strong>7. Figure 4, reactions at t3. Yes: one plan, and both implementations built.</strong></p>
+<p><em>Plan</em> (table t3). The self-scan is an in-place identity copy of the bound part X₂:</p>
+<pre><code>scan(X ⋗ Y): { X₁+X₂ , Y } → { X₁+X₂ᶜ¹ , Y }      % R and W both at X.bind = X₂.start; copy to X₂.end
+scancopy(X ⋗ Y): … { X₁+X₂ᶜ¹ , Y } ; F → X₂ᶜ¹.end ; W → F ; toggle R ; copy to Y.end
+                 { X₁+X₂ᶜ¹+Yᶜ¹ , Y } ; F → Yᶜ¹.start ; cleave { X₁+X₂ᶜ¹ , Y , Yᶜ¹ }
+table t3: REP ⋗ REP ≜ scancopy;  REP ⋗ PAR, PAR ⋗ REP, PAR ⋗ PAR ≜ scan
+</code></pre>
+<p>Two points about the plan:</p>
+<ul>
+<li>ZymePlan as frozen (ZP15) <strong>rejects the self-scan</strong>: "the copy would read where it is writing". A copy with W exactly at R is determinate (each subunit is overwritten by itself, S → S¹). With that one rule added, the plan checks with no issues. That rule is a proposed amendment, not adopted; your call.</li>
+<li>ZymePlan has no I pointer, so the gate (whose code runs) is below the plan's level. Both implementations implement the same table.</li>
+</ul>
+<p><em>Molecules.</em> All are built from the ORIG founder's binding region and copy code.</p>
+<ul>
+<li>R0 (undefended): self-scan <code>$=?&gt;$</code>, then ORIG's copy-off.</li>
+<li><strong>RT (I toggles, as in the figure):</strong> R0 with <code>^A$</code> after the self-scan.</li>
+<li>I jumps to the partner and runs along it. If the partner has the same <code>^A</code>, I returns, and RT copies it.</li>
+<li>The <code>$</code> is needed because the partner's own <code>$</code> moves F to the partner.</li>
+<li><strong>RI (I stays on strand 1):</strong> after the self-scan, <code>^B ?JJTRJY }</code>.</li>
+<li>R moves to the partner and tests its first six letters. A match skips the <code>}</code>.</li>
+<li>Without moving I, the gate can only test the partner's <em>letters</em>, not its code.</li>
+<li>P (parasite): ORIG's binding region with two letters changed at already-mismatched places (so binding is unchanged), then a self-scan and <code>}</code>. No toggle and no copy code.</li>
+</ul>
+<p><em>Results:</em> the Python port and smol-react (--exact-p1) agree on all 16 ordered pairs. Over 1000 seeds each:</p>
+<ul>
+<li>R0, RT and RI each copy themselves, 1000/1000.</li>
+<li>R0 copies P, 1000/1000.</li>
+<li><strong>RT never copies P</strong> (0/1000). The gate is deterministic: 230 steps, ending in P's own self-scan, as in the figure (218 steps there).</li>
+<li><strong>RI copies P in 33/1000 seeds.</strong> A <code>?</code> template passes with chance (s/n)ⁿ, which is 0.0327 here, so a letter gate leaks.</li>
+<li>P copies nothing.</li>
+</ul>
+<p><em>Caveat:</em> when RT executes with an untoggled replicator (R0 or RI) as partner, I runs the partner's copy code. That code copies the partner onto its own end until the 2000-symbol length limit (about 6000 steps). So the toggle defence only works if all replicators carry the toggle, as at t3.</p>
+<p>Files sent with this reply (copies, as they are now): <a href="signatures.png"><code>signatures.png</code></a>, <a href="zpa8_signatures.py"><code>zpa8_signatures.py</code></a>, <a href="zpa8_chart.py"><code>zpa8_chart.py</code></a>, <a href="zpa8_defence.py"><code>zpa8_defence.py</code></a>, <a href="zpa8_signatures.json"><code>zpa8_signatures.json</code></a>, <a href="zpa8_defence.json"><code>zpa8_defence.json</code></a>.</p>
+<h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
+<h2>ZPA Step 8: reaction signatures</h2>
+<p>Definitions (Susan, 31 Dec 2026; labels for given reactions, not part of any language): a <strong>signature</strong> is a list
+of schemas; a <strong>full signature</strong> is the schemas of the final stage of an implementable plan; a <strong>property
+signature</strong> is its first and last schema. Property signatures give the coarse classes, full signatures the finer
+ones. At code level a copy step is a maximal contiguous copy (<code>srl.trace_actions</code>), and in-place identity copies
+are kept (ZPA7 ruling).</p>
+<p><strong>Data and method</strong> (<code>zpa8_signatures.py</code> → <code>data/zpa8_signatures.json</code>): orig 2222 (t2b1, WORLD1/3 × RND01–20,
+40 runs). Every pair with ≥ 100 in vivo products (293,109 distinct sequence pairs) was re-run in vitro, both
+initiations (seed 1). Each in vivo (pair, product) triple takes the signatures of the initiations whose products
+include its product, as ZPA5 did. Signed: 305,050,327 of 340,720,800 products (89.5%); 64.4% are made by a reaction
+that contains an identity copy. No replay failures.</p>
+<p><strong>Q5: does the full signature separate everything?</strong></p>
+<ul>
+<li>262 full signatures. None contains two named ZPA5 families (0 products).</li>
+<li>3 full signatures mix a named family with ZPA5's unnamed "other": regrow + 104 other (of 10.2M), other 17,198 +
+  shed 285, shed 842 + other 506. That is 2.9 products per million. In all three the ZPA5 action signatures differ
+  only in a position name (<code>A.last</code> vs <code>A.mid</code>; <code>cut A@oldend</code> vs <code>@incopy</code>). ZPA5's family rule reads those names,
+  but the subunit schemas are the same.</li>
+<li>31 full signatures each cover 2–5 ZPA5 action signatures, all differing only in position names. So the full
+  signature lumps position-only differences; it separates every named family.</li>
+<li>The property signature does as well: 258 classes, also 0 named mixing (5 classes mix with "other", 13 per million).</li>
+</ul>
+<p><strong>Q4: property as coarse, full as fine.</strong> 254 of the 258 property classes hold a single full signature. Four hold
+two (6.6e-5 of products together): release B with and without an identity copy before the cleave; copyoffpart vs
+"other" (an extra intermediate copy that is overwritten); shed with and without an identity copy first. In orig the
+code mostly does one self-scan, one copy and one cleave, so the property signature nearly fixes the steps. The finer
+level mainly records identity copies and overwritten intermediates. The top property signatures:
+<code>A ⋗ B → Aᶜ¹ , B , Bᶜ¹</code> (self-scan then copy-off) 49.1%; <code>A ⋗ B → A , B , Bᶜ¹</code> 22.2%; <code>A₁+A₂ ⋗ B → A₁ᶜ¹+A₂ , B , Bᶜ¹</code>
+4.3%; <code>A₁+A₂+A₃ ⋗ B → A₁+A₂ᶜ¹+A₃ , B , Bᶜ¹</code> 3.4%; regrow <code>A₁+A₂ ⋗ B₁+B₂ → A₁+B₁ᶜ¹ , B₁+B₂ , A₁ᶜ¹+B₁ᶜ²</code> 3.4%; retail
+<code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂ᶜ¹ , B₂</code> 3.0%.</p>
+<p><strong>Q6: counts over time</strong> (<code>zpa8_chart.py</code> → <code>zpa8/signatures.png</code>). Unique signatures per 50k bin, pooled over the
+runs alive: 27 in the first bin, about 60 by 0.4M, a peak of 93 at 0.95–1.0M, then 58–88. Full and property differ
+by at most 1 (in 5 of 40 bins). Per-run medians are 6–14 and identical for both. ZPA5 action signatures run lower
+(18–77). Runs alive fall from 40 to 13 by 1.15M. Coverage per bin is 84–94% of products.</p>
+<p><strong>Q7: the t3 defence of HS&amp;H 2021 figure 4</strong> (<code>zpa8_defence.py</code> → <code>data/zpa8_defence.json</code>).</p>
+<ul>
+<li>Plan: table <code>t3</code> with <code>REP ⋗ REP ≜ scancopy</code>, and <code>scan</code> for REP ⋗ PAR, PAR ⋗ REP and PAR ⋗ PAR. scan is
+  <code>{X₁+X₂ , Y} → {X₁+X₂ᶜ¹ , Y}</code> (the self-scan: an in-place identity copy of the bound part X₂). scancopy adds a
+  copy-off of Y.</li>
+<li>ZymePlan as frozen (ZP15) rejects the self-scan: "the copy would read where it is writing". With a proposed rule
+  (a copy with W exactly at R is an identity copy, S → S¹), the plan passes with no issues. Not adopted; for Susan.</li>
+<li>ZymePlan has no I pointer, so the gate (whose code runs) is below the plan's level. One plan, two
+  implementations.</li>
+<li>Molecules, from the founder ORIG (binding region L = ORIG[0:36], tag OYHOB):</li>
+<li>R0 (undefended) = L <code>$=?&gt;$</code> <code>$BLUBO^B&gt;C$=?&gt;$$BLUBO%}</code> OYHOB.</li>
+<li>RT (I toggles, as in the figure): R0 with <code>^A$</code> after the self-scan. I goes to the partner and runs it to the
+    partner's <code>^A</code>, which sends it back. The <code>$</code> puts F back on strand 1, because the partner's self-scan <code>$</code> moved
+    F to the partner.</li>
+<li>RI (I stays on strand 1): after the self-scan, <code>^B</code> moves R to the partner and <code>?JJTRJY}</code> tests the partner's
+    first six letters (WWGEWL) at R. A match skips the <code>}</code>.</li>
+<li>P (parasite) = L with G→K at 2 and L→M at 5 (both at already mismatched places, so the binding is unchanged)<ul>
+<li><code>$=?&gt;$}</code> + OYHOB. It copies nothing.</li>
+</ul>
+</li>
+<li>With equal binding, the non-initiator executes, so smol's "P initiates with R" is R ⋗ P in plan terms.</li>
+<li>Results: the Python port and smol-react (--exact-p1) agree on all 16 ordered pairs (steps, finals, products).
+  Over 1000 seeds:</li>
+<li>R0, RT and RI each copy themselves (1000/1000).</li>
+<li>R0 copies P (1000/1000).</li>
+<li>RT never copies P (1000/1000). The gate is deterministic, 230 steps.</li>
+<li>RI copies P in 33/1000 seeds. The exact chance of the template test, (s/n)ⁿ, is 0.0327, so the gate leaks.</li>
+<li>P copies nothing.</li>
+<li>Side effect: RT executing with an untoggled replicator (R0 or RI) as partner has I run the partner's copy code,
+  which copies the partner onto its own end until the 2000-symbol length limit (about 6000 steps). The toggle
+  defence needs every replicator to share the toggle. RI and R0 copy RT normally.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page), <code>analyses/zpa8_signatures.py</code>, <code>analyses/zpa8_chart.py</code>, <code>analyses/zpa8_defence.py</code>.</p>
+</main></body></html>
