@@ -42,4 +42,14 @@ where, not which strand's code does the copying, so they can miss a change like 
 - Whether the handshake and self-copiers can coexist. The handshake was still present in most worlds when the runs ended after 200k steps.
 - Whether this holds beyond the three worlds used for the takeover tests.
 
+**The broader point: worlds settle, they don't escalate.** Of the 390 new mechanisms, 364 had already been seen in the first 500k steps, and 22 of the other 26 were the
+handshake. This fits our November tests on the published Stringmol worlds (`docs/findings.md`, sections 19 and 31-37). There we swapped parasites between times in 2,400 runs. In an arms
+race, parasites from the future should do more harm than a world's own; typically they did no more, and less the further ahead they came from. That is turnover, not escalation. A recognition check
+that we designed in did not produce a confirmed arms race either. Those tests left open whether a recognition step could evolve by itself. The handshake looks like one that did.
+
+> Stringmol worlds settle on one of a few ways of copying, set mostly by the founder and pointer settings. Parasites cause turnover, not escalation. Even when a
+> recognition step evolves by itself, we see no sequence of further innovations following it, within 2M steps.
+
+The time-shift tests used the published worlds and variants of them, not the Tango worlds; the counts of mechanisms come from the Tango worlds.
+
 *Details: `experiments/mechpilot/README.md` and `docs/mechanism_drift_null.md`, branch `mech`.*
