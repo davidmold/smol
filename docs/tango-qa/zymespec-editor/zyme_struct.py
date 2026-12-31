@@ -478,7 +478,7 @@ def _choice_ops(lang, text, path, pos, ctx):
     return ops
 
 
-def _list_ops(lang, text, path, pos):
+def _list_ops(lang, text, path, pos, start=None):
     """At the end of an item of a list: add an item after it, or delete it."""
     ops = []
     seps = {",": ", ", "∧": " ∧ ", "∨": " ∨ ", "+": "+" if lang == "zp" else " + "}
@@ -491,6 +491,8 @@ def _list_ops(lang, text, path, pos):
         for i, c in enumerate(kids):
             nxt = kids[i + 1].s if i + 1 < len(kids) else n.e
             gap = text[c.e:nxt]
+            if start not in (None, pos) and start != c.s:
+                continue                # a selection: only the item it selects
             if c.e <= pos and pos <= c.e + len(gap) - len(gap.lstrip()) + (0 if i + 1 < len(kids) else 0) and \
                     pos <= nxt:
                 what = names[n.k]
@@ -521,26 +523,37 @@ def _line_end(text, p):
     return len(text) if q < 0 else q
 
 
-def _stage_ops(lang, text, root, pos):
-    at = _stage_at(root, pos)
+def stage_sel(root, text, start, end):
+    """(item, chain, stage index) when the whole stage is selected, or the caret is at its end (IDE Step 9)."""
+    for it in root.ch:
+        ch = next((c for c in it.ch if c.k == "chain"), None)
+        for k, sg in enumerate(ch.ch if ch is not None else []):
+            if (start, end) == (sg.s, sg.e) or (start == end and sg.e <= end <= _line_end(text, sg.e)):
+                return it, ch, k
+    return None
+
+
+def _stage_ops(lang, text, root, start, end):
+    """New stage: a copy of the stage refined ("copy previous stage") and a blank one. The refinements come from
+    web_refinements (they are checked, so they take a second or two)."""
+    at = stage_sel(root, text, start, end)
     if not at:
         return [], None
     it, ch, k = at
     sg = ch.ch[k]
-    if not (sg.e <= pos <= _line_end(text, sg.e)):
-        return [], None
-    end = _line_end(text, sg.e)
+    e = _line_end(text, sg.e)
     body = text[sg.s:sg.e]
     if lang == "zp":
         first = ch.ch[0].ch[0] if ch.ch[0].ch else None
         init = text[first.s:first.e] if first is not None and first.k == "schema" else ""
-        ops = [dict(group="stage", label=f"new stage: ⊑ {init}" if init else "new stage: blank",
-                    edit=[end, end, "\n⊑ " + init], caret=end + 3 + len(init)),
-               dict(group="stage", label="new stage: a copy of this one", edit=[end, end, "\n⊑ " + body])]
+        ops = [dict(group="stage", label="copy previous stage", edit=[e, e, "\n⊑ " + body], sel=[e + 3, e + 3 + len(body)]),
+               dict(group="stage", label=f"start from the initial line ⊑ {init}" if init else "blank",
+                    edit=[e, e, "\n⊑ " + init], sel=[e + 3, e + 3 + len(init)], blank=not init)]
         return ops, (it, ch, k)
     ind = "  "
-    ops = [dict(group="stage", label="new stage: blank", edit=[end, end, "\n⊑\n" + ind], caret=end + 3 + len(ind)),
-           dict(group="stage", label="new stage: a copy of this one", edit=[end, end, "\n⊑\n" + ind + body])]
+    cp = "\n⊑\n" + ind + body.replace("\n", "\n" + ind)
+    ops = [dict(group="stage", label="copy previous stage", edit=[e, e, cp], sel=[e + 3 + len(ind), e + len(cp)]),
+           dict(group="stage", label="blank", edit=[e, e, "\n⊑\n" + ind], caret=e + 3 + len(ind), blank=True)]
     return ops, (it, ch, k)
 
 
@@ -550,21 +563,69 @@ def web_context(lang, text, start, end, ctx_json="{}"):
     root = tree(lang, text)
     path = [n for n in _path(root, start, end) if n is not None]
     ops = []
-    ops += _list_ops(lang, text, path, end)
-    ops += _choice_ops(lang, text, path, end, ctx)
-    if lang == "zp" and start == end:
+    if start == end or any((n.s, n.e) == (start, end) and n.k not in ("stage", "formula", "chain", "item")
+                           for n in path):
+        ops += _list_ops(lang, text, path, end, start)
+        ops += _choice_ops(lang, text, path, end, ctx)
+    if lang == "zp":
         st = next((n for n in reversed(path) if n.k in ("schema", "action", "fact", "use")), None)
-        if st is not None and st.e == end:
+        if st is not None and st.e == end and start in (end, st.s):
             a, b = text.rfind("\n", 0, st.s) + 1, _line_end(text, st.e)
             rest = text[st.e:b].strip()
             alone = text[a:st.s].strip() == "" and (rest == "" or rest.startswith(("%--", "--")))
             ops.append(dict(group="list", label="delete this step",
                             edit=[a, min(b + 1, len(text)), ""] if alone else [st.s, st.e, ""]))
-    sops, where = _stage_ops(lang, text, root, end)
-    ops += sops
-    kinds = [n.k for n in path[1:]]
-    return json.dumps(dict(path=kinds, ops=ops, stage_end=bool(where) and lang == "zs",
-                           stage=(where[2] + 1) if where else None))
+    sops, where = _stage_ops(lang, text, root, start, end)
+    # IDE Step 9: only operations that leave the text grammatical (a blank new item is the exception)
+    ops = [o for o in ops if o.get("blank") or "add a" in o["label"] or valid(lang, text, [o["edit"]])]
+    sel_stage = bool(where) and (start, end) == (where[1].ch[where[2]].s, where[1].ch[where[2]].e)
+    return json.dumps(dict(path=kinds_of(path), ops=ops, stage_ops=sops, stage_end=bool(where) and lang == "zs",
+                           stage_selected=sel_stage, stage=(where[2] + 1) if where else None))
+
+
+def kinds_of(path):
+    return [n.k for n in path[1:]]
+
+
+def _syntax_errors(lang, src):
+    """The syntax errors in a text, by the checker's own parser (so the structure editor agrees with the checker)."""
+    if lang == "zs":
+        import zymespec_ide4 as Z
+        items, issues = Z.parse(src)
+        # the checker leaves a where-predicate it cannot read unchecked (not a syntax error); here it counts as one,
+        # unless it is a kind the checker never evaluates (quantifiers, string structure)
+        bad = 0
+        for it in items:
+            for sg in it.get("chain", []) if it.get("kind") == "definition" else []:
+                if sg.get("kind") == "formula" and sg.get("wtoks") and sg.get("where") is None and not any(
+                        t[0] == "opq" or t[1] in ("∀", "∃") for t in sg["wtoks"]):
+                    bad += 1
+        return len(issues) + bad
+    import zymeplan_zp15 as P
+    try:
+        P.parse(src)
+        return 0
+    except P.Issue:
+        return 1
+    except Exception:
+        return 1
+
+
+def valid(lang, text, edits):
+    """Whether applying the edits ([start, end, replacement], in order) keeps the text grammatical: the items they
+    touch parse after the edit at least as well as before it (so an error elsewhere does not hide every operation)."""
+    t = text
+    for s, e, r in edits:
+        t = t[:s] + r + t[e:]
+    before = _syntax_errors(lang, text)
+    if before == 0:
+        return _syntax_errors(lang, t) == 0
+    return _syntax_errors(lang, t) <= before
+
+
+def web_valid(lang, text, edits_json):
+    """For the editors' inserts: [true/false] per edit list (IDE Step 9)."""
+    return json.dumps([valid(lang, text, ed) for ed in json.loads(edits_json)])
 
 
 # ---------------------------------------------------------------- ZymeSpec refinements, checked
@@ -654,10 +715,10 @@ def _candidates(text, it, ch, k, ctx):
                     ftx = st[:form.s - sg.s] + text[form.s:n.s] + ftxt + text[n.e:form.e]
                     w = (text[where.s:where.e] + " ∧ ") if where is not None else ""
                     new = ftx.rstrip() + " where " + w + (f"({wtxt})" if ("∨" in wtxt or "∧" in wtxt) else wtxt)
-                cands.append(("expand", f"expand {n.info['name']} (its definition)", new))
+                cands.append(("expand", f"expand {n.info['name']}", new))
                 continue
             wrap = f"({ftxt})" if (("∨" in ftxt or "∧" in ftxt) and (n.s, n.e) != (form.s, form.e)) else ftxt
-            cands.append(("expand", f"expand {n.info['name']} (its definition)", rel(n.s, n.e, wrap)))
+            cands.append(("expand", f"expand {n.info['name']}", rel(n.s, n.e, wrap)))
         # remove a disjunct (only where it strengthens: not under ¬, ⇒'s left side or ≡)
         for n, neg in nodes:
             if n.k != "or" or neg:
@@ -665,8 +726,8 @@ def _candidates(text, it, ch, k, ctx):
             kids = n.ch
             for i, c in enumerate(kids):
                 a, b = (kids[i - 1].e, c.e) if i else (c.s, kids[1].s)
-                label = text[c.s:c.e]
-                cands.append(("disjunct", f"remove the disjunct {label}", rel(a, b, "")))
+                label = c.info["name"] if c.k == "call" else text[c.s:c.e]
+                cands.append(("disjunct", f"drop {label} disjunct", rel(a, b, "")))
     if where is not None:
         for n, neg in _walk(where):
             if n.k != "cmp" or neg or len(n.ch) != 3 or n.ch[1].tok.v not in ("<", ">"):
@@ -693,14 +754,14 @@ def _check_stage(text, it, ch, k, new, ctx, Z):
     return ok, (last or {}).get("refines"), (sts[k] if len(sts) > k else {}).get("admits")
 
 
-def web_refinements(text, pos, ctx_json="{}", limit=8):
+def web_refinements(text, pos, ctx_json="{}", limit=8, start=None):
     """Checked refinements for the stage that ends at pos: [(kind, label, new stage text, refines)]."""
     import zymespec_ide4 as Z
     ctx = json.loads(ctx_json or "{}")
     root = tree("zs", text)
-    at = _stage_at(root, pos)
+    at = stage_sel(root, text, pos if start is None else start, pos)
     if not at:
-        return json.dumps(dict(ops=[], note="the cursor is not at the end of a stage"))
+        return json.dumps(dict(ops=[], note="select a stage, or put the cursor at its end"))
     it, ch, k = at
     if ch.ch[k].k == "link":
         return json.dumps(dict(ops=[], note="a link is the last stage"))
@@ -715,7 +776,10 @@ def web_refinements(text, pos, ctx_json="{}", limit=8):
             out.append(dict(kind=kind, label=label, stage=new, refines=ref))
     # explicit outcomes (like S&H 2021's examples), from the outcomes the stage admits, when it has no uses left
     form = next((c for c in ch.ch[k].ch if c.k == "formula"), None)
-    if form is not None and not any(n.k in ("call", "or", "not", "quant") for n, _ in _walk(form)):
+    wh = next((c for c in ch.ch[k].ch if c.k == "where"), None)
+    counts_left = wh is not None and any(n.k == "cmp" and n.ch[1].tok is not None and n.ch[1].tok.v in ("<", ">")
+                                         for n, _ in _walk(wh))
+    if form is not None and not counts_left and not any(n.k in ("call", "or", "not", "quant") for n, _ in _walk(form)):
         old = Z.ADMIT_LIMIT
         Z.ADMIT_LIMIT = 400
         try:
@@ -752,10 +816,8 @@ def web_refinements(text, pos, ctx_json="{}", limit=8):
                 new = " ∧ ".join(c)
                 ok, ref, _ = _check_stage(text, it, ch, k, new, ctx, Z)
                 if ok:
-                    out.append(dict(kind="explicit", label=f"the explicit outcome {new}", stage=new, refines=ref))
+                    out.append(dict(kind="explicit", label=f"explicit outcome {new}", stage=new, refines=ref))
                     n += 1
-    if out:
-        out[0]["suggested"] = True
     return json.dumps(dict(ops=out, stage=k + 1, end=_line_end(text, ch.ch[k].e)))
 
 

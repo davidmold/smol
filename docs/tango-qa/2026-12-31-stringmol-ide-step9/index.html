@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDE Step 9: the syntax-directed editor, as specified</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>
+  .meta { font-size: 0.9rem; opacity: 0.85; }
+  .go { font-size: 1.15rem; margin: 1rem 0 1.4rem; }
+  .go a { font-weight: 600; }
+  figure.shot { margin: 1rem 0 2.2rem; }
+  figure.shot img { max-width: 100%; border: 1px solid #8885; border-radius: 6px; }
+  figure.shot figcaption { font-size: 0.9rem; margin-top: 0.4rem; max-width: 62rem; }
+  pre.zs { font: 0.88rem/1.45 ui-monospace, "IBM Plex Mono", monospace; padding: 0.7rem 1rem; border: 1px solid #8885;
+           border-radius: 6px; overflow-x: auto; max-width: 62rem; }
+  section p, section li { max-width: 62rem; }
+  table.k td { padding: 2px 14px 2px 0; vertical-align: top; }
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a> ·
+<a href="../2026-12-31-stringmol-ide-step8/">IDE Step 8</a></p>
+<h1>IDE Step 9: the syntax-directed editor, as specified</h1>
+<p class="meta">Asked by Susan Stepney, 31 Dec 2026, in the topic “Stringmol IDE” (her request was an uploaded text
+file, given in full below). <b>A software build.</b> The checker results are <b>exploratory</b>: none of them is a
+Tango confirmatory result. Sources, all in the tango-claude project: <code>analyses/zyme_struct.py</code> (structure,
+operations, the grammar filter <code>valid</code> / <code>web_valid</code>, checked refinements);
+<code>analyses/web/structedit.js</code> and <code>structedit.css</code> (the menu, keys and pane, shared by both
+editors); <code>analyses/web/zymespec-editor/</code> and <code>analyses/web/zymeplan-editor/</code>; tests
+<code>analyses/ide9_struct_test.py</code> (new; your worked example), <code>ide8_struct_test.py</code>,
+<code>zs4_test.py</code>, <code>zp21_test.py</code>. Page source: <code>analyses/ide9/index.html</code>.</p>
+
+<p class="go">Open the <a href="../zymespec-editor/">ZymeSpec editor</a> or the <a href="../stringmol-ide/">IDE</a>, select a
+stage and right-click.</p>
+
+<h2>The request (IDE_step_9.txt)</h2>
+<pre class="zs">Step IDE 9: more explanation of syntax directed editor.
+It isn't yet what I want.
+
+1. zoom
+	1. If I select a region that is not a valid syntactic construct, zoom out correctly zooms out to the smallest syntactic construct including my selection.
+	2. zoom in then goes back to the original non-syntactic selection -- correct, as I asked for out ; in to be the identity
+	3. also add a zoom in option to select the first syntactically correct component (as given by the syntax)
+	4. shift uparrow should be zoom out; shift down arrow should be zoom in to first syntactically correct component; shift left/right arrow should move back and forth along a list (including to the next conjunct/disjunct in a predicate)
+
+2. The menu/palette should show only grammatically correct operations, and valid refinements
+Here is a worked example:
+
+A ZymeSpec Pane editor pane that says
+
+```
+copier(A, B) ≜
+  repl(A, B)
+```
+I have selected the whole stage `repl(A.B)`
+Menu should offer:
+new stage &gt; expand repl  (the obvious correct refinement step)
+new stage &gt; copy previous stage  (so the user can edit it differently)
+new stage &gt; blank  (so the user can start from scratch)
+
+I choose: expand repl; the editor pane now says:
+
+```
+copier(A, B) ≜
+  repl(A, B)
+⊑
+  repl1(B⋗A) ∨ repl2(A⋗B)
+```
+with the new stage selected.
+Menu should offer:
+new stage &gt; drop repl1 disjunct  (an obvious correct refinement step)
+new stage &gt; drop repl2 disjunct  (an obvious correct refinement step)
+new stage &gt; copy previous stage  (so the user can edit it differently)
+new stage &gt; blank  (so the user can start from scratch)
+
+I choose drop repl1 disjunct; the editor pane now says
+```
+copier(A, B) ≜
+  repl(A, B)
+⊑
+  repl1(B⋗A) ∨ repl2(A⋗B)
+⊑
+  repl2(A⋗B)
+```
+with the new stage selected.
+Menu should offer:
+new stage &gt; expand repl2  (an obvious correct refinement step)
+new stage &gt; copy previous stage  (so the user can edit it differently)
+new stage &gt; blank  (so the user can start from scratch)
+
+and so on.
+
+Similarly with the cursor internal to an item
+
+The menu/palette should not offer options that would give a syntax error (except possibly because of an blank item added to a list)</pre>
+
+<h2>What was done</h2>
+<section>
+<h3>1. Zoom and moving along lists</h3>
+<table class="k">
+<tr><td><b>Shift+↑</b></td><td>zoom out: the smallest item containing the selection (as before)</td></tr>
+<tr><td><b>Shift+↓</b></td><td>zoom in to the first component of the selected item, as the grammar gives it (e.g.
+stage <code>repl2(A ⋗ B)</code> → the name <code>repl2</code>; a disjunction → its first disjunct)</td></tr>
+<tr><td><b>Shift+← / Shift+→</b></td><td>the previous / next item of the same list: conjuncts, disjuncts, arguments,
+list and set items, terms, stages, and in ZymePlan steps, strands and subunits. With an arbitrary selection, it moves
+from the smallest item that contains it</td></tr>
+<tr><td><b>Alt+↓</b></td><td>zoom back in to where zoom out started, including an arbitrary selection, so out ; back
+is no change (Step 8's zoom in, kept)</td></tr>
+</table>
+<p>The menu lists the same moves under “select”, each naming the item it would select. Shift+arrows no longer extend
+the selection by a character or a line in these two editors. Mouse dragging still selects freely.</p>
+
+<h3>2. Only grammatical operations, and valid refinements</h3>
+<p>Your worked example, step by step in the editor. With the whole stage selected, the menu's first group is
+<b>new stage</b>:</p>
+<pre class="zs">copier(A, B) ≜
+  repl(A, B)                  new stage: expand repl · copy previous stage · blank
+⊑
+  repl2(A ⋗ B) ∨ repl1(B ⋗ A) new stage: drop repl2 disjunct · drop repl1 disjunct · copy previous stage · blank
+⊑
+  repl2(A ⋗ B)                new stage: expand repl2 · copy previous stage · blank
+⊑
+  A ⋗ B → [A′, B′] + L where #B in [A, B] &lt; #B in [A′, B′] + L
+                              new stage: set … &lt; … to … + 1 = … · copy previous stage · blank
+⊑
+  A ⋗ B → [A′, B′] + L where #B in [A, B] + 1 = #B in [A′, B′] + L
+                              new stage: explicit outcome A ⋗ B → [A, B, B] · … [B, B, A] · … [B, A, B]
+                                         · … [A, ⊥, B, B] · … [⊥, B, A, B] · copy previous stage · blank</pre>
+<p>After each choice the new stage is selected, so the next step is one more right-click. Each refinement is checked
+by the ZymeSpec checker before it is listed, in every case of equal parameters (A = B too). Explicit outcomes are now
+offered only after the other refinements are done: no property uses, disjunctions, negations, or <code>&lt;</code> /
+<code>&gt;</code> counts left. (The library's definition of repl lists repl2 first, so the expansion reads
+<code>repl2(A ⋗ B) ∨ repl1(B ⋗ A)</code>.)</p>
+<figure class="shot"><img src="s1_expand_repl2.jpg" alt="The menu after drop repl1 disjunct: expand repl2, copy previous stage, blank">
+<figcaption>Your third step: <code>repl2(A ⋗ B)</code> is selected, and the menu offers exactly expand repl2, copy
+previous stage and blank, then the moves. The pane's “at the cursor” row shows the same. In the palette, the buttons
+that would not be grammatical here (all the symbols, the where items) are greyed out.</figcaption></figure>
+<figure class="shot"><img src="s2_explicit.jpg" alt="The menu at the fifth stage: explicit outcomes">
+<figcaption>The fifth stage: explicit outcomes, each a checked strict refinement.</figcaption></figure>
+
+<p><b>Inside an item</b> the menu offers the item's own operations: add an item after it, or delete it (in a list,
+conjunction or disjunction); change a choice (⋗/▶, ∧/∨, ⇒/≡, ∈/∉, ∀/∃, the comparisons, properties of the same
+shape); and in ZymePlan, delete a step and change R/W/F, start/end, sem:/req:.</p>
+<p><b>Grammar filter.</b> Every edit the menu or the pane offers is applied to a copy of the text and parsed by the
+checker's own parser (<code>zymespec_ide4.parse</code>, <code>zymeplan_zp15.parse</code>). Only edits that parse are
+shown. In ZymeSpec, a where-predicate the checker cannot read also counts as an error here (the checker itself
+reports such a predicate as “not checked” rather than as a syntax error). The exceptions, as you allowed, are a blank
+new list item and a blank new stage. The palette's buttons are checked the same way: those that would not parse at the
+cursor are greyed out, and the menu leaves them out. If the text already has an error elsewhere, an edit is allowed
+when it adds no new error.</p>
+
+<h3>Checks</h3>
+<p><code>ide9_struct_test.py</code> runs your worked example and checks the menu's new-stage entries are exactly the
+ones you listed at each step. It also checks that every offered edit parses, that a dangling ∧ is refused, and that a
+selected ZymePlan step can be deleted. The earlier tests still pass: see the reply for the counts.</p>
+</section>
+</main>
+</body>
+</html>

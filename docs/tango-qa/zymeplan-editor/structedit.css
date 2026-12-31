@@ -13,3 +13,4 @@
 .prow.here .hint{font-size:12px}
 .prow.here .refs{display:contents}
 .smenu button.inl{display:inline-block;width:auto;min-width:2.2em;text-align:center;padding:3px 6px}
+.prow.here .pg{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-left:6px}

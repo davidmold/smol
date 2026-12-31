@@ -17,7 +17,7 @@
     agree. Exploratory design work for the Two to Tango project (Susan Stepney's ZP Steps; ZP Step 16).
     <a href="zymeplan_definition_zp15.md">Language definition</a> ·
     <a href="../2026-12-28-zymeplan-zp16/">ZP Step 16 page</a> · <a href="../2026-12-28-zymeplan-zp17/">ZP Step 17</a> · <a href="../2026-12-28-zymeplan-zp18/">ZP Step 18</a> · <a href="../2026-12-28-zymeplan-zp19/">ZP Step 19</a> · <a href="../2026-12-28-zymeplan-zp20/">ZP Step 20</a> changes ·
-    <a href="../2026-12-28-zymeplan-zp21/">ZP Step 21</a> (the ZymeCode compiler) · <a href="../2026-12-31-stringmol-ide-step8/">IDE Step 8</a> (right-click menu) ·
+    <a href="../2026-12-28-zymeplan-zp21/">ZP Step 21</a> (the ZymeCode compiler) · <a href="../2026-12-31-stringmol-ide-step8/">IDE Steps 8</a>–<a href="../2026-12-31-stringmol-ide-step9/">9</a> (right-click menu) ·
     <a href="../2026-12-27-susan-thread-toc/">thread contents</a></p>
   <div class="bar">
     <label class="lbl" for="plan">Plan</label>
@@ -83,11 +83,13 @@
         (symbolic execution); refinement (every stage meets the specification and keeps the earlier stage's lines);
         implementation (a problem if the final stage does not use only what Stringmol's opcodes can do: F moves by a search on its own
         strand, R and W move only to F, any pointer can toggle).</p>
-      <p><b>Syntax-directed editing (IDE Step 8).</b> Right-click in the text (or Shift+F10, or Ctrl+.) for what can be
-        done at that point: zoom out (Alt+↑) and zoom in (Alt+↓) select larger and smaller items (schema, strand,
-        subunit, step, place, stage); add or delete a strand or subunit; delete a step; change R/W/F, start/end,
-        sem:/req:, ⋗/▶; at the end of a stage, a new stage starting from the initial line, or a copy of this one. The
-        menu also lists the palette's inserts, and the palette shows the same operations under "at the cursor".</p>
+      <p><b>Syntax-directed editing (IDE Steps 8–9).</b> Right-click in the text (or Shift+F10, or Ctrl+.) for what can
+        be done there; only grammatical operations are offered. Items: schema, strand, subunit, step, place, stage.
+        Operations: add or delete a strand or subunit, delete a step, change R/W/F, start/end, sem:/req:, ⋗/▶, and at
+        the end of a stage a new stage (copy previous stage, or start from the initial line). Keys: Shift+↑ zoom out,
+        Shift+↓ the first component, Shift+← / Shift+→ the previous / next item (steps, strands, subunits), Alt+↓ back.
+        The menu also lists the palette's inserts, and the palette shows the same operations under "at the
+        cursor".</p>
       <p><b>The palette</b> offers only what makes sense at the cursor: places that exist there, the lines a copy can
         make, true sem: facts. With "fill in the line" on, a copy or cleave is followed by its schema when there is
         only one possibility.</p>

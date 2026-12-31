@@ -209,6 +209,7 @@ function palette(s, line) {
   $("cpGo").onclick = () => insertSteps([`copy to ${$("cpP").value}`]);
   $("rqGo").onclick = () => insertSteps([`{ req: ${$("rqB").value} = ${$("rqP").value} }`]);
   box.querySelector("[data-stage]").onclick = () => insertSteps([`⊑ ${s.initial.tex}`], true);
+  SE.refresh();                     // IDE Step 9: grey out the buttons that are not grammatical here
 }
 
 // IDE Step 8: the syntax-directed menu (right-click, Shift+F10 or Ctrl+.; Alt+↑/↓ to zoom), from zyme_struct.py.
@@ -224,6 +225,22 @@ const SE = new StructEdit({
   ed, lang: "zp", py: () => S, apply: applySel, lineHeight: LH,
   inserts: () => StructEdit.paletteInserts($("palbody")), pane: () => $("here"),
   moved: () => { render(); scheduleState(); },
+  // IDE Step 9: what each palette button would insert (as insertSteps does: a line after the cursor's line), so
+  // buttons that would give a syntax error are greyed out
+  palette: () => $("palbody"),
+  insertEdit: (b) => {
+    let t = null, flush = false;
+    if (b.dataset.ins !== undefined) t = b.dataset.ins;
+    else if (b.id === "mvGo") t = `${$("mvX").value} -> ${$("mvP").value}`;
+    else if (b.id === "cpGo") t = `copy to ${$("cpP").value}`;
+    else if (b.id === "rqGo") t = `{ req: ${$("rqB").value} = ${$("rqP").value} }`;
+    else if (b.dataset.stage && curState && curState.initial) { t = `⊑ ${curState.initial.tex}`; flush = true; }
+    if (t === null) return null;
+    const v = ed.value;
+    let e = v.indexOf("\n", ed.selectionStart);
+    if (e < 0) e = v.length;
+    return [[e, e, "\n" + (flush || t.startsWith("⊑") ? t : "    " + t)]];
+  },
 });
 
 function wire(box) {

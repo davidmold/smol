@@ -267,6 +267,12 @@ const SE = new StructEdit({
   ed, lang: "zs", py: () => S, ctx: () => ctxJson, apply: applySel, lineHeight: LH,
   inserts: () => StructEdit.paletteInserts($("palbody")), pane: () => $("here"),
   moved: () => { render(); scheduleRefine(); },
+  // IDE Step 9: what each palette button would insert, so buttons that would give a syntax error are greyed out
+  palette: () => $("palbody"),
+  insertEdit: (b) => {
+    const t = b.dataset.ins !== undefined ? b.dataset.ins : b.id === "propGo" ? $("prop").value : null;
+    return t === null ? null : [[ed.selectionStart, ed.selectionEnd, t]];
+  },
 });
 
 function insertAt(s) {
