@@ -1,0 +1,23 @@
+recopy(X ⋗ Y) ≜
+  { X , Y }
+  { X+Y^1 , Y+Y^{1,1} }
+⊑ { X , Y }
+  W -> X.end ; R -> Y.start ; copy to Y.end
+  { X+Y^1 , Y }
+  W -> Y.end ; R -> Y^1.start ; copy to Y^1.end
+  { X+Y^1 , Y+Y^{1,1} }
+⊑ { X , Y }
+  F -> X.end
+  W -> F
+  toggle F
+  F -> Y.start
+  R -> F
+  copy to Y.end
+  { X+Y^1 , Y }
+  F -> Y.end
+  W -> F
+  toggle F
+  F -> Y^1.start
+  R -> F
+  copy to Y^1.end
+  { X+Y^1 , Y+Y^{1,1} }

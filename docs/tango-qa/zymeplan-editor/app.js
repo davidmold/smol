@@ -377,7 +377,7 @@ function zymecode(force) {
   for (const e of r.entries) {
     const pr = e.prob >= 0.99995 ? "1" : e.prob.toFixed(4);
     h += `<h2 class="sec">${esc(e.entry)} <button data-react="${esc(e.entry)}">react in the applet</button></h2><ul class="zres">
-      <li>binding P = ${e.bind.toFixed(3)}; ${e.entry.split(" ⋗ ")[0] === e.entry.split(" ⋗ ")[1] ? "either strand may be strand A (they are the same)" : e.active === "x" ? "the initiator is strand A" : "<b>the partner is strand A</b>"}; ${e.steps} steps; ${esc(e.end)}</li>
+      <li>binding P = ${e.bind.toFixed(3)}; ${e.entry.split(" ⋗ ")[0] === e.entry.split(" ⋗ ")[1] ? "either strand may be strand 1 (they are the same)" : e.active === "x" ? "the initiator is strand 1" : "<b>the partner is strand 1</b>"}; ${e.steps} steps; ${esc(e.end)}</li>
       <li>chance it gives exactly the planned result: ${pr}${e.branches ? ` (every branch of its ? tests followed: ${e.branches} states)` : ""}</li>
       <li>strands after: ${e.final.map((x) => `<span class="mono">${esc(x)}</span>`).join(" , ")}</li>
       <li>products: ${e.products.length ? e.products.map((x) => `<span class="mono">${esc(x)}</span>`).join(" , ") : "none"}</li>

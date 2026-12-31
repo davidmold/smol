@@ -28,8 +28,8 @@
 \newcommand{\ZC}{ZymeCode}
 \newcommand{\ZT}{ZymeTrack}
 \newcommand{\smol}{\textsf{smol}}
-\newcommand{\bnd}{\mathbin{\gtrdot}}                 % X >. Y: X binds Y, as strand A
-\newcommand{\nob}{\mathbin{\blacktriangleright}}    % X does not bind Y as strand A
+\newcommand{\bnd}{\mathbin{\gtrdot}}                 % X >. Y: X binds Y, as strand 1
+\newcommand{\nob}{\mathbin{\blacktriangleright}}    % X does not bind Y as strand 1
 \newcommand{\defs}{\mathrel{\triangleq}}
 \newcommand{\refby}{\mathrel{\sqsubseteq}}
 \newcommand{\ptr}[1]{\widehat{\mathtt{#1}}}
@@ -37,6 +37,15 @@
 \newcommand{\pR}{\ptr{R}}
 \newcommand{\pW}{\ptr{W}}
 \newcommand{\pF}{\ptr{F}}
+% the ZymePlan typeset form (the same macros as zymeplan_zp15.latex_plan, which the generated listings use)
+\newcommand{\zpkw}[1]{\textsf{#1}}            % keywords: copy, to, toggle, cleave, skip, sem:, req:, table, on
+\newcommand{\zpptr}[1]{\ptr{#1}}              % the pointers
+\newcommand{\zpatom}[1]{\mathit{#1}}          % strands and subunits
+\newcommand{\zpplace}[1]{\mathit{#1}}         % start, end, bind
+\newcommand{\zpname}[1]{\textit{#1}}          % definition names
+\newcommand{\zpcm}[1]{{\small\itshape #1}}    % comments
+\newcommand{\zpind}[1]{\hspace*{#1em}}        % indentation
+\newcommand{\zpto}{\mathrel{\rightarrow}}     % a pointer move
 \newcommand{\pn}[1]{\mathit{#1}}                    % a property or definition name
 \newcommand{\kw}[1]{\textbf{#1}}
 \providecommand{\llbracket}{[\![}\providecommand{\rrbracket}{]\!]}
@@ -83,7 +92,7 @@
   \Large ZymeSpec, ZymePlan, ZymeCode and ZymeTrack:\\ specifying, designing, coding and tracing Stringmol reactions}
 \author{Draft prepared by Claude for the Stringmol group\\[0.5ex]
   \small (Susan Stepney, Simon Hickinbotham, David Mold)}
-\date{Draft 0.4, 30 December 2026}
+\date{Draft 0.5, 31 December 2026}
 
 \begin{document}
 \frontmatter
@@ -117,6 +126,8 @@ The tools that implement each language are in the \texttt{tango-claude} project'
 \item \texttt{zymecode\_zp21.py}: the compiler from a \ZP{} final stage to \ZC, with a Python port of
   \smol's reaction;
 \item \texttt{zyme\_figs.py}: makes this document's figures;
+\item \texttt{zyme\_listings.py}: checks this document's \ZS{} and \ZP{} listings (in \texttt{zyme/listings/}) and
+  typesets them;
 \item \texttt{zs6\_equiv.py}: checks, without the checker, that the strand-structure forms of Table~\ref{tab:structure}
   mean the same as the forms they replace.
 \end{itemize}
@@ -172,16 +183,25 @@ So a reaction can be followed from a property to the symbols that implement it:
 \section*{Conventions used throughout}
 
 \begin{itemize}
-\item A \emph{strand} is a Stringmol molecule. The two strands of a reaction are \emph{strand A} (\smol's
-  side~1) and \emph{strand B} (side~0). The instruction pointer is initially active on strand A, but it can
-  toggle to strand B, and back again, as execution goes on, so code on either strand may be executed. We also
-  call strand B the \emph{partner}; this does not imply that it is never executed.
-\item $X \bnd Y$ means that $X$ binds $Y$ as strand A: execution starts on $X$. $X \nob Y$ means that $X$ does
-  not bind $Y$ as strand A.
+\item A \emph{strand} is a Stringmol molecule. The two strands of a reaction are \emph{strand 1}, on which
+  execution starts, and \emph{strand 2}, its \emph{partner}. These are descriptive names for the two roles, not
+  part of any of the languages. The instruction pointer is initially active on strand 1, but it can toggle to
+  strand 2, and back again, as execution goes on, so code on either strand may be executed; calling strand 2 the
+  partner does not imply that it is never executed.
+\item Names such as $A$, $B$, $X$ and $Y$ are formal parameters, with no fixed meaning: in $\pn{repl2}(A \bnd B)$,
+  $A$ happens to be strand 1, and in $\pn{copyoff}(X \bnd Y)$, $X$ is.
+\item $X \bnd Y$ means that $X$ binds $Y$ as strand 1: execution starts on $X$. $X \nob Y$ means that $X$ does
+  not bind $Y$ as strand 1.
+\item The language definitions (the \ZP{} symbolic state, \ZC{} and the \texttt{POINTERS} variant) say which
+  strand a pointer is on by its \emph{side}, as \smol{} does: side 1 is strand 1, and side 0 is strand 2. A
+  toggle is then $\mathit{side} := 1 - \mathit{side}$. Elsewhere the book says strand 1 and strand 2.
 \item $\bot$ is the empty strand, and a strand that becomes $\bot$ is destroyed. A primed name, such as $A'$, is
   what $A$ becomes.
 \item Pointers are written in typewriter with a wide hat: $\pI$ (instruction), $\pR$ (read), $\pW$ (write) and
-  $\pF$ (flow). \ZP{} uses only $\pR$, $\pW$ and $\pF$, because a plan has no code yet.
+  $\pF$ (flow). They are a syntactic category of their own, not names. \ZP{} uses only $\pR$, $\pW$ and $\pF$,
+  because a plan has no code yet.
+\item Examples are given in each language's typeset (\LaTeX) concrete syntax, which the editors also produce. The
+  text (ASCII) forms that the editors accept are given with each grammar.
 \item \ZC{} symbols are written in typewriter: !$=?>!.
 \end{itemize}
 
@@ -205,7 +225,7 @@ is a \emph{constraint}: $A \bnd B \to [A, B, B]$ says that both strands are unch
 is released, a copy of $B$.
 
 A property refines a pattern with a \emph{where}-predicate. For example, Stepney and Hickinbotham's
-replication by strand B, $\pn{repl2}$ (2021, eq.~29, p.~5), is
+replication by strand 2, $\pn{repl2}$ (2021, eq.~29, p.~5), is
 \[
   \pn{repl2}(A \bnd B) \defs A \bnd B \to [A', B'] + L
   \quad \kw{where}\ \ \cnt{B}{[A, B]} < \cnt{B}{[A', B'] + L}:
@@ -240,7 +260,7 @@ expanded.
 \nt{reactants} & \is & \nt{pair} \alt \nt{names} \\
 \nt{pair} & \is & \nt{reactant} ( \lit{$\gtrdot$} \alt \lit{$\blacktriangleright$} ) \nt{reactant} \\
 \nt{reactant} & \is & \nt{name} \alt \nt{sub} \lit{+} \nt{sub} \rep{\lit{+} \nt{sub}} \gcom{$X_1 + \dots + X_n$: $X$ divided} \\
-\nt{sub} & \is & \nt{name} \lit{\_} \nt{nat} \gcom{a subunit of a divided reactant} \\
+\nt{sub} & \is & $\nt{name}_{\nt{nat}}$ \gcom{a subunit of a divided reactant; text \texttt{X\_1}} \\
 \nt{formula} & \is & \nt{reaction} \alt \nt{property} \alt \ph{predicate over \nt{formula}s} \\
 \nt{reaction} & \is & \nt{pair} \opt{\lit{$\rightarrow$} \nt{outcome}} \\
 \nt{outcome} & \is & \lit{[} \nt{sterms} \lit{]} \opt{\lit{+} \nt{prod\_list}} \\
@@ -270,16 +290,11 @@ Strand structure is the subject of Section~\ref{zs:structure}.
 \paragraph{Items and layout.} A \nt{formula} that stands alone is an \emph{example} if it has no top-level
 $\equiv$ or $\Rightarrow$, and a \emph{law} if it has one. An item starts on a line that is not indented.
 Indented lines, and lines that start with $\sqsubseteq$, continue it, and so does a backslash at the end of a
-line. As in \ZP, $\sqsubseteq$ goes at the left on its own line, with the stages indented. \texttt{-{}-} starts a
-comment:
-\begin{lstlisting}[style=zs,mathescape]
-copier(A, B) $\triangleq$
-  repl(A, B)          -- B is copied, by A or by itself
-$\sqsubseteq$
-  repl2(A $\gtrdot$ B)        -- choose: A copies B
-\end{lstlisting}
-Each symbol can also be typed in ASCII (Table~\ref{tab:ascii}). The editor's layout step turns the ASCII forms
-into the symbols.
+line. As in \ZP, $\sqsubseteq$ goes at the left on its own line, with the stages indented. In the text form,
+\texttt{-{}-} starts a comment; typeset, a comment is set in italics after a dash:
+\input{gen/copier_layout}
+Each symbol can also be typed in ASCII (Table~\ref{tab:ascii}), and a subunit $X_1$ as \texttt{X\_1}. The
+editor's layout step turns the ASCII forms into the symbols, and its Typeset tab gives the form shown here.
 
 \begin{table}[tp]
 \centering\small
@@ -355,7 +370,7 @@ A specification is well formed when it parses and meets these conditions.
 \begin{definition}{model}
 A \emph{model} $M$ gives every ordered pair of strands $(X, Y)$ either \emph{no binding}, written $X \nob Y$, or
 exactly one \emph{outcome} $(X', Y', L)$. Here $X'$ and $Y'$ are strands or $\bot$, and $L$ is a finite multiset
-of released strands. $X$ is strand A: execution starts on $X$.
+of released strands. $X$ is strand 1: execution starts on $X$.
 \end{definition}
 
 A model is deterministic: it gives each pair one outcome. A real Stringmol reaction is stochastic, so a
@@ -421,7 +436,7 @@ is valid: it holds in every model and assignment.
 
 The link is the bridge to \ZP. Take a chain whose last formula stage is a single reaction with a list of names,
 such as $A \bnd B \to [A, B, B]$. Such a stage is compatible with the first stage of a \ZP{} definition, and
-\lit{$\sqsubseteq$ plan} names that definition:
+$\sqsubseteq$ \kw{plan} names that definition:
 \[
   \pn{copier}(A, B) \defs \cdots \refby A \bnd B \to [A, B, B] \refby \kw{plan}\ \pn{copyoff}(A, B).
 \]
@@ -581,7 +596,7 @@ In the link, $\pn{copyoff}(X \bnd Y)$ is used with $X = A$ and $Y = B$. The chec
   $A \bnd B \to [A, B] + [B]$, and stage 4 allows only that outcome.
 \end{itemize}
 
-A second chain fixes the value in $\pn{repl1}$ (eq.~30), in which strand A copies itself:
+A second chain fixes the value in $\pn{repl1}$ (eq.~30), in which strand 1 copies itself:
 \[
 \begin{array}{@{}r@{\ \ }l@{}}
 \pn{self\text{-}copier}(A \bnd B) \defs & \pn{repl1}(A \bnd B) \\
@@ -598,7 +613,7 @@ S\&H define $P$ to be parasitic on $R$ when $R$ copies $P$ but $P$ does not copy
 \[
   \pn{parasitic}(P, R) \defs \pn{repl}(R, P) \land \neg\pn{repl}(P, R),
 \]
-and split it by which strand is strand A (eqs.~55--57):
+and split it by which strand is strand 1 (eqs.~55--57):
 \[
 \begin{array}{@{}l@{}}
 \pn{para2}(P, R) \defs \pn{repl2}(R \bnd P) \land \neg\pn{repl}(P, R) \\
@@ -617,7 +632,7 @@ its host, to the \ZP{} reaction table of the parasite pair:
 \refby & \kw{plan}\ \kw{table}\ \pn{parasite}(P = Y, R = X)
 \end{array}
 \]
-Stage 2 chooses the $\pn{para2}$ branch, with the harm done when $P$ is strand A. Stage 3 names $R$'s reaction
+Stage 2 chooses the $\pn{para2}$ branch, with the harm done when $P$ is strand 1. Stage 3 names $R$'s reaction
 exactly, but leaves $P$'s open: $R$ changes, and no copy of $R$ is released. Within the bound it still allows 52
 outcomes for $P \bnd R$. Stage 4 uses strand structure to say how $R$ changes: $P$ cuts it in two, keeps the front
 on $R$ and releases the tail. The link maps the table's strands to the parameters ($P$ is the table's $Y$, $R$ its
@@ -683,11 +698,12 @@ A \ZP{} definition is a refinement chain, like a \ZS{} one.
 \section{Strands, subunits and copies}
 \label{zp:names}
 
-\paragraph{Strands.} $A$ and $B$ are the reaction's strand A and strand B. A definition with parameters names
-its two strands $X$ and $Y$, in alphabetical order, with the head $\pn{copyoff}(X \bnd Y)$: $X$ binds $Y$ and
-executes, so $X$ is strand A and $Y$ is strand B. A \ZP{} definition is always one reaction, so the order always
-matters. The head $\pn{copyoff}(X, Y)$ is also read, with the same meaning. $\pR$, $\pW$ and $\pF$ are the
-pointers. The names $A$, $B$, $R$, $W$ and $F$ are reserved.
+\paragraph{Strands.} A definition names its two strands by its parameters, in alphabetical order, with the head
+$\pn{copyoff}(X \bnd Y)$: $X$ binds $Y$ and executes, so $X$ is strand 1 and $Y$ is strand 2. A \ZP{} definition is
+always one reaction, so the order always matters. The head $\pn{copyoff}(X, Y)$ is also read, with the same
+meaning. A definition without parameters has the parameters $A \bnd B$. No strand name is reserved: $\pR$, $\pW$
+and $\pF$ are pointers, a category of their own. (In the text form, where a pointer is written as a bare letter,
+$R$, $W$ and $F$ cannot be strand names.)
 
 \paragraph{Subunits.} Every name refers to the \emph{initial} state. The initial schema divides each strand into
 its subunits. A strand $S$ that is not divided is the single subunit $S$. A divided strand is written
@@ -705,7 +721,7 @@ In a schema, a strand is a list of subunits joined by $+$, and $\bot$ is the emp
   was copied where.
 \end{itemize}
 
-\paragraph{Schemas.} A \emph{schema} lists the strands in parameter order ($A$, $B$ if there are no parameters),
+\paragraph{Schemas.} A \emph{schema} lists the strands in parameter order (strand 1, then strand 2),
 then the released strands in the order they were released. For example, $\{\,X + Y^1 ,\ Y\,\}$ says that a copy
 of $Y$ has been written onto the end of $X$ and not yet released.
 
@@ -715,8 +731,8 @@ of $Y$ has been written onto the end of $X$ and not yet released.
 \begin{grammar}
 \nt{plan} & \is & \rep{\nt{definition}} \\
 \nt{definition} & \is & \nt{def\_name} \opt{\lit{(} \nt{name} ( \lit{$\gtrdot$} \alt \lit{,} ) \nt{name} \lit{)}}
-  \lit{$\triangleq$} \nt{chain} \gcom{two strand parameters, or none (A, B)} \\
- & \alt & \lit{table} \nt{def\_name} \nt{entry} \rep{\nt{entry}} \lit{end} \\
+  \lit{$\triangleq$} \nt{chain} \gcom{two strand parameters, or none ($A \bnd B$)} \\
+ & \alt & \lit{\zpkw{table}} \nt{def\_name} \nt{entry} \rep{\nt{entry}} \lit{\zpkw{end}} \\
 \nt{entry} & \is & \nt{name} \lit{$\gtrdot$} \nt{name} \lit{$\triangleq$} \nt{chain} \gcom{one entry per line} \\
  & \alt & \nt{name} \lit{$\blacktriangleright$} \nt{name} \\
 \nt{chain} & \is & \nt{stage} \rep{\lit{$\sqsubseteq$} \nt{stage}} \\
@@ -725,46 +741,49 @@ of $Y$ has been written onto the end of $X$ and not yet released.
 \nt{step} & \is & \nt{assertion} \alt \nt{action} \\[0.8ex]
 \multicolumn{3}{@{}l}{\itshape declarative} \\
 \nt{assertion} & \is & \lit{\{} \nt{schema} \lit{\}} \gcom{(a) a schema, established by the actions} \\
- & \alt & \lit{\{} \lit{sem:} \nt{fact} \lit{\}} \gcom{(b) follows from the semantics: a check} \\
- & \alt & \lit{\{} \lit{req:} \nt{fact} \lit{\}} \gcom{(c) \ZC{} must establish it} \\
-\nt{schema} & \is & \nt{strand} \lit{,} \nt{strand} \rep{\lit{,} \nt{strand}} \gcom{strands A and B, then those released} \\
+ & \alt & \lit{\{} \lit{\zpkw{sem:}} \nt{fact} \lit{\}} \gcom{(b) follows from the semantics: a check} \\
+ & \alt & \lit{\{} \lit{\zpkw{req:}} \nt{fact} \lit{\}} \gcom{(c) \ZC{} must establish it} \\
+\nt{schema} & \is & \nt{strand} \lit{,} \nt{strand} \rep{\lit{,} \nt{strand}} \gcom{strands 1 and 2, then those released} \\
 \nt{strand} & \is & \lit{$\bot$} \alt \nt{subunit} \rep{\lit{+} \nt{subunit}} \\
-\nt{subunit} & \is & \nt{name} \opt{\lit{\_} \nt{nat}} \opt{\lit{\^{}} \nt{path}} \\
-\nt{path} & \is & \nt{nat} \alt \lit{\{} \nt{nat} \rep{\lit{,} \nt{nat}} \lit{\}} \gcom{the path down the copy tree} \\
-\nt{fact} & \is & \nt{ptr} \lit{@} \nt{place} \alt \nt{ptr} \lit{on} \nt{name} \alt \nt{place} \lit{=} \nt{place} \\
-\nt{place} & \is & \nt{subunit} \lit{.} ( \lit{start} \alt \lit{end} ) \alt \nt{name} \lit{.bind} \\[0.8ex]
+\nt{subunit} & \is & \nt{name} \opt{\textsubscript{\nt{nat}}} \opt{\textsuperscript{\nt{path}}} \gcom{an index and a copy path, as in $B_1^{1,1}$} \\
+\nt{path} & \is & \nt{nat} \rep{\lit{,} \nt{nat}} \gcom{the path down the copy tree} \\
+\nt{fact} & \is & \nt{ptr} \lit{@} \nt{place} \alt \nt{ptr} \lit{\zpkw{on}} \nt{name} \alt \nt{place} \lit{=} \nt{place} \\
+\nt{place} & \is & \nt{subunit} \lit{.} ( \lit{$\mathit{start}$} \alt \lit{$\mathit{end}$} ) \alt \nt{name} \lit{.} \lit{$\mathit{bind}$} \\[0.8ex]
 \multicolumn{3}{@{}l}{\itshape procedural} \\
-\nt{action} & \is & \nt{ptr} \lit{->} ( \nt{ptr} \alt \nt{place} ) \\
- & \alt & \lit{toggle} \nt{ptr} \alt \lit{copy} \opt{\lit{to} \nt{place}} \alt \lit{cleave} \alt \lit{skip} \\[0.8ex]
-\nt{ptr} & \is & \lit{R} \alt \lit{W} \alt \lit{F} \\
+\nt{action} & \is & \nt{ptr} \lit{$\rightarrow$} ( \nt{ptr} \alt \nt{place} ) \\
+ & \alt & \lit{\zpkw{toggle}} \nt{ptr} \alt \lit{\zpkw{copy}} \opt{\lit{\zpkw{to}} \nt{place}} \alt \lit{\zpkw{cleave}} \alt \lit{\zpkw{skip}} \\[0.8ex]
+\nt{ptr} & \is & \lit{$\pR$} \alt \lit{$\pW$} \alt \lit{$\pF$} \gcom{pointers: a category of their own} \\
 \nt{name} & \is & upper \rep{upper \alt digit} \\
 \nt{def\_name} & \is & lower \rep{lower \alt digit} \rep{\lit{-} (lower \alt digit) \rep{lower \alt digit}} \\
 \nt{nat} & \is & digit \rep{digit} \gcom{from 1} \\
 \end{grammar}
 
 \paragraph{Layout.} Steps are separated by \lit{;} or by a new line. A new definition starts on a line that
-contains $\triangleq$, or with \lit{table}. $\sqsubseteq$ starts a new stage. Table entries go one per line.
-\lit{\%-{}-} (or \lit{-{}-}) starts a comment.
+contains $\triangleq$, or with \lit{\zpkw{table}}. $\sqsubseteq$ starts a new stage. Table entries go one per line.
+Comments are set in italics.
 
-\paragraph{Typesetting.} Pointers are set as $\pR$, $\pW$, $\pF$, and names in math italic. \texttt{S\_i} is set
-as $S_i$ and \texttt{S\^{}\{p,q\}} as $S^{p,q}$, so \texttt{B\_1\^{}\{1,1\}} is $B_1^{1,1}$.
+\paragraph{Text form.} The grammar is given in the typeset form, which the book's examples and the editor's
+Typeset tab use. The editor also accepts a text form, in which a pointer is the bare letter \texttt{R},
+\texttt{W} or \texttt{F} (so these letters cannot be strand names in text), $\rightarrow$ is \texttt{->},
+$S_i$ is \texttt{S\_i}, $S^{p,q}$ is \texttt{S\^{}\{p,q\}} (so $B_1^{1,1}$ is \texttt{B\_1\^{}\{1,1\}}), the other
+symbols are as in Table~\ref{tab:ascii}, and \texttt{\%-{}-} (or \texttt{-{}-}) starts a comment.
 
 \section{Static conditions}
 \label{zp:static}
 
 \begin{conditions}
-\item[T1] Definition names are unique. Parameters are distinct and not reserved.
+\item[T1] Definition names are unique. Parameters are distinct.
 \item[T2] A use names a chain definition, not a table, and has two arguments that are different strands of the
   caller. A use is a whole stage. It stands for the used definition's specification, with the arguments
-  substituted. In a table entry $X \bnd Y$, the caller's strands are $X$ and $Y$ (strand A and strand B of that
-  reaction), which may also be written $A$ and $B$; in an entry $X \bnd X$ they must be written $A$ and $B$.
-\item[T3] A table lists each ordered pair at most once, and its strand names are not reserved.
+  substituted. In a table entry $X \bnd Y$, the caller's strands are $X$ and $Y$, strand 1 and strand 2 of that
+  reaction. In an entry $X \bnd X$ the use is $d(X, X)$, in the entry's order, and the entry's chain must be a use.
+\item[T3] A table lists each ordered pair at most once.
 \item[T4] The initial schema has exactly the two strands, with no copies (no superscripts), no released strands
-  and no $\bot$. Only \lit{req:} facts may come before it.
+  and no $\bot$. Only \zpkw{req:} facts may come before it.
 \item[T5] Every stage of a chain has the same initial schema.
 \item[T6] An index is used only on a divided strand, and only up to its number of subunits. A divided strand is
-  always named by its subunits. \lit{.bind} is used only on a whole strand.
-\item[T7] Every \lit{copy} and \lit{cleave} is followed at once by a schema that says what it achieves.
+  always named by its subunits. $.\mathit{bind}$ is used only on a whole strand.
+\item[T7] Every \zpkw{copy} and \zpkw{cleave} is followed at once by a schema that says what it achieves.
 \item[T8] A stage ends with a schema.
 \end{conditions}
 
@@ -774,19 +793,20 @@ as $S_i$ and \texttt{S\^{}\{p,q\}} as $S^{p,q}$, so \texttt{B\_1\^{}\{1,1\}} is 
 A stage is given meaning by executing it symbolically. No symbols or lengths are needed.
 
 \begin{definition}{symbolic state}
-The state is a pair of strands, $S^1 = A$ and $S^0 = B$, each a list of subunits, and a list $L$ of released
-strands. Each pointer $X \in \{\pR, \pW, \pF\}$ has two instances, one on each strand, at positions $p_X^1$ on $A$
-and $p_X^0$ on $B$, and an \emph{activator} $a_X \in \{1, 0\}$ that says which instance is in use. We write
+The state is a pair of strands, $S^1$ (strand 1, the first parameter) and $S^0$ (strand 2), each a list of
+subunits, and a list $L$ of released strands. The superscript is the strand's \emph{side}. Each pointer
+$X \in \{\pR, \pW, \pF\}$ has two instances, one on each strand, at positions $p_X^1$ on $S^1$ and $p_X^0$ on
+$S^0$, and an \emph{activator} $a_X \in \{1, 0\}$, the side of the instance in use. We write
 $p_X = p_X^{a_X}$ for its current position and $S_X = S^{a_X}$ for its current strand. A position is a subunit
 edge, a strand's binding site $S.\mathit{bind}$, or unknown.
 \end{definition}
 
-This is how \smol{} keeps pointers (Section~\ref{zc:state}), and it is what makes \lit{toggle} meaningful: a
+This is how \smol{} keeps pointers (Section~\ref{zc:state}), and it is what makes \zpkw{toggle} meaningful: a
 toggled pointer returns to the position its other instance has kept.
 
-\paragraph{Initial state.} At the start every activator is 1, so every pointer is on $A$, at $A.\mathit{bind}$,
-and its instance on $B$ is at $B.\mathit{bind}$. A binding site is not known to be a subunit edge until a
-\lit{req:} fact ties it to one, for example \lit{\{req: X.bind = X.start\}}.
+\paragraph{Initial state.} At the start every activator is 1, so every pointer is on $S^1$, at its binding site
+$S^1.\mathit{bind}$, and its instance on $S^0$ is at $S^0.\mathit{bind}$. A binding site is not known to be a subunit edge until a
+\zpkw{req:} fact ties it to one, for example $\{\,\zpkw{req:}\ X.\mathit{bind} = X.\mathit{start}\,\}$.
 
 \paragraph{Places.} $S.\mathit{start}$ and $S.\mathit{end}$ are the edges of subunit $S$, which must occur in the
 two strands exactly once at that point. $S.\mathit{bind}$ is strand $S$'s binding site.
@@ -794,29 +814,29 @@ two strands exactly once at that point. $S.\mathit{bind}$ is strand $S$'s bindin
 \paragraph{Assertions.}
 \begin{itemize}
 \item A schema must be the current state. After a copy, the schema also says how much was overwritten (see
-  \lit{copy} below).
-\item A \lit{sem:} fact must hold in the current state: $X\ @\ p$ (pointer $X$ is at place $p$), $X$ \lit{on}
+  \zpkw{copy} below).
+\item A \zpkw{sem:} fact must hold in the current state: $X\ @\ p$ (pointer $X$ is at place $p$), $X$ \zpkw{on}
   $S$, or $p = q$.
-\item A \lit{req:} fact that names a binding site ties the site to a subunit edge, and the binding in \ZC{} must
-  then make it true. Any other \lit{req:} fact must hold.
+\item A \zpkw{req:} fact that names a binding site ties the site to a subunit edge, and the binding in \ZC{} must
+  then make it true. Any other \zpkw{req:} fact must hold.
 \end{itemize}
 
 \paragraph{Actions.}
 \begin{itemize}
-\item $X$ \lit{->} $p$: $X$ moves to place $p$. Its activator selects $p$'s strand, and its position there
+\item $X \zpto p$: $X$ moves to place $p$. Its activator selects $p$'s strand, and its position there
   becomes $p$.
-\item $X$ \lit{->} $Y$: $X$ moves to where $Y$ is, on $Y$'s current strand.
-\item \lit{toggle} $X$: $a_X := 1 - a_X$. $X$ is then at the position its other instance has kept.
-\item \lit{copy to} $p$: $\pR$ reads and $\pW$ writes, one symbol at a time, overwriting, until $\pR$ reaches
-  $p$. $p$ must be on $S_R$ and not behind $\pR$, and it is fixed when the copy starts. A bare \lit{copy} copies
+\item $X \zpto Y$: $X$ moves to where $Y$ is, on $Y$'s current strand.
+\item $\zpkw{toggle}\ X$: $a_X := 1 - a_X$ (the side changes). $X$ is then at the position its other instance has kept.
+\item $\zpkw{copy}\ \zpkw{to}$ $p$: $\pR$ reads and $\pW$ writes, one symbol at a time, overwriting, until $\pR$ reaches
+  $p$. $p$ must be on $S_R$ and not behind $\pR$, and it is fixed when the copy starts. A bare \zpkw{copy} copies
   to the end of $S_R$. The copy may not read where it writes ($\pW$ inside the part being copied), because
   symbolic execution cannot follow that without lengths. How much the copy overwrote is read from the schema
   after it, and the length condition this needs is reported (for example $|X| = |Y_2|$). After a copy, $\pF$'s
   position is unknown on both strands, because the copy loop uses $\pF$.
-\item \lit{cleave}: $S_F$ is cut at $p_F$, and the part after $p_F$ is released. A cleave at the end of a strand
+\item \zpkw{cleave}: $S_F$ is cut at $p_F$, and the part after $p_F$ is released. A cleave at the end of a strand
   releases nothing, which is an error. A cleave that empties a strand destroys it and ends the reaction, so no
   action may follow it.
-\item \lit{skip}: nothing happens.
+\item \zpkw{skip}: nothing happens.
 \end{itemize}
 
 \section{Refinement and its check conditions}
@@ -829,7 +849,7 @@ A \ZP{} chain $d \defs s_1 \refby \cdots \refby s_n$ is checked with these condi
 \item[P2] \emph{Keeps the design.} The schemas of $s_k$ appear in $s_{k+1}$, in the same order. A later stage may
   add schemas between them, but may not drop or reorder them.
 \item[P3] \emph{Executes.} The symbolic execution of each action stage succeeds: each schema holds when it is
-  reached, each \lit{sem:} fact holds, and no action fails (for example, by naming a subunit that is not there,
+  reached, each \zpkw{sem:} fact holds, and no action fails (for example, by naming a subunit that is not there,
   or using a pointer whose position is unknown).
 \item[P4] \emph{Implementable.} The final stage uses only moves that Stringmol's opcodes can make
   (Section~\ref{zp:impl}).
@@ -839,7 +859,7 @@ Together, P1--P3 mean that the final stage establishes the reaction the specific
 intermediate states the design describes. P4 means that \ZC{} can carry it out. A use stage stands for the used
 definition's specification, with its arguments substituted. So the table entry
 $X \bnd Y \defs \pn{copyoff}(X, Y)$ says that this reaction is $\pn{copyoff}$ with its $X$ and $Y$ the entry's
-strands A and B, and refines it no further.
+strands 1 and 2, and refines it no further.
 
 \section{Implementable stages}
 \label{zp:impl}
@@ -857,18 +877,17 @@ So in a final stage, three kinds of move are \emph{magic}, and are reported:
 \item a move of $\pF$ to a place on the other strand;
 \item a move of one pointer to another, other than $\pR$ or $\pW$ to $\pF$.
 \end{itemize}
-The checker suggests a \emph{lowering} for the first two: \lit{toggle F ; F -> p ; R -> F}, or
-\lit{toggle F ; F -> p}. It applies them one at a time, because each changes where $\pF$ is.
+The checker suggests a \emph{lowering} for the first two: $\zpkw{toggle}\ \pF;\ \pF \zpto p;\ \pR \zpto \pF$, or
+$\zpkw{toggle}\ \pF;\ \pF \zpto p$. It applies them one at a time, because each changes where $\pF$ is.
 
 \section{Tables}
 \label{zp:tables}
 
 A \emph{table} gives the reactions between named strands:
 \begin{itemize}
-\item $X \bnd Y \defs \mathit{chain}$ gives the reaction when $X$ binds $Y$ as strand A. In the chain, $X$ is
-  strand A and $Y$ is strand B, and a use names them in that order: $Y \bnd X \defs \pn{virulent}(Y, X)$. They
-  may also be written $A$ and $B$.
-\item $X \nob Y$ says that $X$ does not bind $Y$ as strand A.
+\item $X \bnd Y \defs \mathit{chain}$ gives the reaction when $X$ binds $Y$ as strand 1. In the chain, $X$ is
+  strand 1 and $Y$ is strand 2, and a use names them: $Y \bnd X \defs \pn{virulent}(Y, X)$.
+\item $X \nob Y$ says that $X$ does not bind $Y$ as strand 1.
 \item A pair that is not listed is unspecified. So \ZS{} properties of a table are three-valued: true, false, or
   not determined by the table.
 \end{itemize}
@@ -886,50 +905,22 @@ $\pn{copyoff}(X \bnd Y)$ is the reaction of the classic replicase. $X$ copies al
 the copy off and releases it. Its specification, $\{X, Y\} \to \{X, Y, Y^1\}$, is the $\pn{repl2}$ reaction
 $X \bnd Y \to [X, Y, Y]$.
 
-\par\noindent\begin{minipage}{\linewidth}
-\begin{lstlisting}[style=zp,mathescape]
-copyoff(X $\gtrdot$ Y) $\triangleq$
-  { X , Y }                    %-- the input strands
-  { X , Y , Y^1 }              %-- X and Y unchanged; Y^1, a copy of Y, is released
-$\sqsubseteq$ { X , Y }
-  { X+Y^1 , Y }                %-- design: copy Y onto the end of X
-  { X , Y , Y^1 }
-$\sqsubseteq$ { X , Y }
-  W -> X.end                   %-- where writing starts
-  R -> Y.start                 %-- where reading starts
-  copy to Y.end                %-- how much to copy: all of Y
-  { X+Y^1 , Y }
-  F -> Y^1.start               %-- where to cleave
-  cleave                       %-- cleave off the copy of Y
-  { X , Y , Y^1 }
-$\sqsubseteq$ { req: Y.bind = Y.start }    %-- needed by toggle R; the binding must give it
-  { X , Y }
-  F -> X.end                   %-- a search
-  W -> F                       %-- W at X.end
-  toggle R                     %-- R to its instance on Y: Y.bind
-  { sem: R @ Y.bind }          %-- from initialisation and toggle
-  copy to Y.end
-  { X+Y^1 , Y }
-  F -> Y^1.start
-  cleave
-  { X , Y , Y^1 }
-\end{lstlisting}
-\end{minipage}\par
+\input{gen/copyoff}
 
 Stage 2 adds the design schema $\{X + Y^1, Y\}$, and keeps stage 1's schemas in order (P2). Stage 3 adds actions
 that establish each schema (P3), but its first two moves are magic: $\pW$ and $\pR$ are moved straight to places.
 Stage 4 is implementable (P4). $\pF$ is put at $X.\mathit{end}$ by a search on its own strand, and $\pW$ follows
-it. $\pR$ toggles to its instance on $Y$, which is at $Y.\mathit{bind}$. The \lit{req:} fact ties that site to
-$Y.\mathit{start}$, and the \lit{sem:} fact records what the semantics then guarantee.
+it. $\pR$ toggles to its instance on $Y$, which is at $Y.\mathit{bind}$. The \zpkw{req:} fact ties that site to
+$Y.\mathit{start}$, and the \zpkw{sem:} fact records what the semantics then guarantee.
 Figure~\ref{fig:schema-copyoff} draws the final stage as a schema diagram.
 
 \begin{figure}[tp]
 \centering
 \includegraphics[width=\linewidth]{fig/schema_copyoff.pdf}
 \caption{Schema diagram of $\pn{copyoff}$'s final stage. The x-axis is position along each strand, by subunit,
-with schematic widths, in three columns: strand A, strand B, and the released strands. The y-axis is the
+with schematic widths, in three columns: strand 1, strand 2, and the released strands. The y-axis is the
 sequence of the stage's schemas, top to bottom, each labelled with the actions that lead to it. This shows $\pR$
-toggled to strand B and $\pW$ following $\pF$ to the end of strand A before the copy, and the cleave releasing
+toggled to strand 2 and $\pW$ following $\pF$ to the end of strand 1 before the copy, and the cleave releasing
 $Y^1$. $\pF$ is not drawn after the copy, because its position is then unknown.}
 \label{fig:schema-copyoff}
 \end{figure}
@@ -940,33 +931,13 @@ The parasite pair has two strands, $X$ and $Y$. $X$ is a replicase, like the evo
 parasite, like PAR. $X$ copies $Y$, as $\pn{copyoff}$ does. $Y$ does not copy $X$, but cuts it and releases its
 tail. With $P = Y$ and $R = X$, this is $\pn{parasitic}(P, R)$ (in fact $\pn{para2}$), and the cut harms the host.
 
-\par\noindent\begin{minipage}{\linewidth}
-\begin{lstlisting}[style=zp,mathescape]
-virulent(X $\gtrdot$ Y) $\triangleq$
-  { X , Y_1+Y_2 }
-  { X , Y_1 , Y_2 }
-$\sqsubseteq$ { X , Y_1+Y_2 }
-  F -> Y_1.end                 %-- X cuts Y just past Y_1's tag
-  cleave
-  { X , Y_1 , Y_2 }
-$\sqsubseteq$ { X , Y_1+Y_2 }
-  toggle F
-  F -> Y_1.end
-  cleave
-  { X , Y_1 , Y_2 }
-
-table parasite
-  X $\gtrdot$ Y $\triangleq$ copyoff(X, Y)
-  Y $\gtrdot$ X $\triangleq$ virulent(Y, X)
-end
-\end{lstlisting}
-\end{minipage}\par
+\input{gen/parasite}
 
 Each table entry is a use, and names the entry's strands in the entry's order. So $X \bnd Y \defs
 \pn{copyoff}(X, Y)$ is $\pn{copyoff}$ with its $X$ the table's $X$ and its $Y$ the table's $Y$, and
 $Y \bnd X \defs \pn{virulent}(Y, X)$ is $\pn{virulent}$ with its $X$ the table's $Y$ (the cutter) and its $Y$ the
-table's $X$ (the strand that is cut). The table's strand names may not be $A$ or $B$ (T3), because in each entry
-those names mean that reaction's strand A and strand B, which change from entry to entry: in $Y \bnd X$, $A$ is $Y$.
+table's $X$ (the strand that is cut). The entries use the table's own names, because strand 1 and strand 2
+are roles that change from entry to entry: in $Y \bnd X$, strand 1 is $Y$.
 In $\pn{virulent}$, the middle stage moves $\pF$ to a place on $Y$ while $\pF$ is on $X$, which is magic. The final
 stage toggles $\pF$ to $Y$ first, so that the search looks on the right strand (Figure~\ref{fig:schema-virulent}).
 The search tags that \ZC{} needs (!GHJ! and !GHI! in the compiled code) are code detail, not subunits, so the plan
@@ -976,8 +947,8 @@ does not mention them.
 \centering
 \includegraphics[width=0.92\linewidth]{fig/schema_virulent.pdf}
 \caption{Schema diagram of $\pn{virulent}$'s final stage. The x-axis is position along each strand, by subunit,
-with schematic widths, in three columns: strand A ($X$, the cutter), strand B ($Y$, which is cut), and the
-released strands. The y-axis is the sequence of the stage's schemas. This shows $\pF$ toggled to strand B, and the
+with schematic widths, in three columns: strand 1 ($X$, the cutter), strand 2 ($Y$, which is cut), and the
+released strands. The y-axis is the sequence of the stage's schemas. This shows $\pF$ toggled to strand 2, and the
 cleave at the edge between $Y$'s subunits $Y_1$ and $Y_2$ releasing $Y_2$. Shades distinguish the subunits of a
 strand.}
 \label{fig:schema-virulent}
@@ -986,35 +957,9 @@ strand.}
 \subsection{recopy: a copy of a copy}
 
 The third example shows two features that the first two do not: a copy of a copy (a path of length two), and
-writing onto strand B.
+writing onto strand 2.
 
-\par\noindent\begin{minipage}{\linewidth}
-\begin{lstlisting}[style=zp,mathescape]
-recopy(X $\gtrdot$ Y) $\triangleq$
-  { X , Y }
-  { X+Y^1 , Y+Y^{1,1} }
-$\sqsubseteq$ { X , Y }
-  W -> X.end ; R -> Y.start ; copy to Y.end
-  { X+Y^1 , Y }
-  W -> Y.end ; R -> Y^1.start ; copy to Y^1.end
-  { X+Y^1 , Y+Y^{1,1} }
-$\sqsubseteq$ { X , Y }
-  F -> X.end
-  W -> F
-  toggle F
-  F -> Y.start
-  R -> F
-  copy to Y.end
-  { X+Y^1 , Y }
-  F -> Y.end
-  W -> F
-  toggle F
-  F -> Y^1.start
-  R -> F
-  copy to Y^1.end
-  { X+Y^1 , Y+Y^{1,1} }
-\end{lstlisting}
-\end{minipage}\par
+\input{gen/recopy}
 
 The first copy writes $Y^1$ onto $X$'s end. The second copy reads $Y^1$ and writes $Y^{1,1}$, the first copy of
 $Y^1$, onto $Y$'s end. Its generation is two, so in vivo it is the subunit most likely to be mutated. Nothing is
@@ -1025,7 +970,7 @@ released. Figure~\ref{fig:schema-recopy} shows the cross-hatching that marks the
 \includegraphics[width=0.85\linewidth]{fig/schema_recopy.pdf}
 \caption{Schema diagram of $\pn{recopy}$'s final stage. The x-axis is position along each strand, by subunit,
 with schematic widths. The y-axis is the sequence of the stage's schemas. This shows the first copy, $Y^1$
-(hatched), written onto strand A ($X$), then $\pR$ moved onto $Y^1$ and $\pW$ onto the end of strand B ($Y$) for the second
+(hatched), written onto strand 1 ($X$), then $\pR$ moved onto $Y^1$ and $\pW$ onto the end of strand 2 ($Y$) for the second
 copy, $Y^{1,1}$ (cross-hatched).}
 \label{fig:schema-recopy}
 \end{figure}
@@ -1036,9 +981,9 @@ copy, $Y^{1,1}$ (cross-hatched).}
 
 \section{What ZymeCode is}
 
-\ZC{} is the Stringmol language itself. A \ZC{} \emph{program} is a pair of strands, strand A and strand B,
+\ZC{} is the Stringmol language itself. A \ZC{} \emph{program} is a pair of strands, strand 1 and strand 2,
 bound in a reaction. A single strand is not a program, because execution can depend on code on both strands:
-the instruction pointer is initially active on strand A, but it can toggle to strand B, and back, as execution
+the instruction pointer is initially active on strand 1, but it can toggle to strand 2, and back, as execution
 goes on. None of the compiled examples in this document toggles $\pI$. Evolved strands do, and it is an
 important feature of evolved parasite defences, so the semantics below always allows for it.
 
@@ -1055,7 +1000,7 @@ gives the changes made by the \texttt{POINTERS} variant.
 \label{zc:syntax}
 
 \begin{grammar}
-\nt{program} & \is & \nt{strand} \nt{strand} \gcom{strand A and strand B, bound} \\
+\nt{program} & \is & \nt{strand} \nt{strand} \gcom{strand 1 and strand 2, bound} \\
 \nt{strand} & \is & \nt{symbol} \rep{\nt{symbol}} \gcom{at most \texttt{MAXLEN} symbols} \\
 \nt{symbol} & \is & \nt{template} \alt \nt{opcode} \\
 \nt{template} & \is & \lit{A} \alt \lit{B} \alt $\cdots$ \alt \lit{Z} \\
@@ -1089,7 +1034,7 @@ for the \emph{complement} of a sequence, so a label !TUV! finds the tag !GHI!.
 \paragraph{The parts of a designed strand.} Code compiled from \ZP{} (Section~\ref{zc:refine}) has a conventional
 layout, which this chapter's examples use:
 \begin{itemize}
-\item a \emph{binding site} at the start (!EEFFEEFF! on strand A, its complement !RRSSRRSS! on strand B);
+\item a \emph{binding site} at the start (!EEFFEEFF! on strand 1, its complement !RRSSRRSS! on strand 2);
 \item the \emph{code};
 \item \emph{fill}, template codes that match nothing in particular;
 \item \emph{tags}, short runs of template codes at subunit edges, which the searches find.
@@ -1101,17 +1046,17 @@ layout, which this chapter's examples use:
 \begin{definition}{reaction state}
 A reaction has:
 \begin{itemize}
-\item two strands, $S^1 = A$ and $S^0 = B$. A strand $S$ is a sequence of $|S|$ symbols; $S[i]$ is its symbol at
+\item two strands, $S^1$ (strand 1) and $S^0$ (strand 2); the superscript is the side. A strand $S$ is a sequence of $|S|$ symbols; $S[i]$ is its symbol at
   index $i$ (from 0), and $S[i] = \nul$ for $i \geq |S|$;
 \item four pointers $X \in \{\pI, \pR, \pW, \pF\}$. Each has an instance on each strand, at positions
-  $p_X^1, p_X^0 \in \mathbb{N}$, and an activator $a_X \in \{1, 0\}$ that says which instance is in use. We write
+  $p_X^1, p_X^0 \in \mathbb{N}$, and an activator $a_X \in \{1, 0\}$, the side of the instance in use. We write
   $p_X = p_X^{a_X}$ for the current position and $S_X = S^{a_X}$ for the current strand;
 \item the list $L$ of strands released so far.
 \end{itemize}
 \end{definition}
 
 This is the \ZP{} state (Section~\ref{zp:meaning}) with $\pI$ added and positions made concrete. A \ZP{} subunit
-edge is an index, and \lit{toggle} $X$ is !^!. The instruction pointer has two instances like the others, so the
+edge is an index, and $\zpkw{toggle}\ X$ is !^!, $a_X := 1 - a_X$. The instruction pointer has two instances like the others, so the
 symbol executed next is $S_I[p_I]$, on whichever strand $\pI$ is on. In \smol, a strand is a zero-filled buffer of
 $\texttt{MAXLEN}+1$ symbols, and its length is the index of the first $\nul$. A write past the end can therefore
 leave a gap, and the strand then ends at the gap.
@@ -1144,22 +1089,23 @@ random neighbour), $\overline{X}$ is aligned with $Y$, and they bind with probab
 \]
 A short exact match therefore binds more surely than a long imperfect one.
 
-\paragraph{Strand A.} The strand whose alignment starts \emph{later} becomes strand A, and execution starts on it.
-If $s_1 \geq s_2$, $X$ is strand A (so on a tie, the strand that initiated the encounter); otherwise $Y$ is.
+\paragraph{Strand 1.} The strand whose alignment starts \emph{later} becomes strand 1, $S^1$, and execution
+starts on it. If $s_1 \geq s_2$, $X$ is strand 1 (so on a tie, the strand that initiated the encounter); otherwise
+$Y$ is.
 
-\paragraph{Initial pointers.} Every activator is 1, so all four pointers are active on strand A. Each pointer's
-instance on strand A is at A's alignment start, and its instance on strand B is at B's alignment start
-(\texttt{Pointers::at\_bind}). These are \ZP's $A.\mathit{bind}$ and $B.\mathit{bind}$
+\paragraph{Initial pointers.} Every activator is 1, so all four pointers are active on strand 1. Each pointer's
+instance on strand 1 is at its alignment start, and its instance on strand 2 is at strand 2's alignment start
+(\texttt{Pointers::at\_bind}). These are \ZP's $S^1.\mathit{bind}$ and $S^0.\mathit{bind}$
 (Algorithm~\ref{alg:bind}).
 
 \begin{lstlisting}[style=algo,caption={Binding.},label={alg:bind},captionpos=t]
 procedure @\fn{Bind}@(@$X$@, @$Y$@)
   @$\mathit{al}$@ := @\fn{Align}@(@$\overline{X}$@, @$Y$@)
   with probability @$P_{\mathrm{bind}}(\mathit{al})$@ do
-    if @$\mathit{al}.s_1 \geq \mathit{al}.s_2$@ then (@$A$@, @$B$@, @$\alpha$@, @$\beta$@) := (@$X$@, @$Y$@, @$\mathit{al}.s_1$@, @$\mathit{al}.s_2$@)
-    else (@$A$@, @$B$@, @$\alpha$@, @$\beta$@) := (@$Y$@, @$X$@, @$\mathit{al}.s_2$@, @$\mathit{al}.s_1$@)
+    if @$\mathit{al}.s_1 \geq \mathit{al}.s_2$@ then (@$S^1$@, @$S^0$@, @$\alpha$@, @$\beta$@) := (@$X$@, @$Y$@, @$\mathit{al}.s_1$@, @$\mathit{al}.s_2$@)
+    else (@$S^1$@, @$S^0$@, @$\alpha$@, @$\beta$@) := (@$Y$@, @$X$@, @$\mathit{al}.s_2$@, @$\mathit{al}.s_1$@)
     for each @$P \in \{\pI, \pR, \pW, \pF\}$@ do
-      @$a_P$@ := 1;  @$p_P^1$@ := @$\alpha$@;  @$p_P^0$@ := @$\beta$@      @\cmt{all pointers active on strand A}@
+      @$a_P$@ := 1;  @$p_P^1$@ := @$\alpha$@;  @$p_P^0$@ := @$\beta$@      @\cmt{all pointers active on strand 1}@
     @$L$@ := @$[\,]$@
 \end{lstlisting}
 
@@ -1192,8 +1138,8 @@ differ. Toggling changes only the activator: the pointer is then at the position
 change. So:
 \begin{itemize}
 \item after !^A!, $\pI$ is on the other strand, and execution continues one symbol after the position its
-  instance there had kept. Early in a reaction that is one past strand B's alignment start. This is how code on
-  strand B comes to be executed, and a second !^A! brings execution back to strand A;
+  instance there had kept. Early in a reaction that is one past strand 2's alignment start. This is how code on
+  strand 2 comes to be executed, and a second !^A! brings execution back to strand 1;
 \item !>A! sets $\pI$ to one past $\pF$, on $\pF$'s strand. This is how a loop jumps back, and it is a second way
   for execution to move between the strands.
 \end{itemize}
@@ -1258,7 +1204,7 @@ executes the !A! as a no-operation.
 
 \paragraph{Copy.} !=! copies one symbol from $\pR$ to $\pW$, overwriting, and advances both
 (Algorithm~\ref{alg:copy}). Copying is the only place where mutation happens (Section~\ref{zc:mutation}). \ZP's
-\lit{copy} becomes the loop !$=?>A!:
+\zpkw{copy} becomes the loop !$=?>A!:
 \begin{itemize}
 \item !$! puts $\pF$ at the loop's start;
 \item !=! copies a symbol;
@@ -1295,8 +1241,8 @@ function @\fn{Cleave}@
   if @$f < |S|$@ then
     append @$S[f..|S|)$@ to @$L$@;  @$S$@ := @$S[0..f)$@
     for each pointer @$X$@ and side @$k$@ do @$p_X^k$@ := @$\min(p_X^k, |S^k|)$@
-    if @$|A| = 0$@ then return @$A$@ destroyed               @\cmt{free pointers move to strand B}@
-    if @$|B| = 0$@ then return @$B$@ destroyed               @\cmt{free pointers move to strand A}@
+    if @$|S^1| = 0$@ then return @$S^1$@ destroyed             @\cmt{free pointers move to strand 2}@
+    if @$|S^0| = 0$@ then return @$S^0$@ destroyed             @\cmt{free pointers move to strand 1}@
   @$p_I$@ := @$p_I + 1$@
   return continue
 \end{lstlisting}
@@ -1329,13 +1275,13 @@ is why \ZP{} records the copy generation.
   strands that the stage's final schema names, with each subunit read as the symbols it stands for. If the code
   makes random choices (searches and tests), the probability of this outcome is computed exactly, by following
   every branch. It must be 1, or at least 0.999 for a strand that copies itself (see below).
-\item[K2] \emph{Binds as planned.} The binding sites make the planned strand become strand A, and put the binding
-  sites where the stage's \lit{req:} facts say.
+\item[K2] \emph{Binds as planned.} The binding sites make the planned strand become strand 1, and put the binding
+  sites where the stage's \zpkw{req:} facts say.
 \end{conditions}
 
 The compiler (\texttt{zymecode\_zp21.py}) keeps the stage's copies and cleaves, in order. Before each one it puts
 $\pR$, $\pW$ and $\pF$ where the stage says, using the cheapest opcodes (Table~\ref{tab:lower}). A pointer is never
-moved, or toggled, unless the next copy or cleave needs it. The compiler writes all its code on strand A, and
+moved, or toggled, unless the next copy or cleave needs it. The compiler writes all its code on strand 1, and
 never toggles $\pI$; a program that does is still a \ZC{} program, but it has no \ZP{} counterpart yet.
 
 \begin{table}[tp]
@@ -1346,14 +1292,14 @@ never toggles $\pI$; a program that does is still a \ZC{} program, but it has no
 \toprule
 \ZP{} & \ZC \\
 \midrule
-\lit{toggle R}, \lit{toggle W}, \lit{toggle F} & \texttt{\^{}B}, \texttt{\^{}C}, \texttt{\^{}D} (any symbol but A, B, C) \\
-\lit{F -> p}, $p$ on $S_F$ & \texttt{\$}$\lambda$, where $\overline{\lambda}$ is a tag that ends at $p$ \\
-\lit{F -> S.start}, at a strand's start & a binding site there, or a label that matches nothing \\
-\lit{R -> F}, \lit{W -> F} & \texttt{>B}, \texttt{>C} \\
-\lit{copy}, to the end of $S_R$ & the loop \texttt{\$=?>A} (exact for any length) \\
-\lit{copy to p}, inside a strand & \texttt{=} repeated (exact for the designed lengths) \\
+$\zpkw{toggle}\ \pR$, $\zpkw{toggle}\ \pW$, $\zpkw{toggle}\ \pF$ & \texttt{\^{}B}, \texttt{\^{}C}, \texttt{\^{}D} (any symbol but A, B, C) \\
+$\pF \zpto p$, $p$ on $S_F$ & \texttt{\$}$\lambda$, where $\overline{\lambda}$ is a tag that ends at $p$ \\
+$\pF \zpto S.\mathit{start}$, at a strand's start & a binding site there, or a label that matches nothing \\
+$\pR \zpto \pF$, $\pW \zpto \pF$ & \texttt{>B}, \texttt{>C} \\
+\zpkw{copy}, to the end of $S_R$ & the loop \texttt{\$=?>A} (exact for any length) \\
+$\zpkw{copy}\ \zpkw{to}\ p$, inside a strand & \texttt{=} repeated (exact for the designed lengths) \\
 a strand that copies itself & a tag-stop loop \texttt{\$=?}$\lambda$\texttt{>A}, then the tag by \texttt{=} \\
-\lit{cleave} & \texttt{\%} \\
+\zpkw{cleave} & \texttt{\%} \\
 the end of the stage & \texttt{\}} \\
 \bottomrule
 \end{tabular}
@@ -1372,19 +1318,19 @@ example has also been run in the real \texttt{smol-react}: all 40 gave the plann
 
 The compiler turns $\pn{copyoff}$'s final stage into the program of Table~\ref{tab:copyoff-strands}. The binding
 sites are complementary and start at index 0 on both strands, so the alignment ties and the initiating strand
-becomes strand A, as $X \bnd Y$ requires. The code follows the final stage step by step
+becomes strand 1, as $X \bnd Y$ requires. The code follows the final stage step by step
 (Table~\ref{tab:copyoff-code}).
 
 \begin{table}[tp]
 \centering\small
-\caption{The program compiled from $\pn{copyoff}$'s final stage: strand A is $X$, and strand B is $Y$.}
+\caption{The program compiled from $\pn{copyoff}$'s final stage: strand 1 is $X$, and strand 2 is $Y$.}
 \label{tab:copyoff-strands}
 \begin{tabular}{@{}lllll@{}}
 \toprule
 strand & binding site & code & fill & tag \\
 \midrule
-$X$ (strand A) & \texttt{EEFFEEFF} & \texttt{\^{}B\$TUV>C\$=?>A\$TUV\%\}} & \texttt{LML} & \texttt{GHI} \\
-$Y$ (strand B) & \texttt{RRSSRRSS} & --- & \texttt{MLM} & --- \\
+$X$ (strand 1) & \texttt{EEFFEEFF} & \texttt{\^{}B\$TUV>C\$=?>A\$TUV\%\}} & \texttt{LML} & \texttt{GHI} \\
+$Y$ (strand 2) & \texttt{RRSSRRSS} & --- & \texttt{MLM} & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1397,12 +1343,12 @@ $Y$ (strand B) & \texttt{RRSSRRSS} & --- & \texttt{MLM} & --- \\
 \toprule
 code & \ZP{} step & effect \\
 \midrule
-\texttt{\^{}B} & \lit{toggle R} & $\pR$ to its instance on $Y$, at $Y$'s alignment start: $Y.\mathit{start}$ \\
-\texttt{\$TUV} & \lit{F -> X.end} & search $X$ for \texttt{GHI}, the complement of \texttt{TUV}: $\pF$ just past it \\
-\texttt{>C} & \lit{W -> F} & $\pW$ to $X$'s end \\
-\texttt{\$=?>A} & \lit{copy to Y.end} & the copy loop: all of $Y$ is written onto $X$'s end \\
-\texttt{\$TUV} & \lit{F -> Y\^{}1.start} & search again: \texttt{GHI} now ends where the copy starts \\
-\texttt{\%} & \lit{cleave} & cut $X$ there: the copy is released \\
+\texttt{\^{}B} & $\zpkw{toggle}\ \pR$ & $\pR$ to its instance on $Y$, at $Y$'s alignment start: $Y.\mathit{start}$ \\
+\texttt{\$TUV} & $\pF \zpto X.\mathit{end}$ & search $X$ for \texttt{GHI}, the complement of \texttt{TUV}: $\pF$ just past it \\
+\texttt{>C} & $\pW \zpto \pF$ & $\pW$ to $X$'s end \\
+\texttt{\$=?>A} & $\zpkw{copy}\ \zpkw{to}\ Y.\mathit{end}$ & the copy loop: all of $Y$ is written onto $X$'s end \\
+\texttt{\$TUV} & $\pF \zpto Y^1.\mathit{start}$ & search again: \texttt{GHI} now ends where the copy starts \\
+\texttt{\%} & \zpkw{cleave} & cut $X$ there: the copy is released \\
 \texttt{\}} & & end of the reaction \\
 \bottomrule
 \end{tabular}
@@ -1416,7 +1362,7 @@ place of !>A! (both move $\pI$).
 \subsection{The parasite pair in code}
 
 The table compiles to the two strands of Table~\ref{tab:parasite-strands}. $X$'s second subunit is a tail, so that
-$Y$ has somewhere to cut. The pair is a program whichever of them is strand A:
+$Y$ has somewhere to cut. The pair is a program whichever of them is strand 1:
 \begin{itemize}
 \item $X \bnd Y$ runs the replicase code on $X$. It searches for !GHI! at the end of $X$, and writes a copy of
   $Y$ there. It takes 80 steps, and $Y$'s copy is released.
@@ -1430,8 +1376,8 @@ finds !GHI! and !TUW! finds !GHJ!, and an exact match of three template codes su
 
 \begin{table}[tp]
 \centering\small
-\caption{The strands compiled from the $\pn{parasite}$ table, named after the table's strands. $X$ is strand A in
-$X \bnd Y$, and $Y$ is strand A in $Y \bnd X$. They implement a pair like the evolved P16 and its parasite PAR.}
+\caption{The strands compiled from the $\pn{parasite}$ table, named after the table's strands. $X$ is strand 1 in
+$X \bnd Y$, and $Y$ is strand 1 in $Y \bnd X$. They implement a pair like the evolved P16 and its parasite PAR.}
 \label{tab:parasite-strands}
 \begin{tabular}{@{}llllll@{}}
 \toprule
@@ -1444,14 +1390,14 @@ $Y$ & & \texttt{RRSSRRSS} & \texttt{\^{}D\$TUW\%\}} & \texttt{MMM} & \\
 \end{tabular}
 \end{table}
 
-\subsection{recopy: writing onto strand B}
+\subsection{recopy: writing onto strand 2}
 
-$\pn{recopy}$ compiles to strand A = !EEFFEEFF! !^B$TUV>C$=?>A$TUV>B^D$TUW>C$=?>A}! !LMLGHI! and strand B =
+$\pn{recopy}$ compiles to strand 1 = !EEFFEEFF! !^B$TUV>C$=?>A$TUV>B^D$TUW>C$=?>A}! !LMLGHI! and strand 2 =
 !RRSSRRSS! !MLMGHJ!. The second half of the code uses features that the first two examples do not:
 \begin{itemize}
 \item !$TUV>B! puts $\pR$ at the start of $Y^1$ (just past $X$'s tag !GHI!, where the first copy began);
-\item !^D$TUW>C! toggles $\pF$ to strand B, finds $Y$'s end tag !GHJ!, and moves $\pW$ there, onto strand B;
-\item the second loop then copies $Y^1$ onto $Y$'s end, so strand B itself grows. Copying onto the partner like this
+\item !^D$TUW>C! toggles $\pF$ to strand 2, finds $Y$'s end tag !GHJ!, and moves $\pW$ there, onto strand 2;
+\item the second loop then copies $Y^1$ onto $Y$'s end, so strand 2 itself grows. Copying onto the partner like this
   is what lets a reaction modify it.
 \end{itemize}
 Run in \smol, it takes 117 steps and releases nothing.
@@ -1475,7 +1421,7 @@ Both use the same colours, so a plan and its code can be compared by eye.
 
 An \emph{assertion bar} draws one strand of a schema as a row of boxes, one box per subunit.
 \begin{itemize}
-\item \emph{Colour} says where the material came from: blue shades from strand A, orange shades from strand B.
+\item \emph{Colour} says where the material came from: blue shades from strand 1, orange shades from strand 2.
   Each subunit of a strand has its own shade, so $B_1$ and $B_2$ can be told apart.
 \item \emph{Hatching} gives the copy generation: plain for original material, hatched for a copy, and
   cross-hatched for a copy of a copy.
@@ -1485,7 +1431,7 @@ In the schema diagram, box widths are schematic. In the \ZT{} diagram, the boxes
 one symbol per position, so a box's width is its subunit's length.
 
 A \emph{schema diagram} (Figures~\ref{fig:schema-copyoff}--\ref{fig:schema-recopy}) draws a stage as a column of
-rows, one per schema. Each row has three parts: strand A, strand B, and the released strands, in the order they
+rows, one per schema. Each row has three parts: strand 1, strand 2, and the released strands, in the order they
 were released. The left of each row gives the \ZP{} actions that led to it. Pointers are drawn as small arrows
 above the bars, at the subunit edges where the symbolic execution has them when the schema holds: $\pR$ in blue,
 $\pW$ in red and $\pF$ in green. A pointer whose position is unknown (such as $\pF$ after a copy) is not drawn.
@@ -1493,13 +1439,13 @@ $\pW$ in red and $\pF$ in green. A pointer whose position is unknown (such as $\
 \section{Pointer tracks}
 \label{zt:tracks}
 
-The code-level diagram has two panels, one per strand: \emph{strand A (side 1)} and \emph{strand B (side 0)}. In
+The code-level diagram has two panels, one per strand: \emph{strand 1} and \emph{strand 2}. In
 each panel the x-axis is position along the strand, at the same scale in every panel and figure. The y-axis is the
 reaction step, increasing downwards.
 \begin{itemize}
 \item All four pointers are drawn as lines, in the panel of the strand they are on: $\pI$ black, $\pR$ blue, $\pW$
   red, $\pF$ green. Pointers at the same position are offset by one line width, in the order $\pI$, $\pR$, $\pW$,
-  $\pF$. Because $\pI$ is drawn like the others, execution on strand B shows as a black line in the strand B
+  $\pF$. Because $\pI$ is drawn like the others, execution on strand 2 shows as a black line in the strand 2
   panel.
 \item \emph{Changing strand}: a small circled cross marks where a pointer leaves a strand, and a filled dot where
   it arrives, in the pointer's colour.
@@ -1546,7 +1492,7 @@ blue & red & purple & orange & black & green & pink & grey \\
 \section{Reading the examples}
 \label{zt:examples}
 
-\paragraph{copyoff} (Figure~\ref{fig:zt-copyoff}). At step 8 the !^B! sends $\pR$ (blue) from strand A to strand
+\paragraph{copyoff} (Figure~\ref{fig:zt-copyoff}). At step 8 the !^B! sends $\pR$ (blue) from strand 1 to strand
 B, where it lands at $Y$'s start. At step 10, !$TUV! makes $\pF$ (green) jump to $X$'s end, and at step 14 !>C!
 brings $\pW$ (red) there. Steps 20--47 are the copy loop, a grey band, with $\pR$ sloping across $Y$ and $\pW$
 across $X$'s new end. The bar at the end of the band shows $X + Y^1$, hatched where the copy is. Then !$TUV! moves
@@ -1559,13 +1505,13 @@ the released copy. This is the plan of Figure~\ref{fig:schema-copyoff}, drawn on
 \caption{\ZT{} diagram of the $\pn{copyoff}$ execution: the compiled program $X \bnd Y$, run in \smol{} (classic
 chemistry, in vitro, binding forced, mutation off, seed 1). The x-axis is position along the strand, one panel per
 strand. The y-axis is reaction step, downwards, compressed in the grey band. This shows the read pointer toggling
-to strand B at step 8, the flow and write pointers moving to the end of strand A, the copy loop writing $Y^1$ onto
-strand A, and the cleave at step 54 releasing it. The instruction pointer stays on strand A throughout.}
+to strand 2 at step 8, the flow and write pointers moving to the end of strand 1, the copy loop writing $Y^1$ onto
+strand 1, and the cleave at step 54 releasing it. The instruction pointer stays on strand 1 throughout.}
 \label{fig:zt-copyoff}
 \end{figure}
 
 \paragraph{virulent} (Figure~\ref{fig:zt-virulent}). The whole reaction takes 16 steps. $Y$'s !^D! sends $\pF$ to
-$X$ (strand B) at step 8. !$TUW! moves it to the edge between $X_1$ and $X_2$, and !%! cuts there. The tail $X_2$
+$X$ (strand 2) at step 8. !$TUW! moves it to the edge between $X_1$ and $X_2$, and !%! cuts there. The tail $X_2$
 is released. Nothing is copied, so there is no grey band and no hatching.
 
 \begin{figure}[tp]
@@ -1574,13 +1520,13 @@ is released. Nothing is copied, so there is no grey band and no hatching.
 \caption{\ZT{} diagram of the $\pn{virulent}$ execution: the compiled $\pn{parasite}$ table's $Y \bnd X$, run
 in \smol{} (classic chemistry, in vitro, binding forced, mutation off, seed 1). The x-axis is position along the
 strand, one panel per strand. The y-axis is reaction step, downwards. This shows the flow pointer toggling to
-strand B ($X$) at step 8 and moving to the end of $X_1$, and the cleave releasing $X$'s tail $X_2$.}
+strand 2 ($X$) at step 8 and moving to the end of $X_1$, and the cleave releasing $X$'s tail $X_2$.}
 \label{fig:zt-virulent}
 \end{figure}
 
 \paragraph{recopy} (Figure~\ref{fig:zt-recopy}). There are two grey bands, one for each copy loop. After the
-first, strand A carries $Y^1$ (hatched). Between the bands, !>B! moves $\pR$ to the start of $Y^1$ on strand A,
-!^D! toggles $\pF$ to strand B, !$TUW! finds $Y$'s end, and !>C! moves $\pW$ to it. After the second band, strand B
+first, strand 1 carries $Y^1$ (hatched). Between the bands, !>B! moves $\pR$ to the start of $Y^1$ on strand 1,
+!^D! toggles $\pF$ to strand 2, !$TUW! finds $Y$'s end, and !>C! moves $\pW$ to it. After the second band, strand 2
 carries $Y^{1,1}$, cross-hatched as a copy of a copy.
 
 \begin{figure}[tp]
@@ -1589,8 +1535,8 @@ carries $Y^{1,1}$, cross-hatched as a copy of a copy.
 \caption{\ZT{} diagram of the $\pn{recopy}$ execution: the compiled program $X \bnd Y$, run in \smol{} (classic
 chemistry, in vitro, binding forced, mutation off, seed 1). The x-axis is position along the strand, one panel per
 strand. The y-axis is reaction step, downwards, compressed in the grey bands. This shows the read pointer moving
-to strand B for the first copy and back to strand A for the second, while the write pointer moves from strand A
-to strand B: strand B is first copied onto strand A, and that copy is then copied onto strand B.}
+to strand 2 for the first copy and back to strand 1 for the second, while the write pointer moves from strand 1
+to strand 2: strand 2 is first copied onto strand 1, and that copy is then copied onto strand 2.}
 \label{fig:zt-recopy}
 \end{figure}
 
@@ -1612,8 +1558,8 @@ cut or executed.
 
 Each digit fixes its pointer $X$ to a strand, or leaves it free:
 \begin{itemize}
-\item $d_X = 1$: $X$ is fixed on strand A (side~1);
-\item $d_X = 0$: $X$ is fixed on strand B (side~0);
+\item $d_X = 1$: $X$ is fixed on side 1, strand 1;
+\item $d_X = 0$: $X$ is fixed on side 0, strand 2;
 \item $d_X = 2$: $X$ is free to toggle, as in the classic chemistry.
 \end{itemize}
 The classic chemistry is \texttt{POINTERS 2222}, for which \smol{} takes exactly the classic code path. There are
@@ -1651,9 +1597,9 @@ $\mathit{fix}(X)$ is the side $X$ is fixed on, or $\mathit{free}$.},label={alg:p
 \begin{itemize}
 \item \emph{\ZS} is unchanged, because a specification says nothing about pointers. What changes is which outcomes
   are reachable, which is what the experiment measures.
-\item \emph{\ZP}: \lit{toggle} $X$ is not available for a fixed pointer, and a fixed pointer starts on its own
-  strand. A move to a place on the other strand is then impossible, not merely magic, and \lit{R -> F} or
-  \lit{W -> F} is possible only while $\pF$ is on the pointer's strand. A plan for a \texttt{POINTERS} condition
+\item \emph{\ZP}: \zpkw{toggle} $X$ is not available for a fixed pointer, and a fixed pointer starts on its own
+  strand. A move to a place on the other strand is then impossible, not merely magic, and $\pR \zpto \pF$ or
+  $\pW \zpto \pF$ is possible only while $\pF$ is on the pointer's strand. A plan for a \texttt{POINTERS} condition
   would declare the condition in a header, which is not yet part of the \ZP{} syntax.
 \item \emph{\ZT}: a fixed pointer's line never leaves its panel. Where $\pI$ is fixed, execution is confined to
   one strand, and the black line stays in that panel.
@@ -1672,8 +1618,8 @@ describes something different from what \smol{} does.
   \texttt{ABC\$DEF\%GH\^{}IJK?LMN\}OPQ>RST=UVWXYZ}.
 \item \emph{Binding probability.} v0.3 (eq.~13) is zero for $\lambda \leq 3$ and uses $p_1$. \smol{} is zero for
   $\ell \leq 2$, and uses the constant $1.124$.
-\item \emph{Ties.} v0.3 chooses strand A at random when the alignments start at the same place. In \smol{} the
-  initiating strand becomes strand A.
+\item \emph{Ties.} v0.3 chooses strand 1 at random when the alignments start at the same place. In \smol{} the
+  initiating strand becomes strand 1.
 \item \emph{Search without a label.} v0.3 (eq.~19) puts $\pF$ at $p_I + 1$. \smol{} puts it at $p_I$, on $\pI$'s
   strand.
 \item \emph{Test with a label.} v0.3 (eq.~21) uses the binding probability. \smol{} uses

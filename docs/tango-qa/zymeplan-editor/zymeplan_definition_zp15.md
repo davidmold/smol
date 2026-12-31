@@ -85,7 +85,7 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
   - A and B are the strands of the molecule that binds first and executes, and of its partner.
   - In a definition with parameters, the two parameters are its strands.
   - R, W and F are the pointers.
-  - A, B, R, W and F are reserved.
+  - R, W and F are reserved (IDE Step 7: A and B are ordinary names, the default parameters).
 - **Atoms.** Every string name refers to the original state.
   - The initial line divides each strand into its atoms: `S` if it is not divided, otherwise `S_1 + … + S_n`.
   - An atom is `S` or `S_i`, followed by an optional copy path.
@@ -102,10 +102,10 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
 
 ## Static semantics (checked)
 
-- Definition names are unique. Parameters are distinct and not reserved.
+- Definition names are unique. Parameters are distinct and are not pointer names.
 - A use names a chain definition (not a table), with two arguments that are different strands of the caller. A use
   is a whole stage, and stands for the used definition's specification with the arguments substituted.
-- A table lists each ordered pair at most once, and its molecule names are not reserved.
+- A table lists each ordered pair at most once, and its strand names are not pointer names. (IDE Step 7: in an entry, a use names the entry's own strands.)
 - The initial line has exactly the two strands, with no copies (no superscripts), no products and no ⊥. Only `req:`
   facts may come before it.
 - Every stage of a chain has the same initial line.
@@ -232,6 +232,26 @@ Asked for by Susan Stepney, 30 Dec 2026. The checker is still `zymeplan_zp15.py`
 
 The worked examples and the 30 ZPA designs (`zp15_make.py`) are rewritten in this form; the compiled strands are
 unchanged (`zp21_test.py`: 41/41 compiled plans behave in smol-react as their final line says).
+
+## Amendments (IDE Step 7)
+
+Asked for by Susan Stepney, 31 Dec 2026 ("parameters, not reserved names"). These amend items 1 to 3 above.
+
+1. **Strand 1 and strand 2.** The strand that executes first (the initiator) is *strand 1*, and its partner is
+   *strand 2*. These are descriptive names for roles, not part of the language. In a head `name(X ⋗ Y)`, X is
+   strand 1 and Y is strand 2.
+2. **A and B are ordinary names.** They are formal parameter names like X and Y, and may name a table's strands.
+   A definition without parameters has the default parameters A ⋗ B. Only the pointer names R, W and F are
+   reserved, and only in the text form: in the typeset form a pointer is its own category, set in typewriter
+   with a hat (R̂, Ŵ, F̂).
+3. **A table entry names its own strands.** In `X ⋗ Y ≜ d(…)` the use's arguments are X and Y (in either order).
+   A and B no longer mean the entry's strands, so `X ⋗ Y ≜ copyoff(A, B)` is now a static error ("argument A is
+   not a strand here (X, Y)"). In an entry `X ⋗ X` the use is `d(X, X)` or `d`, in the entry's order, and the
+   chain must be a use. An entry whose chain is written out in full names its strands X and Y as well.
+4. **Sides.** "Side 1" and "side 0" are used only in the language definitions (ZymeCode and the symbolic state),
+   where a toggle is side := 1 − side. Strand 1 is side 1, and strand 2 is side 0.
+
+None of the worked examples or designs used A or B in a table entry, so they are unchanged.
 
 ## Parked
 

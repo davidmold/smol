@@ -1,0 +1,17 @@
+virulent(X ⋗ Y) ≜
+  { X , Y_1+Y_2 }
+  { X , Y_1 , Y_2 }
+⊑ { X , Y_1+Y_2 }
+  F -> Y_1.end                 %-- X cuts Y just past Y_1's tag
+  cleave
+  { X , Y_1 , Y_2 }
+⊑ { X , Y_1+Y_2 }
+  toggle F
+  F -> Y_1.end
+  cleave
+  { X , Y_1 , Y_2 }
+
+table parasite
+  X ⋗ Y ≜ copyoff(X, Y)
+  Y ⋗ X ≜ virulent(Y, X)
+end

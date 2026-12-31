@@ -38,6 +38,12 @@ def mt(html):
             .replace("}$$^{", "}^{").replace("}$$_{", "}_{"))
 
 
+def hat(text):
+    """IDE Step 7: the pointer letters R, W, F as pointers (typewriter with a hat), as in the book."""
+    import re
+    return re.sub(r"(?<![A-Za-z0-9$\\{])([RWF])(?![A-Za-z0-9_.^}])", r"$\\widehat{\\mathtt{\1}}$", text)
+
+
 def final_stage(name):
     for d in Z.parse(EX):
         if d["kind"] == "def" and d["name"] == name:
@@ -54,7 +60,7 @@ def schema_figure(name, widths, fname):
     for k, s in enumerate(steps):
         if s["kind"] != "sstr":
             if k > first and s["kind"] not in ("sem", "req"):
-                label.append(mt(Z.step_text(s, "html")))
+                label.append(hat(mt(Z.step_text(s, "html"))))
             continue
         _, iss, st = Z.run_stage(dict(sg, steps=steps[:k + 1]), strands, name)
         assert not iss, iss
@@ -82,7 +88,7 @@ def schema_figure(name, widths, fname):
     ax.set_xlim(-0.5, sum(colw))
     ax.set_ylim(len(rows) - 0.4, -0.9)
     ax.axis("off")
-    for c, t in enumerate([f"strand A = {strands[0]} (side 1)", f"strand B = {strands[1]} (side 0)"]
+    for c, t in enumerate([f"strand 1 = {strands[0]}", f"strand 2 = {strands[1]}"]
                           + ["released"] * (ncol - 2)):
         if c < 2 or c == 2:
             ax.text(x0[c], -0.75, t, fontsize=9, va="center")
@@ -117,7 +123,7 @@ def schema_figure(name, widths, fname):
             seen[(c, v)] = n + 1
             ax.annotate("", xy=(xp, i - 0.24), xytext=(xp, i - 0.52),
                         arrowprops=dict(arrowstyle="-|>", color=PCOL[X], lw=1.1, mutation_scale=7))
-            ax.text(xp + 0.12 + 0.55 * n, i - 0.47, X, color=PCOL[X], fontsize=7.5, va="center", fontfamily="monospace")
+            ax.text(xp + 0.12 + 0.55 * n, i - 0.47, hat(X), color=PCOL[X], fontsize=7.5, va="center")
     fig.tight_layout(pad=0.3)
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(OUT, f"{fname}.{ext}"), dpi=200)
@@ -157,8 +163,8 @@ def zymetrack(key, title, A, B, lay1, lay0):
     finally:
         cep.bar = real_bar
     axa, axp = fig.axes[-2], fig.axes[-1]
-    axa.set_title("strand A (side 1)", fontsize=9)
-    axp.set_title("strand B (side 0)", fontsize=9)
+    axa.set_title("strand 1", fontsize=9)
+    axp.set_title("strand 2", fontsize=9)
     axes = {1: axa, 0: axp}
     y, gaps, ymax = cep.ylayout(d)
     hbar = max(ymax * 0.03, 1.0)
@@ -185,7 +191,7 @@ def zymetrack(key, title, A, B, lay1, lay0):
             C.strip(axes[sd], snap[sd][1], y1 - hs - 0.15, hs, text=hs >= 1.2)
     hs = [Patch(fc=ACOL[0], ec="#333", lw=0.5), Patch(fc=BCOL[0], ec="#333", lw=0.5),
           Patch(fc="white", ec="#333", lw=0.5, hatch="////"), Patch(fc="white", ec="#333", lw=0.5, hatch="xxxx")]
-    fig.legend(hs, ["schema: from strand A", "schema: from strand B", "a copy", "a copy of a copy"],
+    fig.legend(hs, ["schema: from strand 1", "schema: from strand 2", "a copy", "a copy of a copy"],
                loc="lower center", ncol=4, frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, 0.42 / H))
     cep.legend(fig, 0.0)
     for ext in ("png", "pdf"):

@@ -1,0 +1,4 @@
+copier(A, B) ≜
+  repl(A, B)          -- B is copied, by A or by itself
+⊑
+  repl2(A ⋗ B)        -- choose: A copies B

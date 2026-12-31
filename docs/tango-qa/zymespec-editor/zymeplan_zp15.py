@@ -22,12 +22,15 @@ Checks, in order, with the kind of each problem found:
                   or a move to another pointer than F is "magic" there. A suggested lowering is given.
 Amended at IDE Step 6 (Susan Stepney, 30 Dec 2026): a head may be name(X ⋗ Y); a table entry's use may name the
 entry's own strands (they are mapped to A and B when parsed). Plans written before mean the same.
+Amended at IDE Step 7 (31 Dec 2026): A and B are not reserved. They are ordinary names, used as the default
+parameters of a definition without any; a table entry names its own strands (A and B no longer mean the entry's
+strand 1 and strand 2). Only the pointer names R, W and F are reserved, in the text form.
 Usage: zymeplan_zp15.py FILE [--lower]    (--lower prints each chain's final stage with its magic moves lowered)
 """
 import re, sys
 
 PTRS = ("R", "W", "F")
-RESERVED = {"A", "B", "R", "W", "F"}
+RESERVED = {"R", "W", "F"}         # IDE Step 7: A and B are ordinary names; R, W, F are pointers
 ACTION_WORDS = ("toggle", "copy", "cleave", "skip", "to", "on")
 SUBD = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 SUPD = str.maketrans("0123456789,", "⁰¹²³⁴⁵⁶⁷⁸⁹˒")
@@ -127,13 +130,23 @@ class Parser:
                 if op == "⋗":
                     self.take("≜")
                     ch = self.chain(table=True)
-                    # IDE Step 6: in the entry X ⋗ Y a use may name the strands X and Y (they are strand A and
-                    # strand B of this reaction), so Y ⋗ X ≜ virulent(Y, X) is virulent(A, B). A and B still work.
+                    # IDE Step 7: an entry names its own strands, and A and B are not special. Inside the
+                    # checker an entry's strands are called A (strand 1) and B (strand 2), so the entry's names
+                    # are mapped to those once, here; args_src keeps the names as written, for the static check.
                     if x != y:
+                        ren = {x: "A", y: "B"}
+                        for k, sg in enumerate(ch):
+                            if sg["kind"] == "use":
+                                sg["args_src"] = list(sg["args"])
+                                sg["args"] = [ren.get(a, "?" + a) for a in sg["args"]]
+                            else:
+                                ch[k] = rename_stage(sg, ren)
+                    else:
                         for sg in ch:
                             if sg["kind"] == "use":
                                 sg["args_src"] = list(sg["args"])
-                                sg["args"] = [{x: "A", y: "B"}.get(a, a) for a in sg["args"]]
+                                if sg["args"] == [x, x]:
+                                    sg["args"] = ["A", "B"]     # X ⋗ X ≜ d(X, X): in the entry's order
                     entries.append(dict(x=x, op=op, y=y, chain=ch, line=eln))
                 else:
                     entries.append(dict(x=x, op=op, y=y, line=eln))
@@ -318,6 +331,34 @@ class Parser:
         return dict(kind="eq", p=p, q=self.place(), line=ln)
 
 
+def rename_stage(sg, ren):
+    """A stage with its strand names renamed by `ren` (all at once)."""
+    def ra(a):
+        return (ren.get(a[0], a[0]),) + tuple(a[1:])
+
+    def rp(p):
+        return dict(p, atom=ra(p["atom"])) if isinstance(p, dict) and "atom" in p else p
+
+    def rs(s):
+        s = dict(s)
+        if s["kind"] == "sstr":
+            s["strands"] = [[ra(tuple(a)) for a in x] for x in s["strands"]]
+        if s.get("p"):
+            s["p"] = rp(s["p"])
+        if s["kind"] in ("sem", "req"):
+            f = dict(s["fact"])
+            for k in ("p", "q"):
+                if k in f:
+                    f[k] = rp(f[k])
+            if "S" in f:
+                f["S"] = ren.get(f["S"], f["S"])
+            s["fact"] = f
+        return s
+    if sg["kind"] == "use":
+        return dict(sg, args=[ren.get(a, a) for a in sg["args"]])
+    return dict(sg, steps=[rs(s) for s in sg["steps"]])
+
+
 def parse(text):
     return Parser(lex(text)).plan()
 
@@ -383,7 +424,7 @@ def static(defs):
                 issues.append(Issue("static", f"{d['name']}: parameters must be distinct", d["line"]))
             for p in ps:
                 if p in RESERVED:
-                    issues.append(Issue("static", f"{d['name']}: parameter {p} is reserved (A, B, R, W, F)", d["line"]))
+                    issues.append(Issue("static", f"{d['name']}: parameter {p} is a pointer name (R, W, F)", d["line"]))
             if ps and len(ps) != 2:
                 issues.append(Issue("static", f"{d['name']}: a definition has two strand parameters (or none)",
                                     d["line"]))
@@ -399,11 +440,17 @@ def static(defs):
                 seen[key] = e
                 for m in (e["x"], e["y"]):
                     if m in RESERVED:
-                        issues.append(Issue("static", f"table {d['name']}: {m} is reserved, not a molecule name",
+                        issues.append(Issue("static", f"table {d['name']}: {m} is a pointer name, not a strand name",
                                             e["line"]))
                 if e["op"] == "⋗":
+                    if e["x"] == e["y"] and any(sg["kind"] != "use" for sg in e["chain"]):
+                        issues.append(Issue("static", f"table {d['name']}: in the entry {e['x']} ⋗ {e['y']} both "
+                                            f"strands have the same name, so its chain must be a use", e["line"],
+                                            fix=f"define the reaction as a plan, for example d({e['x']} ⋗ Y), and "
+                                                f"use it: {e['x']} ⋗ {e['x']} ≜ d({e['x']}, {e['x']})"))
+                        continue
                     issues += static_chain(e["chain"], ["A", "B"], names, f"{e['x']} ⋗ {e['y']}",
-                                           shown=["A", "B"] + ([e["x"], e["y"]] if e["x"] != e["y"] else []))
+                                           shown=[e["x"], e["y"]] if e["x"] != e["y"] else [e["x"]])
     return issues
 
 
@@ -446,9 +493,13 @@ def static_chain(chain, strands, names, where, shown=None):
                                         f"{len(sg['args'])}", sg["line"]))
                 for a in sg.get("args_src", sg["args"]) if shown else sg["args"]:
                     if a not in (shown or strands):
+                        fix = None
+                        if shown and a in ("A", "B"):        # IDE Step 7: A and B no longer mean the entry's strands
+                            fix = (f"name the entry's own strands, {sg['name']}({', '.join(shown * (3 - len(shown)))}): "
+                                   f"A and B are ordinary names, not strand 1 and strand 2 (IDE Step 7)")
                         issues.append(Issue("static", f"{where}: argument {a} is not a strand here "
-                                            f"({', '.join(shown or strands)})", sg["line"]))
-                if len(set(sg["args"])) != len(sg["args"]):
+                                            f"({', '.join(shown or strands)})", sg["line"], fix=fix))
+                if len(set(sg["args"])) != len(sg["args"]) and not (shown and len(shown) == 1):
                     issues.append(Issue("static", f"{where}: the two arguments must be different strands", sg["line"]))
             continue
         steps = sg["steps"]
@@ -1130,12 +1181,32 @@ def _latex_code(code):
     return "".join(out)
 
 
+_CM_TOK = re.compile(r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]*(?:_\d+)?(?:\^(?:\d+|\{[\d,]+\}))?(?:\.(?:start|end|bind))?)"
+                     r"(?![A-Za-z0-9_^])")
+
+
+def _latex_comment(cm):
+    """A comment as LaTeX (IDE Step 7): plain text, but strand names, subunits (Y_1, Y^1, Y_1^{1,1}), places
+    (Y.end) and single-letter names are set as in the code, and the pointer letters R, W, F as pointers."""
+    out, k = [], 0
+    for m in _CM_TOK.finditer(cm):
+        t = m.group(1)
+        base = re.match(r"[A-Z][A-Z0-9]*", t).group()
+        if len(base) > 1 and t == base:                 # a word in capitals, or a molecule name like P16
+            continue
+        out.append(_latex_text(cm[k:m.start()]))
+        out.append("$%s$" % (r"\zpptr{%s}" % t if t in PTRS else _latex_code(t)))
+        k = m.end()
+    out.append(_latex_text(cm[k:]))
+    return "".join(out)
+
+
 def latex_plan(text):
     """The plan (laid out by format_plan) as LaTeX: a two-column longtable, code and comment."""
     rows, cells = [], []
     for raw in format_plan(text)[0].split("\n"):
         code, cm, _ = _split_comment(raw)
-        cm = _latex_text(re.sub(r"^(%--|--)\s?", "", cm)) if cm else ""
+        cm = _latex_comment(re.sub(r"^(%--|--)\s?", "", cm)) if cm else ""
         if not code.strip():
             rows.append(r"\multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\linewidth}@{}}{\zpcm{%s}}\\*" % cm
                         if cm else r"\multicolumn{2}{@{}l@{}}{}\\")      # a page may break at a blank line
@@ -1145,7 +1216,10 @@ def latex_plan(text):
         cell = f"{ind}${_latex_code(code)}$"
         cells.append((len(code.rstrip()), cell))
         # rows end \\* (no page break after them) so a stage is never split; a page may break after a ⊑ line
-        rows.append(f"{cell} & " + (r"\zpcm{%s}" % cm if cm else "") + (r"\\" if code.strip() == "⊑" else r"\\*"))
+        # IDE Step 7: a page may break just before a ⊑ line (not after it), so ⊑ stays with the stage it starts
+        if code.strip() == "⊑" and rows and rows[-1].endswith(r"\\*"):
+            rows[-1] = rows[-1][:-1]
+        rows.append(f"{cell} & " + (r"\zpcm{%s}" % cm if cm else "") + r"\\*")
     while rows and rows[-1] == r"\multicolumn{2}{@{}l@{}}{}\\":
         rows.pop()
     if not cells and not rows:                           # an empty plan: no table (LaTeX has nothing to set)

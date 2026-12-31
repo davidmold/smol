@@ -1,0 +1,25 @@
+copyoff(X ⋗ Y) ≜
+  { X , Y }                    %-- the input strands
+  { X , Y , Y^1 }              %-- X and Y unchanged; Y^1, a copy of Y, is released
+⊑ { X , Y }
+  { X+Y^1 , Y }                %-- design: copy Y onto the end of X
+  { X , Y , Y^1 }
+⊑ { X , Y }
+  W -> X.end                   %-- where writing starts
+  R -> Y.start                 %-- where reading starts
+  copy to Y.end                %-- how much to copy: all of Y
+  { X+Y^1 , Y }
+  F -> Y^1.start               %-- where to cleave
+  cleave                       %-- cleave off the copy of Y
+  { X , Y , Y^1 }
+⊑ { req: Y.bind = Y.start }    %-- needed by toggle R; the binding must give it
+  { X , Y }
+  F -> X.end                   %-- a search
+  W -> F                       %-- W at X.end
+  toggle R                     %-- R to its instance on Y: Y.bind
+  { sem: R @ Y.bind }          %-- from initialisation and toggle
+  copy to Y.end
+  { X+Y^1 , Y }
+  F -> Y^1.start
+  cleave
+  { X , Y , Y^1 }

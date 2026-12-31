@@ -26,7 +26,7 @@
       `<text x="${x0((p0 + p1) / 2)}" y="${y + 10}" font-size="9" text-anchor="middle" style="fill:#222">${label}</text>`;
     const pl = (pts, x0, v, dash) => `<polyline fill="none" style="stroke:var(${v})" stroke-width="1.8" ${dash ? `stroke-dasharray="${dash}"` : ""} points="${pts.map(([p, t]) => `${x0(p)},${Y(t)}`).join(" ")}"/>`;
     let s = `<svg viewBox="0 0 470 470" width="100%" style="max-width:520px"><defs><pattern id="${hid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#333"/></pattern></defs>
-      <text x="${X1(38)}" y="14" font-size="11" text-anchor="middle">side 1</text><text x="${X0(19)}" y="14" font-size="11" text-anchor="middle">side 0</text>
+      <text x="${X1(38)}" y="14" font-size="11" text-anchor="middle">strand 1</text><text x="${X0(19)}" y="14" font-size="11" text-anchor="middle">strand 2</text>
       <rect x="${X1(0)}" y="150" width="${76 * sx}" height="100" style="fill:var(--bg3)"/><rect x="${X0(0)}" y="150" width="${38 * sx}" height="100" style="fill:var(--bg3)"/>
       <text x="${X1(76) - 3}" y="162" font-size="9.5" text-anchor="end" style="fill:var(--dim)">compressed: copy loop,</text><text x="${X1(76) - 3}" y="174" font-size="9.5" text-anchor="end" style="fill:var(--dim)">37 × ( = ? &gt;A )</text>`;
     s += strip(X1, 0, 37, 24, A_, false, "A") + strip(X0, 0, 37, 24, B_, false, "B");
@@ -51,8 +51,8 @@
         <div class="pane-h">Debug: FND ⋗ FND · step 77 of 132 <button class="btn">▶ Run</button><button class="btn">⤼ Step</button><button class="btn">⤴ Back</button><button class="btn">Next plan step</button></div>
         <div class="dbg" style="padding:0.5rem">
           <div class="row"><span class="lab"></span>${ptr(w + 1, [[21, "I", "pI"], [20, "F", "pF"], [w, "W", "pW"]])}</div>
-          <div class="row"><span class="lab">A side 1</span>${cells(A + " ", (i) => (i === 21 ? "cur" : i >= 37 && i < w ? "wr" : ""))}</div>
-          <div class="row"><span class="lab">B side 0</span>${cells(FND, (i) => (i < copied ? "rd" : ""))}</div>
+          <div class="row"><span class="lab">strand 1</span>${cells(A + " ", (i) => (i === 21 ? "cur" : i >= 37 && i < w ? "wr" : ""))}</div>
+          <div class="row"><span class="lab">strand 2</span>${cells(FND, (i) => (i < copied ? "rd" : ""))}</div>
           <div class="row"><span class="lab"></span>${ptr(FND.length, [[copied, "R", "pR"]])}</div></div>
         <div class="pane-h">Plan steps · founder, final stage</div>
 <pre class="code"><span class="ln">10</span>  <span class="pF">F</span> -&gt; A.end            <span class="ok">✓</span>  <span class="cm">steps 1–5</span>

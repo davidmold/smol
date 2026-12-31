@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDE Step 7: parameters, not reserved names</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>
+  .meta { font-size: 0.9rem; opacity: 0.85; }
+  .go { font-size: 1.15rem; margin: 1rem 0 1.4rem; }
+  .go a { font-weight: 600; }
+  figure.shot { margin: 1rem 0 2.2rem; }
+  figure.shot img { max-width: 100%; border: 1px solid #8885; border-radius: 6px; }
+  figure.shot figcaption { font-size: 0.9rem; margin-top: 0.4rem; max-width: 62rem; }
+  pre.zs { font: 0.88rem/1.45 ui-monospace, "IBM Plex Mono", monospace; padding: 0.7rem 1rem; border: 1px solid #8885;
+           border-radius: 6px; overflow-x: auto; max-width: 62rem; }
+  section p, section li { max-width: 62rem; }
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a> ·
+<a href="../2026-12-30-stringmol-ide-step6/">IDE Step 6</a></p>
+<h1>IDE Step 7: parameters, not reserved names</h1>
+<p class="meta">Asked by Susan Stepney, 31 Dec 2026, in the topic “Stringmol IDE”. <b>Language design, documentation
+and a software build.</b> The checker results are <b>exploratory</b>: none of them is a Tango confirmatory result.
+Sources, all in the tango-claude project: the ZymePlan checker <code>analyses/zymeplan_zp15.py</code> and its
+definition <code>analyses/zymeplan_definition_zp15.md</code> (section “Amendments (IDE Step 7)”); the book
+<code>analyses/zyme/zyme.tex</code>, its listings <code>analyses/zyme/listings/</code> and their generator
+<code>analyses/zyme_listings.py</code>; figures <code>analyses/zyme_figs.py</code>; error demos
+<code>analyses/zp15_errors.py</code>; tests <code>analyses/zs4_test.py</code> (33/33) and
+<code>analyses/zp21_test.py</code> (41/41 compiled plans in smol-react). Page source: <code>analyses/ide7/index.html</code>.</p>
+
+<p class="go">The book is now <a href="../2026-12-30-zyme-languages/">draft 0.5</a> (40 pages). Open the IDE:
+<a href="../stringmol-ide/">davidmold.github.io/smol/tango-qa/stringmol-ide/</a> (Settings → Reset local changes to
+load the new examples).</p>
+
+<h2>The request</h2>
+<blockquote><p>Step IDE 7: parameters, not reserved names</p>
+<p>1. A and B are currently reserved names for "strand A" and "strand B". 1. Remove this restriction by renaming
+the initially active strand "Strand 1" and the partner strand as "Strand 2". These strand names are only
+descriptive, not part of any language. 2. Then use A and B just as formal parameter names, like X, Y. 3. Do not
+use "side 1" and "side 0" terminology except where it is needed, in language definitions, where using
+side := 1-side</p>
+<p>2. Use the LaTeX concrete syntax, not the ascii concrete syntax, for the ZymeSpec and ZymeCode examples in the
+Book 1. Pointers are a different syntactic category from upper in ZymePlan. In the syntax, which used LaTeX
+concrete syntax for symbols, show them in typewriter with a hat</p>
+<p>Update the IDE and the Book</p></blockquote>
+
+<section>
+<h2>1. Strand 1 and strand 2; A and B are ordinary names</h2>
+<p><b>Where A and B were reserved.</b> Only ZymePlan reserved them. A definition or table could not use them as
+strand names. Inside a table entry they meant that reaction's strand A and strand B, and a definition without
+parameters had them as its strands. ZymeSpec never reserved them: <code>repl2(A ⋗ B)</code> was already just a
+parameter list.</p>
+<ul>
+<li><b>Strand 1 and strand 2.</b> The strand on which execution starts is strand 1, and its partner is strand 2.
+These are descriptive role names only. No language uses them, and no checker reads them. In a head
+<code>name(X ⋗ Y)</code>, X is strand 1.</li>
+<li><b>A and B are formal parameters</b>, like X and Y. A definition may be <code>cut(A ⋗ B)</code>, and a table may
+name its strands A and B. A definition without parameters has the default parameters A ⋗ B (the design <code>inert</code> and the
+founder plan are written this way).</li>
+<li><b>Table entries name their own strands.</b> In <code>X ⋗ Y ≜ copyoff(X, Y)</code> the use's arguments are the
+entry's strands. The old reading, in which A and B meant the entry's strand A and strand B, is gone. So
+<code>X ⋗ Y ≜ copyoff(A, B)</code> is now a static problem:
+<pre class="zs">line 2: [static] X ⋗ Y: argument A is not a strand here (X, Y)
+      suggestion: name the entry's own strands, copyoff(X, Y): A and B are ordinary names, not strand 1 and strand 2 (IDE Step 7)</pre>
+In an entry <code>X ⋗ X</code> the use is <code>d(X, X)</code> (or just <code>d</code>), in the entry's order. Since both
+strands have the same name there, such an entry's chain must be a use. None of the worked examples, ZPA designs or IDE
+library plans used A or B in an entry, so none had to change. The ZymeCode compiler still gives the same strands
+(41/41 in smol-react).</li>
+<li><b>Only the pointer letters are reserved</b>, and only in the text form. There a pointer is the bare letter R,
+W or F, so <code>R -&gt; F</code> would be ambiguous if F could also be a strand. In the typeset form a pointer is its
+own category, R̂, Ŵ, F̂, as you asked.</li>
+<li><b>Sides.</b> The book now says strand 1 and strand 2 everywhere except in the language definitions: the ZymePlan
+symbolic state, the ZymeCode reaction state and binding, and the POINTERS chapter. Those keep sides, with a toggle
+being <i>side</i> := 1 − <i>side</i> (written a<sub>X</sub> := 1 − a<sub>X</sub>, where a<sub>X</sub> is the
+pointer's active side). Strand 1 is side 1 and strand 2 is side 0, so the numbering doesn't match. This is
+smol's numbering (side 1 is the executing strand's own), so I have kept it.</li>
+</ul>
+</section>
+
+<section>
+<h2>2. The book in the typeset concrete syntax</h2>
+<ul>
+<li><b>ZymePlan listings</b> (copyoff, the parasite pair and its table, recopy) were typewriter text with
+<code>-&gt;</code>, <code>Y^1</code> and bare R, W, F. They are now generated by the checker's own LaTeX output
+(<code>latex_plan</code>, the editor's Download LaTeX), from source files in <code>zyme/listings/</code>.
+<code>zyme_listings.py</code> checks each listing with its checker before typesetting it, so every listing in the
+book is known to pass (all do). Comments now set strand names, subunits, places and pointers as in the code. A page
+break may now fall just before a ⊑, never just after it.</li>
+<li><b>The ZymeSpec layout example</b> is typeset by the ZymeSpec checker's <code>latex_spec</code>, in the same way.
+The other ZymeSpec examples were already in typeset form.</li>
+<li><b>ZymeCode.</b> I read “ZymeSpec and ZymeCode examples” as covering the ZymePlan text that appears in the
+ZymeCode chapter: the lowering table and the copyoff step table had ASCII forms such as <code>F -&gt; X.end</code> and
+<code>toggle R</code>. These are now typeset (F̂ → X.end, <b>toggle</b> R̂). The ZymeCode symbols themselves
+(<code>$=?&gt;A</code>) stay in typewriter, because that is ZymeCode's own concrete syntax. Did you mean the ZymePlan
+listings, or something else in the ZymeCode chapter?</li>
+<li><b>Grammars.</b> The ZymePlan grammar has a ⟨ptr⟩ category of its own, <code>ptr ::= "R̂" | "Ŵ" | "F̂"</code>, set
+in typewriter with a hat. Arrows are →, subunits are written with real sub- and superscripts (⟨name⟩<sub>⟨nat⟩</sub><sup>⟨path⟩</sup>),
+and keywords are in sans serif. A new “Text form” paragraph gives the ASCII equivalents the editor accepts. The
+ZymeSpec grammar's subunit is ⟨name⟩<sub>⟨nat⟩</sub> in the same way.</li>
+<li><b>Figures.</b> The schema and ZymeTrack figures now say strand 1 and strand 2, and the schema diagrams' action
+labels show the pointers with hats.</li>
+</ul>
+</section>
+
+<section>
+<h2>3. The IDE</h2>
+<ul>
+<li>The checker change above runs in the ZymePlan and ZymeSpec editors and the IDE. They run the same Python file,
+so they agree with the stand-alone checker.</li>
+<li>Help and messages say strand 1 and strand 2 (for example the ZymeCode tab's “the initiator is strand 1”). The
+IDE mockups' panels are labelled strand 1 and strand 2, not side 1 and side 0. The ZymePlan help explains the new
+table rule.</li>
+<li>The ZymePlan Typeset tab already drew pointers in typewriter with a hat. Download LaTeX now also typesets names in
+comments.</li>
+<li>The error demos gain “a table entry whose use says A, B instead of the entry's strands”. “A reserved name as a
+parameter” is now “a pointer name as a parameter”.</li>
+</ul>
+</section>
+
+<section>
+<h2>Screenshots</h2>
+<figure class="shot"><img src="s1_editor_ab.jpg" alt="The ZymePlan editor with a table whose strands are A and B">
+<figcaption>The ZymePlan editor. The table <code>ab</code> names its strands A and B and checks with no problems.
+The old style, <code>X ⋗ Y ≜ copyoff(A, B)</code>, is now a static problem with a suggestion.</figcaption></figure>
+<figure class="shot"><img src="s2_grammar.png" alt="The ZymePlan grammar in the book, typeset">
+<figcaption>Book draft 0.5, §2.3: the ZymePlan grammar in the typeset concrete syntax, with ⟨ptr⟩ a category of its
+own (typewriter with a hat), → for moves, and subunits with real indices and copy paths.</figcaption></figure>
+<figure class="shot"><img src="s3_listing.png" alt="The copyoff listing in the book, typeset">
+<figcaption>Book draft 0.5, §2.9.1: copyoff's last two stages, generated by <code>zyme_listings.py</code> from the
+checker's LaTeX output, with names and pointers in the comments typeset too.</figcaption></figure>
+</section>
+</main>
+</body>
+</html>

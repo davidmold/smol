@@ -1,7 +1,7 @@
 {
  "checker": "zymespec_ide4 (IDE Step 4, 30 Dec 2026; strand structure, IDE Step 6)",
  "sha256": "de9f81b8ad4b26ea7665f1639f7718076354f9b045299d1c7a9c9b6cd8661134",
- "built": "2026-12-30",
+ "built": "2026-12-31",
  "specs": [
   {
    "group": "Refinement examples (IDE Step 4)",
