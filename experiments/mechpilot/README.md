@@ -414,3 +414,22 @@ fourth set: WORLD1 RND22 at 1.0M (4,254 molecules, handshake 100%, copies itself
 
 Reading: if the handshake is as good an answer as self-copying, `copies-itself` takes over far less often than in test 3 (56 of 60), and also in the sparse
 fourth set; if it is second best, about as often. The handshake's own share at the end is reported too.
+
+**Results of test 4** (`takeover4_results.tsv`, `takeover4_follow.tsv`; fourth set `takeover4b_*`; all 160 runs finished):
+
+| takeovers of 20 | molecules at start, test 3 / 4 | `copies-itself`, test 3 | test 4 | `copies-partner`, test 3 | test 4 |
+|---|---:|---:|---:|---:|---:|
+| WORLD1 RND22, 600k | 6,147 / 10,557 | 20 | 14 | 20 | 11 |
+| WORLD3 RND08, 600k | 7,404 / 6,479 | 18 | 18 | 12 | 18 |
+| WORLD3 RND24, 1.2M | 1,668 / 10,002 | 18 | 12 | 15 | 9 |
+| all three | | 56 | 44 | 47 | 38 |
+| WORLD1 RND22, 1.0M | 6,147 / 4,254 | (20) | 20 | (20) | 20 |
+
+- The handshake does not keep self-copiers out: 44 of 60, and 20 of 20 where it was at 100% but the world sparse. Fewer than in test 3 (56, Fisher p 0.006), but the whole
+  fall is in the two worlds that had become crowded (38 to 26 of 40); where the number of molecules had hardly changed it is 18 and 18. So the fall looks like
+  crowding, not the handshake. The test was not built to separate the two within a world.
+- In every takeover by either molecule in the main sets most of the added line copies itself at the end (44 of 44, 38 of 38; fourth set 19 of 20 in both).
+- The handshake is pushed back, not always out: with a takeover by `copies-itself` its median share of products at the end is 4% (WORLD1 RND22), 10% (WORLD3 RND08), 24% (WORLD3 RND24) and 2%
+  (fourth set), and in the first three the added line was still growing (140-150k to 190-200k). Whether both can last is not known after 200k steps.
+- So by this measure the handshake is second best to self-copying: good against orig's own old type, not against a self-copier. The self-copier is P16's, so some of its advantage may be P16's
+  other parts (`copies-partner` also spreads before it changes).
