@@ -92,7 +92,7 @@
   \Large ZymeSpec, ZymePlan, ZymeCode and ZymeTrack:\\ specifying, designing, coding and tracing Stringmol reactions}
 \author{Draft prepared by Claude for the Stringmol group\\[0.5ex]
   \small (Susan Stepney, Simon Hickinbotham, David Mold)}
-\date{Draft 0.5, 31 December 2026}
+\date{Draft 0.6, 31 December 2026}
 
 \begin{document}
 \frontmatter
@@ -157,7 +157,7 @@ Four languages describe these reactions at four levels.
   $\pn{parasitic}$. A \ZS{} definition is refined, stage by stage, until it names one outcome.
 \item[\ZP] says \emph{how} one reaction does it. A strand is a list of named \emph{subunits}. A plan moves the
   pointers $\pR$, $\pW$ and $\pF$, copies and cleaves, and asserts what the strands are after each step, as
-  \emph{schema} lines. A \ZP{} definition is refined from a specification (the initial and final schemas) to a
+  \emph{schemas}, one for each state. A \ZP{} definition is refined from a specification (the initial and final schemas) to a
   final stage that Stringmol's opcodes can carry out.
 \item[\ZC] is the code itself: the symbols of a pair of strands, executed by \smol.
 \item[\ZT] is the visual language for all three. It draws the schemas of a plan (the \emph{schema diagram}),
@@ -721,7 +721,8 @@ In a schema, a strand is a list of subunits joined by $+$, and $\bot$ is the emp
   was copied where.
 \end{itemize}
 
-\paragraph{Schemas.} A \emph{schema} lists the strands in parameter order (strand 1, then strand 2),
+\paragraph{Schemas.} A \emph{schema} is a single line: the schema for one state of the reaction. It lists the
+strands in parameter order (strand 1, then strand 2),
 then the released strands in the order they were released. For example, $\{\,X + Y^1 ,\ Y\,\}$ says that a copy
 of $Y$ has been written onto the end of $X$ and not yet released.
 
@@ -1002,42 +1003,45 @@ gives the changes made by the \texttt{POINTERS} variant.
 \begin{grammar}
 \nt{program} & \is & \nt{strand} \nt{strand} \gcom{strand 1 and strand 2, bound} \\
 \nt{strand} & \is & \nt{symbol} \rep{\nt{symbol}} \gcom{at most \texttt{MAXLEN} symbols} \\
-\nt{symbol} & \is & \nt{template} \alt \nt{opcode} \\
-\nt{template} & \is & \lit{A} \alt \lit{B} \alt $\cdots$ \alt \lit{Z} \\
+\nt{symbol} & \is & \nt{letter} \alt \nt{opcode} \\
+\nt{letter} & \is & \lit{A} \alt \lit{B} \alt $\cdots$ \alt \lit{Z} \\
 \nt{opcode} & \is & \lit{\$} \alt \lit{\%} \alt \lit{\^{}} \alt \lit{?} \alt \lit{\}} \alt \lit{>} \alt \lit{=} \\[0.8ex]
 \multicolumn{3}{@{}l}{\itshape an instruction, as read at $\pI$, on whichever strand $\pI$ is on} \\
-\nt{instruction} & \is & \lit{\$} \nt{label} \gcom{search: move $\pF$} \\
- & \alt & \lit{?} \nt{label} \gcom{test at $\pR$: perhaps skip a symbol} \\
+\nt{instruction} & \is & \lit{\$} \opt{\nt{template}} \gcom{search: move $\pF$} \\
+ & \alt & \lit{?} \opt{\nt{template}} \gcom{test at $\pR$: perhaps skip a symbol} \\
  & \alt & \lit{\^{}} \nt{symbol} \gcom{toggle a pointer to the other strand} \\
  & \alt & \lit{>} \nt{symbol} \gcom{move a pointer to $\pF$} \\
  & \alt & \lit{=} \gcom{copy one symbol from $\pR$ to $\pW$} \\
  & \alt & \lit{\%} \gcom{cleave at $\pF$} \\
  & \alt & \lit{\}} \gcom{end the reaction} \\
- & \alt & \nt{template} \gcom{no operation} \\
-\nt{label} & \is & \rep{\nt{template}} \gcom{the longest run of template codes after the opcode} \\
+ & \alt & \nt{letter} \gcom{no operation} \\
+\nt{template} & \is & \nt{letter} \rep{\nt{letter}} \gcom{what is searched for: the longest run of letters after the opcode} \\
 \end{grammar}
 
-The alphabet has 33 symbols: the 26 \emph{template codes} \texttt{A}--\texttt{Z}, and the 7 \emph{opcodes}. Their
+The alphabet has 33 symbols: the 26 \emph{letters} \texttt{A}--\texttt{Z}, and the 7 \emph{opcodes}. A \emph{template} is a non-empty
+sequence of letters: the thing a search or a test looks for (by its complement). An instruction that is a letter is
+a no-operation. Their
 order, which sets the alignment scores and the substitution neighbours, is
 \begin{center}\texttt{ABC\$DEF\%GH\^{}IJK?LMN\}OPQ>RST=UVWXYZ}.\end{center}
 Every \nt{symbol} is a valid instruction. A strand is not parsed ahead of time, but read one symbol at a time by
 the instruction pointer, wherever it is; the grammar of \nt{instruction} describes what $\pI$ finds where it
 stands. The symbols after an opcode are not skipped. \smol{} advances $\pI$ by one symbol after !$!, !^! and !>!,
-so their label or argument symbols are then executed in turn: a template code as a no-operation, an opcode (as
-in !^%!) as itself. Only !?! moves $\pI$ past its label.
+so their template or argument symbols are then executed in turn: a letter as a no-operation, an opcode (as
+in !^%!) as itself. Only !?! moves $\pI$ past its template.
 
-\paragraph{Complement.} The complement of a template code is the code 13 places on, cyclically
+\paragraph{Complement.} The complement of a letter is the letter 13 places on, cyclically
 (A$\leftrightarrow$N, B$\leftrightarrow$O, \dots, M$\leftrightarrow$Z). Each opcode is its own complement. We
 write $\overline{s}$ for the complement of a sequence $s$, symbol by symbol. Binding, searches and tests all look
-for the \emph{complement} of a sequence, so a label !TUV! finds the tag !GHI!.
+for the \emph{complement} of a sequence, so the template !TUV! finds the tag !GHI!.
 
 \paragraph{The parts of a designed strand.} Code compiled from \ZP{} (Section~\ref{zc:refine}) has a conventional
 layout, which this chapter's examples use:
 \begin{itemize}
 \item a \emph{binding site} at the start (!EEFFEEFF! on strand 1, its complement !RRSSRRSS! on strand 2);
 \item the \emph{code};
-\item \emph{fill}, template codes that match nothing in particular;
-\item \emph{tags}, short runs of template codes at subunit edges, which the searches find.
+\item \emph{fill}, letters that match nothing in particular;
+\item \emph{tags}, short runs of letters at subunit edges, which the searches find (a search's template is the
+  complement of its tag).
 \end{itemize}
 
 \section{The state of a reaction}
@@ -1070,7 +1074,7 @@ $d = \min(|a-b|, 33-|a-b|)$ be their cyclic distance. The score of aligning them
 \[
   \sigma(a, b) =
   \begin{cases}
-    1 & d = 0,\ \text{a template code}\\
+    1 & d = 0,\ \text{a letter}\\
     0.5 & d = 0,\ \text{an opcode}\\
     -0.12133\,d & \text{otherwise (to three places)}
   \end{cases}
@@ -1128,7 +1132,7 @@ function @\fn{Step}@
     = :  return @\fn{Copy}@
     % :  return @\fn{Cleave}@
     } or @$\nul$@ :  return ended
-    otherwise :  @$p_I$@ := @$p_I + 1$@                  @\cmt{a template code: no operation}@
+    otherwise :  @$p_I$@ := @$p_I + 1$@                  @\cmt{a letter: no operation}@
   return continue
 \end{lstlisting}
 
@@ -1161,13 +1165,13 @@ any other symbol & $\pF$ & $\pI$ \\
 \end{tabular}
 \end{table}
 
-\paragraph{Search.} !$! with a label moves $\pF$ to just past the best match of the label's complement on $S_F$.
-It does not change $\pF$'s strand. !$! without a label puts $\pF$ where $\pI$ is, on $\pI$'s strand
+\paragraph{Search.} !$! with a template moves $\pF$ to just past the best match of the template's complement on $S_F$.
+It does not change $\pF$'s strand. !$! without a template puts $\pF$ where $\pI$ is, on $\pI$'s strand
 (Algorithm~\ref{alg:search}).
 
 \begin{lstlisting}[style=algo,caption={Search (\texttt{\$}).},label={alg:search},captionpos=t]
 procedure @\fn{Search}@
-  @$\lambda$@ := the label after @$\pI$@                       @\cmt{the longest run of template codes}@
+  @$\lambda$@ := the template after @$\pI$@                    @\cmt{the longest run of letters}@
   if @$\lambda = \varepsilon$@ then
     @$a_F$@ := @$a_I$@;  @$p_F$@ := @$p_I$@
   else
@@ -1175,7 +1179,7 @@ procedure @\fn{Search}@
     with probability @$P_{\mathrm{search}} = \min(\mathit{score}, \ell - 1.124) / (\ell - 1.124)$@ do
       @$p_F$@ := @$\mathit{al}.e_2$@                            @\cmt{one past the match, on $S_F$}@
     otherwise
-      @$a_F$@ := @$a_I$@;  @$p_F$@ := @$p_I + |\lambda|$@          @\cmt{the label's last symbol, on $S_I$}@
+      @$a_F$@ := @$a_I$@;  @$p_F$@ := @$p_I + |\lambda|$@          @\cmt{the template's last letter, on $S_I$}@
 \end{lstlisting}
 
 $P_{\mathrm{search}}$ has the same form as $P_{\mathrm{bind}}$, but without the $\ell \leq 2$ cut-off. This has a
@@ -1183,14 +1187,14 @@ consequence that the compiler uses. If nothing on the strand matches at all, the
 score 0), $P_{\mathrm{search}} = 1$, and $\pF$ goes to position $0$: the start of the strand.
 
 \paragraph{Test.} !?! tests $S_R$ at $\pR$ and, if the test passes, skips one symbol (Algorithm~\ref{alg:test}).
-With no label, or a one-symbol label, the test is ``$\pR$ is at the end of its strand''. With a label of two or
-more symbols, it compares the label's complement with the symbols starting at $\pR$. It passes with probability
+With no template, or a one-letter template, the test is ``$\pR$ is at the end of its strand''. With a template of two or
+more letters, it compares the template's complement with the symbols starting at $\pR$. It passes with probability
 $(\mathit{score}/|\lambda|)^{|\lambda|}$, so an exact match always passes and a near match sometimes does.
 
 \begin{lstlisting}[style=algo,caption={Test (\texttt{?}).},label={alg:test},captionpos=t]
 procedure @\fn{Test}@
-  @$\lambda$@ := the label after @$\pI$@
-  @$n$@ := @$p_I + 1 + |\lambda|$@                       @\cmt{the symbol after the label}@
+  @$\lambda$@ := the template after @$\pI$@
+  @$n$@ := @$p_I + 1 + |\lambda|$@                       @\cmt{the symbol after the template}@
   if @$|\lambda| \leq 1$@ then @$\mathit{pass}$@ := (@$S_R[p_R] = \nul$@)
   else
     @$w$@ := up to @$|\lambda|$@ symbols on @$S_R$@, from @$p_R$@
@@ -1294,7 +1298,7 @@ never toggles $\pI$; a program that does is still a \ZC{} program, but it has no
 \midrule
 $\zpkw{toggle}\ \pR$, $\zpkw{toggle}\ \pW$, $\zpkw{toggle}\ \pF$ & \texttt{\^{}B}, \texttt{\^{}C}, \texttt{\^{}D} (any symbol but A, B, C) \\
 $\pF \zpto p$, $p$ on $S_F$ & \texttt{\$}$\lambda$, where $\overline{\lambda}$ is a tag that ends at $p$ \\
-$\pF \zpto S.\mathit{start}$, at a strand's start & a binding site there, or a label that matches nothing \\
+$\pF \zpto S.\mathit{start}$, at a strand's start & a binding site there, or a template that matches nothing \\
 $\pR \zpto \pF$, $\pW \zpto \pF$ & \texttt{>B}, \texttt{>C} \\
 \zpkw{copy}, to the end of $S_R$ & the loop \texttt{\$=?>A} (exact for any length) \\
 $\zpkw{copy}\ \zpkw{to}\ p$, inside a strand & \texttt{=} repeated (exact for the designed lengths) \\
@@ -1372,7 +1376,7 @@ $Y$ has somewhere to cut. The pair is a program whichever of them is strand 1:
 \end{itemize}
 $X$ copies $Y$ and $Y$ does not copy $X$, so $\pn{parasitic}(Y, X)$ holds, through
 $\pn{para2}$. The two tags differ only in their last symbol. The alignment picks the best-scoring match, so !TUV!
-finds !GHI! and !TUW! finds !GHJ!, and an exact match of three template codes succeeds with probability 1.
+finds !GHI! and !TUW! finds !GHJ!, and an exact match of a three-letter template succeeds with probability 1.
 
 \begin{table}[tp]
 \centering\small
@@ -1425,7 +1429,7 @@ An \emph{assertion bar} draws one strand of a schema as a row of boxes, one box 
   Each subunit of a strand has its own shade, so $B_1$ and $B_2$ can be told apart.
 \item \emph{Hatching} gives the copy generation: plain for original material, hatched for a copy, and
   cross-hatched for a copy of a copy.
-\item The \emph{label} is the subunit's name, with its copy superscript.
+\item The box shows the subunit's name, with its copy superscript.
 \end{itemize}
 In the schema diagram, box widths are schematic. In the \ZT{} diagram, the boxes are drawn on the real strands at
 one symbol per position, so a box's width is its subunit's length.
@@ -1449,7 +1453,7 @@ reaction step, increasing downwards.
   panel.
 \item \emph{Changing strand}: a small circled cross marks where a pointer leaves a strand, and a filled dot where
   it arrives, in the pointer's colour.
-\item \emph{Instruction labels}: the opcode alone (such as !^!, !$!, !>!, !%!) is written just left of $\pI$'s
+\item \emph{Instruction marks}: the opcode alone (such as !^!, !$!, !>!, !%!) is written just left of $\pI$'s
   line, for the instructions that move a pointer to the other strand or make $\pR$, $\pW$ or $\pF$ jump. Other
   effects are read from the lines.
 \item \emph{Compression}: a long stretch in which no pointer changes strand, $\pR$, $\pW$ and $\pF$ move at most one
@@ -1458,7 +1462,7 @@ reaction step, increasing downwards.
   Across it, $\pR$, $\pW$ and $\pF$ are thin dotted lines, and $\pI$ is dotted when walking and dashed when in a
   loop. So a copy loop appears as one grey band with $\pR$ and $\pW$ sloping across it.
 \item The step axis is labelled at step 0, at the end, at each compressed stretch's first and last steps, and at
-  each labelled instruction.
+  each marked instruction.
 \end{itemize}
 
 \section{ZymeTrack diagrams}
@@ -1482,7 +1486,7 @@ The caption gives the run's conditions: in vitro, binding forced, mutation off, 
 \label{tab:opc}
 \begin{tabular}{@{}llllllll@{}}
 \toprule
-\texttt{\$} & \texttt{\%} & \texttt{\^{}} & \texttt{?} & \texttt{\}} & \texttt{>} & \texttt{=} & template codes \\
+\texttt{\$} & \texttt{\%} & \texttt{\^{}} & \texttt{?} & \texttt{\}} & \texttt{>} & \texttt{=} & letters \\
 \midrule
 blue & red & purple & orange & black & green & pink & grey \\
 \bottomrule
@@ -1576,7 +1580,7 @@ A pointer $X$ fixed on side $k$ changes the semantics of Chapter~\ref{ch:zymecod
 \item[F2] \emph{Toggle.} !^! aimed at it does nothing; $\pI$ still advances.
 \item[F3] \emph{Move.} !>! aimed at it moves it to $\pF$'s position only if $\pF$ is on side $k$; otherwise it does
   nothing. For a fixed $\pI$, this means that a jump to the other strand does nothing, and $\pI$ just advances.
-\item[F4] \emph{Search.} A !$! that would put a fixed $\pF$ on the other side (a search without a label, or a
+\item[F4] \emph{Search.} A !$! that would put a fixed $\pF$ on the other side (a search without a template, or a
   failed search, from code on the other strand) leaves $\pF$ where it is.
 \end{conditions}
 In addition, when a cleave empties a strand, fixed pointers keep their sides. Algorithm~\ref{alg:pointers} shows
@@ -1620,10 +1624,10 @@ describes something different from what \smol{} does.
   $\ell \leq 2$, and uses the constant $1.124$.
 \item \emph{Ties.} v0.3 chooses strand 1 at random when the alignments start at the same place. In \smol{} the
   initiating strand becomes strand 1.
-\item \emph{Search without a label.} v0.3 (eq.~19) puts $\pF$ at $p_I + 1$. \smol{} puts it at $p_I$, on $\pI$'s
+\item \emph{Search without a template.} v0.3 (eq.~19) puts $\pF$ at $p_I + 1$. \smol{} puts it at $p_I$, on $\pI$'s
   strand.
-\item \emph{Test with a label.} v0.3 (eq.~21) uses the binding probability. \smol{} uses
-  $(\mathit{score}/|\lambda|)^{|\lambda|}$, and treats a one-symbol label like no label.
+\item \emph{Test with a template.} v0.3 (eq.~21) uses the binding probability. \smol{} uses
+  $(\mathit{score}/|\lambda|)^{|\lambda|}$, and treats a one-letter template like no template.
 \item \emph{Move.} v0.3 (eq.~20) does not move $\pI$ when it is already at $\pF$, and only increments it. \smol{}
   always moves the pointer to $\pF$, then increments $\pI$.
 \item \emph{Mutation.} In v0.3 (eq.~23) indels are much rarer than substitutions ($P_i = P_s/(10n)$), and a

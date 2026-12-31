@@ -298,7 +298,7 @@ class Parser:
             return dict(kind=v, fact=f, line=ln)
         if v in PTRS and self.t[self.i + 1][1] in ("@", "on") or self.t[self.i + 1][1] == "." and \
                 self.t[self.i + 3][1] == "=":
-            raise Issue("syntax", "a fact needs sem: or req: (a plain { } is an SStr line)", ln,
+            raise Issue("syntax", "a fact needs sem: or req: (a plain { } is a schema)", ln,
                         fix="write {sem: ...} for a fact that follows from the semantics, {req: ...} for a condition "
                             "ZymeCode must establish")
         strands = [self.strand()]
@@ -505,12 +505,12 @@ def static_chain(chain, strands, names, where, shown=None):
         steps = sg["steps"]
         first = next((k for k, s in enumerate(steps) if s["kind"] == "sstr"), None)
         if first is None:
-            issues.append(Issue("static", f"{where}, stage {si + 1}: no SStr line (the initial state)", sg["line"]))
+            issues.append(Issue("static", f"{where}, stage {si + 1}: no schema (the initial state)", sg["line"]))
             continue
         for s in steps[:first]:
             if s["kind"] != "req":
                 issues.append(Issue("static", f"{where}, stage {si + 1}: only req: facts may come before the initial "
-                                    f"SStr line, not '{step_text(s)}'", s["line"]))
+                                    f"schema, not '{step_text(s)}'", s["line"]))
         try:
             n = atoms_of_initial(steps[first], strands)
             if init is None:
@@ -526,10 +526,10 @@ def static_chain(chain, strands, names, where, shown=None):
                 nxt = steps[k + 1] if k + 1 < len(steps) else None
                 if not nxt or nxt["kind"] != "sstr":
                     issues.append(Issue("static", f"{where}, stage {si + 1}: '{step_text(s)}' is not followed by an "
-                                        "SStr line saying what it achieves", s["line"],
+                                        "schema saying what it achieves", s["line"],
                                         fix="add the line the strands should be in after it"))
         if steps[-1]["kind"] != "sstr":
-            issues.append(Issue("static", f"{where}, stage {si + 1}: a stage ends with an SStr line (its result)",
+            issues.append(Issue("static", f"{where}, stage {si + 1}: a stage ends with a schema (its result)",
                                 steps[-1]["line"]))
         for s in steps:                                  # names
             for a, ln, bind in atoms_in(s):
@@ -547,9 +547,9 @@ def static_chain(chain, strands, names, where, shown=None):
                                         "index", ln, fix=aname((b, None, p))))
                 elif n[b] > 1 and i is None:
                     issues.append(Issue("static", f"{aname(a)}: {b} is divided ({' + '.join(f'{b}_{j + 1}' for j in range(n[b]))}), "
-                                        "so name one of its atoms", ln))
+                                        "so name one of its subunits", ln))
                 elif n[b] > 1 and i > n[b]:
-                    issues.append(Issue("static", f"{aname(a)}: {b} has only {n[b]} atoms", ln))
+                    issues.append(Issue("static", f"{aname(a)}: {b} has only {n[b]} subunits", ln))
             if s["kind"] in ("sem", "req") and s["fact"]["kind"] == "on" and s["fact"]["S"] not in strands:
                 issues.append(Issue("static", f"on {s['fact']['S']}: not a strand here", s["line"]))
     return issues
@@ -609,7 +609,7 @@ class Sym:
         if not hits:
             gone = any(tuple(a) == t for x in self.L for t in x)
             raise Issue("dynamic", f"{what}: {aname(a)} is not in {self.names[0]} or {self.names[1]} now"
-                        + (" (it has been released)" if gone else ""), ln, fix=f"name an atom that is there: {here}")
+                        + (" (it has been released)" if gone else ""), ln, fix=f"name a subunit that is there: {here}")
         raise Issue("dynamic", f"{what}: {aname(a)} is in {self.names[0]} and {self.names[1]} more than once, so this "
                     "place is ambiguous", ln)
 
@@ -624,7 +624,7 @@ class Sym:
         """An edge index for a position, or raise."""
         if v == "bind":
             if self.bind[k] is None:
-                raise Issue("dynamic", f"{who} is at {self.names[k]}.bind, which is not known to be an atom edge", ln,
+                raise Issue("dynamic", f"{who} is at {self.names[k]}.bind, which is not known to be a subunit edge", ln,
                             fix=f"add {{req: {self.names[k]}.bind = ...}} before it (e.g. {self.names[k]}.start): "
                                 "ZymeCode's binding must then give it")
             return self.bind[k]
@@ -672,7 +672,7 @@ def run_stage(sg, strands, where):
                     copy_finish(st, pending, want, s)
                     pending = None
                 elif want != st.line():
-                    raise Issue("dynamic", f"this SStr line does not hold: {sstr_text(want)}; the strands are "
+                    raise Issue("dynamic", f"this schema does not hold: {sstr_text(want)}; the strands are "
                                 f"{sstr_text(st.line())}", s["line"], fix=f"write {sstr_text(st.line())}")
                 lines.append(st.line())
             elif s["kind"] == "sem":
@@ -752,7 +752,7 @@ def req(st, s, issues):
                 issues.append(Issue("dynamic", f"{{req: {fact_text(f)}}} contradicts an earlier req:", s["line"]))
             st.bind[b[0]] = a[1]
         elif a != b:
-            issues.append(Issue("dynamic", f"{{req: {fact_text(f)}}} cannot hold: they are different atom edges",
+            issues.append(Issue("dynamic", f"{{req: {fact_text(f)}}} cannot hold: they are different subunit edges",
                                 s["line"]))
     else:
         try:
@@ -777,7 +777,7 @@ def copy_start(st, s):
         b = len(st.S[rs])
     if ws == rs and r <= w < b:
         raise Issue("dynamic", "the copy would read where it is writing (W is inside the part being copied); "
-                    "symbolic execution cannot follow this without atom lengths", s["line"])
+                    "symbolic execution cannot follow this without subunit lengths", s["line"])
     C = st.S[rs][r:b]
     if not C:
         raise Issue("dynamic", "the copy copies nothing (R is already at the stop)", s["line"])
@@ -812,7 +812,7 @@ def copy_finish(st, c, want, s):
     opts = copy_options(st, c)
     hit = [(j, ln) for j, ln in opts if ln == want]
     if not hit:
-        raise Issue("dynamic", f"this SStr line is not what the copy makes: {sstr_text(want)}", s["line"],
+        raise Issue("dynamic", f"this schema is not what the copy makes: {sstr_text(want)}", s["line"],
                     fix="the copy of " + " + ".join(aname(t) for t in C) + " can give " +
                         " or ".join(sstr_text(ln) for _, ln in opts))
     j, line = hit[0]
@@ -962,7 +962,7 @@ def check_chain(chain, strands, defs, where):
         acts = [s for s in last["steps"] if s["kind"] not in ("sstr", "sem", "req")]
         ls = [s["strands"] for s in last["steps"] if s["kind"] == "sstr"]
         if not acts and any(l != ls[0] for l in ls):
-            issues.append(Issue("implementation", f"{where}, final stage: it has no actions, only SStr lines (a "
+            issues.append(Issue("implementation", f"{where}, final stage: it has no actions, only schemas (a "
                                 "specification or design), so there is nothing for Stringmol to carry out",
                                 last["line"], fix="refine it (⊑) to a stage of actions: pointer moves, toggles, "
                                                   "copies and cleaves"))

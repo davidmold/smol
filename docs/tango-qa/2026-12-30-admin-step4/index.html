@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Admin, Step 4: The Zyme languages: a LaTeX book on ZymeSpec, ZymePlan, ZymeCode and ZymeTrack (draft 0.1)</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 5, Admin, Step 4: The Zyme languages: a LaTeX book on ZymeSpec, ZymePlan, ZymeCode and ZymeTrack (draft 0.1)</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 30 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-30 12:27 UTC</p>
+<blockquote>[2026-12-30 12:27 UTC] Susan Stepney: Admin Step 4. Document the various languages
+
+ You have a specification of ZymeSpec and ZymePlan languages from this thread.
+ You have seen the Stringmol Technical Report v0.2, which defines what is now called ZymeCode
+ I have included a DRAFT of v0.3 (which is on hold, and probably will not now be comtinued); this has some changes to v0.2 to be more in keeping with the implementation (now your Rust smol version), and to have more rigorous definitions.
+
+Write a new document (in LaTeX) using &quot;book&quot; format, with four chapters,  one each on ZymeSpec, ZymePlan, ZymeCode, and ZymeTrack.
+In ZymeSpec and ZymeCode, define the language syntax (use a format like that in the naive-ebnf package, but that package is a bit flakey), and the check conditions between refinement steps.
+In ZymeCode, define the operational semantics of the executing language in pseudocode, using notation consistent with ZymePlan where it overlaps (eg, notation for pointers), that is consistent with the smol implementation.
+In ZymeTrack, describe the visual language (the ZymePlan assertion bars, and the pointer movements).
+In all cases, give a worked examples: use repl2, and parasitic from S&amp;H2021, and another example that illustrates features not covered by those, if needed.
+
+Write in a prose style similar to v0.3. Arrange sections within each chapter for a good narrative flow.
+
+Save the output as a buildable zyme.tex file, and a zyme.pdf</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-30 12:27 UTC; reply 2026-12-30 12:48 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>A 35-page LaTeX book (zyme.tex, zyme.pdf): grammars, static and refinement conditions, ZymeCode operational semantics in pseudocode from smol, the ZymeTrack visual language, and worked examples (repl2, parasitic, recopy).</p>
+<p>Pages already published for this step: <a href="../2026-12-30-zyme-languages/">2026-12-30-zyme-languages</a>.</p>
+<h2>Full response</h2>
+<p><strong>Admin Step 4: the Zyme languages book</strong> (draft 0.1, 35 pages; documentation of design work, so exploratory)</p>
+<p><strong>PDF:</strong> https://davidmold.github.io/smol/tango-qa/2026-12-30-zyme-languages/zyme.pdf
+<strong>Page and source:</strong> https://davidmold.github.io/smol/tango-qa/2026-12-30-zyme-languages/ (<code>zyme.tex</code> builds with <code>latexmk -pdf</code> next to its <code>fig/</code> folder)</p>
+<p><strong>Contents:</strong></p>
+<ul>
+<li><strong>Introduction:</strong> how the four languages connect (ZymeSpec → link → ZymePlan → compile → ZymeCode) and the shared conventions (X ⋗ Y; A, B = side 1, side 0; pointers R̂ Ŵ F̂, plus Î in ZymeCode).</li>
+<li><strong>Ch 1 ZymeSpec:</strong> grammar, static conditions S1–S7, models, refinement conditions R1–R4, link conditions L1–L3, and the bounded checker. Examples: repl2 (the copier chain to <code>plan copyoff</code>, plus repl1), parasitic (the virulent pair linked to the parasite table), and the laws.</li>
+<li><strong>Ch 2 ZymePlan (ZP15):</strong> atoms and copy paths, grammar, static conditions T1–T8, symbolic execution, refinement conditions P1–P4, implementability and lowering, and tables. Examples: copyoff in four stages, the parasite table, and recopy (a copy of a copy, written onto the partner). Each has an SStr diagram.</li>
+<li><strong>Ch 3 ZymeCode:</strong> the alphabet and how Î reads it, binding, pseudocode for every opcode taken from smol's <code>reaction.rs</code>, mutation, POINTERS, and conditions K1–K2 for code refining a final ZymePlan stage. Examples: the compiled molecules for the same three plans, step by step.</li>
+<li><strong>Ch 4 ZymeTrack:</strong> assertion bars, pointer tracks, compression, and the variant-B composite, with readings of the three compiled reactions run in real smol-react.</li>
+</ul>
+<p><strong>Points to check:</strong></p>
+<ul>
+<li>Your v0.3 draft didn't come through with the message. I couldn't find it anywhere here, so the prose doesn't follow v0.3 yet. Could you or David put it in <code>docs/</code>? I'll then revise the style and notation.</li>
+<li>Your request named syntax and refinement checks for "ZymeSpec and ZymeCode". I read that as covering all three: each textual language has a grammar, and refinement conditions are given for ZymeSpec, for ZymePlan, and for the step from ZymePlan to code.</li>
+<li>Two details where the code is stricter than one might expect. <code>$</code>, <code>^</code> and <code>&gt;</code> advance Î by one symbol only, so the label letters then run as no-ops. A <code>?</code> pass skips one <em>symbol</em>, not one instruction.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

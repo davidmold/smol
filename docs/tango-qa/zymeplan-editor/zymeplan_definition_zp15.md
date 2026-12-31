@@ -3,7 +3,7 @@
 Frozen by Susan Stepney, 28 Dec 2026, at ZP Step 15. "ZymePlan" is a provisional name, and all of this is
 exploratory design work, not a confirmatory result.
 
-This version replaces ZP11's splits and free part names with SStr textual lines (ZP Steps 12–15). The earlier
+This version replaces ZP11's splits and free part names with schemas (ZP Steps 12–15). The earlier
 frozen versions are kept unchanged: `zymeplan_definition_zp11.md` (ZP11) and `zymeplan_definition.md` (ZP10).
 History: `zymeplan_steps.md`.
 
@@ -22,8 +22,8 @@ Files:
 A **plan** is a set of definitions: named refinement chains and reaction tables.
 - A **chain** runs from a specification to code. Each **stage** refines the stage before it (`⊑`).
 - A stage is a sequence of assertions and actions for one reaction.
-  - Its first SStr line is the initial state.
-  - Its last step is an SStr line: the result.
+  - Its first schema is the initial state.
+  - Its last step is a schema: the result.
 - The first stage is normally the **specification**: just the initial and final lines.
 - A **design** stage adds intermediate lines.
 - **Action** stages add the actions that establish the lines.
@@ -47,11 +47,11 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
                | "{" "sem:" <fact> "}"                                   % (b) follows from the semantics: a check
                | "{" "req:" <fact> "}"                                   % (c) ZymeCode must establish it
 <sstr>        := <strand> "," <strand> { "," <strand> }                  % the two strands, then the products
-<strand>      := "⊥" | <atom> { "+" <atom> }
-<atom>        := <name> [ "_" <nat> ] [ "^" <path> ]
+<strand>      := "⊥" | <subunit> { "+" <subunit> }
+<subunit>        := <name> [ "_" <nat> ] [ "^" <path> ]
 <path>        := <nat> | "{" <nat> { "," <nat> } "}"                     % the path down the copy tree
 <fact>        := <ptr> "@" <place> | <ptr> "on" <name> | <place> "=" <place>
-<place>       := <atom> "." ( "start" | "end" ) | <name> ".bind"
+<place>       := <subunit> "." ( "start" | "end" ) | <name> ".bind"
 
 % ---- procedural
 <action>      := <ptr> "->" ( <ptr> | <place> )
@@ -86,18 +86,18 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
   - In a definition with parameters, the two parameters are its strands.
   - R, W and F are the pointers.
   - R, W and F are reserved (IDE Step 7: A and B are ordinary names, the default parameters).
-- **Atoms.** Every string name refers to the original state.
-  - The initial line divides each strand into its atoms: `S` if it is not divided, otherwise `S_1 + … + S_n`.
-  - An atom is `S` or `S_i`, followed by an optional copy path.
+- **Subunits.** Every string name refers to the original state.
+  - The initial schema divides each strand into its subunits: `S` if it is not divided, otherwise `S_1 + … + S_n`.
+  - A subunit is `S` or `S_i`, followed by an optional copy path.
 - **Copies.** A copy path follows the copy tree:
   - `S^1` is the first copy of S, `S^2` the second, and `S^{1,1}` the first copy of `S^1`.
   - The generation (how much in vivo mutation to expect) is the length of the path, and the parent is the path
     without its last number.
   - A node's children are numbered in the order they are made, over the whole reaction, products included, so
     every name is unique.
-  - Numbering is per atom, so one copy can give mixed numbers, such as `B_1^1 + B_2^2`. The SStr lines show what
+  - Numbering is per subunit, so one copy can give mixed numbers, such as `B_1^1 + B_2^2`. The schemas show what
     was copied where.
-- **Order in a line.** An SStr line lists the strands in parameter order (A, B if there are none), then the products
+- **Order in a schema.** A schema lists the strands in parameter order (A, B if there are none), then the products
   in the order they were released.
 
 ## Static semantics (checked)
@@ -109,27 +109,27 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
 - The initial line has exactly the two strands, with no copies (no superscripts), no products and no ⊥. Only `req:`
   facts may come before it.
 - Every stage of a chain has the same initial line.
-- An index is used only on a divided strand, and only up to its number of atoms. A divided strand is always named by
-  its atoms. `.bind` is only on a whole strand.
-- Every copy and cleave is followed at once by an SStr line that says what it achieves.
-- A stage ends with an SStr line.
+- An index is used only on a divided strand, and only up to its number of subunits. A divided strand is always named by
+  its subunits. `.bind` is only on a whole strand.
+- Every copy and cleave is followed at once by a schema that says what it achieves.
+- A stage ends with a schema.
 
 ## Meaning (dynamic semantics: symbolic execution)
 
-**The state.** The state is symbolic: each strand is a list of atoms, and no strings are needed.
-- Pointer positions are atom edges.
+**The state.** The state is symbolic: each strand is a list of subunits, and no strings are needed.
+- Pointer positions are subunit edges.
 - At the start, every pointer is on A at `A.bind`, and its remembered position on B is `B.bind` (as smol's
   `Pointers::at_bind`).
-- A binding site is not known to be an atom edge until a `req:` fact ties it to one.
+- A binding site is not known to be a subunit edge until a `req:` fact ties it to one.
 
 **Places.**
-- `X.start` and `X.end` are the edges of atom X, which must be in the two strands exactly once at that point.
+- `X.start` and `X.end` are the edges of subunit X, which must be in the two strands exactly once at that point.
 - `S.bind` is S's binding site.
 
 **Assertions.**
-- An SStr line must be the current state.
+- A schema must be the current state.
 - A `sem:` fact must hold.
-- A `req:` fact with a binding site ties the site to an atom edge. ZymeCode's binding must then make it true.
+- A `req:` fact with a binding site ties the site to a subunit edge. ZymeCode's binding must then make it true.
   Any other `req:` fact must hold.
 
 **Actions.**
@@ -140,8 +140,8 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
   - p must be on R's strand and not behind R. It is fixed when the copy starts.
   - A bare `copy` copies to the end of R's strand.
   - The copy may not read where it is writing (W inside the part being copied), because symbolic execution cannot
-    follow that without atom lengths.
-  - How much the copy wrote over is read from the SStr line after it. The length condition this needs is reported,
+    follow that without subunit lengths.
+  - How much the copy wrote over is read from the schema after it. The length condition this needs is reported,
     for example shedover needs |X| = |Y<sub>2</sub>|.
   - After a copy, F's position is unknown on both strands: the copy loop uses F.
 - `cleave`: F's strand is cut at F, and the part after F is released.
@@ -152,7 +152,7 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
 
 **Refinement.**
 - Every stage goes from the specification's initial line to its final line.
-- Every stage keeps the SStr lines of the stage before it, in order.
+- Every stage keeps the schemas of the stage before it, in order.
 - So the final stage establishes the reaction the specification asks for.
 
 **Implementable (the final stage).** Only what Stringmol's opcodes can do is allowed (smol `src/reaction.rs`):
@@ -214,7 +214,7 @@ table parasite
 end
 ```
 
-The search tags (OYHOB, WWRE) are ZymeCode detail (ZP Step 13), so they are not atoms.
+The search tags (OYHOB, WWRE) are ZymeCode detail (ZP Step 13), so they are not subunits.
 
 ## Amendments (IDE Step 6)
 
@@ -232,6 +232,13 @@ Asked for by Susan Stepney, 30 Dec 2026. The checker is still `zymeplan_zp15.py`
 
 The worked examples and the 30 ZPA designs (`zp15_make.py`) are rewritten in this form; the compiled strands are
 unchanged (`zp21_test.py`: 41/41 compiled plans behave in smol-react as their final line says).
+
+## Terminology (Admin Steps 5–6)
+
+The terms follow the Zyme book (zyme.tex): a molecule is a *strand*; a named part of a strand is a *subunit*
+(was "atom"); a *schema* (was "SStr line") is a single line, the schema for one state of the reaction. The checker's
+messages use these terms. In ZymeCode, a *template* is a non-empty sequence of letters, the thing a search or test
+looks for (was "label").
 
 ## Amendments (IDE Step 7)
 

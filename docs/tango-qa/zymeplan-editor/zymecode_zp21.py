@@ -12,16 +12,16 @@ How a stage is compiled (goal-directed, not a literal translation):
 - The copies and cleaves of the stage are kept, in order; they are what the SStr lines describe.
 - Before each one, R, W (for a copy) and F (for a cleave) are put where the stage says, by the cheapest opcodes:
   nothing if the pointer is already there; a toggle (^) if its remembered place on the other strand is right; else F
-  is put there by a search ($ + label, after a toggle of F if needed) and R or W moved to it (>B, >C). So a pointer
+  is put there by a search ($ + template, after a toggle of F if needed) and R or W moved to it (>B, >C). So a pointer
   is never moved, or switched between strands, unless the next copy or cleave needs it.
 - A copy to the end of R's strand (W not writing onto that strand) is the loop $=?>A: exact for any length.
   A copy that stops inside a strand is unrolled (= repeated): exact, for these atom lengths.
   A copy whose span includes the code (a molecule copying itself) can be neither, so it is a tag-stop loop
-  $=?label>A followed by the tag copied by unrolled =, as Simon's replicase does. Its stop test can pass a few
+  $=?template>A followed by the tag copied by unrolled =, as Simon's replicase does. Its stop test can pass a few
   symbols early (smol's ? test is probabilistic near its tag), so its chance of copying exactly is reported.
 - A search lands one past its tag, so an atom edge is found by a tag at the end of the atom before it. A strand's
   start is reached by a binding site there (the compiler puts each binding site at its strand's start unless a
-  req: says otherwise), or, failing that, by a search whose label matches nothing on the strand (smol's search rule
+  req: says otherwise), or, failing that, by a search whose template matches nothing on the strand (smol's search rule
   then gives P = 1 and F = 0: an empty alignment).
 - Both binding sites start at the same index, so binding ties and the initiator executes, as X ⋗ Y says.
 """
@@ -322,7 +322,7 @@ class Run:
 
 # ---------------------------------------------------------------- alphabets
 # Code letters: A B C D (the arguments of > and ^). Binding sites use E F (executor) and their complements R S.
-# Tags use G H I J K; labels are their complements T U V W X. Fillers use L M. The complements of fillers (Y Z),
+# Tags use G H I J K; templates (what searches look for) are their complements T U V W X. Fillers use L M. The complements of fillers (Y Z),
 # of code letters (N O P Q) and of tags never appear elsewhere, so no unintended stretch of one strand is
 # complementary to the other (no stray binding) and no tag occurs where it should not.
 BIND = "EEFFEEFF"
@@ -382,8 +382,8 @@ class Stage:
         acts = [x for x in sg["steps"] if x["kind"] not in ("sstr", "sem", "req")]
         ls = [x["strands"] for x in sg["steps"] if x["kind"] == "sstr"]
         if not acts and any(l != ls[0] for l in ls):
-            raise CompileError(f"{where}: the final stage has no actions (it is a specification or a design of SStr "
-                               "lines); refine it to a stage of actions first")
+            raise CompileError(f"{where}: the final stage has no actions (it is a specification or a design of schemas "
+                               "); refine it to a stage of actions first")
         if Z.magic(sg, strands):
             raise CompileError(f"{where}: the final stage still has magic moves; lower it first (Add lowered stage)")
         self.ops = []           # (text or ("unroll", [atom keys]) or ("tagloop", atom key), comment)
@@ -599,7 +599,7 @@ def remap_fn(st, c, j):
 
 
 def with_tag(why, tag):
-    """ZP Step 25 (Susan): a search's explanation names its target, the complement of its label."""
+    """ZP Step 25 (Susan): a search's explanation names its target, the complement of its template."""
     return why.replace("'s end tag", f"'s end tag {tag}", 1)
 
 
@@ -686,7 +686,7 @@ class Layout:
             if not changed and not bad:
                 self.ops = ops
                 return
-        raise CompileError("the atom lengths could not be made to satisfy the copies' length conditions "
+        raise CompileError("the subunit lengths could not be made to satisfy the copies' length conditions "
                            "(they depend on the code's own length)")
 
     def strand(self, atoms):
@@ -712,7 +712,7 @@ class SelfLayout(Layout):
         self.keys0 = [akey(a) for a in self.atoms[0]]
         if [a[1] for a in self.atoms[0]] != [a[1] for a in self.atoms[1]]:
             raise CompileError(f"{stage.where}: the two strands are the same molecule, so they must be divided into "
-                               "the same atoms")
+                               "the same subunits")
         tl = tags(len(stage.tagneed), tag_len)
         self.tag = {b: tl[i] for i, b in enumerate(sorted(stage.tagneed, key=self.keys0.index))}
         self.fill = {k: fill for k in self.keys0}
@@ -959,7 +959,7 @@ def compile_table(defs, name, tag_len=3):
                 [a[1] for a in divided[0][0].init_atoms(0)] == [a[1] for a in divided[0][0].init_atoms(1)]:
             divided = divided[:1]                # X ⋗ X with the same division of both strands
         if len(divided) > 1:
-            raise CompileError(f"table {name}: {m} is divided into atoms in two roles; not supported")
+            raise CompileError(f"table {name}: {m} is divided into subunits in two roles; not supported")
         st, k = divided[0] if divided else roles[m][0]
         master[m] = [a for a in st.init_atoms(k)]
     # assemble: binding site at each molecule's start (sites tie), code after it, tags at the atom ends the roles

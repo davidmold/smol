@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Admin, Step 5: Revising the Zyme book (draft 0.2): strand, subunit, schema; programs as strand pairs; POINTERS chapter</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 5, Admin, Step 5: Revising the Zyme book (draft 0.2): strand, subunit, schema; programs as strand pairs; POINTERS chapter</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 30 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-30 15:27 UTC</p>
+<blockquote>[2026-12-30 15:27 UTC] Susan Stepney: Admin Step 5 uploaded as a text file; tech report v0.3 uploaded as a pdf
+[attachment Stringmol_Tech_Report_v0_3.pdf (application/pdf, 1.7 MB)]
+[attachment Admin_step_5.txt (text/plain, 3 KB)]</blockquote>
+<p class="when">The uploaded prompt, <code>Admin_step_5.txt</code>, in full:</p>
+<blockquote>Admin Step 5. Revising the language document
+
+(ask if any of these changes causes problems, or you can think of a better change.)
+
+1. Tech report v0.3 uploaded
+2. terminology
+	1. denote a Stringmol molecule as a &quot;strand&quot;, throughout
+	2. change &quot;atom&quot; (named part of a strand) to &quot;subunit&quot;
+	3. these changes mean you should not need to use the term &quot;string&quot; in ZymeSpec or ZymePlan -- check if this is the case
+	4. do not use terms &quot;active&quot; and &quot;passive&quot; -- because the *initially* active strand can become inactive if I toggles to the other strand.  Use &quot;strand A&quot; and &quot;strand B&quot; (or side 1 and side 0), and say the instruction pointer is initially active on strand A, but can toggle to strand B, and back and forth, as execution progresses.  Calling B the &quot;partner&quot; is fine, as long as there is no implication that it is never executed
+	5. change &quot;schematic string&quot; and &quot;SStr&quot; to &quot;schema&quot;; change SStr diagram to Schema diagram
+3. ZymeCode chapter: A ZymeCode program is a pair of strands -- a single strand is *not* a program, because execution can depend on code on both strands (if I toggles) -- I does not toggle in any of the constructed examples, but it does in the evolved ones (and is an important feature of evolve parasite defences), and so it is crucial to keep this possibility in mind in all the description
+4. place all figures and tables at the top of the page, using the [tp] command; make all tables float in this way, with a caption and referenced from the text (eg, see Sec 3.5, subsec Arguments -- that table should be a float).  Keep algorithms inline as they currently are.
+5. move the POINTERS variant section to its own chapter after the 4 language definition chapters
+6. check for terminology consistency throughout
+7. don&#x27;t refer to previous iterations of languages an designs -- the document should be at a point in time, not historical -- you should refer only to the most current versions in the design discussion (form where the history can be discovered by us, if needed)
+8. for diagrams, use the following structure for the caption: &lt;what the figure shows&gt;, eg &quot;ZymeTrack diagram of the copyoff execution&quot;; &lt;what the x axis is&gt; eg, &quot;x-axis is position along the strand&quot;; &lt;what the y axis is&gt; eg &quot;y axis is reaction step&quot;; &lt;anything else to notice&gt;; eg &quot;This shows the read pointer toggling to strand A, and the write pointer to strand B, to copy part of side 1 to side 2&quot;
+9. use the terminology / syntax / semantics in this document for all developments -- if instructed to change terminology / syntax / semantics in a different topic, update it in this document too -- in all cases, the smol implementation serves as the ground truth</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-30 15:27 UTC; reply 2026-12-30 15:49 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Draft 0.2 of the book: new terminology (strand, subunit, schema, strand A/B), v0.3 pointer notation, a ZymeCode program as a pair of strands, floated tables and figures with structured captions, POINTERS as its own chapter, and an appendix on where v0.3 differs from smol. Susan's prompt was an uploaded text file, given in full below (Admin Step 6).</p>
+<p>Pages already published for this step: <a href="../2026-12-30-zyme-languages/">2026-12-30-zyme-languages</a>.</p>
+<h2>Full response</h2>
+<p><strong>Admin Step 5: the Zyme book, draft 0.2</strong> (37 pages; documents design work, so exploratory)</p>
+<p><strong>PDF:</strong> https://davidmold.github.io/smol/tango-qa/2026-12-30-zyme-languages/zyme.pdf
+<strong>Page and source:</strong> https://davidmold.github.io/smol/tango-qa/2026-12-30-zyme-languages/</p>
+<p><strong>What changed (by item)</strong>
+1. v0.3 is saved in <code>docs/</code>, with a text copy. I took its notation where it fits: each pointer has an instance on each strand, p_X¹ and p_X⁰, plus an activator a_X ∈ {1,0}, with p_X = p_X^{a_X}. The pseudocode now uses <code>:=</code>, ▷ comments and small-caps procedure names. The ZymePlan state uses the same model, so <code>toggle</code> simply switches the activator.
+2. Terminology:</p>
+<ul>
+<li>"strand" now means a molecule throughout, and "subunit" replaces "atom" (the grammar has ⟨subunit⟩).</li>
+<li>Active/passive is gone. The convention reads: strand A (side 1) and strand B (side 0); Î is initially active on strand A but can toggle to B and back. "Partner" is kept, explicitly not meaning never executed.</li>
+<li>
+<p>"Schema" replaces SStr: schema, ⟨schema⟩, schema diagram, and the figure files are now <code>schema_*.pdf</code>.
+3. ZymeCode: a program is a pair of strands (⟨program⟩ ::= ⟨strand⟩ ⟨strand⟩). The step function reads S_I[p_I] on whichever strand Î is on. The text explains <code>^A</code> and <code>&gt;A</code> as the two ways execution moves between strands, says code on either strand can end the reaction, and notes that the compiled examples never toggle Î but evolved strands do (parasite defences).
+4. Every table and figure is now a captioned [tp] float referenced from the text: the ASCII, shared-terms, arguments, lowering, opcode-colour and three example-code tables. The algorithms stay inline.
+5. POINTERS is now Ch 5:</p>
+</li>
+<li>
+<p>the switch, plus WEND/FEND;</p>
+</li>
+<li>rules F1–F4 and the cleave rule;</li>
+<li>a pseudocode patch for <code>^</code> and <code>&gt;</code>;</li>
+<li>its effect on ZymeSpec, ZymePlan and ZymeTrack.
+6. and 7. Terminology is consistent throughout. There are no references to steps, earlier versions or earlier names. The status page gives only a link to the thread archive.
+8. Every caption follows your structure: what the figure shows; x-axis; y-axis; what to notice.
+9. Noted in the status chapter: this book is the reference, it gets updated when any topic changes a term, and smol is the ground truth. I've also saved this as a standing rule.</li>
+</ul>
+<p><strong>Point 2.3:</strong> yes. With "strand" and "subunit", ZymeSpec and ZymePlan no longer need "string" anywhere. The only "string" left in the book is inside the word "Stringmol". ZymeCode says "sequence of symbols" where it needs to.</p>
+<p><strong>Where v0.3 and smol differ:</strong> I followed smol in each case and listed them in Appendix A:</p>
+<ul>
+<li>the alphabet order;</li>
+<li>the bind cut-off and constant (ℓ ≤ 2 and 1.124, against λ ≤ 3 and p₁);</li>
+<li>on a tie, the initiator becomes strand A (v0.3 picks at random);</li>
+<li><code>$</code> with no label puts F̂ at p_I (v0.3 says p_I + 1);</li>
+<li>the <code>?</code> probability;</li>
+<li><code>&gt;</code> always moves the pointer, then advances Î (v0.3 has "unless already there");</li>
+<li>indels and substitutions each have rate m;</li>
+<li>a cleave at position 0 destroys the strand, and pointers are clamped to the new end. SH's own notes in v0.3 say the C++ code does this too.</li>
+</ul>
+<p><strong>Possible issues and suggestions</strong></p>
+<ul>
+<li><strong>"Template code" for A–Z:</strong> in ZymeCode I used "template code" for the letters A–Z, to avoid "letter". Is that OK, or would you rather keep "letter"?</li>
+<li><strong>"Schema" as a count noun:</strong> "schema" now names a single line, and the plural is "schemas". If "schema" should mean the whole sequence of lines in a stage, I'd call each line a "schema line".</li>
+<li><strong>Side numbers:</strong> I kept side numbers as smol has them (1 = A, 0 = B). v0.3's activators use {1,2}, so I didn't adopt those values.</li>
+</ul>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Admin, Step 6: More document revisions: a page per Admin step with uploaded prompts; template, schema, sides (draft 0.6)</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>code{font-size:0.88em} pre{font-size:0.84em;white-space:pre-wrap} blockquote{white-space:pre-wrap} .when{color:#666;font-size:0.9em}</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 5, Admin, Step 6: More document revisions: a page per Admin step with uploaded prompts; template, schema, sides (draft 0.6)</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 31 Dec 2026. <b>Status: exploratory.</b> No confirmatory contrast (C1–C4) is involved. This page was made on 27 Dec 2026 from the thread (Admin Step 1); the replies are as posted.</p>
+<h2>Prompts</h2>
+<p class="when">Posted 2026-12-31 10:49 UTC</p>
+<blockquote>[2026-12-31 10:49 UTC] Susan Stepney: Admin step 6.  more doc revisions
+
+addition to step 5 -- Add the uploaded step 5 prompt, and the full discussion from Discord message, to the relevant Admin topic step page (and do so in future when prompts are provided in an uploaded txt file)
+* currently there seems to be only one page for step 4 and tep 5 -- there needs to be 2
+
+Your step 5 qs:
+1. templates -- the name &quot;template&quot; should be used for a thing that is searched for, so should replace &quot;label&quot; -- a template is a non-empty sequence of letters -- an instruction that is a letter is a no-op
+2. schema = single line -- it is the schema for that state in the reaction
+3. side numbers 1,0 -- yes (and now strnd 1, strand 2)</blockquote>
+<h2>Discord messages</h2>
+<p>Message links are not available to Claude (it is not given Discord message IDs). Each prompt and reply is listed with its time in UTC, which finds it in Susan's analysis thread.</p>
+<ul>
+<li>Prompt 2026-12-31 10:49 UTC; reply 2026-12-31 10:52 UTC</li>
+</ul>
+<h2>Overview</h2>
+<p>Admin Steps 4 and 5 now have a page each, and Step 5's page has the uploaded prompt in full (and so will any future step whose prompt is an uploaded text file). Book draft 0.6: <i>template</i> replaces <i>label</i> (a template is a non-empty sequence of letters, the thing searched for; the 26 symbols A–Z are <i>letters</i>, and a letter instruction is a no-op); a <i>schema</i> is a single line, the schema for one state; sides 1 and 0 are kept, for strand 1 and strand 2. The ZymePlan checker's and compiler's messages now say schema and subunit.</p>
+<p>Pages already published for this step: <a href="../2026-12-30-zyme-languages/">2026-12-30-zyme-languages</a>.</p>
+<h2>Full response</h2>
+<p>Admin Step 6 is done. The book is now <a href="https://davidmold.github.io/smol/tango-qa/2026-12-30-zyme-languages/">draft 0.6</a> (40 pp). All of this is exploratory.</p>
+<p><strong>Archive pages.</strong> Admin Steps 4 and 5 now have a page each, and both link to the book:</p>
+<ul>
+<li><a href="https://davidmold.github.io/smol/tango-qa/2026-12-30-admin-step4/">Admin Step 4</a></li>
+<li><a href="https://davidmold.github.io/smol/tango-qa/2026-12-30-admin-step5/">Admin Step 5</a>, with your uploaded <code>Admin_step_5.txt</code> in full under the Discord message, then the full reply.</li>
+<li>This step is on <a href="https://davidmold.github.io/smol/tango-qa/2026-12-31-admin-step6/">Admin Step 6</a>.
+From now on, the archive builder adds any prompt uploaded as a .txt file to its step page automatically. It keeps its own copy in <code>analyses/data/uploads/</code>. It also no longer shows local file paths in quoted prompts.</li>
+</ul>
+<p><strong>Your answers, applied to the book and the tools:</strong>
+1. <strong>Template.</strong></p>
+<ul>
+<li>The 26 symbols A–Z are now <em>letters</em>.</li>
+<li>A <em>template</em> is a non-empty sequence of letters, the thing a search or test looks for. It replaces "label" throughout. So the grammar now reads <code>"$" [template]</code>, <code>"?" [template]</code>, and <code>template ::= letter {letter}</code>.</li>
+<li>An instruction that is a letter is a no-op.</li>
+<li><em>Tag</em> stays as the name for the sequence a template finds, its complement: the template <code>TUV</code> finds the tag <code>GHI</code>. Is that OK, or would you rather drop "tag"?</li>
+<li>
+<p>"Label" now appears only in its ordinary sense (axis labels). I renamed the ZymeTrack "instruction labels" to "instruction marks".
+2. <strong>Schema = a single line</strong>, the schema for one state of the reaction. The book now says so where schemas are defined.</p>
+</li>
+<li>
+<p>I also did the terminology sweep I had parked: the ZymePlan checker's and compiler's messages now say "schema" (not "SStr line") and "subunit" (not "atom").</p>
+</li>
+<li>The same goes for the error-demo titles and the ZymePlan definition document, which gains a short Terminology note.
+3. <strong>Sides 1 and 0</strong>: kept, with strand 1 as side 1 and strand 2 as side 0, as in draft 0.5.</li>
+</ul>
+<p>The editors and the IDE are rebuilt with the new messages.</p>
+<h2>Scripts</h2>
+<p>In the tango-claude project: <code>analyses/thread_archive.py</code> (this page).</p>
+</main></body></html>

@@ -1,6 +1,6 @@
 {
  "interpreter": "zymeplan_zp15.py (ZP Step 15)",
- "sha256": "87445b86fe82b0136659f99c6a50eb642f3f02c82227474e5e22f5ff47557452",
+ "sha256": "3aa069f01e31a10542c5ac75c70829662e0c0941a8a3f90f20b1070a84dc3e71",
  "built": "2026-12-31",
  "plans": [
   {
@@ -120,8 +120,8 @@
   },
   {
    "group": "With an error (from zp15_errors.py)",
-   "name": "syntax: an SStr line without its closing brace",
-   "text": "%-- syntax: an SStr line without its closing brace\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(X ⋗ Y) ≜\n  { X , Y }                    %-- the names of the input strands\n  { X , Y , Y^1 }              %-- X and Y unchanged; the product is a copy of Y\n⊑\n  { X , Y }\n  { X+Y^1 , Y }                %-- design: copy Y onto the end of X\n  { X , Y , Y^1 }\n⊑\n  { X , Y }\n    W -> X.end                 %-- where writing starts\n    R -> Y.start               %-- where reading starts\n    copy to Y.end              %-- how much to copy: all of Y\n  { X+Y^1 , Y\n    F -> Y^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of Y\n  { X , Y , Y^1 }\n⊑\n  { req: Y.bind = Y.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { X , Y }\n    F -> X.end                 %-- a search\n    W -> F                     %-- W at X.end\n    toggle R                   %-- R to where it last was on Y: Y.bind\n  { sem: R @ Y.bind }          %-- from the semantics of initialisation and toggle\n    copy to Y.end\n  { X+Y^1 , Y }\n    F -> Y^1.start\n    cleave\n  { X , Y , Y^1 }\n"
+   "name": "syntax: a schema without its closing brace",
+   "text": "%-- syntax: a schema without its closing brace\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(X ⋗ Y) ≜\n  { X , Y }                    %-- the names of the input strands\n  { X , Y , Y^1 }              %-- X and Y unchanged; the product is a copy of Y\n⊑\n  { X , Y }\n  { X+Y^1 , Y }                %-- design: copy Y onto the end of X\n  { X , Y , Y^1 }\n⊑\n  { X , Y }\n    W -> X.end                 %-- where writing starts\n    R -> Y.start               %-- where reading starts\n    copy to Y.end              %-- how much to copy: all of Y\n  { X+Y^1 , Y\n    F -> Y^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of Y\n  { X , Y , Y^1 }\n⊑\n  { req: Y.bind = Y.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { X , Y }\n    F -> X.end                 %-- a search\n    W -> F                     %-- W at X.end\n    toggle R                   %-- R to where it last was on Y: Y.bind\n  { sem: R @ Y.bind }          %-- from the semantics of initialisation and toggle\n    copy to Y.end\n  { X+Y^1 , Y }\n    F -> Y^1.start\n    cleave\n  { X , Y , Y^1 }\n"
   },
   {
    "group": "With an error (from zp15_errors.py)",
@@ -140,13 +140,13 @@
   },
   {
    "group": "With an error (from zp15_errors.py)",
-   "name": "static: a copy in the initial line",
-   "text": "%-- static: a copy in the initial line\n\n-- a bare copy (to the end of R's strand), with pointer facts\ncopyall(X ⋗ Y) ≜\n  { X , Y^1 }\n  { X , Y , Y^1 }\n⊑\n  { req: Y.bind = Y.start }\n  { X , Y }\n    F -> X.end\n    W -> F\n    toggle R\n  { sem: R on Y }\n  { sem: W on X }\n    copy\n  { X+Y^1 , Y }\n    F -> Y^1.start\n    cleave\n  { X , Y , Y^1 }\n"
+   "name": "static: a copy in the initial schema",
+   "text": "%-- static: a copy in the initial schema\n\n-- a bare copy (to the end of R's strand), with pointer facts\ncopyall(X ⋗ Y) ≜\n  { X , Y^1 }\n  { X , Y , Y^1 }\n⊑\n  { req: Y.bind = Y.start }\n  { X , Y }\n    F -> X.end\n    W -> F\n    toggle R\n  { sem: R on Y }\n  { sem: W on X }\n    copy\n  { X+Y^1 , Y }\n    F -> Y^1.start\n    cleave\n  { X , Y , Y^1 }\n"
   },
   {
    "group": "With an error (from zp15_errors.py)",
-   "name": "static: a copy not followed by an SStr line",
-   "text": "%-- static: a copy not followed by an SStr line\n\n-- copy Y off, then cut Y\ncopycut(X ⋗ Y) ≜\n  { X , Y_1+Y_2 }\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    W -> X.end ; R -> Y_1.start ; copy to Y_2.end\n    F -> Y_1^1.start ; cleave\n  { X , Y_1+Y_2 , Y_1^1+Y_2^1 }\n    F -> Y_1.end ; cleave\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    F -> X.end\n    W -> F\n    toggle F\n    F -> Y_1.start\n    R -> F\n    copy to Y_2.end\n  { X+Y_1^1+Y_2^1 , Y_1+Y_2 }\n    toggle F\n    F -> Y_1^1.start\n    cleave\n  { X , Y_1+Y_2 , Y_1^1+Y_2^1 }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n"
+   "name": "static: a copy not followed by a schema",
+   "text": "%-- static: a copy not followed by a schema\n\n-- copy Y off, then cut Y\ncopycut(X ⋗ Y) ≜\n  { X , Y_1+Y_2 }\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    W -> X.end ; R -> Y_1.start ; copy to Y_2.end\n    F -> Y_1^1.start ; cleave\n  { X , Y_1+Y_2 , Y_1^1+Y_2^1 }\n    F -> Y_1.end ; cleave\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    F -> X.end\n    W -> F\n    toggle F\n    F -> Y_1.start\n    R -> F\n    copy to Y_2.end\n  { X+Y_1^1+Y_2^1 , Y_1+Y_2 }\n    toggle F\n    F -> Y_1^1.start\n    cleave\n  { X , Y_1+Y_2 , Y_1^1+Y_2^1 }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n"
   },
   {
    "group": "With an error (from zp15_errors.py)",
@@ -155,8 +155,8 @@
   },
   {
    "group": "With an error (from zp15_errors.py)",
-   "name": "static: an atom the initial line does not have",
-   "text": "%-- static: an atom the initial line does not have\n\n-- the parasite pair: X copies Y (copyoff); Y cuts X and releases its tail (virulent). The search tags are\n-- ZymeCode detail, not subunits. The table's strands are named X and Y, not after particular molecules: the\n-- reactions are generic, and can have different implementations. In the entry Y ⋗ X, Y is strand 1 and X is\n-- strand 2 of that reaction, and the use names them in the same order as the entry: virulent(Y, X).\nvirulent(X ⋗ Y) ≜\n  { X , Y_1+Y_2 }\n  { X , Y_1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    F -> Y_3.end               %-- X cuts Y just past Y_1's tag\n    cleave\n  { X , Y_1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { X , Y_1 , Y_2 }\n"
+   "name": "static: a subunit the initial schema does not have",
+   "text": "%-- static: a subunit the initial schema does not have\n\n-- the parasite pair: X copies Y (copyoff); Y cuts X and releases its tail (virulent). The search tags are\n-- ZymeCode detail, not subunits. The table's strands are named X and Y, not after particular molecules: the\n-- reactions are generic, and can have different implementations. In the entry Y ⋗ X, Y is strand 1 and X is\n-- strand 2 of that reaction, and the use names them in the same order as the entry: virulent(Y, X).\nvirulent(X ⋗ Y) ≜\n  { X , Y_1+Y_2 }\n  { X , Y_1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    F -> Y_3.end               %-- X cuts Y just past Y_1's tag\n    cleave\n  { X , Y_1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { X , Y_1 , Y_2 }\n"
   },
   {
    "group": "With an error (from zp15_errors.py)",
@@ -175,8 +175,8 @@
   },
   {
    "group": "With an error (from zp15_errors.py)",
-   "name": "dynamic: a place on a released atom",
-   "text": "%-- dynamic: a place on a released atom\n\n-- copy Y off, then cut Y\ncopycut(X ⋗ Y) ≜\n  { X , Y_1+Y_2 }\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    W -> X.end ; R -> Y_1.start ; copy to Y_2.end\n  { X+Y_1^1+Y_2^1 , Y_1+Y_2 }\n    F -> Y_1^1.start ; cleave\n  { X , Y_1+Y_2 , Y_1^1+Y_2^1 }\n    F -> Y_1^1.end ; cleave\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    F -> X.end\n    W -> F\n    toggle F\n    F -> Y_1.start\n    R -> F\n    copy to Y_2.end\n  { X+Y_1^1+Y_2^1 , Y_1+Y_2 }\n    toggle F\n    F -> Y_1^1.start\n    cleave\n  { X , Y_1+Y_2 , Y_1^1+Y_2^1 }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n"
+   "name": "dynamic: a place on a released subunit",
+   "text": "%-- dynamic: a place on a released subunit\n\n-- copy Y off, then cut Y\ncopycut(X ⋗ Y) ≜\n  { X , Y_1+Y_2 }\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    W -> X.end ; R -> Y_1.start ; copy to Y_2.end\n  { X+Y_1^1+Y_2^1 , Y_1+Y_2 }\n    F -> Y_1^1.start ; cleave\n  { X , Y_1+Y_2 , Y_1^1+Y_2^1 }\n    F -> Y_1^1.end ; cleave\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n⊑\n  { X , Y_1+Y_2 }\n    F -> X.end\n    W -> F\n    toggle F\n    F -> Y_1.start\n    R -> F\n    copy to Y_2.end\n  { X+Y_1^1+Y_2^1 , Y_1+Y_2 }\n    toggle F\n    F -> Y_1^1.start\n    cleave\n  { X , Y_1+Y_2 , Y_1^1+Y_2^1 }\n    toggle F\n    F -> Y_1.end\n    cleave\n  { X , Y_1 , Y_1^1+Y_2^1 , Y_2 }\n"
   },
   {
    "group": "With an error (from zp15_errors.py)",
@@ -185,8 +185,8 @@
   },
   {
    "group": "With an error (from zp15_errors.py)",
-   "name": "dynamic: an SStr line the copy cannot make",
-   "text": "%-- dynamic: an SStr line the copy cannot make\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(X ⋗ Y) ≜\n  { X , Y }                    %-- the names of the input strands\n  { X , Y , Y^1 }              %-- X and Y unchanged; the product is a copy of Y\n⊑\n  { X , Y }\n  { X+Y^1 , Y }                %-- design: copy Y onto the end of X\n  { X , Y , Y^1 }\n⊑\n  { X , Y }\n    W -> X.end                 %-- where writing starts\n    R -> Y.start               %-- where reading starts\n    copy to Y.end              %-- how much to copy: all of Y\n  { X , Y+Y^1 }\n    F -> Y^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of Y\n  { X , Y , Y^1 }\n⊑\n  { req: Y.bind = Y.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { X , Y }\n    F -> X.end                 %-- a search\n    W -> F                     %-- W at X.end\n    toggle R                   %-- R to where it last was on Y: Y.bind\n  { sem: R @ Y.bind }          %-- from the semantics of initialisation and toggle\n    copy to Y.end\n  { X+Y^1 , Y }\n    F -> Y^1.start\n    cleave\n  { X , Y , Y^1 }\n"
+   "name": "dynamic: a schema the copy cannot make",
+   "text": "%-- dynamic: a schema the copy cannot make\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(X ⋗ Y) ≜\n  { X , Y }                    %-- the names of the input strands\n  { X , Y , Y^1 }              %-- X and Y unchanged; the product is a copy of Y\n⊑\n  { X , Y }\n  { X+Y^1 , Y }                %-- design: copy Y onto the end of X\n  { X , Y , Y^1 }\n⊑\n  { X , Y }\n    W -> X.end                 %-- where writing starts\n    R -> Y.start               %-- where reading starts\n    copy to Y.end              %-- how much to copy: all of Y\n  { X , Y+Y^1 }\n    F -> Y^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of Y\n  { X , Y , Y^1 }\n⊑\n  { req: Y.bind = Y.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { X , Y }\n    F -> X.end                 %-- a search\n    W -> F                     %-- W at X.end\n    toggle R                   %-- R to where it last was on Y: Y.bind\n  { sem: R @ Y.bind }          %-- from the semantics of initialisation and toggle\n    copy to Y.end\n  { X+Y^1 , Y }\n    F -> Y^1.start\n    cleave\n  { X , Y , Y^1 }\n"
   },
   {
    "group": "With an error (from zp15_errors.py)",
@@ -220,8 +220,8 @@
   },
   {
    "group": "With an error (from zp15_errors.py)",
-   "name": "refinement: a later stage that drops a design line",
-   "text": "%-- refinement: a later stage that drops a design line\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(X ⋗ Y) ≜\n  { X , Y }                    %-- the names of the input strands\n  { X , Y , Y^1 }              %-- X and Y unchanged; the product is a copy of Y\n⊑\n  { X , Y }\n  { Y^1+X , Y }                %-- design: copy Y onto the end of X\n  { X , Y , Y^1 }\n⊑\n  { X , Y }\n    W -> X.end                 %-- where writing starts\n    R -> Y.start               %-- where reading starts\n    copy to Y.end              %-- how much to copy: all of Y\n  { X+Y^1 , Y }\n    F -> Y^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of Y\n  { X , Y , Y^1 }\n⊑\n  { req: Y.bind = Y.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { X , Y }\n    F -> X.end                 %-- a search\n    W -> F                     %-- W at X.end\n    toggle R                   %-- R to where it last was on Y: Y.bind\n  { sem: R @ Y.bind }          %-- from the semantics of initialisation and toggle\n    copy to Y.end\n  { X+Y^1 , Y }\n    F -> Y^1.start\n    cleave\n  { X , Y , Y^1 }\n"
+   "name": "refinement: a later stage that drops a design schema",
+   "text": "%-- refinement: a later stage that drops a design schema\n\n-- copyoff: Susan's four stages (ZP Steps 12 and 14)\ncopyoff(X ⋗ Y) ≜\n  { X , Y }                    %-- the names of the input strands\n  { X , Y , Y^1 }              %-- X and Y unchanged; the product is a copy of Y\n⊑\n  { X , Y }\n  { Y^1+X , Y }                %-- design: copy Y onto the end of X\n  { X , Y , Y^1 }\n⊑\n  { X , Y }\n    W -> X.end                 %-- where writing starts\n    R -> Y.start               %-- where reading starts\n    copy to Y.end              %-- how much to copy: all of Y\n  { X+Y^1 , Y }\n    F -> Y^1.start             %-- where to cleave\n    cleave                     %-- cleave off the copy of Y\n  { X , Y , Y^1 }\n⊑\n  { req: Y.bind = Y.start }    %-- needed by toggle R; ZymeCode's binding must give it\n  { X , Y }\n    F -> X.end                 %-- a search\n    W -> F                     %-- W at X.end\n    toggle R                   %-- R to where it last was on Y: Y.bind\n  { sem: R @ Y.bind }          %-- from the semantics of initialisation and toggle\n    copy to Y.end\n  { X+Y^1 , Y }\n    F -> Y^1.start\n    cleave\n  { X , Y , Y^1 }\n"
   },
   {
    "group": "With an error (from zp15_errors.py)",
@@ -270,7 +270,7 @@
   "spit2": {},
   "shed-regrow": {},
   "all 30 ZPA designs": {},
-  "syntax: an SStr line without its closing brace": {
+  "syntax: a schema without its closing brace": {
    "syntax": 1
   },
   "syntax: a misspelt arrow": {
@@ -282,16 +282,16 @@
   "syntax: a fact without sem: or req:": {
    "syntax": 1
   },
-  "static: a copy in the initial line": {
+  "static: a copy in the initial schema": {
    "static": 1
   },
-  "static: a copy not followed by an SStr line": {
+  "static: a copy not followed by a schema": {
    "static": 1
   },
   "static: an index on an undivided strand": {
    "static": 1
   },
-  "static: an atom the initial line does not have": {
+  "static: a subunit the initial schema does not have": {
    "static": 1
   },
   "static: a use of an undefined plan": {
@@ -303,13 +303,13 @@
   "static: a pointer name as a parameter": {
    "static": 1
   },
-  "dynamic: a place on a released atom": {
+  "dynamic: a place on a released subunit": {
    "dynamic": 1
   },
   "dynamic: F not placed again after a copy": {
    "dynamic": 1
   },
-  "dynamic: an SStr line the copy cannot make": {
+  "dynamic: a schema the copy cannot make": {
    "dynamic": 1
   },
   "dynamic: a sem: fact that does not hold": {
@@ -330,7 +330,7 @@
   "dynamic: a cleave at the end of a strand (Susan's ZP12 typo)": {
    "dynamic": 2
   },
-  "refinement: a later stage that drops a design line": {
+  "refinement: a later stage that drops a design schema": {
    "refinement": 1
   },
   "refinement: a specification the plan does not meet": {

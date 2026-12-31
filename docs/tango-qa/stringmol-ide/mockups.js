@@ -41,7 +41,7 @@
       <text x="${X1(39)}" y="${Y(125) + 3}" font-size="9">$TUV</text><text x="${X1(39)}" y="${Y(130) + 3}" font-size="9">% cleave</text>`;
     const yn = Y(77);
     s += `<line x1="${X1(0) - 6}" x2="${X0(38)}" y1="${yn}" y2="${yn}" style="stroke:var(--bad)" stroke-width="2"/><text x="${X0(38)}" y="${yn - 4}" font-size="10" text-anchor="end" style="fill:var(--bad)">now · step 77</text>`;
-    s += `<g font-size="9.5" transform="translate(42,440)"><text x="0" y="3">I —  R <tspan style="fill:var(--pR)">—</tspan>  W <tspan style="fill:var(--pW)">—</tspan>  F <tspan style="fill:var(--pF)">—</tspan> · grey: compressed stretch · SStr strips at start, after the copy and at the end</text></g></svg>`;
+    s += `<g font-size="9.5" transform="translate(42,440)"><text x="0" y="3">I —  R <tspan style="fill:var(--pR)">—</tspan>  W <tspan style="fill:var(--pW)">—</tspan>  F <tspan style="fill:var(--pF)">—</tspan> · grey: compressed stretch · schemas at start, after the copy and at the end</text></g></svg>`;
     return s;
   }
   function debuggerMock(el) {

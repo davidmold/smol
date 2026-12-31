@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Zyme languages (LaTeX book, draft 0.5)</title>
+<title>The Zyme languages (LaTeX book, draft 0.6)</title>
 <link rel="stylesheet" href="../../tango-report/assets/report.css">
 <style>
   .meta { font-size: 0.9rem; opacity: 0.85; }
@@ -22,7 +22,7 @@
 nothing in it is a Tango confirmatory result, and the checker results it quotes are exploratory. Source:
 <code>analyses/zyme/zyme.tex</code>, figures made by <code>analyses/zyme_figs.py</code>, in the tango-claude project.</p>
 
-<p class="go">Read the book: <a href="zyme.pdf">zyme.pdf</a> (40 pages, draft 0.5) · LaTeX source: <a href="zyme.tex">zyme.tex</a>
+<p class="go">Read the book: <a href="zyme.pdf">zyme.pdf</a> (40 pages, draft 0.6) · LaTeX source: <a href="zyme.tex">zyme.tex</a>
 (builds with <code>latexmk -pdf zyme.tex</code>, with the <a href="fig/">fig/</a> and <a href="gen/">gen/</a> folders next to it)</p>
 
 <section>
@@ -59,6 +59,7 @@ for pointer instances and activators; an appendix on v0.3 against smol.</li>
 <li>Draft 0.3 (IDE Step 5): the parasite pair's table now uses parameterised definitions (<code>P16 ⋗ PAR ≜ copyoff(A, B)</code>, <code>PAR ⋗ P16 ≜ virulent(A, B)</code>); the conversion laws gain intactness premises (nine laws hold, one unchecked); new link condition L4 on name clashes.</li>
 <li>Draft 0.4 (IDE Step 6): ZymeSpec strand structure (divided reactants <code>A_1+A_2 ⋗ B</code>, rule S8, a new section and table of the rewritten Step 2 properties, the cutter example, 14 laws: 12 hold, 1 fails, 1 unchecked); ZymePlan heads <code>name(X ⋗ Y)</code>, table entries that name their own strands, and the generic parasite table <code>X ⋗ Y ≜ copyoff(X, Y)</code>, <code>Y ⋗ X ≜ virulent(Y, X)</code>.</li>
 <li>Draft 0.5 (IDE Step 7): strand 1 and strand 2 replace strand A and strand B (descriptive role names only); A and B are ordinary parameter names, and a ZymePlan table entry names its own strands; sides appear only in the language definitions (a toggle is side := 1 − side); examples are in the typeset concrete syntax, with the ZymePlan and ZymeSpec listings generated and checked by <code>zyme_listings.py</code> (its sources are in <code>listings/</code>, its output in <code>gen/</code>, which <code>zyme.tex</code> inputs); pointers are a grammar category of their own, in typewriter with a hat.</li>
+<li>Draft 0.6 (Admin Step 6): <i>template</i> replaces <i>label</i> (a non-empty sequence of letters, the thing a search or test looks for); the symbols A–Z are <i>letters</i>, and a letter instruction is a no-op; a <i>schema</i> is a single line, the schema for one state of the reaction.</li>
 </ul>
 </section>
 </main>
