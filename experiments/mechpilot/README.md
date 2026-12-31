@@ -348,3 +348,10 @@ starting populations):
 
 So the handshake is enough to take over once the first few molecules are together. In the worlds it starts from one molecule, whose
 neighbours' copies of it land nearby, which is closer to the clump than to the scattered start.
+
+## Against drift (31 Dec 2026)
+
+Plan, choices and results: `docs/mechanism_drift_null.md`; report: `drift_pilot_report.txt`. By the self-reaction measure, 12 worlds of the I2R1 and I2R2
+groups had 11 newly abundant mechanisms, against 21.6 expected if all copiers that work were equal (p 0.02) and 33.6 under pure drift. So the number of new
+mechanisms is not by itself evidence of innovation. The `^A` handshake does stand out from drift. No run over all worlds (David's decision). Scripts:
+`selfmech.py`, `selfmech_check.py`, `selfmech_diag.py`, `driftnull.py`, `driftlabels.py`, `driftreport.py`.

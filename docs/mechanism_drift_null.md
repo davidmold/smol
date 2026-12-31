@@ -97,9 +97,9 @@ David agreed to go on with the I2R1 and I2R2 groups only.
   One world per group can't support a test per group.
 - **False positives:** each replicate in turn stands in for the real world against the other 19; about 5% should come out significant.
 
-## Pilot result, drift among working copiers (30 Dec 2026; pure drift still running)
+## Pilot result, drift among working copiers (30 Dec 2026)
 
-`experiments/mechpilot/driftreport.py`, output in `aida:~/mechpilot/drift/report1.txt`. 12 worlds, 20 replicates each. Totals over the worlds:
+`experiments/mechpilot/driftreport.py`, full output with pure drift in `experiments/mechpilot/drift_pilot_report.txt`. 12 worlds, 20 replicates each. Totals over the worlds:
 
 | count | real | drift | sign flips p | false positives |
 |---|---|---|---|---|
@@ -123,3 +123,7 @@ David agreed to go on with the I2R1 and I2R2 groups only.
 
 **Decision (David, 30 Dec 2026):** step 4 is not run, with 20 or with 5 replicates. The pilot stands as the result; pure drift for the 12 pilot worlds
 finishes and is added here.
+
+**Pure drift (31 Dec 2026; 12 worlds, 10 replicates):** without the rule that copiers must keep copying, copiers fall to 2.6% of molecules on average (55% in the
+real worlds and under the main baseline), as expected. New mechanisms among the few left: 33.6 at 1% (real 11, sign flips p 0.0015), 29.8 at 3%,
+17.8 established. So requiring only that copiers can copy takes the count from 33.6 to 21.6, and the real worlds are lower still.
