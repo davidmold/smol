@@ -386,3 +386,19 @@ copy their own kind in 289 steps. Replayed with the 60 commonest residents as si
 Measure as before: descendants of at least 80% of its length make at least 10% of the products in the last 50k steps. As P16's molecules shorten in their own
 worlds, also descendants of 20 symbols or more. Prediction, if self-copying is the escape orig can't reach: `copies-itself` takes over far more often than
 `copies-partner`. Both losing would say only that a molecule this long can't invade. As residents copy neither, this does not test protection from parasites.
+
+**Results of test 3** (`takeover3_results.tsv`; `takeover3_follow.py`, `takeover3_follow.tsv`; all 120 runs finished):
+
+| of 60 | takeovers (by world) | median final share by world | at the end, most of the added line copies |
+|---|---:|---:|---|
+| copies-itself | 56 (20, 18, 18) | 0.76, 0.82, 0.40 | itself in 53 of 56 (3 mostly not classified) |
+| copies-partner | 47 (20, 12, 15) | 0.72, 0.67, 0.29 | itself in 41 of 47, partner in 1 (5 mostly not classified) |
+
+- The prediction ("far more often") does not hold as written: 56 against 47 (Fisher p 0.03; the same start in both: 9 pairs differ, all for
+  `copies-itself`, sign test p 0.004).
+- The reason is that `copies-partner` did not stay one. Its partner-copying descendants rose to 8% of products on average at 40-50k steps, then
+  self-copying descendants replaced them (28% against 0.2% at 190-200k); these lead from between 20k and 100k steps on in all 47 runs. This was looked at after the result.
+- So orig's own worlds favour self-copying once a molecule that can reach it is there. It fits the account above: orig lacks the way, not the advantage.
+- Not settled: partner-copying P16 also spread at first, so P16 has some other advantage over the residents (which never copy it); whether self-copiers
+  win by escaping parasites; whether the handshake would hold against self-copiers (51 of 60 for `new` in test 2, but against the old type, and it is
+  under half as long).
