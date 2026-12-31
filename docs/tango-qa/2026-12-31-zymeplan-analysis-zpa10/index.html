@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPA Step 10: property-signature plots of orig 2222</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 64rem; } blockquote { white-space: pre-wrap; }
+ figure img { max-width: 100%; border: 1px solid #8885; border-radius: 4px; } figcaption { font-size: 0.9rem; max-width: 64rem; }</style>
+</head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 10: property-signature plots</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 31 Dec 2026, 16:33 UTC. <b>Status: exploratory.</b>
+No confirmatory contrast (C1–C4) is involved.</p>
+<h2>Prompt</h2>
+<blockquote>Susan Stepney: ZPA step 10. property plots.
+
+Produce the following plots of your full orig 2222 results
+
+1. one plot with number of unique property signatures, against timestep, with one line for each of the 40 runs
+2. 40 mini plots -- each a stacked plot of number of instances of each property signature against time (analogous to SH2024 OE paper fig 5)</blockquote>
+<section><h2>Data and choices</h2>
+<ul>
+<li>Signatures are the ZPA Step 9 ones: every orig 2222 pair with an in vivo product, re-run in vitro in both initiations
+(<code>zpa9_signatures.py</code>); 99.9% of products have a signature (342,522 do not and are left out).</li>
+<li><b>Time</b>: the finest resolution of the extracted orig data is the 50k-step bin (40 bins over 2M steps), so each line
+or stack has 40 points. Finer bins would need a new extraction from the raw runs on aida.</li>
+<li><b>An instance</b> of a property signature is one product made, in vivo, by a reaction with that signature, the
+analogue of an individual in SH2024 (Artificial Life 30(3), p. 399, figure 5), where the bands are species.</li>
+<li>Colours: the 8 property signatures with the most products overall, the same in every panel; every other signature is
+a thin grey band of its own, stacked above them (as SH2024's top grey band). Each panel has its own y-scale.</li>
+<li>Script: <code>analyses/zpa10_plots.py</code> (tango-claude project); counts in <code>data/zpa10_counts.json</code>.</li>
+</ul></section>
+<section><h2>1. Unique property signatures per run</h2>
+<figure><img src="unique_per_run.png" alt="unique property signatures per bin, one line per run">
+<figcaption>Number of unique property signatures with at least one product in each 50k-step bin (y-axis) against time step
+(x-axis), one line per run: blue WORLD1, orange WORLD3. A line ends with a dot at the run's last bin with products
+(extinction). Notice that 27 runs die, 21 of them within the first 0.2M steps, and that the 13 survivors keep 4–66 signatures per
+bin, with no common trend.</figcaption></figure></section>
+<section><h2>2. Stacked plots, one per run</h2>
+<figure><img src="stacked_runs.png" alt="40 stacked plots of products per property signature">
+<figcaption>Products per 50k-step bin in thousands (y-axis, own scale per panel) against time step (x-axis, shared),
+stacked by property signature; the panel title gives the run and the number of property signatures seen in it. Notice
+that early on most runs make products with A ⋗ B → A , B , B¹ (orange, copy-off without a self-scan); in most surviving
+runs the self-scanning copy-off A ⋗ B → A¹ , B , B¹ (blue) later takes over, while in others retail (teal) or regrow
+(greens, red) become large, and some runs end with a broad band of many small signatures (grey).</figcaption></figure></section>
+</main></body></html>
