@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = json.load(open(os.path.join(HERE, "data", "zpa14_pool.json")))
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
-COL = {"M1 what is made": "#257de0", "M2 what happens to the reactants": "#f47230", "M3 structural clusters": "#00b894"}
+COL = {"M1 what is made": "#257de0", "M2 what happens to the reactants": "#f47230", "M3 copy and scan": "#00b894"}
 fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
 for ax, (title, get) in zip(axes, [("50k: product mix of runs alive at 50k (38: 26 doomed)", lambda s: s["T"][0]["p"]),
                                    ("300k: runs alive at 300k (19: 7 doomed)", lambda s: s["T"][3]["p"]),
@@ -25,7 +25,7 @@ for ax, (title, get) in zip(axes, [("50k: product mix of runs alive at 50k (38: 
             ax.plot(xs, ys, color=COL[m], lw=2, ls="--" if withI else "-", marker="o", ms=5, mec="white", mew=1.2,
                     label=f"{m}{' + Î' if withI else ''}")
     ax.axhline(-np.log10(0.05), color=INK2, lw=1, ls=(0, (3, 3)))
-    ax.text(1.05, -np.log10(0.05) + 0.04, "p = 0.05", fontsize=8, color=INK2)
+    ax.text(0.99, -np.log10(0.05) + 0.04, "p = 0.05", fontsize=8, color=INK2, ha="right", transform=ax.get_yaxis_transform())
     ax.set_xscale("log")
     ax.set_title(title, loc="left", fontsize=9.5, color=INK)
     ax.set_xlabel("classes at the pooling level (log scale)", fontsize=8.5, color=INK2)
@@ -37,7 +37,7 @@ axes[0].set_ylabel("separation: −log₁₀ p (higher = better)", fontsize=9, c
 h, l = axes[0].get_legend_handles_labels()
 fig.legend(h, l, loc="upper center", ncol=3, frameon=False, fontsize=8.5, bbox_to_anchor=(0.5, 1.0))
 fig.text(0.01, 0.01, "Exploratory. orig 2222, 40 runs, all reactions. The rightmost points are the property (668) and "
-         "full (679) signatures; the 6-class point on the dashed lines is Î alone. zpa14_pool.py, zpa14_fig.py",
+         "full (679) signatures; the 6-class point on the dashed lines is Î alone. zpa14_pool.py, zpa14_m3.py, zpa14_fig.py",
          fontsize=7.5, color=INK2)
 fig.tight_layout(rect=(0, 0.04, 1, 0.9))
 fig.savefig(os.path.join(HERE, "zpa14", "separation.png"), dpi=150)

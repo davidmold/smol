@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import zpa14_pool as Z  # noqa: E402
 import zpa9_text as TX  # noqa: E402
+import zpa14_m3 as M3  # noqa: E402
 
 C = pickle.load(open(os.path.join(HERE, "data", "zpa14_joint.pkl"), "rb"))
 runs, keys, J = C["runs"], C["keys"], C["M"]
@@ -26,6 +27,7 @@ LEVELS = {
     "fate of A (M2 L2)": lambda k: Z.joined(k[0], lambda s: Z.M2(s, 2)),
     "fate of A and B (M2 L3)": lambda k: Z.joined(k[0], lambda s: Z.M2(s, 3)),
     "property signature": lambda k: uni(k[0]),
+    "copy and scan L4 (M3)": lambda k: M3.joined(k[0], 4),
 }
 
 
@@ -63,7 +65,7 @@ def table(name, f, T):
 
 out = []
 for name, T in [("where Î goes", 50000), ("copy or release (M1 L2)", 300000), ("copy or release (M1 L2)", 50000),
-                ("fate of A (M2 L2)", 300000), ("fate of A and B (M2 L3)", 300000), ("property signature", 300000)]:
+                ("fate of A (M2 L2)", 300000), ("fate of A and B (M2 L3)", 300000), ("property signature", 300000), ("copy and scan L4 (M3)", 300000)]:
     t = table(name, LEVELS[name], T)
     out.append(t)
     print(f"== {name} at {T // 1000}k ({t['alive']} alive: {t['survivors']} survivors, {t['doomed']} doomed)")
