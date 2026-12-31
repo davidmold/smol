@@ -375,3 +375,14 @@ the fact; it does not show that self-copying would have prevented the handshake.
 
 **Not run:** adding the handshake to sr4 and P16 worlds. Replays showed it would not test this: in the pairs tried, new and `LA` both release nothing with the
 commonest residents (one P16 resident copies itself off either), so they would win or lose for reasons other than the handshake.
+
+### Takeover test 3: does copying yourself win in the orig worlds? (31 Dec 2026; written before the runs)
+
+Test 2's three orig I2R2W2F2 worlds, before their handshake, with the same boxes, cells and random states, 200k steps, 20 replicates; the clump is
+20 molecules of the P16 founder with `^B` changed to `LB` (`copies-itself`) or unchanged (`copies-partner`). One symbol apart, 83 symbols each; both
+copy their own kind in 289 steps. Replayed with the 60 commonest residents as side 0 (90-100% of free molecules), `copies-itself` releases a copy of itself from
+34-45% and `copies-partner` copies the partner in 0-4%. Residents never copy either.
+
+Measure as before: descendants of at least 80% of its length make at least 10% of the products in the last 50k steps. As P16's molecules shorten in their own
+worlds, also descendants of 20 symbols or more. Prediction, if self-copying is the escape orig can't reach: `copies-itself` takes over far more often than
+`copies-partner`. Both losing would say only that a molecule this long can't invade. As residents copy neither, this does not test protection from parasites.

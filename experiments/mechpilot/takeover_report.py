@@ -38,7 +38,7 @@ def one(d):
             line.add(i)
         assert i not in S, (d, i)
         S[i] = s
-    w, tot, last = ctr(), ctr(), ctr()
+    w, tot, last, w20 = ctr(), ctr(), ctr(), ctr()
     n = m["steps"] // 10000
     for ln in lines(d, "copies.tsv"):
         c = ln.split("\t")
@@ -47,11 +47,14 @@ def one(d):
         tot[v] += k
         if x in line and len(S[x]) >= .8 * len(m["seq"]):
             w[v] += k
+        if x in line and len(S[x]) >= 20:             # descendants that have been cut down further
+            w20[v] += k
         if v >= n - 5:
             last[x] += k
     m["share"] = [w[v] / tot[v] if tot[v] else 0 for v in range(n)]
     N = sum(tot[v] for v in range(n - 5, n))
     m["final"] = sum(w[v] for v in range(n - 5, n)) / N if N else 0
+    m["final20"] = sum(w20[v] for v in range(n - 5, n)) / N if N else 0
     top = [x for x, _ in last.most_common(40) if len(S[x]) >= 10]
     r = replay(d, [(str(x), S[x], S[x]) for x in top]) if top else {}
     m["mechanism"] = sum(last[x] for x in top if r[str(x)].most_common(1)[0][0].startswith("Iapa|pa+aa|")) / N if N else 0
@@ -92,7 +95,7 @@ if __name__ == "__main__":
     for k, v in sorted(g.items()):
         q = sorted(m["final"] for m in v)
         z = sorted(m["mechanism"] for m in v)
-        print(*k, "n", len(v), "| takeovers", sum(x >= .1 for x in q), "| descendants gone", sum(m["share"][-1] == 0 for m in v), "| median, range", [round(x, 3) for x in (q[len(q) // 2], q[0], q[-1])],
+        print(*k, "n", len(v), "| takeovers", sum(x >= .1 for x in q), "| descendants gone", sum(m["share"][-1] == 0 for m in v), "| >= 10% counting descendants of 20+ symbols", sum(m["final20"] >= .1 for m in v), "| median, range", [round(x, 3) for x in (q[len(q) // 2], q[0], q[-1])],
               "| mechanism >= 10% in", sum(x >= .1 for x in z), "median", round(z[len(z) // 2], 3), "| can't copy themselves", [round(sum(m["unable"][i] for m in v) / len(v), 2) for i in range(3)],
               "| early survivors", sum(m["share"][2] >= .001 for m in v), "| ever >= 30%", sum(max(m["share"]) >= .3 for m in v), "| products", sum(m["products_last"] for m in v) // len(v))
     print("done")
