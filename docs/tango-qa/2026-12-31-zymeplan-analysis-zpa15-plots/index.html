@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPA Step 15, more plots: level N signatures over time</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ img { max-width: 100%; border: 1px solid #8885; border-radius: 4px; margin: 0.4rem 0; }
+ table.r td, table.r th { border-top: 1px solid #8884; padding: 3px 12px 3px 0; text-align: left; font-size: 0.86rem; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 15, more plots: level N signatures over time</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 31 Dec 2026, 21:02 UTC. <b>Status: exploratory.</b>
+These are descriptive plots of the orig 2222 runs (t2b1). No confirmatory contrast (C1–C4) is involved.</p><h2>Prompt</h2>
+<blockquote>Susan Stepney: ZPA step 15 -- more plots
+
+Call the categories in pool level N the &quot;level N signatures&quot;
+
+Repeat the ZPA step 10 plots, one for each pooling level N:
+
+1. one plot with number of unique level N signatures, against timestep, with one line for each of the 40 runs
+2. 40 mini plots -- each a stacked plot of number of instances of each level N signature against time</blockquote>
+<h2>What is plotted</h2><ul>
+<li>The plots are those of <a href="../2026-12-31-zymeplan-analysis-zpa10/">ZPA Step 10</a>, redone for each level of the M3
+(copy-and-scan) pooling of <a href="../2026-12-31-zymeplan-analysis-zpa14/">ZPA Step 14</a>. Its classes are described level by
+level in <a href="../2026-12-31-zymeplan-analysis-zpa15/">ZPA Step 15</a>.</li>
+<li>A <b>level N signature</b> is a class at pooling level N: L1 binds, L2 copy or release, L3 + what is copied or released,
+L4 + how A is changed (scan extent), L5 + fate of B, L6 + number of products. Then come the property signature and the full
+signature.</li>
+<li>The data are every orig 2222 triple with an in vivo product (1,170,934), counted per 50k-step bin. As before, a class joins
+the initiations that make the product. The data are the same as ZPA 14's (<code>data/zpa14_joint.pkl</code>).</li>
+<li>Plot 1: the number of distinct level N signatures that made a product in each bin, with one line per run. Each line ends at
+the run's last bin, and a dot marks a run that went extinct.</li>
+<li>Plot 2: 40 panels, one per run. Each is stacked by the products made in each bin by each level N signature. The 8 commonest
+signatures overall are coloured, and the rest are thin grey bands (one per signature). The y-scales differ between panels.</li>
+<li>Script: <a href="zpa15_plots.py">zpa15_plots.py</a>. Summary numbers: <a href="zpa15_plots.json">zpa15_plots.json</a>.</li>
+</ul>
+<section><h2>Summary</h2><table class='r'><tr><th>level</th><th>classes</th><th>mean unique per bin (alive runs)</th><th>max in a bin</th><th>survivors, last bin (median)</th><th>per run, all time (median / max)</th></tr>
+<tr><td>L1 binds</td><td>1</td><td>1.0</td><td>1</td><td>1</td><td>1 / 1</td></tr>
+<tr><td>L2 copy or release</td><td>3</td><td>1.9</td><td>3</td><td>2</td><td>2 / 3</td></tr>
+<tr><td>L3 + what is copied or released</td><td>33</td><td>6.6</td><td>18</td><td>8</td><td>7 / 23</td></tr>
+<tr><td>L4 + how A is changed (scan extent)</td><td>105</td><td>12.4</td><td>33</td><td>11</td><td>15 / 61</td></tr>
+<tr><td>L5 + fate of B</td><td>171</td><td>13.7</td><td>37</td><td>11</td><td>15 / 76</td></tr>
+<tr><td>L6 + number of products</td><td>199</td><td>13.8</td><td>37</td><td>13</td><td>15 / 81</td></tr>
+<tr><td>P property signature</td><td>668</td><td>19.9</td><td>66</td><td>19</td><td>18.5 / 179</td></tr>
+<tr><td>F full signature</td><td>679</td><td>19.9</td><td>66</td><td>19</td><td>19 / 179</td></tr>
+</table></section>
+<section><h2>Level 1 signatures (binds): 1 classes</h2>
+<p><a href='unique_L1.png'><img src='unique_L1.png' alt='unique Level 1 signatures (binds) per run'></a></p>
+<p><a href='stacked_L1.png'><img src='stacked_L1.png' alt='stacked products by Level 1 signatures (binds), one panel per run'></a></p>
+</section>
+<section><h2>Level 2 signatures (copy or release): 3 classes</h2>
+<p><a href='unique_L2.png'><img src='unique_L2.png' alt='unique Level 2 signatures (copy or release) per run'></a></p>
+<p><a href='stacked_L2.png'><img src='stacked_L2.png' alt='stacked products by Level 2 signatures (copy or release), one panel per run'></a></p>
+</section>
+<section><h2>Level 3 signatures (+ what is copied or released): 33 classes</h2>
+<p><a href='unique_L3.png'><img src='unique_L3.png' alt='unique Level 3 signatures (+ what is copied or released) per run'></a></p>
+<p><a href='stacked_L3.png'><img src='stacked_L3.png' alt='stacked products by Level 3 signatures (+ what is copied or released), one panel per run'></a></p>
+</section>
+<section><h2>Level 4 signatures (+ how A is changed (scan extent)): 105 classes</h2>
+<p><a href='unique_L4.png'><img src='unique_L4.png' alt='unique Level 4 signatures (+ how A is changed (scan extent)) per run'></a></p>
+<p><a href='stacked_L4.png'><img src='stacked_L4.png' alt='stacked products by Level 4 signatures (+ how A is changed (scan extent)), one panel per run'></a></p>
+</section>
+<section><h2>Level 5 signatures (+ fate of B): 171 classes</h2>
+<p><a href='unique_L5.png'><img src='unique_L5.png' alt='unique Level 5 signatures (+ fate of B) per run'></a></p>
+<p><a href='stacked_L5.png'><img src='stacked_L5.png' alt='stacked products by Level 5 signatures (+ fate of B), one panel per run'></a></p>
+</section>
+<section><h2>Level 6 signatures (+ number of products): 199 classes</h2>
+<p><a href='unique_L6.png'><img src='unique_L6.png' alt='unique Level 6 signatures (+ number of products) per run'></a></p>
+<p><a href='stacked_L6.png'><img src='stacked_L6.png' alt='stacked products by Level 6 signatures (+ number of products), one panel per run'></a></p>
+</section>
+<section><h2>Property signatures: 668 classes</h2>
+<p><a href='unique_P.png'><img src='unique_P.png' alt='unique Property signatures per run'></a></p>
+<p><a href='stacked_P.png'><img src='stacked_P.png' alt='stacked products by Property signatures, one panel per run'></a></p>
+</section>
+<section><h2>Full signatures: 679 classes</h2>
+<p><a href='unique_F.png'><img src='unique_F.png' alt='unique Full signatures per run'></a></p>
+<p><a href='stacked_F.png'><img src='stacked_F.png' alt='stacked products by Full signatures, one panel per run'></a></p>
+</section>
+</main></body></html>
