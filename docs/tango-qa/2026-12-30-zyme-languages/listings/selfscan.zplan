@@ -1,0 +1,34 @@
+scan(X ⋗ Y) ≜
+  { X_1+X_2 , Y }
+  { X_1+X_2^1 , Y }
+⊑ { req: X.bind = X_2.start }
+  { X_1+X_2 , Y }
+  { sem: R @ X.bind } ; { sem: W @ X.bind }
+  copy to X_2.end
+  { X_1+X_2^1 , Y }
+
+scancopy(X ⋗ Y) ≜
+  { X_1+X_2 , Y }
+  { X_1+X_2^1 , Y , Y^1 }
+⊑ { X_1+X_2 , Y }
+  { X_1+X_2^1 , Y }
+  { X_1+X_2^1+Y^1 , Y }
+  { X_1+X_2^1 , Y , Y^1 }
+⊑ { req: X.bind = X_2.start } ; { req: Y.bind = Y.start }
+  { X_1+X_2 , Y }
+  { sem: R @ X.bind } ; { sem: W @ X.bind }
+  copy to X_2.end
+  { X_1+X_2^1 , Y }
+  F -> X_2^1.end ; W -> F ; toggle R
+  { sem: R @ Y.bind }
+  copy to Y.end
+  { X_1+X_2^1+Y^1 , Y }
+  F -> Y^1.start ; cleave
+  { X_1+X_2^1 , Y , Y^1 }
+
+table t3
+  REP ⋗ REP ≜ scancopy(REP, REP)
+  REP ⋗ PAR ≜ scan(REP, PAR)
+  PAR ⋗ REP ≜ scan(PAR, REP)
+  PAR ⋗ PAR ≜ scan(PAR, PAR)
+end

@@ -139,8 +139,9 @@ A **plan** is a set of definitions: named refinement chains and reaction tables.
 - `copy to p`: R reads and W writes, one symbol at a time, overwriting, until R reaches p.
   - p must be on R's strand and not behind R. It is fixed when the copy starts.
   - A bare `copy` copies to the end of R's strand.
-  - The copy may not read where it is writing (W inside the part being copied), because symbolic execution cannot
-    follow that without subunit lengths.
+  - An in-place copy (W exactly at R, on R's strand) writes each subunit over itself: S becomes S^1 where it stands
+    (the self-scan). Otherwise the copy may not read where it is writing (W inside the part being copied, after R),
+    because symbolic execution cannot follow that without subunit lengths. (ZPA Step 9 amendment.)
   - How much the copy wrote over is read from the schema after it. The length condition this needs is reported,
     for example shedover needs |X| = |Y<sub>2</sub>|.
   - After a copy, F's position is unknown on both strands: the copy loop uses F.
@@ -269,3 +270,12 @@ None of the worked examples or designs used A or B in a table entry, so they are
   facts.
 - `.init`; part parameters.
 - A ZymeCode grammar, and a translation from a final stage to code.
+
+## Amendment (ZPA Step 9)
+
+Adopted by Susan Stepney, 31 Dec 2026: **in-place copies.** A copy whose W is exactly at R, on the same strand,
+overwrites each subunit with itself, so its result is determinate: every subunit it reads becomes its first (next)
+copy where it stands, `S -> S^1`. This is the self-scan that evolved replicators use, notably in parasite defence
+(Hickinbotham, Stepney & Hogeweg 2021, figure 4). The checker (`zymeplan_zp15.py`, `copy_start` / `copy_options`)
+allows it and offers only that outcome; a W strictly inside the part being copied is still an error. Example: the
+t3 plan in `zyme/listings/selfscan.zplan` (and `zpa8_defence.py`). All earlier plans mean the same.

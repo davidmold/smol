@@ -775,9 +775,11 @@ def copy_start(st, s):
             raise Issue("dynamic", f"copy to {place_text(s['p'])}: the stop is behind R", s["line"])
     else:
         b = len(st.S[rs])
-    if ws == rs and r <= w < b:
-        raise Issue("dynamic", "the copy would read where it is writing (W is inside the part being copied); "
-                    "symbolic execution cannot follow this without subunit lengths", s["line"])
+    inplace = ws == rs and w == r            # ZPA Step 9: an in-place copy (W at R) writes each subunit over itself
+    if ws == rs and r < w < b:
+        raise Issue("dynamic", "the copy would read where it is writing (W is inside the part being copied, after R); "
+                    "symbolic execution cannot follow this without subunit lengths", s["line"],
+                    fix="an in-place copy (W exactly at R) is allowed: it makes identity copies, S -> S^1")
     C = st.S[rs][r:b]
     if not C:
         raise Issue("dynamic", "the copy copies nothing (R is already at the stop)", s["line"])
@@ -788,7 +790,7 @@ def copy_start(st, s):
             st.kids[t] = st.kids.get(t, 0) + 1
             ev[t] = st.kids[t]
         Cn.append((t[0], t[1], t[2] + (ev[t],)))
-    return dict(rs=rs, ws=ws, r=r, w=w, b=b, C=C, Cn=Cn, line=s["line"])
+    return dict(rs=rs, ws=ws, r=r, w=w, b=b, C=C, Cn=Cn, line=s["line"], inplace=inplace)
 
 
 def copy_options(st, c):
@@ -796,6 +798,10 @@ def copy_options(st, c):
     ws, w, Cn = c["ws"], c["w"], c["Cn"]
     T = st.S[ws][w:]
     opts = []
+    if c.get("inplace"):                     # it overwrites exactly what it reads: one outcome
+        line = [list(st.S[0]), list(st.S[1])] + [list(x) for x in st.L]
+        line[ws] = st.S[ws][:w] + Cn + T[len(Cn):]
+        return [(len(Cn), line)]
     for j in range(len(T) + 1):
         if j == 0 and T:
             continue

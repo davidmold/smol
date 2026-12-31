@@ -92,7 +92,7 @@
   \Large ZymeSpec, ZymePlan, ZymeCode and ZymeTrack:\\ specifying, designing, coding and tracing Stringmol reactions}
 \author{Draft prepared by Claude for the Stringmol group\\[0.5ex]
   \small (Susan Stepney, Simon Hickinbotham, David Mold)}
-\date{Draft 0.6, 31 December 2026}
+\date{Draft 0.7, 31 December 2026}
 
 \begin{document}
 \frontmatter
@@ -830,8 +830,10 @@ two strands exactly once at that point. $S.\mathit{bind}$ is strand $S$'s bindin
 \item $\zpkw{toggle}\ X$: $a_X := 1 - a_X$ (the side changes). $X$ is then at the position its other instance has kept.
 \item $\zpkw{copy}\ \zpkw{to}$ $p$: $\pR$ reads and $\pW$ writes, one symbol at a time, overwriting, until $\pR$ reaches
   $p$. $p$ must be on $S_R$ and not behind $\pR$, and it is fixed when the copy starts. A bare \zpkw{copy} copies
-  to the end of $S_R$. The copy may not read where it writes ($\pW$ inside the part being copied), because
-  symbolic execution cannot follow that without lengths. How much the copy overwrote is read from the schema
+  to the end of $S_R$. An \emph{in-place} copy ($\pW$ exactly at $\pR$ on the same strand) writes each
+  subunit over itself, so it makes identity copies: $S$ becomes $S^1$ where it stands. This is the
+  \emph{self-scan} that evolved replicators use. Otherwise the copy may not read where it writes ($\pW$
+  inside the part being copied, after $\pR$), because symbolic execution cannot follow that without lengths. How much the copy overwrote is read from the schema
   after it, and the length condition this needs is reported (for example $|X| = |Y_2|$). After a copy, $\pF$'s
   position is unknown on both strands, because the copy loop uses $\pF$.
 \item \zpkw{cleave}: $S_F$ is cut at $p_F$, and the part after $p_F$ is released. A cleave at the end of a strand
@@ -975,6 +977,23 @@ with schematic widths. The y-axis is the sequence of the stage's schemas. This s
 copy, $Y^{1,1}$ (cross-hatched).}
 \label{fig:schema-recopy}
 \end{figure}
+
+\subsection{t3: an in-place copy (self-scan) and a guarded table}
+
+The fourth example is the parasite defence sketched in Hickinbotham, Stepney and Hogeweg (2021), Figure~4
+(reactions at $t_3$). A replicator first \emph{self-scans}: it copies its own bound part over itself, an in-place
+copy. It then copies its partner off, but only if the partner is another replicator. Against a parasite it only
+self-scans.
+
+\input{gen/selfscan}
+
+In both definitions $\pR$ and $\pW$ start together at $X$'s binding site, which a \zpkw{req} fact ties to the
+start of $X_2$, so the first copy is in place and turns $X_2$ into $X_2^1$ where it stands. The table gives the
+same reaction shape to three of the four ordered pairs. What makes $\mathit{REP} \bnd \mathit{REP}$ copy and
+$\mathit{REP} \bnd \mathit{PAR}$ not is \emph{where execution goes}: ZymePlan has no $\pI$, so the
+gate is an implementation choice. One implementation toggles $\pI$ to the partner and relies on the
+partner to toggle it back; another keeps $\pI$ on strand 1 and tests the partner's letters with a
+template.
 
 % =====================================================================================================
 \chapter{ZymeCode}
