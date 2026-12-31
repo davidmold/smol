@@ -1569,9 +1569,13 @@ def nprod_for(atoms):
     return min(n, MAX_PRODUCTS)
 
 
-def admitted(space, core, limit=6):
+ADMIT_LIMIT = 6         # outcomes shown per pair (IDE Step 8 raises it to list explicit outcomes)
+
+
+def admitted(space, core, limit=None):
     """Per pair (in the all-distinct case), the outcomes some model of `core` gives it. With strand structure, the
     outcomes of the first all-distinct world (assignment of words) in which every pair has some are shown."""
+    limit = ADMIT_LIMIT if limit is None else limit
     res = None
     worlds = space.worlds()
     if space.struct:                   # show a world whose words are as varied as possible (fewest coincidences)

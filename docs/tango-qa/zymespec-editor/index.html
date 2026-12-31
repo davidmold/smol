@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="structedit.css">
 </head>
 <body>
 <header class="band top">
@@ -14,11 +15,12 @@
   <p class="sub">Write ZymeSpec specifications as refinement chains (IDE Step 4 form, with strand structure from IDE Step 6) and check them. The checker is the
     same Python file as the stand-alone one (<code>zymespec_ide4.py</code>), run in your browser by Pyodide. It uses
     the S&amp;H 2021 and later definitions as a library, and the ZymePlan editor's example plans for links.
-    Exploratory design work for the Two to Tango project (Susan Stepney's IDE Steps 4–7).
+    Exploratory design work for the Two to Tango project (Susan Stepney's IDE Steps 4–8).
     <a href="zymespec_definition_ide4.md">Language definition</a> ·
     <a href="../2026-12-30-stringmol-ide-step4/">IDE Step 4 page</a> ·
     <a href="../2026-12-30-stringmol-ide-step6/">IDE Step 6 page</a> ·
     <a href="../2026-12-31-stringmol-ide-step7/">IDE Step 7 page</a> ·
+    <a href="../2026-12-31-stringmol-ide-step8/">IDE Step 8 page</a> ·
     <a href="../zymeplan-editor/">ZymePlan editor</a> ·
     <a href="../2026-12-27-susan-thread-toc/">thread contents</a></p>
   <div class="bar">
@@ -48,6 +50,7 @@
   <section class="side">
     <details id="palette" class="palette" open>
       <summary class="sec">Insert at the cursor</summary>
+      <div id="here" class="prow here"></div>
       <div id="palbody" class="palbody"><p class="mute">The checker is loading.</p></div>
     </details>
     <div class="tabs" role="tablist">
@@ -62,6 +65,15 @@
     <div id="tab-links" class="tab"></div>
     <div id="tab-typeset" class="tab typeset"></div>
     <div id="tab-help" class="tab help">
+      <p><b>Syntax-directed editing (IDE Step 8).</b> Right-click in the text (or Shift+F10, or Ctrl+.) for what can be
+        done at that point: <b>zoom out</b> (Alt+↑) selects the enclosing item, <b>zoom in</b> (Alt+↓) a smaller one,
+        and zoom out then zoom in (or in then out) gets back the same selection; at the end of an item of a list (a
+        disjunct, a conjunct, an argument, a term), add an item after it or delete it; on an operator or a property
+        name, change it to the alternatives (⋗/▶, ∧/∨, the comparisons, properties of the same shape). At the end of a
+        stage: a new stage (blank, or a copy), and <b>refinements</b>, each checked by this checker before it is
+        offered: expand a definition, remove a disjunct, <code>#a &lt; #b</code> to <code>#a + 1 = #b</code>, and,
+        once no properties are left, explicit outcomes. The Insert pane shows the same operations under "at the
+        cursor", and the menu also lists the pane's inserts. You can always just type.</p>
       <p><b>Chains.</b> A definition is <code>name(A ⋗ B) ≜</code> followed by stages separated by <code>⊑</code>,
         as in ZymePlan. The first stage is the specification; each later stage must imply the one before (it resolves
         some non-determinism: a branch of a disjunction, a count, the outcome itself). A stage is a formula with its
@@ -99,6 +111,7 @@
     <code>analyses/web/zymespec-editor/</code>, built by <code>analyses/ide4_build.py</code>. Status: exploratory.</p>
 </footer>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="structedit.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const ed = $("ed"), hl = $("hl"), gutter = $("gutter");
-const LH = 21;
-let Z = null, PLANS = [], lastIssues = [], stateTimer = null, checkTimer = null, curState = null;
+const LH = 19;
+let Z = null, S = null, PLANS = [], lastIssues = [], stateTimer = null, checkTimer = null, curState = null;
 let ZC = null, zcKey = "";               // the ZymeCode compiler (ZP Step 21) and what it last compiled
 
 // ---------------------------------------------------------------- highlighting (display only)
@@ -71,11 +71,13 @@ async function loadInterpreter() {
     const zsrc = await (await fetch("zymecode_zp21.py", { cache: "no-cache" })).text();   // ZP Step 21
     py.FS.writeFile("zymecode_zp21.py", zsrc);
     ZC = py.pyimport("zymecode_zp21");
+    py.FS.writeFile("zyme_struct.py", await (await fetch("zyme_struct.py", { cache: "no-cache" })).text());   // IDE Step 8
+    S = py.pyimport("zyme_struct");
     $("zver").textContent = ZC.VERSION;
     $("status").textContent = "Interpreter ready.";
     $("status").className = "status ok";
     ed.value = laid(ed.value).text; ed.setSelectionRange(0, 0); ed.scrollTop = 0; fmtLine = 1;
-    render(); check(); state();
+    render(); check(); state(); SE.refresh();
   } catch (e) {
     $("status").textContent = "Could not load the interpreter: " + e;
     $("status").className = "status bad";
@@ -208,6 +210,21 @@ function palette(s, line) {
   $("rqGo").onclick = () => insertSteps([`{ req: ${$("rqB").value} = ${$("rqP").value} }`]);
   box.querySelector("[data-stage]").onclick = () => insertSteps([`⊑ ${s.initial.tex}`], true);
 }
+
+// IDE Step 8: the syntax-directed menu (right-click, Shift+F10 or Ctrl+.; Alt+↑/↓ to zoom), from zyme_struct.py.
+// Its "insert" items are this palette's buttons, so the menu and the palette offer the same things.
+function applySel(t, a, b) {
+  applyText(t);
+  ed.focus();
+  ed.setSelectionRange(a, b);
+  fmtLine = caretLine();
+  render(); scheduleState();
+}
+const SE = new StructEdit({
+  ed, lang: "zp", py: () => S, apply: applySel, lineHeight: LH,
+  inserts: () => StructEdit.paletteInserts($("palbody")), pane: () => $("here"),
+  moved: () => { render(); scheduleState(); },
+});
 
 function wire(box) {
   box.querySelectorAll("[data-ins]").forEach((b) => b.addEventListener("click", () => insertSteps([b.dataset.ins])));

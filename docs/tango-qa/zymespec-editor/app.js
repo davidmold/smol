@@ -7,8 +7,8 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const ed = $("ed"), hl = $("hl"), gutter = $("gutter");
-const LH = 21;
-let Z = null, SPECS = [], lastIssues = [], lastRes = null, checkTimer = null, refTimer = null;
+const LH = 19;
+let Z = null, S = null, SPECS = [], lastIssues = [], lastRes = null, checkTimer = null, refTimer = null;
 let CTX = { lib: [], plans: [] }, ctxJson = "{}", LIBPROPS = [];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 // IBM Plex has no ∉: the browser builds it from ∈ and a combining slash it also lacks, so it shows as ∈. Draw it
@@ -63,15 +63,16 @@ function gotoLine(n) {
 async function loadChecker() {
   try {
     const py = await loadPyodide();
-    for (const f of ["zymeplan_zp15.py", "zymespec_ide4.py"]) {
+    for (const f of ["zymeplan_zp15.py", "zymespec_ide4.py", "zyme_struct.py"]) {      // IDE Step 8: zyme_struct
       py.FS.writeFile(f, await (await fetch(f, { cache: "no-cache" })).text());
     }
     py.runPython("import sys; sys.path.insert(0, '.')");
     Z = py.pyimport("zymespec_ide4");
+    S = py.pyimport("zyme_struct");
     $("status").textContent = "Checker ready.";
     $("status").className = "status ok";
     ed.value = laid(ed.value).text; ed.setSelectionRange(0, 0); ed.scrollTop = 0; fmtLine = 1;
-    render(); check(); palette();
+    render(); check(); palette(); SE.refresh();
   } catch (e) {
     $("status").textContent = "Could not load the checker: " + e;
     $("status").className = "status bad";
@@ -253,6 +254,20 @@ function palette() {
   $("propGo").onclick = () => insertAt($("prop").value);
   $("stageGo").onclick = () => newStage();
 }
+
+// IDE Step 8: the syntax-directed menu (right-click, Shift+F10 or Ctrl+.; Alt+↑/↓ to zoom), from zyme_struct.py
+function applySel(t, a, b) {
+  applyText(t);
+  ed.focus();
+  ed.setSelectionRange(a, b);
+  fmtLine = caretLine();
+  render(); scheduleRefine();
+}
+const SE = new StructEdit({
+  ed, lang: "zs", py: () => S, ctx: () => ctxJson, apply: applySel, lineHeight: LH,
+  inserts: () => StructEdit.paletteInserts($("palbody")), pane: () => $("here"),
+  moved: () => { render(); scheduleRefine(); },
+});
 
 function insertAt(s) {
   ed.focus();

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDE Step 8: syntax-directed / structure editor</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style>
+  .meta { font-size: 0.9rem; opacity: 0.85; }
+  .go { font-size: 1.15rem; margin: 1rem 0 1.4rem; }
+  .go a { font-weight: 600; }
+  figure.shot { margin: 1rem 0 2.2rem; }
+  figure.shot img { max-width: 100%; border: 1px solid #8885; border-radius: 6px; }
+  figure.shot figcaption { font-size: 0.9rem; margin-top: 0.4rem; max-width: 62rem; }
+  pre.zs { font: 0.88rem/1.45 ui-monospace, "IBM Plex Mono", monospace; padding: 0.7rem 1rem; border: 1px solid #8885;
+           border-radius: 6px; overflow-x: auto; max-width: 62rem; }
+  section p, section li { max-width: 62rem; }
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../index.html">Tango Q&amp;A</a> · <a href="../2026-12-27-susan-thread-toc/">Thread contents</a> ·
+<a href="../2026-12-31-stringmol-ide-step7/">IDE Step 7</a></p>
+<h1>IDE Step 8: syntax-directed / structure editor</h1>
+<p class="meta">Asked by Susan Stepney, 31 Dec 2026, in the topic “Stringmol IDE”. <b>A software build.</b> The
+checker results are <b>exploratory</b>: none of them is a Tango confirmatory result. Sources, all in the tango-claude
+project: the structure and operations <code>analyses/zyme_struct.py</code> (new); the menu
+<code>analyses/web/structedit.js</code> and <code>structedit.css</code> (new, shared by both editors); the editors
+<code>analyses/web/zymespec-editor/</code> and <code>analyses/web/zymeplan-editor/</code>; the IDE
+<code>analyses/web/stringmol-ide/</code>; the ZymeSpec checker <code>analyses/zymespec_ide4.py</code> (it now has
+<code>ADMIT_LIMIT</code>); tests <code>analyses/ide8_struct_test.py</code> (new), <code>zs4_test.py</code>,
+<code>zp21_test.py</code>. Page source: <code>analyses/ide8/index.html</code>.</p>
+
+<p class="go">Open the <a href="../zymespec-editor/">ZymeSpec editor</a>, the <a href="../zymeplan-editor/">ZymePlan
+editor</a>, or the <a href="../stringmol-ide/">IDE</a>, and right-click in the text.</p>
+
+<h2>The request</h2>
+<blockquote><p>Step IDE 8: syntax directed / structure editor changes</p>
+<p>1. ZymePlan: subunit :+ name [ nat [ path ] ] -- there can't be a path without a subscript</p>
+<p>2. Make the typewriter font in the editor pane a bit smaller (as it would currently appear at 90% zoom)</p>
+<p>3. The line of tabs starting: Welcome -- when there are many open and a scrollbar appears, it eats into the tab
+space, making them too small.</p>
+<p>4. Let the ZymeSpec editor understand/manipulate the syntax directly. Placing the cursor at a particular position,
+right click (or, if not possible in a web app, should provide a context-dependent menu of the operations available
+at that syntactic point. The "Insert at cursor pane" should remain, but its options should mirror the menu. (The
+user should always be able to just type, as well) Egs:</p>
+<ol><li>at end of a list: add new item, delete previous item</li>
+<li>also, zoom out (select a larger syntactic item), zoom in (select a smaller one); text: zoom out ; zoom in = no
+change, zoom in ; zoom out = no change</li>
+<li>if the item is a choice, "change choice to..." other options</li>
+<li>if cursor is at the end of a stage, the "add item" to add a new stage should offer a blank item, a suggested
+refinement, and also context-relevant and valid refinement opportunities, such as
+<ol><li>expand definition (eg, repl -&gt; repl1 \/ repl2)</li><li>remove a disjunct,</li>
+<li>set `#a gt #b` to `#a = #b + 1`, set `#a lt #b` to `#a + 1 = #b`,</li>
+<li>once the above have been done, offer a list of explicit schemas that fit, like the examples in SH2021</li></ol></li></ol>
+<p>5. make the ZymePlan editor similarly context aware</p></blockquote>
+
+<h2>What was done</h2>
+<section>
+<h3>1. <code>subunit ::= name [ nat [ path ] ]</code>: not changed yet, a question</h3>
+<p>This rule would make the copy of an undivided strand ill-formed. The listings write it without a subscript:
+copyoff's last schema is <code>{ X , Y , Y<sup>1</sup> }</code>, recopy has <code>Y<sup>1,1</sup></code>, and the book
+says “a strand S that is not divided is the single subunit S” (zyme.tex §5). So the grammar is unchanged
+(<code>name [ nat ] [ path ]</code>), and the question is in the reply: should a copy of a whole strand be written
+<code>Y<sub>1</sub><sup>1</sup></code> (so an undivided Y is Y<sub>1</sub>)? Or should a copy path belong to strands,
+and a subscripted copy path to subunits?</p>
+
+<h3>2. Editor font at 90%</h3>
+<p>In both editors, the text, its highlighting and the line numbers went from 14px/21px to 12.6px/19px.</p>
+
+<h3>3. IDE tab bar</h3>
+<p>The tabs keep their 30px height and don't shrink. The bar grows to fit a thin scrollbar below them.</p>
+<figure class="shot"><img src="s3_ide_tabs.jpg" alt="The IDE with fourteen tabs open and the scrollbar below them">
+<figcaption>Fourteen tabs open: the scrollbar sits under the tabs and doesn't cover them.</figcaption></figure>
+
+<h3>4. ZymeSpec: a menu of what can be done at the cursor</h3>
+<p>Right-click in the text, or press Shift+F10 or Ctrl+. (web apps can take over the right-click). The menu offers:</p>
+<ul>
+<li><b>Select.</b> Zoom out (Alt+↑) selects the enclosing syntactic item, and zoom in (Alt+↓) selects a smaller one.
+The editor keeps a stack, so zoom out then zoom in, or zoom in then zoom out, gives back the same selection.</li>
+<li><b>List.</b> At the end of an item of a list (disjunct, conjunct, argument, list or set item, term), you can add
+an item after it or delete it.</li>
+<li><b>Change to.</b> On a choice, the alternatives: ⋗/▶, ∧/∨, ⇒/≡, ∈/∉, ∀/∃, the comparison operators, and property
+names of the same shape (most similar first, e.g. repl2 → repl1).</li>
+<li><b>New stage</b> (at the end of a stage): a blank stage, or a copy of this one.</li>
+<li><b>Refine</b> (at the end of a stage). Each candidate is checked with the ZymeSpec checker (chain up to here, plus
+the candidate) before it is offered, so every entry is a valid refinement within the checker's bound, in every case
+of equal parameters (A = B too). The first is marked “suggested”. The candidates are:
+expand a definition (its parameters renamed to the arguments; its where-predicate is carried over only for the whole
+formula or inside a conjunction); remove a disjunct (not under ¬, ≡ or the left of ⇒); <code>#a &lt; #b</code> to
+<code>#a + 1 = #b</code> and <code>#a &gt; #b</code> to <code>#a = #b + 1</code>; and, once no property uses,
+disjunctions or negations are left, explicit outcomes like S&amp;H 2021's (from the outcomes the checker finds the
+stage admits, using only the head's parameters and ⊥, simplest first, up to six).</li>
+<li><b>Insert.</b> Every button in the Insert pane (symbols, reactions, where, property, structure).</li>
+</ul>
+<p>The Insert pane now starts with an “at the cursor” row that holds the same operations as the menu (refinements
+behind one button, because checking them takes a second or two). So the pane mirrors the menu, and the menu holds
+everything in the pane. Typing works as before. The menu needs the checker loaded; until then the browser's own
+menu appears.</p>
+<p>Walking Susan's example through the menu, taking its suggestion each time (except choosing which disjunct to keep):</p>
+<pre class="zs">myrepl(A, B) ≜
+  repl(A, B)
+⊑                                         -- expand repl (its definition), equivalent
+  repl2(A ⋗ B) ∨ repl1(B ⋗ A)
+⊑                                         -- remove the disjunct repl1(B ⋗ A), strict
+  repl2(A ⋗ B)
+⊑                                         -- expand repl2 (its definition), equivalent
+  A ⋗ B → [A′, B′] + L where #B in [A, B] &lt; #B in [A′, B′] + L
+⊑                                         -- set … &lt; … to … + 1 = …, strict
+  A ⋗ B → [A′, B′] + L where #B in [A, B] + 1 = #B in [A′, B′] + L
+⊑                                         -- explicit: [A, B, B], [B, B, A], [B, A, B], [A, ⊥, B, B], …
+  A ⋗ B → [A, B, B]</pre>
+<figure class="shot"><img src="s1_zs_menu.jpg" alt="The ZymeSpec editor's menu at the end of stage 5">
+<figcaption>The menu at the end of the fifth stage: five explicit outcomes, each checked. <code>A ⋗ B → [B, B]</code>
+and <code>[A, B, A, B]</code> are admitted when A and B are distinct, but aren't refinements: when A = B they give no
+extra copy. The checker rejects them, so the menu doesn't offer them.</figcaption></figure>
+
+<h3>5. ZymePlan: the same menu</h3>
+<p>The ZymePlan editor has the same menu and keys. The items are: definition, chain, stage, step (schema, action,
+fact, use), strand, subunit, place (<code>X.end</code>) and token. The operations are: zoom; add or delete a strand
+or subunit; delete a step; change R/W/F, start/end, sem:/req:, ⋗/▶; and at the end of a stage, a new stage starting
+from the initial line, or a copy of this one. The menu also lists every button of the context-aware palette, which
+already offered only what makes sense at the cursor (ZP Step 16). The palette's new “at the cursor” row mirrors
+the menu.</p>
+<figure class="shot"><img src="s2_zp_menu.jpg" alt="The ZymePlan editor's menu on toggle R">
+<figcaption>On <code>toggle R</code> in copyoff: change R to W or F, delete the step, and then the palette's inserts for
+this point. The palette's “at the cursor” row (top right) shows the same operations.</figcaption></figure>
+
+<h3>Checks</h3>
+<p><code>ide8_struct_test.py</code>: 13/13 (the chain above, zoom spans nested and unique, choices, list operations,
+ZymePlan operations). The existing tests still pass: <code>zs4_test.py</code> (33/33), <code>zp21_test.py</code>
+(41/41 compiled plans behave in smol-react as their schemas say), <code>zp15_errors.py</code>,
+<code>zp15_make.py</code> and <code>zyme_listings.py</code>.</p>
+<p>Limits. The structure parser is separate from the checkers. It reads text that doesn't check yet, so the menu works
+while you type, and the checkers still decide what is well formed. Expanding a definition that has a where-predicate
+inside a disjunction isn't offered: <code>(R where W) ∨ Y</code> would have to become <code>R ∨ Y where W</code>,
+which is hard to read even where the checker accepts it. Explicit outcomes come from the checker's bounded models, so
+they are the short ones (up to its word and list bounds).</p>
+</section>
+</main>
+</body>
+</html>
