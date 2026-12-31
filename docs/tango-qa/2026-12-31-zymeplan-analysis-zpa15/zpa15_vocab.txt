@@ -1,0 +1,54 @@
+-- ZPA Step 15 (Susan Stepney, 31 Dec 2026; exploratory): ZymeSpec vocabulary for the levels of ZPA 14's M3 pooling
+-- ("copy and scan"). A class at a level is the conjunction of one property per distinction made so far, so each
+-- level adds one family of properties below. ZymeSpec has value semantics: a copy of B is the value B, and an
+-- identity copy (a scan) leaves a strand's value unchanged. So two of M3's distinctions are invisible here:
+--   L2  copy or release (and copy X / orig X at L3): whether a product holds copied material.
+--   L4  the scan extent (A scanned all / front / back / middle) and "A unchanged" are all a-kept.
+-- These need the copy paths of ZymePlan; the plan link at the end of a class's chain carries them.
+-- Checked with zymespec_ide4 against the library zymespec_defs.txt (react, product, synth, chimera).
+
+-- ===== L1 binds (in these data every reaction makes a product, so the other branches are empty)
+binds(A ⋗ B) ≜ react(A ⋗ B)
+
+-- ===== L2 copy or release: the same in value semantics. Whether a product holds copied material is provenance,
+-- which only the copy paths of the linked plan show. (synth, the Step 9 reading of copy, fails both ways: a copy
+-- that overwrites, such as A ⋗ B → [⊥, B, A], keeps the total length, and a release that also writes a copy onto a
+-- reactant, such as A_1+A_2 ⋗ B_1+B_2 → [A, B_1+A_2, B_2], grows it.)
+copy-out(A ⋗ B) ≜ product(A ⋗ B)                -- some product holds copied material: see the plan link
+release-out(A ⋗ B) ≜ product(A ⋗ B)             -- every product is original material: see the plan link
+
+-- ===== L3 what is copied or released: the kinds of product (value: whole strand, part of one, or a chimera)
+all-whole-b(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where B ∈ L ∧ L \ {B} = [ ]          -- every product is B
+all-whole-a(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ∈ L ∧ L \ {A} = [ ]          -- every product is A
+part-b(A ⋗ B) ≜ A ⋗ B_1+B_2+B_3 → [A′, B′] + L where B_2 ≠ ⊥ ∧ B_2 ≠ B ∧ B_2 ∈ L ∧ L \ {B_2} = [ ]
+part-a(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B → [A′, B′] + L where A_2 ≠ ⊥ ∧ A_2 ≠ A ∧ A_2 ∈ L ∧ L \ {A_2} = [ ]
+-- every product is one join of a stretch of A and a stretch of B. Not the library's chimera, which also asks that the
+-- join is neither A nor B: with symbolic subunits a join A_1+B_1 can equal A as a value, so a plan could never show it.
+chimeric(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B_1+B_2+B_3 → [A′, B′] + L where A_2, B_2 ≠ ⊥ ∧ \
+    ((A_2+B_2 ∈ L ∧ L \ {A_2+B_2} = [ ]) ∨ (B_2+A_2 ∈ L ∧ L \ {B_2+A_2} = [ ]))
+-- a class with products of several kinds: one "has" property per kind
+has-chimera(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B_1+B_2+B_3 → [A′, B′] + L where A_2, B_2 ≠ ⊥ ∧ (A_2+B_2 ∈ L ∨ B_2+A_2 ∈ L)
+has-whole-b(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where B ∈ L
+has-whole-a(A ⋗ B) ≜ A ⋗ B → [A′, B′] + L where A ∈ L
+has-part-b(A ⋗ B) ≜ A ⋗ B_1+B_2+B_3 → [A′, B′] + L where B_2 ≠ ⊥ ∧ B_2 ≠ B ∧ B_2 ∈ L
+has-part-a(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B → [A′, B′] + L where A_2 ≠ ⊥ ∧ A_2 ≠ A ∧ A_2 ∈ L
+
+-- ===== L4 how A is changed (scans are invisible: unchanged and every scan extent are a-kept)
+a-kept(A ⋗ B) ≜ A ⋗ B → [A, B′] + L
+a-cut(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A_1, B′] + L where A_1, A_2 ≠ ⊥                  -- A loses its tail
+a-grown(A ⋗ B) ≜ A ⋗ B_1+B_2 → [A+B_1, B′] + L where B_1 ≠ ⊥                    -- A gains (a copy of) part of B
+a-rearranged(A ⋗ B) ≜ A_1+A_2 ⋗ B_1+B_2 → [A_1+B_1, B′] + L where A_2, B_1 ≠ ⊥   -- A loses its tail, gains B's front
+a-destroyed(A ⋗ B) ≜ A ⋗ B → [⊥, B′] + L
+
+-- ===== L5 fate of B (the same forms for strand 2)
+b-kept(A ⋗ B) ≜ A ⋗ B → [A′, B] + L
+b-cut(A ⋗ B) ≜ A ⋗ B_1+B_2 → [A′, B_1] + L where B_1, B_2 ≠ ⊥
+b-grown(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A′, B+A_2] + L where A_2 ≠ ⊥
+b-rearranged(A ⋗ B) ≜ A_1+A_2 ⋗ B_1+B_2 → [A′, B_1+A_2] + L where A_2, B_2 ≠ ⊥
+b-destroyed(A ⋗ B) ≜ A ⋗ B → [A′, ⊥] + L
+
+-- ===== L6 number of products
+one-product(A ⋗ B) ≜ A ⋗ B → [A′, B′, C]
+two-products(A ⋗ B) ≜ A ⋗ B → [A′, B′, C, D]
+three-products(A ⋗ B) ≜ A ⋗ B → [A′, B′, C, D, E]
+four-or-more-products(A ⋗ B) ≜ A ⋗ B → [A′, B′, C, D, E, F] + L     -- at least four

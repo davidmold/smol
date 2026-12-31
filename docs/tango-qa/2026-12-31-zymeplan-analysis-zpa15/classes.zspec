@@ -1,0 +1,2569 @@
+-- ZPA Step 15 (exploratory): a ZymeSpec definition for every class of M3 levels L1-L6 (zpa15_specs.py).
+-- Vocabulary: zpa15_vocab.txt; plans: plans.zplan (rep-<key>: the class's representative reaction).
+-- Name l<level>-<rank>: rank by share of the orig 2222 in vivo products. The comment gives the M3 label.
+
+-- ===== L1 binds (1 classes)
+-- 100.000% of products: binds
+l1-1(A ⋗ B) ≜
+  binds(A ⋗ B)
+⊑ plan rep-18(A, B)
+
+-- ===== L2 copy or release (3 classes)
+-- 90.832% of products: copy
+l2-1(A ⋗ B) ≜
+  copy-out(A ⋗ B)
+⊑ plan rep-18(A, B)
+
+-- 9.158% of products: release
+l2-2(A ⋗ B) ≜
+  release-out(A ⋗ B)
+⊑ plan rep-375(A, B)
+
+-- 0.010% of products: copy | release
+l2-3(A ⋗ B) ≜
+  (copy-out(A ⋗ B)) ∨ (release-out(A ⋗ B))
+⊑ plan rep-480-a(A, B)
+
+-- ===== L3 + what is copied or released (33 classes)
+-- 78.780% of products: copy; {copy B whole}
+l3-1(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B)
+⊑ plan rep-18(A, B)
+
+-- 7.472% of products: copy; {copy AB chimera}
+l3-2(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B)
+⊑ plan rep-106(A, B)
+
+-- 5.669% of products: release; {orig B part}
+l3-3(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B)
+⊑ plan rep-375(A, B)
+
+-- 2.908% of products: copy; {copy A whole}
+l3-4(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B)
+⊑ plan rep-26(A, B)
+
+-- 2.091% of products: release; {orig B whole}
+l3-5(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B)
+⊑ plan rep-41(A, B)
+
+-- 1.029% of products: copy; {copy B part}
+l3-6(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B)
+⊑ plan rep-20(A, B)
+
+-- 0.914% of products: release; {orig A whole}
+l3-7(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-a(A ⋗ B)
+⊑ plan rep-7(A, B)
+
+-- 0.482% of products: release; {orig A part}
+l3-8(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B)
+⊑ plan rep-437(A, B)
+
+-- 0.396% of products: copy; {copy A part}
+l3-9(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B)
+⊑ plan rep-88-a(A, B)
+
+-- 0.166% of products: copy; {copy A whole, orig B part}
+l3-10(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B)
+⊑ plan rep-466(A, B)
+
+-- 0.034% of products: copy; {copy B whole, orig A part}
+l3-11(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-a(A ⋗ B)
+⊑ plan rep-438(A, B)
+
+-- 0.028% of products: copy; {copy A part, orig B part}
+l3-12(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B)
+⊑ plan rep-484-a(A, B)
+
+-- 0.017% of products: copy; {copy A part, copy B whole}
+l3-13(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B)
+⊑ plan rep-235(A, B)
+
+-- 0.008% of products: copy; {copy A whole, orig B part} | release; {orig B part}
+l3-14(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B))
+⊑ plan rep-480-a(A, B)
+
+-- 0.002% of products: release; {orig A part, orig B part}
+l3-15(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B)
+⊑ plan rep-487(A, B)
+
+-- 0.001% of products: copy; {copy A part} | release; {orig A part}
+l3-16(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ part-a(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-a(A ⋗ B))
+⊑ plan rep-342-a(A, B)
+
+-- 0.001% of products: copy; {copy AB chimera, orig A part}
+l3-17(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B)
+⊑ plan rep-464(A, B)
+
+-- 0.001% of products: copy; {copy A part, orig B part} | release; {orig B part}
+l3-18(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B))
+⊑ plan rep-478-a(A, B)
+
+-- 0.001% of products: copy; {copy A whole, copy B whole}
+l3-19(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-whole-b(A ⋗ B)
+⊑ plan rep-301(A, B)
+
+-- 0.001% of products: copy; {copy AB chimera, orig B part}
+l3-20(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B)
+⊑ plan rep-497(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part} | release; {orig B part}
+l3-21(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B))
+⊑ plan rep-505-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}
+l3-22(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B)
+⊑ plan rep-454-a(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B whole}
+l3-23(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B)
+⊑ plan rep-444(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}
+l3-24(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B)
+⊑ plan rep-758(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig B part}
+l3-25(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-b(A ⋗ B)
+⊑ plan rep-655(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part, orig A part}
+l3-26(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-a(A ⋗ B)
+⊑ plan rep-452(A, B)
+
+-- 0.000% of products: release; {orig A part} | release; {orig B part}
+l3-27(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-a(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B))
+⊑ plan rep-482-a(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig B whole}
+l3-28(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-whole-b(A ⋗ B)
+⊑ plan rep-47(A, B)
+
+-- 0.000% of products: copy; {copy A whole, orig A part}
+l3-29(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-a(A ⋗ B)
+⊑ plan rep-850(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy AB chimera}
+l3-30(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-chimera(A ⋗ B)
+⊑ plan rep-772(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part} | copy; {copy A whole, orig B part}
+l3-31(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B))
+⊑ plan rep-501-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, copy B part}
+l3-32(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B)
+⊑ plan rep-592(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B whole}
+l3-33(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B)
+⊑ plan rep-771(A, B)
+
+-- ===== L4 + how A is changed (scan extent) (105 classes)
+-- 48.635% of products: copy; {copy B whole}; A scanned: all
+l4-1(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-18(A, B)
+
+-- 21.224% of products: copy; {copy B whole}; A unchanged
+l4-2(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-0(A, B)
+
+-- 5.651% of products: release; {orig B part}; A unchanged
+l4-3(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-375(A, B)
+
+-- 4.782% of products: copy; {copy AB chimera}; A rearranged
+l4-4(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-106(A, B)
+
+-- 3.904% of products: copy; {copy B whole}; A scanned: front
+l4-5(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-14(A, B)
+
+-- 3.253% of products: copy; {copy B whole}; A scanned: middle
+l4-6(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-4(A, B)
+
+-- 2.539% of products: copy; {copy AB chimera}; A grown
+l4-7(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-107(A, B)
+
+-- 2.444% of products: copy; {copy A whole}; A destroyed
+l4-8(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B)
+⊑ plan rep-26(A, B)
+
+-- 1.865% of products: release; {orig B whole}; A scanned: front
+l4-9(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-41(A, B)
+
+-- 1.738% of products: copy; {copy B whole}; A scanned: back
+l4-10(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-11(A, B)
+
+-- 0.914% of products: release; {orig A whole}; A destroyed
+l4-11(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B)
+⊑ plan rep-7(A, B)
+
+-- 0.515% of products: copy; {copy B part}; A scanned: all
+l4-12(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-20(A, B)
+
+-- 0.463% of products: copy; {copy A whole}; A unchanged
+l4-13(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-468(A, B)
+
+-- 0.334% of products: copy; {copy B part}; A unchanged
+l4-14(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-1-a(A, B)
+
+-- 0.298% of products: release; {orig A part}; A rearranged
+l4-15(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-437(A, B)
+
+-- 0.269% of products: copy; {copy A part}; A cut
+l4-16(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-88-a(A, B)
+
+-- 0.183% of products: release; {orig A part}; A cut
+l4-17(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-6(A, B)
+
+-- 0.166% of products: copy; {copy A whole, orig B part}; A unchanged
+l4-18(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-466(A, B)
+
+-- 0.146% of products: copy; {copy AB chimera}; A cut
+l4-19(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-209-a(A, B)
+
+-- 0.094% of products: release; {orig B whole}; A scanned: middle
+l4-20(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-44-a(A, B)
+
+-- 0.087% of products: release; {orig B whole}; A unchanged
+l4-21(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-40-a(A, B)
+
+-- 0.081% of products: copy; {copy A part}; A rearranged
+l4-22(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-239(A, B)
+
+-- 0.055% of products: copy; {copy B part}; A scanned: middle
+l4-23(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-39(A, B)
+
+-- 0.054% of products: copy; {copy B part}; A scanned: front
+l4-24(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-65(A, B)
+
+-- 0.045% of products: copy; {copy A part}; A unchanged
+l4-25(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-404(A, B)
+
+-- 0.041% of products: copy; {copy B part}; A scanned: back
+l4-26(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-21(A, B)
+
+-- 0.038% of products: release; {orig B whole}; A scanned: all
+l4-27(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-48(A, B)
+
+-- 0.034% of products: copy; {copy B whole, orig A part}; A cut
+l4-28(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-438(A, B)
+
+-- 0.028% of products: copy; {copy A part, orig B part}; A unchanged
+l4-29(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-484-a(A, B)
+
+-- 0.025% of products: copy; {copy B whole}; A scanned: all | copy; {copy B whole}; A scanned: back
+l4-30(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-215-a(A, B)
+
+-- 0.017% of products: copy; {copy A part, copy B whole}; A cut
+l4-31(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-235(A, B)
+
+-- 0.015% of products: copy; {copy B part}; A rearranged
+l4-32(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-36(A, B)
+
+-- 0.013% of products: copy; {copy B part}; A grown
+l4-33(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-103(A, B)
+
+-- 0.008% of products: copy; {copy A whole, orig B part}; A unchanged | release; {orig B part}; A unchanged
+l4-34(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-480-a(A, B)
+
+-- 0.007% of products: release; {orig B part}; A scanned: back
+l4-35(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-347(A, B)
+
+-- 0.006% of products: release; {orig B whole}; A scanned: back
+l4-36(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-100-a(A, B)
+
+-- 0.005% of products: release; {orig B part}; A grown
+l4-37(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-211(A, B)
+
+-- 0.003% of products: copy; {copy AB chimera}; A destroyed
+l4-38(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-destroyed(A ⋗ B)
+⊑ plan rep-668(A, B)
+
+-- 0.002% of products: copy; {copy B whole}; A cut
+l4-39(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-13(A, B)
+
+-- 0.002% of products: release; {orig B part}; A scanned: all
+l4-40(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-336(A, B)
+
+-- 0.002% of products: release; {orig B part}; A scanned: middle
+l4-41(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-380-a(A, B)
+
+-- 0.002% of products: copy; {copy B part}; A cut
+l4-42(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-548(A, B)
+
+-- 0.002% of products: release; {orig A part, orig B part}; A cut
+l4-43(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-487(A, B)
+
+-- 0.002% of products: release; {orig B part}; A rearranged
+l4-44(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-339(A, B)
+
+-- 0.001% of products: copy; {copy A part}; A cut | release; {orig A part}; A cut
+l4-45(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B))
+⊑ plan rep-342-a(A, B)
+
+-- 0.001% of products: release; {orig B whole}; A rearranged
+l4-46(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-146(A, B)
+
+-- 0.001% of products: copy; {copy AB chimera}; A unchanged
+l4-47(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-56(A, B)
+
+-- 0.001% of products: copy; {copy AB chimera, orig A part}; A destroyed
+l4-48(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-destroyed(A ⋗ B)
+⊑ plan rep-464(A, B)
+
+-- 0.001% of products: copy; {copy A whole, copy B whole}; A unchanged
+l4-49(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-301(A, B)
+
+-- 0.001% of products: copy; {copy A part, orig B part}; A unchanged | release; {orig B part}; A unchanged
+l4-50(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-478-a(A, B)
+
+-- 0.001% of products: release; {orig B part}; A scanned: back | release; {orig B part}; A unchanged
+l4-51(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-481-a(A, B)
+
+-- 0.001% of products: copy; {copy A whole}; A cut
+l4-52(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-54(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig B part}; A unchanged
+l4-53(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-497(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: back
+l4-54(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-733-a(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A cut | release; {orig B part}; A unchanged
+l4-55(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-cut(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-505-a(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B whole}; A rearranged
+l4-56(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-444(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: all
+l4-57(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-731(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: back
+l4-58(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-761-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A unchanged
+l4-59(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-454-a(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: middle | copy; {copy B whole}; A unchanged
+l4-60(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-104-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A scanned: middle
+l4-61(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-328(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig B part}; A scanned: all
+l4-62(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-655(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: all | copy; {copy B part}; A scanned: back
+l4-63(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-223-a(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A grown
+l4-64(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-446(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A scanned: all
+l4-65(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-758(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part, orig A part}; A rearranged
+l4-66(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-452(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A grown
+l4-67(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-796(A, B)
+
+-- 0.000% of products: release; {orig A part}; A cut | release; {orig B part}; A unchanged
+l4-68(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-482-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged | release; {orig B part}; A scanned: back
+l4-69(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-476-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A scanned: middle
+l4-70(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-418(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig B whole}; A scanned: all
+l4-71(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-47(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A scanned: back | release; {orig B whole}; A unchanged
+l4-72(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-486-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A scanned: all
+l4-73(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-424(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A grown
+l4-74(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-451(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig A part}; A rearranged
+l4-75(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-197(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A grown
+l4-76(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-776(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A scanned: front
+l4-77(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-433(A, B)
+
+-- 0.000% of products: copy; {copy A whole, orig A part}; A cut
+l4-78(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-850(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: middle
+l4-79(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-702-a(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A rearranged
+l4-80(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-421(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: front
+l4-81(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-800(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A rearranged
+l4-82(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-240(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy AB chimera}; A destroyed
+l4-83(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ a-destroyed(A ⋗ B)
+⊑ plan rep-772(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A rearranged
+l4-84(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-824(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: all
+l4-85(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-747(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A grown
+l4-86(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-586(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A rearranged | release; {orig B part}; A unchanged
+l4-87(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-467-a(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A rearranged
+l4-88(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-791(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig A part}; A rearranged
+l4-89(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-457(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A scanned: front
+l4-90(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-455(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A scanned: all | release; {orig B whole}; A scanned: back
+l4-91(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-723-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged | copy; {copy A whole, orig B part}; A unchanged
+l4-92(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-501-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: all | copy; {copy AB chimera}; A scanned: back
+l4-93(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-738-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A destroyed
+l4-94(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-destroyed(A ⋗ B)
+⊑ plan rep-335(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig B part}; A grown
+l4-95(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-196(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig A part}; A cut
+l4-96(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-619(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part, orig A part}; A cut
+l4-97(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B)
+⊑ plan rep-461(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, copy B part}; A unchanged
+l4-98(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-592(A, B)
+
+-- 0.000% of products: release; {orig B part}; A scanned: front | release; {orig B part}; A unchanged
+l4-99(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-515-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B whole}; A rearranged
+l4-100(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B)
+⊑ plan rep-771(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: front | copy; {copy B whole}; A unchanged
+l4-101(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-296-a(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A scanned: all | release; {orig B whole}; A scanned: middle
+l4-102(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-234-a(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all | copy; {copy B whole}; A scanned: middle
+l4-103(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B))
+⊑ plan rep-848-a(A, B)
+
+-- 0.000% of products: release; {orig B part}; A scanned: front
+l4-104(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)
+⊑ plan rep-845(A, B)
+
+-- 0.000% of products: release; {orig A part}; A grown
+l4-105(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-grown(A ⋗ B)
+⊑ plan rep-521(A, B)
+
+-- ===== L5 + fate of B (171 classes)
+-- 48.635% of products: copy; {copy B whole}; A scanned: all; B unchanged
+l5-1(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-18(A, B)
+
+-- 21.224% of products: copy; {copy B whole}; A unchanged; B unchanged
+l5-2(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-0(A, B)
+
+-- 5.651% of products: release; {orig B part}; A unchanged; B rearranged
+l5-3(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-375(A, B)
+
+-- 3.904% of products: copy; {copy B whole}; A scanned: front; B unchanged
+l5-4(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-14(A, B)
+
+-- 3.451% of products: copy; {copy AB chimera}; A rearranged; B unchanged
+l5-5(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-106(A, B)
+
+-- 3.253% of products: copy; {copy B whole}; A scanned: middle; B unchanged
+l5-6(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-4(A, B)
+
+-- 2.388% of products: copy; {copy A whole}; A destroyed; B unchanged
+l5-7(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-26(A, B)
+
+-- 2.154% of products: copy; {copy AB chimera}; A grown; B cut
+l5-8(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-107(A, B)
+
+-- 1.865% of products: release; {orig B whole}; A scanned: front; B destroyed
+l5-9(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-41(A, B)
+
+-- 1.737% of products: copy; {copy B whole}; A scanned: back; B unchanged
+l5-10(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-11(A, B)
+
+-- 1.331% of products: copy; {copy AB chimera}; A rearranged; B cut
+l5-11(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-108(A, B)
+
+-- 0.908% of products: release; {orig A whole}; A destroyed; B unchanged
+l5-12(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-7(A, B)
+
+-- 0.515% of products: copy; {copy B part}; A scanned: all; B unchanged
+l5-13(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-20(A, B)
+
+-- 0.443% of products: copy; {copy A whole}; A unchanged; B unchanged
+l5-14(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-468(A, B)
+
+-- 0.385% of products: copy; {copy AB chimera}; A grown; B unchanged
+l5-15(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-110(A, B)
+
+-- 0.319% of products: copy; {copy B part}; A unchanged; B unchanged
+l5-16(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-1-a(A, B)
+
+-- 0.298% of products: release; {orig A part}; A rearranged; B unchanged
+l5-17(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-437(A, B)
+
+-- 0.266% of products: copy; {copy A part}; A cut; B unchanged
+l5-18(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-88-a(A, B)
+
+-- 0.166% of products: copy; {copy A whole, orig B part}; A unchanged; B cut
+l5-19(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-466(A, B)
+
+-- 0.141% of products: copy; {copy AB chimera}; A cut; B unchanged
+l5-20(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-209-a(A, B)
+
+-- 0.099% of products: release; {orig A part}; A cut; B unchanged
+l5-21(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-6(A, B)
+
+-- 0.094% of products: release; {orig B whole}; A scanned: middle; B destroyed
+l5-22(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-44-a(A, B)
+
+-- 0.087% of products: release; {orig B whole}; A unchanged; B destroyed
+l5-23(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-40-a(A, B)
+
+-- 0.081% of products: copy; {copy A part}; A rearranged; B unchanged
+l5-24(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-239(A, B)
+
+-- 0.057% of products: release; {orig A part}; A cut; B rearranged
+l5-25(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-33(A, B)
+
+-- 0.055% of products: copy; {copy A whole}; A destroyed; B rearranged
+l5-26(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-712(A, B)
+
+-- 0.055% of products: copy; {copy B part}; A scanned: middle; B unchanged
+l5-27(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-39(A, B)
+
+-- 0.054% of products: copy; {copy B part}; A scanned: front; B unchanged
+l5-28(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-65(A, B)
+
+-- 0.039% of products: copy; {copy B part}; A scanned: back; B unchanged
+l5-29(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-21(A, B)
+
+-- 0.038% of products: release; {orig B whole}; A scanned: all; B destroyed
+l5-30(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-48(A, B)
+
+-- 0.034% of products: copy; {copy B whole, orig A part}; A cut; B unchanged
+l5-31(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-438(A, B)
+
+-- 0.029% of products: copy; {copy A part}; A unchanged; B unchanged
+l5-32(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-404(A, B)
+
+-- 0.025% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged
+l5-33(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-484-a(A, B)
+
+-- 0.025% of products: copy; {copy B whole}; A scanned: all; B unchanged | copy; {copy B whole}; A scanned: back; B unchanged
+l5-34(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B))
+⊑ plan rep-215-a(A, B)
+
+-- 0.024% of products: release; {orig A part}; A cut; B grown
+l5-35(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-490(A, B)
+
+-- 0.020% of products: copy; {copy A whole}; A unchanged; B rearranged
+l5-36(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-5(A, B)
+
+-- 0.017% of products: copy; {copy A part, copy B whole}; A cut; B unchanged
+l5-37(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-235(A, B)
+
+-- 0.016% of products: copy; {copy A part}; A unchanged; B rearranged
+l5-38(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-15(A, B)
+
+-- 0.014% of products: copy; {copy B part}; A rearranged; B unchanged
+l5-39(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-36(A, B)
+
+-- 0.013% of products: copy; {copy B part}; A unchanged; B rearranged
+l5-40(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-137(A, B)
+
+-- 0.012% of products: copy; {copy B part}; A grown; B unchanged
+l5-41(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-103(A, B)
+
+-- 0.008% of products: copy; {copy A whole, orig B part}; A unchanged; B cut | release; {orig B part}; A unchanged; B rearranged
+l5-42(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B))
+⊑ plan rep-480-a(A, B)
+
+-- 0.007% of products: release; {orig B part}; A scanned: back; B cut
+l5-43(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-347(A, B)
+
+-- 0.006% of products: release; {orig A whole}; A destroyed; B rearranged
+l5-44(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-283(A, B)
+
+-- 0.006% of products: release; {orig B whole}; A scanned: back; B destroyed
+l5-45(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-100-a(A, B)
+
+-- 0.005% of products: release; {orig B part}; A grown; B cut
+l5-46(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-211(A, B)
+
+-- 0.004% of products: release; {orig A part}; A cut; B scanned
+l5-47(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-337(A, B)
+
+-- 0.003% of products: copy; {copy AB chimera}; A destroyed; B unchanged
+l5-48(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-668(A, B)
+
+-- 0.003% of products: copy; {copy AB chimera}; A cut; B grown
+l5-49(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-809(A, B)
+
+-- 0.003% of products: copy; {copy A part, orig B part}; A unchanged; B cut
+l5-50(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-474(A, B)
+
+-- 0.002% of products: copy; {copy A part}; A cut; B rearranged
+l5-51(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-62(A, B)
+
+-- 0.002% of products: copy; {copy B whole}; A cut; B unchanged
+l5-52(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-13(A, B)
+
+-- 0.002% of products: release; {orig B part}; A scanned: all; B cut
+l5-53(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-336(A, B)
+
+-- 0.002% of products: copy; {copy AB chimera}; A cut; B rearranged
+l5-54(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-545(A, B)
+
+-- 0.002% of products: copy; {copy B part}; A rearranged; B rearranged
+l5-55(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-542(A, B)
+
+-- 0.002% of products: release; {orig B part}; A rearranged; B cut
+l5-56(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-339(A, B)
+
+-- 0.001% of products: release; {orig B part}; A scanned: middle; B rearranged
+l5-57(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-380-a(A, B)
+
+-- 0.001% of products: copy; {copy A part}; A cut; B unchanged | release; {orig A part}; A cut; B rearranged
+l5-58(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B))
+⊑ plan rep-342-a(A, B)
+
+-- 0.001% of products: copy; {copy B whole}; A scanned: back; B rearranged
+l5-59(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-807(A, B)
+
+-- 0.001% of products: copy; {copy B part}; A cut; B rearranged
+l5-60(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-548(A, B)
+
+-- 0.001% of products: release; {orig B whole}; A rearranged; B destroyed
+l5-61(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-146(A, B)
+
+-- 0.001% of products: release; {orig A part, orig B part}; A cut; B rearranged
+l5-62(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-487(A, B)
+
+-- 0.001% of products: copy; {copy B part}; A grown; B rearranged
+l5-63(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-550(A, B)
+
+-- 0.001% of products: copy; {copy B part}; A scanned: back; B rearranged
+l5-64(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-811(A, B)
+
+-- 0.001% of products: copy; {copy B part}; A unchanged; B grown
+l5-65(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-541(A, B)
+
+-- 0.001% of products: copy; {copy AB chimera, orig A part}; A destroyed; B unchanged
+l5-66(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-464(A, B)
+
+-- 0.001% of products: copy; {copy A whole, copy B whole}; A unchanged; B unchanged
+l5-67(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-301(A, B)
+
+-- 0.001% of products: copy; {copy AB chimera}; A unchanged; B rearranged
+l5-68(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-56(A, B)
+
+-- 0.001% of products: release; {orig B part}; A scanned: back; B cut | release; {orig B part}; A unchanged; B rearranged
+l5-69(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B))
+⊑ plan rep-481-a(A, B)
+
+-- 0.001% of products: copy; {copy A whole}; A cut; B rearranged
+l5-70(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-54(A, B)
+
+-- 0.001% of products: release; {orig B part}; A unchanged; B cut
+l5-71(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-530(A, B)
+
+-- 0.001% of products: release; {orig A part, orig B part}; A cut; B cut
+l5-72(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-513(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: back; B unchanged
+l5-73(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-733-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig B part}; A unchanged; B cut
+l5-74(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-497(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A unchanged; B grown
+l5-75(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-504(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A cut; B rearranged | release; {orig B part}; A unchanged; B rearranged
+l5-76(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B))
+⊑ plan rep-505-a(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A destroyed; B rearranged | copy; {copy A whole}; A destroyed; B unchanged
+l5-77(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-rearranged(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B))
+⊑ plan rep-714-a(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B whole}; A rearranged; B destroyed
+l5-78(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-444(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: back; B grown
+l5-79(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-810(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B cut | release; {orig B part}; A unchanged; B rearranged
+l5-80(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B))
+⊑ plan rep-478-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: all; B unchanged
+l5-81(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-731(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A unchanged; B unchanged
+l5-82(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-462(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: back; B grown
+l5-83(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-806(A, B)
+
+-- 0.000% of products: release; {orig B part}; A scanned: middle; B cut
+l5-84(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-43(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A unchanged; B unchanged
+l5-85(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-454-a(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A cut; B unchanged
+l5-86(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-808(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: middle; B unchanged | copy; {copy B whole}; A unchanged; B unchanged
+l5-87(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B))
+⊑ plan rep-104-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A scanned: middle; B unchanged
+l5-88(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-328(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig B part}; A scanned: all; B cut
+l5-89(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-655(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: all; B unchanged | copy; {copy B part}; A scanned: back; B unchanged
+l5-90(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B))
+⊑ plan rep-223-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged | release; {orig B part}; A unchanged; B rearranged
+l5-91(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B))
+⊑ plan rep-500-a(A, B)
+
+-- 0.000% of products: release; {orig A part}; A rearranged; B grown
+l5-92(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-202-a(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A grown; B destroyed
+l5-93(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-446(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A scanned: all; B rearranged
+l5-94(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-758(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part, orig A part}; A rearranged; B unchanged
+l5-95(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-452(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A unchanged; B cut
+l5-96(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-492(A, B)
+
+-- 0.000% of products: release; {orig A part}; A rearranged; B rearranged
+l5-97(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-201(A, B)
+
+-- 0.000% of products: release; {orig B part}; A grown; B rearranged
+l5-98(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-754(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A grown; B cut
+l5-99(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-796(A, B)
+
+-- 0.000% of products: release; {orig A part}; A cut; B unchanged | release; {orig B part}; A unchanged; B rearranged
+l5-100(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B))
+⊑ plan rep-482-a(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: back; B destroyed
+l5-101(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-761-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B cut | release; {orig B part}; A scanned: back; B cut
+l5-102(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B))
+⊑ plan rep-476-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A scanned: middle; B rearranged
+l5-103(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-418(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig B whole}; A scanned: all; B destroyed
+l5-104(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-47(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A cut; B grown
+l5-105(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-162(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A scanned: back; B destroyed | release; {orig B whole}; A unchanged; B destroyed
+l5-106(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B))
+⊑ plan rep-486-a(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: back; B cut
+l5-107(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-757-a(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: back; B rearranged
+l5-108(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-735-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A rearranged; B rearranged
+l5-109(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-608-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A rearranged; B rearranged
+l5-110(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-154-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A scanned: all; B unchanged
+l5-111(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-424(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A grown; B unchanged
+l5-112(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-451(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A rearranged; B destroyed
+l5-113(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-766-a(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A grown; B unchanged
+l5-114(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-776(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A scanned: front; B unchanged
+l5-115(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-433(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig A part}; A rearranged; B unchanged
+l5-116(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-197(A, B)
+
+-- 0.000% of products: copy; {copy A whole, orig A part}; A cut; B unchanged
+l5-117(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-850(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A unchanged; B scanned
+l5-118(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-554(A, B)
+
+-- 0.000% of products: copy; {copy A whole, orig B part}; A unchanged; B rearranged
+l5-119(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-510(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A rearranged; B destroyed
+l5-120(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-578(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: middle; B unchanged
+l5-121(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-702-a(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A rearranged; B grown
+l5-122(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-563(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A grown; B destroyed
+l5-123(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-575(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A rearranged; B rearranged
+l5-124(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-421(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B grown
+l5-125(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-818(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A rearranged; B unchanged
+l5-126(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-240(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy AB chimera}; A destroyed; B unchanged
+l5-127(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-772(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A rearranged; B unchanged
+l5-128(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-824(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A scanned: all; B cut
+l5-129(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-654(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: all; B destroyed
+l5-130(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-747(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig B part}; A unchanged; B rearranged
+l5-131(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-411-a(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B rearranged
+l5-132(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-819(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A rearranged; B cut | release; {orig B part}; A unchanged; B rearranged
+l5-133(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B))
+⊑ plan rep-467-a(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A rearranged; B cut
+l5-134(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-791(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A rearranged; B grown
+l5-135(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-571(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig A part}; A rearranged; B unchanged
+l5-136(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-457(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A scanned: front; B unchanged
+l5-137(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-455(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A grown; B unchanged
+l5-138(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-586(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A scanned: all; B destroyed | release; {orig B whole}; A scanned: back; B destroyed
+l5-139(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B))
+⊑ plan rep-723-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: front; B unchanged
+l5-140(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-800(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: all; B rearranged
+l5-141(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-683(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A unchanged; B destroyed
+l5-142(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-835(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged | copy; {copy A whole, orig B part}; A unchanged; B cut
+l5-143(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B))
+⊑ plan rep-501-a(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A grown; B grown
+l5-144(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-grown(A ⋗ B)
+⊑ plan rep-579(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: all; B unchanged | copy; {copy AB chimera}; A scanned: back; B unchanged
+l5-145(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B))
+⊑ plan rep-738-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A destroyed; B unchanged
+l5-146(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-335(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A unchanged; B destroyed
+l5-147(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-465-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig B part}; A grown; B cut
+l5-148(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-196(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B scanned
+l5-149(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-682(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: front; B destroyed
+l5-150(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-718(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig A part}; A cut; B rearranged
+l5-151(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-619(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part, orig A part}; A cut; B unchanged
+l5-152(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-461(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A rearranged; B cut
+l5-153(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-472(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig A part}; A rearranged; B cut
+l5-154(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-198(A, B)
+
+-- 0.000% of products: release; {orig B part}; A scanned: back; B rearranged
+l5-155(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-516-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A cut; B rearranged | copy; {copy A part}; A cut; B unchanged
+l5-156(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B))
+⊑ plan rep-744-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, copy B part}; A unchanged; B unchanged
+l5-157(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-592(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A unchanged; B scanned
+l5-158(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)
+⊑ plan rep-143-a(A, B)
+
+-- 0.000% of products: release; {orig B part}; A scanned: front; B rearranged | release; {orig B part}; A unchanged; B rearranged
+l5-159(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B))
+⊑ plan rep-515-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B whole}; A rearranged; B destroyed
+l5-160(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-771(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: front; B unchanged | copy; {copy B whole}; A unchanged; B unchanged
+l5-161(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B))
+⊑ plan rep-296-a(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A scanned: all; B destroyed | release; {orig B whole}; A scanned: middle; B destroyed
+l5-162(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B))
+⊑ plan rep-234-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A rearranged; B cut
+l5-163(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-612-a(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B unchanged | copy; {copy B whole}; A scanned: middle; B unchanged
+l5-164(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B))
+⊑ plan rep-848-a(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A unchanged; B cut
+l5-165(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-479(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A grown; B rearranged
+l5-166(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-658(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: middle; B destroyed
+l5-167(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-737(A, B)
+
+-- 0.000% of products: release; {orig B part}; A scanned: front; B cut
+l5-168(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B)
+⊑ plan rep-845(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B destroyed
+l5-169(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)
+⊑ plan rep-617(A, B)
+
+-- 0.000% of products: release; {orig A part}; A grown; B rearranged
+l5-170(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-521(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: front; B rearranged
+l5-171(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)
+⊑ plan rep-214(A, B)
+
+-- ===== L6 + number of products (199 classes)
+-- 48.635% of products: copy; {copy B whole}; A scanned: all; B unchanged; 1 product
+l6-1(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-18(A, B)
+
+-- 21.224% of products: copy; {copy B whole}; A unchanged; B unchanged; 1 product
+l6-2(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-0(A, B)
+
+-- 5.651% of products: release; {orig B part}; A unchanged; B rearranged; 1 product
+l6-3(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-375(A, B)
+
+-- 3.904% of products: copy; {copy B whole}; A scanned: front; B unchanged; 1 product
+l6-4(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-14(A, B)
+
+-- 3.451% of products: copy; {copy AB chimera}; A rearranged; B unchanged; 1 product
+l6-5(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-106(A, B)
+
+-- 3.253% of products: copy; {copy B whole}; A scanned: middle; B unchanged; 1 product
+l6-6(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-4(A, B)
+
+-- 2.388% of products: copy; {copy A whole}; A destroyed; B unchanged; 1 product
+l6-7(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-26(A, B)
+
+-- 2.154% of products: copy; {copy AB chimera}; A grown; B cut; 1 product
+l6-8(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-107(A, B)
+
+-- 1.865% of products: release; {orig B whole}; A scanned: front; B destroyed; 1 product
+l6-9(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-41(A, B)
+
+-- 1.737% of products: copy; {copy B whole}; A scanned: back; B unchanged; 1 product
+l6-10(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-11(A, B)
+
+-- 1.331% of products: copy; {copy AB chimera}; A rearranged; B cut; 1 product
+l6-11(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-108(A, B)
+
+-- 0.908% of products: release; {orig A whole}; A destroyed; B unchanged; 1 product
+l6-12(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-7(A, B)
+
+-- 0.515% of products: copy; {copy B part}; A scanned: all; B unchanged; 1 product
+l6-13(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-20(A, B)
+
+-- 0.443% of products: copy; {copy A whole}; A unchanged; B unchanged; 1 product
+l6-14(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-468(A, B)
+
+-- 0.385% of products: copy; {copy AB chimera}; A grown; B unchanged; 1 product
+l6-15(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-110(A, B)
+
+-- 0.319% of products: copy; {copy B part}; A unchanged; B unchanged; 1 product
+l6-16(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-1-a(A, B)
+
+-- 0.298% of products: release; {orig A part}; A rearranged; B unchanged; 1 product
+l6-17(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-437(A, B)
+
+-- 0.266% of products: copy; {copy A part}; A cut; B unchanged; 1 product
+l6-18(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-88-a(A, B)
+
+-- 0.166% of products: copy; {copy A whole, orig B part}; A unchanged; B cut; 2 products
+l6-19(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-466(A, B)
+
+-- 0.141% of products: copy; {copy AB chimera}; A cut; B unchanged; 1 product
+l6-20(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-209-a(A, B)
+
+-- 0.099% of products: release; {orig A part}; A cut; B unchanged; 1 product
+l6-21(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-6(A, B)
+
+-- 0.094% of products: release; {orig B whole}; A scanned: middle; B destroyed; 1 product
+l6-22(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-44-a(A, B)
+
+-- 0.087% of products: release; {orig B whole}; A unchanged; B destroyed; 1 product
+l6-23(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-40-a(A, B)
+
+-- 0.081% of products: copy; {copy A part}; A rearranged; B unchanged; 1 product
+l6-24(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-239(A, B)
+
+-- 0.057% of products: release; {orig A part}; A cut; B rearranged; 1 product
+l6-25(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-33(A, B)
+
+-- 0.055% of products: copy; {copy A whole}; A destroyed; B rearranged; 1 product
+l6-26(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-712(A, B)
+
+-- 0.055% of products: copy; {copy B part}; A scanned: middle; B unchanged; 1 product
+l6-27(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-39(A, B)
+
+-- 0.054% of products: copy; {copy B part}; A scanned: front; B unchanged; 1 product
+l6-28(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-65(A, B)
+
+-- 0.039% of products: copy; {copy B part}; A scanned: back; B unchanged; 1 product
+l6-29(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-21(A, B)
+
+-- 0.038% of products: release; {orig B whole}; A scanned: all; B destroyed; 1 product
+l6-30(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-48(A, B)
+
+-- 0.034% of products: copy; {copy B whole, orig A part}; A cut; B unchanged; 2 products
+l6-31(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-438(A, B)
+
+-- 0.029% of products: copy; {copy A part}; A unchanged; B unchanged; 1 product
+l6-32(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-404(A, B)
+
+-- 0.025% of products: copy; {copy B whole}; A scanned: all; B unchanged; 1 product | copy; {copy B whole}; A scanned: back; B unchanged; 1 product
+l6-33(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-215-a(A, B)
+
+-- 0.024% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 2 products
+l6-34(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-484-a(A, B)
+
+-- 0.024% of products: release; {orig A part}; A cut; B grown; 1 product
+l6-35(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-490(A, B)
+
+-- 0.020% of products: copy; {copy A whole}; A unchanged; B rearranged; 1 product
+l6-36(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-5(A, B)
+
+-- 0.017% of products: copy; {copy A part, copy B whole}; A cut; B unchanged; 2 products
+l6-37(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-235(A, B)
+
+-- 0.016% of products: copy; {copy A part}; A unchanged; B rearranged; 1 product
+l6-38(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-15(A, B)
+
+-- 0.014% of products: copy; {copy B part}; A rearranged; B unchanged; 1 product
+l6-39(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-36(A, B)
+
+-- 0.013% of products: copy; {copy B part}; A unchanged; B rearranged; 1 product
+l6-40(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-137(A, B)
+
+-- 0.012% of products: copy; {copy B part}; A grown; B unchanged; 1 product
+l6-41(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-103(A, B)
+
+-- 0.008% of products: copy; {copy A whole, orig B part}; A unchanged; B cut; 2 products | release; {orig B part}; A unchanged; B rearranged; 1 product
+l6-42(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-480-a(A, B)
+
+-- 0.007% of products: release; {orig B part}; A scanned: back; B cut; 1 product
+l6-43(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-347(A, B)
+
+-- 0.006% of products: release; {orig A whole}; A destroyed; B rearranged; 1 product
+l6-44(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-283(A, B)
+
+-- 0.006% of products: release; {orig B whole}; A scanned: back; B destroyed; 1 product
+l6-45(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-100-a(A, B)
+
+-- 0.005% of products: release; {orig B part}; A grown; B cut; 1 product
+l6-46(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-211(A, B)
+
+-- 0.004% of products: release; {orig A part}; A cut; B scanned; 1 product
+l6-47(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-337(A, B)
+
+-- 0.003% of products: copy; {copy AB chimera}; A destroyed; B unchanged; 1 product
+l6-48(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-668(A, B)
+
+-- 0.003% of products: copy; {copy AB chimera}; A cut; B grown; 1 product
+l6-49(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-809(A, B)
+
+-- 0.002% of products: copy; {copy A part, orig B part}; A unchanged; B cut; 2 products
+l6-50(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-474(A, B)
+
+-- 0.002% of products: copy; {copy A part}; A cut; B rearranged; 1 product
+l6-51(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-62(A, B)
+
+-- 0.002% of products: copy; {copy B whole}; A cut; B unchanged; 1 product
+l6-52(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-13(A, B)
+
+-- 0.002% of products: release; {orig B part}; A scanned: all; B cut; 1 product
+l6-53(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-336(A, B)
+
+-- 0.002% of products: copy; {copy AB chimera}; A cut; B rearranged; 1 product
+l6-54(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-545(A, B)
+
+-- 0.002% of products: copy; {copy B part}; A rearranged; B rearranged; 1 product
+l6-55(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-542(A, B)
+
+-- 0.002% of products: release; {orig B part}; A rearranged; B cut; 1 product
+l6-56(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-339(A, B)
+
+-- 0.001% of products: release; {orig B part}; A scanned: middle; B rearranged; 1 product
+l6-57(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-380-a(A, B)
+
+-- 0.001% of products: copy; {copy A part}; A cut; B unchanged; 1 product | release; {orig A part}; A cut; B rearranged; 1 product
+l6-58(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-342-a(A, B)
+
+-- 0.001% of products: copy; {copy B whole}; A scanned: back; B rearranged; 1 product
+l6-59(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-807(A, B)
+
+-- 0.001% of products: copy; {copy B part}; A cut; B rearranged; 1 product
+l6-60(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-548(A, B)
+
+-- 0.001% of products: release; {orig B whole}; A rearranged; B destroyed; 1 product
+l6-61(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-146(A, B)
+
+-- 0.001% of products: release; {orig A part, orig B part}; A cut; B rearranged; 2 products
+l6-62(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-487(A, B)
+
+-- 0.001% of products: copy; {copy B part}; A grown; B rearranged; 1 product
+l6-63(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-550(A, B)
+
+-- 0.001% of products: copy; {copy B part}; A scanned: back; B rearranged; 1 product
+l6-64(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-811(A, B)
+
+-- 0.001% of products: copy; {copy B part}; A unchanged; B grown; 1 product
+l6-65(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-541(A, B)
+
+-- 0.001% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 3 products
+l6-66(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ three-products(A ⋗ B)
+⊑ plan rep-410(A, B)
+
+-- 0.001% of products: copy; {copy AB chimera, orig A part}; A destroyed; B unchanged; 2 products
+l6-67(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-464(A, B)
+
+-- 0.001% of products: copy; {copy A whole, copy B whole}; A unchanged; B unchanged; 2 products
+l6-68(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-301(A, B)
+
+-- 0.001% of products: copy; {copy AB chimera}; A unchanged; B rearranged; 1 product
+l6-69(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-56(A, B)
+
+-- 0.001% of products: release; {orig B part}; A scanned: back; B cut; 1 product | release; {orig B part}; A unchanged; B rearranged; 1 product
+l6-70(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-481-a(A, B)
+
+-- 0.001% of products: copy; {copy A whole}; A cut; B rearranged; 1 product
+l6-71(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-54(A, B)
+
+-- 0.001% of products: release; {orig B part}; A unchanged; B cut; 1 product
+l6-72(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-530(A, B)
+
+-- 0.001% of products: release; {orig A part, orig B part}; A cut; B cut; 2 products
+l6-73(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-513(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: back; B unchanged; 1 product
+l6-74(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-733-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig B part}; A unchanged; B cut; 2 products
+l6-75(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-497(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A unchanged; B grown; 1 product
+l6-76(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-504(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A cut; B rearranged; 2 products | release; {orig B part}; A unchanged; B rearranged; 1 product
+l6-77(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-505-a(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A destroyed; B rearranged; 1 product | copy; {copy A whole}; A destroyed; B unchanged; 1 product
+l6-78(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-714-a(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B whole}; A rearranged; B destroyed; 2 products
+l6-79(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-444(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: back; B grown; 1 product
+l6-80(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-810(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B cut; 2 products | release; {orig B part}; A unchanged; B rearranged; 1 product
+l6-81(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-478-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: all; B unchanged; 1 product
+l6-82(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-731(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A unchanged; B unchanged; 1 product
+l6-83(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-462(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: back; B grown; 1 product
+l6-84(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-806(A, B)
+
+-- 0.000% of products: release; {orig B part}; A scanned: middle; B cut; 1 product
+l6-85(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-43(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A cut; B unchanged; 1 product
+l6-86(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-808(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: middle; B unchanged; 1 product | copy; {copy B whole}; A unchanged; B unchanged; 1 product
+l6-87(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-104-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A scanned: middle; B unchanged; 1 product
+l6-88(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-328(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig B part}; A scanned: all; B cut; 2 products
+l6-89(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-655(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: all; B unchanged; 1 product | copy; {copy B part}; A scanned: back; B unchanged; 1 product
+l6-90(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-223-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 2 products | release; {orig B part}; A unchanged; B rearranged; 1 product
+l6-91(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-500-a(A, B)
+
+-- 0.000% of products: release; {orig A part}; A rearranged; B grown; 1 product
+l6-92(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-202-a(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A grown; B destroyed; 1 product
+l6-93(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-446(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A unchanged; B unchanged; 53 products
+l6-94(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-454-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 4 products
+l6-95(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-412(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A scanned: all; B rearranged; 2 products
+l6-96(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-758(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A unchanged; B cut; 1 product
+l6-97(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-492(A, B)
+
+-- 0.000% of products: release; {orig A part}; A rearranged; B rearranged; 1 product
+l6-98(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-201(A, B)
+
+-- 0.000% of products: release; {orig B part}; A grown; B rearranged; 1 product
+l6-99(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-754(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A grown; B cut; 2 products
+l6-100(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-796(A, B)
+
+-- 0.000% of products: release; {orig A part}; A cut; B unchanged; 1 product | release; {orig B part}; A unchanged; B rearranged; 1 product
+l6-101(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-482-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A unchanged; B unchanged; 2 products
+l6-102(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-496(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: back; B destroyed; 1 product
+l6-103(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-761-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B cut; 2 products | release; {orig B part}; A scanned: back; B cut; 1 product
+l6-104(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-476-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A scanned: middle; B rearranged; 2 products
+l6-105(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-418(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig B whole}; A scanned: all; B destroyed; 2 products
+l6-106(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-47(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A cut; B grown; 1 product
+l6-107(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-162(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: all; B unchanged; 2 products
+l6-108(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-262(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A scanned: back; B destroyed; 1 product | release; {orig B whole}; A unchanged; B destroyed; 1 product
+l6-109(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-486-a(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: back; B cut; 1 product
+l6-110(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-757-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A unchanged; B unchanged; 51 products
+l6-111(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-456(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: back; B rearranged; 1 product
+l6-112(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-735-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part, orig A part}; A rearranged; B unchanged; 53 products
+l6-113(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-452(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A rearranged; B rearranged; 1 product
+l6-114(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-608-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A rearranged; B rearranged; 1 product
+l6-115(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-154-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B cut; 1052 products
+l6-116(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+  -- no traceable representative: no plan link
+
+-- 0.000% of products: copy; {copy A part}; A scanned: all; B unchanged; 1 product
+l6-117(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-424(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A grown; B unchanged; 52 products
+l6-118(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-451(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A rearranged; B destroyed; 1 product
+l6-119(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-766-a(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A grown; B unchanged; 1 product
+l6-120(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-776(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A scanned: front; B unchanged; 1 product
+l6-121(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-433(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig A part}; A rearranged; B unchanged; 2 products
+l6-122(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-197(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 48 products
+l6-123(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-394-a(A, B)
+
+-- 0.000% of products: copy; {copy A whole, orig A part}; A cut; B unchanged; 2 products
+l6-124(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-850(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A unchanged; B scanned; 1 product
+l6-125(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-554(A, B)
+
+-- 0.000% of products: copy; {copy A whole, orig B part}; A unchanged; B rearranged; 2 products
+l6-126(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-510(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A rearranged; B destroyed; 1 product
+l6-127(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-578(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: middle; B unchanged; 1 product
+l6-128(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-702-a(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A rearranged; B grown; 1 product
+l6-129(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-563(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A grown; B destroyed; 1 product
+l6-130(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-575(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A rearranged; B rearranged; 2 products
+l6-131(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-421(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B grown; 1 product
+l6-132(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-818(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A rearranged; B unchanged; 2 products
+l6-133(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-240(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: all; B unchanged; 27 products
+l6-134(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-360(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy AB chimera}; A destroyed; B unchanged; 2 products
+l6-135(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-772(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A rearranged; B unchanged; 1 product
+l6-136(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-824(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part, orig A part}; A rearranged; B unchanged; 51 products
+l6-137(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-460(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A scanned: all; B cut; 2 products
+l6-138(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-654(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A scanned: all; B destroyed; 1 product
+l6-139(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-747(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig B part}; A unchanged; B rearranged; 2 products
+l6-140(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-411-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 46 products
+l6-141(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-399-a(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B rearranged; 1 product
+l6-142(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-819(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A rearranged; B cut; 2 products | release; {orig B part}; A unchanged; B rearranged; 1 product
+l6-143(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-467-a(A, B)
+
+-- 0.000% of products: copy; {copy B part, orig B part}; A rearranged; B cut; 3 products
+l6-144(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ three-products(A ⋗ B)
+⊑ plan rep-791(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A rearranged; B grown; 1 product
+l6-145(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-571(A, B)
+
+-- 0.000% of products: copy; {copy B whole, orig A part}; A rearranged; B unchanged; 2 products
+l6-146(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-457(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part}; A scanned: front; B unchanged; 53 products
+l6-147(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-455(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 29 products
+l6-148(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-388-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A grown; B unchanged; 1 product
+l6-149(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-586(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A scanned: all; B destroyed; 1 product | release; {orig B whole}; A scanned: back; B destroyed; 1 product
+l6-150(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-723-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: front; B unchanged; 1 product
+l6-151(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-800(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 63 products
+l6-152(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-396-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 34 products
+l6-153(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-386-a(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: back; B unchanged; 2 products
+l6-154(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-653(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: all; B rearranged; 1 product
+l6-155(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-683(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A unchanged; B destroyed; 1 product
+l6-156(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-835(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 357 products
+l6-157(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+  -- no traceable representative: no plan link
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 2 products | copy; {copy A whole, orig B part}; A unchanged; B cut; 2 products
+l6-158(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B))
+⊑ plan rep-501-a(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A grown; B grown; 1 product
+l6-159(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-grown(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-579(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: all; B unchanged; 1 product | copy; {copy AB chimera}; A scanned: back; B unchanged; 1 product
+l6-160(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-738-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A destroyed; B unchanged; 1 product
+l6-161(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-335(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A unchanged; B destroyed; 1 product
+l6-162(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-465-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig B part}; A grown; B cut; 2 products
+l6-163(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-196(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part, orig A part}; A rearranged; B unchanged; 49 products
+l6-164(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-469(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B scanned; 1 product
+l6-165(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-682(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: front; B destroyed; 1 product
+l6-166(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-718(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig A part}; A cut; B rearranged; 2 products
+l6-167(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-619(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 36 products
+l6-168(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-390-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, copy B part, orig A part}; A cut; B unchanged; 52 products
+l6-169(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-461(A, B)
+
+-- 0.000% of products: release; {orig A part, orig B part}; A rearranged; B cut; 2 products
+l6-170(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-472(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, orig A part}; A rearranged; B cut; 2 products
+l6-171(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-198(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 28 products
+l6-172(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-385-a(A, B)
+
+-- 0.000% of products: release; {orig B part}; A scanned: back; B rearranged; 1 product
+l6-173(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-516-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A cut; B rearranged; 1 product | copy; {copy A part}; A cut; B unchanged; 1 product
+l6-174(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-cut(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-744-a(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera, copy B part}; A unchanged; B unchanged; 2 products
+l6-175(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-chimera(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-592(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A unchanged; B scanned; 1 product
+l6-176(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-143-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 513 products
+l6-177(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+  -- no traceable representative: no plan link
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 624 products | copy; {copy A part, orig B part}; A unchanged; B rearranged; 625 products
+l6-178(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B))
+  -- no traceable representative: no plan link
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 526 products
+l6-179(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+  -- no traceable representative: no plan link
+
+-- 0.000% of products: release; {orig B part}; A scanned: front; B rearranged; 1 product | release; {orig B part}; A unchanged; B rearranged; 1 product
+l6-180(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-515-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B whole}; A rearranged; B destroyed; 2 products
+l6-181(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-whole-b(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ two-products(A ⋗ B)
+⊑ plan rep-771(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: front; B unchanged; 1 product | copy; {copy B whole}; A unchanged; B unchanged; 1 product
+l6-182(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-296-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B cut; 3 products
+l6-183(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ three-products(A ⋗ B)
+⊑ plan rep-517(A, B)
+
+-- 0.000% of products: release; {orig B whole}; A scanned: all; B destroyed; 1 product | release; {orig B whole}; A scanned: middle; B destroyed; 1 product
+l6-184(A ⋗ B) ≜
+  (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-234-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 30 products
+l6-185(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-381-a(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A rearranged; B cut; 1 product
+l6-186(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-612-a(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B unchanged; 1 product | copy; {copy B whole}; A scanned: middle; B unchanged; 1 product
+l6-187(A ⋗ B) ≜
+  (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)) ∨ (copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B))
+⊑ plan rep-848-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 56 products
+l6-188(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-382(A, B)
+
+-- 0.000% of products: copy; {copy A whole}; A unchanged; B cut; 1 product
+l6-189(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-479(A, B)
+
+-- 0.000% of products: copy; {copy A part}; A grown; B rearranged; 1 product
+l6-190(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-658(A, B)
+
+-- 0.000% of products: copy; {copy AB chimera}; A scanned: middle; B destroyed; 1 product
+l6-191(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-737(A, B)
+
+-- 0.000% of products: release; {orig B part}; A scanned: front; B cut; 1 product
+l6-192(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-845(A, B)
+
+-- 0.000% of products: copy; {copy B whole}; A scanned: all; B destroyed; 1 product
+l6-193(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-617(A, B)
+
+-- 0.000% of products: release; {orig A part}; A grown; B rearranged; 1 product
+l6-194(A ⋗ B) ≜
+  release-out(A ⋗ B) ∧ part-a(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-521(A, B)
+
+-- 0.000% of products: copy; {copy B part}; A scanned: front; B rearranged; 1 product
+l6-195(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)
+⊑ plan rep-214(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 67 products
+l6-196(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-389(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 23 products
+l6-197(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-395(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 39 products
+l6-198(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-398-a(A, B)
+
+-- 0.000% of products: copy; {copy A part, orig B part}; A unchanged; B rearranged; 31 products
+l6-199(A ⋗ B) ≜
+  copy-out(A ⋗ B) ∧ has-part-a(A ⋗ B) ∧ has-part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ four-or-more-products(A ⋗ B)
+⊑ plan rep-400(A, B)

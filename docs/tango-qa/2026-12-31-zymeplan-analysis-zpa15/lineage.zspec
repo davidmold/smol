@@ -1,0 +1,36 @@
+-- ZPA Step 15 (exploratory): two lineages of M3 written as ZymeSpec refinement chains, one stage per level.
+-- Vocabulary: zpa15_vocab.txt; plans: plans.zplan. Checked by zpa15_page.py with zymespec_ide4.
+
+-- The biggest class at every level (48.6% of products): a self-scanning copy-off of B.
+replicase-lineage(A ⋗ B) ≜
+  binds(A ⋗ B)                                  -- L1
+⊑
+  copy-out(A ⋗ B)   -- L2 copy or release
+⊑
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B)   -- L3 what is copied
+⊑
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)   -- L4 how A is changed (a scan is invisible here)
+⊑
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)   -- L5 fate of B
+⊑
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)   -- L6 number of products
+⊑
+  A ⋗ B → [A, B, B]   -- property signature A ⋗ B → A¹ , B , B¹, as values
+⊑ plan rep-18(A, B)        -- full signature and actions: the traced plan
+
+-- The biggest release class at L6 (5.65% of products).
+release-lineage(A ⋗ B) ≜
+  binds(A ⋗ B)                                  -- L1
+⊑
+  release-out(A ⋗ B)   -- L2 copy or release
+⊑
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B)   -- L3 what is copied
+⊑
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)   -- L4 how A is changed (a scan is invisible here)
+⊑
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)   -- L5 fate of B
+⊑
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)   -- L6 number of products
+⊑
+  A_1+A_2 ⋗ B_1+B_2 → [A_1+A_2, B_1+A_2, B_2] where A_1, A_2, B_1, B_2 ≠ ⊥   -- property signature A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂, as values
+⊑ plan rep-375(A, B)        -- full signature and actions: the traced plan

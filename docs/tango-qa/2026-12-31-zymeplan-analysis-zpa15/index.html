@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPA Step 15: the M3 pooling levels in ZymeSpec and ZymePlan</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ table.r td, table.r th { border-top: 1px solid #8884; padding: 3px 10px 3px 0; text-align: left; font-size: 0.84rem; vertical-align: top; }
+ pre { font-size: 0.8rem; white-space: pre-wrap; } .bad { color: #b04040; } .ok { color: #2f7d4f; }
+ details { margin: 0.4rem 0; } summary { cursor: pointer; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 15: the M3 pooling levels in ZymeSpec and ZymePlan</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 31 Dec 2026, 20:17 UTC. <b>Status: exploratory.</b>
+This is descriptive work on the orig 2222 runs (t2b1). No confirmatory contrast (C1–C4) is involved.</p><h2>Prompt</h2>
+<blockquote>Susan Stepney: ZPA step 15 -- focus on M3 pooling
+for each M3 pooling level
+1. Give a ZymeSpec of what the classes at that level covers
+2. Give ZymePlans of the classes
+3. Give a few diverse examples of signatures at that level</blockquote>
+<h2>Files</h2><ul>
+<li><a href="classes.zspec">classes.zspec</a>: a ZymeSpec definition for every class of L1–L6 (512 classes), each linked to its
+representative plan. It uses the vocabulary <a href="zpa15_vocab.txt">zpa15_vocab.txt</a>, which has one property per value of each
+distinction.</li>
+<li><a href="lineage.zspec">lineage.zspec</a>: two lineages written as refinement chains, one stage per level.</li>
+<li><a href="plans.zplan">plans.zplan</a>: every representative's traced ZymePlan plan (1,118 plans, in the Book's syntax).</li>
+<li><a href="classes.tsv">classes.tsv</a>: every class at every level (L1 to the full signature). It gives the share of products,
+the members, the ZymeSpec name and check, the plan, and the representative pair (sequences, run, product count).</li>
+<li>Scripts: <a href="zpa15_reps.py">zpa15_reps.py</a> (the representative pairs), <a href="zpa15_classes.py">zpa15_classes.py</a>
+(the classes and traced plans), <a href="zpa15_specs.py">zpa15_specs.py</a> (the ZymeSpec definitions and their checks), and
+<a href="zpa15_page.py">zpa15_page.py</a>. The M3 levels are <a href="../2026-12-31-zymeplan-analysis-zpa14/zpa14_m3.py">zpa14_m3.py</a>
+from <a href="../2026-12-31-zymeplan-analysis-zpa14/">ZPA Step 14</a>. The scripts need <code>data/zpa9_invitro.pkl</code> and
+<code>data/zpa5/orig_*.tsv</code> in <code>analyses/</code> of the tango-claude project. Those are not published (715 MB).</li></ul>
+<section><h2>How this was done</h2><ul>
+<li><b>Classes.</b> I used the ZPA 14 product counts of the orig 2222 runs (all 1,170,934 triples with an in vivo product).
+Each class at each level gets its share of the products and its members.</li>
+<li><b>Representative.</b> A class's representative is its member with the most products, and that member's (strand 1, strand 2)
+pair with the most products. The pair is re-run in vitro and traced into a ZymePlan plan (zpa9_plans: specification, design =
+full signature, actions, lowered final stage). A joined class (" | ") gets one plan per initiation.
+<ul>
+<li>Every representative reproduces its class's property signature (1,118 of 1,118 plans).</li>
+<li>1075 plans check clean in zymeplan_zp15. In 43, the lowering left a
+magic move, or (2 plans) the copy reads where it writes.</li>
+<li>6 pairs were too slow or could not be traced. Each of those classes uses its next pair instead.</li>
+</ul></li>
+<li><b>ZymeSpec.</b> A class at level n is the conjunction of one vocabulary property per distinction made so far, and a joined
+class is a disjunction. Each definition ends in a link to its representative's plan. The checker (zymespec_ide4) checks that the
+formula can hold, and that the plan's specification satisfies it.</li>
+</ul></section>
+<section><h2>What ZymeSpec can and cannot say about M3</h2>
+<p>ZymeSpec has value semantics. A copy of B is the value B, and a scan (an identity copy) leaves a strand's value unchanged.
+Two of M3's distinctions concern where material came from, so they are about the copy paths that ZymePlan has and ZymeSpec does
+not:</p><ul>
+<li><b>L2, copy or release</b>, also read at L3 as "copy X" or "orig X". The nearest ZymeSpec property is <i>synth</i> (the total
+length grows), as in the Step 9 definitions repl2-copy and repl2-release.
+ <ul>
+ <li>On the representatives, weighted by products, copies are synth 97% of the time. Releases are not synth only 34% of the time:
+ most releases also write a copy onto a reactant, so the total grows even though every product is original material. An example is
+ A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂.</li>
+ <li>Unweighted counts over the representative reactions: {&quot;copy synth=False&quot;: 124, &quot;copy synth=True&quot;: 713, &quot;release synth=False&quot;: 145, &quot;release synth=True&quot;: 136}.</li>
+ <li>A copy can also keep the total length when it overwrites. For example, A ⋗ B → ⊥ , B , A¹ copies A over itself and
+ releases the copy. And when the plan leaves the subunit lengths open, synth is undetermined.</li>
+ <li>So the vocabulary does not use synth. <code>copy-out</code> and <code>release-out</code> are both <code>product(A ⋗ B)</code>,
+ and the linked plan carries the difference in its copy paths.</li>
+ </ul></li>
+<li><b>L4, the scan extent.</b> "A unchanged" and A scanned (all, front, back, middle) are one ZymeSpec property, <code>a-kept</code>
+(A′ = A). They are told apart only in the linked plan, by which subunits carry a copy path (A¹, A₁¹+A₂, …).</li>
+<li><b>The fates and product kinds</b> are written with strand structure in their commonest shapes. For example, <code>a-grown</code>
+is A ⋗ B₁+B₂ → [A+B₁, B′] + L. A class whose representative has another shape fails its link check. Those cases are counted below,
+and listed in classes.tsv.</li>
+<li>Above L6 (property and full signature) ZymeSpec adds nothing. The value form of a property signature is its first and last
+schema with the copy paths erased: A ⋗ B → A¹ , B , B¹ becomes A ⋗ B → [A, B, B]. A full signature's extra schemas are
+intermediate states, which ZymeSpec does not have. These two levels are ZymePlan only.</li></ul>
+<p><b>Check results</b>, as classes whose ZymeSpec definition and link both check (and the share of products in classes that do not):</p><ul>
+<li>L1: 1 of 1 check (0.0000% of products in classes that do not)</li>
+<li>L2: 3 of 3 check (0.0000% of products in classes that do not)</li>
+<li>L3: 33 of 33 check (0.0000% of products in classes that do not)</li>
+<li>L4: 101 of 105 check (0.0029% of products in classes that do not)</li>
+<li>L5: 141 of 171 check (0.05% of products in classes that do not)</li>
+<li>L6: 137 of 199 check (0.06% of products in classes that do not)</li>
+</ul>
+<p><b>The lineages as refinement chains</b> (<a href="lineage.zspec">lineage.zspec</a>; checked: replicase-lineage: stages ok, ok, ok, ok, ok, ok, ok, ok; release-lineage: stages ok, ok, ok, ok, ok, ok, ok, ok).</p><pre>-- ZPA Step 15 (exploratory): two lineages of M3 written as ZymeSpec refinement chains, one stage per level.
+-- Vocabulary: zpa15_vocab.txt; plans: plans.zplan. Checked by zpa15_page.py with zymespec_ide4.
+
+-- The biggest class at every level (48.6% of products): a self-scanning copy-off of B.
+replicase-lineage(A ⋗ B) ≜
+  binds(A ⋗ B)                                  -- L1
+⊑
+  copy-out(A ⋗ B)   -- L2 copy or release
+⊑
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B)   -- L3 what is copied
+⊑
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)   -- L4 how A is changed (a scan is invisible here)
+⊑
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)   -- L5 fate of B
+⊑
+  copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)   -- L6 number of products
+⊑
+  A ⋗ B → [A, B, B]   -- property signature A ⋗ B → A¹ , B , B¹, as values
+⊑ plan rep-18(A, B)        -- full signature and actions: the traced plan
+
+-- The biggest release class at L6 (5.65% of products).
+release-lineage(A ⋗ B) ≜
+  binds(A ⋗ B)                                  -- L1
+⊑
+  release-out(A ⋗ B)   -- L2 copy or release
+⊑
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B)   -- L3 what is copied
+⊑
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)   -- L4 how A is changed (a scan is invisible here)
+⊑
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)   -- L5 fate of B
+⊑
+  release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)   -- L6 number of products
+⊑
+  A_1+A_2 ⋗ B_1+B_2 → [A_1+A_2, B_1+A_2, B_2] where A_1, A_2, B_1, B_2 ≠ ⊥   -- property signature A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂, as values
+⊑ plan rep-375(A, B)        -- full signature and actions: the traced plan
+</pre></section>
+<section><h2>L1: binds (1 class)</h2>
+<p><b>Adds:</b> nothing: every reaction in these data binds and makes a product.</p>
+<h3>1. ZymeSpec</h3>
+<table class='r'><tr><th>share</th><th>class</th><th>ZymeSpec</th><th>check</th></tr>
+<tr><td>100.00%</td><td>binds</td><td><code>l1-1(A ⋗ B) ≜ binds(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+</table><p>0 more classes in <a href='classes.tsv'>classes.tsv</a> and <a href='classes.zspec'>classes.zspec</a>.</p>
+<h3>2. ZymePlans</h3><p>Representatives of the biggest classes whose plan is not shown earlier on this page. Every class's plan is in <a href='plans.zplan'>plans.zplan</a> (the plan name is in classes.tsv).</p>
+<details open><summary><b>rep-18</b> for binds (100.00%): A ⋗ B → A¹ , B , B¹, initiated by A; checks clean</summary><p>Strand 1 <code>$=?&gt;$VB^BC$=?&gt;$B%O</code>, strand 2 <code>$=?&gt;$VB^BC$=?&gt;$B%O</code> (run W1_20, 1,259,319 products)</p><pre>rep-18(A ⋗ B) ≜
+  { A , B }
+  { A^1 , B , B^1 }
+⊑ { A , B }
+  { A^1 , B }
+  { A^1+B^1 , B }
+  { A^1 , B , B^1 }
+⊑ { A , B }
+  W -&gt; A.start ; R -&gt; A.start ; copy to A.end
+  { A^1 , B }
+  W -&gt; A^1.end ; R -&gt; B.start ; copy to B.end
+  { A^1+B^1 , B }
+  F -&gt; B^1.start ; cleave
+  { A^1 , B , B^1 }
+⊑ { A , B }
+  F -&gt; A.start
+  W -&gt; F
+  F -&gt; A.start
+  R -&gt; F
+  copy to A.end
+  { A^1 , B }
+  F -&gt; A^1.end
+  W -&gt; F
+  toggle F
+  F -&gt; B.start
+  R -&gt; F
+  copy to B.end
+  { A^1+B^1 , B }
+  toggle F
+  F -&gt; B^1.start
+  cleave
+  { A^1 , B , B^1 }
+</pre></details>
+<h3>3. Examples</h3>
+<ul>
+<li>copy; {copy B whole} (78.78%)<br><code>A ⋗ B → A¹ , B , B¹</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹ , B , B¹</small></li>
+<li>copy; {copy AB chimera} (7.47%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+B₁¹ , B₁+B₂ ; A₁+B₁¹ , B₁+B₂+A₁¹+B₁^{1,1} ; A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}</small></li>
+<li>release; {orig B part} (5.67%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂ , B₁+A₂¹ , B₂</small></li>
+<li>copy; {copy A whole} (2.91%)<br><code>A₁+A₂ ⋗ B → ⊥ , B , A₁¹+A₂</code><br><small>full: A₁+A₂ , B ; A₁¹+A₂ , B ; ⊥ , B , A₁¹+A₂</small></li>
+</ul></section>
+<section><h2>L2: copy or release (3 classes)</h2>
+<p><b>Adds:</b> whether any product holds copied material (copy) or only original material (release).</p>
+<h3>1. ZymeSpec</h3>
+<table class='r'><tr><th>share</th><th>class</th><th>ZymeSpec</th><th>check</th></tr>
+<tr><td>90.83%</td><td>copy</td><td><code>l2-1(A ⋗ B) ≜ copy-out(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>9.16%</td><td>release</td><td><code>l2-2(A ⋗ B) ≜ release-out(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>0.0097%</td><td>copy | release</td><td><code>l2-3(A ⋗ B) ≜ (copy-out(A ⋗ B)) ∨ (release-out(A ⋗ B))</code></td><td><span class='ok'>ok</span></td></tr>
+</table><p>0 more classes in <a href='classes.tsv'>classes.tsv</a> and <a href='classes.zspec'>classes.zspec</a>.</p>
+<h3>2. ZymePlans</h3><p>Representatives of the biggest classes whose plan is not shown earlier on this page. Every class's plan is in <a href='plans.zplan'>plans.zplan</a> (the plan name is in classes.tsv).</p>
+<details open><summary><b>rep-375</b> for release (9.16%): A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂, initiated by A; checks clean</summary><p>Strand 1 <code>CT$OP^$B%&gt;C$=?&gt;GCQDO</code>, strand 2 <code>CT$OP^$B%&gt;C$=?&gt;GCQDO</code> (run W1_13, 83,131 products)</p><pre>rep-375(A ⋗ B) ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑ { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1 , B_2 }
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑ { A_1+A_2 , B_1+B_2 }
+  F -&gt; B_2.start ; cleave
+  { A_1+A_2 , B_1 , B_2 }
+  W -&gt; B_1.end ; R -&gt; A_2.start ; copy to A_2.end
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑ { A_1+A_2 , B_1+B_2 }
+  toggle F
+  F -&gt; B_2.start
+  cleave
+  { A_1+A_2 , B_1 , B_2 }
+  F -&gt; B_1.end
+  W -&gt; F
+  toggle F
+  F -&gt; A_2.start
+  R -&gt; F
+  copy to A_2.end
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+</pre></details>
+<details><summary><b>rep-480-a</b> for copy | release (0.0097%): A ⋗ B₁+B₂ → A , B₁ , B₂ , A¹, initiated by A; checks clean</summary><p>Strand 1 <code>ED?UBP^$B%&gt;C$==?&gt;GCQORQ?$OED?UBP^$B%&gt;C$==?&gt;GCQO</code>, strand 2 <code>RQ?$ORQ?$OED?UBP^$B%&gt;C$==?&gt;GCQO</code> (run W1_13, 4,505 products)</p><pre>rep-480-a(A ⋗ B) ≜
+  { A , B_1+B_2 }
+  { A , B_1 , B_2 , A^1 }
+⊑ { A , B_1+B_2 }
+  { A , B_1 , B_2 }
+  { A , B_1+A^1 , B_2 }
+  { A , B_1 , B_2 , A^1 }
+⊑ { A , B_1+B_2 }
+  F -&gt; B_2.start ; cleave
+  { A , B_1 , B_2 }
+  W -&gt; B_1.end ; R -&gt; A.start ; copy to A.end
+  { A , B_1+A^1 , B_2 }
+  F -&gt; A^1.start ; cleave
+  { A , B_1 , B_2 , A^1 }
+⊑ { A , B_1+B_2 }
+  toggle F
+  F -&gt; B_2.start
+  cleave
+  { A , B_1 , B_2 }
+  F -&gt; B_1.end
+  W -&gt; F
+  toggle F
+  F -&gt; A.start
+  R -&gt; F
+  copy to A.end
+  { A , B_1+A^1 , B_2 }
+  toggle F
+  F -&gt; A^1.start
+  cleave
+  { A , B_1 , B_2 , A^1 }
+</pre></details>
+<details><summary><b>rep-480-b</b> for copy | release (0.0097%): A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂, initiated by B; checks clean</summary><p>Strand 1 <code>ED?UBP^$B%&gt;C$==?&gt;GCQORQ?$OED?UBP^$B%&gt;C$==?&gt;GCQO</code>, strand 2 <code>RQ?$ORQ?$OED?UBP^$B%&gt;C$==?&gt;GCQO</code> (run W1_13, 4,505 products)</p><pre>rep-480-b(A ⋗ B) ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑ { A_1+A_2 , B_1+B_2 }
+  { A_1+A_2 , B_1 , B_2 }
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑ { A_1+A_2 , B_1+B_2 }
+  F -&gt; B_2.start ; cleave
+  { A_1+A_2 , B_1 , B_2 }
+  W -&gt; B_1.end ; R -&gt; A_2.start ; copy to A_2.end
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+⊑ { A_1+A_2 , B_1+B_2 }
+  toggle F
+  F -&gt; B_2.start
+  cleave
+  { A_1+A_2 , B_1 , B_2 }
+  F -&gt; B_1.end
+  W -&gt; F
+  toggle F
+  F -&gt; A_2.start
+  R -&gt; F
+  copy to A_2.end
+  { A_1+A_2 , B_1+A_2^1 , B_2 }
+</pre></details>
+<h3>3. Examples</h3>
+<ul>
+<li>copy (90.83%)<br><code>A ⋗ B → A¹ , B , B¹</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹ , B , B¹</small></li>
+<li>release (9.16%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂ , B₁+A₂¹ , B₂</small></li>
+<li>copy | release (0.0097%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂ | A ⋗ B₁+B₂ → A , B₁ , B₂ , A¹</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂ , B₁+A₂¹ , B₂ | A , B₁+B₂ ; A , B₁ , B₂ ; A , B₁+A¹ , B₂ ; A , B₁ , B₂ , A¹</small></li>
+</ul></section>
+<section><h2>L3: + what is copied or released (33 classes)</h2>
+<p><b>Adds:</b> the kinds of product: copy or original; from A, B or both (a chimera); a whole strand or a part.</p>
+<h3>1. ZymeSpec</h3>
+<table class='r'><tr><th>share</th><th>class</th><th>ZymeSpec</th><th>check</th></tr>
+<tr><td>78.78%</td><td>copy; {copy B whole}</td><td><code>l3-1(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>7.47%</td><td>copy; {copy AB chimera}</td><td><code>l3-2(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ chimeric(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>5.67%</td><td>release; {orig B part}</td><td><code>l3-3(A ⋗ B) ≜ release-out(A ⋗ B) ∧ part-b(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>2.91%</td><td>copy; {copy A whole}</td><td><code>l3-4(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>2.09%</td><td>release; {orig B whole}</td><td><code>l3-5(A ⋗ B) ≜ release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>1.03%</td><td>copy; {copy B part}</td><td><code>l3-6(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ part-b(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>0.91%</td><td>release; {orig A whole}</td><td><code>l3-7(A ⋗ B) ≜ release-out(A ⋗ B) ∧ all-whole-a(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>0.48%</td><td>release; {orig A part}</td><td><code>l3-8(A ⋗ B) ≜ release-out(A ⋗ B) ∧ part-a(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>0.40%</td><td>copy; {copy A part}</td><td><code>l3-9(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ part-a(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>0.17%</td><td>copy; {copy A whole, orig B part}</td><td><code>l3-10(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ has-whole-a(A ⋗ B) ∧ has-part-b(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+</table><p>23 more classes in <a href='classes.tsv'>classes.tsv</a> and <a href='classes.zspec'>classes.zspec</a>.</p>
+<h3>2. ZymePlans</h3><p>Representatives of the biggest classes whose plan is not shown earlier on this page. Every class's plan is in <a href='plans.zplan'>plans.zplan</a> (the plan name is in classes.tsv).</p>
+<details open><summary><b>rep-106</b> for copy; {copy AB chimera} (7.47%): A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}, initiated by A; checks clean</summary><p>Strand 1 <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y&gt;</code>, strand 2 <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y</code> (run W1_14, 583,724 products)</p><pre>rep-106(A ⋗ B) ≜
+  { A_1+A_2 , B_1+B_2 }
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+⊑ { A_1+A_2 , B_1+B_2 }
+  { A_1+B_1^1 , B_1+B_2 }
+  { A_1+B_1^1 , B_1+B_2+A_1^1+B_1^{1,1} }
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+⊑ { A_1+A_2 , B_1+B_2 }
+  W -&gt; A_2.start ; R -&gt; B_1.start ; copy to B_1.end
+  { A_1+B_1^1 , B_1+B_2 }
+  W -&gt; B_2.end ; R -&gt; A_1.start ; copy to B_1^1.end
+  { A_1+B_1^1 , B_1+B_2+A_1^1+B_1^{1,1} }
+  F -&gt; A_1^1.start ; cleave
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+⊑ { A_1+A_2 , B_1+B_2 }
+  F -&gt; A_2.start
+  W -&gt; F
+  toggle F
+  F -&gt; B_1.start
+  R -&gt; F
+  copy to B_1.end
+  { A_1+B_1^1 , B_1+B_2 }
+  F -&gt; B_2.end
+  W -&gt; F
+  toggle F
+  F -&gt; A_1.start
+  R -&gt; F
+  copy to B_1^1.end
+  { A_1+B_1^1 , B_1+B_2+A_1^1+B_1^{1,1} }
+  toggle F
+  F -&gt; A_1^1.start
+  cleave
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+</pre></details>
+<details><summary><b>rep-26</b> for copy; {copy A whole} (2.91%): A₁+A₂ ⋗ B → ⊥ , B , A₁¹+A₂, initiated by A; checks clean</summary><p>Strand 1 <code>$=?RDDBU%N$O</code>, strand 2 <code>$=?RDDBU%N$O</code> (run W3_15, 1,164,837 products)</p><pre>rep-26(A ⋗ B) ≜
+  { A_1+A_2 , B }
+  { ⊥ , B , A_1^1+A_2 }
+⊑ { A_1+A_2 , B }
+  { A_1^1+A_2 , B }
+  { ⊥ , B , A_1^1+A_2 }
+⊑ { A_1+A_2 , B }
+  W -&gt; A_1.start ; R -&gt; A_1.start ; copy to A_1.end
+  { A_1^1+A_2 , B }
+  F -&gt; A_1^1.start ; cleave
+  { ⊥ , B , A_1^1+A_2 }
+⊑ { A_1+A_2 , B }
+  F -&gt; A_1.start
+  W -&gt; F
+  F -&gt; A_1.start
+  R -&gt; F
+  copy to A_1.end
+  { A_1^1+A_2 , B }
+  F -&gt; A_1^1.start
+  cleave
+  { ⊥ , B , A_1^1+A_2 }
+</pre></details>
+<details><summary><b>rep-41</b> for release; {orig B whole} (2.09%): A₁+A₂ ⋗ B → A₁¹+A₂ , ⊥ , B, initiated by A; checks clean</summary><p>Strand 1 <code>$=?&gt;C^UBO%NOXOB$</code>, strand 2 <code>$=?&gt;C^UBO%NOXOB$</code> (run W1_02, 1,340,930 products)</p><pre>rep-41(A ⋗ B) ≜
+  { A_1+A_2 , B }
+  { A_1^1+A_2 , ⊥ , B }
+⊑ { A_1+A_2 , B }
+  { A_1^1+A_2 , B }
+  { A_1^1+A_2 , ⊥ , B }
+⊑ { A_1+A_2 , B }
+  W -&gt; A_1.start ; R -&gt; A_1.start ; copy to A_1.end
+  { A_1^1+A_2 , B }
+  F -&gt; B.start ; cleave
+  { A_1^1+A_2 , ⊥ , B }
+⊑ { A_1+A_2 , B }
+  F -&gt; A_1.start
+  W -&gt; F
+  F -&gt; A_1.start
+  R -&gt; F
+  copy to A_1.end
+  { A_1^1+A_2 , B }
+  toggle F
+  F -&gt; B.start
+  cleave
+  { A_1^1+A_2 , ⊥ , B }
+</pre></details>
+<details><summary><b>rep-20</b> for copy; {copy B part} (1.03%): A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁¹, initiated by A; checks clean</summary><p>Strand 1 <code>$=?&gt;$VB^BC$=?$B%O</code>, strand 2 <code>$=?&gt;$VB^BC$=?&gt;$B%O</code> (run W1_20, 5,556 products)</p><pre>rep-20(A ⋗ B) ≜
+  { A , B_1+B_2 }
+  { A^1 , B_1+B_2 , B_1^1 }
+⊑ { A , B_1+B_2 }
+  { A^1 , B_1+B_2 }
+  { A^1+B_1^1 , B_1+B_2 }
+  { A^1 , B_1+B_2 , B_1^1 }
+⊑ { A , B_1+B_2 }
+  W -&gt; A.start ; R -&gt; A.start ; copy to A.end
+  { A^1 , B_1+B_2 }
+  W -&gt; A^1.end ; R -&gt; B_1.start ; copy to B_1.end
+  { A^1+B_1^1 , B_1+B_2 }
+  F -&gt; B_1^1.start ; cleave
+  { A^1 , B_1+B_2 , B_1^1 }
+⊑ { A , B_1+B_2 }
+  F -&gt; A.start
+  W -&gt; F
+  F -&gt; A.start
+  R -&gt; F
+  copy to A.end
+  { A^1 , B_1+B_2 }
+  F -&gt; A^1.end
+  W -&gt; F
+  toggle F
+  F -&gt; B_1.start
+  R -&gt; F
+  copy to B_1.end
+  { A^1+B_1^1 , B_1+B_2 }
+  toggle F
+  F -&gt; B_1^1.start
+  cleave
+  { A^1 , B_1+B_2 , B_1^1 }
+</pre></details>
+<h3>3. Examples</h3>
+<ul>
+<li>copy; {copy B whole} (78.78%)<br><code>A ⋗ B → A¹ , B , B¹</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹ , B , B¹</small></li>
+<li>copy; {copy AB chimera} (7.47%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+B₁¹ , B₁+B₂ ; A₁+B₁¹ , B₁+B₂+A₁¹+B₁^{1,1} ; A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}</small></li>
+<li>copy; {copy A whole} (2.91%)<br><code>A₁+A₂ ⋗ B → ⊥ , B , A₁¹+A₂</code><br><small>full: A₁+A₂ , B ; A₁¹+A₂ , B ; ⊥ , B , A₁¹+A₂</small></li>
+<li>copy; {copy B part} (1.03%)<br><code>A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁¹</code><br><small>full: A , B₁+B₂ ; A¹ , B₁+B₂ ; A¹+B₁¹ , B₁+B₂ ; A¹ , B₁+B₂ , B₁¹</small></li>
+<li>release; {orig B part} (5.67%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂ , B₁+A₂¹ , B₂</small></li>
+<li>copy; {copy A whole, orig B part} | release; {orig B part} (0.0076%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂ | A ⋗ B₁+B₂ → A , B₁ , B₂ , A¹</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂ , B₁+A₂¹ , B₂ | A , B₁+B₂ ; A , B₁ , B₂ ; A , B₁+A¹ , B₂ ; A , B₁ , B₂ , A¹</small></li>
+</ul></section>
+<section><h2>L4: + how A is changed (scan extent) (105 classes)</h2>
+<p><b>Adds:</b> what happens to A: unchanged, scanned in place (all of A, its front, back, a middle stretch, or several parts: which of A&#x27;s subunits carry identity copies), cut, grown, rearranged or destroyed.</p>
+<h3>1. ZymeSpec</h3>
+<table class='r'><tr><th>share</th><th>class</th><th>ZymeSpec</th><th>check</th></tr>
+<tr><td>48.63%</td><td>copy; {copy B whole}; A scanned: all</td><td><code>l4-1(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>21.22%</td><td>copy; {copy B whole}; A unchanged</td><td><code>l4-2(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>5.65%</td><td>release; {orig B part}; A unchanged</td><td><code>l4-3(A ⋗ B) ≜ release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>4.78%</td><td>copy; {copy AB chimera}; A rearranged</td><td><code>l4-4(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>3.90%</td><td>copy; {copy B whole}; A scanned: front</td><td><code>l4-5(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>3.25%</td><td>copy; {copy B whole}; A scanned: middle</td><td><code>l4-6(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>2.54%</td><td>copy; {copy AB chimera}; A grown</td><td><code>l4-7(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>2.44%</td><td>copy; {copy A whole}; A destroyed</td><td><code>l4-8(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>1.86%</td><td>release; {orig B whole}; A scanned: front</td><td><code>l4-9(A ⋗ B) ≜ release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>1.74%</td><td>copy; {copy B whole}; A scanned: back</td><td><code>l4-10(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>0.91%</td><td>release; {orig A whole}; A destroyed</td><td><code>l4-11(A ⋗ B) ≜ release-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>0.52%</td><td>copy; {copy B part}; A scanned: all</td><td><code>l4-12(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+</table><p>93 more classes in <a href='classes.tsv'>classes.tsv</a> and <a href='classes.zspec'>classes.zspec</a>.</p>
+<h3>2. ZymePlans</h3><p>Representatives of the biggest classes whose plan is not shown earlier on this page. Every class's plan is in <a href='plans.zplan'>plans.zplan</a> (the plan name is in classes.tsv).</p>
+<details open><summary><b>rep-0</b> for copy; {copy B whole}; A unchanged (21.22%): A ⋗ B → A , B , B¹, initiated by A; checks clean</summary><p>Strand 1 <code>WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B&gt;C$=?&gt;$$BLUBO%}OYHOB</code>, strand 2 <code>WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B&gt;C$=?&gt;$$BLUBO%}OYHOB</code> (run W1_01, 1,184,524 products)</p><pre>rep-0(A ⋗ B) ≜
+  { A , B }
+  { A , B , B^1 }
+⊑ { A , B }
+  { A+B^1 , B }
+  { A , B , B^1 }
+⊑ { A , B }
+  W -&gt; A.end ; R -&gt; B.start ; copy to B.end
+  { A+B^1 , B }
+  F -&gt; B^1.start ; cleave
+  { A , B , B^1 }
+⊑ { A , B }
+  F -&gt; A.end
+  W -&gt; F
+  toggle F
+  F -&gt; B.start
+  R -&gt; F
+  copy to B.end
+  { A+B^1 , B }
+  toggle F
+  F -&gt; B^1.start
+  cleave
+  { A , B , B^1 }
+</pre></details>
+<details><summary><b>rep-14</b> for copy; {copy B whole}; A scanned: front (3.90%): A₁+A₂ ⋗ B → A₁¹+A₂ , B , B¹, initiated by A; checks clean</summary><p>Strand 1 <code>$=?&gt;C$LO^B&gt;C$=?Z&gt;$$BLVO%}OY</code>, strand 2 <code>$=?&gt;C$LO^B&gt;C$=?Z&gt;$$BLVO%}OY</code> (run W1_03, 1,045,512 products)</p><pre>rep-14(A ⋗ B) ≜
+  { A_1+A_2 , B }
+  { A_1^1+A_2 , B , B^1 }
+⊑ { A_1+A_2 , B }
+  { A_1^1+A_2 , B }
+  { A_1^1+A_2+B^1 , B }
+  { A_1^1+A_2 , B , B^1 }
+⊑ { A_1+A_2 , B }
+  W -&gt; A_1.start ; R -&gt; A_1.start ; copy to A_1.end
+  { A_1^1+A_2 , B }
+  W -&gt; A_2.end ; R -&gt; B.start ; copy to B.end
+  { A_1^1+A_2+B^1 , B }
+  F -&gt; B^1.start ; cleave
+  { A_1^1+A_2 , B , B^1 }
+⊑ { A_1+A_2 , B }
+  F -&gt; A_1.start
+  W -&gt; F
+  F -&gt; A_1.start
+  R -&gt; F
+  copy to A_1.end
+  { A_1^1+A_2 , B }
+  F -&gt; A_2.end
+  W -&gt; F
+  toggle F
+  F -&gt; B.start
+  R -&gt; F
+  copy to B.end
+  { A_1^1+A_2+B^1 , B }
+  toggle F
+  F -&gt; B^1.start
+  cleave
+  { A_1^1+A_2 , B , B^1 }
+</pre></details>
+<details><summary><b>rep-4</b> for copy; {copy B whole}; A scanned: middle (3.25%): A₁+A₂+A₃ ⋗ B → A₁+A₂¹+A₃ , B , B¹, initiated by A; checks clean</summary><p>Strand 1 <code>HHHRUTWJ^J&gt;IUU=$HNRWSE$CLU^B&gt;C$=?&gt;$BMUCUO%}OYH</code>, strand 2 <code>HHHRUTWJ^J&gt;IUU=$HNRWSE$CLU^B&gt;C$=?&gt;$BMUCUO%}OYH</code> (run W1_20, 516,172 products)</p><pre>rep-4(A ⋗ B) ≜
+  { A_1+A_2+A_3 , B }
+  { A_1+A_2^1+A_3 , B , B^1 }
+⊑ { A_1+A_2+A_3 , B }
+  { A_1+A_2^1+A_3 , B }
+  { A_1+A_2^1+A_3+B^1 , B }
+  { A_1+A_2^1+A_3 , B , B^1 }
+⊑ { A_1+A_2+A_3 , B }
+  W -&gt; A_2.start ; R -&gt; A_2.start ; copy to A_2.end
+  { A_1+A_2^1+A_3 , B }
+  W -&gt; A_3.end ; R -&gt; B.start ; copy to B.end
+  { A_1+A_2^1+A_3+B^1 , B }
+  F -&gt; B^1.start ; cleave
+  { A_1+A_2^1+A_3 , B , B^1 }
+⊑ { A_1+A_2+A_3 , B }
+  F -&gt; A_2.start
+  W -&gt; F
+  F -&gt; A_2.start
+  R -&gt; F
+  copy to A_2.end
+  { A_1+A_2^1+A_3 , B }
+  F -&gt; A_3.end
+  W -&gt; F
+  toggle F
+  F -&gt; B.start
+  R -&gt; F
+  copy to B.end
+  { A_1+A_2^1+A_3+B^1 , B }
+  toggle F
+  F -&gt; B^1.start
+  cleave
+  { A_1+A_2^1+A_3 , B , B^1 }
+</pre></details>
+<details><summary><b>rep-107</b> for copy; {copy AB chimera}; A grown (2.54%): A ⋗ B₁+B₂+B₃ → A+B₁¹ , B₁+B₂ , A¹+B₁^{1,1}, initiated by A; checks clean</summary><p>Strand 1 <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y</code>, strand 2 <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y&gt;</code> (run W1_14, 524,232 products)</p><pre>rep-107(A ⋗ B) ≜
+  { A , B_1+B_2+B_3 }
+  { A+B_1^1 , B_1+B_2 , A^1+B_1^{1,1} }
+⊑ { A , B_1+B_2+B_3 }
+  { A+B_1^1 , B_1+B_2+B_3 }
+  { A+B_1^1 , B_1+B_2+A^1+B_1^{1,1} }
+  { A+B_1^1 , B_1+B_2 , A^1+B_1^{1,1} }
+⊑ { A , B_1+B_2+B_3 }
+  W -&gt; A.end ; R -&gt; B_1.start ; copy to B_1.end
+  { A+B_1^1 , B_1+B_2+B_3 }
+  W -&gt; B_3.start ; R -&gt; A.start ; copy to B_1^1.end
+  { A+B_1^1 , B_1+B_2+A^1+B_1^{1,1} }
+  F -&gt; A^1.start ; cleave
+  { A+B_1^1 , B_1+B_2 , A^1+B_1^{1,1} }
+⊑ { A , B_1+B_2+B_3 }
+  F -&gt; A.end
+  W -&gt; F
+  toggle F
+  F -&gt; B_1.start
+  R -&gt; F
+  copy to B_1.end
+  { A+B_1^1 , B_1+B_2+B_3 }
+  F -&gt; B_3.start
+  W -&gt; F
+  toggle F
+  F -&gt; A.start
+  R -&gt; F
+  copy to B_1^1.end
+  { A+B_1^1 , B_1+B_2+A^1+B_1^{1,1} }
+  toggle F
+  F -&gt; A^1.start
+  cleave
+  { A+B_1^1 , B_1+B_2 , A^1+B_1^{1,1} }
+</pre></details>
+<h3>3. Examples</h3>
+<ul>
+<li>copy; {copy B whole}; A scanned: all (48.63%)<br><code>A ⋗ B → A¹ , B , B¹</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹ , B , B¹</small></li>
+<li>copy; {copy B whole}; A unchanged (21.22%)<br><code>A ⋗ B → A , B , B¹</code><br><small>full: A , B ; A+B¹ , B ; A , B , B¹</small></li>
+<li>copy; {copy B whole}; A scanned: front (3.90%)<br><code>A₁+A₂ ⋗ B → A₁¹+A₂ , B , B¹</code><br><small>full: A₁+A₂ , B ; A₁¹+A₂ , B ; A₁¹+A₂+B¹ , B ; A₁¹+A₂ , B , B¹</small></li>
+<li>copy; {copy B whole}; A scanned: middle (3.25%)<br><code>A₁+A₂+A₃ ⋗ B → A₁+A₂¹+A₃ , B , B¹</code><br><small>full: A₁+A₂+A₃ , B ; A₁+A₂¹+A₃ , B ; A₁+A₂¹+A₃+B¹ , B ; A₁+A₂¹+A₃ , B , B¹</small></li>
+<li>release; {orig B part}; A unchanged (5.65%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂ , B₁+A₂¹ , B₂</small></li>
+<li>copy; {copy AB chimera}; A rearranged (4.78%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+B₁¹ , B₁+B₂ ; A₁+B₁¹ , B₁+B₂+A₁¹+B₁^{1,1} ; A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}</small></li>
+</ul></section>
+<section><h2>L5: + fate of B (171 classes)</h2>
+<p><b>Adds:</b> what happens to B, with the same fates (B&#x27;s scan extent is not split).</p>
+<h3>1. ZymeSpec</h3>
+<table class='r'><tr><th>share</th><th>class</th><th>ZymeSpec</th><th>check</th></tr>
+<tr><td>48.63%</td><td>copy; {copy B whole}; A scanned: all; B unchanged</td><td><code>l5-1(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>21.22%</td><td>copy; {copy B whole}; A unchanged; B unchanged</td><td><code>l5-2(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>5.65%</td><td>release; {orig B part}; A unchanged; B rearranged</td><td><code>l5-3(A ⋗ B) ≜ release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>3.90%</td><td>copy; {copy B whole}; A scanned: front; B unchanged</td><td><code>l5-4(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>3.45%</td><td>copy; {copy AB chimera}; A rearranged; B unchanged</td><td><code>l5-5(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>3.25%</td><td>copy; {copy B whole}; A scanned: middle; B unchanged</td><td><code>l5-6(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>2.39%</td><td>copy; {copy A whole}; A destroyed; B unchanged</td><td><code>l5-7(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>2.15%</td><td>copy; {copy AB chimera}; A grown; B cut</td><td><code>l5-8(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>1.86%</td><td>release; {orig B whole}; A scanned: front; B destroyed</td><td><code>l5-9(A ⋗ B) ≜ release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>1.74%</td><td>copy; {copy B whole}; A scanned: back; B unchanged</td><td><code>l5-10(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+</table><p>161 more classes in <a href='classes.tsv'>classes.tsv</a> and <a href='classes.zspec'>classes.zspec</a>.</p>
+<h3>2. ZymePlans</h3><p>Representatives of the biggest classes whose plan is not shown earlier on this page. Every class's plan is in <a href='plans.zplan'>plans.zplan</a> (the plan name is in classes.tsv).</p>
+<details open><summary><b>rep-11</b> for copy; {copy B whole}; A scanned: back; B unchanged (1.74%): A₁+A₂ ⋗ B → A₁+A₂¹ , B , B¹, initiated by A; checks clean</summary><p>Strand 1 <code>D=?&gt;$U$DO^AQ=?&gt;UB^BRC$=?&gt;$CLUZ%H</code>, strand 2 <code>D=?&gt;$U$DO^AQ=?&gt;UB^BRC$=?&gt;$CLUZ%H</code> (run W3_13, 203,680 products)</p><pre>rep-11(A ⋗ B) ≜
+  { A_1+A_2 , B }
+  { A_1+A_2^1 , B , B^1 }
+⊑ { A_1+A_2 , B }
+  { A_1+A_2^1 , B }
+  { A_1+A_2^1+B^1 , B }
+  { A_1+A_2^1 , B , B^1 }
+⊑ { A_1+A_2 , B }
+  W -&gt; A_2.start ; R -&gt; A_2.start ; copy to A_2.end
+  { A_1+A_2^1 , B }
+  W -&gt; A_2^1.end ; R -&gt; B.start ; copy to B.end
+  { A_1+A_2^1+B^1 , B }
+  F -&gt; B^1.start ; cleave
+  { A_1+A_2^1 , B , B^1 }
+⊑ { A_1+A_2 , B }
+  F -&gt; A_2.start
+  W -&gt; F
+  F -&gt; A_2.start
+  R -&gt; F
+  copy to A_2.end
+  { A_1+A_2^1 , B }
+  F -&gt; A_2^1.end
+  W -&gt; F
+  toggle F
+  F -&gt; B.start
+  R -&gt; F
+  copy to B.end
+  { A_1+A_2^1+B^1 , B }
+  toggle F
+  F -&gt; B^1.start
+  cleave
+  { A_1+A_2^1 , B , B^1 }
+</pre></details>
+<details><summary><b>rep-108</b> for copy; {copy AB chimera}; A rearranged; B cut (1.33%): A₁+A₂ ⋗ B₁+B₂+B₃ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}, initiated by A; checks clean</summary><p>Strand 1 <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y&gt;</code>, strand 2 <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y&gt;</code> (run W1_14, 269,856 products)</p><pre>rep-108(A ⋗ B) ≜
+  { A_1+A_2 , B_1+B_2+B_3 }
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+⊑ { A_1+A_2 , B_1+B_2+B_3 }
+  { A_1+B_1^1 , B_1+B_2+B_3 }
+  { A_1+B_1^1 , B_1+B_2+A_1^1+B_1^{1,1} }
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+⊑ { A_1+A_2 , B_1+B_2+B_3 }
+  W -&gt; A_2.start ; R -&gt; B_1.start ; copy to B_1.end
+  { A_1+B_1^1 , B_1+B_2+B_3 }
+  W -&gt; B_3.start ; R -&gt; A_1.start ; copy to B_1^1.end
+  { A_1+B_1^1 , B_1+B_2+A_1^1+B_1^{1,1} }
+  F -&gt; A_1^1.start ; cleave
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+⊑ { A_1+A_2 , B_1+B_2+B_3 }
+  F -&gt; A_2.start
+  W -&gt; F
+  toggle F
+  F -&gt; B_1.start
+  R -&gt; F
+  copy to B_1.end
+  { A_1+B_1^1 , B_1+B_2+B_3 }
+  F -&gt; B_3.start
+  W -&gt; F
+  toggle F
+  F -&gt; A_1.start
+  R -&gt; F
+  copy to B_1^1.end
+  { A_1+B_1^1 , B_1+B_2+A_1^1+B_1^{1,1} }
+  toggle F
+  F -&gt; A_1^1.start
+  cleave
+  { A_1+B_1^1 , B_1+B_2 , A_1^1+B_1^{1,1} }
+</pre></details>
+<details><summary><b>rep-7</b> for release; {orig A whole}; A destroyed; B unchanged (0.91%): A ⋗ B → ⊥ , B , A, initiated by A; checks clean</summary><p>Strand 1 <code>%$=?&gt;$U^^ZBC&gt;B^C$=?&gt;D$LUOI%OY</code>, strand 2 <code>%$=?&gt;$U^^ZBC&gt;B^C$=?&gt;D$LUOI%OY</code> (run W3_11, 144,403 products)</p><pre>rep-7(A ⋗ B) ≜
+  { A , B }
+  { ⊥ , B , A }
+⊑ { A , B }
+  { ⊥ , B , A }
+⊑ { A , B }
+  F -&gt; A.start ; cleave
+  { ⊥ , B , A }
+</pre></details>
+<h3>3. Examples</h3>
+<ul>
+<li>copy; {copy B whole}; A scanned: all; B unchanged (48.63%)<br><code>A ⋗ B → A¹ , B , B¹</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹ , B , B¹</small></li>
+<li>copy; {copy B whole}; A scanned: all; B grown (0.0000%)<br><code>A ⋗ B → A¹ , B+B^{1,1} , B¹</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹+B¹ , B+B^{1,1} ; A¹ , B+B^{1,1} , B¹</small></li>
+<li>copy; {copy B whole}; A scanned: all; B rearranged (0.0000%)<br><code>A ⋗ B₁+B₂+B₃ → A¹ , B₁+B₁^{1,1}+B₃ , B₁¹+B₂¹+B₃¹</code><br><small>full: A , B₁+B₂+B₃ ; A¹ , B₁+B₂+B₃ ; A¹+B₁¹+B₂¹+B₃¹ , B₁+B₂+B₃ ; A¹+B₁¹+B₂¹+B₃¹ , B₁+B₁^{1,1}+B₃ ; A¹ , B₁+B₁^{1,1}+B₃ , B₁¹+B₂¹+B₃¹</small></li>
+<li>copy; {copy B whole}; A scanned: all; B scanned (0.0000%)<br><code>A ⋗ B → A¹ , B^{1,1} , B¹</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹+B¹ , B^{1,1} ; A¹ , B^{1,1} , B¹</small></li>
+<li>copy; {copy B whole}; A unchanged; B unchanged (21.22%)<br><code>A ⋗ B → A , B , B¹</code><br><small>full: A , B ; A+B¹ , B ; A , B , B¹</small></li>
+<li>release; {orig B part}; A unchanged; B rearranged (5.65%)<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂ , B₁+A₂¹ , B₂</small></li>
+</ul></section>
+<section><h2>L6: + number of products (199 classes)</h2>
+<p><b>Adds:</b> the number of products.</p>
+<h3>1. ZymeSpec</h3>
+<table class='r'><tr><th>share</th><th>class</th><th>ZymeSpec</th><th>check</th></tr>
+<tr><td>48.63%</td><td>copy; {copy B whole}; A scanned: all; B unchanged; 1 product</td><td><code>l6-1(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>21.22%</td><td>copy; {copy B whole}; A unchanged; B unchanged; 1 product</td><td><code>l6-2(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>5.65%</td><td>release; {orig B part}; A unchanged; B rearranged; 1 product</td><td><code>l6-3(A ⋗ B) ≜ release-out(A ⋗ B) ∧ part-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-rearranged(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>3.90%</td><td>copy; {copy B whole}; A scanned: front; B unchanged; 1 product</td><td><code>l6-4(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>3.45%</td><td>copy; {copy AB chimera}; A rearranged; B unchanged; 1 product</td><td><code>l6-5(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-rearranged(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>3.25%</td><td>copy; {copy B whole}; A scanned: middle; B unchanged; 1 product</td><td><code>l6-6(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>2.39%</td><td>copy; {copy A whole}; A destroyed; B unchanged; 1 product</td><td><code>l6-7(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>2.15%</td><td>copy; {copy AB chimera}; A grown; B cut; 1 product</td><td><code>l6-8(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ chimeric(A ⋗ B) ∧ a-grown(A ⋗ B) ∧ b-cut(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>1.86%</td><td>release; {orig B whole}; A scanned: front; B destroyed; 1 product</td><td><code>l6-9(A ⋗ B) ≜ release-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-destroyed(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+<tr><td>1.74%</td><td>copy; {copy B whole}; A scanned: back; B unchanged; 1 product</td><td><code>l6-10(A ⋗ B) ≜ copy-out(A ⋗ B) ∧ all-whole-b(A ⋗ B) ∧ a-kept(A ⋗ B) ∧ b-kept(A ⋗ B) ∧ one-product(A ⋗ B)</code></td><td><span class='ok'>ok</span></td></tr>
+</table><p>189 more classes in <a href='classes.tsv'>classes.tsv</a> and <a href='classes.zspec'>classes.zspec</a>.</p>
+<h3>2. ZymePlans</h3><p>Representatives of the biggest classes whose plan is not shown earlier on this page. Every class's plan is in <a href='plans.zplan'>plans.zplan</a> (the plan name is in classes.tsv).</p>
+<details open><summary><b>rep-468</b> for copy; {copy A whole}; A unchanged; B unchanged; 1 product (0.44%): A ⋗ B → A , B , A¹, initiated by A; checks clean</summary><p>Strand 1 <code>$EBLUQ^$B%&gt;C$=?&gt;GCQO$RO$EBLUQ^$B%&gt;C$=?&gt;GCQO</code>, strand 2 <code>$RO</code> (run W1_13, 67,552 products)</p><pre>rep-468(A ⋗ B) ≜
+  { A , B }
+  { A , B , A^1 }
+⊑ { A , B }
+  { A , B+A^1 }
+  { A , B , A^1 }
+⊑ { A , B }
+  W -&gt; B.end ; R -&gt; A.start ; copy to A.end
+  { A , B+A^1 }
+  F -&gt; A^1.start ; cleave
+  { A , B , A^1 }
+⊑ { A , B }
+  toggle F
+  F -&gt; B.end
+  W -&gt; F
+  toggle F
+  F -&gt; A.start
+  R -&gt; F
+  copy to A.end
+  { A , B+A^1 }
+  toggle F
+  F -&gt; A^1.start
+  cleave
+  { A , B , A^1 }
+</pre></details>
+<details><summary><b>rep-110</b> for copy; {copy AB chimera}; A grown; B unchanged; 1 product (0.38%): A ⋗ B₁+B₂ → A+B₁¹ , B₁+B₂ , A¹+B₁^{1,1}, initiated by A; checks clean</summary><p>Strand 1 <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y</code>, strand 2 <code>&gt;$$$LDVCA^B&gt;C$^=?D&gt;VD$ALUAO%}QXHQ$Y</code> (run W1_14, 114,544 products)</p><pre>rep-110(A ⋗ B) ≜
+  { A , B_1+B_2 }
+  { A+B_1^1 , B_1+B_2 , A^1+B_1^{1,1} }
+⊑ { A , B_1+B_2 }
+  { A+B_1^1 , B_1+B_2 }
+  { A+B_1^1 , B_1+B_2+A^1+B_1^{1,1} }
+  { A+B_1^1 , B_1+B_2 , A^1+B_1^{1,1} }
+⊑ { A , B_1+B_2 }
+  W -&gt; A.end ; R -&gt; B_1.start ; copy to B_1.end
+  { A+B_1^1 , B_1+B_2 }
+  W -&gt; B_2.end ; R -&gt; A.start ; copy to B_1^1.end
+  { A+B_1^1 , B_1+B_2+A^1+B_1^{1,1} }
+  F -&gt; A^1.start ; cleave
+  { A+B_1^1 , B_1+B_2 , A^1+B_1^{1,1} }
+⊑ { A , B_1+B_2 }
+  F -&gt; A.end
+  W -&gt; F
+  toggle F
+  F -&gt; B_1.start
+  R -&gt; F
+  copy to B_1.end
+  { A+B_1^1 , B_1+B_2 }
+  F -&gt; B_2.end
+  W -&gt; F
+  toggle F
+  F -&gt; A.start
+  R -&gt; F
+  copy to B_1^1.end
+  { A+B_1^1 , B_1+B_2+A^1+B_1^{1,1} }
+  toggle F
+  F -&gt; A^1.start
+  cleave
+  { A+B_1^1 , B_1+B_2 , A^1+B_1^{1,1} }
+</pre></details>
+<h3>3. Examples</h3>
+<ul>
+<li>copy; {copy B part}; A scanned: all; B unchanged; 1 product (0.52%)<br><code>A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁¹</code><br><small>full: A , B₁+B₂ ; A¹ , B₁+B₂ ; A¹+B₁¹ , B₁+B₂ ; A¹ , B₁+B₂ , B₁¹</small></li>
+<li>copy; {copy B part}; A scanned: all; B unchanged; 2 products (0.0001%)<br><code>A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₂¹ , B₁¹</code><br><small>full: A , B₁+B₂ ; A¹ , B₁+B₂ ; A¹+B₁¹+B₂¹ , B₁+B₂ ; A¹+B₁¹ , B₁+B₂ , B₂¹ ; A¹ , B₁+B₂ , B₂¹ , B₁¹</small></li>
+<li>copy; {copy B part}; A scanned: all; B unchanged; 27 products (0.0000%)<br><code>A ⋗ B₁+B₂+B₃+B₄+B₅+B₆+B₇+B₈+B₉+B₁₀+B₁₁+B₁₂+B₁₃+B₁₄+B₁₅+B₁₆+B₁₇+B₁₈+B₁₉+B₂₀+B₂₁+B₂₂+B₂₃+B₂₄+B₂₅+B₂₆+B₂₇ → A¹ , B₁+B₂+B₃+B₄+B₅+B₆+B₇+B₈+B₉+B₁₀+B₁₁+B₁₂+B₁₃+B₁₄+B₁₅+B₁₆+B₁₇+B₁₈+B₁₉+B₂₀+B₂₁+B₂₂+B₂₃+B₂₄+B₂₅+B₂₆+B₂₇ , B₁¹ , B₂¹ , B₃¹ , B₄¹ , B₅¹ , B₆¹ , B₇¹ , B₈¹ , B₉¹ , B₁₀¹ , B₁₁¹ , B₁₂¹ , B₁₃¹ , B₁₄¹ ,  … (in classes.tsv)</code><br><small>full: 56 schemas (in plans.zplan, plan rep-360)</small></li>
+<li>copy; {copy B whole}; A scanned: all; B unchanged; 1 product (48.63%)<br><code>A ⋗ B → A¹ , B , B¹</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹ , B , B¹</small></li>
+<li>copy; {copy B whole}; A unchanged; B unchanged; 1 product (21.22%)<br><code>A ⋗ B → A , B , B¹</code><br><small>full: A , B ; A+B¹ , B ; A , B , B¹</small></li>
+</ul></section>
+<section><h2>P: property signature (668 classes)</h2>
+<p><b>Adds:</b> the whole first and last schema, with its subunits and copy paths.</p>
+<h3>1. ZymeSpec</h3>
+<p>No new ZymeSpec: see above. Each class's value form is its specification line with copy paths erased. The 668 classes have 545 distinct value forms, so ZymeSpec merges classes that differ only in copy paths. For example, the two biggest both read A ⋗ B → [A, B, B].</p>
+<table class='r'><tr><th>share</th><th>class</th><th>ZymeSpec</th><th>check</th></tr>
+<tr><td>48.62%</td><td>A ⋗ B → A¹ , B , B¹</td><td><code>A ⋗ B → [A, B, B]</code></td><td></td></tr>
+<tr><td>21.22%</td><td>A ⋗ B → A , B , B¹</td><td><code>A ⋗ B → [A, B, B]</code></td><td></td></tr>
+<tr><td>4.67%</td><td>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂</td><td><code>A_1+A_2 ⋗ B_1+B_2 → [A_1+A_2, B_1+A_2, B_2] where A_1, A_2, B_1, B_2 ≠ ⊥</code></td><td></td></tr>
+<tr><td>3.90%</td><td>A₁+A₂ ⋗ B → A₁¹+A₂ , B , B¹</td><td><code>A_1+A_2 ⋗ B → [A_1+A_2, B, B] where A_1, A_2 ≠ ⊥</code></td><td></td></tr>
+<tr><td>3.25%</td><td>A₁+A₂+A₃ ⋗ B → A₁+A₂¹+A₃ , B , B¹</td><td><code>A_1+A_2+A_3 ⋗ B → [A_1+A_2+A_3, B, B] where A_1, A_2, A_3 ≠ ⊥</code></td><td></td></tr>
+<tr><td>3.12%</td><td>A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}</td><td><code>A_1+A_2 ⋗ B_1+B_2 → [A_1+B_1, B_1+B_2, A_1+B_1] where A_1, A_2, B_1, B_2 ≠ ⊥</code></td><td></td></tr>
+<tr><td>2.17%</td><td>A₁+A₂ ⋗ B → ⊥ , B , A₁¹+A₂</td><td><code>A_1+A_2 ⋗ B → [⊥, B, A_1+A_2] where A_1, A_2 ≠ ⊥</code></td><td></td></tr>
+<tr><td>1.94%</td><td>A ⋗ B₁+B₂+B₃ → A+B₁¹ , B₁+B₂ , A¹+B₁^{1,1}</td><td><code>A ⋗ B_1+B_2+B_3 → [A+B_1, B_1+B_2, A+B_1] where B_1, B_2, B_3 ≠ ⊥</code></td><td></td></tr>
+</table><p>660 more classes in <a href='classes.tsv'>classes.tsv</a>.</p>
+<h3>2. ZymePlans</h3><p>Representatives of the biggest classes whose plan is not shown earlier on this page. Every class's plan is in <a href='plans.zplan'>plans.zplan</a> (the plan name is in classes.tsv).</p>
+<details open><summary><b>rep-376</b> for A ⋗ B₁+B₂ → A , B₁+A¹ , B₂ (0.84%): A ⋗ B₁+B₂ → A , B₁+A¹ , B₂, initiated by A; checks clean</summary><p>Strand 1 <code>$RO$EBLUQ^$B%&gt;C$=?&gt;GCQO</code>, strand 2 <code>$EBLUQ^$B%&gt;C$=?&gt;GCQO$RO$EBLUQ^$B%&gt;C$=?&gt;GCQO</code> (run W1_13, 18,676 products)</p><pre>rep-376(A ⋗ B) ≜
+  { A , B_1+B_2 }
+  { A , B_1+A^1 , B_2 }
+⊑ { A , B_1+B_2 }
+  { A , B_1 , B_2 }
+  { A , B_1+A^1 , B_2 }
+⊑ { A , B_1+B_2 }
+  F -&gt; B_2.start ; cleave
+  { A , B_1 , B_2 }
+  W -&gt; B_1.end ; R -&gt; A.start ; copy to A.end
+  { A , B_1+A^1 , B_2 }
+⊑ { A , B_1+B_2 }
+  toggle F
+  F -&gt; B_2.start
+  cleave
+  { A , B_1 , B_2 }
+  F -&gt; B_1.end
+  W -&gt; F
+  toggle F
+  F -&gt; A.start
+  R -&gt; F
+  copy to A.end
+  { A , B_1+A^1 , B_2 }
+</pre></details>
+<details><summary><b>rep-109</b> for A₁+A₂+A₃ ⋗ B₁+B₂ → A₁+A₂+B₁¹ , B₁+B₂ , A₂¹+B₁^{1,1} (0.32%): A₁+A₂+A₃ ⋗ B₁+B₂ → A₁+A₂+B₁¹ , B₁+B₂ , A₂¹+B₁^{1,1}, initiated by B; checks clean</summary><p>Strand 1 <code>HHHR?UYEWJJJRJUUVDGHLSWWRE$BLUBO^B&gt;C$^=?&gt;$DBLUO%}OY$OYHH</code>, strand 2 <code>HHHR?UYEWJJJRJUUVDGHLSWWRE$BLUBO^B&gt;C$^=?&gt;$DBLUO%}OY$OYH</code> (run W1_04, 153,742 products)</p><pre>rep-109(A ⋗ B) ≜
+  { A_1+A_2+A_3 , B_1+B_2 }
+  { A_1+A_2+B_1^1 , B_1+B_2 , A_2^1+B_1^{1,1} }
+⊑ { A_1+A_2+A_3 , B_1+B_2 }
+  { A_1+A_2+B_1^1 , B_1+B_2 }
+  { A_1+A_2+B_1^1 , B_1+B_2+A_2^1+B_1^{1,1} }
+  { A_1+A_2+B_1^1 , B_1+B_2 , A_2^1+B_1^{1,1} }
+⊑ { A_1+A_2+A_3 , B_1+B_2 }
+  W -&gt; A_3.start ; R -&gt; B_1.start ; copy to B_1.end
+  { A_1+A_2+B_1^1 , B_1+B_2 }
+  W -&gt; B_2.end ; R -&gt; A_2.start ; copy to B_1^1.end
+  { A_1+A_2+B_1^1 , B_1+B_2+A_2^1+B_1^{1,1} }
+  F -&gt; A_2^1.start ; cleave
+  { A_1+A_2+B_1^1 , B_1+B_2 , A_2^1+B_1^{1,1} }
+⊑ { A_1+A_2+A_3 , B_1+B_2 }
+  F -&gt; A_3.start
+  W -&gt; F
+  toggle F
+  F -&gt; B_1.start
+  R -&gt; F
+  copy to B_1.end
+  { A_1+A_2+B_1^1 , B_1+B_2 }
+  F -&gt; B_2.end
+  W -&gt; F
+  toggle F
+  F -&gt; A_2.start
+  R -&gt; F
+  copy to B_1^1.end
+  { A_1+A_2+B_1^1 , B_1+B_2+A_2^1+B_1^{1,1} }
+  toggle F
+  F -&gt; A_2^1.start
+  cleave
+  { A_1+A_2+B_1^1 , B_1+B_2 , A_2^1+B_1^{1,1} }
+</pre></details>
+<h3>3. Examples</h3>
+<ul>
+<li>48.62%; in L6 class copy; {copy B whole}; A scanned: all; B unchanged; 1 product<br><code>A ⋗ B → A¹ , B , B¹</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹ , B , B¹</small></li>
+<li>0.02%; in L6 class copy; {copy B whole}; A scanned: all; B unchanged; 1 product<br><code>A ⋗ B → A¹ , B , B^{1,1}</code><br><small>full: A , B ; A¹ , B ; A¹+B¹ , B ; A¹+B^{1,1} , B ; A¹ , B , B^{1,1}</small></li>
+<li>0.0010%; in L6 class copy; {copy B whole}; A scanned: all; B unchanged; 1 product<br><code>A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁^{1,1}+B₂¹</code><br><small>full: A , B₁+B₂ ; A¹ , B₁+B₂ ; A¹+B₁¹+B₂¹ , B₁+B₂ ; A¹+B₁^{1,1}+B₂¹ , B₁+B₂ ; A¹ , B₁+B₂ , B₁^{1,1}+B₂¹</small></li>
+<li>21.22%; in L6 class copy; {copy B whole}; A unchanged; B unchanged; 1 product<br><code>A ⋗ B → A , B , B¹</code><br><small>full: A , B ; A+B¹ , B ; A , B , B¹</small></li>
+<li>4.67%; in L6 class release; {orig B part}; A unchanged; B rearranged; 1 product<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂ , B₁+A₂¹ , B₂</small></li>
+</ul></section>
+<section><h2>F: full signature (679 classes)</h2>
+<p><b>Adds:</b> every schema in between: the order of the copies and cleaves.</p>
+<h3>1. ZymeSpec</h3>
+<p>No new ZymeSpec: see above. Each class's value form is its specification line with copy paths erased. The 679 classes have 545 distinct value forms, so ZymeSpec merges classes that differ only in copy paths. For example, the two biggest both read A ⋗ B → [A, B, B].</p>
+<table class='r'><tr><th>share</th><th>class</th><th>ZymeSpec</th><th>check</th></tr>
+<tr><td>48.62%</td><td>A , B ; A¹ , B ; A¹+B¹ , B ; A¹ , B , B¹</td><td><code>A ⋗ B → [A, B, B]</code></td><td></td></tr>
+<tr><td>21.22%</td><td>A , B ; A+B¹ , B ; A , B , B¹</td><td><code>A ⋗ B → [A, B, B]</code></td><td></td></tr>
+<tr><td>4.67%</td><td>A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂ , B₁+A₂¹ , B₂</td><td><code>A_1+A_2 ⋗ B_1+B_2 → [A_1+A_2, B_1+A_2, B_2] where A_1, A_2, B_1, B_2 ≠ ⊥</code></td><td></td></tr>
+<tr><td>3.90%</td><td>A₁+A₂ , B ; A₁¹+A₂ , B ; A₁¹+A₂+B¹ , B ; A₁¹+A₂ , B , B¹</td><td><code>A_1+A_2 ⋗ B → [A_1+A_2, B, B] where A_1, A_2 ≠ ⊥</code></td><td></td></tr>
+<tr><td>3.25%</td><td>A₁+A₂+A₃ , B ; A₁+A₂¹+A₃ , B ; A₁+A₂¹+A₃+B¹ , B ; A₁+A₂¹+A₃ , B , B¹</td><td><code>A_1+A_2+A_3 ⋗ B → [A_1+A_2+A_3, B, B] where A_1, A_2, A_3 ≠ ⊥</code></td><td></td></tr>
+<tr><td>3.12%</td><td>A₁+A₂ , B₁+B₂ ; A₁+B₁¹ , B₁+B₂ ; A₁+B₁¹ , B₁+B₂+A₁¹+B₁^{1,1} ; A₁+B₁¹ , B₁+B₂ , A₁¹+B₁^{1,1}</td><td><code>A_1+A_2 ⋗ B_1+B_2 → [A_1+B_1, B_1+B_2, A_1+B_1] where A_1, A_2, B_1, B_2 ≠ ⊥</code></td><td></td></tr>
+</table><p>673 more classes in <a href='classes.tsv'>classes.tsv</a>.</p>
+<h3>2. ZymePlans</h3><p>Representatives of the biggest classes whose plan is not shown earlier on this page. Every class's plan is in <a href='plans.zplan'>plans.zplan</a> (the plan name is in classes.tsv).</p>
+<details open><summary><b>rep-111</b> for A₁+A₂+A₃ ⋗ B₁+B₂+B₃ → A₁+A₂+B₁¹ , B₁+B₂ , A₂¹+B₁^{1,1} (0.26%): A₁+A₂+A₃ ⋗ B₁+B₂+B₃ → A₁+A₂+B₁¹ , B₁+B₂ , A₂¹+B₁^{1,1}, initiated by A; checks clean</summary><p>Strand 1 <code>HHHR?UYEWJJJRJUUVDGHLSWWRE$BLUBO^B&gt;C$^=?&gt;$DBLUO%}OY$OYHU</code>, strand 2 <code>HHHR?UYEWJJJRJUUVDGHLSWWRE$BLUBO^B&gt;C$^=?&gt;$DBLUO%}OY$OYHU</code> (run W1_04, 137,960 products)</p><pre>rep-111(A ⋗ B) ≜
+  { A_1+A_2+A_3 , B_1+B_2+B_3 }
+  { A_1+A_2+B_1^1 , B_1+B_2 , A_2^1+B_1^{1,1} }
+⊑ { A_1+A_2+A_3 , B_1+B_2+B_3 }
+  { A_1+A_2+B_1^1 , B_1+B_2+B_3 }
+  { A_1+A_2+B_1^1 , B_1+B_2+A_2^1+B_1^{1,1} }
+  { A_1+A_2+B_1^1 , B_1+B_2 , A_2^1+B_1^{1,1} }
+⊑ { A_1+A_2+A_3 , B_1+B_2+B_3 }
+  W -&gt; A_3.start ; R -&gt; B_1.start ; copy to B_1.end
+  { A_1+A_2+B_1^1 , B_1+B_2+B_3 }
+  W -&gt; B_3.start ; R -&gt; A_2.start ; copy to B_1^1.end
+  { A_1+A_2+B_1^1 , B_1+B_2+A_2^1+B_1^{1,1} }
+  F -&gt; A_2^1.start ; cleave
+  { A_1+A_2+B_1^1 , B_1+B_2 , A_2^1+B_1^{1,1} }
+⊑ { A_1+A_2+A_3 , B_1+B_2+B_3 }
+  F -&gt; A_3.start
+  W -&gt; F
+  toggle F
+  F -&gt; B_1.start
+  R -&gt; F
+  copy to B_1.end
+  { A_1+A_2+B_1^1 , B_1+B_2+B_3 }
+  F -&gt; B_3.start
+  W -&gt; F
+  toggle F
+  F -&gt; A_2.start
+  R -&gt; F
+  copy to B_1^1.end
+  { A_1+A_2+B_1^1 , B_1+B_2+A_2^1+B_1^{1,1} }
+  toggle F
+  F -&gt; A_2^1.start
+  cleave
+  { A_1+A_2+B_1^1 , B_1+B_2 , A_2^1+B_1^{1,1} }
+</pre></details>
+<details><summary><b>rep-88-a</b> for A₁+A₂+A₃ ⋗ B → A₁ , B , A₂+A₃¹ (0.24%): A₁+A₂+A₃ ⋗ B → A₁ , B , A₂+A₃¹, initiated by A; checks clean</summary><p>Strand 1 <code>$=?&gt;$U^ANO$=?&gt;$A^BA$=?&gt;$$BU%O</code>, strand 2 <code>$=?&gt;$A^BA$=?&gt;$$BU%O</code> (run W3_15, 55,617 products)</p><pre>rep-88-a(A ⋗ B) ≜
+  { A_1+A_2+A_3 , B }
+  { A_1 , B , A_2+A_3^1 }
+⊑ { A_1+A_2+A_3 , B }
+  { A_1+A_2+A_3^1 , B }
+  { A_1 , B , A_2+A_3^1 }
+⊑ { A_1+A_2+A_3 , B }
+  W -&gt; A_3.start ; R -&gt; A_3.start ; copy to A_3.end
+  { A_1+A_2+A_3^1 , B }
+  F -&gt; A_2.start ; cleave
+  { A_1 , B , A_2+A_3^1 }
+⊑ { A_1+A_2+A_3 , B }
+  F -&gt; A_3.start
+  W -&gt; F
+  F -&gt; A_3.start
+  R -&gt; F
+  copy to A_3.end
+  { A_1+A_2+A_3^1 , B }
+  F -&gt; A_2.start
+  cleave
+  { A_1 , B , A_2+A_3^1 }
+</pre></details>
+<details><summary><b>rep-88-b</b> for A₁+A₂+A₃ ⋗ B → A₁ , B , A₂+A₃¹ (0.24%): A₁+A₂+A₃ ⋗ B → A₁ , B , A₂+A₃¹, initiated by B; checks clean</summary><p>Strand 1 <code>$=?&gt;$U^ANO$=?&gt;$A^BA$=?&gt;$$BU%O</code>, strand 2 <code>$=?&gt;$A^BA$=?&gt;$$BU%O</code> (run W3_15, 55,617 products)</p><pre>rep-88-b(A ⋗ B) ≜
+  { A_1+A_2+A_3 , B }
+  { A_1 , B , A_2+A_3^1 }
+⊑ { A_1+A_2+A_3 , B }
+  { A_1+A_2+A_3^1 , B }
+  { A_1 , B , A_2+A_3^1 }
+⊑ { A_1+A_2+A_3 , B }
+  W -&gt; A_3.start ; R -&gt; A_3.start ; copy to A_3.end
+  { A_1+A_2+A_3^1 , B }
+  F -&gt; A_2.start ; cleave
+  { A_1 , B , A_2+A_3^1 }
+⊑ { A_1+A_2+A_3 , B }
+  F -&gt; A_3.start
+  W -&gt; F
+  F -&gt; A_3.start
+  R -&gt; F
+  copy to A_3.end
+  { A_1+A_2+A_3^1 , B }
+  F -&gt; A_2.start
+  cleave
+  { A_1 , B , A_2+A_3^1 }
+</pre></details>
+<h3>3. Examples</h3>
+<ul>
+<li>0.51%; in property class A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁¹<br><code>A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁¹</code><br><small>full: A , B₁+B₂ ; A¹ , B₁+B₂ ; A¹+B₁¹ , B₁+B₂ ; A¹ , B₁+B₂ , B₁¹</small></li>
+<li>0.0000%; in property class A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁¹<br><code>A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁¹</code><br><small>full: A , B₁+B₂ ; A¹ , B₁+B₂ ; A¹ , B₁+B₂+B₁¹ ; A¹ , B₁+B₂ , B₁¹</small></li>
+<li>0.19%; in property class A ⋗ B₁+B₂ → A , B₁+B₂ , B₁¹<br><code>A ⋗ B₁+B₂ → A , B₁+B₂ , B₁¹</code><br><small>full: A , B₁+B₂ ; A+B₁¹ , B₁+B₂ ; A , B₁+B₂ , B₁¹</small></li>
+<li>0.0000%; in property class A ⋗ B₁+B₂ → A , B₁+B₂ , B₁¹<br><code>A ⋗ B₁+B₂ → A , B₁+B₂ , B₁¹</code><br><small>full: A , B₁+B₂ ; A , B₁+B₂+B₁¹ ; A , B₁+B₂ , B₁¹</small></li>
+<li>0.0066%; in property class A₁+A₂ ⋗ B₁+B₂ → A₁+A₂¹ , B₁ , B₂<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂¹ , B₁ , B₂</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂¹ , B₁+B₂ ; A₁+A₂¹ , B₁ , B₂</small></li>
+<li>0.0000%; in property class A₁+A₂ ⋗ B₁+B₂ → A₁+A₂¹ , B₁ , B₂<br><code>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂¹ , B₁ , B₂</code><br><small>full: A₁+A₂ , B₁+B₂ ; A₁+A₂ , B₁ , B₂ ; A₁+A₂¹ , B₁ , B₂</small></li>
+</ul></section>
+<section><h2>Previous steps</h2><p><a href="../2026-12-31-zymeplan-analysis-zpa14/">ZPA Step 14</a> (the M3 levels and
+their separation of survived from extinct runs).</p></section></main></body></html>
