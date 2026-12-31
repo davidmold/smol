@@ -402,3 +402,15 @@ worlds, also descendants of 20 symbols or more. Prediction, if self-copying is t
 - Not settled: partner-copying P16 also spread at first, so P16 has some other advantage over the residents (which never copy it); whether self-copiers
   win by escaping parasites; whether the handshake would hold against self-copiers (51 of 60 for `new` in test 2, but against the old type, and it is
   under half as long).
+
+### Takeover test 4: does copying yourself win against the handshake? (31 Dec 2026; written before the runs)
+
+Test 3 again, same two molecules, boxes and random states, 200k steps, 20 replicates, but started once the handshake is established: the first checkpoint at which
+it makes up at least 70% of the free molecules that can copy themselves (WORLD1 RND22 600k, 76%; WORLD3 RND08 600k, 70%; WORLD3 RND24 1.2M, 87%). In replay with
+the 60 commonest residents `copies-itself` releases a copy of itself from 43, 42 and 23% (34, 41, 45% in test 3), `copies-partner` copies none.
+
+Confound: two worlds hold more molecules than in test 3 (6,147 to 10,557; 7,404 to 6,479; 1,668 to 10,002 of 12,500 cells), which could make invasion harder by itself. So a
+fourth set: WORLD1 RND22 at 1.0M (4,254 molecules, handshake 100%, copies itself from 24%).
+
+Reading: if the handshake is as good an answer as self-copying, `copies-itself` takes over far less often than in test 3 (56 of 60), and also in the sparse
+fourth set; if it is second best, about as often. The handshake's own share at the end is reported too.

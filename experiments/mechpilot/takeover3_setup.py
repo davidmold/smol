@@ -1,11 +1,21 @@
 #!/usr/bin/env python3
-"""Build takeover test 3 (README.md here): a self-copier in the orig worlds. usage: takeover3_setup.py T2C_DIR CKPT_EDIT.py OUT SMOL_MECH [--reps 20]
-Same worlds, checkpoints, boxes, cells and random states as takeover2_setup.py's `new` and `LA`; only the added molecule differs."""
+"""Build takeover test 3 (README.md here): a self-copier in the orig worlds. usage: takeover3_setup.py T2C_DIR CKPT_EDIT.py OUT SMOL_MECH [--reps 20] [--at WORLD=STEP[,WORLD=STEP...]]
+Same worlds, checkpoints, boxes, cells and random states as takeover2_setup.py's `new` and `LA`; only the added molecule differs.
+--at (test 4): only these worlds, from other checkpoints; boxes and random states as before."""
 import os, sys
 from multiprocessing import Pool
 import takeover2_setup as S2
 import takeover_setup as S1
 P16 = "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$Z>B$BLUBO^B>C$=?UBO>?UBO>?UBO>$BLUBO===%}OYHOB"
+
+if "--at" in sys.argv:
+    at = dict(x.split("=") for x in sys.argv[sys.argv.index("--at") + 1].split(","))
+    for w in list(S1.W):                                      # one table, shared by both modules
+        if w in at:
+            S1.W[w] = (int(at[w]), S1.W[w][1])
+        else:
+            del S1.W[w]
+assert S1.W is S2.W
 
 
 def one(j):
