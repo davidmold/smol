@@ -1,0 +1,7 @@
+{
+ "plan": "%-- ZPA Step 12: t3 with a parasite that has the replicators' binding site (Y_1 in both).\n%-- RI scans the partner's binding site in place, then copies the partner only if its code (Y_2) starts with RI's marker.\nscan-copy(X ⋗ Y) ≜\n  { X , Y_1+Y_2 }\n  { X , Y_1^1+Y_2 , Y_1^{1,1}+Y_2^1 }\n⊑ { req: Y.bind = Y_1.start }\n  { X , Y_1+Y_2 }\n  toggle R ; toggle W\n  copy to Y_1.end\n  { X , Y_1^1+Y_2 }\n  toggle F ; R -> F ; toggle F\n  F -> X.end ; W -> F\n  copy\n  { X+Y_1^{1,1}+Y_2^1 , Y_1^1+Y_2 }\n  F -> Y_1^{1,1}.start ; cleave\n  { X , Y_1^1+Y_2 , Y_1^{1,1}+Y_2^1 }\n\nscan(X ⋗ Y) ≜\n  { X , Y }\n  { X , Y^1 }\n⊑ { req: Y.bind = Y.start }\n  { X , Y }\n  toggle R ; toggle W\n  copy\n  { X , Y^1 }\n\nnothing(X ⋗ Y) ≜\n  { X , Y }\n  { X , Y }\n⊑ { X , Y }\n  skip\n  { X , Y }\n\ntable t3\n  REP ⋗ REP ≜ scan-copy(REP, REP)\n  REP ⋗ PAR ≜ scan(REP, PAR)\n  PAR ⋗ REP ≜ nothing(PAR, REP)\nend\n",
+ "frozen": [
+  "dynamic: scan-copy, stage 2: R -> F: F has no known position"
+ ],
+ "amended": []
+}

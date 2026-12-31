@@ -1,0 +1,775 @@
+{
+ "mols": {
+  "R0": {
+   "seq": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "length": 64
+  },
+  "RT": {
+   "seq": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "length": 66
+  },
+  "RI": {
+   "seq": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+   "length": 99
+  },
+  "P": {
+   "seq": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB",
+   "length": 42
+  }
+ },
+ "port": {
+  "R0 ⋗ R0": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 231,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "tests": []
+  },
+  "R0 ⋗ RT": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 267,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOBWWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "tests": []
+  },
+  "R0 ⋗ RI": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 861,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "tests": []
+  },
+  "R0 ⋗ P": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 21,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "tests": []
+  },
+  "RT ⋗ R0": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 237,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "tests": []
+  },
+  "RT ⋗ RT": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 275,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "tests": []
+  },
+  "RT ⋗ RI": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 887,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "tests": []
+  },
+  "RT ⋗ P": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 21,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "tests": []
+  },
+  "RI ⋗ R0": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 336,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+   ],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+   ],
+   "tests": []
+  },
+  "RI ⋗ RT": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 428,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOBWWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+   ],
+   "tests": []
+  },
+  "RI ⋗ RI": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 862,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+   ],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+   ],
+   "tests": [
+    0.037,
+    0.2963
+   ],
+   "exact": 1.0
+  },
+  "RI ⋗ P": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 21,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+   ],
+   "tests": []
+  },
+  "P ⋗ R0": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 165,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+   ],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+   ],
+   "tests": []
+  },
+  "P ⋗ RT": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 57,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+   ],
+   "tests": []
+  },
+  "P ⋗ RI": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 575,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+   ],
+   "tests": []
+  },
+  "P ⋗ P": {
+   "bind": 0.7225846536191363,
+   "active": "y",
+   "steps": 21,
+   "end": "unbound normally",
+   "products": [],
+   "final": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB",
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+   ],
+   "tests": []
+  }
+ },
+ "smol": {
+  "R0 ⋗ R0": {
+   "bind": 0.723,
+   "copier": "R0",
+   "steps": 231,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  },
+  "R0 ⋗ RT": {
+   "bind": 0.723,
+   "copier": "RT",
+   "steps": 267,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOBWWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  },
+  "R0 ⋗ RI": {
+   "bind": 0.723,
+   "copier": "RI",
+   "steps": 861,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  },
+  "R0 ⋗ P": {
+   "bind": 0.723,
+   "copier": "P",
+   "steps": 21,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  },
+  "RT ⋗ R0": {
+   "bind": 0.723,
+   "copier": "R0",
+   "steps": 237,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  },
+  "RT ⋗ RT": {
+   "bind": 0.723,
+   "copier": "RT",
+   "steps": 275,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+   ],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  },
+  "RT ⋗ RI": {
+   "bind": 0.723,
+   "copier": "RI",
+   "steps": 887,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  },
+  "RT ⋗ P": {
+   "bind": 0.723,
+   "copier": "P",
+   "steps": 21,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB"
+  },
+  "RI ⋗ R0": {
+   "bind": 0.723,
+   "copier": "R0",
+   "steps": 336,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+   ],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+  },
+  "RI ⋗ RT": {
+   "bind": 0.723,
+   "copier": "RT",
+   "steps": 428,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOBWWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+  },
+  "RI ⋗ RI": {
+   "bind": 0.723,
+   "copier": "RI",
+   "steps": 862,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+   ],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+  },
+  "RI ⋗ P": {
+   "bind": 0.723,
+   "copier": "P",
+   "steps": 21,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB"
+  },
+  "P ⋗ R0": {
+   "bind": 0.723,
+   "copier": "R0",
+   "steps": 165,
+   "end": "unbound normally",
+   "products": [
+    "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+   ],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+  },
+  "P ⋗ RT": {
+   "bind": 0.723,
+   "copier": "RT",
+   "steps": 57,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^A$BLUBO^B>C$=?>$$BLUBO%}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+  },
+  "P ⋗ RI": {
+   "bind": 0.723,
+   "copier": "RI",
+   "steps": 575,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE^B^CFIMQ=$ZVS?SVZ>A^D>B^D$BLUBO>C$=?>$$BLUBO%}MIFQ$SVZ?>A}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+  },
+  "P ⋗ P": {
+   "bind": 0.723,
+   "copier": "P",
+   "steps": 21,
+   "end": "unbound normally",
+   "products": [],
+   "act": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB",
+   "pas": "WWGEWLHHHRLUEUWJJJRJXUUUDYGRHJLRWWRE}OYHOB"
+  }
+ },
+ "seeds": {
+  "R0 ⋗ R0": {
+   "R0": 1000
+  },
+  "R0 ⋗ RT": {
+   "none": 1000
+  },
+  "R0 ⋗ RI": {
+   "none": 1000
+  },
+  "R0 ⋗ P": {
+   "none": 1000
+  },
+  "RT ⋗ R0": {
+   "RT": 1000
+  },
+  "RT ⋗ RT": {
+   "RT": 1000
+  },
+  "RT ⋗ RI": {
+   "none": 1000
+  },
+  "RT ⋗ P": {
+   "none": 1000
+  },
+  "RI ⋗ R0": {
+   "RI": 1000
+  },
+  "RI ⋗ RT": {
+   "none": 1000
+  },
+  "RI ⋗ RI": {
+   "RI": 1000
+  },
+  "RI ⋗ P": {
+   "none": 1000
+  },
+  "P ⋗ R0": {
+   "P": 1000
+  },
+  "P ⋗ RT": {
+   "none": 1000
+  },
+  "P ⋗ RI": {
+   "none": 1000
+  },
+  "P ⋗ P": {
+   "none": 1000
+  }
+ },
+ "reactions": [
+  {
+   "x": "R0",
+   "y": "R0",
+   "smol": "R0 initiates with R0",
+   "full": [
+    "A , B",
+    "A+B¹ , B",
+    "A , B , B¹"
+   ],
+   "with_i": [
+    "A , B",
+    "A+B¹ , B",
+    "A , B , B¹"
+   ],
+   "with_i_html": [
+    "A , B",
+    "A+B<sup>1</sup> , B",
+    "A , B , B<sup>1</sup>"
+   ],
+   "itrail": [],
+   "plan": "r0-r0(A ⋗ B) ≜\n  { A , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  { A+B^1 , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n  F -> B^1.start ; cleave\n  { A , B , B^1 }\n",
+   "lowered": "r0-r0(A ⋗ B) ≜\n  { A , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  { A+B^1 , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n  F -> B^1.start ; cleave\n  { A , B , B^1 }\n⊑ { A , B }\n  F -> A.end\n  W -> F\n  toggle F\n  F -> B.start\n  R -> F\n  copy to B.end\n  { A+B^1 , B }\n  toggle F\n  F -> B^1.start\n  cleave\n  { A , B , B^1 }\n",
+   "issues": [
+    "implementation: r0-r0, final stage: W -> A.end: R and W move only to F (>); F is placed by a search ($)",
+    "implementation: r0-r0, final stage: R -> B.start: R and W move only to F (>); F is placed by a search ($)"
+   ],
+   "lowered_issues": [],
+   "steps": 231,
+   "products": [
+    "R0"
+   ],
+   "final": [
+    "R0",
+    "R0"
+   ],
+   "seeds": {
+    "R0": 1000
+   },
+   "zt": "zt_R0_R0.png"
+  },
+  {
+   "x": "R0",
+   "y": "P",
+   "smol": "P initiates with R0",
+   "full": [
+    "A , B",
+    "A+B¹ , B",
+    "A , B , B¹"
+   ],
+   "with_i": [
+    "A , B",
+    "A+B¹ , B",
+    "A , B , B¹"
+   ],
+   "with_i_html": [
+    "A , B",
+    "A+B<sup>1</sup> , B",
+    "A , B , B<sup>1</sup>"
+   ],
+   "itrail": [],
+   "plan": "r0-p(A ⋗ B) ≜\n  { A , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  { A+B^1 , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n  F -> B^1.start ; cleave\n  { A , B , B^1 }\n",
+   "lowered": "r0-p(A ⋗ B) ≜\n  { A , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  { A+B^1 , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n  F -> B^1.start ; cleave\n  { A , B , B^1 }\n⊑ { A , B }\n  F -> A.end\n  W -> F\n  toggle F\n  F -> B.start\n  R -> F\n  copy to B.end\n  { A+B^1 , B }\n  toggle F\n  F -> B^1.start\n  cleave\n  { A , B , B^1 }\n",
+   "issues": [
+    "implementation: r0-p, final stage: W -> A.end: R and W move only to F (>); F is placed by a search ($)",
+    "implementation: r0-p, final stage: R -> B.start: R and W move only to F (>); F is placed by a search ($)"
+   ],
+   "lowered_issues": [],
+   "steps": 165,
+   "products": [
+    "P"
+   ],
+   "final": [
+    "R0",
+    "P"
+   ],
+   "seeds": {
+    "P": 1000
+   },
+   "zt": "zt_R0_P.png"
+  },
+  {
+   "x": "RT",
+   "y": "RT",
+   "smol": "RT initiates with RT",
+   "full": [
+    "A , B",
+    "A+B¹ , B",
+    "A , B , B¹"
+   ],
+   "with_i": [
+    "A , B",
+    "⟨Î→B→A⟩",
+    "A+B¹ , B",
+    "A , B , B¹"
+   ],
+   "with_i_html": [
+    "A , B",
+    "⟨<span class=\"ptr\">Î</span>→B→A⟩",
+    "A+B<sup>1</sup> , B",
+    "A , B , B<sup>1</sup>"
+   ],
+   "itrail": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "plan": "rt-rt(A ⋗ B) ≜\n  { A , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  { A+B^1 , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n  F -> B^1.start ; cleave\n  { A , B , B^1 }\n",
+   "lowered": "rt-rt(A ⋗ B) ≜\n  { A , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  { A+B^1 , B }\n  { A , B , B^1 }\n⊑ { A , B }\n  W -> A.end ; R -> B.start ; copy to B.end\n  { A+B^1 , B }\n  F -> B^1.start ; cleave\n  { A , B , B^1 }\n⊑ { A , B }\n  F -> A.end\n  W -> F\n  toggle F\n  F -> B.start\n  R -> F\n  copy to B.end\n  { A+B^1 , B }\n  toggle F\n  F -> B^1.start\n  cleave\n  { A , B , B^1 }\n",
+   "issues": [
+    "implementation: rt-rt, final stage: W -> A.end: R and W move only to F (>); F is placed by a search ($)",
+    "implementation: rt-rt, final stage: R -> B.start: R and W move only to F (>); F is placed by a search ($)"
+   ],
+   "lowered_issues": [],
+   "steps": 275,
+   "products": [
+    "RT"
+   ],
+   "final": [
+    "RT",
+    "RT"
+   ],
+   "seeds": {
+    "RT": 1000
+   },
+   "zt": "zt_RT_RT.png"
+  },
+  {
+   "x": "RT",
+   "y": "P",
+   "smol": "P initiates with RT",
+   "full": [
+    "A , B"
+   ],
+   "with_i": [
+    "A , B",
+    "⟨Î→B⟩"
+   ],
+   "with_i_html": [
+    "A , B",
+    "⟨<span class=\"ptr\">Î</span>→B⟩"
+   ],
+   "itrail": [
+    [
+     0,
+     0
+    ]
+   ],
+   "plan": "rt-p(A ⋗ B) ≜\n  { A , B }\n  { A , B }\n⊑ { A , B }\n  skip\n  { A , B }\n",
+   "lowered": null,
+   "issues": [],
+   "lowered_issues": null,
+   "steps": 57,
+   "products": [],
+   "final": [
+    "RT",
+    "P"
+   ],
+   "seeds": {
+    "none": 1000
+   },
+   "zt": "zt_RT_P.png"
+  },
+  {
+   "x": "RI",
+   "y": "RI",
+   "smol": "RI initiates with RI",
+   "full": [
+    "A , B₁+B₂",
+    "A , B₁¹+B₂",
+    "A+B₁^{1,1}+B₂¹ , B₁¹+B₂",
+    "A , B₁¹+B₂ , B₁^{1,1}+B₂¹"
+   ],
+   "with_i": [
+    "A , B₁+B₂",
+    "A , B₁¹+B₂",
+    "A+B₁^{1,1}+B₂¹ , B₁¹+B₂",
+    "A , B₁¹+B₂ , B₁^{1,1}+B₂¹"
+   ],
+   "with_i_html": [
+    "A , B<sub>1</sub>+B<sub>2</sub>",
+    "A , B<sub>1</sub><sup>1</sup>+B<sub>2</sub>",
+    "A+B<sub>1</sub><sup>1,1</sup>+B<sub>2</sub><sup>1</sup> , B<sub>1</sub><sup>1</sup>+B<sub>2</sub>",
+    "A , B<sub>1</sub><sup>1</sup>+B<sub>2</sub> , B<sub>1</sub><sup>1,1</sup>+B<sub>2</sub><sup>1</sup>"
+   ],
+   "itrail": [],
+   "plan": "ri-ri(A ⋗ B) ≜\n  { A , B_1+B_2 }\n  { A , B_1^1+B_2 , B_1^{1,1}+B_2^1 }\n⊑ { A , B_1+B_2 }\n  { A , B_1^1+B_2 }\n  { A+B_1^{1,1}+B_2^1 , B_1^1+B_2 }\n  { A , B_1^1+B_2 , B_1^{1,1}+B_2^1 }\n⊑ { A , B_1+B_2 }\n  W -> B_1.start ; R -> B_1.start ; copy to B_1.end\n  { A , B_1^1+B_2 }\n  W -> A.end ; R -> B_1^1.start ; copy to B_2.end\n  { A+B_1^{1,1}+B_2^1 , B_1^1+B_2 }\n  F -> B_1^{1,1}.start ; cleave\n  { A , B_1^1+B_2 , B_1^{1,1}+B_2^1 }\n",
+   "lowered": "ri-ri(A ⋗ B) ≜\n  { A , B_1+B_2 }\n  { A , B_1^1+B_2 , B_1^{1,1}+B_2^1 }\n⊑ { A , B_1+B_2 }\n  { A , B_1^1+B_2 }\n  { A+B_1^{1,1}+B_2^1 , B_1^1+B_2 }\n  { A , B_1^1+B_2 , B_1^{1,1}+B_2^1 }\n⊑ { A , B_1+B_2 }\n  W -> B_1.start ; R -> B_1.start ; copy to B_1.end\n  { A , B_1^1+B_2 }\n  W -> A.end ; R -> B_1^1.start ; copy to B_2.end\n  { A+B_1^{1,1}+B_2^1 , B_1^1+B_2 }\n  F -> B_1^{1,1}.start ; cleave\n  { A , B_1^1+B_2 , B_1^{1,1}+B_2^1 }\n⊑ { A , B_1+B_2 }\n  toggle F\n  F -> B_1.start\n  W -> F\n  F -> B_1.start\n  R -> F\n  copy to B_1.end\n  { A , B_1^1+B_2 }\n  toggle F\n  F -> A.end\n  W -> F\n  toggle F\n  F -> B_1^1.start\n  R -> F\n  copy to B_2.end\n  { A+B_1^{1,1}+B_2^1 , B_1^1+B_2 }\n  toggle F\n  F -> B_1^{1,1}.start\n  cleave\n  { A , B_1^1+B_2 , B_1^{1,1}+B_2^1 }\n",
+   "issues": [
+    "implementation: ri-ri, final stage: W -> B_1.start: R and W move only to F (>); F is placed by a search ($)",
+    "implementation: ri-ri, final stage: R -> B_1.start: R and W move only to F (>); F is placed by a search ($)",
+    "implementation: ri-ri, final stage: W -> A.end: R and W move only to F (>); F is placed by a search ($)",
+    "implementation: ri-ri, final stage: R -> B_1^1.start: R and W move only to F (>); F is placed by a search ($)"
+   ],
+   "lowered_issues": [],
+   "steps": 862,
+   "products": [
+    "RI"
+   ],
+   "final": [
+    "RI",
+    "RI"
+   ],
+   "seeds": {
+    "RI": 1000
+   },
+   "zt": "zt_RI_RI.png"
+  },
+  {
+   "x": "RI",
+   "y": "P",
+   "smol": "P initiates with RI",
+   "full": [
+    "A , B",
+    "A , B¹"
+   ],
+   "with_i": [
+    "A , B",
+    "A , B¹"
+   ],
+   "with_i_html": [
+    "A , B",
+    "A , B<sup>1</sup>"
+   ],
+   "itrail": [],
+   "plan": "ri-p(A ⋗ B) ≜\n  { A , B }\n  { A , B^1 }\n⊑ { A , B }\n  { A , B^1 }\n⊑ { A , B }\n  W -> B.start ; R -> B.start ; copy to B.end\n  { A , B^1 }\n",
+   "lowered": "ri-p(A ⋗ B) ≜\n  { A , B }\n  { A , B^1 }\n⊑ { A , B }\n  { A , B^1 }\n⊑ { A , B }\n  W -> B.start ; R -> B.start ; copy to B.end\n  { A , B^1 }\n⊑ { A , B }\n  toggle F\n  F -> B.start\n  W -> F\n  F -> B.start\n  R -> F\n  copy to B.end\n  { A , B^1 }\n",
+   "issues": [
+    "implementation: ri-p, final stage: W -> B.start: R and W move only to F (>); F is placed by a search ($)",
+    "implementation: ri-p, final stage: R -> B.start: R and W move only to F (>); F is placed by a search ($)"
+   ],
+   "lowered_issues": [],
+   "steps": 575,
+   "products": [],
+   "final": [
+    "RI",
+    "P"
+   ],
+   "seeds": {
+    "none": 1000
+   },
+   "zt": "zt_RI_P.png"
+  },
+  {
+   "x": "P",
+   "y": "R0",
+   "smol": "R0 initiates with P",
+   "full": [
+    "A , B"
+   ],
+   "with_i": [
+    "A , B"
+   ],
+   "with_i_html": [
+    "A , B"
+   ],
+   "itrail": [],
+   "plan": "p-r0(A ⋗ B) ≜\n  { A , B }\n  { A , B }\n⊑ { A , B }\n  skip\n  { A , B }\n",
+   "lowered": null,
+   "issues": [],
+   "lowered_issues": null,
+   "steps": 21,
+   "products": [],
+   "final": [
+    "P",
+    "R0"
+   ],
+   "seeds": {
+    "none": 1000
+   },
+   "zt": "zt_P_R0.png"
+  },
+  {
+   "x": "P",
+   "y": "RT",
+   "smol": "RT initiates with P",
+   "full": [
+    "A , B"
+   ],
+   "with_i": [
+    "A , B"
+   ],
+   "with_i_html": [
+    "A , B"
+   ],
+   "itrail": [],
+   "plan": "p-rt(A ⋗ B) ≜\n  { A , B }\n  { A , B }\n⊑ { A , B }\n  skip\n  { A , B }\n",
+   "lowered": null,
+   "issues": [],
+   "lowered_issues": null,
+   "steps": 21,
+   "products": [],
+   "final": [
+    "P",
+    "RT"
+   ],
+   "seeds": {
+    "none": 1000
+   },
+   "zt": "zt_P_RT.png"
+  },
+  {
+   "x": "P",
+   "y": "RI",
+   "smol": "RI initiates with P",
+   "full": [
+    "A , B"
+   ],
+   "with_i": [
+    "A , B"
+   ],
+   "with_i_html": [
+    "A , B"
+   ],
+   "itrail": [],
+   "plan": "p-ri(A ⋗ B) ≜\n  { A , B }\n  { A , B }\n⊑ { A , B }\n  skip\n  { A , B }\n",
+   "lowered": null,
+   "issues": [],
+   "lowered_issues": null,
+   "steps": 21,
+   "products": [],
+   "final": [
+    "P",
+    "RI"
+   ],
+   "seeds": {
+    "none": 1000
+   },
+   "zt": "zt_P_RI.png"
+  }
+ ],
+ "agree": 16
+}
