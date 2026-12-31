@@ -355,3 +355,23 @@ Plan, choices and results: `docs/mechanism_drift_null.md`; report: `drift_pilot_
 groups had 11 newly abundant mechanisms, against 21.6 expected if all copiers that work were equal (p 0.02) and 33.6 under pure drift. So the number of new
 mechanisms is not by itself evidence of innovation. The `^A` handshake does stand out from drift. No run over all worlds (David's decision). Scripts:
 `selfmech.py`, `selfmech_check.py`, `selfmech_diag.py`, `driftnull.py`, `driftlabels.py`, `driftreport.py`.
+
+## Why only orig I2R2W2F2 has the handshake (31 Dec 2026)
+
+David's guess: orig is the only founder that can't replicate itself. Literally it can (200 of 200 self-reactions give a copy; the others 194-199), but
+as "can't become a molecule that copies *itself* (side 1) rather than its partner (side 0)" it holds. `founder_break.py`, I2R2W2F2 settings, 5 or 20 seeds:
+
+- sr4 and S16 copy side 1 from the start. P16 and orig copy side 0, because `^B` moves R there.
+- Breaking `^B` (changed or deleted): P16 becomes a self-copier (19-20 of 20). Orig copies itself and never stops (about 1,940 symbols, nothing released).
+- Reason: orig's loop has only the bare test `?>`. The copy is written on the end of the strand being read, so R never comes to an end. P16's loop has
+  labelled tests (`?UBO>`). Orig with P16's loop and `^B` broken does stop and release (not yet a perfect copy: 63 of 79 symbols).
+- All single-symbol changes: a self-copier (at least 3 of 5) from orig 0 of 4,184, from P16 33 of 5,418.
+- In the worlds (products, survivors): P16 copies side 1 for 95% in 0-500k and 100% after; orig I2R2 is at 14% in 1.5-2M, 79% being read from both
+  strands. Molecules that both read and write side 1 only never reach half of a window in any of its 35 survivors.
+- In I2R0W2F2 all founders copy side 0 too, but R can't leave it, and the handshake reads both strands.
+
+So orig I2R2 is the only group that keeps copying partners, and so copies whatever it meets, while having the pointers to make a handshake. Found after
+the fact; it does not show that self-copying would have prevented the handshake.
+
+**Not run:** adding the handshake to sr4 and P16 worlds. Replays showed it would not test this: in the pairs tried, new and `LA` both release nothing with the
+commonest residents (one P16 resident copies itself off either), so they would win or lose for reasons other than the handshake.
