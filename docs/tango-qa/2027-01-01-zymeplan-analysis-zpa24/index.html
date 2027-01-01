@@ -244,8 +244,39 @@ Clusters of one run that share this class still differ in <em>which sequences</e
   of the nodes".</li>
 <li><strong>Status.</strong> All of this is exploratory and descriptive. No significance tests were made.</li>
 </ul></section>
+<section><h2>Addition (1 Jan 2027, 17:50 UTC): node size from the number of points</h2>
+<blockquote>Susan Stepney: redo the persistent network diagram -- make the size of the nodes related to the number of points in the cluster.  Try logarithmic with an offset (eg log(n+const), or some other slowly growing function)</blockquote>
+<p>The networks and clusters are the same as above. Only the drawing changes: each box's width <strong>and</strong> height now
+grow slowly with the number of points n in the data cluster, so a box's area grows with the square of that function.
+Sizes are relative to the 50-point box, the smallest node (all nodes have n ≥ 50). There are two versions, both with
+a key of box sizes at the bottom, drawn to the network's scale:</p>
+<ul>
+<li><strong>A: log₁₀(n + 10)</strong> (the form you suggested). It grows very slowly: a 5,330-point box is 2.1 × a 50-point box
+  on each side, and a 1,000-point box 1.7 ×.</li>
+<li><strong>B: log₁₀(n) − 1 = log₁₀(n / 10)</strong> (the same log, offset so that it is 0.7 at n = 50). It gives more contrast:
+  a 5,330-point box is 3.9 × a 50-point box on each side, and a 1,000-point box 2.9 ×.</li>
+</ul>
+<p><strong>What the sizes show.</strong></p>
+<ul>
+<li><strong>All reactions.</strong> The giant cluster (c1, the chain of [0] nodes on the left) stands out at every overlap from 34%,
+  and so do the two sets it forms from (about 900–1,700 points) at 20–32%. The persistent small clusters (c2–c13)
+  stay small and nearly constant in size up their chains.</li>
+<li><strong>Final bin.</strong> There is no single giant cluster. The largest set reaches about 800–1,900 points from 44% up, and
+  its size jumps from row to row (e.g. 808 at 50%, 1,909 at 52%, 1,329 at 54%); the single-class clusters (e.g. c2, 270–410 points over 20–46%) change much less.</li>
+</ul>
+<p>The box labels ([index]size) are unchanged; in the smallest boxes they overflow, so zoom the SVGs to read them.
+The size function is set in <code>zpa24_clusters.py</code>; <code>zpa19_mapper.draw</code> takes it through the new optional
+<code>NODE_WH</code> setting, and the ZPA 19 figures are unchanged.</p>
+<h3>All reactions, A: log₁₀(n + 10)</h3><p><a href="all_persistence_sized.png"><img src="all_persistence_sized.png" alt="all reactions, sized A"></a></p>
+<p>SVG: <a href="all_persistence_sized.svg">all_persistence_sized.svg</a></p>
+<h3>All reactions, B: log₁₀(n / 10)</h3><p><a href="all_persistence_sized_b.png"><img src="all_persistence_sized_b.png" alt="all reactions, sized B"></a></p>
+<p>SVG: <a href="all_persistence_sized_b.svg">all_persistence_sized_b.svg</a></p>
+<h3>Final bin, A: log₁₀(n + 10)</h3><p><a href="final_persistence_sized.png"><img src="final_persistence_sized.png" alt="final bin, sized A"></a></p>
+<p>SVG: <a href="final_persistence_sized.svg">final_persistence_sized.svg</a></p>
+<h3>Final bin, B: log₁₀(n / 10)</h3><p><a href="final_persistence_sized_b.png"><img src="final_persistence_sized_b.png" alt="final bin, sized B"></a></p>
+<p>SVG: <a href="final_persistence_sized_b.svg">final_persistence_sized_b.svg</a></p></section>
 <section><h2>Figures: all reactions</h2>
-<h3>Persistence network</h3><p><a href="all_persistence.png"><img src="all_persistence.png" alt="persistence network, all reactions"></a></p>
+<h3>Persistence network (first version: fixed box height)</h3><p><a href="all_persistence.png"><img src="all_persistence.png" alt="persistence network, all reactions"></a></p>
 <p>SVG (zoomable): <a href="all_persistence.svg">all_persistence.svg</a></p>
 <h3>Lens PC1 × PC2 coloured by chosen cluster</h3><p><a href="all_lens.png"><img src="all_lens.png" alt="lens plot, all reactions"></a></p>
 <h3>Clusters</h3><table><tr><th>cluster</th><th>size</th><th>chain overlap %</th><th>simple at</th><th>top L4 (share)</th><th>top property signature (share)</th><th>A = B</th><th>median |A|, |B|</th><th>median trace</th><th>S / B / D</th><th>WORLD1</th><th>runs (top)</th><th>ZPA 19 set</th><th>in final bin</th></tr>
@@ -265,7 +296,7 @@ Clusters of one run that share this class still differ in <em>which sequences</e
 </table>
 <p>TSV: <a href="all_clusters.tsv">all_clusters.tsv</a></p></section>
 <section><h2>Figures: final time bin</h2>
-<h3>Persistence network</h3><p><a href="final_persistence.png"><img src="final_persistence.png" alt="persistence network, final bin"></a></p>
+<h3>Persistence network (first version: fixed box height)</h3><p><a href="final_persistence.png"><img src="final_persistence.png" alt="persistence network, final bin"></a></p>
 <p>SVG (zoomable): <a href="final_persistence.svg">final_persistence.svg</a></p>
 <h3>Lens PC1 × PC2 coloured by chosen cluster</h3><p><a href="final_lens.png"><img src="final_lens.png" alt="lens plot, final bin"></a></p>
 <h3>Clusters</h3><table><tr><th>cluster</th><th>size</th><th>chain overlap %</th><th>simple at</th><th>top L4 (share)</th><th>top property signature (share)</th><th>A = B</th><th>median |A|, |B|</th><th>median trace</th><th>S / B / D</th><th>WORLD1</th><th>runs (top)</th><th>ZPA 19 set</th></tr>
@@ -294,7 +325,7 @@ Clusters of one run that share this class still differ in <em>which sequences</e
 traces, M3 keys), <code>analyses/zpa24_rows.py</code> (D4 matrix and Mapper rows), <code>analyses/zpa24_clusters.py</code>
 (cluster choice, figures, descriptions; <a href="zpa24_clusters.json">zpa24_clusters.json</a>),
 <code>analyses/zpa24_split.py</code> (same-run cluster pairs; <a href="zpa24_split.json">zpa24_split.json</a>),
-<code>analyses/zpa24_page.py</code> and <code>analyses/zpa24_text.md</code> (this page). They reuse
+<code>analyses/zpa24_page.py</code>, <code>analyses/zpa24_text.md</code> and <code>analyses/zpa24_sized.md</code> (this page). They reuse
 <code>zpa19_mapper.py</code> (Mapper, network, drawing), <code>zpa21_lenses.py</code> (PCA), <code>zpa22_unlabelled.py</code>
 (outliers) and <code>zpa17_metrics.py</code> (D4).</p>
 </main></body></html>
