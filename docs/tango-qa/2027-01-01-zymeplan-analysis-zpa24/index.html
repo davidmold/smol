@@ -275,6 +275,25 @@ The size function is set in <code>zpa24_clusters.py</code>; <code>zpa19_mapper.d
 <p>SVG: <a href="final_persistence_sized.svg">final_persistence_sized.svg</a></p>
 <h3>Final bin, B: log₁₀(n / 10)</h3><p><a href="final_persistence_sized_b.png"><img src="final_persistence_sized_b.png" alt="final bin, sized B"></a></p>
 <p>SVG: <a href="final_persistence_sized_b.svg">final_persistence_sized_b.svg</a></p></section>
+<section><h2>Addition (1 Jan 2027, 18:05 UTC): version C, fixed height, width ∝ (log₁₀(n / 10))²</h2>
+<blockquote>Susan Stepney: okay, the B version shows contrast better, but the variable box height is not pretty.  Try version C, like B where the area grows as the aquare of the function, but the height is fixed, to the length grows as the square of the function.</blockquote>
+<p>Version C keeps B's area, (log₁₀(n / 10))² relative to a 50-point box, but fixes the box height, so only the <strong>width</strong>
+grows. It grows as the square, (log₁₀(n / 10) / log₁₀(5))²:</p>
+<ul>
+<li>a 200-point box is 3.5 × as wide as a 50-point box;</li>
+<li>a 1,000-point box is 8.2 × as wide;</li>
+<li>a 5,330-point box is 15.2 × as wide.</li>
+</ul>
+<p>The networks and clusters are unchanged. Each figure has a size key at the bottom, drawn to the same scale.</p>
+<ul>
+<li><strong>Figure width.</strong> The figures are capped at 44 inches wide, so with the long boxes every box is drawn a little
+  smaller than in A and B.</li>
+<li><strong>Labels.</strong> Zoom the SVGs to read the [index]size labels.</li>
+</ul>
+<h3>All reactions, C</h3><p><a href="all_persistence_sized_c.png"><img src="all_persistence_sized_c.png" alt="all reactions, sized C"></a></p>
+<p>SVG: <a href="all_persistence_sized_c.svg">all_persistence_sized_c.svg</a></p>
+<h3>Final bin, C</h3><p><a href="final_persistence_sized_c.png"><img src="final_persistence_sized_c.png" alt="final bin, sized C"></a></p>
+<p>SVG: <a href="final_persistence_sized_c.svg">final_persistence_sized_c.svg</a></p></section>
 <section><h2>Figures: all reactions</h2>
 <h3>Persistence network (first version: fixed box height)</h3><p><a href="all_persistence.png"><img src="all_persistence.png" alt="persistence network, all reactions"></a></p>
 <p>SVG (zoomable): <a href="all_persistence.svg">all_persistence.svg</a></p>
@@ -325,7 +344,7 @@ The size function is set in <code>zpa24_clusters.py</code>; <code>zpa19_mapper.d
 traces, M3 keys), <code>analyses/zpa24_rows.py</code> (D4 matrix and Mapper rows), <code>analyses/zpa24_clusters.py</code>
 (cluster choice, figures, descriptions; <a href="zpa24_clusters.json">zpa24_clusters.json</a>),
 <code>analyses/zpa24_split.py</code> (same-run cluster pairs; <a href="zpa24_split.json">zpa24_split.json</a>),
-<code>analyses/zpa24_page.py</code>, <code>analyses/zpa24_text.md</code> and <code>analyses/zpa24_sized.md</code> (this page). They reuse
+<code>analyses/zpa24_page.py</code>, <code>analyses/zpa24_text.md</code> and <code>analyses/zpa24_sized.md</code>, <code>analyses/zpa24_sized_c.md</code> (this page). They reuse
 <code>zpa19_mapper.py</code> (Mapper, network, drawing), <code>zpa21_lenses.py</code> (PCA), <code>zpa22_unlabelled.py</code>
 (outliers) and <code>zpa17_metrics.py</code> (D4).</p>
 </main></body></html>
