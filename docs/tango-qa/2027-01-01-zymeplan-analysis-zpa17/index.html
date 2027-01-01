@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPA Step 17: metrics on reactions</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ img { max-width: 100%; border: 1px solid #8885; border-radius: 4px; margin: 0.3rem 0; }
+ table.r td, table.r th { border-top: 1px solid #8884; padding: 3px 10px 3px 0; text-align: left; font-size: 0.82rem; vertical-align: top; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 17: metrics on reactions and on 4-tuples of reactions</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 1 Jan 2027, 09:19 UTC. <b>Status: exploratory.</b>
+This is design work with descriptive statistics on the orig 2222 runs (t2b1). No confirmatory contrast (C1–C4) is involved.</p>
+<h2>Prompt</h2><blockquote>Susan Stepney: ZPA 17 -- metrics
+
+Some complexity measures need a metric: the distance between two data points.
+
+1. Consider a data point to be a **reaction** A .&gt; B, as possibly represented by a ZymeSpec, a ZymePlan, a signature, a reaction trace, ...
+2. design 5 different metrics on reactions, and evaluate their suitability
+    1. there should be a wide range of distances; they shouldn&#x27;t all cluster around the same value
+    2. there shouldn&#x27;t be large discretisation effects; if each distance is Nat, there should be many different possible values
+    3. reactions in the same class should tend to have smaller distances between them than reactions in different classes (this doesn&#x27;t have to be exact, just a trend) -- at all levels
+    4. any other suitability criterion you think is useful
+3. summarise the results; plot a 2d projection of the classes in each metric, at each level, that respects as much as possible the distances
+4. repeat the above where a data point is now a 4-tuple of reactions: A .&gt; B, B .&gt; A, A .&gt; A, B .&gt;B</blockquote>
+<h2>Data</h2><ul>
+<li><b>Reactions (1,436).</b> For every one of ZPA 14's 853 joint class keys I took up to 2 of its
+(strand 1, strand 2) pairs, those with the most in vivo products. Each was re-run in vitro with the initiation that makes the
+product, and traced. 1 pair failed, which leaves 1,436 reactions. Every class at every M3 level is represented. The sample is
+<i>stratified by class</i>, not weighted by products. A reaction's class at each level is its key's (joined) class.</li>
+<li><b>4-tuples (1,316).</b> For every sampled pair with A ≠ B, I ran the four reactions A ⋗ B, B ⋗ A, A ⋗ A and
+B ⋗ B in vitro. X ⋗ Y means X executes on Y: initiated by X if that happens, else by Y. If X never executes on Y, the element is
+"none". A ⋗ B happens in every tuple by construction, B ⋗ A in 753, A ⋗ A in 1,291 and B ⋗ B in 1,130. A tuple's class at
+a level is the 4-tuple of its elements' own classes at that level. 9 of 4,464 reactions failed, and their tuples were dropped.</li>
+<li><b>Caps.</b> Looping reactions have up to 2,104 schemas, so a stored full signature keeps its first 60 schemas and the last
+one (this affects D2, and the full-signature class of tuple elements). A trace keeps at most 3,000 steps.</li>
+<li>Scripts: <a href="zpa17_data.py">zpa17_data.py</a> (sample and representations), <a href="zpa17_metrics.py">zpa17_metrics.py</a>
+(metrics, evaluation and figures) and <a href="zpa17_page.py">zpa17_page.py</a>. Results: <a href="zpa17_metrics.json">zpa17_metrics.json</a>.</li></ul>
+<h2>The five metrics</h2><p>All five are scaled to [0, 1]. For 4-tuples, the distance is the mean of the four component distances,
+with none–none = 0 and none–anything = 1.</p><ul>
+<li><b>D1 structure</b>: Gower distance on the signature&#x27;s structural features: M3&#x27;s copy or release, fates of A and B and scan extent (0/1 each), Jaccard distance on the set of product kinds, and range-scaled log counts (products, deepest copy generation, schemas, subunits of A and of B, copies, cleaves, execution steps). Representation: the signature, summarised.</li>
+<li><b>D2 signature</b>: Normalised edit distance between the full signatures as token sequences (each subunit with its index and copy path, plus strand and schema separators). Representation: the full signature.</li>
+<li><b>D3 plan</b>: Normalised edit distance between the ZymePlan action stages as atomic actions, with places abstracted to strand, copy generation and edge (W-&gt;A0.end, R-&gt;B0.start, copy-&gt;B0.end, F-&gt;B1.start, cleave). Representation: the ZymePlan.</li>
+<li><b>D4 trace</b>: Normalised edit distance between the opcode sequences that smol-react executed (at most 3,000 steps). Representation: the reaction trace.</li>
+<li><b>D5 strings</b>: Normalised compression distance (zlib) between the reactions written out as strings: strand 1, strand 2, then both after, then the products. Representation: the molecules (what ZymeSpec&#x27;s value semantics sees, with real sequences).</li>
+</ul><h2>Summary</h2><ul>
+<li><b>Every metric is, in practice, a metric.</b> Triangle-inequality violations are at most 0.03% of 200,000 random triples
+(normalised edit distance and NCD are not guaranteed to be metrics). Distinct reactions are almost never at distance 0. The
+exception is D3 plan: 0.9% of pairs with different full signatures are at 0, because the abstract plan forgets subunit indices.</li>
+<li><b>Spread.</b> D1–D4 spread well: the interquartile range is 0.15–0.38 and the coefficient of variation about 0.3.
+<b>D5 strings clusters</b>: 65% of pairs lie within ±0.05 of its median (0.78), and its CV is 0.10. D2 and D3 pile up at
+1.0, where two reactions have nothing in common.</li>
+<li><b>Discretisation.</b> D1 (712,637 distinct values) and D4 (47,447) are effectively continuous. <b>D3 plan is the most
+discrete</b>: 2,650 values, 11% of pairs at exactly 0.5, and spikes at simple fractions, because plans are short. D2 is in
+between, with 4.5% of pairs at 0.5.</li>
+<li><b>Class structure.</b>
+ <ul>
+ <li><b>D1</b> separates classes at every level (AUC 0.80 at L2, 0.99–1.00 from L4 on), but this is circular: it is built from
+ the very features that define the M3 classes.</li>
+ <li><b>D2 and D3</b> score about 1.0 at the property and full levels, but that is by construction, since the same signature
+ gives (nearly) distance 0. Between L2 and L6 they are weak (AUC 0.51–0.74).</li>
+ <li><b>D4 trace</b> is the fairest test, because nothing in it refers to the classes: AUC 0.57–0.68 at L2–L6 and 0.87 at
+ property and full. The trend is real but modest.</li>
+ <li><b>D5</b> is weakest at the coarse levels (0.54–0.68) and reaches 0.79–0.80 at P and F, where a within-class pair is mostly
+ two related pairs of one key.</li>
+ </ul></li>
+<li><b>The metrics measure different things.</b> For single reactions their correlations are low (ρ 0.11–0.59; D4 and D5 are
+nearly independent of the rest).</li>
+<li><b>Projections.</b> At L3 and beyond, SMACOF stress is 0.25–0.38 in every metric, so a 2-D map keeps only the coarse
+layout. The class-mean distances are nearly uniform, which is why the maps look like rings. The biggest classes, though, sit
+apart in a consistent way.</li>
+<li><b>4-tuples.</b>
+ <ul>
+ <li>Averaging four components gives more distinct values (D3: 32,063) and similar spread.</li>
+ <li>The class trend is much stronger at every level: AUC at L3 is 0.81–0.98, and at L4–L6 it is 0.81 for D5 and 0.95–1.00 for
+ D1–D4.</li>
+ <li>This is partly because the pattern of which of the four reactions happen (the "none" elements, at distance 1) is shared by
+ the metric and the class. Correlations between metrics rise to 0.57–0.81 for the same reason.</li>
+ <li>At fine levels, within-class tuples are few (403 pairs at F), and many of them are identical tuples.</li>
+ </ul></li>
+<li><b>Recommendation (exploratory).</b>
+ <ul>
+ <li><b>D4 trace</b> for a general-purpose reaction metric: wide range, fine-grained, independent of the classes, and it still
+ follows them.</li>
+ <li><b>D1 structure</b> when the metric should agree with the signature classes. Its spread is narrower, and it never exceeds
+ 0.83.</li>
+ <li>Avoid D5 for fine distinctions (it clusters), and D3 if ties matter.</li>
+ </ul></li>
+</ul>
+<section><h2>Reactions: 1,436 data points</h2>
+<table class='r'><tr><th>metric</th><th>mean</th><th>5–95%</th><th>IQR</th><th>CV</th><th>pairs ±0.05 of median</th><th>distinct values</th><th>commonest value (share)</th><th>entropy (bits)</th><th>triangle violations</th><th>different full signatures at 0</th></tr>
+<tr><td>D1 structure</td><td>0.33</td><td>0.12–0.50</td><td>0.15</td><td>0.34</td><td>32%</td><td>712,637</td><td>0.000 (0.0%)</td><td>19.3</td><td>0.000%</td><td>0.00%</td></tr>
+<tr><td>D2 signature</td><td>0.62</td><td>0.33–0.99</td><td>0.24</td><td>0.33</td><td>25%</td><td>8,569</td><td>0.500 (4.5%)</td><td>9.5</td><td>0.012%</td><td>0.00%</td></tr>
+<tr><td>D3 plan</td><td>0.67</td><td>0.25–0.99</td><td>0.38</td><td>0.35</td><td>6%</td><td>2,650</td><td>0.500 (10.9%)</td><td>6.0</td><td>0.033%</td><td>0.87%</td></tr>
+<tr><td>D4 trace</td><td>0.70</td><td>0.31–0.97</td><td>0.37</td><td>0.31</td><td>12%</td><td>47,447</td><td>0.500 (0.4%)</td><td>14.0</td><td>0.002%</td><td>0.04%</td></tr>
+<tr><td>D5 strings</td><td>0.77</td><td>0.63–0.85</td><td>0.07</td><td>0.10</td><td>65%</td><td>2,892</td><td>0.800 (2.2%)</td><td>9.3</td><td>0.000%</td><td>0.00%</td></tr>
+</table>
+<p><b>Class structure</b>, as the AUC: the chance that a random pair from the same class is closer than a random pair from different classes (0.5 = no trend, 1 = always). The ratio of the mean between-class distance to the mean within-class distance is in brackets. The last row gives the number of within-class pairs.</p>
+<table class='r'><tr><th>metric</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th><th>P</th><th>F</th></tr>
+<tr><td>D1 structure</td><td>0.80 (1.38)</td><td>0.87 (1.77)</td><td>0.99 (4.97)</td><td>0.99 (7.52)</td><td>0.99 (8.33)</td><td>1.00 (111.31)</td><td>1.00 (115.89)</td></tr>
+<tr><td>D2 signature</td><td>0.51 (0.99)</td><td>0.59 (1.10)</td><td>0.67 (1.27)</td><td>0.63 (1.22)</td><td>0.65 (1.25)</td><td>1.00 (74.48)</td><td>1.00 (460.32)</td></tr>
+<tr><td>D3 plan</td><td>0.55 (1.07)</td><td>0.61 (1.18)</td><td>0.72 (1.51)</td><td>0.72 (1.58)</td><td>0.74 (1.64)</td><td>0.99 (37.64)</td><td>1.00 (590.48)</td></tr>
+<tr><td>D4 trace</td><td>0.62 (1.13)</td><td>0.57 (1.08)</td><td>0.65 (1.21)</td><td>0.68 (1.25)</td><td>0.68 (1.27)</td><td>0.87 (2.16)</td><td>0.87 (2.21)</td></tr>
+<tr><td>D5 strings</td><td>0.54 (1.02)</td><td>0.60 (1.04)</td><td>0.65 (1.07)</td><td>0.67 (1.08)</td><td>0.68 (1.08)</td><td>0.79 (1.31)</td><td>0.80 (1.33)</td></tr>
+<tr><td><i>within-class pairs</i></td><td>637,873</td><td>152,430</td><td>35,492</td><td>22,607</td><td>21,496</td><td>1,416</td><td>1,352</td></tr></table>
+<p><b>Spearman correlation between metrics</b> (200,000 random pairs): D1 structure vs D2 signature 0.47; D1 structure vs D3 plan 0.44; D1 structure vs D4 trace 0.29; D1 structure vs D5 strings 0.16; D2 signature vs D3 plan 0.59; D2 signature vs D4 trace 0.19; D2 signature vs D5 strings 0.11; D3 plan vs D4 trace 0.22; D3 plan vs D5 strings 0.18; D4 trace vs D5 strings 0.17.</p>
+<p><b>Projection stress-1</b> (SMACOF MDS of the class-mean distances; 0 = exact, above 0.2 = poor): D1 structure 0.25–0.30 (L3–F; L2 0.00); D2 signature 0.28–0.30 (L3–F; L2 0.00); D3 plan 0.26–0.27 (L3–F; L2 0.00); D4 trace 0.26–0.29 (L3–F; L2 0.00); D5 strings 0.36–0.38 (L3–F; L2 0.00). With only 3 classes, L2 is exact.</p>
+<p><a href='reactions_hist.png'><img src='reactions_hist.png' alt='distance distributions'></a></p>
+<p><a href='reactions_auc.png'><img src='reactions_auc.png' alt='AUC by level' style='max-width:46rem'></a></p>
+<h3>2-D projections of the classes, one figure per metric</h3>
+<p><b>D1 structure</b><br><a href='reactions_D1.png'><img src='reactions_D1.png' alt='reactions D1 structure projection'></a></p>
+<p><b>D2 signature</b><br><a href='reactions_D2.png'><img src='reactions_D2.png' alt='reactions D2 signature projection'></a></p>
+<p><b>D3 plan</b><br><a href='reactions_D3.png'><img src='reactions_D3.png' alt='reactions D3 plan projection'></a></p>
+<p><b>D4 trace</b><br><a href='reactions_D4.png'><img src='reactions_D4.png' alt='reactions D4 trace projection'></a></p>
+<p><b>D5 strings</b><br><a href='reactions_D5.png'><img src='reactions_D5.png' alt='reactions D5 strings projection'></a></p>
+</section>
+<section><h2>4-tuples of reactions (A ⋗ B, B ⋗ A, A ⋗ A, B ⋗ B): 1,316 data points</h2>
+<table class='r'><tr><th>metric</th><th>mean</th><th>5–95%</th><th>IQR</th><th>CV</th><th>pairs ±0.05 of median</th><th>distinct values</th><th>commonest value (share)</th><th>entropy (bits)</th><th>triangle violations</th><th>different full signatures at 0</th></tr>
+<tr><td>D1 structure</td><td>0.46</td><td>0.20–0.71</td><td>0.20</td><td>0.34</td><td>26%</td><td>753,700</td><td>0.000 (0.0%)</td><td>19.5</td><td>0.000%</td><td>0.00%</td></tr>
+<tr><td>D2 signature</td><td>0.67</td><td>0.37–0.94</td><td>0.23</td><td>0.25</td><td>23%</td><td>251,860</td><td>0.750 (0.2%)</td><td>16.7</td><td>0.001%</td><td>0.00%</td></tr>
+<tr><td>D3 plan</td><td>0.72</td><td>0.36–0.98</td><td>0.28</td><td>0.27</td><td>20%</td><td>32,063</td><td>0.750 (3.1%)</td><td>9.7</td><td>0.005%</td><td>0.06%</td></tr>
+<tr><td>D4 trace</td><td>0.75</td><td>0.44–0.97</td><td>0.23</td><td>0.22</td><td>22%</td><td>618,872</td><td>0.750 (0.0%)</td><td>18.9</td><td>0.001%</td><td>0.01%</td></tr>
+<tr><td>D5 strings</td><td>0.77</td><td>0.56–0.90</td><td>0.13</td><td>0.15</td><td>46%</td><td>531,652</td><td>0.875 (0.0%)</td><td>18.5</td><td>0.000%</td><td>0.00%</td></tr>
+</table>
+<p><b>Class structure</b>, as the AUC: the chance that a random pair from the same class is closer than a random pair from different classes (0.5 = no trend, 1 = always). The ratio of the mean between-class distance to the mean within-class distance is in brackets. The last row gives the number of within-class pairs.</p>
+<table class='r'><tr><th>metric</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th><th>P</th><th>F</th></tr>
+<tr><td>D1 structure</td><td>0.75 (1.45)</td><td>0.98 (4.76)</td><td>1.00 (18.14)</td><td>1.00 (20.37)</td><td>1.00 (20.47)</td><td>1.00 (345.45)</td><td>1.00 (357.36)</td></tr>
+<tr><td>D2 signature</td><td>0.67 (1.21)</td><td>0.91 (2.10)</td><td>0.96 (2.76)</td><td>0.96 (2.72)</td><td>0.96 (2.72)</td><td>1.00 (634.14)</td><td>1.00</td></tr>
+<tr><td>D3 plan</td><td>0.69 (1.27)</td><td>0.93 (2.52)</td><td>0.97 (3.84)</td><td>0.98 (3.86)</td><td>0.98 (3.87)</td><td>1.00 (537.66)</td><td>1.00</td></tr>
+<tr><td>D4 trace</td><td>0.71 (1.23)</td><td>0.89 (1.77)</td><td>0.95 (2.12)</td><td>0.96 (2.13)</td><td>0.96 (2.13)</td><td>0.99 (5.03)</td><td>0.99 (5.10)</td></tr>
+<tr><td>D5 strings</td><td>0.63 (1.07)</td><td>0.81 (1.27)</td><td>0.82 (1.26)</td><td>0.81 (1.24)</td><td>0.81 (1.23)</td><td>0.96 (1.98)</td><td>0.96 (2.00)</td></tr>
+<tr><td><i>within-class pairs</i></td><td>89,109</td><td>8,384</td><td>3,749</td><td>3,387</td><td>3,346</td><td>407</td><td>403</td></tr></table>
+<p><b>Spearman correlation between metrics</b> (200,000 random pairs): D1 structure vs D2 signature 0.81; D1 structure vs D3 plan 0.72; D1 structure vs D4 trace 0.64; D1 structure vs D5 strings 0.76; D2 signature vs D3 plan 0.79; D2 signature vs D4 trace 0.62; D2 signature vs D5 strings 0.67; D3 plan vs D4 trace 0.57; D3 plan vs D5 strings 0.63; D4 trace vs D5 strings 0.63.</p>
+<p><b>Projection stress-1</b> (SMACOF MDS of the class-mean distances; 0 = exact, above 0.2 = poor): D1 structure 0.24–0.25 (L3–F; L2 0.29); D2 signature 0.28–0.29 (L3–F; L2 0.32); D3 plan 0.29–0.29 (L3–F; L2 0.31); D4 trace 0.30–0.31 (L3–F; L2 0.33); D5 strings 0.34–0.35 (L3–F; L2 0.36).</p>
+<p><a href='tuples_hist.png'><img src='tuples_hist.png' alt='distance distributions'></a></p>
+<p><a href='tuples_auc.png'><img src='tuples_auc.png' alt='AUC by level' style='max-width:46rem'></a></p>
+<h3>2-D projections of the classes, one figure per metric</h3>
+<p><b>D1 structure</b><br><a href='tuples_D1.png'><img src='tuples_D1.png' alt='tuples D1 structure projection'></a></p>
+<p><b>D2 signature</b><br><a href='tuples_D2.png'><img src='tuples_D2.png' alt='tuples D2 signature projection'></a></p>
+<p><b>D3 plan</b><br><a href='tuples_D3.png'><img src='tuples_D3.png' alt='tuples D3 plan projection'></a></p>
+<p><b>D4 trace</b><br><a href='tuples_D4.png'><img src='tuples_D4.png' alt='tuples D4 trace projection'></a></p>
+<p><b>D5 strings</b><br><a href='tuples_D5.png'><img src='tuples_D5.png' alt='tuples D5 strings projection'></a></p>
+</section>
+</main></body></html>
