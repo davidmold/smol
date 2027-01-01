@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPA Step 18: novelty plots</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ img { max-width: 100%; border: 1px solid #8885; border-radius: 4px; }
+ table.r td, table.r th { border-top: 1px solid #8884; padding: 3px 12px 3px 0; text-align: left; font-size: 0.86rem; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 18: novelty plots</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 1 Jan 2027, 12:26 UTC. <b>Status: exploratory.</b>
+No confirmatory contrast (C1–C4) is involved, and no tests are made here.</p><h2>Prompt</h2>
+<blockquote>Susan Stepney: ZPA step 18 -- novelty plots
+
+for each pooling level N:
+
+1. 40 mini plots -- each a plot of three lines:
+    1. number of signatures observed at that bin
+    2. number of new signatures not seen before that bin
+    3. cumulative number of unique signatures by that time
+
+also:
+add to step ZPA page https://davidmold.github.io/smol/tango-qa/2026-12-27-zymeplan-analysis-zpa5/
+exactly how you calculated the Shannon diversity</blockquote>
+<p>The second part, how the Shannon diversity was calculated, is now an addendum at the end of the
+<a href="../2026-12-27-zymeplan-analysis-zpa5/">ZPA Step 5 page</a>.</p>
+<section><h2>What is plotted</h2>
+<p>There is one figure per M3 pooling level ("level N signatures", as in
+<a href="../2026-12-31-zymeplan-analysis-zpa15-plots/">ZPA 15, more plots</a>). Each figure has 40 panels, one per orig 2222
+run. Each panel has three lines, one value per 50k-step bin b of the run:</p><ul>
+<li><b>observed</b> (blue): the number of level-N signatures whose reactions made at least one in vivo product in bin b;</li>
+<li><b>new</b> (orange): how many of those were not seen in any earlier bin of the same run. In bin 0 every observed signature is new;</li>
+<li><b>cumulative</b> (green): the number of distinct level-N signatures seen in bins 0 … b, which is the running sum of "new".</li></ul>
+<p>Novelty is counted within each run, not across runs. The counts are all reactions with an in vivo product, from
+<code>zpa14_joint.pkl</code> as in ZPA 14–15, summed into the level's classes. Lines stop at the run's last bin with
+products. Extinction steps are from ZPA 5. A run that lasted one or two bins is drawn with dots.</p></section>
+<section><h2>Summary, 12 surviving runs</h2>
+<table class="r"><tr><th>level</th><th>classes</th><th>distinct by 2M: median (max)</th>
+<th>new in 1–2M: median (range)</th><th>new / observed, 1–2M (median)</th><th>still adding in 1.5–2M</th></tr>
+<tr><td>L1: binds</td><td>1</td><td>1 (1)</td><td>0 (0–0)</td><td>0.0%</td><td>0/12</td></tr><tr><td>L2: copy or release</td><td>3</td><td>2 (3)</td><td>0 (0–1)</td><td>0.0%</td><td>1/12</td></tr><tr><td>L3: + what is copied or released</td><td>33</td><td>11 (23)</td><td>2 (0–4)</td><td>1.1%</td><td>6/12</td></tr><tr><td>L4: + how A is changed (scan extent)</td><td>105</td><td>40.5 (61)</td><td>6.5 (1–18)</td><td>2.4%</td><td>11/12</td></tr><tr><td>L5: + fate of B</td><td>171</td><td>43.5 (76)</td><td>8.5 (1–23)</td><td>2.7%</td><td>11/12</td></tr><tr><td>L6: + number of products</td><td>199</td><td>49 (81)</td><td>9.5 (1–28)</td><td>2.8%</td><td>11/12</td></tr><tr><td>property signature</td><td>668</td><td>105.5 (179)</td><td>43.5 (2–64)</td><td>10.0%</td><td>11/12</td></tr><tr><td>full signature</td><td>679</td><td>107 (179)</td><td>44 (2–64)</td><td>10.1%</td><td>11/12</td></tr></table><ul>
+<li><b>L1 and L2 fill at once.</b> Every run has them by the first bin, and none of the survivors adds one after 1M, apart from
+a single L2 class in each of two runs.</li>
+<li><b>From L4 down, novelty never stops in the survivors.</b> Their cumulative curves keep climbing by steps to 2M, and 11/12
+still add new signatures in the last 0.5M. The rate is low next to what is observed: at L4 about 2% of the signatures observed in
+a late bin are new. For property and full signatures it is about 10%. Because the levels nest, the extra novelty at P and F is new detail
+inside L6 classes that the run already had.</li>
+<li><b>W3_17 is the exception.</b> It adds nothing at any level after bin 22 (about 1.1M). It is also the survivor with the fewest
+signatures observed per bin in 1–2M (mean 3.6 at L4, against 6.5 or more in the others).</li>
+<li><b>Extinct runs</b> mostly end before novelty can be judged: 15/28 last one or two bins. The longer-lived extinct runs
+(W1_02, W1_03, W1_05, W1_15, W3_12) add new signatures at much the same rate as the survivors while they live. "Observed" falls in their last few bins.</li>
+<li>Caveats: one product is enough to count a signature, so rare signatures inflate "new". "Observed" depends on how many
+reactions happen in a bin, and there is no null model, such as neutral drift, to say whether this rate of novelty is high or
+low.</li></ul></section>
+<section><h2>The plots</h2>
+<h3>L1: binds (1 classes)</h3>
+<p><a href="novelty_L1.png"><img src="novelty_L1.png" alt="novelty plots, L1: binds"></a></p><h3>L2: copy or release (3 classes)</h3>
+<p><a href="novelty_L2.png"><img src="novelty_L2.png" alt="novelty plots, L2: copy or release"></a></p><h3>L3: + what is copied or released (33 classes)</h3>
+<p><a href="novelty_L3.png"><img src="novelty_L3.png" alt="novelty plots, L3: + what is copied or released"></a></p><h3>L4: + how A is changed (scan extent) (105 classes)</h3>
+<p><a href="novelty_L4.png"><img src="novelty_L4.png" alt="novelty plots, L4: + how A is changed (scan extent)"></a></p><h3>L5: + fate of B (171 classes)</h3>
+<p><a href="novelty_L5.png"><img src="novelty_L5.png" alt="novelty plots, L5: + fate of B"></a></p><h3>L6: + number of products (199 classes)</h3>
+<p><a href="novelty_L6.png"><img src="novelty_L6.png" alt="novelty plots, L6: + number of products"></a></p><h3>property signature (668 classes)</h3>
+<p><a href="novelty_P.png"><img src="novelty_P.png" alt="novelty plots, property signature"></a></p><h3>full signature (679 classes)</h3>
+<p><a href="novelty_F.png"><img src="novelty_F.png" alt="novelty plots, full signature"></a></p></section>
+<h2>Scripts</h2><p>In the tango-claude project: <code>analyses/zpa18_novelty.py</code> (plots and
+<a href="zpa18_novelty.json">zpa18_novelty.json</a>, per run and level: observed, new, cumulative per bin; extinction),
+<code>analyses/zpa18_page.py</code> (this page), <code>analyses/zpa15_classes.py</code> (levels),
+<code>analyses/zpa14_m3.py</code> (M3 pooling).</p>
+</main></body></html>

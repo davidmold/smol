@@ -222,6 +222,31 @@ Do these have the same dynamics, the same phase change markers, the same reactio
 <li><code>mid</code> is coarse. For example, pi1's <code>wr A[start..end]-&gt;A.mid ; cut A@incopy</code> is a copy that starts two symbols before A's end, which is the same design (autocopyoff-over) as <code>-&gt;A.last</code> with |U| = 2.</li>
 </ul>
 <p>The examples are in <code>analyses/data/zpa5_examples.json</code> (from <code>zpa5_examples.py</code>) and checked against their designs in <code>zpa5_designs.py</code>. I've added this to the ZPA 5 page: https://davidmold.github.io/smol/tango-qa/2026-12-27-zymeplan-analysis-zpa5/</p>
+<h2>Addendum (ZPA Step 18): how the Shannon diversity was calculated</h2>
+<p><em>Added 1 Jan 2027, at Susan's request (ZPA Step 18).</em> This is how the <strong>Shannon diversity</strong> in this step's early-warning analysis was calculated.</p>
+<p><strong>What is counted.</strong> The counts are species counts of molecules on the grid, taken from each run's <code>popdy001.dat</code>.</p>
+<ul>
+<li>That file gives, every 1,000 steps, the number of copies of each species present.</li>
+<li>A species is one exact sequence (smol's species id), so a single mutation makes a new species.</li>
+<li>Every molecule on the grid is counted, bound or free. At step 2,000 of W1_01, for example, the counts sum to 239, the N in the log.</li>
+</ul>
+<p><strong>The formula, at each sample time t</strong> (<code>zpa5_aida.py</code>, function <code>events</code>, written to <code>orig_series.tsv</code> as <code>shannon</code>):</p>
+<ul>
+<li>N_t = Σ_i c_i, over the species i with count c_i &gt; 0 at t.</li>
+<li>p_i = c_i / N_t.</li>
+<li><strong>H_t = −Σ_i p_i ln p_i</strong>, in nats (natural log), over the species with c_i &gt; 0.</li>
+<li>Richness is the number of species with c_i &gt; 0, and the dominant share is max_i p_i, from the same counts.</li>
+<li>When nothing is alive, H_t is written as 0.</li>
+</ul>
+<p><strong>The feature used in the tests</strong> (<code>zpa5_predict.py</code>, function <code>features</code>):</p>
+<ul>
+<li>For a checkpoint T, the Shannon feature of a run is the mean of H_t over the samples with T − 50,000 &lt; t ≤ T (50 samples).</li>
+<li>At T = 20k and 40k this is (0, T], so 20 and 40 samples.</li>
+<li>Only runs still alive at T are included.</li>
+<li>Its power to separate the runs is the Mann–Whitney AUC: U / (n_survivors × n_doomed), the chance that a random survivor's value exceeds a random doomed run's (ties count ½). Above 0.5 means survivors are higher: at 20k it is 0.80. The p-value is the exact two-sided Mann–Whitney p.</li>
+<li>The rule "Shannon ≥ 2.73 at 40k" is a threshold on this mean, read off the 40 orig runs (post hoc).</li>
+</ul>
+<p><strong>Not to be confused with</strong> the Shannon diversity of the signature-class mix in ZPA Step 13 (<code>zpa13_warning.py</code>, function <code>shannon</code>). That uses the same formula, but its counts c_i are the in vivo products made by reactions of each class i in a 50k bin, not molecules of each species.</p>
 <h2>The step's notes (from <code>analyses/zpa_steps.md</code>)</h2>
 <h2>ZPA Step 5: all reactions classified; early warning of extinction; the other 2222 founders</h2>
 <ul>
