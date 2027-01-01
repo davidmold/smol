@@ -1,0 +1,1107 @@
+{
+ "all": {
+  "n": 10000,
+  "reactions": 1157541,
+  "outliers": 3727,
+  "var": [
+   0.4912225090976013,
+   0.2060241388488467
+  ],
+  "min_set": 50,
+  "info": [
+   {
+    "overlap": 0.2,
+    "nodes": 256,
+    "links": 481,
+    "sets": 5,
+    "coverage": 0.9858
+   },
+   {
+    "overlap": 0.22,
+    "nodes": 265,
+    "links": 494,
+    "sets": 4,
+    "coverage": 0.9737
+   },
+   {
+    "overlap": 0.24,
+    "nodes": 271,
+    "links": 519,
+    "sets": 5,
+    "coverage": 0.9795
+   },
+   {
+    "overlap": 0.26,
+    "nodes": 280,
+    "links": 555,
+    "sets": 5,
+    "coverage": 0.9779
+   },
+   {
+    "overlap": 0.28,
+    "nodes": 292,
+    "links": 597,
+    "sets": 3,
+    "coverage": 0.9765
+   },
+   {
+    "overlap": 0.3,
+    "nodes": 300,
+    "links": 650,
+    "sets": 3,
+    "coverage": 0.9841
+   },
+   {
+    "overlap": 0.32,
+    "nodes": 304,
+    "links": 682,
+    "sets": 2,
+    "coverage": 0.9831
+   },
+   {
+    "overlap": 0.34,
+    "nodes": 320,
+    "links": 741,
+    "sets": 2,
+    "coverage": 0.9869
+   },
+   {
+    "overlap": 0.36,
+    "nodes": 330,
+    "links": 786,
+    "sets": 3,
+    "coverage": 0.988
+   },
+   {
+    "overlap": 0.38,
+    "nodes": 343,
+    "links": 839,
+    "sets": 3,
+    "coverage": 0.9883
+   },
+   {
+    "overlap": 0.4,
+    "nodes": 357,
+    "links": 882,
+    "sets": 4,
+    "coverage": 0.9914
+   },
+   {
+    "overlap": 0.42,
+    "nodes": 365,
+    "links": 937,
+    "sets": 2,
+    "coverage": 0.9939
+   },
+   {
+    "overlap": 0.44,
+    "nodes": 384,
+    "links": 1001,
+    "sets": 2,
+    "coverage": 0.9915
+   },
+   {
+    "overlap": 0.46,
+    "nodes": 401,
+    "links": 1093,
+    "sets": 2,
+    "coverage": 0.9962
+   },
+   {
+    "overlap": 0.48,
+    "nodes": 419,
+    "links": 1179,
+    "sets": 2,
+    "coverage": 0.9954
+   },
+   {
+    "overlap": 0.5,
+    "nodes": 445,
+    "links": 1284,
+    "sets": 1,
+    "coverage": 0.9968
+   },
+   {
+    "overlap": 0.52,
+    "nodes": 461,
+    "links": 2229,
+    "sets": 1,
+    "coverage": 0.9975
+   },
+   {
+    "overlap": 0.54,
+    "nodes": 488,
+    "links": 2640,
+    "sets": 1,
+    "coverage": 0.997
+   },
+   {
+    "overlap": 0.56,
+    "nodes": 510,
+    "links": 2969,
+    "sets": 2,
+    "coverage": 0.9965
+   },
+   {
+    "overlap": 0.58,
+    "nodes": 534,
+    "links": 3173,
+    "sets": 3,
+    "coverage": 0.9972
+   },
+   {
+    "overlap": 0.6,
+    "nodes": 569,
+    "links": 3565,
+    "sets": 1,
+    "coverage": 0.9969
+   }
+  ],
+  "persistent_chains": 2,
+  "clusters": [
+   {
+    "name": "c1",
+    "size": 9589,
+    "rows": 21,
+    "span": [
+     20,
+     60
+    ],
+    "lens": [
+     0.3168866710496043,
+     0.31711194010822935
+    ],
+    "L2": [
+     [
+      "copy",
+      0.737
+     ],
+     [
+      "release",
+      0.263
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy B whole}",
+      0.668
+     ],
+     [
+      "release; {orig B part}",
+      0.232
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy B whole}; A scanned: all",
+      0.463
+     ],
+     [
+      "release; {orig B part}; A unchanged",
+      0.232
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged",
+      0.463
+     ],
+     [
+      "release; {orig B part}; A unchanged; B rearranged",
+      0.231
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged; 1 product",
+      0.463
+     ],
+     [
+      "release; {orig B part}; A unchanged; B rearranged; 1 product",
+      0.231
+     ]
+    ],
+    "P": [
+     [
+      "A ⋗ B → A¹ , B , B¹",
+      0.463
+     ],
+     [
+      "A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂",
+      0.188
+     ]
+    ],
+    "simple": "L3",
+    "AeqB": 0.10897903848159349,
+    "lenA": 33.0,
+    "lenB": 30.0,
+    "ops": 157.0,
+    "grp": {
+     "S": 0.86,
+     "B": 0.006,
+     "D": 0.133
+    },
+    "W1": 0.7251016790071958,
+    "runs": 39,
+    "top_runs": [
+     [
+      "W1_13",
+      0.16
+     ],
+     [
+      "W1_09",
+      0.123
+     ],
+     [
+      "W1_08",
+      0.12
+     ]
+    ],
+    "z19": [
+     [
+      "Z1",
+      0.515
+     ],
+     [
+      "Z27",
+      0.231
+     ]
+    ],
+    "final_bin": 0.04494733548858067
+   },
+   {
+    "name": "c2",
+    "size": 111,
+    "rows": 11,
+    "span": [
+     20,
+     40
+    ],
+    "lens": [
+     -0.7909980905755049,
+     -2.422964383351284
+    ],
+    "L2": [
+     [
+      "copy",
+      1.0
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy AB chimera}",
+      1.0
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy AB chimera}; A rearranged",
+      1.0
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy AB chimera}; A rearranged; B unchanged",
+      1.0
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy AB chimera}; A rearranged; B unchanged; 1 product",
+      1.0
+     ]
+    ],
+    "P": [
+     [
+      "A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁¹˒¹",
+      0.757
+     ],
+     [
+      "A₁+A₂+A₃ ⋗ B₁+B₂ → A₁+A₂+B₁¹ , B₁+B₂ , A₂¹+B₁¹˒¹",
+      0.243
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.0,
+    "lenA": 56.0,
+    "lenB": 42.0,
+    "ops": 261.0,
+    "grp": {
+     "S": 1.0,
+     "B": 0.0,
+     "D": 0.0
+    },
+    "W1": 1.0,
+    "runs": 1,
+    "top_runs": [
+     [
+      "W1_04",
+      1.0
+     ]
+    ],
+    "z19": [
+     [
+      "Z49",
+      1.0
+     ]
+    ],
+    "final_bin": 0.0
+   }
+  ],
+  "clustered": 9700,
+  "assoc": {
+   "run": {
+    "ami": 0.022604720075323104,
+    "purity": 0.1695876288659794,
+    "classes": 39
+   },
+   "world": {
+    "ami": 0.011126018062827163,
+    "purity": 0.7282474226804124,
+    "classes": 2
+   },
+   "survival group": {
+    "ami": 0.006551381233911546,
+    "purity": 0.8616494845360825,
+    "classes": 3
+   },
+   "M3 L2": {
+    "ami": 0.010683928219882528,
+    "purity": 0.7396907216494846,
+    "classes": 3
+   },
+   "M3 L3": {
+    "ami": 0.09275255058553891,
+    "purity": 0.6721649484536083,
+    "classes": 14
+   },
+   "M3 L4": {
+    "ami": 0.06774061390357006,
+    "purity": 0.4693814432989691,
+    "classes": 38
+   },
+   "M3 L5": {
+    "ami": 0.06695584118347606,
+    "purity": 0.4693814432989691,
+    "classes": 47
+   },
+   "M3 L6": {
+    "ami": 0.06695584118347606,
+    "purity": 0.4693814432989691,
+    "classes": 47
+   },
+   "M3 P": {
+    "ami": 0.061331960154472606,
+    "purity": 0.46659793814432987,
+    "classes": 77
+   },
+   "ZPA 19 D3 set": {
+    "ami": 0.08148182672932017,
+    "purity": 0.5202061855670103,
+    "classes": 26
+   }
+  },
+  "L4_split": [
+   {
+    "L4": "copy; {copy B whole}; A scanned: all",
+    "n": 4442,
+    "clusters": [
+     [
+      "c1",
+      4442
+     ]
+    ]
+   },
+   {
+    "L4": "release; {orig B part}; A unchanged",
+    "n": 2220,
+    "clusters": [
+     [
+      "c1",
+      2220
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B whole}; A unchanged",
+    "n": 1400,
+    "clusters": [
+     [
+      "c1",
+      1400
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B whole}; A scanned: back",
+    "n": 256,
+    "clusters": [
+     [
+      "c1",
+      256
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B part}; A scanned: all",
+    "n": 217,
+    "clusters": [
+     [
+      "c1",
+      217
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B whole}; A scanned: middle",
+    "n": 209,
+    "clusters": [
+     [
+      "c1",
+      209
+     ]
+    ]
+   },
+   {
+    "L4": "release; {orig A whole}; A destroyed",
+    "n": 146,
+    "clusters": [
+     [
+      "c1",
+      146
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy AB chimera}; A rearranged",
+    "n": 112,
+    "clusters": [
+     [
+      "c2",
+      111
+     ],
+     [
+      "c1",
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ "final": {
+  "n": 10000,
+  "reactions": 55257,
+  "outliers": 136,
+  "var": [
+   0.5915823526820577,
+   0.11149422107039851
+  ],
+  "min_set": 50,
+  "info": [
+   {
+    "overlap": 0.2,
+    "nodes": 201,
+    "links": 379,
+    "sets": 4,
+    "coverage": 0.9857
+   },
+   {
+    "overlap": 0.22,
+    "nodes": 207,
+    "links": 402,
+    "sets": 4,
+    "coverage": 0.985
+   },
+   {
+    "overlap": 0.24,
+    "nodes": 213,
+    "links": 452,
+    "sets": 2,
+    "coverage": 0.9891
+   },
+   {
+    "overlap": 0.26,
+    "nodes": 219,
+    "links": 463,
+    "sets": 3,
+    "coverage": 0.9865
+   },
+   {
+    "overlap": 0.28,
+    "nodes": 226,
+    "links": 489,
+    "sets": 4,
+    "coverage": 0.9927
+   },
+   {
+    "overlap": 0.3,
+    "nodes": 229,
+    "links": 502,
+    "sets": 4,
+    "coverage": 0.9866
+   },
+   {
+    "overlap": 0.32,
+    "nodes": 239,
+    "links": 553,
+    "sets": 4,
+    "coverage": 0.9935
+   },
+   {
+    "overlap": 0.34,
+    "nodes": 244,
+    "links": 570,
+    "sets": 3,
+    "coverage": 0.9922
+   },
+   {
+    "overlap": 0.36,
+    "nodes": 261,
+    "links": 625,
+    "sets": 3,
+    "coverage": 0.9909
+   },
+   {
+    "overlap": 0.38,
+    "nodes": 268,
+    "links": 658,
+    "sets": 3,
+    "coverage": 0.9933
+   },
+   {
+    "overlap": 0.4,
+    "nodes": 286,
+    "links": 700,
+    "sets": 3,
+    "coverage": 0.9878
+   },
+   {
+    "overlap": 0.42,
+    "nodes": 296,
+    "links": 746,
+    "sets": 3,
+    "coverage": 0.9937
+   },
+   {
+    "overlap": 0.44,
+    "nodes": 309,
+    "links": 798,
+    "sets": 3,
+    "coverage": 0.9933
+   },
+   {
+    "overlap": 0.46,
+    "nodes": 317,
+    "links": 831,
+    "sets": 3,
+    "coverage": 0.994
+   },
+   {
+    "overlap": 0.48,
+    "nodes": 335,
+    "links": 913,
+    "sets": 3,
+    "coverage": 0.9936
+   },
+   {
+    "overlap": 0.5,
+    "nodes": 360,
+    "links": 1041,
+    "sets": 3,
+    "coverage": 0.9928
+   },
+   {
+    "overlap": 0.52,
+    "nodes": 385,
+    "links": 1819,
+    "sets": 3,
+    "coverage": 0.997
+   },
+   {
+    "overlap": 0.54,
+    "nodes": 408,
+    "links": 2148,
+    "sets": 2,
+    "coverage": 0.9951
+   },
+   {
+    "overlap": 0.56,
+    "nodes": 426,
+    "links": 2380,
+    "sets": 2,
+    "coverage": 0.998
+   },
+   {
+    "overlap": 0.58,
+    "nodes": 451,
+    "links": 2682,
+    "sets": 2,
+    "coverage": 0.9987
+   },
+   {
+    "overlap": 0.6,
+    "nodes": 478,
+    "links": 3003,
+    "sets": 2,
+    "coverage": 0.9982
+   }
+  ],
+  "persistent_chains": 3,
+  "clusters": [
+   {
+    "name": "c1",
+    "size": 5769,
+    "rows": 21,
+    "span": [
+     20,
+     60
+    ],
+    "lens": [
+     1.6015814025114328,
+     -0.3130374066866435
+    ],
+    "L2": [
+     [
+      "copy",
+      0.997
+     ],
+     [
+      "release",
+      0.003
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy B whole}",
+      0.935
+     ],
+     [
+      "copy; {copy B part}",
+      0.034
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy B whole}; A scanned: all",
+      0.868
+     ],
+     [
+      "copy; {copy B whole}; A scanned: back",
+      0.066
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged",
+      0.868
+     ],
+     [
+      "copy; {copy B whole}; A scanned: back; B unchanged",
+      0.066
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged; 1 product",
+      0.868
+     ],
+     [
+      "copy; {copy B whole}; A scanned: back; B unchanged; 1 product",
+      0.066
+     ]
+    ],
+    "P": [
+     [
+      "A ⋗ B → A¹ , B , B¹",
+      0.868
+     ],
+     [
+      "A₁+A₂ ⋗ B → A₁+A₂¹ , B , B¹",
+      0.066
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.07765643959091698,
+    "lenA": 26.0,
+    "lenB": 25.0,
+    "ops": 160.0,
+    "grp": {
+     "S": 1.0,
+     "B": 0.0,
+     "D": 0.0
+    },
+    "W1": 0.6919743456404923,
+    "runs": 9,
+    "top_runs": [
+     [
+      "W1_08",
+      0.319
+     ],
+     [
+      "W3_07",
+      0.133
+     ],
+     [
+      "W1_20",
+      0.121
+     ]
+    ],
+    "z19": [
+     [
+      "Z1",
+      0.969
+     ],
+     [
+      "Z26",
+      0.023
+     ]
+    ]
+   },
+   {
+    "name": "c2",
+    "size": 3912,
+    "rows": 18,
+    "span": [
+     20,
+     54
+    ],
+    "lens": [
+     -2.0243738987889133,
+     0.6321247638889719
+    ],
+    "L2": [
+     [
+      "release",
+      0.902
+     ],
+     [
+      "copy",
+      0.095
+     ]
+    ],
+    "L3": [
+     [
+      "release; {orig B part}",
+      0.813
+     ],
+     [
+      "release; {orig A whole}",
+      0.071
+     ]
+    ],
+    "L4": [
+     [
+      "release; {orig B part}; A unchanged",
+      0.81
+     ],
+     [
+      "release; {orig A whole}; A destroyed",
+      0.071
+     ]
+    ],
+    "L5": [
+     [
+      "release; {orig B part}; A unchanged; B rearranged",
+      0.81
+     ],
+     [
+      "release; {orig A whole}; A destroyed; B unchanged",
+      0.071
+     ]
+    ],
+    "L6": [
+     [
+      "release; {orig B part}; A unchanged; B rearranged; 1 product",
+      0.81
+     ],
+     [
+      "release; {orig A whole}; A destroyed; B unchanged; 1 product",
+      0.071
+     ]
+    ],
+    "P": [
+     [
+      "A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂",
+      0.701
+     ],
+     [
+      "A ⋗ B₁+B₂ → A , B₁+A¹ , B₂",
+      0.092
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.13139059304703476,
+    "lenA": 46.0,
+    "lenB": 42.0,
+    "ops": 84.0,
+    "grp": {
+     "S": 0.999,
+     "B": 0.0,
+     "D": 0.001
+    },
+    "W1": 0.8997955010224948,
+    "runs": 12,
+    "top_runs": [
+     [
+      "W1_13",
+      0.517
+     ],
+     [
+      "W1_09",
+      0.367
+     ],
+     [
+      "W3_11",
+      0.08
+     ]
+    ],
+    "z19": [
+     [
+      "Z27",
+      0.81
+     ],
+     [
+      "Z25",
+      0.082
+     ]
+    ]
+   },
+   {
+    "name": "c3",
+    "size": 262,
+    "rows": 13,
+    "span": [
+     28,
+     52
+    ],
+    "lens": [
+     2.080192153339634,
+     2.2057282653457015
+    ],
+    "L2": [
+     [
+      "copy",
+      1.0
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy AB chimera}",
+      0.92
+     ],
+     [
+      "copy; {copy B part}",
+      0.076
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy AB chimera}; A rearranged",
+      0.55
+     ],
+     [
+      "copy; {copy AB chimera}; A grown",
+      0.366
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy AB chimera}; A rearranged; B unchanged",
+      0.328
+     ],
+     [
+      "copy; {copy AB chimera}; A grown; B cut",
+      0.24
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy AB chimera}; A rearranged; B unchanged; 1 product",
+      0.328
+     ],
+     [
+      "copy; {copy AB chimera}; A grown; B cut; 1 product",
+      0.24
+     ]
+    ],
+    "P": [
+     [
+      "A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁¹˒¹",
+      0.275
+     ],
+     [
+      "A ⋗ B₁+B₂+B₃ → A+B₁¹ , B₁+B₂ , A¹+B₁¹˒¹",
+      0.233
+     ]
+    ],
+    "simple": "L4",
+    "AeqB": 0.10305343511450382,
+    "lenA": 36.0,
+    "lenB": 36.0,
+    "ops": 184.0,
+    "grp": {
+     "S": 1.0,
+     "B": 0.0,
+     "D": 0.0
+    },
+    "W1": 1.0,
+    "runs": 1,
+    "top_runs": [
+     [
+      "W1_14",
+      1.0
+     ]
+    ],
+    "z19": [
+     [
+      "Z49",
+      0.275
+     ],
+     [
+      "Z16",
+      0.237
+     ]
+    ]
+   }
+  ],
+  "clustered": 9943,
+  "assoc": {
+   "run": {
+    "ami": 0.4375679010648711,
+    "purity": 0.4148647289550437,
+    "classes": 13
+   },
+   "world": {
+    "ami": 0.058455427574957725,
+    "purity": 0.781856582520366,
+    "classes": 2
+   },
+   "survival group": {
+    "ami": 0.000735782254367148,
+    "purity": 0.9995977069294981,
+    "classes": 2
+   },
+   "M3 L2": {
+    "ami": 0.7173237038547018,
+    "purity": 0.9596701196821885,
+    "classes": 3
+   },
+   "M3 L3": {
+    "ami": 0.7241610773786832,
+    "purity": 0.8864527808508499,
+    "classes": 15
+   },
+   "M3 L4": {
+    "ami": 0.686278428286865,
+    "purity": 0.8368701599114955,
+    "classes": 39
+   },
+   "M3 L5": {
+    "ami": 0.680082507772151,
+    "purity": 0.8309363371215931,
+    "classes": 49
+   },
+   "M3 L6": {
+    "ami": 0.6792624022873168,
+    "purity": 0.8309363371215931,
+    "classes": 53
+   },
+   "M3 P": {
+    "ami": 0.6301579276245586,
+    "purity": 0.7869858191692648,
+    "classes": 86
+   },
+   "ZPA 19 D3 set": {
+    "ami": 0.7666515771141784,
+    "purity": 0.8881625264004828,
+    "classes": 28
+   }
+  },
+  "L4_split": [
+   {
+    "L4": "copy; {copy B whole}; A scanned: all",
+    "n": 5009,
+    "clusters": [
+     [
+      "c1",
+      5009
+     ]
+    ]
+   },
+   {
+    "L4": "release; {orig B part}; A unchanged",
+    "n": 3168,
+    "clusters": [
+     [
+      "c2",
+      3168
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B whole}; A scanned: back",
+    "n": 382,
+    "clusters": [
+     [
+      "c1",
+      382
+     ]
+    ]
+   },
+   {
+    "L4": "release; {orig A whole}; A destroyed",
+    "n": 279,
+    "clusters": [
+     [
+      "c2",
+      279
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B part}; A scanned: all",
+    "n": 187,
+    "clusters": [
+     [
+      "c1",
+      187
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy A whole}; A unchanged",
+    "n": 145,
+    "clusters": [
+     [
+      "c2",
+      145
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy AB chimera}; A rearranged",
+    "n": 144,
+    "clusters": [
+     [
+      "c3",
+      144
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy AB chimera}; A cut",
+    "n": 136,
+    "clusters": [
+     [
+      "c1",
+      135
+     ],
+     [
+      "c3",
+      1
+     ]
+    ]
+   }
+  ]
+ }
+}
