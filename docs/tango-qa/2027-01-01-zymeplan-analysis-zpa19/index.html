@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPA Step 19: TDA Mapper, first pass</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ img { max-width: 100%; border: 1px solid #8885; border-radius: 4px; background: white; }
+ table.r td, table.r th { border-top: 1px solid #8884; padding: 3px 12px 3px 0; text-align: left; font-size: 0.86rem;
+   vertical-align: top; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 19: TDA Mapper, first pass</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 1 Jan 2027, 12:48 UTC. It was sent as "ZPA step 18",
+but the novelty plots had already taken that number, so it is numbered ZPA 19 here. <b>Status: exploratory.</b> No
+confirmatory contrast (C1–C4) is involved. This is a first pass to build and check the pipeline, and every parameter below
+is a choice open to review.</p>
+<h2>Prompt</h2><blockquote>Susan Stepney: ZPA step 18 -- TDA/Mapper
+
+Use the Topological Data Analysis (TDA) Mapper algorithm to analyse the orig 2222 data.
+
+Mapper algorithm: read the original paper: doi:10.2312/SPBG/SPBG07/091-100
+and later papers by G Singh and others that use Mapper
+Reference Mapper code: KeplerMapper https://kepler-mapper.scikit-tda.org/en/latest/
+
+Approach requires:
+1. 2 distinct 1d &quot;lenses&quot; that project the data onto a 2d plane that is then grouped into overlapping bins
+    1. use PCA to find the lenses
+    2. use LDA to decide which two PCs to use; discard outliers given by this approach
+2. a measure to cluster data within one bin -- use the metrics from ZPA 17
+3. a clustering algorithm to cluster the bin data -- use an appropriate one that does not pre-decide the number of clusters
+4. The map diagram -- that links these clusters together if they contain the same data points, which itself exhibits subgraphs --  is not very helpful, as it is not clearly related to the data points.  The data points making up a subgraph are the clusters of interest.   Instead, construct a &quot;persistence network&quot; diagram, along the lines of the uploaded pdf figure (which was constructed for a different project), where the y-axis is the bin overlap parameter, and each node is the relevant cluster, and the nodes at one level are linked to the level above if the cluster they denote is a subset of the cluster denoting node above. Dashed lines represent overlap, but not subset.
+
+First pass: develop the code needed to perform the analysis and draw the persistence network diagram.
+[attachment: persistent-min3.gv.pdf, an example persistence network from another project; not reproduced here]</blockquote>
+<section><h2>The pipeline</h2>
+<p>This follows Singh, Mémoli and Carlsson (2007), using KeplerMapper 2.1.0 and scikit-learn 1.7.2.</p>
+<ol>
+<li><b>Data points.</b> The 1,436 single reactions of <a href="../2027-01-01-zymeplan-analysis-zpa17/">ZPA
+17</a>: every ZPA 14 joint key, with up to two strand pairs each. They are not weighted by in vivo products. Each reaction
+gets a <b>survival group</b>: <b>S</b> if its key made products only in runs that survived (1,140), <b>D</b> if only in runs
+that went extinct (56), and <b>B</b> if in both (240).</li>
+<li><b>Lenses: PCA.</b> Each ZPA 17 metric is a distance matrix, not a set of coordinates. So the PCA is classical MDS, also
+called principal coordinates: the eigenvectors of −½ J D² J, scaled by √eigenvalue. For a Euclidean metric this is exactly
+PCA. The first 10 principal coordinates (PCs) are kept.</li>
+<li><b>Choosing two PCs: LDA.</b> An LDA of the 10 PCs against the survival group, with equal priors because the groups are
+unbalanced. Each PC's weight is the sum, over the two discriminants, of |scaling| × sd(PC) × the discriminant's share of the
+between-group variance. The two PCs with the largest weights are the lenses.</li>
+<li><b>Outliers.</b> On the two lens PCs, each point's Mahalanobis distance from its own group's mean is measured, using LDA's
+pooled within-group covariance. Points beyond the χ²₂ 0.99 quantile are discarded.</li>
+<li><b>Cover.</b> A 10 × 10 grid of overlapping rectangles on the two lenses (KeplerMapper <code>Cover</code>). The overlap
+runs from 20% to 60% in steps of 2%, giving the 21 rows of the diagram.</li>
+<li><b>Clustering within a rectangle.</b> HDBSCAN on the metric's own distances (precomputed), with min_cluster_size 3 and
+allow_single_cluster. It decides the number of clusters itself. Points it calls noise are left out of that rectangle.</li>
+<li><b>Point sets.</b> In the Mapper graph, each cluster is a node, and two nodes are linked where they share a point. Each
+connected component (subgraph) becomes the set of reactions in it. Only sets of at least 10 reactions are drawn. A version with
+at least 3, as in the example figure, is given for D4 below.</li>
+<li><b>Persistence network.</b> One row per overlap value, and one box per point set, labelled [index in the row] size.
+<ul>
+<li>A box is linked to every box in the row above that it shares reactions with. The line is solid if the box is a subset of
+the one above, and dashed if it only overlaps it.</li>
+<li>If a box meets nothing in the next row up, it is linked to the first row above where it meets something (a curved long
+edge).</li>
+<li>Each box hangs under its "main" link, drawn black: a subset link if it has one, otherwise the link with the most shared
+reactions. Its other links are drawn grey.</li>
+<li>The fill shows, left to right, the shares of its reactions in groups S (blue), B (grey) and D (orange).</li></ul>
+I could not use Graphviz on this machine, so the layout is my own: a forest drawn from the top row down, with each subtree
+given its own width.</li>
+<li><b>Relating the diagram to the data (persistent sets).</b> A chain starts at a box and goes up one row at a time, each
+time to the box that shares the most reactions with the current one. It continues while that box is still recognisably
+the same set: at most 1.5 × the starting size, and Jaccard ≥ 0.5 with the starting set. Chains of at least 6 rows
+(12 points of overlap) are the persistent sets. Each one is listed with its core (the reactions in every box of the chain),
+its survival groups and its commonest M3 classes, in <code>persistent_&lt;D&gt;.tsv</code>.</li></ol></section>
+<section><h2>Summary by metric</h2>
+<table class="r"><tr><th>metric</th><th>lenses</th><th>variance of lens PCs</th><th>LDA balanced accuracy (5-fold; chance 0.33)</th>
+<th>outliers</th><th>sets ≥ 10, at 20% → 60%</th><th>largest set, 20% → 60%</th><th>links solid / dashed</th>
+<th>persistent sets</th></tr>
+<tr><td>D1 structure</td><td>PC5, PC6</td><td>6.7%, 5.9%</td><td>0.45</td><td>32</td><td>28 → 34</td><td>51 → 101</td><td>419 / 230</td><td>30</td></tr><tr><td>D2 signature</td><td>PC2, PC1</td><td>10.6%, 17.4%</td><td>0.44</td><td>63</td><td>20 → 29</td><td>69 → 88</td><td>310 / 291</td><td>21</td></tr><tr><td>D3 plan</td><td>PC1, PC10</td><td>17.5%, 2.6%</td><td>0.42</td><td>6</td><td>50 → 40</td><td>65 → 247</td><td>847 / 145</td><td>55</td></tr><tr><td>D4 trace</td><td>PC6, PC4</td><td>2.3%, 3.9%</td><td>0.41</td><td>56</td><td>15 → 14</td><td>478 → 712</td><td>216 / 131</td><td>17</td></tr><tr><td>D5 strings</td><td>PC4, PC7</td><td>2.6%, 1.8%</td><td>0.56</td><td>21</td><td>2 → 1</td><td>1293 → 1408</td><td>10 / 15</td><td>1</td></tr></table><ul>
+<li><b>LDA finds little survival signal in any metric.</b> Balanced accuracy is 0.41–0.56, against 0.33 for chance. As a
+result, the lenses it picks are often PCs that carry little of the metric's variance: for D4 they are PC6 and PC4, with 2.3%
+and 3.9%. The outliers it discards are almost all in group S.</li>
+<li><b>D5 (strings) gives one giant set</b> of nearly every reaction at every overlap, so Mapper shows no structure there at
+these settings.</li>
+<li><b>D4 (trace), the metric ZPA 17 recommended,</b> has one large set that grows from 478 to about 700–820 reactions and
+holds 23 of the 56 D reactions at 20% overlap, and 41 at 60%. Beside it are about 15 sets of 10–20 reactions. Two of them last through all 21 rows.</li>
+<li><b>D3 (plan) has the most persistent sets</b> (55), and the largest of them (65–74 reactions) lasts all 21 rows. That fits ZPA 17,
+where D3 was the most discrete metric.</li>
+<li><b>Many links are dashed</b>, because HDBSCAN's noise points change as the rectangles grow. So a set at one overlap is
+often not quite a subset of any set above it. Single linkage at a fixed distance threshold would make every link solid,
+since bigger rectangles then only ever merge clusters, but that threshold fixes the scale in advance.</li></ul></section>
+<section><h2>Persistent sets, D4 trace (the 10 longest)</h2>
+<table class="r"><tr><th>overlap rows</th><th>size</th><th>core</th><th>core S / B / D</th><th>commonest L4 classes in the core</th></tr>
+<tr><td>20–60 (21)</td><td>12–15</td><td>12</td><td>12 / 0 / 0</td><td>copy; {copy B part}; A unchanged (6)<br>copy; {copy B part}; A cut (4)</td></tr><tr><td>20–60 (21)</td><td>11–14</td><td>11</td><td>8 / 3 / 0</td><td>copy; {copy B part}; A rearranged (4)<br>copy; {copy AB chimera}; A rearranged (3)</td></tr><tr><td>22–56 (18)</td><td>506–821</td><td>207</td><td>169 / 34 / 4</td><td>copy; {copy B part}; A scanned: all (89)<br>copy; {copy AB chimera}; A cut (14)</td></tr><tr><td>20–50 (16)</td><td>10–20</td><td>10</td><td>8 / 2 / 0</td><td>copy; {copy AB chimera}; A rearranged (5)<br>copy; {copy AB chimera}; A cut (3)</td></tr><tr><td>26–48 (12)</td><td>13–14</td><td>12</td><td>12 / 0 / 0</td><td>copy; {copy A part}; A unchanged (3)<br>copy; {copy A whole, orig B part}; A unchanged | release; {orig B part}; A unchanged (2)</td></tr><tr><td>38–60 (12)</td><td>11–26</td><td>4</td><td>4 / 0 / 0</td><td>copy; {copy A part}; A rearranged (2)<br>copy; {copy AB chimera}; A rearranged (2)</td></tr><tr><td>20–40 (11)</td><td>10–13</td><td>10</td><td>8 / 2 / 0</td><td>copy; {copy AB chimera}; A rearranged (3)<br>copy; {copy AB chimera}; A grown (3)</td></tr><tr><td>40–60 (11)</td><td>10–10</td><td>10</td><td>10 / 0 / 0</td><td>release; {orig A part, orig B part}; A cut | release; {orig B part}; A unchanged (3)<br>release; {orig A part, orig B part}; A cut (2)</td></tr><tr><td>36–54 (10)</td><td>12–16</td><td>12</td><td>8 / 4 / 0</td><td>copy; {copy B part}; A scanned: back (2)<br>copy; {copy A whole, orig B part}; A unchanged (2)</td></tr><tr><td>44–60 (9)</td><td>13–27</td><td>13</td><td>13 / 0 / 0</td><td>copy; {copy AB chimera}; A rearranged (7)<br>copy; {copy AB chimera}; A grown (2)</td></tr></table>
+<p>The trace metric groups reactions by the code they execute, and its persistent sets cut across the M3 classes. For
+example, the longest set mixes "copy B part" with "copy AB chimera". Apart from the large set, the persistent sets are almost
+all group S. Full lists, with member reactions: <a href="persistent_D4.tsv">persistent_D4.tsv</a>.</p></section>
+<section><h2>The persistence networks</h2>
+<p>Click a figure for the SVG, which can be zoomed. The D4 version with sets of at least 3 reactions is
+<a href="persistence_D4_min3.svg">persistence_D4_min3.svg</a> (<a href="nodes_D4_min3.tsv">nodes</a>). It has 70–110 boxes
+per row, so it is too dense to read whole.</p>
+<h3>D1 structure</h3><p><a href="persistence_D1.svg"><img src="persistence_D1.png" alt="persistence network, D1 structure"></a></p><p>Files: <a href="persistence_D1.svg">SVG</a> · <a href="lens_D1.png">lenses</a> · <a href="nodes_D1.tsv">nodes_D1.tsv</a> (every node: overlap, index, size, groups, links up, top L4 classes, member reactions) · <a href="persistent_D1.tsv">persistent_D1.tsv</a></p><h3>D2 signature</h3><p><a href="persistence_D2.svg"><img src="persistence_D2.png" alt="persistence network, D2 signature"></a></p><p>Files: <a href="persistence_D2.svg">SVG</a> · <a href="lens_D2.png">lenses</a> · <a href="nodes_D2.tsv">nodes_D2.tsv</a> (every node: overlap, index, size, groups, links up, top L4 classes, member reactions) · <a href="persistent_D2.tsv">persistent_D2.tsv</a></p><h3>D3 plan</h3><p><a href="persistence_D3.svg"><img src="persistence_D3.png" alt="persistence network, D3 plan"></a></p><p>Files: <a href="persistence_D3.svg">SVG</a> · <a href="lens_D3.png">lenses</a> · <a href="nodes_D3.tsv">nodes_D3.tsv</a> (every node: overlap, index, size, groups, links up, top L4 classes, member reactions) · <a href="persistent_D3.tsv">persistent_D3.tsv</a></p><h3>D4 trace</h3><p><a href="persistence_D4.svg"><img src="persistence_D4.png" alt="persistence network, D4 trace"></a></p><p>Files: <a href="persistence_D4.svg">SVG</a> · <a href="lens_D4.png">lenses</a> · <a href="nodes_D4.tsv">nodes_D4.tsv</a> (every node: overlap, index, size, groups, links up, top L4 classes, member reactions) · <a href="persistent_D4.tsv">persistent_D4.tsv</a></p><h3>D5 strings</h3><p><a href="persistence_D5.svg"><img src="persistence_D5.png" alt="persistence network, D5 strings"></a></p><p>Files: <a href="persistence_D5.svg">SVG</a> · <a href="lens_D5.png">lenses</a> · <a href="nodes_D5.tsv">nodes_D5.tsv</a> (every node: overlap, index, size, groups, links up, top L4 classes, member reactions) · <a href="persistent_D5.tsv">persistent_D5.tsv</a></p></section>
+<section><h2>Choices to review for the next pass</h2><ul>
+<li>The LDA target. Survival group is weak and unbalanced. Other options are the M3 L4 class, or the first two PCs without LDA
+(PC1 and PC2 carry the most variance).</li>
+<li>The cover resolution (10 × 10), and the minimum set size drawn (10).</li>
+<li>The clusterer: HDBSCAN, or single linkage with a histogram-gap cut, as in the original paper.</li>
+<li>Whether to weight reactions by in vivo products, or to use the 4-tuples of ZPA 17.</li>
+<li>The persistence rule (1.5 × size, Jaccard 0.5, 6 rows).</li></ul></section>
+<h2>Scripts</h2><p>In the tango-claude project: <code>analyses/zpa19_mapper.py</code> (the pipeline, all figures, node tables;
+<code>MIN_SET=3</code> in the environment for the min-3 version), <code>analyses/zpa19_persist.py</code> (persistent sets),
+<code>analyses/zpa19_page.py</code> (this page), <code>analyses/zpa17_metrics.py</code> (the metrics). Summary:
+<a href="zpa19_mapper.json">zpa19_mapper.json</a>.</p>
+</main></body></html>
