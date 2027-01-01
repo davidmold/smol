@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPA Step 24: persistence networks and clusters for the ZPA 22 lenses</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ img { max-width: 100%; border: 1px solid #8885; border-radius: 4px; background: white; }
+ table td, table th { border-top: 1px solid #8884; padding: 3px 12px 3px 0; text-align: left; font-size: 0.84rem;
+   vertical-align: top; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 24: TDA Mapper, persistence networks and clusters for the new lenses</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 1 Jan 2027, 17:20 UTC. It follows
+<a href="../2027-01-01-zymeplan-analysis-zpa22/">ZPA 22</a> (lenses), <a href="../2027-01-01-zymeplan-analysis-zpa19/">ZPA 19</a>
+(clustering per bin) and <a href="../2027-01-01-zymeplan-analysis-zpa23/">ZPA 23</a> (code test).
+<b>Status: exploratory.</b></p>
+<h2>Prompt</h2><blockquote>Susan Stepney: ZPA step 24 -- TDA/Mapper -- building the &quot;persistent network&quot; diagram for the new lenses
+
+Plat the &quot;persistent network&quot; diagrams for the following
+1. Follow step 22 for how to get PCs, lenses, etc
+2. Use the previous clustering algorithm per bin
+3. plot a persistence network figure for the full dataset, and the final bin dataset.
+4. determine a good set of clusters in these two cases, and use them to colour a PC1/PC2 lens plot (similar to the plots by run earlier)
+5. describe the clusters found -- do they (or at least the majority of their data points) have &quot;simple&quot; descriptions&quot;? Do they correlate with the clusters from earlier?  Do they make new, interesting distinctions?</blockquote>
+<section><h2>Summary</h2>
+<ul>
+<li><strong>Method.</strong> I used the ZPA 22 lens (F5 landmark features, PC1 × PC2, computed without labels on <em>all</em> the
+  reactions of each data set, with unlabelled outliers removed). Each bin was clustered with HDBSCAN on the D4
+  trace metric, as in ZPA 19. The D4 matrix needs every pair of points, so Mapper ran on a <strong>uniform random
+  sample of 10,000 inliers</strong> per data set, drawn without labels.</li>
+<li><strong>The networks differ from ZPA 19's.</strong> The data clusters do grow with overlap here. In the full data set one
+  giant cluster forms at 34% overlap and keeps growing (3,000 → 5,300 points). The final-bin network has about 30
+  mid-sized clusters at every overlap. ZPA 19's sample was different: one or two reactions per M3 signature class,
+  so rare behaviours were heavily over-represented.</li>
+<li><strong>Choosing clusters.</strong> I took the <strong>persistent chains</strong>: a data cluster that stays "the same cluster"
+  (Jaccard ≥ 0.5 with its successor) for at least 6 of the 21 overlap rows. Each cluster is the core of its chain.
+  This gives <strong>13 clusters for all reactions</strong> (44% of the sample clustered, 34% of it in the one giant
+  cluster c1) and <strong>19 clusters for the final bin</strong> (28% clustered).</li>
+<li><strong>Simple descriptions: yes, nearly all.</strong> In 31 of the 32 clusters one M3 class holds ≥ 50% of the points at
+  L4 or finer:</li>
+<li>27 of them are single-property-signature clusters, most at 75–100%;</li>
+<li>4 hold at L4.</li>
+</ul>
+<p>The exception is the full-data giant c1. It has a majority only at L3: 59% "copy; {copy B whole}" and 29%
+  "release; {orig B part}".
+- <strong>Correlation with earlier clusters.</strong> Measured as AMI (adjusted mutual information: 0 = chance, 1 = identical
+  partitions), over the clustered points:
+  - <strong>Final bin.</strong> The clusters follow the <strong>run</strong> (AMI 0.76) more than the M3 class (AMI 0.65 at L4), and much
+    more than the world type (0.33).
+  - <strong>All reactions.</strong> All associations are weaker: M3 L4 0.37, run 0.25, world 0.12, survival group 0.04.
+  - <strong>ZPA 19 D4 persistent sets.</strong> Some clusters map onto them (c7 of all reactions: 96% ZPA 19 set Z2; c13: 81% Z5),
+    but overall AMI is only 0.24–0.28.
+- <strong>New distinctions.</strong>
+  1. <strong>The commonest class is split by run and lineage.</strong> The final bin's replication class "A ⋗ B → A¹ , B , B¹"
+     ("copy B whole; A scanned: all") is split into 12 clusters, nearly all from a single run each. Several runs
+     have 2–4 of them (W1_08: c8, c9, c13; W3_07: c4, c11, c16, c17).
+     - Within a run, the clusters separate by <strong>sequence family</strong>. In 10 of the 11 same-run pairs, the two
+       clusters share no sequences on at least one strand, while often sharing many on the other.
+     - Example: W1_08's three clusters share copiers (strand 1) but have no copied strand (strand 2) in common.
+     - M3 classes cannot make this distinction; the trace metric can.
+  2. <strong>A cross-run mechanism.</strong> Two full-data clusters draw on many runs and on extinct ones:
+     - c9: 23 runs, 49% D;
+     - c4: 13 runs, 25% D.</p>
+<pre><code> Both are "A ⋗ B → A , B , B¹" (copy of the whole partner, A not scanned) with a very short strand 2 (median
+ length 6–8). These are the only clusters where the share of extinct-run (D) reactions is well above its overall 12.6%.
+</code></pre>
+<ol start="3">
+<li><strong>A one-opcode destruction.</strong> W3_11's cluster (c3 of all reactions, c2 of the final bin) is "A ⋗ B → ⊥ , B , A"
+     with a median trace of one opcode on long strands (median length 100).</li>
+</ol>
+<p>All results are <strong>exploratory</strong>; none of them tests C1–C4.</p>
+<h2>1. Data, lenses and sample (as ZPA 22)</h2>
+<ul>
+<li><strong>Data sets:</strong></li>
+<li>all 1,157,541 orig 2222 reactions;</li>
+<li>the 55,257 reactions of the final time bin (1.95M–2M steps; 13 runs).</li>
+<li><strong>Lens.</strong> The F5 landmark features (ZPA 20/21) are z-scored on the data set, and PCA is computed on every
+  reaction of the data set. The lens is PC1 × PC2:</li>
+<li>all reactions: 49% + 21% of the variance;</li>
+<li>final bin: 59% + 11%.</li>
+<li><strong>Outliers.</strong> These come from the unlabelled rule of ZPA 22. A point is an outlier if its Mahalanobis distance²
+  from the centre of all points, with the overall covariance, is above χ²₂ 0.99 = 9.21. This removed:</li>
+<li>3,727 points (0.3%) from all reactions;</li>
+<li>136 points (0.2%) from the final bin.</li>
+<li><strong>Sample.</strong> I drew 10,000 inliers uniformly at random (seed 0), without labels.</li>
+<li>Why sample: the clustering needs the full D4 distance matrix. For the full data set that would be
+    1.16M² ≈ 1.3 × 10¹² entries, which is not possible. For 10,000 points it is 10⁸ entries (800 MB).</li>
+<li>Cost: the traces took 51 s and the Mapper runs 5.5 min.</li>
+<li>Run, world, survival group and M3 class were looked up only <em>after</em> clustering, to describe the clusters.</li>
+<li><strong>Metric.</strong> D4 is the normalised Levenshtein distance between the executed opcode sequences, capped at 3,000.
+  These come from the in vitro re-run of each reaction with the initiation that made most of its products, as in
+  ZPA 17/19/21.</li>
+</ul>
+<h2>2. Clustering per bin (as ZPA 19)</h2>
+<ul>
+<li><strong>Mapper:</strong> KeplerMapper, 10 × 10 cover on the lens, overlaps 20%–60% in steps of 2 (21 rows).</li>
+<li><strong>Per-bin clustering:</strong> HDBSCAN(min_cluster_size = 3, precomputed D4, allow_single_cluster).</li>
+<li><strong>Network nodes:</strong> the data clusters (the union of the points of each lens sub-network) of <strong>≥ 50 points</strong>
+  (0.5% of the sample; ZPA 19 used ≥ 10 of 1,436).</li>
+<li><strong>Coverage.</strong> This is the share of the sample in some data cluster of ≥ 50 points.</li>
+<li>All reactions: it rises from 37% at 20% overlap to 62% at 60%.</li>
+<li>Final bin: it rises from 29% to 63%.</li>
+<li>As ZPA 23 showed, much of the growth with overlap is HDBSCAN noise being taken in.</li>
+</ul>
+<h2>3. The persistence networks</h2>
+<ul>
+<li><strong>Layout.</strong> Each box is a data cluster, labelled [index]size. Solid links mean the cluster is a subset of the
+  node above; dashed links mean it overlaps that node.</li>
+<li><strong>Fill.</strong> The fill shows the share of the box's points in each chosen cluster (section 4); grey is unclustered.</li>
+<li><strong>Reading them.</strong> The networks are wide, so open the SVGs to zoom.</li>
+</ul>
+<h2>4. Choosing the clusters</h2>
+<ul>
+<li><strong>Chain.</strong> Start at a node. Go up one row at a time to the node of the next row that shares most points with the
+  current node. Continue while the two consecutive nodes have Jaccard ≥ 0.5.</li>
+<li>Chains are taken longest first.</li>
+<li>A chain starting on a node already used is dropped.</li>
+<li><strong>Persistent chain:</strong> ≥ 6 rows (≥ 10 points of overlap).</li>
+<li><strong>Core:</strong> the points in at least half of the chain's nodes.</li>
+<li><strong>Assignment.</strong> Chains are taken longest first, and each gets the core points not already assigned. A chain
+  is dropped as a repeat if fewer than half of its core points are new.</li>
+<li><strong>Numbering:</strong> clusters are numbered by size.</li>
+<li><strong>A change from ZPA 19.</strong> ZPA 19 compared every node with the chain's <em>start</em> node and capped growth at
+  1.5×. That rule cuts off any cluster that grows by absorbing HDBSCAN noise, which here includes the largest one.
+  With the ZPA 19 rule, the same networks give 11 (all) and 15 (final) persistent chains: the same small
+  clusters, without the giant.</li>
+<li><strong>Result:</strong></li>
+<li>All reactions: 17 persistent chains give 13 clusters, with 4,366 of 10,000 points clustered. c1 alone has
+    3,407.</li>
+<li>Final bin: 21 persistent chains give 19 clusters, with 2,791 points clustered.</li>
+</ul>
+<h2>5. Describing the clusters</h2>
+<p>The tables below give, for each cluster:</p>
+<ul>
+<li>the overlap span of its chain;</li>
+<li>the <strong>finest level at which one class holds ≥ 50%</strong> (the "simple description");</li>
+<li>the commonest L4 class and property signature, with their shares;</li>
+<li>the A = B share and median lengths;</li>
+<li>the median trace length;</li>
+<li>the survival groups (S: products only in surviving runs, B: both, D: only in runs that went extinct);</li>
+<li>the WORLD1 share;</li>
+<li>the number of runs and the top run;</li>
+<li>the commonest ZPA 19 D4 persistent set, linked through the point's M3 joint key ("none" = no set).</li>
+</ul>
+<h3>Simple descriptions</h3>
+<p><strong>All reactions.</strong></p>
+<ul>
+<li>9 clusters are simple at the property signature.</li>
+<li>3 are simple at L4: c5, c7, c11, the AB-chimera copies, which split between "A rearranged" and "A grown".</li>
+<li>c1 is simple only at L3.</li>
+</ul>
+<p><strong>Final bin.</strong></p>
+<ul>
+<li>18 of 19 clusters are simple at the property signature.</li>
+<li>c3, the W1_14 chimera copies, is simple at L4.</li>
+</ul>
+<p>So, yes: the majority of the points of almost every cluster have a simple description. The property-signature
+purity over all clustered points is 0.54 (all) and 0.81 (final).</p>
+<h3>Do they correlate with the earlier clusters?</h3>
+<table><tr><th>labelling (looked up after clustering)</th><th>AMI, all reactions</th><th>purity, all</th><th>AMI, final bin</th><th>purity, final</th></tr>
+<tr><td>run</td><td>0.25</td><td>0.35</td><td>0.76</td><td>0.87</td></tr>
+<tr><td>world</td><td>0.12</td><td>0.78</td><td>0.33</td><td>0.95</td></tr>
+<tr><td>survival group</td><td>0.04</td><td>0.89</td><td>0.00</td><td>1.00</td></tr>
+<tr><td>M3 L2</td><td>0.14</td><td>0.75</td><td>0.38</td><td>0.98</td></tr>
+<tr><td>M3 L3</td><td>0.35</td><td>0.68</td><td>0.65</td><td>0.92</td></tr>
+<tr><td>M3 L4</td><td>0.37</td><td>0.56</td><td>0.66</td><td>0.86</td></tr>
+<tr><td>M3 L5</td><td>0.36</td><td>0.54</td><td>0.65</td><td>0.84</td></tr>
+<tr><td>M3 L6</td><td>0.36</td><td>0.54</td><td>0.65</td><td>0.84</td></tr>
+<tr><td>M3 P</td><td>0.34</td><td>0.54</td><td>0.65</td><td>0.81</td></tr>
+<tr><td>ZPA 19 D4 set</td><td>0.28</td><td>0.61</td><td>0.24</td><td>0.88</td></tr>
+</table><p>AMI: adjusted mutual information between the chosen clusters and the labelling, over the clustered points (0 = chance, 1 = the same partition). Purity: share of clustered points whose label is the commonest in their cluster (high purity is easy when one label dominates, e.g. survival group).</p>
+<ul>
+<li><strong>Final bin.</strong> The clusters are closer to a <strong>run × M3 class</strong> partition than to either alone. The run AMI is
+  0.76 and the M3 AMI 0.65, and 15 of the 19 clusters come ≥ 90% from one run (10 of 13 for all reactions).</li>
+<li><strong>All reactions.</strong></li>
+<li>All the associations are weak, because the giant c1 mixes 30 runs and several classes.</li>
+<li>The small clusters are, again, mostly single-run and single-class.</li>
+<li><strong>World type and survival group.</strong></li>
+<li>World type is only weakly associated, and only through the run.</li>
+<li>Survival group is not associated: most clusters are 100% S.</li>
+</ul>
+<h3>New, interesting distinctions</h3>
+<h4>1. The same M3 class, split by lineage</h4>
+<p>In the final bin, the single property signature
+"A ⋗ B → A¹ , B , B¹" is split over 12 clusters (c4, c5, c8, c9, c11, c13, c14, c15, c16, c17, c18, c19).
+Clusters of one run that share this class still differ in <em>which sequences</em> take part:</p>
+<table><tr><th>data set</th><th>run</th><th>cluster pair</th><th>distinct strand-1 seqs</th><th>shared</th><th>distinct strand-2 seqs</th><th>shared</th></tr>
+<tr><td>final</td><td>W1_04</td><td>c15 – c19</td><td>23, 20</td><td>12</td><td>48, 40</td><td>0</td></tr>
+<tr><td>final</td><td>W1_08</td><td>c8 – c9</td><td>73, 78</td><td>6</td><td>48, 34</td><td>0</td></tr>
+<tr><td>final</td><td>W1_08</td><td>c8 – c13</td><td>73, 45</td><td>22</td><td>48, 26</td><td>0</td></tr>
+<tr><td>final</td><td>W1_08</td><td>c9 – c13</td><td>78, 45</td><td>2</td><td>34, 26</td><td>0</td></tr>
+<tr><td>final</td><td>W1_20</td><td>c5 – c10</td><td>55, 48</td><td>0</td><td>106, 55</td><td>19</td></tr>
+<tr><td>final</td><td>W3_07</td><td>c4 – c11</td><td>85, 35</td><td>0</td><td>104, 55</td><td>11</td></tr>
+<tr><td>final</td><td>W3_07</td><td>c4 – c16</td><td>85, 40</td><td>17</td><td>104, 44</td><td>0</td></tr>
+<tr><td>final</td><td>W3_07</td><td>c4 – c17</td><td>85, 45</td><td>9</td><td>104, 36</td><td>0</td></tr>
+<tr><td>final</td><td>W3_07</td><td>c11 – c16</td><td>35, 40</td><td>0</td><td>55, 44</td><td>0</td></tr>
+<tr><td>final</td><td>W3_07</td><td>c11 – c17</td><td>35, 45</td><td>8</td><td>55, 36</td><td>0</td></tr>
+<tr><td>final</td><td>W3_07</td><td>c16 – c17</td><td>40, 45</td><td>6</td><td>44, 36</td><td>4</td></tr>
+<tr><td>all</td><td>W1_04</td><td>c5 – c11</td><td>68, 54</td><td>2</td><td>77, 45</td><td>0</td></tr>
+<tr><td>all</td><td>W1_08</td><td>c2 – c6</td><td>113, 75</td><td>4</td><td>97, 66</td><td>0</td></tr>
+<tr><td>all</td><td>W1_13</td><td>c12 – c13</td><td>57, 53</td><td>0</td><td>57, 32</td><td>0</td></tr>
+<tr><td>all</td><td>W3_11</td><td>c3 – c10</td><td>101, 63</td><td>0</td><td>107, 64</td><td>0</td></tr>
+</table><p>Clusters counted as a run's if ≥ 90% of their points come from it (zpa24_split.py). Strand 1 = A, the executing strand; strand 2 = B.</p>
+<ul>
+<li>In 10 of these 11 same-run pairs, the two clusters share no sequence on one of the two strands (c16–c17 share
+  a few on both).</li>
+<li>Which strand separates them varies:</li>
+<li>W1_08 and W1_04 separate by the copied strand (strand 2), with copiers shared;</li>
+<li>W1_20 separates by the copier (strand 1);</li>
+<li>W3_07 is mixed.</li>
+<li>So the trace metric resolves replicator–template sub-families inside one run. The M3 signatures, which
+  abstract away the sequence, cannot.</li>
+<li>Hypothesis, not tested: the traces differ in the copy-loop count and in the letters executed between loops,
+  which depend on the two sequences.</li>
+</ul>
+<h4>2. A cross-run mechanism rich in extinct-run reactions (all reactions, c4 and c9)</h4>
+<ul>
+<li>Both clusters are the copy of a whole short partner without scanning A:</li>
+<li>c9 "A ⋗ B → A , B , B¹" at 99%;</li>
+<li>c4 at 58%, with "A₁+A₂ ⋗ B → A₁¹+A₂ , B , B¹" at 26%.</li>
+<li>Median strand-2 length is 6 (c9) and 8 (c4), with median traces of 37 and 44 opcodes.</li>
+<li>Breadth: c9 draws on 23 runs, with 49% of its points in D; c4 on 13 runs, with 25% D.</li>
+<li>Neither appears in the final bin (none of their sampled points is in it).</li>
+<li>D reactions are 12.6% of all reactions; these are the only clusters where their share is well above that.</li>
+<li>Whether this mechanism <em>contributes</em> to extinction is a separate question, and would need a designed test.</li>
+</ul>
+<h4>3. The giant cluster (all reactions, c1)</h4>
+<ul>
+<li>It gathers the common copy and release reactions of 30 runs, which stay connected in the lens network. It forms at 34% overlap, when the two largest sets of the 20–32% rows (about 900–1,700 points each) merge.</li>
+<li>It is split only at L3: 59% "copy B whole" and 29% "release B part".</li>
+<li>An analysis of c1 on its own (Mapper on its points only) might split it. I have not done this.</li>
+</ul>
+<h4>4. Destruction in one opcode (W3_11: c3 of all reactions, c2 of the final bin)</h4>
+<ul>
+<li>100% "A ⋗ B → ⊥ , B , A" (all reactions) and 76% (final bin; most of the rest are other releases of A).</li>
+<li>The median trace is one opcode, on strands of median length 100.</li>
+<li>It is a run-specific reaction, and the lens puts it at the far left of PC1.</li>
+</ul>
+<h3>Caveats</h3>
+<ul>
+<li><strong>Sampling.</strong> The clusters come from one 10,000-point sample per data set. Clusters of about 50–100 points are
+  near the size cut-off (50), and another sample could split or merge them. I have not checked the stability
+  across samples.</li>
+<li><strong>Choices.</strong> The cluster choice depends on three settings: Jaccard 0.5, ≥ 6 rows, and cores as "in at least half
+  of the nodes".</li>
+<li><strong>Status.</strong> All of this is exploratory and descriptive. No significance tests were made.</li>
+</ul></section>
+<section><h2>Figures: all reactions</h2>
+<h3>Persistence network</h3><p><a href="all_persistence.png"><img src="all_persistence.png" alt="persistence network, all reactions"></a></p>
+<p>SVG (zoomable): <a href="all_persistence.svg">all_persistence.svg</a></p>
+<h3>Lens PC1 × PC2 coloured by chosen cluster</h3><p><a href="all_lens.png"><img src="all_lens.png" alt="lens plot, all reactions"></a></p>
+<h3>Clusters</h3><table><tr><th>cluster</th><th>size</th><th>chain overlap %</th><th>simple at</th><th>top L4 (share)</th><th>top property signature (share)</th><th>A = B</th><th>median |A|, |B|</th><th>median trace</th><th>S / B / D</th><th>WORLD1</th><th>runs (top)</th><th>ZPA 19 set</th><th>in final bin</th></tr>
+<tr><td><b>c1</b></td><td>3407</td><td>34–50 (9 rows)</td><td>L3</td><td>copy; {copy B whole}; A scanned: all (0.47)</td><td>A ⋗ B → A¹ , B , B¹ (0.47)</td><td>0.12</td><td>31, 28</td><td>145</td><td>0.87 / 0.00 / 0.13</td><td>0.73</td><td>30 (W1_13 0.20)</td><td>Z3 (0.53)</td><td>0.04</td></tr>
+<tr><td><b>c2</b></td><td>118</td><td>20–38 (10 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (1.00)</td><td>A ⋗ B → A¹ , B , B¹ (1.00)</td><td>0.08</td><td>30, 30</td><td>184</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_08 1.00)</td><td>none (1.00)</td><td>0.00</td></tr>
+<tr><td><b>c3</b></td><td>114</td><td>20–36 (9 rows)</td><td>P</td><td>release; {orig A whole}; A destroyed (1.00)</td><td>A ⋗ B → ⊥ , B , A (1.00)</td><td>0.06</td><td>100, 100</td><td>1</td><td>1.00 / 0.00 / 0.00</td><td>0.01</td><td>2 (W3_11 0.99)</td><td>none (1.00)</td><td>0.13</td></tr>
+<tr><td><b>c4</b></td><td>89</td><td>20–30 (6 rows)</td><td>P</td><td>copy; {copy B whole}; A unchanged (0.58)</td><td>A ⋗ B → A , B , B¹ (0.58)</td><td>0.00</td><td>32, 8</td><td>44</td><td>0.75 / 0.00 / 0.25</td><td>0.84</td><td>13 (W1_06 0.33)</td><td>none (0.64)</td><td>0.00</td></tr>
+<tr><td><b>c5</b></td><td>87</td><td>46–58 (7 rows)</td><td>L4</td><td>copy; {copy AB chimera}; A rearranged (0.72)</td><td>A₁+A₂+A₃ ⋗ B₁+B₂ → A₁+A₂+B₁¹ , B₁+B₂ , A₂¹+B₁¹˒¹ (0.26)</td><td>0.03</td><td>42, 55</td><td>217</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_04 1.00)</td><td>none (0.76)</td><td>0.00</td></tr>
+<tr><td><b>c6</b></td><td>83</td><td>20–32 (7 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.98)</td><td>A ⋗ B → A¹ , B , B¹ (0.98)</td><td>0.02</td><td>28, 29</td><td>164</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_08 1.00)</td><td>none (1.00)</td><td>0.16</td></tr>
+<tr><td><b>c7</b></td><td>83</td><td>38–48 (6 rows)</td><td>L4</td><td>copy; {copy AB chimera}; A rearranged (0.53)</td><td>A ⋗ B₁+B₂+B₃ → A+B₁¹ , B₁+B₂ , A¹+B₁¹˒¹ (0.35)</td><td>0.10</td><td>46, 45</td><td>229</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_14 1.00)</td><td>Z2 (0.96)</td><td>0.01</td></tr>
+<tr><td><b>c8</b></td><td>77</td><td>24–34 (6 rows)</td><td>P</td><td>release; {orig B part}; A unchanged (1.00)</td><td>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂ (0.91)</td><td>0.10</td><td>27, 29</td><td>65</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>2 (W1_09 0.99)</td><td>none (0.91)</td><td>0.06</td></tr>
+<tr><td><b>c9</b></td><td>71</td><td>20–32 (7 rows)</td><td>P</td><td>copy; {copy B whole}; A unchanged (0.99)</td><td>A ⋗ B → A , B , B¹ (0.99)</td><td>0.00</td><td>60, 6</td><td>37</td><td>0.51 / 0.00 / 0.49</td><td>0.63</td><td>23 (W1_09 0.11)</td><td>none (1.00)</td><td>0.00</td></tr>
+<tr><td><b>c10</b></td><td>69</td><td>32–46 (8 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.96)</td><td>A ⋗ B → A¹ , B , B¹ (0.96)</td><td>0.12</td><td>29, 29</td><td>199</td><td>1.00 / 0.00 / 0.00</td><td>0.00</td><td>1 (W3_11 1.00)</td><td>none (1.00)</td><td>0.00</td></tr>
+<tr><td><b>c11</b></td><td>58</td><td>44–54 (6 rows)</td><td>L4</td><td>copy; {copy AB chimera}; A rearranged (0.69)</td><td>A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁¹˒¹ (0.41)</td><td>0.00</td><td>56, 41</td><td>273</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_04 1.00)</td><td>Z10 (0.53)</td><td>0.00</td></tr>
+<tr><td><b>c12</b></td><td>57</td><td>28–38 (6 rows)</td><td>P</td><td>release; {orig B part}; A unchanged (1.00)</td><td>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂ (0.95)</td><td>0.21</td><td>56, 60</td><td>93</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_13 1.00)</td><td>none (0.95)</td><td>0.04</td></tr>
+<tr><td><b>c13</b></td><td>53</td><td>44–54 (6 rows)</td><td>P</td><td>copy; {copy A whole}; A unchanged (0.76)</td><td>A ⋗ B → A , B , A¹ (0.76)</td><td>0.04</td><td>53, 5</td><td>152</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_13 1.00)</td><td>Z5 (0.81)</td><td>0.13</td></tr>
+</table>
+<p>TSV: <a href="all_clusters.tsv">all_clusters.tsv</a></p></section>
+<section><h2>Figures: final time bin</h2>
+<h3>Persistence network</h3><p><a href="final_persistence.png"><img src="final_persistence.png" alt="persistence network, final bin"></a></p>
+<p>SVG (zoomable): <a href="final_persistence.svg">final_persistence.svg</a></p>
+<h3>Lens PC1 × PC2 coloured by chosen cluster</h3><p><a href="final_lens.png"><img src="final_lens.png" alt="lens plot, final bin"></a></p>
+<h3>Clusters</h3><table><tr><th>cluster</th><th>size</th><th>chain overlap %</th><th>simple at</th><th>top L4 (share)</th><th>top property signature (share)</th><th>A = B</th><th>median |A|, |B|</th><th>median trace</th><th>S / B / D</th><th>WORLD1</th><th>runs (top)</th><th>ZPA 19 set</th></tr>
+<tr><td><b>c1</b></td><td>724</td><td>28–38 (6 rows)</td><td>P</td><td>release; {orig B part}; A unchanged (1.00)</td><td>A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂ (0.88)</td><td>0.11</td><td>31, 34</td><td>61</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>3 (W1_13 0.76)</td><td>none (0.89)</td></tr>
+<tr><td><b>c2</b></td><td>368</td><td>20–46 (14 rows)</td><td>P</td><td>release; {orig A whole}; A destroyed (0.76)</td><td>A ⋗ B → ⊥ , B , A (0.76)</td><td>0.08</td><td>100, 99</td><td>1</td><td>0.99 / 0.00 / 0.01</td><td>0.15</td><td>7 (W3_11 0.85)</td><td>none (1.00)</td></tr>
+<tr><td><b>c3</b></td><td>216</td><td>42–60 (10 rows)</td><td>L4</td><td>copy; {copy AB chimera}; A rearranged (0.55)</td><td>A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁¹˒¹ (0.30)</td><td>0.12</td><td>36, 36</td><td>184</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_14 1.00)</td><td>none (0.56)</td></tr>
+<tr><td><b>c4</b></td><td>155</td><td>48–58 (6 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.97)</td><td>A ⋗ B → A¹ , B , B¹ (0.97)</td><td>0.10</td><td>29, 29</td><td>197</td><td>1.00 / 0.00 / 0.00</td><td>0.00</td><td>1 (W3_07 1.00)</td><td>none (0.96)</td></tr>
+<tr><td><b>c5</b></td><td>143</td><td>40–54 (8 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.94)</td><td>A ⋗ B → A¹ , B , B¹ (0.94)</td><td>0.10</td><td>27, 26</td><td>183</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_20 1.00)</td><td>none (0.99)</td></tr>
+<tr><td><b>c6</b></td><td>142</td><td>22–32 (6 rows)</td><td>P</td><td>copy; {copy B part}; A scanned: all (0.54)</td><td>A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁¹ (0.54)</td><td>0.10</td><td>22, 11</td><td>85</td><td>1.00 / 0.00 / 0.00</td><td>0.49</td><td>7 (W3_15 0.28)</td><td>none (0.54)</td></tr>
+<tr><td><b>c7</b></td><td>133</td><td>20–38 (10 rows)</td><td>P</td><td>copy; {copy A whole}; A unchanged (0.67)</td><td>A ⋗ B → A , B , A¹ (0.67)</td><td>0.02</td><td>60, 8</td><td>175</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_13 1.00)</td><td>Z5 (0.81)</td></tr>
+<tr><td><b>c8</b></td><td>117</td><td>20–48 (15 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (1.00)</td><td>A ⋗ B → A¹ , B , B¹ (1.00)</td><td>0.10</td><td>25, 25</td><td>142</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_08 1.00)</td><td>none (1.00)</td></tr>
+<tr><td><b>c9</b></td><td>99</td><td>20–42 (12 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (1.00)</td><td>A ⋗ B → A¹ , B , B¹ (1.00)</td><td>0.08</td><td>25, 26</td><td>156</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_08 1.00)</td><td>none (1.00)</td></tr>
+<tr><td><b>c10</b></td><td>84</td><td>44–56 (7 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: back (0.66)</td><td>A₁+A₂ ⋗ B → A₁+A₂¹ , B , B¹ (0.66)</td><td>0.04</td><td>29, 27</td><td>176</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_20 1.00)</td><td>none (0.66)</td></tr>
+<tr><td><b>c11</b></td><td>77</td><td>46–60 (8 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.97)</td><td>A ⋗ B → A¹ , B , B¹ (0.97)</td><td>0.06</td><td>26, 27</td><td>210</td><td>1.00 / 0.00 / 0.00</td><td>0.00</td><td>1 (W3_07 1.00)</td><td>none (0.92)</td></tr>
+<tr><td><b>c12</b></td><td>75</td><td>32–56 (13 rows)</td><td>P</td><td>copy; {copy A part}; A cut (0.84)</td><td>A₁+A₂+A₃ ⋗ B → A₁ , B , A₂+A₃¹ (0.84)</td><td>0.08</td><td>30, 22</td><td>32</td><td>1.00 / 0.00 / 0.00</td><td>0.15</td><td>6 (W3_15 0.80)</td><td>Z3 (0.89)</td></tr>
+<tr><td><b>c13</b></td><td>74</td><td>22–38 (9 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (1.00)</td><td>A ⋗ B → A¹ , B , B¹ (1.00)</td><td>0.07</td><td>25, 26</td><td>146</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_08 1.00)</td><td>none (1.00)</td></tr>
+<tr><td><b>c14</b></td><td>74</td><td>32–42 (6 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.76)</td><td>A ⋗ B → A¹ , B , B¹ (0.76)</td><td>0.00</td><td>30, 9</td><td>106</td><td>1.00 / 0.00 / 0.00</td><td>0.00</td><td>1 (W3_15 1.00)</td><td>Z3 (0.82)</td></tr>
+<tr><td><b>c15</b></td><td>72</td><td>20–60 (21 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.99)</td><td>A ⋗ B → A¹ , B , B¹ (0.99)</td><td>0.06</td><td>24, 24</td><td>176</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_04 1.00)</td><td>none (1.00)</td></tr>
+<tr><td><b>c16</b></td><td>69</td><td>20–42 (12 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.99)</td><td>A ⋗ B → A¹ , B , B¹ (0.99)</td><td>0.00</td><td>29, 17</td><td>164</td><td>1.00 / 0.00 / 0.00</td><td>0.00</td><td>1 (W3_07 1.00)</td><td>none (1.00)</td></tr>
+<tr><td><b>c17</b></td><td>59</td><td>50–60 (6 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.98)</td><td>A ⋗ B → A¹ , B , B¹ (0.98)</td><td>0.00</td><td>27, 14</td><td>153</td><td>1.00 / 0.00 / 0.00</td><td>0.00</td><td>1 (W3_07 1.00)</td><td>none (1.00)</td></tr>
+<tr><td><b>c18</b></td><td>55</td><td>24–36 (7 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (0.87)</td><td>A ⋗ B → A¹ , B , B¹ (0.87)</td><td>0.13</td><td>25, 24</td><td>169</td><td>1.00 / 0.00 / 0.00</td><td>0.00</td><td>1 (W3_11 1.00)</td><td>none (1.00)</td></tr>
+<tr><td><b>c19</b></td><td>55</td><td>34–44 (6 rows)</td><td>P</td><td>copy; {copy B whole}; A scanned: all (1.00)</td><td>A ⋗ B → A¹ , B , B¹ (1.00)</td><td>0.00</td><td>24, 14</td><td>146</td><td>1.00 / 0.00 / 0.00</td><td>1.00</td><td>1 (W1_04 1.00)</td><td>none (1.00)</td></tr>
+</table>
+<p>TSV: <a href="final_clusters.tsv">final_clusters.tsv</a></p></section>
+<h2>Scripts and data</h2><p>In the tango-claude project: <code>analyses/zpa24_sample.py</code> (lens, outliers, sample,
+traces, M3 keys), <code>analyses/zpa24_rows.py</code> (D4 matrix and Mapper rows), <code>analyses/zpa24_clusters.py</code>
+(cluster choice, figures, descriptions; <a href="zpa24_clusters.json">zpa24_clusters.json</a>),
+<code>analyses/zpa24_split.py</code> (same-run cluster pairs; <a href="zpa24_split.json">zpa24_split.json</a>),
+<code>analyses/zpa24_page.py</code> and <code>analyses/zpa24_text.md</code> (this page). They reuse
+<code>zpa19_mapper.py</code> (Mapper, network, drawing), <code>zpa21_lenses.py</code> (PCA), <code>zpa22_unlabelled.py</code>
+(outliers) and <code>zpa17_metrics.py</code> (D4).</p>
+</main></body></html>
