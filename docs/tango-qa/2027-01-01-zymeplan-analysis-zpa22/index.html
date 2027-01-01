@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPA Step 22: Mapper lenses, unlabelled data</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ img { max-width: 100%; border: 1px solid #8885; border-radius: 4px; background: white; }
+ table.r td, table.r th { border-top: 1px solid #8884; padding: 3px 12px 3px 0; text-align: left; font-size: 0.86rem;
+   vertical-align: top; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 22: TDA Mapper, unlabelled data</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 1 Jan 2027, 16:34 UTC. It follows
+<a href="../2027-01-01-zymeplan-analysis-zpa21/">ZPA 21</a>. <b>Status: exploratory.</b> No confirmatory contrast is involved,
+and there are no tests.</p>
+<h2>Prompt</h2><blockquote>Susan Stepney: ZPA step 22 -- TDA/Mapper -- unlabelled data
+
+Repeat the process of step 21 (full data set, last bin dataset, PC1 and 2, no LDA), assuming that the data is unlabelled (you don&#x27;t know which run it is) when calculating lenses, outliers etc.
+
+Include an explanation of how outliers are calculated in this scenario.
+
+In the plots, colour the points by run as before, but this is the ONLY place you should use that information.</blockquote>
+<section><h2>Method, outliers, and findings</h2>
+<p><strong>What "unlabelled" means here.</strong> Nothing that depends on which run a reaction came from is used to build the lenses, find the outliers or measure the spread. That excludes the run itself, the survival group derived from it, and any counts by run. The run is used in one place only: the colour of the points in the plots.</p>
+<ul>
+<li><strong>Data.</strong> The same as ZPA 21: all 1,157,541 reactions, and the 55,257 in the final bin (1.95M–2M).</li>
+<li><strong>Features.</strong> The same four lens feature sets, F1, F2, F4 and F5. None of their features uses the run. F5's landmarks are fixed reaction strings from ZPA 20, chosen by product share, not by run.</li>
+<li><strong>Lenses.</strong> The features are z-scored on each data set, a PCA is taken, and the lens is PC1 × PC2. No LDA is used. The PCA never used labels, so these lenses are exactly those of the ZPA 21 addition. Only the outliers differ.</li>
+<li><strong>Reactions kept.</strong> All reactions are kept. ZPA 21 dropped groups with fewer than 10 reactions for LDA; none was dropped in these data, but no such filter is applied here.</li>
+</ul>
+<p><strong>How outliers are calculated, with no labels</strong>
+1. Each reaction i has its two lens coordinates xᵢ = (PC1ᵢ, PC2ᵢ).
+2. Take the mean μ of x over <strong>all</strong> the reactions in the data set, and their 2 × 2 covariance C. With no groups, there is only one "group": the whole data set.
+3. Each reaction's squared Mahalanobis distance from the centre is d²ᵢ = (xᵢ − μ)ᵀ C⁻¹ (xᵢ − μ). PC scores have mean 0 and are uncorrelated, so this is simply d²ᵢ = PC1ᵢ² / var(PC1) + PC2ᵢ² / var(PC2).
+4. Reaction i is an outlier if d²ᵢ &gt; 9.21, the 0.99 quantile of χ² with 2 degrees of freedom. On the plots, the outlier boundary is the dashed ellipse d² = 9.21, with its axes along PC1 and PC2.</p>
+<ul>
+<li>If the points formed one Gaussian cloud, about 1% would fall outside the ellipse. The share outside measures how heavy the tails are: F5 0.2–0.3%, F2 1.3–2.1%, F1 1.4–3.6%, F4 6.5–7.0%.</li>
+<li>The difference from ZPA 19–21 is that distance was measured from each point's own group mean, using the pooled within-group spread. Now it is measured from the centre of all the data, using the spread of all the data. So a reaction counts as an outlier only if it is far from everything, not merely far from the rest of its own run or survival group.</li>
+</ul>
+<p><strong>Findings (exploratory)</strong></p>
+<ul>
+<li><strong>Fewer outliers without labels, except for F4.</strong> F5 drops from 2.1% to 0.3% (all reactions) and from 3.7% to 0.2% (final bin). F2 and F1 drop a little, or stay the same. F4 stays near 6.5% for all reactions, and rises from 4.7% to 7.0% in the final bin. Its PC1, the length of the trace, has a long tail.</li>
+<li><strong>The unlabelled rule still removes whole clumps in the tails,</strong> for example F5's two compact clumps at the far left and bottom of the all-reactions plot. It no longer removes the minor clumps of particular runs inside the main cloud, as the grouped rule did with W3_11 under F4.</li>
+<li><strong>The spread is almost unchanged</strong>, because the lenses are the same. For all reactions and the final bin: F5 78 and 77 cells (evenness 0.76 and 0.80), F1 83 and 80 (0.73 and 0.75), F2 75 and 77 (0.73 and 0.74), F4 82 and 68 (0.62 and 0.57).</li>
+<li><strong>The run colours show that PC1 × PC2 separates runs without being told about them.</strong> In F5, several runs occupy their own regions (for example W1_09, W1_13 and W1_04 for all reactions), while others overlap in the central band. In F4's final bin, many runs form distinct parallel streaks.</li>
+<li><strong>F5 with PC1 × PC2 remains the best candidate:</strong> the most even spread, the fewest outliers, and the most variance carried (70% for all reactions, 70% for the final bin).</li>
+</ul>
+<p>Each plot has two panels. The left panel shows everything, with the outliers ringed and the dashed outlier ellipse. The
+right panel leaves the outliers out and zooms in on the rest. Up to 40,000 points are drawn at random, with a small jitter,
+and every run keeps the same colour in every plot. The grey grid is the 10 × 10 cover at 0% overlap.</p></section>
+<section><h2>1. All reactions</h2><table class='r'><tr><th>set</th><th>reactions</th><th>variance, PC1 + PC2</th><th>PC1 loadings</th><th>PC2 loadings</th><th>outliers (unlabelled)</th><th>cells /100</th><th>evenness</th><th>fullest cell</th><th>ZPA 21, grouped outliers: share, cells, evenness</th></tr><tr><td>F1 reactants&#x27; make-up</td><td>1,157,541</td><td>34% + 14%</td><td>+A =, −log|A|, +A ?</td><td>−B %, −B ^, −A %</td><td>16,517 (1.4%)</td><td>83</td><td>0.73</td><td>9%</td><td>1.4%, 83 cells, 0.72</td></tr><tr><td>F2 A against B</td><td>1,157,541</td><td>47% + 20%</td><td>−3-gram Jaccard, +edit A-B, −log|B|</td><td>−common substring, −shared prefix, −A = B</td><td>14,636 (1.3%)</td><td>75</td><td>0.73</td><td>12%</td><td>1.3%, 78 cells, 0.73</td></tr><tr><td>F4 executed code</td><td>1,157,541</td><td>51% + 13%</td><td>−log steps, −exec =, −exec &gt;</td><td>+copy share, −exec }, −exec ^</td><td>75,386 (6.5%)</td><td>82</td><td>0.62</td><td>16%</td><td>6.6%, 80 cells, 0.61</td></tr><tr><td>F5 landmarks</td><td>1,157,541</td><td>49% + 21%</td><td>−from landmark 1, −from landmark 3, −from landmark 5</td><td>+from landmark 7, +from landmark 2, −from landmark 4</td><td>3,727 (0.3%)</td><td>78</td><td>0.76</td><td>12%</td><td>2.1%, 79 cells, 0.76</td></tr></table><h3>F1 reactants&#x27; make-up</h3><p><a href="all_F1.png"><img src="all_F1.png" alt="all F1"></a></p><h3>F2 A against B</h3><p><a href="all_F2.png"><img src="all_F2.png" alt="all F2"></a></p><h3>F4 executed code</h3><p><a href="all_F4.png"><img src="all_F4.png" alt="all F4"></a></p><h3>F5 landmarks</h3><p><a href="all_F5.png"><img src="all_F5.png" alt="all F5"></a></p></section><section><h2>2. The final time bin (1.95M–2M steps)</h2><table class='r'><tr><th>set</th><th>reactions</th><th>variance, PC1 + PC2</th><th>PC1 loadings</th><th>PC2 loadings</th><th>outliers (unlabelled)</th><th>cells /100</th><th>evenness</th><th>fullest cell</th><th>ZPA 21, grouped outliers: share, cells, evenness</th></tr><tr><td>F1 reactants&#x27; make-up</td><td>55,257</td><td>33% + 13%</td><td>+A =, −log|A|, +B =</td><td>+B $, +A $, −A ?</td><td>1,969 (3.6%)</td><td>80</td><td>0.75</td><td>7%</td><td>4.0%, 79 cells, 0.75</td></tr><tr><td>F2 A against B</td><td>55,257</td><td>44% + 20%</td><td>−3-gram Jaccard, −log|B|, +edit A-B</td><td>+shared prefix, +A = B, +common substring</td><td>1,142 (2.1%)</td><td>77</td><td>0.74</td><td>9%</td><td>2.8%, 76 cells, 0.73</td></tr><tr><td>F4 executed code</td><td>55,257</td><td>54% + 15%</td><td>−log steps, −exec =, −exec &gt;</td><td>−exec }, −exec ^, +copy share</td><td>3,851 (7.0%)</td><td>68</td><td>0.57</td><td>26%</td><td>4.7%, 54 cells, 0.56</td></tr><tr><td>F5 landmarks</td><td>55,257</td><td>59% + 11%</td><td>−from landmark 1, −from landmark 5, −from landmark 3</td><td>+from landmark 6, −from landmark 4, −from landmark 2</td><td>136 (0.2%)</td><td>77</td><td>0.80</td><td>7%</td><td>3.7%, 73 cells, 0.80</td></tr></table><h3>F1 reactants&#x27; make-up</h3><p><a href="final_F1.png"><img src="final_F1.png" alt="final F1"></a></p><h3>F2 A against B</h3><p><a href="final_F2.png"><img src="final_F2.png" alt="final F2"></a></p><h3>F4 executed code</h3><p><a href="final_F4.png"><img src="final_F4.png" alt="final F4"></a></p><h3>F5 landmarks</h3><p><a href="final_F5.png"><img src="final_F5.png" alt="final F5"></a></p></section>
+<h2>Scripts</h2><p>In the tango-claude project: <code>analyses/zpa22_unlabelled.py</code> (lenses, outliers, spread,
+figures; <a href="zpa22_unlabelled.json">zpa22_unlabelled.json</a>), <code>analyses/zpa22_page.py</code> (this page),
+<code>analyses/zpa22_text.md</code> (the text), and <code>analyses/zpa21_points.py</code> (the reactions and
+features).</p>
+</main></body></html>

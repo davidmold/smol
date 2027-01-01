@@ -1,0 +1,212 @@
+{
+ "all": {
+  "n": 1157541,
+  "lenses": {
+   "F1": {
+    "name": "reactants' make-up",
+    "points": 1157541,
+    "var": [
+     0.3421960324027362,
+     0.13980568201628055
+    ],
+    "outliers": 16517,
+    "outlier_share": 0.014269041010210438,
+    "spread": {
+     "occupied": 83,
+     "evenness": 0.72827525340261,
+     "top_cell": 0.09180175000701124,
+     "distinct": 361041
+    },
+    "loadings": {
+     "PC1": "+A =, \u2212log|A|, +A ?",
+     "PC2": "\u2212B %, \u2212B ^, \u2212A %"
+    },
+    "d2_quantiles": {
+     "50": 1.224963632950634,
+     "90": 3.882465089412173,
+     "99": 23.153707716973035
+    }
+   },
+   "F2": {
+    "name": "A against B",
+    "points": 1157541,
+    "var": [
+     0.47115580143923796,
+     0.19997667074406056
+    ],
+    "outliers": 14636,
+    "outlier_share": 0.012644044573799114,
+    "spread": {
+     "occupied": 75,
+     "evenness": 0.7291250926423363,
+     "top_cell": 0.12173627729338835,
+     "distinct": 581206
+    },
+    "loadings": {
+     "PC1": "\u22123-gram Jaccard, +edit A-B, \u2212log|B|",
+     "PC2": "\u2212common substring, \u2212shared prefix, \u2212A = B"
+    },
+    "d2_quantiles": {
+     "50": 1.1936111633434145,
+     "90": 5.3038820471986,
+     "99": 10.044152604248723
+    }
+   },
+   "F4": {
+    "name": "executed code",
+    "points": 1157541,
+    "var": [
+     0.5089992919057837,
+     0.13108502333928354
+    ],
+    "outliers": 75386,
+    "outlier_share": 0.06512598689808828,
+    "spread": {
+     "occupied": 82,
+     "evenness": 0.6189733228536786,
+     "top_cell": 0.1585299702907624,
+     "distinct": 104845
+    },
+    "loadings": {
+     "PC1": "\u2212log steps, \u2212exec =, \u2212exec >",
+     "PC2": "+copy share, \u2212exec }, \u2212exec ^"
+    },
+    "d2_quantiles": {
+     "50": 0.6277635173745957,
+     "90": 5.0670706025973375,
+     "99": 26.18160585539452
+    }
+   },
+   "F5": {
+    "name": "landmarks",
+    "points": 1157541,
+    "var": [
+     0.4912225090976013,
+     0.2060241388488467
+    ],
+    "outliers": 3727,
+    "outlier_share": 0.003219756362841575,
+    "spread": {
+     "occupied": 78,
+     "evenness": 0.755383795342847,
+     "top_cell": 0.11544148363601066,
+     "distinct": 927232
+    },
+    "loadings": {
+     "PC1": "\u2212from landmark 1, \u2212from landmark 3, \u2212from landmark 5",
+     "PC2": "+from landmark 7, +from landmark 2, \u2212from landmark 4"
+    },
+    "d2_quantiles": {
+     "50": 1.3384497288642643,
+     "90": 4.671424092942923,
+     "99": 8.89101774934348
+    }
+   }
+  }
+ },
+ "final": {
+  "n": 55257,
+  "lenses": {
+   "F1": {
+    "name": "reactants' make-up",
+    "points": 55257,
+    "var": [
+     0.33222734019110045,
+     0.1279328091058411
+    ],
+    "outliers": 1969,
+    "outlier_share": 0.035633494398899686,
+    "spread": {
+     "occupied": 80,
+     "evenness": 0.7486073309965717,
+     "top_cell": 0.07247410298753941,
+     "distinct": 25968
+    },
+    "loadings": {
+     "PC1": "+A =, \u2212log|A|, +B =",
+     "PC2": "+B $, +A $, \u2212A ?"
+    },
+    "d2_quantiles": {
+     "50": 1.3941078942487972,
+     "90": 3.707395593695954,
+     "99": 11.783720976825183
+    }
+   },
+   "F2": {
+    "name": "A against B",
+    "points": 55257,
+    "var": [
+     0.4393094380886039,
+     0.20175994143337153
+    ],
+    "outliers": 1142,
+    "outlier_share": 0.020667064806268887,
+    "spread": {
+     "occupied": 77,
+     "evenness": 0.7388729613044343,
+     "top_cell": 0.09060334472881826,
+     "distinct": 35164
+    },
+    "loadings": {
+     "PC1": "\u22123-gram Jaccard, \u2212log|B|, +edit A-B",
+     "PC2": "+shared prefix, +A = B, +common substring"
+    },
+    "d2_quantiles": {
+     "50": 1.0260581403380666,
+     "90": 5.273389915286373,
+     "99": 13.494566705231628
+    }
+   },
+   "F4": {
+    "name": "executed code",
+    "points": 55257,
+    "var": [
+     0.5390457368633386,
+     0.15215502197124825
+    ],
+    "outliers": 3851,
+    "outlier_share": 0.06969252764355648,
+    "spread": {
+     "occupied": 68,
+     "evenness": 0.5748191523431078,
+     "top_cell": 0.2596389526514415,
+     "distinct": 10192
+    },
+    "loadings": {
+     "PC1": "\u2212log steps, \u2212exec =, \u2212exec >",
+     "PC2": "\u2212exec }, \u2212exec ^, +copy share"
+    },
+    "d2_quantiles": {
+     "50": 0.47729892152060427,
+     "90": 5.02182224042316,
+     "99": 20.271951852449963
+    }
+   },
+   "F5": {
+    "name": "landmarks",
+    "points": 55257,
+    "var": [
+     0.5915823526820577,
+     0.11149422107039851
+    ],
+    "outliers": 136,
+    "outlier_share": 0.0024612266319199378,
+    "spread": {
+     "occupied": 77,
+     "evenness": 0.8040858560136718,
+     "top_cell": 0.06832241795323017,
+     "distinct": 46342
+    },
+    "loadings": {
+     "PC1": "\u2212from landmark 1, \u2212from landmark 5, \u2212from landmark 3",
+     "PC2": "+from landmark 6, \u2212from landmark 4, \u2212from landmark 2"
+    },
+    "d2_quantiles": {
+     "50": 1.5598706028063147,
+     "90": 4.323307969150293,
+     "99": 7.926049647239514
+    }
+   }
+  }
+ }
+}
