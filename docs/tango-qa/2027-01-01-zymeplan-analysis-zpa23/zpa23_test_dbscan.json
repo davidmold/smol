@@ -1,0 +1,552 @@
+{
+ "n": 995,
+ "clusterer": "dbscan",
+ "eps": 4.0,
+ "noise_all": 0.0,
+ "spacing": {
+  "leaf": 0.9,
+  "pair": 1.4,
+  "super": 3.2
+ },
+ "var": [
+  0.760731928453619,
+  0.18934003392262994
+ ],
+ "bridge_points": {
+  "cluster": 960,
+  "leaf bridge": 16,
+  "pair bridge": 14,
+  "super bridge": 5
+ },
+ "rows": [
+  {
+   "overlap": 0.1,
+   "lens_clusters": 21,
+   "data_clusters": 8,
+   "sizes": [
+    125,
+    121,
+    120,
+    120,
+    120,
+    120,
+    120,
+    119
+   ],
+   "covered": 0.9989583333333333,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.5982404692082112,
+   "ari_super": 0.24862888482632542,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.12,
+   "lens_clusters": 23,
+   "data_clusters": 8,
+   "sizes": [
+    125,
+    125,
+    124,
+    120,
+    120,
+    120,
+    120,
+    119
+   ],
+   "covered": 0.9989583333333333,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.5982404692082112,
+   "ari_super": 0.24862888482632542,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.14,
+   "lens_clusters": 23,
+   "data_clusters": 7,
+   "sizes": [
+    245,
+    125,
+    124,
+    120,
+    120,
+    120,
+    119
+   ],
+   "covered": 0.9989583333333333,
+   "ari_leaf": 0.8698975957962045,
+   "ari_pair": 0.7133602477077129,
+   "ari_super": 0.31141891527201615,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.16,
+   "lens_clusters": 23,
+   "data_clusters": 7,
+   "sizes": [
+    245,
+    125,
+    124,
+    120,
+    120,
+    120,
+    119
+   ],
+   "covered": 0.9989583333333333,
+   "ari_leaf": 0.8698975957962045,
+   "ari_pair": 0.7133602477077129,
+   "ari_super": 0.31141891527201615,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.18,
+   "lens_clusters": 24,
+   "data_clusters": 7,
+   "sizes": [
+    245,
+    125,
+    124,
+    120,
+    120,
+    120,
+    119
+   ],
+   "covered": 0.9989583333333333,
+   "ari_leaf": 0.8698975957962045,
+   "ari_pair": 0.7133602477077129,
+   "ari_super": 0.31141891527201615,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.2,
+   "lens_clusters": 24,
+   "data_clusters": 7,
+   "sizes": [
+    245,
+    125,
+    124,
+    123,
+    120,
+    120,
+    120
+   ],
+   "covered": 0.9989583333333333,
+   "ari_leaf": 0.8698975957962045,
+   "ari_pair": 0.7133602477077129,
+   "ari_super": 0.31141891527201615,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.22,
+   "lens_clusters": 25,
+   "data_clusters": 7,
+   "sizes": [
+    245,
+    125,
+    124,
+    124,
+    120,
+    120,
+    120
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.8701421800947867,
+   "ari_pair": 0.7131319174394256,
+   "ari_super": 0.31128811124893907,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.24,
+   "lens_clusters": 25,
+   "data_clusters": 5,
+   "sizes": [
+    245,
+    245,
+    244,
+    124,
+    120
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.6740681998413958,
+   "ari_pair": 0.9127467928304976,
+   "ari_super": 0.43658202232521703,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.26,
+   "lens_clusters": 26,
+   "data_clusters": 4,
+   "sizes": [
+    245,
+    245,
+    244,
+    244
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.28,
+   "lens_clusters": 27,
+   "data_clusters": 4,
+   "sizes": [
+    245,
+    245,
+    244,
+    244
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.3,
+   "lens_clusters": 28,
+   "data_clusters": 4,
+   "sizes": [
+    245,
+    245,
+    244,
+    244
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.32,
+   "lens_clusters": 31,
+   "data_clusters": 4,
+   "sizes": [
+    246,
+    245,
+    245,
+    244
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.34,
+   "lens_clusters": 31,
+   "data_clusters": 4,
+   "sizes": [
+    246,
+    245,
+    245,
+    244
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.36,
+   "lens_clusters": 34,
+   "data_clusters": 4,
+   "sizes": [
+    247,
+    246,
+    245,
+    244
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.38,
+   "lens_clusters": 39,
+   "data_clusters": 4,
+   "sizes": [
+    249,
+    247,
+    247,
+    244
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.4,
+   "lens_clusters": 40,
+   "data_clusters": 4,
+   "sizes": [
+    249,
+    247,
+    247,
+    247
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.42,
+   "lens_clusters": 42,
+   "data_clusters": 4,
+   "sizes": [
+    249,
+    247,
+    247,
+    247
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.44,
+   "lens_clusters": 43,
+   "data_clusters": 4,
+   "sizes": [
+    249,
+    247,
+    247,
+    247
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.46,
+   "lens_clusters": 48,
+   "data_clusters": 4,
+   "sizes": [
+    250,
+    250,
+    247,
+    247
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.5982404692082112,
+   "ari_pair": 1.0,
+   "ari_super": 0.49921671018276764,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.48,
+   "lens_clusters": 50,
+   "data_clusters": 3,
+   "sizes": [
+    497,
+    250,
+    247
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.38288288288288286,
+   "ari_pair": 0.7136458644371454,
+   "ari_super": 0.7496737144348734,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.5,
+   "lens_clusters": 51,
+   "data_clusters": 3,
+   "sizes": [
+    497,
+    250,
+    247
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.38288288288288286,
+   "ari_pair": 0.7136458644371454,
+   "ari_super": 0.7496737144348734,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.52,
+   "lens_clusters": 54,
+   "data_clusters": 3,
+   "sizes": [
+    498,
+    250,
+    247
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.38288288288288286,
+   "ari_pair": 0.7136458644371454,
+   "ari_super": 0.7496737144348734,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.54,
+   "lens_clusters": 60,
+   "data_clusters": 3,
+   "sizes": [
+    498,
+    250,
+    247
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.38288288288288286,
+   "ari_pair": 0.7136458644371454,
+   "ari_super": 0.7496737144348734,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.56,
+   "lens_clusters": 66,
+   "data_clusters": 3,
+   "sizes": [
+    498,
+    250,
+    247
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.38288288288288286,
+   "ari_pair": 0.7136458644371454,
+   "ari_super": 0.7496737144348734,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.58,
+   "lens_clusters": 72,
+   "data_clusters": 1,
+   "sizes": [
+    995
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.0,
+   "ari_pair": 0.0,
+   "ari_super": 0.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.6,
+   "lens_clusters": 72,
+   "data_clusters": 1,
+   "sizes": [
+    995
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.0,
+   "ari_pair": 0.0,
+   "ari_super": 0.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.62,
+   "lens_clusters": 72,
+   "data_clusters": 1,
+   "sizes": [
+    995
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.0,
+   "ari_pair": 0.0,
+   "ari_super": 0.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.64,
+   "lens_clusters": 72,
+   "data_clusters": 1,
+   "sizes": [
+    995
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.0,
+   "ari_pair": 0.0,
+   "ari_super": 0.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.66,
+   "lens_clusters": 69,
+   "data_clusters": 1,
+   "sizes": [
+    995
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.0,
+   "ari_pair": 0.0,
+   "ari_super": 0.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.68,
+   "lens_clusters": 70,
+   "data_clusters": 1,
+   "sizes": [
+    995
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.0,
+   "ari_pair": 0.0,
+   "ari_super": 0.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.7,
+   "lens_clusters": 73,
+   "data_clusters": 1,
+   "sizes": [
+    995
+   ],
+   "covered": 1.0,
+   "ari_leaf": 0.0,
+   "ari_pair": 0.0,
+   "ari_super": 0.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  }
+ ],
+ "edges": {
+  "solid": 121,
+  "dashed": 0
+ }
+}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZPA Step 23: testing the persistence-network code</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ img { max-width: 100%; border: 1px solid #8885; border-radius: 4px; background: white; }
+ table td, table th { border-top: 1px solid #8884; padding: 3px 12px 3px 0; text-align: left; font-size: 0.86rem;
+   vertical-align: top; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 6, Using ZymePlan for analysis, Step ZPA 23: TDA Mapper, testing the persistence-network code</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 1 Jan 2027, 17:02 UTC. It tests the code of
+<a href="../2027-01-01-zymeplan-analysis-zpa19/">ZPA 19</a>. <b>Status: exploratory</b> (a software test on
+synthetic data, plus one diagnostic on the ZPA 19 data).</p>
+<h2>Prompt</h2><blockquote>Susan Stepney: ZPA step 23 -- TDA/Mapper -- testing the &quot;persistent network&quot; diagram code
+
+The persistence networks in step ZPA 19 are surprising -- the cluster size doesn&#x27;t change much with overlap parameter (unlike the supplied example.)
+
+Test the code is doing what it should
+
+1. terminology
+    1. **data point** -- of a single reaction
+    2. **lens cluster** -- a cluster of data points found by using the lenses to bin the data, then cluster withing bins
+    3. **lens network** -- each lens cluster becomes a node, and contains a set of data points -- different lens clusters might have data points in common, because the bins overlap -- such nodes are connected by an edge -- this forms the lens network comprising several unconnected **sub-networks**
+    4. the data points from the nodes of a given sub-network form a **data cluster** -- these data clusters are the nodes of the persistence network -- finding the data points corresponding to a lens sub-network is not readily available form the supplied Mapper software, but requires digging down into the different data structures
+
+2. Design a test data set of high dimensional clustered data where at high overlap, all the points form a single cluster, which as the overlap decreases steadily separates into separate clusters, until at some overlap all the data is correctly clustered.
+3. Plot the data on the chosen lenses, coloured by original cluster
+4. Plot the persistence network</blockquote>
+<section><p><strong>1. Terminology, and where each term is in the code</strong></p>
+<table>
+<thead>
+<tr>
+<th>term</th>
+<th>meaning</th>
+<th>in the code (<code>zpa19_mapper.py</code>, <code>mapper_sets</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>data point</td>
+<td>one item: a reaction in ZPA 19, a synthetic point here</td>
+<td>a row of the lens matrix and of the distance matrix</td>
+</tr>
+<tr>
+<td>lens cluster</td>
+<td>a cluster of data points found by binning the data on the lenses, then clustering within one bin</td>
+<td>a KeplerMapper node: <code>G["nodes"][id]</code> = the row indices of its data points</td>
+</tr>
+<tr>
+<td>lens network</td>
+<td>one node per lens cluster, with an edge wherever two lens clusters share data points (the bins overlap)</td>
+<td>KeplerMapper's graph, <code>G["links"]</code></td>
+</tr>
+<tr>
+<td>sub-network</td>
+<td>a connected part of the lens network</td>
+<td>a connected component, found by union-find over <code>G["links"]</code></td>
+</tr>
+<tr>
+<td>data cluster</td>
+<td>the data points of all the nodes of one sub-network: the nodes of the persistence network</td>
+<td>the union of the members of the component's nodes; kept if it has ≥ 10 points</td>
+</tr>
+</tbody>
+</table>
+<p>KeplerMapper doesn't return the data clusters directly. <code>mapper_sets</code> digs them out of <code>G["nodes"]</code> and <code>G["links"]</code> as above.</p>
+<p><strong>2. The test data.</strong> 20-dimensional data with a known hierarchy:</p>
+<ul>
+<li><strong>8 true clusters</strong>, each of 120 Gaussian points (sd 0.6 in every dimension).</li>
+<li><strong>Centres in a plane.</strong> The centres lie in a plane (dimensions 1 and 2): 2 superclusters, each of 2 pairs, each of 2 clusters. They also have small random offsets in the other 18 dimensions, so the clusters differ off the plane as well.</li>
+<li><strong>Bridges.</strong> The clusters are joined into a tree by bridges: lines of points from one centre towards another, with jitter in all 20 dimensions. There are three kinds:</li>
+<li>bridges within a pair, the densest, with spacing 0.9 in the plane;</li>
+<li>bridges between the pairs of a supercluster, medium, spacing 1.4;</li>
+<li>one bridge between the superclusters, the sparsest, spacing 3.2.</li>
+<li><strong>Lens.</strong> PC1 × PC2 of the data, with no labels used, as in ZPA 22. It shows the plane (95% of the variance).</li>
+<li><strong>Pipeline.</strong> Everything else is exactly the ZPA 19 code: a 10 × 10 KeplerMapper cover, clustering in each bin on Euclidean distance in all 20 dimensions, then data clusters, persistence network, layout and drawing. The overlap runs from 10% to 70% in steps of 2%.</li>
+</ul>
+<p><em>Why bridges.</em> Mapper joins two lens clusters only when they share a data point, and bins share points only in their overlap strips. A bridge therefore holds its two clusters together only while the overlap strips are wide enough to catch bridge points, and while the points inside one bin are close enough to be clustered together. As the overlap falls, the sparsest bridge should break first, then the medium ones, then the densest. That gives one data cluster at high overlap and the 8 true clusters at low overlap. Without bridges, well-separated clusters are never joined, at any overlap, because the clusterer separates them inside every bin.</p>
+<p><strong>Checks built into the test</strong> (<code>zpa23_test.py</code>):</p>
+<ul>
+<li>an independent recomputation of the data clusters from KeplerMapper's graph, by breadth-first search rather than union-find, must give exactly the same sets;</li>
+<li>every node's members must be valid row indices;</li>
+<li>at each overlap, the adjusted Rand index (ARI) of the data clusters is measured against the true clusters, pairs and superclusters, along with the share of the true clusters' points that end up in some data cluster.</li>
+</ul>
+<p>Each test was run twice: with HDBSCAN (the ZPA 19 clusterer), and, for comparison, with DBSCAN at a fixed scale (eps 4.0, min samples 3).</p>
+<p><strong>Results (exploratory)</strong></p>
+<ul>
+<li><strong>The code does what it should.</strong> At all 31 overlaps, in both runs, the breadth-first recomputation gives exactly the same data clusters, and every member index is valid.</li>
+<li><strong>DBSCAN gives the designed picture.</strong> Going down from high overlap:</li>
+<li>70% to 58%: 1 data cluster;</li>
+<li>56% to 48%: 3, with one supercluster whole and the other's two pairs still apart;</li>
+<li>46% to 26%: the 4 pairs (ARI 1.00 against the pairs);</li>
+<li>24%: 5;</li>
+<li>22% to 14%: 7;</li>
+<li>12% and 10%: the 8 true clusters (ARI 1.00). Every point is in a data cluster at every overlap, and every link is solid: each data cluster is a subset of one above it.</li>
+<li><strong>HDBSCAN recovers the hierarchy, but with three differences, which are also what ZPA 19 shows:</strong></li>
+<li><strong>The data clusters grow with overlap even when nothing merges.</strong> HDBSCAN calls much of each small bin noise. At 10% overlap only 21% of the true clusters' points are in any data cluster; by 60%, 91% are. The boxes widen mainly because fewer points are noise.</li>
+<li><strong>Many links are dashed (57 of 172).</strong> The noise points change as the bins grow, so a data cluster is often not quite a subset of any cluster above it.</li>
+<li><strong>It never reaches one data cluster.</strong> The sparse super bridge becomes HDBSCAN noise, so the two superclusters never join: 8 clusters from 10% to 32% (ARI against the true clusters 1.00 at 10%, 0.93 at 32%), 9 at 34%, then 7, 6, 5, 4 (46–48%) and 3 (50–56%), and 2 from 58% (ARI 1.00 against the superclusters), apart from 3 at 66%.</li>
+<li><strong>What this means for ZPA 19.</strong> The persistence-network code is not at fault. In ZPA 19 the real reactions seem not to be joined by thin paths in lens space: the clusterer already separates the real groups inside each bin, so raising the overlap rarely merges them. Instead, the sets mostly change by gaining or losing HDBSCAN noise. For metric D4, the largest set at 60% overlap (712 reactions) includes:</li>
+<li>332 of the 478 in the largest set at 20%;</li>
+<li>164 reactions from other sets at 20%;</li>
+<li>216 reactions that were in no set at 20%.</li>
+</ul>
+<p>So the near-steady size hides a large turnover. The example figure from the other project presumably came from data with connecting paths and a clusterer with less noise.
+- <strong>A hazard found along the way.</strong> scikit-learn's HDBSCAN with a precomputed distance matrix overwrites that matrix in place (its default is <code>copy=False</code>). This does not affect ZPA 19, because KeplerMapper hands each bin a fresh copy, made by fancy indexing; I confirmed this directly. But any code that calls HDBSCAN on the full matrix first, and then reuses the matrix, gets wrong results. The test's own noise check hit this, and now works on a copy.
+- <strong>Possible next steps:</strong>
+  - use DBSCAN at a fixed scale, or single linkage with a distance threshold, for cleaner, nested networks;
+  - report coverage (the share of points in a data cluster) beside every persistence network;
+  - re-run ZPA 19 with the ZPA 22 lens (F5, PC1 × PC2) and such a clusterer.</p></section>
+<section><h2>3. The test data on the lenses, coloured by true cluster</h2><p><a href="lens.png"><img src="lens.png" alt="test data on PC1 x PC2"></a></p></section>
+<section><h2>4. The persistence networks</h2>
+<h3>With DBSCAN at a fixed scale (eps 4.0)</h3><p><a href="persistence_dbscan.png"><img src="persistence_dbscan.png" alt="persistence network, DBSCAN"></a></p>
+<p>SVG: <a href="persistence_dbscan.svg">persistence_dbscan.svg</a>. Data clusters, ARI and coverage by overlap:</p>
+<p><a href="rows_dbscan.png"><img src="rows_dbscan.png" alt="rows, DBSCAN"></a></p>
+<h3>With HDBSCAN, as in ZPA 19</h3><p><a href="persistence.png"><img src="persistence.png" alt="persistence network, HDBSCAN"></a></p>
+<p>SVG: <a href="persistence.svg">persistence.svg</a>. Data clusters, ARI and coverage by overlap:</p>
+<p><a href="rows.png"><img src="rows.png" alt="rows, HDBSCAN"></a></p></section>
+<h2>Scripts</h2><p>In the tango-claude project: <code>analyses/zpa23_test.py</code> (test data, checks, figures;
+<code>CLUSTERER=dbscan EPS=4.0</code> for the DBSCAN run; <a href="zpa23_test.json">zpa23_test.json</a>,
+<a href="zpa23_test_dbscan.json">zpa23_test_dbscan.json</a>), <code>analyses/zpa23_page.py</code> (this page),
+<code>analyses/zpa23_text.md</code> (the text), <code>analyses/zpa19_mapper.py</code> (the code under test; its
+<code>mapper_sets</code> now takes an optional clusterer, and <code>draw</code> an optional title, with the ZPA 19
+defaults unchanged).</p>
+</main></body></html>

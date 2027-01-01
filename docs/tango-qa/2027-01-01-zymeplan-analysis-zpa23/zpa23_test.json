@@ -1,0 +1,602 @@
+{
+ "n": 995,
+ "clusterer": "hdbscan",
+ "eps": null,
+ "noise_all": 0.0,
+ "spacing": {
+  "leaf": 0.9,
+  "pair": 1.4,
+  "super": 3.2
+ },
+ "var": [
+  0.760731928453619,
+  0.18934003392262994
+ ],
+ "bridge_points": {
+  "cluster": 960,
+  "leaf bridge": 16,
+  "pair bridge": 14,
+  "super bridge": 5
+ },
+ "rows": [
+  {
+   "overlap": 0.1,
+   "lens_clusters": 22,
+   "data_clusters": 8,
+   "sizes": [
+    37,
+    36,
+    33,
+    27,
+    26,
+    16,
+    14,
+    12
+   ],
+   "covered": 0.20833333333333334,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.5958570997100382,
+   "ari_super": 0.2321399191036609,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.12,
+   "lens_clusters": 23,
+   "data_clusters": 8,
+   "sizes": [
+    43,
+    37,
+    33,
+    31,
+    23,
+    17,
+    15,
+    12
+   ],
+   "covered": 0.21979166666666666,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.592989949286861,
+   "ari_super": 0.22464419503225058,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.14,
+   "lens_clusters": 23,
+   "data_clusters": 8,
+   "sizes": [
+    43,
+    37,
+    35,
+    26,
+    23,
+    22,
+    17,
+    12
+   ],
+   "covered": 0.22395833333333334,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.5936738204153741,
+   "ari_super": 0.23460817090333064,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.16,
+   "lens_clusters": 23,
+   "data_clusters": 8,
+   "sizes": [
+    45,
+    44,
+    37,
+    26,
+    26,
+    23,
+    17,
+    12
+   ],
+   "covered": 0.23958333333333334,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.605998682608754,
+   "ari_super": 0.23655779777159974,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.18,
+   "lens_clusters": 25,
+   "data_clusters": 8,
+   "sizes": [
+    48,
+    45,
+    45,
+    37,
+    24,
+    23,
+    17,
+    12
+   ],
+   "covered": 0.26145833333333335,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.6364168932779272,
+   "ari_super": 0.26444502637428463,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.2,
+   "lens_clusters": 25,
+   "data_clusters": 8,
+   "sizes": [
+    48,
+    45,
+    37,
+    25,
+    24,
+    23,
+    17,
+    12
+   ],
+   "covered": 0.240625,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.6086062990855322,
+   "ari_super": 0.2382074132939774,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.22,
+   "lens_clusters": 25,
+   "data_clusters": 8,
+   "sizes": [
+    56,
+    51,
+    50,
+    37,
+    33,
+    25,
+    17,
+    12
+   ],
+   "covered": 0.29270833333333335,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.6327089277700891,
+   "ari_super": 0.26271081172794314,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.24,
+   "lens_clusters": 25,
+   "data_clusters": 8,
+   "sizes": [
+    51,
+    49,
+    37,
+    35,
+    33,
+    25,
+    17,
+    12
+   ],
+   "covered": 0.26979166666666665,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.6311629161322222,
+   "ari_super": 0.26859356327759415,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.26,
+   "lens_clusters": 26,
+   "data_clusters": 8,
+   "sizes": [
+    51,
+    43,
+    37,
+    35,
+    33,
+    25,
+    17,
+    12
+   ],
+   "covered": 0.2635416666666667,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.6295983415339522,
+   "ari_super": 0.26852542106855914,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.28,
+   "lens_clusters": 27,
+   "data_clusters": 8,
+   "sizes": [
+    66,
+    58,
+    42,
+    37,
+    35,
+    33,
+    19,
+    12
+   ],
+   "covered": 0.31145833333333334,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.6845756422508213,
+   "ari_super": 0.2941030576798772,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.3,
+   "lens_clusters": 28,
+   "data_clusters": 8,
+   "sizes": [
+    66,
+    59,
+    51,
+    47,
+    37,
+    33,
+    22,
+    12
+   ],
+   "covered": 0.3333333333333333,
+   "ari_leaf": 1.0,
+   "ari_pair": 0.6746607867944276,
+   "ari_super": 0.2894054539043077,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.32,
+   "lens_clusters": 31,
+   "data_clusters": 8,
+   "sizes": [
+    68,
+    59,
+    46,
+    37,
+    34,
+    32,
+    22,
+    19
+   ],
+   "covered": 0.3177083333333333,
+   "ari_leaf": 0.9325835161652553,
+   "ari_pair": 0.6391661152135139,
+   "ari_super": 0.27646473034688274,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.34,
+   "lens_clusters": 33,
+   "data_clusters": 9,
+   "sizes": [
+    61,
+    37,
+    36,
+    31,
+    31,
+    22,
+    18,
+    12,
+    11
+   ],
+   "covered": 0.2604166666666667,
+   "ari_leaf": 0.937547268616031,
+   "ari_pair": 0.6001770518232579,
+   "ari_super": 0.23893109772072307,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.36,
+   "lens_clusters": 36,
+   "data_clusters": 7,
+   "sizes": [
+    80,
+    53,
+    49,
+    35,
+    31,
+    21,
+    18
+   ],
+   "covered": 0.290625,
+   "ari_leaf": 0.8318918130841632,
+   "ari_pair": 0.7459038436392943,
+   "ari_super": 0.32723080633020957,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.38,
+   "lens_clusters": 39,
+   "data_clusters": 7,
+   "sizes": [
+    91,
+    62,
+    61,
+    59,
+    35,
+    21,
+    18
+   ],
+   "covered": 0.3489583333333333,
+   "ari_leaf": 0.8547463177808448,
+   "ari_pair": 0.7740367943366135,
+   "ari_super": 0.34545658096015475,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.4,
+   "lens_clusters": 40,
+   "data_clusters": 7,
+   "sizes": [
+    86,
+    75,
+    65,
+    41,
+    35,
+    21,
+    18
+   ],
+   "covered": 0.3385416666666667,
+   "ari_leaf": 0.8630882350666081,
+   "ari_pair": 0.7815585410325671,
+   "ari_super": 0.35195514470881833,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.42,
+   "lens_clusters": 42,
+   "data_clusters": 6,
+   "sizes": [
+    100,
+    83,
+    82,
+    70,
+    21,
+    18
+   ],
+   "covered": 0.3729166666666667,
+   "ari_leaf": 0.7711083681464179,
+   "ari_pair": 0.8738335572527514,
+   "ari_super": 0.4129452802036194,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.44,
+   "lens_clusters": 44,
+   "data_clusters": 5,
+   "sizes": [
+    113,
+    107,
+    103,
+    88,
+    21
+   ],
+   "covered": 0.43333333333333335,
+   "ari_leaf": 0.7026505343963437,
+   "ari_pair": 0.9437361765755318,
+   "ari_super": 0.45755416142464533,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.46,
+   "lens_clusters": 48,
+   "data_clusters": 4,
+   "sizes": [
+    189,
+    135,
+    128,
+    118
+   ],
+   "covered": 0.5697916666666667,
+   "ari_leaf": 0.6210183607485046,
+   "ari_pair": 1.0,
+   "ari_super": 0.5024335083463415,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.48,
+   "lens_clusters": 50,
+   "data_clusters": 4,
+   "sizes": [
+    190,
+    141,
+    140,
+    139
+   ],
+   "covered": 0.6114583333333333,
+   "ari_leaf": 0.6270814402152066,
+   "ari_pair": 1.0,
+   "ari_super": 0.5041396498359185,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.5,
+   "lens_clusters": 51,
+   "data_clusters": 3,
+   "sizes": [
+    312,
+    187,
+    150
+   ],
+   "covered": 0.6479166666666667,
+   "ari_leaf": 0.41902871210387116,
+   "ari_pair": 0.7370036129695094,
+   "ari_super": 0.7293957098576827,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.52,
+   "lens_clusters": 54,
+   "data_clusters": 3,
+   "sizes": [
+    346,
+    201,
+    170
+   ],
+   "covered": 0.71875,
+   "ari_leaf": 0.4076198796685241,
+   "ari_pair": 0.7338177491497989,
+   "ari_super": 0.73045334545221,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.54,
+   "lens_clusters": 60,
+   "data_clusters": 3,
+   "sizes": [
+    378,
+    223,
+    215
+   ],
+   "covered": 0.821875,
+   "ari_leaf": 0.4114181628343403,
+   "ari_pair": 0.7528431028204886,
+   "ari_super": 0.7087706097876156,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.56,
+   "lens_clusters": 66,
+   "data_clusters": 3,
+   "sizes": [
+    414,
+    232,
+    220
+   ],
+   "covered": 0.8708333333333333,
+   "ari_leaf": 0.39912870014885365,
+   "ari_pair": 0.7370369895174197,
+   "ari_super": 0.7267359072419617,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.58,
+   "lens_clusters": 72,
+   "data_clusters": 2,
+   "sizes": [
+    458,
+    437
+   ],
+   "covered": 0.9010416666666666,
+   "ari_leaf": 0.24923053361114472,
+   "ari_pair": 0.500259606990559,
+   "ari_super": 1.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.6,
+   "lens_clusters": 72,
+   "data_clusters": 2,
+   "sizes": [
+    461,
+    442
+   ],
+   "covered": 0.909375,
+   "ari_leaf": 0.2493870869991172,
+   "ari_pair": 0.5006413073967442,
+   "ari_super": 1.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.62,
+   "lens_clusters": 71,
+   "data_clusters": 2,
+   "sizes": [
+    465,
+    461
+   ],
+   "covered": 0.9333333333333333,
+   "ari_leaf": 0.2490615578888564,
+   "ari_pair": 0.5000794443239949,
+   "ari_super": 1.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.64,
+   "lens_clusters": 69,
+   "data_clusters": 2,
+   "sizes": [
+    469,
+    469
+   ],
+   "covered": 0.9458333333333333,
+   "ari_leaf": 0.2488128365385025,
+   "ari_pair": 0.49964337674077164,
+   "ari_super": 1.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.66,
+   "lens_clusters": 68,
+   "data_clusters": 3,
+   "sizes": [
+    465,
+    241,
+    221
+   ],
+   "covered": 0.934375,
+   "ari_leaf": 0.38189079593345715,
+   "ari_pair": 0.7124511535183814,
+   "ari_super": 0.7521017491880797,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.68,
+   "lens_clusters": 70,
+   "data_clusters": 2,
+   "sizes": [
+    467,
+    462
+   ],
+   "covered": 0.9364583333333333,
+   "ari_leaf": 0.24882450838402434,
+   "ari_pair": 0.4996827307596771,
+   "ari_super": 1.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  },
+  {
+   "overlap": 0.7,
+   "lens_clusters": 73,
+   "data_clusters": 2,
+   "sizes": [
+    469,
+    463
+   ],
+   "covered": 0.9395833333333333,
+   "ari_leaf": 0.2487664229956751,
+   "ari_pair": 0.4995592137664583,
+   "ari_super": 1.0,
+   "check_same_sets": true,
+   "check_valid_members": true
+  }
+ ],
+ "edges": {
+  "solid": 115,
+  "dashed": 57
+ }
+}
