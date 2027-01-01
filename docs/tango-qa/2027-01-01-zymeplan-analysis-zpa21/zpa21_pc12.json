@@ -1,0 +1,566 @@
+{
+ "all": {
+  "n": 1157541,
+  "target": "group",
+  "groups": {
+   "D": 145357,
+   "B": 7088,
+   "S": 1005096
+  },
+  "runs": {
+   "W1_01": 1444,
+   "W1_02": 19420,
+   "W1_03": 39995,
+   "W1_04": 84362,
+   "W1_05": 17920,
+   "W1_06": 77053,
+   "W1_07": 1628,
+   "W1_08": 139796,
+   "W1_09": 135586,
+   "W1_10": 198,
+   "W1_11": 1478,
+   "W1_12": 1574,
+   "W1_13": 176573,
+   "W1_14": 70042,
+   "W1_15": 21178,
+   "W1_16": 1939,
+   "W1_17": 3567,
+   "W1_18": 2660,
+   "W1_19": 423,
+   "W1_20": 57210,
+   "W3_01": 592,
+   "W3_02": 270,
+   "W3_03": 449,
+   "W3_04": 625,
+   "W3_05": 686,
+   "W3_06": 693,
+   "W3_07": 72129,
+   "W3_08": 1199,
+   "W3_09": 1468,
+   "W3_10": 7375,
+   "W3_11": 71342,
+   "W3_12": 14945,
+   "W3_13": 57327,
+   "W3_14": 1764,
+   "W3_15": 51098,
+   "W3_16": 330,
+   "W3_17": 15272,
+   "W3_18": 2597,
+   "W3_19": 1515,
+   "W3_20": 1819
+  },
+  "products": 340720800,
+  "lenses": {
+   "F1": {
+    "name": "reactants' make-up",
+    "points": 1157541,
+    "left_out": 0,
+    "var": [
+     0.3421960324027362,
+     0.13980568201628055,
+     0.10627312203965851,
+     0.08987820760082789,
+     0.06770216966280228,
+     0.051782715998098014,
+     0.04296924557872999,
+     0.032007977641198976,
+     0.02970900699431516,
+     0.02348535215391635
+    ],
+    "single": [],
+    "all": null,
+    "pair": [
+     1,
+     2
+    ],
+    "pair_acc": 0.5808865533942231,
+    "top_pairs": [
+     [
+      [
+       1,
+       2
+      ],
+      0.5808865533942231
+     ]
+    ],
+    "outliers": 16681,
+    "outlier_share": 0.014410720656978888,
+    "outlier_groups": {
+     "S": 16371,
+     "D": 239,
+     "B": 71
+    },
+    "spread": {
+     "occupied": 83,
+     "evenness": 0.7182488444053674,
+     "top_cell": 0.08720176007573234,
+     "distinct": 360992
+    },
+    "loadings": {
+     "PC1": "+A =, \u2212log|A|, +A ?",
+     "PC2": "\u2212B %, \u2212B ^, \u2212A %",
+     "PC3": "+A %, +B %, +B }",
+     "PC4": "+B }, +A }, +B ^",
+     "PC5": "\u2212B >, \u2212A >, +B ?",
+     "PC6": "\u2212log|B|, \u2212B ?, \u2212A ?",
+     "PC7": "\u2212B >, +A $, +B $",
+     "PC8": "\u2212B =, +A ?, \u2212log|A|",
+     "PC9": "\u2212A }, +B }, \u2212log|A|",
+     "PC10": "+log|A|, \u2212log|B|, +A ^"
+    },
+    "chance": 0.3333333333333333
+   },
+   "F2": {
+    "name": "A against B",
+    "points": 1157541,
+    "left_out": 0,
+    "var": [
+     0.47115580143923796,
+     0.19997667074406056,
+     0.1326379890718267,
+     0.08544518663657578,
+     0.04948995324444675,
+     0.024485343693297693,
+     0.02047877955348265,
+     0.01142892035900878,
+     0.004155276245012985,
+     0.0007460790130501331
+    ],
+    "single": [],
+    "all": null,
+    "pair": [
+     1,
+     2
+    ],
+    "pair_acc": 0.4139294806443906,
+    "top_pairs": [
+     [
+      [
+       1,
+       2
+      ],
+      0.4139294806443906
+     ]
+    ],
+    "outliers": 14870,
+    "outlier_share": 0.01284619724052971,
+    "outlier_groups": {
+     "S": 14512,
+     "D": 328,
+     "B": 30
+    },
+    "spread": {
+     "occupied": 78,
+     "evenness": 0.7267881559202507,
+     "top_cell": 0.11695404889071308,
+     "distinct": 581068
+    },
+    "loadings": {
+     "PC1": "\u22123-gram Jaccard, +edit A-B, \u2212log|B|",
+     "PC2": "\u2212common substring, \u2212shared prefix, \u2212A = B",
+     "PC3": "+log|A|, \u2212shared prefix, +|A| share",
+     "PC4": "+log|A|, \u2212shared suffix, +shared prefix",
+     "PC5": "+A = B, +shared suffix, \u2212common substring",
+     "PC6": "+binding run, \u2212edit A-B, \u2212common substring",
+     "PC7": "\u2212|A| share, +log|B|, +edit A-B",
+     "PC8": "\u2212shared suffix, \u2212shared prefix, +A = B",
+     "PC9": "+3-gram Jaccard, +edit A-B, \u2212common substring",
+     "PC10": "+log|B|, +|A| share, \u2212log|A|"
+    },
+    "chance": 0.3333333333333333
+   },
+   "F4": {
+    "name": "executed code",
+    "points": 1157541,
+    "left_out": 0,
+    "var": [
+     0.5089992919057837,
+     0.13108502333928354,
+     0.10715851689202029,
+     0.08876594782078846,
+     0.06739944963067829,
+     0.05710196040202265,
+     0.035338518434301386,
+     0.003091381144226804,
+     0.0006262864672817966,
+     0.00043362396361298563
+    ],
+    "single": [],
+    "all": null,
+    "pair": [
+     1,
+     2
+    ],
+    "pair_acc": 0.5829950930613916,
+    "top_pairs": [
+     [
+      [
+       1,
+       2
+      ],
+      0.5829950930613916
+     ]
+    ],
+    "outliers": 76692,
+    "outlier_share": 0.06625424067052485,
+    "outlier_groups": {
+     "S": 68647,
+     "D": 7696,
+     "B": 349
+    },
+    "spread": {
+     "occupied": 80,
+     "evenness": 0.605213923646935,
+     "top_cell": 0.20856752423326477,
+     "distinct": 104778
+    },
+    "loadings": {
+     "PC1": "\u2212log steps, \u2212exec =, \u2212exec >",
+     "PC2": "+copy share, \u2212exec }, \u2212exec ^",
+     "PC3": "+exec %, \u2212exec }, +exec ^",
+     "PC4": "\u2212exec }, \u2212exec %, +exec ^",
+     "PC5": "\u2212labels read, +exec ^, \u2212exec $",
+     "PC6": "\u2212exec $, +labels read, +exec }",
+     "PC7": "\u2212copy share, +exec >, +exec ?",
+     "PC8": "\u2212log steps, +exec =, +labels read",
+     "PC9": "+exec =, \u2212exec ?, \u2212exec >",
+     "PC10": "+exec >, \u2212exec ?, +copy share"
+    },
+    "chance": 0.3333333333333333
+   },
+   "F5": {
+    "name": "landmarks",
+    "points": 1157541,
+    "left_out": 0,
+    "var": [
+     0.4912225090976013,
+     0.2060241388488467,
+     0.09358512677711035,
+     0.08106612804918603,
+     0.05399310192641529,
+     0.02493214129804963,
+     0.018510572884442775,
+     0.013600134413916236,
+     0.012702970505404134,
+     0.00436317619902751
+    ],
+    "single": [],
+    "all": null,
+    "pair": [
+     1,
+     2
+    ],
+    "pair_acc": 0.5855734771452233,
+    "top_pairs": [
+     [
+      [
+       1,
+       2
+      ],
+      0.5855734771452233
+     ]
+    ],
+    "outliers": 23941,
+    "outlier_share": 0.020682636727338385,
+    "outlier_groups": {
+     "S": 23643,
+     "D": 283,
+     "B": 15
+    },
+    "spread": {
+     "occupied": 79,
+     "evenness": 0.7551839070005157,
+     "top_cell": 0.10542784050811574,
+     "distinct": 916597
+    },
+    "loadings": {
+     "PC1": "\u2212from landmark 1, \u2212from landmark 3, \u2212from landmark 5",
+     "PC2": "+from landmark 7, +from landmark 2, \u2212from landmark 4",
+     "PC3": "\u2212from landmark 6, +from landmark 4, +from landmark 8",
+     "PC4": "+from landmark 4, \u2212from landmark 10, +from landmark 7",
+     "PC5": "\u2212from landmark 8, +from landmark 10, +from landmark 9",
+     "PC6": "\u2212from landmark 3, +from landmark 6, +from landmark 8",
+     "PC7": "\u2212from landmark 9, +from landmark 10, +from landmark 5",
+     "PC8": "+from landmark 7, \u2212from landmark 2, \u2212from landmark 5",
+     "PC9": "\u2212from landmark 5, +from landmark 3, +from landmark 2",
+     "PC10": "+from landmark 1, \u2212from landmark 3, \u2212from landmark 6"
+    },
+    "chance": 0.3333333333333333
+   }
+  }
+ },
+ "final": {
+  "n": 55257,
+  "target": "run",
+  "groups": {
+   "D": 28,
+   "S": 55229
+  },
+  "runs": {
+   "W1_03": 28,
+   "W1_04": 3792,
+   "W1_06": 3400,
+   "W1_08": 10207,
+   "W1_09": 7854,
+   "W1_13": 10980,
+   "W1_14": 2733,
+   "W1_20": 4065,
+   "W3_07": 4233,
+   "W3_11": 3326,
+   "W3_13": 2387,
+   "W3_15": 2214,
+   "W3_17": 38
+  },
+  "products": 8648816,
+  "lenses": {
+   "F1": {
+    "name": "reactants' make-up",
+    "points": 55257,
+    "left_out": 0,
+    "var": [
+     0.33222734019110045,
+     0.1279328091058411,
+     0.11184794270977697,
+     0.10094236007353807,
+     0.07592073132435675,
+     0.06844896663072315,
+     0.04191635836486727,
+     0.032876036235701955,
+     0.02613123420455084,
+     0.018675496630119283
+    ],
+    "single": [],
+    "all": null,
+    "pair": [
+     1,
+     2
+    ],
+    "pair_acc": 0.39554199220477726,
+    "top_pairs": [
+     [
+      [
+       1,
+       2
+      ],
+      0.39554199220477726
+     ]
+    ],
+    "outliers": 2193,
+    "outlier_share": 0.039687279439709,
+    "outlier_groups": {
+     "W3_11": 1301,
+     "W1_13": 461,
+     "W1_04": 220,
+     "W3_13": 40,
+     "W1_14": 38,
+     "W3_15": 37
+    },
+    "spread": {
+     "occupied": 79,
+     "evenness": 0.7493006911201651,
+     "top_cell": 0.10383687622493593,
+     "distinct": 26200
+    },
+    "loadings": {
+     "PC1": "+A =, \u2212log|A|, +B =",
+     "PC2": "+B $, +A $, \u2212A ?",
+     "PC3": "\u2212A %, \u2212B %, +B ?",
+     "PC4": "+A }, +B }, \u2212A %",
+     "PC5": "\u2212B >, +B $, \u2212A >",
+     "PC6": "\u2212B ^, \u2212A ^, +B ?",
+     "PC7": "\u2212log|B|, \u2212B >, \u2212A ?",
+     "PC8": "+B =, \u2212B }, \u2212A >",
+     "PC9": "\u2212A }, +B =, +B }",
+     "PC10": "\u2212log|A|, +log|B|, \u2212B }"
+    },
+    "chance": 0.07692307692307693
+   },
+   "F2": {
+    "name": "A against B",
+    "points": 55257,
+    "left_out": 0,
+    "var": [
+     0.4393094380886039,
+     0.20175994143337153,
+     0.14849132245837346,
+     0.08979809886928194,
+     0.049187693665242276,
+     0.03428422022169501,
+     0.021327076838087884,
+     0.009865052456490744,
+     0.005471747944962878,
+     0.0005054080238905058
+    ],
+    "single": [],
+    "all": null,
+    "pair": [
+     1,
+     2
+    ],
+    "pair_acc": 0.18826667136416936,
+    "top_pairs": [
+     [
+      [
+       1,
+       2
+      ],
+      0.18826667136416936
+     ]
+    ],
+    "outliers": 1537,
+    "outlier_share": 0.02781548039162459,
+    "outlier_groups": {
+     "W1_13": 671,
+     "W1_20": 286,
+     "W1_04": 140,
+     "W3_15": 116,
+     "W3_11": 97,
+     "W3_13": 70
+    },
+    "spread": {
+     "occupied": 76,
+     "evenness": 0.728642491663404,
+     "top_cell": 0.10614296351451973,
+     "distinct": 34908
+    },
+    "loadings": {
+     "PC1": "\u22123-gram Jaccard, \u2212log|B|, +edit A-B",
+     "PC2": "+shared prefix, +A = B, +common substring",
+     "PC3": "+log|A|, +|A| share, \u2212shared prefix",
+     "PC4": "+log|A|, \u2212shared suffix, +shared prefix",
+     "PC5": "\u2212A = B, \u2212shared suffix, \u2212edit A-B",
+     "PC6": "\u2212edit A-B, +|A| share, \u2212log|B|",
+     "PC7": "\u2212binding run, +common substring, +edit A-B",
+     "PC8": "+shared suffix, \u2212common substring, +shared prefix",
+     "PC9": "+3-gram Jaccard, +edit A-B, \u2212common substring",
+     "PC10": "\u2212log|B|, \u2212|A| share, +log|A|"
+    },
+    "chance": 0.07692307692307693
+   },
+   "F4": {
+    "name": "executed code",
+    "points": 55257,
+    "left_out": 0,
+    "var": [
+     0.5390457368633386,
+     0.15215502197124825,
+     0.10888995704622742,
+     0.06420911232152503,
+     0.05290745684433441,
+     0.04163883214784088,
+     0.037666522431940436,
+     0.001915748709726498,
+     0.0009663563058460445,
+     0.0006052553579726293
+    ],
+    "single": [],
+    "all": null,
+    "pair": [
+     1,
+     2
+    ],
+    "pair_acc": 0.31910402699332285,
+    "top_pairs": [
+     [
+      [
+       1,
+       2
+      ],
+      0.31910402699332285
+     ]
+    ],
+    "outliers": 2576,
+    "outlier_share": 0.04661852796930706,
+    "outlier_groups": {
+     "W3_11": 1406,
+     "W1_14": 501,
+     "W1_04": 186,
+     "W1_13": 162,
+     "W1_20": 155,
+     "W1_09": 101
+    },
+    "spread": {
+     "occupied": 54,
+     "evenness": 0.5638081193500958,
+     "top_cell": 0.27666521136652683,
+     "distinct": 9558
+    },
+    "loadings": {
+     "PC1": "\u2212log steps, \u2212exec =, \u2212exec >",
+     "PC2": "\u2212exec }, \u2212exec ^, +copy share",
+     "PC3": "+exec %, +exec $, +labels read",
+     "PC4": "\u2212exec $, \u2212labels read, +exec %",
+     "PC5": "\u2212exec }, \u2212copy share, +exec ^",
+     "PC6": "\u2212exec $, +labels read, +exec ^",
+     "PC7": "+exec ^, \u2212labels read, +copy share",
+     "PC8": "+log steps, \u2212exec =, \u2212exec >",
+     "PC9": "+exec >, \u2212exec ?, \u2212exec =",
+     "PC10": "+exec =, \u2212exec ?, +log steps"
+    },
+    "chance": 0.07692307692307693
+   },
+   "F5": {
+    "name": "landmarks",
+    "points": 55257,
+    "left_out": 0,
+    "var": [
+     0.5915823526820577,
+     0.11149422107039851,
+     0.09952766407020434,
+     0.07703203952449357,
+     0.04474674291040437,
+     0.027581181150933113,
+     0.017952383088945117,
+     0.01564195536866596,
+     0.010377321042751067,
+     0.0040641390911463245
+    ],
+    "single": [],
+    "all": null,
+    "pair": [
+     1,
+     2
+    ],
+    "pair_acc": 0.40668421886826944,
+    "top_pairs": [
+     [
+      [
+       1,
+       2
+      ],
+      0.40668421886826944
+     ]
+    ],
+    "outliers": 2031,
+    "outlier_share": 0.03675552418698084,
+    "outlier_groups": {
+     "W3_11": 1121,
+     "W1_14": 747,
+     "W1_13": 64,
+     "W1_09": 35,
+     "W1_08": 33,
+     "W1_04": 26
+    },
+    "spread": {
+     "occupied": 73,
+     "evenness": 0.8009266484977254,
+     "top_cell": 0.06669672716341637,
+     "distinct": 44924
+    },
+    "loadings": {
+     "PC1": "\u2212from landmark 1, \u2212from landmark 5, \u2212from landmark 3",
+     "PC2": "+from landmark 6, \u2212from landmark 4, \u2212from landmark 2",
+     "PC3": "\u2212from landmark 4, +from landmark 8, +from landmark 2",
+     "PC4": "+from landmark 2, \u2212from landmark 8, +from landmark 7",
+     "PC5": "\u2212from landmark 6, \u2212from landmark 8, \u2212from landmark 4",
+     "PC6": "\u2212from landmark 3, +from landmark 10, +from landmark 9",
+     "PC7": "\u2212from landmark 9, +from landmark 10, \u2212from landmark 7",
+     "PC8": "\u2212from landmark 7, \u2212from landmark 10, +from landmark 2",
+     "PC9": "\u2212from landmark 5, +from landmark 3, +from landmark 8",
+     "PC10": "\u2212from landmark 1, +from landmark 3, +from landmark 6"
+    },
+    "chance": 0.07692307692307693
+   }
+  }
+ }
+}
