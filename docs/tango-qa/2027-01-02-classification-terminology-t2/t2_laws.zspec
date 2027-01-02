@@ -1,0 +1,16 @@
+-- Topic 8, Step T 2 (Susan Stepney, 2 Jan 2027; exploratory): laws behind the T 2 examples and glossary.
+-- Duplicates found by rule 5: self-pres is "clean react", self-mod is "react but not clean".
+self-pres(A ⋗ B) ≡ react(A ⋗ B) ∧ intact1(A ⋗ B) ∧ intact2(A ⋗ B)
+self-mod(A ⋗ B) ≡ react(A ⋗ B) ∧ ¬self-pres(A ⋗ B)
+-- The library's chimera is the plan-showable chimera (ZPA 15's has-chimera) with the join new: chimera ⇒ has-chimera only.
+chimera(A ⋗ B) ⇒ has-chimera(A ⋗ B)
+has-chimera(A ⋗ B) ⇒ chimera(A ⋗ B)   -- fails: the join can equal A or B as a value
+-- replicase: S&H's A ⋗ B → [A, B, B] in names
+A ⋗ B → [A, B, B] ≡ self-pres(A ⋗ B) ∧ one-product(A ⋗ B) ∧ all-whole-b(A ⋗ B)
+A ⋗ B → [A, B, A] ≡ self-pres(A ⋗ B) ∧ one-product(A ⋗ B) ∧ all-whole-a(A ⋗ B)
+-- The W3_11 class (A destroyed, the product a copy of A) is a jumper1
+all-whole-a(A ⋗ B) ∧ a-destroyed(A ⋗ B) ⇒ jumper1(A ⋗ B)
+-- mutual-repl can hold through one reaction (S&H eqn 46)
+A ⋗ B → [A, B, A, B] ⇒ mutual-repl(A, B)
+-- the ZS kinds -copy / -release are defined by synth, which is not provenance
+repl2-copy(A ⋗ B) ⇒ synth(A ⋗ B)

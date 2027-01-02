@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 8, reaction classification terminology, Step T 2: examples, answers and glossary</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ table td, table th { border-top: 1px solid #8884; padding: 3px 12px 3px 0; text-align: left; font-size: 0.86rem;
+   vertical-align: top; }
+ pre { overflow-x: auto; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 8, reaction classification terminology, Step T 2: concrete examples, answers to the T 1 questions, and a glossary</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 2 Jan 2027, 11:29 UTC, on <a href="../2027-01-02-classification-terminology-t1/">T 1</a>.
+<b>Status: design proposal</b> (no data analysis; the laws it relies on are checked with the ZymeSpec checker;
+the class shares quoted are ZPA 15's, exploratory).</p>
+<h2>Prompt</h2><blockquote>Susan Stepney: Step T2 -- your qs + tweaks
+
+Answers to your qs:
+1. Rule 3: This looks sensible, but before I agree, give a concrete example of all three cases, to check for potential ambiguity (give the definition and shoert prose meaning of each RHS component in each case)
+2. Rule 6 class names:  
+    1. a union/conjunction and an intersection/conjunction should have the same form for uiniformity -- maybe a special symbol, maybe a word -or- -and- or maybe a formula.  If it is a symbol, dot is too indistinguishable from dash: suggest a different one that looks like conjunction (maybe &amp; and | for disjunction?  This may be getting too complicated.) Is there ever a case that uses both, eg &quot;x and y or z&quot;, so brackets might be needed to disambiguate?  If so, formulae would be the way to go.  Make some suggestions, give concrete examples of the different cases.
+    2. Give some bigger examples of the set form
+3. Rule 4 - prefix/suffix
+    1. until you know all the possible prefix/suffix forms, it is not clear what the &quot;root&quot; name is.  Is there a way to clarify this?
+    2. Also, consider cases where you might want to distinguish, eg, (prefix-root)-suffix from prefix-(root-suffix) -- the well-know compound adjective problem that is solved in prose by having hyphens and spaces  (eg, fresh-fruit seller v fresh fruit-seller), not available here -- but is this distinction actually necessary?
+4. Plans -- again, give a few concrete examples (the swapped parameters in repl is a potential cause of reader confusion, which is related to your q1/rule 3 issue)
+5.  chimera: since we have not yet frozen the name choices, chose the one that fits the convention best
+6. short aliases
+    1. yes -- in fact there should be a glossary of all the names used, and their definitions (in terms of other names, not the full spec)
+    2. suggest cases where there is a simple meaning for a complicated name
+
+Once I have a few more concrete examples, I can make decisions, and we can freeze the convention.</blockquote>
+<section><p>This step answers the questions on T 1 with concrete examples, and adds a glossary of every name.</p>
+<ul>
+<li><strong>Checks.</strong> The laws quoted are checked with the ZymeSpec checker (<a href="t2_laws.zspec">t2_laws.zspec</a>, output in
+  <a href="t2_laws_check.txt">t2_laws_check.txt</a>), within its usual bound.</li>
+<li><strong>Shares.</strong> Class shares are ZPA 15's (share of products in the orig runs; exploratory).</li>
+<li><strong>Status.</strong> Nothing in the Book or the library is renamed yet.</li>
+</ul>
+<h2>1. Rule 3, pair forms: the three cases</h2>
+<p>The pair form r(X, Y) reads as an English sentence, "X r Y": the first argument is the one that acts, and the
+last is the one acted on. The ordered form r(X ⋗ Y) always puts strand 1 first, and its digit says where the strand
+acted on sits. The two orders agree in the strand-2 disjunct and are swapped in the strand-1 disjunct. This swap is
+the only source of possible confusion, so each case is written out in full.</p>
+<h3>Case 1: a root with digits</h3>
+<p><strong>repl(X, Y) ≜ repl2(X ⋗ Y) ∨ repl1(Y ⋗ X)</strong>. In prose, "X replicates Y": there is more Y after a reaction
+between them, whichever strand starts.</p>
+<ul>
+<li><strong>repl2(X ⋗ Y):</strong> X is strand 1 (execution starts on it) and Y is strand 2. Afterwards there are more copies of
+  Y, the strand acted on, which is strand 2. This is the classic replicase, X ⋗ Y → [X, Y, Y].</li>
+<li><strong>repl1(Y ⋗ X):</strong> now Y is strand 1 and X is strand 2. Afterwards there are more copies of Y, which here is
+  strand 1, for example Y ⋗ X → [Y, X, Y].</li>
+</ul>
+<p>So in both disjuncts <strong>Y gains copies</strong>; only the starting strand differs. In both, the digit names Y's position,
+and the pair form's last argument is Y.</p>
+<p>The other roots with digits work the same way:</p>
+<ul>
+<li>jumper(X, Y) ≜ jumper2(X ⋗ Y) ∨ jumper1(Y ⋗ X): Y is changed and also appears among the products.</li>
+<li>cleave(X, Y) ≜ cleave2(X ⋗ Y) ∨ cleave1(Y ⋗ X): Y is cut and a piece of it is released.</li>
+<li>conv(X, Y) ≜ conv2(X ⋗ Y) ∨ conv1(Y ⋗ X): Y is turned into X. Here conv2(X ⋗ Y) has strand 2 become X, and
+  conv1(Y ⋗ X) has strand 1, Y, become X.</li>
+</ul>
+<h3>Case 2: a root without digits</h3>
+<p><strong>chimera(X, Y) ≜ chimera(X ⋗ Y) ∨ chimera(Y ⋗ X)</strong>. In prose, "X and Y make a chimera": some reaction between
+them, whichever strand starts, releases a strand that joins a stretch of X to a stretch of Y.</p>
+<ul>
+<li><strong>chimera(X ⋗ Y):</strong> X is strand 1, and a product is such a join.</li>
+<li><strong>chimera(Y ⋗ X):</strong> the same with Y as strand 1.</li>
+</ul>
+<p>A root without digits is symmetric, so chimera(X, Y) ≡ chimera(Y, X).</p>
+<p>Target forms are the same case, because their target is a value, not a position (T 1, rule 2):
+<strong>gain(X, Y; Z) ≜ gain(X ⋗ Y; Z) ∨ gain(Y ⋗ X; Z)</strong>, "a reaction between X and Y makes more Z", whichever strand
+starts. This is the old make(X, Y; Z). harm(X, Y; Z), the old harm2, is built the same way.</p>
+<h3>Case 3: the mutual- operator</h3>
+<p><strong>mutual-repl(X, Y) ≜ repl(X, Y) ∧ repl(Y, X)</strong>. In prose, "X and Y replicate each other". Written out:</p>
+<p>(repl2(X ⋗ Y) ∨ repl1(Y ⋗ X)) ∧ (repl2(Y ⋗ X) ∨ repl1(X ⋗ Y))</p>
+<ul>
+<li><strong>Left bracket:</strong> Y gains copies, whichever strand starts.</li>
+<li><strong>Right bracket:</strong> X gains copies, whichever strand starts.</li>
+</ul>
+<h3>Ambiguities checked, and three static rules they suggest</h3>
+<ol>
+<li><strong>One reaction can satisfy both halves.</strong> A single reaction can do it: X ⋗ Y → [X, Y, X, Y] has
+   repl2(X ⋗ Y) ∧ repl1(X ⋗ Y). The checker confirms A ⋗ B → [A, B, A, B] ⇒ mutual-repl(A, B). This is S&amp;H 2021's
+   eqn 46, so it is intended, but the prose "each other" hides it.</li>
+<li><strong>mutual- of a symmetric root says nothing new.</strong> mutual-chimera(X, Y) ≡ chimera(X, Y).
+   <strong>Static rule M:</strong> mutual- applies only to roots with digits.</li>
+<li><strong>A root with both digit forms and an undigited ordered form would have two pair forms.</strong>
+   <strong>Static rule D:</strong> a root has digit forms, or an undigited ordered form, never both. Target forms are allowed
+   alongside digit forms, since their shape differs (X, Y; Z). The library meets this once the renames below are
+   made.</li>
+<li><strong>Self-reactions.</strong> repl(A, A) ≜ repl2(A ⋗ A) ∨ repl1(A ⋗ A) is well defined. Only the target form is
+   ambiguous here (intact(A ⋗ A; A) cannot say which A survives), which is why digits are kept.</li>
+<li><strong>The comma is overloaded.</strong> With repl2(X ⋗ Y) and repl(X, Y) side by side, the comma now always means "either
+   order". Plan uses also write their arguments with a comma today, in strand order. Section 4 changes that.</li>
+</ol>
+<h2>2. Rule 6, class names: intersections and unions</h2>
+<h3>Do mixed "and"/"or" cases occur?</h3>
+<p>Yes. ZPA 15 has join classes, whose pairs fall in two classes. 70 of its 512 classes are joins at L3–L6 (71 counting L2), all
+small. Many of them are a union of two intersections, and some need brackets to factor:</p>
+<ul>
+<li><strong>L4 (0.008%):</strong> "copy; {copy A whole, orig B part}; A unchanged | release; {orig B part}; A unchanged".</li>
+<li><strong>L6 (0.008%):</strong> "copy; {copy A whole, orig B part}; A unchanged; B cut; 2 products | release; {orig B part};
+  A unchanged; B rearranged; 1 product".</li>
+</ul>
+<p>So a class name must be able to say "x and (y or z)", which needs brackets.</p>
+<h3>Options</h3>
+<p>Each option is applied to three classes: an intersection, a union, and a mixed one.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>intersection (L4, 48.6%)</th>
+<th>union (L4, 0.025%)</th>
+<th>mixed (L4, 0.008%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M3 label</td>
+<td>copy; {copy B whole}; A scanned: all</td>
+<td>… A scanned: all | … A scanned: back</td>
+<td>{copy A whole, orig B part}; A unchanged | {orig B part}; A unchanged</td>
+</tr>
+<tr>
+<td><strong>formula (recommended)</strong></td>
+<td>{whole2-copy} ∧ scan1-all</td>
+<td>{whole2-copy} ∧ (scan1-all ∨ scan1-back)</td>
+<td>({whole1-copy, part2-orig} ∨ {part2-orig}) ∧ kept1</td>
+</tr>
+<tr>
+<td>ASCII text form</td>
+<td>{whole2-copy} &amp; scan1-all</td>
+<td>{whole2-copy} &amp; (scan1-all | scan1-back)</td>
+<td>({whole1-copy, part2-orig} | {part2-orig}) &amp; kept1</td>
+</tr>
+<tr>
+<td>words</td>
+<td>whole2-copy-and-scan1-all</td>
+<td>whole2-copy-and-scan1-all-or-scan1-back</td>
+<td>cannot be bracketed</td>
+</tr>
+<tr>
+<td>T 1 dot</td>
+<td>{whole2-copy}·scan1-all</td>
+<td>no form</td>
+<td>no form</td>
+</tr>
+</tbody>
+</table>
+<p>The recommendation is <strong>formulas</strong>, using ZymeSpec's own ∧, ∨ and ¬ and brackets:</p>
+<ul>
+<li><strong>Point-free.</strong> A class formula names properties without arguments. The arguments are written once, when needed:
+  ({whole2-copy} ∧ scan1-all)(A ⋗ B) ≜ {whole2-copy}(A ⋗ B) ∧ scan1-all(A ⋗ B).</li>
+<li>So a class formula is an ordinary ZymeSpec formula. It can be a refinement stage as it stands, and adding a
+    conjunct is a refinement step: {whole2-copy} ⊒ {whole2-copy} ∧ scan1-all.</li>
+<li><strong>Brackets.</strong> They are required whenever ∧ and ∨ are mixed, with no precedence to remember (static rule B).</li>
+<li><strong>Union and intersection</strong> then have the same form, as you asked. ∧ and ∨ look nothing like "-", which stays the
+  only character inside a name.</li>
+<li><strong>Dropping T 1's "·".</strong> Its only advantage was shorter names.</li>
+</ul>
+<h3>Provenance goes on the set elements, so copy/release disappear from class names</h3>
+<p>In ZymePlan every element of a product set carries its provenance as a kind: whole2-copy is a copy of all of
+strand 2 (B¹ in the textual form), and part2-orig is an original piece of strand 2 (B₂). Then M3's L2 value follows
+from the set: copy ≡ "some element is -copy" and release ≡ "no element is -copy". So class names need no "copy ∧"
+in front. ZymeSpec cannot see provenance, so its sets drop the kinds: {whole1, part2}.</p>
+<h3>Bigger set examples</h3>
+<p>A set lists the <strong>kinds</strong> of product that occur, and no others. The number of products is a separate conjunct,
+which is why {whole2-copy} ∧ product-two is two copies of B.</p>
+<p>All of these are from the L6 classes with more than one kind of product:</p>
+<table>
+<thead>
+<tr>
+<th>share</th>
+<th>M3 label</th>
+<th>proposed class formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.166%</td>
+<td>copy; {copy A whole, orig B part}; A unchanged; B cut; 2 products</td>
+<td>{whole1-copy, part2-orig} ∧ kept1 ∧ cut2-tail ∧ product-two</td>
+</tr>
+<tr>
+<td>0.034%</td>
+<td>copy; {copy B whole, orig A part}; A cut; B unchanged; 2 products</td>
+<td>{whole2-copy, part1-orig} ∧ cut1-tail ∧ intact2 ∧ product-two</td>
+</tr>
+<tr>
+<td>0.024%</td>
+<td>copy; {copy A part, orig B part}; A unchanged; B rearranged; 2 products</td>
+<td>{part1-copy, part2-orig} ∧ kept1 ∧ rearrange2 ∧ product-two</td>
+</tr>
+<tr>
+<td>0.017%</td>
+<td>copy; {copy A part, copy B whole}; A cut; B unchanged; 2 products</td>
+<td>{part1-copy, whole2-copy} ∧ cut1-tail ∧ intact2 ∧ product-two</td>
+</tr>
+<tr>
+<td>0.001%</td>
+<td>copy; {copy AB chimera, orig A part}; A destroyed; B unchanged; 2 products</td>
+<td>{chimera-copy, part1-orig} ∧ destroy1 ∧ intact2 ∧ product-two</td>
+</tr>
+<tr>
+<td>0.001%</td>
+<td>copy; {copy A whole, copy B whole}; A unchanged; B unchanged; 2 products</td>
+<td>{whole1-copy, whole2-copy} ∧ kept1 ∧ intact2 ∧ product-two</td>
+</tr>
+<tr>
+<td>0.001%</td>
+<td>release; {orig A part, orig B part}; A cut; B cut; 2 products</td>
+<td>{part1-orig, part2-orig} ∧ cut1-tail ∧ cut2-tail ∧ product-two</td>
+</tr>
+<tr>
+<td>&lt; 0.001%</td>
+<td>copy; {copy A part, copy B part, orig A part}</td>
+<td>{part1-copy, part2-copy, part1-orig}</td>
+</tr>
+<tr>
+<td>0.008% (join)</td>
+<td>… 2 products | release; {orig B part}; A unchanged; B rearranged; 1 product</td>
+<td>kept1 ∧ (({whole1-copy, part2-orig} ∧ cut2-tail ∧ product-two) ∨ ({part2-orig} ∧ rearrange2 ∧ product-one))</td>
+</tr>
+</tbody>
+</table>
+<p>"B unchanged" is intact2, not kept2, because M3 does not record whether B was read.</p>
+<p>Dropping the provenance kinds gives the ZymeSpec view. For example, the first row's ZymeSpec view is
+{whole1, part2} ∧ intact1 ∧ cut2-tail ∧ product-two.</p>
+<h2>3. Rule 4, prefixes and suffixes</h2>
+<h3>3.1 Knowing which part of a name is the root</h3>
+<ul>
+<li><strong>Declare every part.</strong> Every root, qualifier, operator and kind is declared in the glossary (section 6), with its
+  category, and a name is read against the glossary.</li>
+<li><strong>Kinds belong to a root.</strong> A kind is declared as a kind of one particular root: -tail is a kind of cleave1,
+  cleave2, cut1 and cut2, and -all is a kind of scan1 and scan2.</li>
+<li><strong>Qualifiers and operators are listed once.</strong> There are only a few of them.</li>
+<li><strong>The digit marks the end of the root</strong>, when there is one: in clean-repl2-copy the root is repl.</li>
+<li><strong>Roots contain no hyphens</strong> (static rule H). So every hyphen separates a modifier, and the root is the one part
+  left. The library has eight hyphenated roots:</li>
+<li>Four are really an operator or qualifier plus a root: no-bind ≡ ¬react, no-product ≡ ¬product,
+    new-prod → new-product, and self-pres ≡ react ∧ intact1 ∧ intact2 (checked), which is clean-react.</li>
+<li>self-mod ≡ react ∧ ¬self-pres (checked), so it becomes react ∧ ¬clean-react, or an alias.</li>
+<li>Three have no such reading and need one-word roots: conv-maintained, conversion-coupled, self-provisioned
+    (question 3 below).</li>
+</ul>
+<h3>3.2 Bracketing: (prefix-root)-suffix or prefix-(root-suffix)?</h3>
+<p>For qualifiers and kinds the bracketing does not matter:</p>
+<ul>
+<li><strong>They are all conjuncts.</strong> Each qualifier and each kind adds a conjunct to the root. Conjunction is associative
+  and commutative, so clean-(repl2-copy) and (clean-repl2)-copy are both repl2 ∧ copy-kind ∧ intact1 ∧ intact2.</li>
+<li><strong>Kinds attach only to roots.</strong> A kind is declared on a root, or on a kind of a root, never on a qualifier. So
+  "-copy" in clean-repl2-copy can only mean a kind of repl2.</li>
+</ul>
+<p>The distinction does matter for <strong>operators</strong>, because an operator is not a conjunct: it changes the property's
+shape.</p>
+<ul>
+<li><strong>mutual-</strong> turns a reaction property into a pair property: mutual-repl-copy(X, Y) must mean
+  repl-copy(X, Y) ∧ repl-copy(Y, X).</li>
+<li><strong>no-</strong> negates: no-clean-react must mean ¬(clean-react), not ¬clean ∧ react.</li>
+</ul>
+<p><strong>Static rule O:</strong> operators come first and apply to everything to their right, and qualifiers come after them. Then:</p>
+<ul>
+<li>clean-mutual-repl is not well formed, because a qualifier for reactions cannot follow an operator that made a
+  pair property;</li>
+<li>every well-formed name has exactly one reading.</li>
+</ul>
+<p><strong>Canonical order.</strong> Because conjunction commutes, two orders of qualifiers would name the same class, which breaks
+rule 5. The proposal is to write qualifiers in refinement order, with the most recently added one leftmost, as in
+competitive-pseudo-hypercycle: competitive was added to pseudo-hypercycle. This matches English.</p>
+<h3>3.3 The ZymeSpec "-copy" and "-release" kinds clash with ZymePlan provenance</h3>
+<p>In the library, repl2-copy and jumper1-copy are defined by synth (the total length grows), which is a value-level
+stand-in. ZPA 15 found that synth is a poor proxy: copies are synth 97% of the time, but releases are ¬synth only
+34% of the time.</p>
+<p>Under rule 5, "copy" should mean one thing, and in ZymePlan it means provenance. The proposal:</p>
+<ul>
+<li>the synth-based ZymeSpec kinds become <strong>-synth / -nosynth</strong> (repl2-synth, jumper1-nosynth);</li>
+<li><strong>-copy / -release</strong> are kept for the ZymePlan kinds, repl2-copy ≜ repl2 ∧ copy, and so on.</li>
+</ul>
+<h2>4. Plans: concrete examples</h2>
+<p>There are two problems today:</p>
+<ol>
+<li><strong>Uses write strand order with a comma.</strong> In <code>X ⋗ Y ≜ copyoff(X, Y)</code>, the comma means "strand 1, strand 2",
+   which is the opposite of rule 3's "either order".</li>
+<li><strong>Mirrors are written by swapping parameters</strong>, so the reader has to map the plan's X to the table's Y.</li>
+</ol>
+<p>The proposal:</p>
+<ul>
+<li><strong>A use repeats the ⋗:</strong> <code>X ⋗ Y ≜ copyoff2(X ⋗ Y)</code>. The arguments are then always the reaction as written, with
+  strand 1 first.</li>
+<li><strong>A mirror is a different plan with the other digit</strong>, and the digit names the strand acted on, as in rule 2.</li>
+<li><strong>No plan shares a name with a property</strong>, because they share one glossary.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>now</th>
+<th>the reaction</th>
+<th>proposed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>copyoff(X ⋗ Y); use <code>copyoff(X, Y)</code></td>
+<td>X copies all of Y onto its own end and cuts the copy off: X ⋗ Y → [X, Y, Y¹]. The strand copied is strand 2</td>
+<td>copyoff2(X ⋗ Y); use <code>copyoff2(X ⋗ Y)</code></td>
+</tr>
+<tr>
+<td>ZPA 5 mirror <code>copyoff(B, A)</code> in A ⋗ B</td>
+<td>A's copy is written onto B's end and cut off B. The strand copied is strand 1</td>
+<td>copyoff1(A ⋗ B)</td>
+</tr>
+<tr>
+<td>parasite table entry <code>Y ⋗ X ≜ virulent(Y, X)</code>, plan virulent(X ⋗ Y)</td>
+<td>strand 1 cuts strand 2 after its first subunit: X ⋗ Y₁+Y₂ → [X, Y₁, Y₂]</td>
+<td>cutoff2(X ⋗ Y); entry <code>Y ⋗ X ≜ cutoff2(Y ⋗ X)</code>. The plan's old name also clashed with the property virulent(P, R)</td>
+</tr>
+<tr>
+<td>ZPA 5 release(Y, X) used as release(A, B)</td>
+<td>strand 1 is cut after its head and its tail released</td>
+<td>cutoff1(A ⋗ B). "release" is also the ZymePlan provenance value</td>
+</tr>
+<tr>
+<td>ZPA 5 releaseall(A, B) "A goes" / releaseall(B, A) "B goes"</td>
+<td>the pair comes apart and all of one strand is released</td>
+<td>releaseall1(A ⋗ B) / releaseall2(A ⋗ B)</td>
+</tr>
+<tr>
+<td>ZPA 5 autocopyoff(A, B) / (B, A)</td>
+<td>a strand copies itself onto its own end and cuts the copy off; the partner only binds</td>
+<td>autocopyoff1(A ⋗ B) / autocopyoff2(A ⋗ B); its variants become kinds: autocopyoff1-part, -run, -over, -shed</td>
+</tr>
+<tr>
+<td>ZPA 5 retail(B, A)</td>
+<td>A's tail is released and a copy of all of B is written onto A's new end</td>
+<td>retail1(A ⋗ B); its mirror is retail2(A ⋗ B)</td>
+</tr>
+</tbody>
+</table>
+<p>The parasite table then reads with no swapping:</p>
+<pre><code>table parasite
+  X ⋗ Y ≜ copyoff2(X ⋗ Y)      -- X copies Y
+  Y ⋗ X ≜ cutoff2(Y ⋗ X)       -- Y cuts X
+end
+</code></pre>
+<p>This needs a change to the frozen ZymePlan grammar: a use takes <code>(X ⋗ Y)</code>. It is a small change, but it touches
+the Book, the checker, the compiler and the editor.</p>
+<h2>5. chimera</h2>
+<p>Taking the meaning that fits the convention best gives:</p>
+<ul>
+<li><strong>chimera</strong> = ZPA 15's meaning: some product joins a stretch of strand 1 to a stretch of strand 2 (ZPA 15's
+  has-chimera).</li>
+<li><strong>new-chimera</strong> = the library's meaning, with a qualifier new-, as in new-product: the join is also neither A
+  nor B.</li>
+</ul>
+<p>Three reasons:</p>
+<ol>
+<li><strong>Rule 7.</strong> A ZymeSpec name should keep its meaning in ZymePlan, and the library's "∉ {A, B}" can never be shown
+   by a plan with symbolic subunits (ZPA 15).</li>
+<li><strong>Rule 4.</strong> The library's chimera is a subclass of ZPA 15's: chimera ⇒ has-chimera holds. The converse fails,
+   with A ⋗ B → [⊥, ⊥, B], A = a, B = aa: the join a+a is B. So the library's version takes a qualifier.</li>
+<li><strong>Consistency.</strong> "new-" already means "not A or B" in new-product.</li>
+</ol>
+<p>As a set element, chimera-copy is a chimera made by copying, the usual case.</p>
+<h2>6. Glossary and short aliases</h2>
+<p>The glossary below lists every name with its category. Each entry is defined in terms of other names, except the
+primitives, which get a short prose meaning and a pointer to their full definition. It is also in
+<a href="t2_glossary.md">t2_glossary.md</a>.</p>
+<h3>Suggested short aliases</h3>
+<p>These are cases where a long name has a simple meaning:</p>
+<ul>
+<li><strong>replicase ≜ clean-react ∧ product-one ∧ {whole2}</strong>: S&amp;H's A ⋗ B → [A, B, B]. The checker confirms the
+  equivalence, using ZPA 15's forms.</li>
+<li><strong>self-copier ≜ clean-react ∧ product-one ∧ {whole1}</strong>: A ⋗ B → [A, B, A] (checked).</li>
+<li><strong>scan-replicase ≜ replicase ∧ scan1-all</strong>: textual form A ⋗ B → A¹ , B , B¹, the largest class (48.6% at L4).</li>
+<li><strong>blind-replicase ≜ replicase ∧ kept1</strong>: textual form A ⋗ B → A , B , B¹ (21.2%). This is the extinct-rich
+  class of ZPA 24–26.</li>
+<li><strong>tailswap2 ≜ rearrange2 ∧ {part2-orig}</strong>: strand 2's tail is released and replaced by a copy of strand 1's
+  tail, A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂ (the 5.7% release class).</li>
+<li>This one is only an approximation. {part2-orig} says "a piece of B", not "B's tail", and I have not checked
+    it.</li>
+<li>It is not the plan retail2, which writes a copy of <em>all</em> of the partner.</li>
+<li><strong>No new alias needed for W3_11's destruction class.</strong> {whole1-copy} ∧ destroy1 is a jumper1: the checker
+  confirms all-whole-a ∧ a-destroyed ⇒ jumper1.</li>
+</ul>
+<p>Proposed names as of Step T 2 (draft; Topic 8, reaction classification terminology). "Was" gives the current
+name where it differs. Primitives have a prose meaning and a pointer to their full definition: zymespec_defs.txt (the
+library, with S&amp;H 2021 equation numbers) or zpa15_vocab.txt (ZPA 15). Categories:</p>
+<ul>
+<li><strong>root</strong>: the core of a name. A digit 1/2 after a root names the strand acted on.</li>
+<li><strong>kind -k</strong>: one of a family of kinds that together cover a root.</li>
+<li><strong>qualifier q-</strong>: adds a condition.</li>
+<li><strong>operator</strong>: changes the shape or negates; written first.</li>
+<li><strong>value</strong>: a partition value.</li>
+<li><strong>plan</strong>: a ZymePlan definition.</li>
+<li><strong>alias</strong>: a short name for a compound.</li>
+</ul>
+<p>Languages: ZS = ZymeSpec, ZP = ZymePlan, ZC = ZymeCode. A name defined in ZS keeps its meaning in ZP and ZC.</p>
+<h4>Operators</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>lang</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>r(X, Y), the pair form</td>
+<td>ZS</td>
+<td>r2(X ⋗ Y) ∨ r1(Y ⋗ X) if r has digits, else r(X ⋗ Y) ∨ r(Y ⋗ X)</td>
+<td>separate definitions (repl, jumper, chimera2, make, harm2)</td>
+</tr>
+<tr>
+<td>mutual-r(X, Y)</td>
+<td>ZS</td>
+<td>r(X, Y) ∧ r(Y, X); only for roots with digits</td>
+<td>mutual-repl; library mutual-conv is cross-conv</td>
+</tr>
+<tr>
+<td>no-r</td>
+<td>ZS</td>
+<td>¬r</td>
+<td>no-bind, no-product</td>
+</tr>
+<tr>
+<td>minimal-p(S)</td>
+<td>ZS</td>
+<td>p(S) and no proper subset T ⊂ S has p(T)</td>
+<td>the minimality clause of autocat</td>
+</tr>
+<tr>
+<td>class formula (f ∧ g)(args)</td>
+<td>ZS, ZP, ZC</td>
+<td>f(args) ∧ g(args); likewise ∨ and ¬; brackets whenever ∧ and ∨ mix</td>
+<td>T 1's "·"</td>
+</tr>
+<tr>
+<td>{k₁, …, kₙ}</td>
+<td>ZS, ZP</td>
+<td>every kind kᵢ occurs among the products, and no other kind does</td>
+<td>ZPA 15 all-/has- forms</td>
+</tr>
+</tbody>
+</table>
+<h4>Qualifiers</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>lang</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clean-r(A ⋗ B)</td>
+<td>ZS</td>
+<td>r ∧ intact1 ∧ intact2</td>
+<td>(clean-repl2-copy)</td>
+</tr>
+<tr>
+<td>new-r</td>
+<td>ZS</td>
+<td>r, and the product r is about is neither A nor B</td>
+<td>new-prod (new-product); library chimera (new-chimera)</td>
+</tr>
+<tr>
+<td>cross-r(A, B)</td>
+<td>ZS</td>
+<td>mutual form of r with the strand-2 form both ways: r2(A ⋗ B) ∧ r2(B ⋗ A)</td>
+<td>cross-hypercycle; mutual-conv → cross-conv</td>
+</tr>
+<tr>
+<td>pseudo-hypercycle(A, B)</td>
+<td>ZS</td>
+<td>hypercycle ∧ repl1(A ⋗ B) ∧ repl1(B ⋗ A) ∧ ¬repl2(A ⋗ B) ∧ ¬repl2(B ⋗ A)</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td>competitive-r(A, B)</td>
+<td>ZS</td>
+<td>r ∧ harm(A, B; A) ∧ harm(A, B; B)</td>
+<td>competitive-pseudo-hypercycle</td>
+</tr>
+<tr>
+<td>virulent-parasitic(P, R)</td>
+<td>ZS</td>
+<td>parasitic(P, R) ∧ harm(P, R; R)</td>
+<td>virulent(P, R)</td>
+</tr>
+<tr>
+<td>obligate-hyperparasite(H, P, R)</td>
+<td>ZS</td>
+<td>hyperparasite(H, P, R) ∧ ¬repl(P, P)</td>
+<td>unchanged</td>
+</tr>
+</tbody>
+</table>
+<h4>Reaction roots (ordered, A ⋗ B)</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>lang</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>react</td>
+<td>ZS</td>
+<td>primitive: A and B bind and react (S&amp;H 6)</td>
+<td></td>
+</tr>
+<tr>
+<td>product</td>
+<td>ZS</td>
+<td>primitive: at least one strand is released (S&amp;H 20)</td>
+<td></td>
+</tr>
+<tr>
+<td>product-one, -two, -three, -many</td>
+<td>ZS</td>
+<td>kinds of product: exactly 1, 2, 3, or ≥ 4 released strands</td>
+<td>one-product … four-or-more-products</td>
+</tr>
+<tr>
+<td>clean-react</td>
+<td>ZS</td>
+<td>react ∧ intact1 ∧ intact2 (checked ≡ self-pres)</td>
+<td>self-pres (S&amp;H 9)</td>
+</tr>
+<tr>
+<td>self-mod</td>
+<td>ZS</td>
+<td>react ∧ ¬clean-react (checked)</td>
+<td>unchanged, or retire</td>
+</tr>
+<tr>
+<td>null</td>
+<td>ZS</td>
+<td>clean-react ∧ no-product (S&amp;H 23)</td>
+<td></td>
+</tr>
+<tr>
+<td>new-product</td>
+<td>ZS</td>
+<td>product, with some product neither A nor B (S&amp;H 25)</td>
+<td>new-prod</td>
+</tr>
+<tr>
+<td>gain(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: more Z after than before</td>
+<td></td>
+</tr>
+<tr>
+<td>harm(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: Z is a reactant, and there is less Z after</td>
+<td></td>
+</tr>
+<tr>
+<td>produces(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: Z is among the products</td>
+<td></td>
+</tr>
+<tr>
+<td>repl1, repl2</td>
+<td>ZS</td>
+<td>gain(A ⋗ B; A), gain(A ⋗ B; B) (checked)</td>
+<td></td>
+</tr>
+<tr>
+<td>repl2-synth, repl2-nosynth</td>
+<td>ZS</td>
+<td>repl2 ∧ B released ∧ synth / ∧ ¬synth</td>
+<td>repl2-copy, repl2-release</td>
+</tr>
+<tr>
+<td>repl2-conv</td>
+<td>ZS</td>
+<td>repl2 ∧ conv(A ⋗ B; B) ∧ ¬produces(A ⋗ B; B)</td>
+<td></td>
+</tr>
+<tr>
+<td>repl2-copy, repl2-release</td>
+<td>ZP</td>
+<td>repl2 ∧ copy, repl2 ∧ release (provenance)</td>
+<td>new meaning</td>
+</tr>
+<tr>
+<td>intact(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: reactant Z survives unchanged</td>
+<td></td>
+</tr>
+<tr>
+<td>intact1, intact2</td>
+<td>ZS</td>
+<td>strand 1 / 2 survives unchanged</td>
+<td>a-kept, b-kept</td>
+</tr>
+<tr>
+<td>kept1, kept2</td>
+<td>ZP</td>
+<td>strand 1 / 2 unchanged and not read</td>
+<td>M3 "A unchanged"</td>
+</tr>
+<tr>
+<td>scan1, scan2</td>
+<td>ZP</td>
+<td>strand read by an identity copy, value unchanged; intact1 ≡ kept1 ∨ scan1</td>
+<td>M3 "A scanned"</td>
+</tr>
+<tr>
+<td>scan1-all, -front, -back, -mid</td>
+<td>ZP</td>
+<td>kinds of scan1: which stretch of strand 1 was read</td>
+<td>M3 "A scanned: all" …</td>
+</tr>
+<tr>
+<td>conv(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: a reactant becomes Z</td>
+<td></td>
+</tr>
+<tr>
+<td>conv1, conv2</td>
+<td>ZS</td>
+<td>conv(A ⋗ B; B): A becomes B; conv(A ⋗ B; A): B becomes A (checked)</td>
+<td></td>
+</tr>
+<tr>
+<td>jumper1, jumper2</td>
+<td>ZS</td>
+<td>the strand is changed and also appears among the products (S&amp;H 37–38)</td>
+<td></td>
+</tr>
+<tr>
+<td>jumper1-synth, jumper1-nosynth</td>
+<td>ZS</td>
+<td>jumper1 ∧ synth / ∧ ¬synth</td>
+<td>jumper1-copy, jumper1-release</td>
+</tr>
+<tr>
+<td>cut1-tail, cut2-tail</td>
+<td>ZS</td>
+<td>the strand loses its tail, wherever the tail goes</td>
+<td>a-cut, b-cut</td>
+</tr>
+<tr>
+<td>cleave1, cleave2</td>
+<td>ZS</td>
+<td>the strand is cut and a piece is released</td>
+<td></td>
+</tr>
+<tr>
+<td>cleave1-tail, -front</td>
+<td>ZS</td>
+<td>kinds of cleave1: it keeps its front / its back; cleave1-tail ⇒ cut1-tail</td>
+<td></td>
+</tr>
+<tr>
+<td>grow1, grow2</td>
+<td>ZS</td>
+<td>the strand gains (a copy of) part of its partner at its end</td>
+<td>a-grown, b-grown</td>
+</tr>
+<tr>
+<td>rearrange1, rearrange2</td>
+<td>ZS</td>
+<td>the strand loses its tail and gains part of its partner</td>
+<td>a-rearranged, b-rearranged</td>
+</tr>
+<tr>
+<td>destroy1, destroy2</td>
+<td>ZS</td>
+<td>the strand becomes ⊥</td>
+<td>a-destroyed, b-destroyed</td>
+</tr>
+<tr>
+<td>whole1, whole2; part1, part2</td>
+<td>ZS</td>
+<td>product kinds: all of strand 1 / 2; a proper piece of it</td>
+<td>all-whole-a, part-b …</td>
+</tr>
+<tr>
+<td>chimera</td>
+<td>ZS</td>
+<td>a product joins a stretch of strand 1 and a stretch of strand 2</td>
+<td>ZPA 15 has-chimera</td>
+</tr>
+<tr>
+<td>new-chimera</td>
+<td>ZS</td>
+<td>chimera, with the join neither A nor B</td>
+<td>library chimera</td>
+</tr>
+<tr>
+<td>k-copy, k-orig, for k a product kind</td>
+<td>ZP</td>
+<td>kinds of a product kind: made by copying / original material (B¹ / B₂ in the textual form)</td>
+<td>M3 "copy B whole", "orig B part"</td>
+</tr>
+<tr>
+<td>copy, release</td>
+<td>ZP</td>
+<td>some product has a -copy kind / none does</td>
+<td>copy-out, release-out</td>
+</tr>
+<tr>
+<td>overrun2, rotate1, trunc1</td>
+<td>ZS</td>
+<td>primitives (library Step 2)</td>
+<td></td>
+</tr>
+<tr>
+<td>synth</td>
+<td>ZS</td>
+<td>primitive: total length grows</td>
+<td></td>
+</tr>
+<tr>
+<td>net(A ⋗ B; N), net-one(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>the net change is N / is exactly one more Z</td>
+<td>net1</td>
+</tr>
+<tr>
+<td>init1, init2</td>
+<td>ZC</td>
+<td>strand 1 / strand 2 began the encounter (ZPA 1)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4>Network roots</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>lang</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mutual-repl(A, B)</td>
+<td>ZS</td>
+<td>repl(A, B) ∧ repl(B, A) (S&amp;H 43)</td>
+<td></td>
+</tr>
+<tr>
+<td>hypercycle(A, B)</td>
+<td>ZS</td>
+<td>mutual-repl(A, B) ∧ ¬repl(A, A) ∧ ¬repl(B, B) (S&amp;H 47)</td>
+<td></td>
+</tr>
+<tr>
+<td>parasitic(P, R)</td>
+<td>ZS</td>
+<td>repl(R, P) ∧ ¬repl(P, R) (S&amp;H 50)</td>
+<td></td>
+</tr>
+<tr>
+<td>para1(P, R), para2(P, R)</td>
+<td>ZS</td>
+<td>repl1(P ⋗ R) ∧ ¬repl(P, R); repl2(R ⋗ P) ∧ ¬repl(P, R) (S&amp;H 55–56)</td>
+<td></td>
+</tr>
+<tr>
+<td>hyperparasite(H, P, R)</td>
+<td>ZS</td>
+<td>parasitic(H, P) ∧ parasitic(P, R) ∧ ¬repl(R, H)</td>
+<td></td>
+</tr>
+<tr>
+<td>autocat(S)</td>
+<td>ZS</td>
+<td>every member is made by a pair in S, and none replicates itself</td>
+<td>autocat0</td>
+</tr>
+<tr>
+<td>minimal-autocat(S)</td>
+<td>ZS</td>
+<td>minimal form of autocat</td>
+<td>autocat</td>
+</tr>
+<tr>
+<td>convkept(Y; S), convcoupled(X, Y), selffed(X; C)</td>
+<td>ZS</td>
+<td>as the library's definitions</td>
+<td>conv-maintained, conversion-coupled, self-provisioned (names to be decided)</td>
+</tr>
+</tbody>
+</table>
+<h4>Plans (ZymePlan)</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>copyoff2(X ⋗ Y)</td>
+<td>X copies all of Y onto its own end and cuts the copy off</td>
+<td>copyoff</td>
+</tr>
+<tr>
+<td>copyoff1(X ⋗ Y)</td>
+<td>X's copy is written onto Y's end and cut off Y</td>
+<td>mirror copyoff(B, A)</td>
+</tr>
+<tr>
+<td>cutoff2(X ⋗ Y)</td>
+<td>X cuts Y after its first subunit and releases the tail</td>
+<td>plan virulent</td>
+</tr>
+<tr>
+<td>cutoff1(X ⋗ Y)</td>
+<td>X is cut after its head and releases its tail</td>
+<td>ZPA 5 release</td>
+</tr>
+<tr>
+<td>releaseall1, releaseall2</td>
+<td>all of strand 1 / strand 2 is released unchanged</td>
+<td>releaseall(A, B), releaseall(B, A)</td>
+</tr>
+<tr>
+<td>autocopyoff1, autocopyoff2</td>
+<td>the strand copies itself onto its own end and cuts the copy off; kinds -part, -run, -over, -shed</td>
+<td>autocopyoff(Y, X) and variants</td>
+</tr>
+<tr>
+<td>retail1, retail2</td>
+<td>the strand's tail is released and a copy of all of its partner is written on its new end</td>
+<td>retail(B, A), retail(A, B)</td>
+</tr>
+<tr>
+<td>recopy, selfscan, founder, scan, scancopy, twocopy, copyall, copyback, copycut, park, shed-regrow, regrow-over</td>
+<td>to be checked against rule 2 when the convention is frozen</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4>Aliases</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>replicase</td>
+<td>clean-react ∧ product-one ∧ {whole2}, i.e. A ⋗ B → [A, B, B] (checked)</td>
+</tr>
+<tr>
+<td>self-copier</td>
+<td>clean-react ∧ product-one ∧ {whole1}, i.e. A ⋗ B → [A, B, A] (checked)</td>
+</tr>
+<tr>
+<td>scan-replicase</td>
+<td>replicase ∧ scan1-all: A ⋗ B → A¹ , B , B¹</td>
+</tr>
+<tr>
+<td>blind-replicase</td>
+<td>replicase ∧ kept1: A ⋗ B → A , B , B¹</td>
+</tr>
+<tr>
+<td>tailswap2</td>
+<td>rearrange2 ∧ {part2-orig}: strand 2's tail replaced by a copy of strand 1's (approximate; not checked)</td>
+</tr>
+</tbody>
+</table>
+<h2>7. Questions before freezing</h2>
+<ol>
+<li><strong>Static rules.</strong> Should M (mutual- only on roots with digits), D (digit forms or an undigited ordered form,
+   never both), B (brackets whenever ∧ and ∨ mix), H (no hyphens inside roots) and O (operators first) be
+   adopted?</li>
+<li><strong>Class names.</strong> Should class names be point-free formulas, with provenance on set elements, replacing T 1's
+   "·"?</li>
+<li><strong>One-word roots</strong> for conv-maintained, conversion-coupled and self-provisioned. My suggestion is convkept,
+   convcoupled and selffed, but you may prefer your own.</li>
+<li><strong>-synth / -nosynth</strong> for the library's synth-based kinds, keeping -copy / -release for provenance?</li>
+<li><strong>The plan-use change.</strong> <code>copyoff2(X ⋗ Y)</code> is a change to the frozen ZymePlan. Should it be made now, or
+   recorded for the next unfreeze?</li>
+<li><strong>self-pres and self-mod.</strong> Should they be kept as S&amp;H aliases of clean-react and react ∧ ¬clean-react, or
+   retired?</li>
+</ol><p>Checker output: <a href="t2_laws_check.txt">t2_laws_check.txt</a>.</p></section>
+<h2>Scripts and files</h2><p>In the tango-claude project: <code>analyses/t2_text.md</code> (this text), <code>analyses/t2_glossary.md</code> (<a href="t2_glossary.md">the glossary</a>),
+<code>analyses/t2_laws.zspec</code> (<a href="t2_laws.zspec">the laws</a>), <code>analyses/t2_page.py</code> (builds this page
+and reruns the check). Library: <code>analyses/zymespec_defs.txt</code>, <code>analyses/zpa15_vocab.txt</code>;
+M3 classes: <a href="../2026-12-31-zymeplan-analysis-zpa15/">ZPA 15</a>.</p>
+</main></body></html>

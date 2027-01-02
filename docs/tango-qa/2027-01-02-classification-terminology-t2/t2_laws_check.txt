@@ -1,0 +1,10 @@
+  law line 3: holds
+  law line 4: holds
+  law line 6: holds
+  law line 7: fails (A ⋗ B → [⊥, ⊥, B] (with A = a, B = aa))
+  law line 9: holds
+  law line 10: holds
+  law line 12: holds
+  law line 14: holds
+  law line 16: holds
+9 items, 0 definitions; problems: none
