@@ -1,0 +1,15 @@
+VALIDATE all D4: identical rows 21/21 (69s)  71s
+  D1: 1849 distinct values among 10000
+VALIDATE all D1: identical rows 21/21 (22s)  93s
+  D2: 99 distinct values among 10000
+VALIDATE all D2: identical rows 21/21 (24s)  117s
+  D3: 48 distinct values among 10000
+VALIDATE all D3: identical rows 21/21 (25s)  142s
+VALIDATE final D4: identical rows 21/21 (38s)  180s
+  D1: 1223 distinct values among 10000
+VALIDATE final D1: identical rows 21/21 (17s)  198s
+  D2: 103 distinct values among 10000
+VALIDATE final D2: identical rows 21/21 (20s)  218s
+  D3: 54 distinct values among 10000
+VALIDATE final D3: identical rows 21/21 (22s)  240s
+done

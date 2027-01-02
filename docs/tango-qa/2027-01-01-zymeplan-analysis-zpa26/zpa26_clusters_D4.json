@@ -1,0 +1,1675 @@
+{
+ "all": {
+  "n": 49997,
+  "reactions": 1157541,
+  "outliers": 3727,
+  "var": [
+   0.4912225090976013,
+   0.2060241388488467
+  ],
+  "min_set": 250,
+  "info": [
+   {
+    "overlap": 0.2,
+    "nodes": 9591,
+    "sets": 7,
+    "coverage": 0.06074364461867712
+   },
+   {
+    "overlap": 0.22,
+    "nodes": 9985,
+    "sets": 8,
+    "coverage": 0.07602456147368843
+   },
+   {
+    "overlap": 0.24,
+    "nodes": 10527,
+    "sets": 9,
+    "coverage": 0.08952537152229134
+   },
+   {
+    "overlap": 0.26,
+    "nodes": 11119,
+    "sets": 8,
+    "coverage": 0.09240554433265996
+   },
+   {
+    "overlap": 0.28,
+    "nodes": 11759,
+    "sets": 12,
+    "coverage": 0.11748704922295337
+   },
+   {
+    "overlap": 0.3,
+    "nodes": 12410,
+    "sets": 10,
+    "coverage": 0.14144848690921455
+   },
+   {
+    "overlap": 0.32,
+    "nodes": 13204,
+    "sets": 10,
+    "coverage": 0.1675700542032522
+   },
+   {
+    "overlap": 0.34,
+    "nodes": 14036,
+    "sets": 11,
+    "coverage": 0.20261215672940378
+   },
+   {
+    "overlap": 0.36,
+    "nodes": 14916,
+    "sets": 13,
+    "coverage": 0.2167130027801668
+   },
+   {
+    "overlap": 0.38,
+    "nodes": 15978,
+    "sets": 13,
+    "coverage": 0.22901374082444947
+   },
+   {
+    "overlap": 0.4,
+    "nodes": 17181,
+    "sets": 11,
+    "coverage": 0.25955557333440005
+   },
+   {
+    "overlap": 0.42,
+    "nodes": 18311,
+    "sets": 11,
+    "coverage": 0.29803788227293637
+   },
+   {
+    "overlap": 0.44,
+    "nodes": 19792,
+    "sets": 11,
+    "coverage": 0.2990579434766086
+   },
+   {
+    "overlap": 0.46,
+    "nodes": 21311,
+    "sets": 14,
+    "coverage": 0.35396123767426046
+   },
+   {
+    "overlap": 0.48,
+    "nodes": 23000,
+    "sets": 9,
+    "coverage": 0.3791827509650579
+   },
+   {
+    "overlap": 0.5,
+    "nodes": 24992,
+    "sets": 9,
+    "coverage": 0.37582254935296117
+   },
+   {
+    "overlap": 0.52,
+    "nodes": 27209,
+    "sets": 9,
+    "coverage": 0.3583014980898854
+   },
+   {
+    "overlap": 0.54,
+    "nodes": 29732,
+    "sets": 8,
+    "coverage": 0.40082404944296657
+   },
+   {
+    "overlap": 0.56,
+    "nodes": 32634,
+    "sets": 10,
+    "coverage": 0.4045442726563594
+   },
+   {
+    "overlap": 0.58,
+    "nodes": 35869,
+    "sets": 7,
+    "coverage": 0.43350601036062164
+   },
+   {
+    "overlap": 0.6,
+    "nodes": 39508,
+    "sets": 11,
+    "coverage": 0.4468668120087205
+   }
+  ],
+  "persistent_chains": 6,
+  "clusters": [
+   {
+    "name": "c1",
+    "size": 8818,
+    "rows": 7,
+    "span": [
+     40,
+     52
+    ],
+    "lens": [
+     1.8707491557732696,
+     0.2523341109806587
+    ],
+    "L2": [
+     [
+      "copy",
+      0.996
+     ],
+     [
+      "release",
+      0.004
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy B whole}",
+      0.876
+     ],
+     [
+      "copy; {copy B part}",
+      0.083
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy B whole}; A scanned: all",
+      0.803
+     ],
+     [
+      "copy; {copy B part}; A scanned: all",
+      0.076
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged",
+      0.803
+     ],
+     [
+      "copy; {copy B part}; A scanned: all; B unchanged",
+      0.076
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged; 1 product",
+      0.803
+     ],
+     [
+      "copy; {copy B part}; A scanned: all; B unchanged; 1 product",
+      0.076
+     ]
+    ],
+    "P": [
+     [
+      "A ⋗ B → A¹ , B , B¹",
+      0.803
+     ],
+     [
+      "A ⋗ B₁+B₂ → A¹ , B₁+B₂ , B₁¹",
+      0.076
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.060104332048083464,
+    "lenA": 28.0,
+    "lenB": 14.0,
+    "ops": 143.0,
+    "grp": {
+     "S": 0.844,
+     "B": 0.004,
+     "D": 0.152
+    },
+    "W1": 0.603765026083012,
+    "runs": 30,
+    "top_runs": [
+     [
+      "W3_13",
+      0.116
+     ],
+     [
+      "W1_06",
+      0.114
+     ],
+     [
+      "W1_14",
+      0.113
+     ]
+    ],
+    "z19": [
+     [
+      "Z3",
+      0.766
+     ],
+     [
+      "none",
+      0.227
+     ]
+    ],
+    "final_bin": 0.02801088682240871
+   },
+   {
+    "name": "c2",
+    "size": 1201,
+    "rows": 11,
+    "span": [
+     26,
+     46
+    ],
+    "lens": [
+     -4.1924013664626,
+     1.4674081585877248
+    ],
+    "L2": [
+     [
+      "release",
+      0.835
+     ],
+     [
+      "copy",
+      0.165
+     ]
+    ],
+    "L3": [
+     [
+      "release; {orig A whole}",
+      0.539
+     ],
+     [
+      "copy; {copy A whole}",
+      0.152
+     ]
+    ],
+    "L4": [
+     [
+      "release; {orig A whole}; A destroyed",
+      0.539
+     ],
+     [
+      "copy; {copy A whole}; A destroyed",
+      0.152
+     ]
+    ],
+    "L5": [
+     [
+      "release; {orig A whole}; A destroyed; B unchanged",
+      0.539
+     ],
+     [
+      "copy; {copy A whole}; A destroyed; B unchanged",
+      0.152
+     ]
+    ],
+    "L6": [
+     [
+      "release; {orig A whole}; A destroyed; B unchanged; 1 product",
+      0.539
+     ],
+     [
+      "copy; {copy A whole}; A destroyed; B unchanged; 1 product",
+      0.152
+     ]
+    ],
+    "P": [
+     [
+      "A ⋗ B → ⊥ , B , A",
+      0.539
+     ],
+     [
+      "A₁+A₂ ⋗ B → ⊥ , B , A₁¹+A₂",
+      0.152
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.06661115736885928,
+    "lenA": 66.0,
+    "lenB": 45.0,
+    "ops": 1.0,
+    "grp": {
+     "S": 0.898,
+     "B": 0.009,
+     "D": 0.092
+    },
+    "W1": 0.3122398001665279,
+    "runs": 24,
+    "top_runs": [
+     [
+      "W3_11",
+      0.562
+     ],
+     [
+      "W3_13",
+      0.07
+     ],
+     [
+      "W1_09",
+      0.061
+     ]
+    ],
+    "z19": [
+     [
+      "none",
+      1.0
+     ]
+    ],
+    "final_bin": 0.0791007493755204
+   },
+   {
+    "name": "c3",
+    "size": 1024,
+    "rows": 7,
+    "span": [
+     38,
+     50
+    ],
+    "lens": [
+     -2.403702200926772,
+     -3.887782040922125
+    ],
+    "L2": [
+     [
+      "copy",
+      1.0
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy B whole}",
+      0.992
+     ],
+     [
+      "copy; {copy B part}",
+      0.008
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy B whole}; A unchanged",
+      0.856
+     ],
+     [
+      "copy; {copy B whole}; A scanned: middle",
+      0.134
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy B whole}; A unchanged; B unchanged",
+      0.856
+     ],
+     [
+      "copy; {copy B whole}; A scanned: middle; B unchanged",
+      0.134
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy B whole}; A unchanged; B unchanged; 1 product",
+      0.856
+     ],
+     [
+      "copy; {copy B whole}; A scanned: middle; B unchanged; 1 product",
+      0.134
+     ]
+    ],
+    "P": [
+     [
+      "A ⋗ B → A , B , B¹",
+      0.856
+     ],
+     [
+      "A₁+A₂+A₃ ⋗ B → A₁+A₂¹+A₃ , B , B¹",
+      0.134
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.1640625,
+    "lenA": 63.0,
+    "lenB": 63.0,
+    "ops": 227.0,
+    "grp": {
+     "S": 0.297,
+     "B": 0.114,
+     "D": 0.589
+    },
+    "W1": 0.5703125,
+    "runs": 40,
+    "top_runs": [
+     [
+      "W1_03",
+      0.073
+     ],
+     [
+      "W1_02",
+      0.068
+     ],
+     [
+      "W1_14",
+      0.068
+     ]
+    ],
+    "z19": [
+     [
+      "none",
+      0.863
+     ],
+     [
+      "Z17",
+      0.134
+     ]
+    ],
+    "final_bin": 0.0
+   },
+   {
+    "name": "c4",
+    "size": 789,
+    "rows": 7,
+    "span": [
+     48,
+     60
+    ],
+    "lens": [
+     -0.6018114830874773,
+     -0.8557104495980862
+    ],
+    "L2": [
+     [
+      "copy",
+      0.999
+     ],
+     [
+      "release",
+      0.001
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy AB chimera}",
+      0.968
+     ],
+     [
+      "copy; {copy B part}",
+      0.03
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy AB chimera}; A rearranged",
+      0.615
+     ],
+     [
+      "copy; {copy AB chimera}; A grown",
+      0.352
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy AB chimera}; A rearranged; B unchanged",
+      0.401
+     ],
+     [
+      "copy; {copy AB chimera}; A grown; B cut",
+      0.246
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy AB chimera}; A rearranged; B unchanged; 1 product",
+      0.401
+     ],
+     [
+      "copy; {copy AB chimera}; A grown; B cut; 1 product",
+      0.246
+     ]
+    ],
+    "P": [
+     [
+      "A₁+A₂ ⋗ B₁+B₂ → A₁+B₁¹ , B₁+B₂ , A₁¹+B₁¹˒¹",
+      0.395
+     ],
+     [
+      "A ⋗ B₁+B₂+B₃ → A+B₁¹ , B₁+B₂ , A¹+B₁¹˒¹",
+      0.243
+     ]
+    ],
+    "simple": "L4",
+    "AeqB": 0.046894803548795945,
+    "lenA": 54.0,
+    "lenB": 42.0,
+    "ops": 261.0,
+    "grp": {
+     "S": 1.0,
+     "B": 0.0,
+     "D": 0.0
+    },
+    "W1": 1.0,
+    "runs": 2,
+    "top_runs": [
+     [
+      "W1_04",
+      0.51
+     ],
+     [
+      "W1_14",
+      0.49
+     ]
+    ],
+    "z19": [
+     [
+      "Z2",
+      0.456
+     ],
+     [
+      "Z10",
+      0.28
+     ]
+    ],
+    "final_bin": 0.0025348542458808617
+   },
+   {
+    "name": "c5",
+    "size": 630,
+    "rows": 9,
+    "span": [
+     20,
+     36
+    ],
+    "lens": [
+     -1.8172559350756656,
+     -0.8225908046744219
+    ],
+    "L2": [
+     [
+      "copy",
+      0.956
+     ],
+     [
+      "release",
+      0.044
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy B whole}",
+      0.619
+     ],
+     [
+      "copy; {copy B part}",
+      0.337
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy B whole}; A unchanged",
+      0.616
+     ],
+     [
+      "copy; {copy B part}; A unchanged",
+      0.29
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy B whole}; A unchanged; B unchanged",
+      0.616
+     ],
+     [
+      "copy; {copy B part}; A unchanged; B unchanged",
+      0.29
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy B whole}; A unchanged; B unchanged; 1 product",
+      0.616
+     ],
+     [
+      "copy; {copy B part}; A unchanged; B unchanged; 1 product",
+      0.29
+     ]
+    ],
+    "P": [
+     [
+      "A ⋗ B → A , B , B¹",
+      0.616
+     ],
+     [
+      "A ⋗ B₁+B₂ → A , B₁+B₂ , B₁¹",
+      0.216
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.047619047619047616,
+    "lenA": 59.0,
+    "lenB": 6.0,
+    "ops": 37.0,
+    "grp": {
+     "S": 0.476,
+     "B": 0.022,
+     "D": 0.502
+    },
+    "W1": 0.680952380952381,
+    "runs": 37,
+    "top_runs": [
+     [
+      "W1_15",
+      0.108
+     ],
+     [
+      "W1_09",
+      0.097
+     ],
+     [
+      "W1_05",
+      0.079
+     ]
+    ],
+    "z19": [
+     [
+      "none",
+      1.0
+     ]
+    ],
+    "final_bin": 0.0
+   },
+   {
+    "name": "c6",
+    "size": 315,
+    "rows": 6,
+    "span": [
+     38,
+     48
+    ],
+    "lens": [
+     -1.294415972634288,
+     -2.8763713201801617
+    ],
+    "L2": [
+     [
+      "copy",
+      1.0
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy AB chimera}",
+      1.0
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy AB chimera}; A rearranged",
+      0.641
+     ],
+     [
+      "copy; {copy AB chimera}; A grown",
+      0.359
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy AB chimera}; A rearranged; B unchanged",
+      0.381
+     ],
+     [
+      "copy; {copy AB chimera}; A grown; B cut",
+      0.298
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy AB chimera}; A rearranged; B unchanged; 1 product",
+      0.381
+     ],
+     [
+      "copy; {copy AB chimera}; A grown; B cut; 1 product",
+      0.298
+     ]
+    ],
+    "P": [
+     [
+      "A₁+A₂+A₃ ⋗ B₁+B₂ → A₁+A₂+B₁¹ , B₁+B₂ , A₂¹+B₁¹˒¹",
+      0.241
+     ],
+     [
+      "A ⋗ B₁+B₂+B₃ → A+B₁¹ , B₁+B₂ , A¹+B₁¹˒¹",
+      0.197
+     ]
+    ],
+    "simple": "L4",
+    "AeqB": 0.022222222222222223,
+    "lenA": 55.0,
+    "lenB": 56.0,
+    "ops": 217.0,
+    "grp": {
+     "S": 1.0,
+     "B": 0.0,
+     "D": 0.0
+    },
+    "W1": 1.0,
+    "runs": 1,
+    "top_runs": [
+     [
+      "W1_04",
+      1.0
+     ]
+    ],
+    "z19": [
+     [
+      "none",
+      0.813
+     ],
+     [
+      "Z10",
+      0.187
+     ]
+    ],
+    "final_bin": 0.0
+   }
+  ],
+  "clustered": 12777,
+  "assoc": {
+   "run": {
+    "ami": 0.19431571111371296,
+    "purity": 0.20012522501369648,
+    "classes": 40
+   },
+   "world": {
+    "ami": 0.06862646932424153,
+    "purity": 0.6470219926430304,
+    "classes": 2
+   },
+   "survival group": {
+    "ami": 0.11117278633256966,
+    "purity": 0.8249197777256007,
+    "classes": 3
+   },
+   "M3 L2": {
+    "ami": 0.3163091708108002,
+    "purity": 0.979650935274321,
+    "classes": 2
+   },
+   "M3 L3": {
+    "ami": 0.5059650412437058,
+    "purity": 0.8495734522970964,
+    "classes": 9
+   },
+   "M3 L4": {
+    "ami": 0.6356926975790673,
+    "purity": 0.7576113328637395,
+    "classes": 35
+   },
+   "M3 L5": {
+    "ami": 0.6267490432411185,
+    "purity": 0.7379666588401033,
+    "classes": 44
+   },
+   "M3 L6": {
+    "ami": 0.6267490432411185,
+    "purity": 0.7379666588401033,
+    "classes": 44
+   },
+   "M3 P": {
+    "ami": 0.6318419832202726,
+    "purity": 0.7341316427956485,
+    "classes": 80
+   },
+   "ZPA 19 D4 set": {
+    "ami": 0.4390279600902025,
+    "purity": 0.7892306488221023,
+    "classes": 9
+   }
+  },
+  "L4_split": [
+   {
+    "L4": "copy; {copy B whole}; A scanned: all",
+    "n": 7081,
+    "clusters": [
+     [
+      "c1",
+      7081
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B whole}; A unchanged",
+    "n": 1357,
+    "clusters": [
+     [
+      "c3",
+      877
+     ],
+     [
+      "c5",
+      388
+     ],
+     [
+      "c1",
+      92
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy AB chimera}; A rearranged",
+    "n": 692,
+    "clusters": [
+     [
+      "c4",
+      485
+     ],
+     [
+      "c6",
+      202
+     ],
+     [
+      "c1",
+      5
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B part}; A scanned: all",
+    "n": 670,
+    "clusters": [
+     [
+      "c1",
+      670
+     ]
+    ]
+   },
+   {
+    "L4": "release; {orig A whole}; A destroyed",
+    "n": 647,
+    "clusters": [
+     [
+      "c2",
+      647
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B whole}; A scanned: back",
+    "n": 522,
+    "clusters": [
+     [
+      "c1",
+      522
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy AB chimera}; A grown",
+    "n": 391,
+    "clusters": [
+     [
+      "c4",
+      278
+     ],
+     [
+      "c6",
+      113
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy A whole}; A destroyed",
+    "n": 300,
+    "clusters": [
+     [
+      "c2",
+      183
+     ],
+     [
+      "c1",
+      117
+     ]
+    ]
+   }
+  ]
+ },
+ "final": {
+  "n": 55117,
+  "reactions": 55257,
+  "outliers": 136,
+  "var": [
+   0.5915823526820577,
+   0.11149422107039851
+  ],
+  "min_set": 276,
+  "info": [
+   {
+    "overlap": 0.2,
+    "nodes": 10742,
+    "sets": 13,
+    "coverage": 0.10849647114320446
+   },
+   {
+    "overlap": 0.22,
+    "nodes": 11262,
+    "sets": 13,
+    "coverage": 0.11901954025073934
+   },
+   {
+    "overlap": 0.24,
+    "nodes": 11859,
+    "sets": 12,
+    "coverage": 0.13103035361140847
+   },
+   {
+    "overlap": 0.26,
+    "nodes": 12453,
+    "sets": 14,
+    "coverage": 0.14968158644338408
+   },
+   {
+    "overlap": 0.28,
+    "nodes": 13160,
+    "sets": 16,
+    "coverage": 0.1579911823938168
+   },
+   {
+    "overlap": 0.3,
+    "nodes": 13863,
+    "sets": 15,
+    "coverage": 0.167443801367999
+   },
+   {
+    "overlap": 0.32,
+    "nodes": 14643,
+    "sets": 16,
+    "coverage": 0.18462543316943955
+   },
+   {
+    "overlap": 0.34,
+    "nodes": 15496,
+    "sets": 16,
+    "coverage": 0.2057260010523069
+   },
+   {
+    "overlap": 0.36,
+    "nodes": 16429,
+    "sets": 13,
+    "coverage": 0.19006839994919897
+   },
+   {
+    "overlap": 0.38,
+    "nodes": 17459,
+    "sets": 12,
+    "coverage": 0.1878186403468984
+   },
+   {
+    "overlap": 0.4,
+    "nodes": 18547,
+    "sets": 14,
+    "coverage": 0.1889616633706479
+   },
+   {
+    "overlap": 0.42,
+    "nodes": 19808,
+    "sets": 18,
+    "coverage": 0.21855325942993994
+   },
+   {
+    "overlap": 0.44,
+    "nodes": 21022,
+    "sets": 12,
+    "coverage": 0.2124571366366094
+   },
+   {
+    "overlap": 0.46,
+    "nodes": 22581,
+    "sets": 19,
+    "coverage": 0.22735272239055102
+   },
+   {
+    "overlap": 0.48,
+    "nodes": 24204,
+    "sets": 23,
+    "coverage": 0.2811292341745741
+   },
+   {
+    "overlap": 0.5,
+    "nodes": 26023,
+    "sets": 16,
+    "coverage": 0.24685668668468894
+   },
+   {
+    "overlap": 0.52,
+    "nodes": 27931,
+    "sets": 22,
+    "coverage": 0.2956800986991309
+   },
+   {
+    "overlap": 0.54,
+    "nodes": 30235,
+    "sets": 25,
+    "coverage": 0.30705589926882815
+   },
+   {
+    "overlap": 0.56,
+    "nodes": 32860,
+    "sets": 28,
+    "coverage": 0.33134967432915435
+   },
+   {
+    "overlap": 0.58,
+    "nodes": 35848,
+    "sets": 20,
+    "coverage": 0.3021572291670446
+   },
+   {
+    "overlap": 0.6,
+    "nodes": 39449,
+    "sets": 22,
+    "coverage": 0.31638151568481593
+   }
+  ],
+  "persistent_chains": 5,
+  "clusters": [
+   {
+    "name": "c1",
+    "size": 2103,
+    "rows": 21,
+    "span": [
+     20,
+     60
+    ],
+    "lens": [
+     -5.03518002683815,
+     -1.2048578936336174
+    ],
+    "L2": [
+     [
+      "release",
+      0.899
+     ],
+     [
+      "copy",
+      0.101
+     ]
+    ],
+    "L3": [
+     [
+      "release; {orig A whole}",
+      0.764
+     ],
+     [
+      "release; {orig A part}",
+      0.121
+     ]
+    ],
+    "L4": [
+     [
+      "release; {orig A whole}; A destroyed",
+      0.764
+     ],
+     [
+      "release; {orig A part}; A cut",
+      0.121
+     ]
+    ],
+    "L5": [
+     [
+      "release; {orig A whole}; A destroyed; B unchanged",
+      0.764
+     ],
+     [
+      "release; {orig A part}; A cut; B unchanged",
+      0.121
+     ]
+    ],
+    "L6": [
+     [
+      "release; {orig A whole}; A destroyed; B unchanged; 1 product",
+      0.764
+     ],
+     [
+      "release; {orig A part}; A cut; B unchanged; 1 product",
+      0.121
+     ]
+    ],
+    "P": [
+     [
+      "A ⋗ B → ⊥ , B , A",
+      0.764
+     ],
+     [
+      "A₁+A₂ ⋗ B → A₁ , B , A₂",
+      0.121
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.12458392772230148,
+    "lenA": 100.0,
+    "lenB": 100.0,
+    "ops": 1.0,
+    "grp": {
+     "S": 0.992,
+     "B": 0.0,
+     "D": 0.008
+    },
+    "W1": 0.11554921540656206,
+    "runs": 11,
+    "top_runs": [
+     [
+      "W3_11",
+      0.877
+     ],
+     [
+      "W1_20",
+      0.053
+     ],
+     [
+      "W1_13",
+      0.032
+     ]
+    ],
+    "z19": [
+     [
+      "none",
+      1.0
+     ]
+    ]
+   },
+   {
+    "name": "c2",
+    "size": 895,
+    "rows": 9,
+    "span": [
+     26,
+     42
+    ],
+    "lens": [
+     -0.17755352877605135,
+     1.5388136492845632
+    ],
+    "L2": [
+     [
+      "release",
+      1.0
+     ]
+    ],
+    "L3": [
+     [
+      "release; {orig B part}",
+      1.0
+     ]
+    ],
+    "L4": [
+     [
+      "release; {orig B part}; A unchanged",
+      1.0
+     ]
+    ],
+    "L5": [
+     [
+      "release; {orig B part}; A unchanged; B rearranged",
+      1.0
+     ]
+    ],
+    "L6": [
+     [
+      "release; {orig B part}; A unchanged; B rearranged; 1 product",
+      1.0
+     ]
+    ],
+    "P": [
+     [
+      "A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂",
+      0.933
+     ],
+     [
+      "A ⋗ B₁+B₂ → A , B₁+A¹ , B₂",
+      0.067
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.09720670391061452,
+    "lenA": 23.0,
+    "lenB": 24.0,
+    "ops": 49.0,
+    "grp": {
+     "S": 1.0,
+     "B": 0.0,
+     "D": 0.0
+    },
+    "W1": 1.0,
+    "runs": 2,
+    "top_runs": [
+     [
+      "W1_13",
+      0.99
+     ],
+     [
+      "W1_09",
+      0.01
+     ]
+    ],
+    "z19": [
+     [
+      "none",
+      0.933
+     ],
+     [
+      "Z3",
+      0.067
+     ]
+    ]
+   },
+   {
+    "name": "c3",
+    "size": 405,
+    "rows": 6,
+    "span": [
+     44,
+     54
+    ],
+    "lens": [
+     -3.4538392021483086,
+     0.09352351535391051
+    ],
+    "L2": [
+     [
+      "release",
+      1.0
+     ]
+    ],
+    "L3": [
+     [
+      "release; {orig B part}",
+      1.0
+     ]
+    ],
+    "L4": [
+     [
+      "release; {orig B part}; A unchanged",
+      1.0
+     ]
+    ],
+    "L5": [
+     [
+      "release; {orig B part}; A unchanged; B rearranged",
+      1.0
+     ]
+    ],
+    "L6": [
+     [
+      "release; {orig B part}; A unchanged; B rearranged; 1 product",
+      1.0
+     ]
+    ],
+    "P": [
+     [
+      "A₁+A₂ ⋗ B₁+B₂ → A₁+A₂ , B₁+A₂¹ , B₂",
+      0.914
+     ],
+     [
+      "A ⋗ B₁+B₂ → A , B₁+A¹ , B₂",
+      0.072
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.1654320987654321,
+    "lenA": 53.0,
+    "lenB": 46.0,
+    "ops": 125.0,
+    "grp": {
+     "S": 1.0,
+     "B": 0.0,
+     "D": 0.0
+    },
+    "W1": 1.0,
+    "runs": 1,
+    "top_runs": [
+     [
+      "W1_09",
+      1.0
+     ]
+    ],
+    "z19": [
+     [
+      "none",
+      0.914
+     ],
+     [
+      "Z3",
+      0.086
+     ]
+    ]
+   },
+   {
+    "name": "c4",
+    "size": 386,
+    "rows": 6,
+    "span": [
+     32,
+     42
+    ],
+    "lens": [
+     1.85622893932589,
+     0.10855691669530212
+    ],
+    "L2": [
+     [
+      "copy",
+      1.0
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy B whole}",
+      0.943
+     ],
+     [
+      "copy; {copy AB chimera}",
+      0.057
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy B whole}; A scanned: all",
+      0.925
+     ],
+     [
+      "copy; {copy AB chimera}; A cut",
+      0.057
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged",
+      0.925
+     ],
+     [
+      "copy; {copy AB chimera}; A cut; B unchanged",
+      0.057
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged; 1 product",
+      0.925
+     ],
+     [
+      "copy; {copy AB chimera}; A cut; B unchanged; 1 product",
+      0.057
+     ]
+    ],
+    "P": [
+     [
+      "A ⋗ B → A¹ , B , B¹",
+      0.925
+     ],
+     [
+      "A₁+A₂ ⋗ B → A₁ , B , A₂¹+B¹",
+      0.057
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.08549222797927461,
+    "lenA": 24.0,
+    "lenB": 24.0,
+    "ops": 176.0,
+    "grp": {
+     "S": 1.0,
+     "B": 0.0,
+     "D": 0.0
+    },
+    "W1": 1.0,
+    "runs": 1,
+    "top_runs": [
+     [
+      "W1_04",
+      1.0
+     ]
+    ],
+    "z19": [
+     [
+      "none",
+      1.0
+     ]
+    ]
+   },
+   {
+    "name": "c5",
+    "size": 348,
+    "rows": 9,
+    "span": [
+     40,
+     56
+    ],
+    "lens": [
+     3.6821280282660256,
+     0.4993739358215856
+    ],
+    "L2": [
+     [
+      "copy",
+      1.0
+     ]
+    ],
+    "L3": [
+     [
+      "copy; {copy B whole}",
+      1.0
+     ]
+    ],
+    "L4": [
+     [
+      "copy; {copy B whole}; A scanned: all",
+      0.994
+     ],
+     [
+      "copy; {copy B whole}; A scanned: back",
+      0.006
+     ]
+    ],
+    "L5": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged",
+      0.994
+     ],
+     [
+      "copy; {copy B whole}; A scanned: back; B unchanged",
+      0.006
+     ]
+    ],
+    "L6": [
+     [
+      "copy; {copy B whole}; A scanned: all; B unchanged; 1 product",
+      0.994
+     ],
+     [
+      "copy; {copy B whole}; A scanned: back; B unchanged; 1 product",
+      0.006
+     ]
+    ],
+    "P": [
+     [
+      "A ⋗ B → A¹ , B , B¹",
+      0.994
+     ],
+     [
+      "A₁+A₂ ⋗ B → A₁+A₂¹ , B , B¹",
+      0.006
+     ]
+    ],
+    "simple": "P",
+    "AeqB": 0.1206896551724138,
+    "lenA": 23.0,
+    "lenB": 23.0,
+    "ops": 151.0,
+    "grp": {
+     "S": 1.0,
+     "B": 0.0,
+     "D": 0.0
+    },
+    "W1": 1.0,
+    "runs": 1,
+    "top_runs": [
+     [
+      "W1_06",
+      1.0
+     ]
+    ],
+    "z19": [
+     [
+      "Z3",
+      0.994
+     ],
+     [
+      "none",
+      0.006
+     ]
+    ]
+   }
+  ],
+  "clustered": 4137,
+  "assoc": {
+   "run": {
+    "ami": 0.8545092892068848,
+    "purity": 0.9354604786076868,
+    "classes": 11
+   },
+   "world": {
+    "ami": 0.5007819069702308,
+    "purity": 0.9412617839013778,
+    "classes": 2
+   },
+   "survival group": {
+    "ami": 0.0030524933532135286,
+    "purity": 0.9961324631375392,
+    "classes": 2
+   },
+   "M3 L2": {
+    "ami": 0.39674218127213273,
+    "purity": 0.9485134155184917,
+    "classes": 2
+   },
+   "M3 L3": {
+    "ami": 0.7324140001030012,
+    "purity": 0.8745467730239304,
+    "classes": 8
+   },
+   "M3 L4": {
+    "ami": 0.7274540953044479,
+    "purity": 0.8723712835387962,
+    "classes": 11
+   },
+   "M3 L5": {
+    "ami": 0.7274540953044479,
+    "purity": 0.8723712835387962,
+    "classes": 11
+   },
+   "M3 L6": {
+    "ami": 0.7274540953044479,
+    "purity": 0.8723712835387962,
+    "classes": 11
+   },
+   "M3 P": {
+    "ami": 0.7056244409008444,
+    "purity": 0.8494077834179357,
+    "classes": 16
+   },
+   "ZPA 19 D4 set": {
+    "ami": 0.3039511599034101,
+    "purity": 0.9765530577713318,
+    "classes": 2
+   }
+  },
+  "L4_split": [
+   {
+    "L4": "release; {orig A whole}; A destroyed",
+    "n": 1606,
+    "clusters": [
+     [
+      "c1",
+      1606
+     ]
+    ]
+   },
+   {
+    "L4": "release; {orig B part}; A unchanged",
+    "n": 1301,
+    "clusters": [
+     [
+      "c2",
+      895
+     ],
+     [
+      "c3",
+      405
+     ],
+     [
+      "c1",
+      1
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy B whole}; A scanned: all",
+    "n": 703,
+    "clusters": [
+     [
+      "c4",
+      357
+     ],
+     [
+      "c5",
+      346
+     ]
+    ]
+   },
+   {
+    "L4": "release; {orig A part}; A cut",
+    "n": 255,
+    "clusters": [
+     [
+      "c1",
+      255
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy A whole}; A destroyed",
+    "n": 186,
+    "clusters": [
+     [
+      "c1",
+      186
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy A part}; A cut",
+    "n": 27,
+    "clusters": [
+     [
+      "c1",
+      27
+     ]
+    ]
+   },
+   {
+    "L4": "copy; {copy AB chimera}; A cut",
+    "n": 22,
+    "clusters": [
+     [
+      "c4",
+      22
+     ]
+    ]
+   },
+   {
+    "L4": "release; {orig B whole}; A scanned: front",
+    "n": 15,
+    "clusters": [
+     [
+      "c1",
+      15
+     ]
+    ]
+   }
+  ]
+ }
+}
