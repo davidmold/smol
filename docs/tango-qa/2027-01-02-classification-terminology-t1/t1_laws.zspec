@@ -1,0 +1,25 @@
+-- Topic 8, Step T 1 (Susan Stepney, 2 Jan 2027; exploratory): laws behind the proposed naming rules.
+-- Rule K (kind suffixes are exhaustive): the kinds named by suffixes cover their root.
+repl2(A ⋗ B) ⇒ repl2-copy(A ⋗ B) ∨ repl2-release(A ⋗ B) ∨ repl2-conv(A ⋗ B)
+jumper1(A ⋗ B) ⇒ jumper1-release(A ⋗ B) ∨ jumper1-copy(A ⋗ B)
+cleave1(A ⋗ B) ⇒ cleave1-tail(A ⋗ B) ∨ cleave1-front(A ⋗ B)
+-- Rule Q (every modifier, prefix or suffix, gives a subclass of the name without it).
+repl2-copy(A ⋗ B) ⇒ repl2(A ⋗ B)
+clean-repl2-copy(A ⋗ B) ⇒ repl2-copy(A ⋗ B)
+cleave1-tail(A ⋗ B) ⇒ cleave1(A ⋗ B)
+-- Near-duplicates between the library and the ZPA 15 vocabulary (rule D: one name per class).
+a-kept(A ⋗ B) ≡ intact1(A ⋗ B)
+b-kept(A ⋗ B) ≡ intact2(A ⋗ B)
+cleave1-tail(A ⋗ B) ⇒ a-cut(A ⋗ B)
+a-cut(A ⋗ B) ⇒ cleave1-tail(A ⋗ B)   -- fails: a-cut does not ask that the tail be a product
+cleave2-tail(A ⋗ B) ⇒ b-cut(A ⋗ B)
+b-cut(A ⋗ B) ⇒ cleave2-tail(A ⋗ B)   -- fails, likewise for strand 2
+-- Rule 2b (a digit form is the target form with the target fixed): holds for gain/repl and intact; for conv the
+-- target is what the strand becomes, not the strand, so the digit and the target differ.
+repl2(A ⋗ B) ≡ gain(A ⋗ B; B)
+repl1(A ⋗ B) ≡ gain(A ⋗ B; A)
+intact1(A ⋗ B) ≡ intact(A ⋗ B; A)   -- fails only when A = B
+intact2(A ⋗ B) ≡ intact(A ⋗ B; B)   -- fails only when A = B
+conv2(A ⋗ B) ≡ conv(A ⋗ B; A)
+conv1(A ⋗ B) ≡ conv(A ⋗ B; B)
+conv2(A ⋗ B) ≡ conv(A ⋗ B; B)   -- control: expected to fail (the target is the value)

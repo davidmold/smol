@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 8, reaction classification terminology, Step T 1: a naming convention</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ table td, table th { border-top: 1px solid #8884; padding: 3px 12px 3px 0; text-align: left; font-size: 0.86rem;
+   vertical-align: top; }
+ pre { overflow-x: auto; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 8, reaction classification terminology, Step T 1: a naming convention for reaction classes</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 2 Jan 2027, 09:37 UTC.
+<b>Status: design proposal</b> (no data analysis; the laws it relies on are checked with the ZymeSpec checker;
+the class shares quoted in section 4 are ZPA 15's, exploratory).</p>
+<h2>Prompt</h2><blockquote>Susan Stepney: Good; keep this data, as we will be returning to reanalyse it.  But for now, a new topic to build analysis terminoly.
+
+Topic 8. reaction classification terminology
+
+ Step T 1.
+
+We are getting lots of reaction classes, from various runs and analyses.  We need to simplify and unify this.
+
+We currently have terminology for ZSpecs (reaction properties, that consider only strands, as started in S&amp;H2021), ZPlans (property signatures, full signatures, that consider subuits; refinements that include pointer movements), and ZCode (strands, execution traces, ...)
+
+We can group these into larger classes (eg by disjunction) or into subclasses (eg by conjunction)
+
+We have properties of specific strand orders, (eg repl2(A .&gt; B)) and properties where strand order can be different (eg repl(A,B))
+
+We have properties of reactions (eg repl), of reaction networks (eg, parasite, hypercycle), of reaction networks with more than two reactants (eg, hyperparasite)
+
+Suggest a naming convention that allows for all of the above (we will iterate this definition) with the following requirements:
+1. It must be simple to understand, and give simple, intuitive names for common cases
+2. It must be uniform, easily stateable and readable
+3. It must be usable in refinement steps/schemas where appropriate
+4. It should cover all the classes identified so far
+5. It may need to be different for each of ZSpec/ZPlan/ZCode, but should be as uniform across languages as possible</blockquote>
+<section><p>This is a first proposal for one naming scheme covering every reaction class we have used so far. These classes
+come from:</p>
+<ul>
+<li>the ZymeSpec library (S&amp;H 2021 and Steps 2, 7 and 9);</li>
+<li>the ZymePlan plans and the ZPA 5 families;</li>
+<li>the M3 levels of ZPA 14/15;</li>
+<li>the Mapper clusters.</li>
+</ul>
+<p>It is a design, not a data analysis. The only checking so far is of the laws the rules rely on, done with the
+ZymeSpec checker (<a href="t1_laws.zspec">t1_laws.zspec</a>). No name in the Book or the library has been changed yet.</p>
+<h2>1. What a name has to carry</h2>
+<p>Looking over the existing names, a class name has to say up to six things:</p>
+<ol>
+<li><strong>Scope</strong>: one ordered reaction, the pair in either order, or a network of two, three or more strands.</li>
+<li><strong>Which strand</strong> the property is about: strand 1 (execution starts on it) or strand 2.</li>
+<li><strong>Kind</strong>: which of several ways the property happens (a copy or a release; the tail or the front).</li>
+<li><strong>Extra conditions</strong>: for example clean, obligate, mutual.</li>
+<li><strong>Position in a partition</strong>: the value of each distinction at each level, as in M3's L2–L6.</li>
+<li><strong>Language</strong>: what can be observed at that level. ZymeSpec sees strand values only. ZymePlan also sees
+   subunits, copy paths and pointers. ZymeCode also sees code and traces.</li>
+</ol>
+<p>The existing names carry these in several different ways, which is the main source of confusion:</p>
+<ul>
+<li>The digit "2" means "strand 2" in repl2, cleave2 and overrun2, but "both orders" in harm2(A, B; Z) and
+  chimera2(A, B).</li>
+<li>The ordered and unordered forms of one idea have different words: gain(A ⋗ B; Z) and make(A, B; Z).</li>
+<li>ZPA 15's vocabulary marks the strand with a prefix (a-kept, b-cut), where the library uses a digit (intact1,
+  cleave2). It also uses the letters a and b, which are only parameter names in the Book.</li>
+<li>Modifiers go in front in some names (clean-repl2-copy, obligate-hyperparasite) and behind in others (repl2-copy,
+  cleave1-tail), with no rule saying which.</li>
+<li>The same class has two names (a-kept and intact1), and names that look alike mean different classes (a-cut and
+  cleave1-tail; see rule 5).</li>
+<li>Some plans swap their parameters to name the mirror image (autocopyoff(Y, X), releaseall(A, B) "A goes").</li>
+<li>M3's classes have only rank names (l3-1, l4-7) and long English labels.</li>
+</ul>
+<h2>2. The proposal</h2>
+<p>A name is built like this:</p>
+<pre><code>name   ::= { qualifier &quot;-&quot; } root [ strand ] { &quot;-&quot; kind }       e.g. clean-repl2-copy, cleave1-tail, hyperparasite
+class  ::= value { &quot;·&quot; value }                                  e.g. copy·whole2·scan1-all   (rule 6)
+value  ::= name | &quot;{&quot; name { &quot;,&quot; name } &quot;}&quot;                     e.g. copy·{whole2, part2}
+strand ::= &quot;1&quot; | &quot;2&quot;
+use    ::= name &quot;(&quot; X &quot;⋗&quot; Y [ &quot;;&quot; targets ] &quot;)&quot;                  one ordered reaction, X is strand 1
+         | name &quot;(&quot; X &quot;,&quot; Y { &quot;,&quot; Z } [ &quot;;&quot; targets ] &quot;)&quot;       the pair in either order, or a network
+         | name &quot;(&quot; S [ &quot;;&quot; targets ] &quot;)&quot;                        a set of strands
+</code></pre>
+<p>The rules:</p>
+<h3>Rule 1: the arguments give the scope; the name never repeats it</h3>
+<ul>
+<li>(A ⋗ B) is one reaction with A as strand 1.</li>
+<li>(A, B) is the pair, with either strand starting.</li>
+<li>(H, P, R) or (S) is a network.</li>
+<li>The argument order gives the roles: P and R in parasitic(P, R), and H, P and R in hyperparasite(H, P, R).</li>
+<li>Letters are only parameter names, as in the Book.</li>
+</ul>
+<h3>Rule 2: a digit only ever means strand 1 or strand 2</h3>
+<p>The digit says which strand of the defining reaction the property is <strong>about</strong>:</p>
+<ul>
+<li>repl2(A ⋗ B): strand 2, B, gains copies.</li>
+<li>cleave1(A ⋗ B): strand 1 is cut.</li>
+<li>intact2(A ⋗ B): strand 2 survives unchanged.</li>
+<li>para2(P, R) ≜ repl2(R ⋗ P) ∧ ¬repl(P, R): P is strand 2 of R ⋗ P.</li>
+</ul>
+<p>Most of the library's digits already mean this. There are four exceptions: harm2 and chimera2 (rule 3), net1
+("exactly one more Z") and autocat0 (the set before minimality). They are renamed in section 3.</p>
+<p><strong>Digit forms and target forms.</strong> Several roots also come with a target parameter, as in gain(A ⋗ B; Z) and
+intact(A ⋗ B; Z). The checker shows how the two forms relate:</p>
+<ul>
+<li>repl2(A ⋗ B) ≡ gain(A ⋗ B; B) and repl1(A ⋗ B) ≡ gain(A ⋗ B; A) hold.</li>
+<li>intact1(A ⋗ B) ≡ intact(A ⋗ B; A) fails, but <strong>only when A = B</strong>: A ⋗ A → [⊥, A].</li>
+<li>The target form cannot say <em>which</em> A survives. So the digits are needed: they name a strand position, where a
+    target can only name a value.</li>
+<li>For conv, the target is what the strand becomes, not the strand. So conv2(A ⋗ B) ≡ conv(A ⋗ B; A) holds, and
+  conv2(A ⋗ B) ≡ conv(A ⋗ B; B) fails.</li>
+</ul>
+<p><strong>Proposed reading:</strong> a digit names a position, and a target names a value.</p>
+<h3>Rule 3: the unordered form is derived, never defined separately</h3>
+<p>For every reaction property r, the pair form r(X, Y) has one meaning, "X does r to Y, whichever strand starts":</p>
+<ul>
+<li><strong>with a digit:</strong> r(X, Y) ≜ r2(X ⋗ Y) ∨ r1(Y ⋗ X)</li>
+<li><strong>without a digit:</strong> r(X, Y) ≜ r(X ⋗ Y) ∨ r(Y ⋗ X)</li>
+<li>and the standard qualifier <strong>mutual-r(X, Y) ≜ r(X, Y) ∧ r(Y, X)</strong>.</li>
+</ul>
+<p>repl(A, B) and jumper(A, B) are already exactly this. chimera2(A, B), make(A, B; Z) and harm2(A, B; Z) are the
+same construction under other names, so they become chimera(A, B), gain(A, B; Z) and harm(A, B; Z).</p>
+<p>This needs one change to ZymeSpec. Step 13's rule "each property name has one shape" becomes "each name has one
+ordered shape; its pair shape is the derived one".</p>
+<h3>Rule 4: every modifier names a subclass; a prefix adds a condition, a suffix picks a kind</h3>
+<p>Every modifier narrows the class, so removing any modifier gives a larger class. For example,
+clean-repl2-copy ⇒ repl2-copy ⇒ repl2.</p>
+<ul>
+<li><strong>Kind suffix -k.</strong> The root comes in a family of kinds that together cover it. The suffix picks one, which
+  refines the root by choosing a disjunct. For example, repl2 ⇒ repl2-copy ∨ repl2-release ∨ repl2-conv, and
+  cleave1 ⇒ cleave1-tail ∨ cleave1-front.</li>
+<li><strong>Qualifier prefix q-.</strong> This adds a condition that is not one of such a family: clean-, mutual-, obligate-,
+  pseudo-, cross-, competitive-, virulent-.</li>
+<li><strong>Keep the parent's name.</strong> A subclass of a named class keeps that name in its own, so the family can be read off
+  the name. virulent(P, R) ≜ parasitic(P, R) ∧ harm(P, R; R) therefore becomes virulent-parasitic(P, R).</li>
+<li>Established terms from the literature are allowed as roots of their own, although they are subclasses:
+    hypercycle (a mutual-repl), parasitic, hyperparasite and autocat.</li>
+</ul>
+<p>The checker confirms the laws these rules need for the existing kind families (t1_laws.zspec; all hold within
+its usual bound):</p>
+<ul>
+<li>the kind suffixes cover their root: repl2 by -copy, -release and -conv; jumper1 by -copy and -release; cleave1
+  by -tail and -front;</li>
+<li>each modifier gives a subclass.</li>
+</ul>
+<h3>Rule 5: one class, one name</h3>
+<p>If two names define the same class, one of them goes. If two similar-looking names define different classes, they
+get different roots. The checker finds one of each:</p>
+<ul>
+<li><strong>Same class.</strong> a-kept ≡ intact1 and b-kept ≡ intact2 (both hold), so the a-/b- forms go.</li>
+<li><strong>Different classes.</strong> cleave1-tail ⇒ a-cut holds, but a-cut ⇒ cleave1-tail fails: A ⋗ B → [B, ⊥] with
+  A = aa, B = a.</li>
+<li>a-cut says A loses its tail, wherever the tail goes. cleave1-tail also says the tail is released as a product.</li>
+<li>So a-cut becomes <strong>cut1-tail</strong>, and the law is cleave1-tail ⇒ cut1-tail: "cleave" means a cut whose piece is
+    released.</li>
+</ul>
+<h3>Rule 6: a class in a partition is named by its values, joined by ·</h3>
+<p>A pooling such as M3 makes one distinction per level, and each level has a fixed set of values. Each value is a
+name under rules 1–5. A class is its values in level order, joined by "·", and a set value is written in braces.</p>
+<ul>
+<li><strong>Meaning.</strong> The meaning is the conjunction: copy·whole2·scan1-all ≜ copy ∧ whole2 ∧ scan1-all. So a class
+  needs no definition of its own once its values are defined (ZPA 15 already built its 512 classes this way).</li>
+<li><strong>Refinement.</strong> The prefixes of a class name are its coarser classes, so its refinement chain can be read off the
+  name: copy ⊒ copy·whole2 ⊒ copy·whole2·scan1-all. This is how a partition is used in a ZymeSpec refinement chain,
+  one stage per level.</li>
+<li><strong>"·" and "-" differ.</strong> "-k" refines the word just before it (the tail <em>of a cleave</em>), while "·" joins
+  properties that stand on their own.</li>
+<li><strong>Disjunctions.</strong> A union of classes, such as ZPA 15's "copy | release", is written as a formula. It gets a root
+  of its own only if it is used often; intact1 ≡ kept1 ∨ scan1 below is an example.</li>
+</ul>
+<p>The <strong>finest</strong> ZymePlan class, the property signature, already has a name: its textual form, such as
+A ⋗ B → A¹ , B , B¹. The rules above are for the pooled levels above it.</p>
+<h3>Rule 7: one grammar in all three languages; each language adds its own vocabulary</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ZymeSpec</th>
+<th>ZymePlan</th>
+<th>ZymeCode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sees</td>
+<td>strand values</td>
+<td>+ subunits, copy paths, pointer moves</td>
+<td>+ code, execution trace, initiator</td>
+</tr>
+<tr>
+<td>roots</td>
+<td>effects: repl, cleave, cut, conv, gain, harm, intact, chimera</td>
+<td>+ mechanisms (plan names): copyoff, recopy, selfscan, autocopyoff, release</td>
+<td>+ trace and sequence facets</td>
+</tr>
+<tr>
+<td>partition values</td>
+<td>whole2, part2, chimera; intact1, cut1-tail, grow1, rearrange1, destroy1</td>
+<td>+ copy / release (provenance); kept1 / scan1-all, -front, -back, -mid</td>
+<td>+ init1 / init2 (which strand started the encounter; ZPA 1)</td>
+</tr>
+<tr>
+<td>finest class</td>
+<td>the outcome pattern, e.g. A ⋗ B → [A, B, B]</td>
+<td>the textual form, e.g. A ⋗ B → A¹ , B , B¹</td>
+<td>the strand pair, e.g. P16 ⋗ PAR</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Each column keeps the one to its left.</strong> A name defined in one language keeps its meaning in the languages below
+  it. A lower language adds values that refine the ones above it. For example, ZymeSpec's intact1 splits in
+  ZymePlan into kept1 (strand 1 not read) and scan1-… (read by an identity copy, value unchanged), with the law
+  intact1 ≡ kept1 ∨ scan1.</li>
+<li><strong>Plan names follow rule 2.</strong> A mirrored plan gets the other digit instead of swapped parameters. copyoff copies
+  strand 2 off, so it is copyoff2 and its mirror is copyoff1. autocopyoff(Y, X) becomes autocopyoff1 (strand 1
+  copies itself) or autocopyoff2.</li>
+<li><strong>Strand names are not class names.</strong> Strands (P16, PAR, orig) are upper-case names.</li>
+<li><strong>Cluster labels are not names either.</strong> Labels such as "D4 c5" are renumbered every run. A cluster gets a name
+  only once it is described as a ZymeSpec or ZymePlan class, plus a ZymeCode value if it needs one.</li>
+<li><strong>Language tags.</strong> Where it isn't clear which language a name belongs to, prose can add a tag: ZS:intact1,
+  ZP:kept1.</li>
+</ul>
+<h2>3. Every existing name, under the proposal</h2>
+<p>Names not listed are unchanged: react, no-bind, self-pres, self-mod, product, no-product, null, new-prod, repl1,
+repl2, repl, jumper1, jumper2, jumper, mutual-repl, hypercycle, parasitic, para1, para2, cleave1/2 and their
+-tail/-front kinds, conv1, conv2, chimera (ordered), overrun2, rotate1, trunc1, gain, harm (ordered), conv, produces,
+conv-maintained, conversion-coupled, self-provisioned, pseudo-hypercycle, competitive-pseudo-hypercycle,
+cross-hypercycle, hyperparasite, obligate-hyperparasite, synth, intact, intact1, intact2, net, repl2-copy,
+repl2-release, repl2-conv, clean-repl2-copy, jumper1-release and jumper1-copy.</p>
+<table>
+<thead>
+<tr>
+<th>now</th>
+<th>proposed</th>
+<th>rule</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chimera2(A, B)</td>
+<td>chimera(A, B)</td>
+<td>2, 3</td>
+<td>derived pair form</td>
+</tr>
+<tr>
+<td>make(A, B; Z)</td>
+<td>gain(A, B; Z)</td>
+<td>3</td>
+<td>derived pair form of gain</td>
+</tr>
+<tr>
+<td>harm2(A, B; Z)</td>
+<td>harm(A, B; Z)</td>
+<td>2, 3</td>
+<td>derived pair form</td>
+</tr>
+<tr>
+<td>virulent(P, R)</td>
+<td>virulent-parasitic(P, R)</td>
+<td>4</td>
+<td>keeps its parent's name</td>
+</tr>
+<tr>
+<td>net1(A ⋗ B; Z)</td>
+<td>net-one(A ⋗ B; Z)</td>
+<td>2</td>
+<td>its "1" is a count, not a strand</td>
+</tr>
+<tr>
+<td>autocat0(S), autocat(S)</td>
+<td>autocat(S), minimal-autocat(S)</td>
+<td>2, 4</td>
+<td>the "0" goes; minimality becomes a qualifier. This changes what "autocat" means, so it needs your agreement</td>
+</tr>
+<tr>
+<td>mutual-conv(A, B)</td>
+<td>cross-conv(A, B)</td>
+<td>3, 4</td>
+<td>the library's version is conv2(A ⋗ B) ∧ conv2(B ⋗ A) (the checker confirms conv2(A ⋗ B) ≡ conv(A ⋗ B; A)). That is narrower than rule 3's standard mutual-conv, and "cross-" already means "both ways by the strand-2 form" in cross-hypercycle</td>
+</tr>
+<tr>
+<td>copy-out, release-out (ZPA 15)</td>
+<td>copy, release</td>
+<td>6</td>
+<td>ZymePlan values (provenance)</td>
+</tr>
+<tr>
+<td>all-whole-b, all-whole-a</td>
+<td>whole2, whole1</td>
+<td>2</td>
+<td>"every product is a whole strand 2 / 1"</td>
+</tr>
+<tr>
+<td>part-b, part-a</td>
+<td>part2, part1</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>chimeric</td>
+<td>chimera (value)</td>
+<td>5</td>
+<td>ZPA 15 dropped "∉ {A, B}", so as a value it differs from the library's chimera; the two need distinct names (open question 5)</td>
+</tr>
+<tr>
+<td>has-whole-b etc.</td>
+<td>set values {whole2, part2}</td>
+<td>6</td>
+<td>a set says exactly which kinds occur</td>
+</tr>
+<tr>
+<td>a-kept, b-kept</td>
+<td>intact1, intact2 (ZS); kept1, kept2 (ZP, not read)</td>
+<td>5, 7</td>
+<td></td>
+</tr>
+<tr>
+<td>M3 "A scanned: all / front / back / middle"</td>
+<td>scan1-all, -front, -back, -mid</td>
+<td>4, 7</td>
+<td>kinds of scan1; ZymePlan only</td>
+</tr>
+<tr>
+<td>a-cut, b-cut</td>
+<td>cut1-tail, cut2-tail</td>
+<td>5</td>
+<td>cleave1-tail ⇒ cut1-tail</td>
+</tr>
+<tr>
+<td>a-grown, b-grown</td>
+<td>grow1, grow2</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>a-rearranged, b-rearranged</td>
+<td>rearrange1, rearrange2</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>a-destroyed, b-destroyed</td>
+<td>destroy1, destroy2</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>one-product … four-or-more-products</td>
+<td>prod-one, prod-two, prod-three, prod-many</td>
+<td>2</td>
+<td>no digits: a digit means a strand</td>
+</tr>
+<tr>
+<td>l3-1, l4-7 … (ZPA 15 ranks)</td>
+<td>class names by rule 6</td>
+<td>6</td>
+<td>ranks stay as sort keys only</td>
+</tr>
+<tr>
+<td>copyoff, and mirror plans written with swapped parameters</td>
+<td>copyoff2 and copyoff1; autocopyoff1, releaseall1 …</td>
+<td>2, 7</td>
+<td></td>
+</tr>
+<tr>
+<td>textual forms (A ⋗ B → A¹ , B , B¹)</td>
+<td>unchanged; the name of a property-signature class</td>
+<td>6</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>4. The M3 classes under the proposal</h2>
+<p>The ten largest M3 L4 classes (ZPA 15, share of products in the orig runs), with their new names:</p>
+<table>
+<thead>
+<tr>
+<th>share</th>
+<th>M3 label</th>
+<th>proposed name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48.6%</td>
+<td>copy; {copy B whole}; A scanned: all</td>
+<td>copy·whole2·scan1-all</td>
+</tr>
+<tr>
+<td>21.2%</td>
+<td>copy; {copy B whole}; A unchanged</td>
+<td>copy·whole2·kept1</td>
+</tr>
+<tr>
+<td>5.7%</td>
+<td>release; {orig B part}; A unchanged</td>
+<td>release·part2·kept1</td>
+</tr>
+<tr>
+<td>4.8%</td>
+<td>copy; {copy AB chimera}; A rearranged</td>
+<td>copy·chimera·rearrange1</td>
+</tr>
+<tr>
+<td>3.9%</td>
+<td>copy; {copy B whole}; A scanned: front</td>
+<td>copy·whole2·scan1-front</td>
+</tr>
+<tr>
+<td>3.3%</td>
+<td>copy; {copy B whole}; A scanned: middle</td>
+<td>copy·whole2·scan1-mid</td>
+</tr>
+<tr>
+<td>2.5%</td>
+<td>copy; {copy AB chimera}; A grown</td>
+<td>copy·chimera·grow1</td>
+</tr>
+<tr>
+<td>2.4%</td>
+<td>copy; {copy A whole}; A destroyed</td>
+<td>copy·whole1·destroy1</td>
+</tr>
+<tr>
+<td>1.9%</td>
+<td>release; {orig B whole}; A scanned: front</td>
+<td>release·whole2·scan1-front</td>
+</tr>
+<tr>
+<td>1.7%</td>
+<td>copy; {copy B whole}; A scanned: back</td>
+<td>copy·whole2·scan1-back</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Deeper levels</strong> add values: copy·whole2·scan1-all·intact2·prod-one is L6.</li>
+<li><strong>ZymeSpec view.</strong> Dropping the ZymePlan-only values gives the ZymeSpec class: whole2·intact1·intact2·prod-one
+  is S&amp;H's replicase A ⋗ B → [A, B, B]. The first two rows above both map to it, since scanned and unread A have
+  the same value.</li>
+<li><strong>Mixed sets.</strong> M3 has a few L3 classes whose product set mixes copied and original material. The largest is
+  "copy; {copy A whole, orig B part}" (0.17%); together they hold about 0.23% of products. For these the provenance
+  is put on each element as a kind: copy·{whole1-copy, part2-orig}.</li>
+</ul>
+<h2>5. Questions for you</h2>
+<ol>
+<li><strong>The pair form (rule 3).</strong> Is it acceptable to change Step 13's "one shape per name", so that every reaction
+   property automatically has its pair form?</li>
+<li><strong>Class names (rule 6).</strong> Is "·" between values, with braces for sets, acceptable as a new form of name in
+   ZymeSpec and ZymePlan? The alternative is to keep the classes as formulas (copy ∧ whole2 ∧ scan1-all) and use the
+   "·" names only in prose.</li>
+<li><strong>Prefix or suffix (rule 4).</strong> Kind families as suffixes and other conditions as prefixes keeps almost all the
+   current names. The alternative, all modifiers in front (tail-cleave1, copy-repl2), reads more like English but
+   renames six library names.</li>
+<li><strong>Plans.</strong> Should mirrored plans get digits (copyoff1 / copyoff2) instead of swapped parameters?</li>
+<li><strong>chimera.</strong> Which meaning keeps the name: the library's (the join is new, ∉ {A, B}) or ZPA 15's (which a plan
+   can show)? The other needs a new name.</li>
+<li><strong>Short aliases for common cases.</strong> My suggestion is to allow them, written with ≜ in one glossary file (for
+   example, replicase ≜ clean-repl2-copy). Which cases do you want named?</li>
+</ol>
+<p>Once the rules settle, the Book (zyme.tex), the library and ZPA 15's class file will be rewritten to match. Until
+then nothing is renamed.</p><p>Checker output: <a href="t1_laws_check.txt">t1_laws_check.txt</a>.</p></section>
+<h2>Scripts and files</h2><p>In the tango-claude project: <code>analyses/t1_text.md</code> (this text),
+<code>analyses/t1_laws.zspec</code> (<a href="t1_laws.zspec">the laws</a>), <code>analyses/t1_page.py</code> (builds this page
+and reruns the check). Library: <code>analyses/zymespec_defs.txt</code>, <code>analyses/zpa15_vocab.txt</code>;
+M3 classes: <a href="../2026-12-31-zymeplan-analysis-zpa15/">ZPA 15</a>.</p>
+</main></body></html>
