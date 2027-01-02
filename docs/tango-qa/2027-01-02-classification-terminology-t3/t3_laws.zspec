@@ -1,0 +1,16 @@
+-- Topic 8, Step T 3 (Susan Stepney, 2 Jan 2027; exploratory). split1 is the library's cleave1 (renamed at T 3; the
+-- checker's library still has the old names), trim1 is defined in t3_vocab.zspec.
+-- the trim kinds cover trim1, and each is a trim1
+trim1(A ⋗ B) ⇒ trim1-tail(A ⋗ B) ∨ trim1-front(A ⋗ B) ∨ trim1-ends(A ⋗ B)
+trim1-tail(A ⋗ B) ⇒ trim1(A ⋗ B)
+trim1-front(A ⋗ B) ⇒ trim1(A ⋗ B)
+trim1-ends(A ⋗ B) ⇒ trim1(A ⋗ B)
+-- trim1-tail is ZPA 15's a-cut
+trim1-tail(A ⋗ B) ≡ a-cut(A ⋗ B)
+-- a split that keeps the front is a trim that loses the tail; not conversely (the tail need not be released)
+cleave1-tail(A ⋗ B) ⇒ trim1-tail(A ⋗ B)
+cleave1-front(A ⋗ B) ⇒ trim1-front(A ⋗ B)
+trim1-tail(A ⋗ B) ⇒ cleave1-tail(A ⋗ B)   -- expected to fail
+-- the library's trunc1 against trim1: trunc1 allows A′ = A (Step 2 note), so trunc1 ⇒ trim1 should fail there
+trunc1(A ⋗ B) ⇒ trim1(A ⋗ B)   -- expected to fail
+trim1(A ⋗ B) ∧ ¬cleave1(A ⋗ B) ⇒ trunc1(A ⋗ B)

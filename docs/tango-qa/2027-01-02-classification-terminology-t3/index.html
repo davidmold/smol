@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 8, reaction classification terminology, Step T 3: operations, plan names, glossary with kinds</title>
+<link rel="stylesheet" href="../../tango-report/assets/report.css">
+<style> section p, section li { max-width: 66rem; } blockquote { white-space: pre-wrap; }
+ table td, table th { border-top: 1px solid #8884; padding: 3px 12px 3px 0; text-align: left; font-size: 0.86rem;
+   vertical-align: top; }
+ pre { overflow-x: auto; }
+</style></head><body><main>
+<p><a href="../">tango-qa</a> · <a href="../2026-12-27-susan-thread-toc/">Susan's analysis thread: contents</a></p>
+<h1>Topic 8, reaction classification terminology, Step T 3: split, write / append / overwrite, plans named by their operations, and the glossary with kinds</h1>
+<p><b>Asked by</b> Susan Stepney in Susan's analysis thread (Discord), 2 Jan 2027, 12:53 UTC, on <a href="../2027-01-02-classification-terminology-t2/">T 2</a>.
+<b>Status: design</b> (no data analysis; the laws it relies on are checked with the ZymeSpec checker;
+the class shares quoted are ZPA 15's, exploratory).</p>
+<h2>Prompt</h2><blockquote>Susan Stepney: Step T3 -- more tweaks
+
+your questions:
+1. Static rules -- yes
+2. class names -- yes : formulae/sets
+3. one-word: -- yes, except use selfmain (the &quot;ff&quot; with an implied hyphenation &quot;f-f&quot; is hard to read)
+4. synth -- yes
+5. Note the change for the next unfreeze release of the Book.  For now, I don&#x27;t like the names copyoff and cutoff -- they are not immediately understandable.  Go back to the idea that all that happens is copy and cleave operations (where copy is an operation on A or B, and cleave produces a new product from the current A or B). 
+    1. Cleave is the name of the Stringmol command, but it is a bit archaic.  Cut, snip, split, are possible synonyms. Suggest which one works best in this context, over all the names that use the concept.  In particular, cutoff becomes this verb by itself.
+    2. Unfortunately &quot;copy&quot; is both a verb (the operation on A or B) and a noun (the new product).  Instead of using &quot;copy&quot; to mean &quot;write a copy of subunit to position&quot;. Use paste for copying over, and append for copying to the end instead (or a better verbs if you can find them).  Does using different words matter in any of the definitions? (this is, do any definitions not care if it is a paste or append?)  So copyoff would become, say, append split, or something similar.  Use &quot;copy&quot; only as a noun, to refer to a product that is (necessarily) a copy of (parts of) A or B.
+6. keep the aliases.
+
+further points
+
+7. use front / mid / tail to refer to generic subunit positions in a strand -- do not use head/last as this implies a single character (I think you do this mostly, but I did see uses of &quot;head&quot; somewhere)
+8. Add a &quot;kinds&quot; section to the glossary examples list
+
+Update the glossary, and detect any new issues.</blockquote>
+<section><p>This step records your decisions on T 2, renames the operations (split, write, append, overwrite), names plans by
+their operations, fixes the position words, and updates the glossary, which now has a <strong>Kinds</strong> section. Section 6
+lists the new issues this turned up.</p>
+<ul>
+<li><strong>Checks.</strong> The new trim family is checked with the ZymeSpec checker (<a href="t3_laws.zspec">t3_laws.zspec</a> with
+  <a href="t3_vocab.zspec">t3_vocab.zspec</a>; output in <a href="t3_laws_check.txt">t3_laws_check.txt</a>).</li>
+<li><strong>Status.</strong> Design; nothing in the Book or the library files is renamed yet.</li>
+</ul>
+<h2>1. Decisions recorded</h2>
+<ol>
+<li><strong>Static rules</strong> M, D, B, H and O are adopted. They are listed at the top of the glossary.</li>
+<li><strong>Class names</strong> are formulas over names and sets, with provenance on the set elements.</li>
+<li><strong>One-word roots:</strong> convkept (was conv-maintained), convcoupled (was conversion-coupled) and selfmain (was
+   self-provisioned).</li>
+<li><strong>synth kinds:</strong> the library's synth-based kinds become -synth / -nosynth, and -copy / -release are ZymePlan
+   provenance.</li>
+<li><strong>Next unfreeze of the Book.</strong> These changes are noted for then, and are also in the parked list:</li>
+</ol>
+<ul>
+<li>plan uses repeat the ⋗ (<code>X ⋗ Y ≜ append21split1(X ⋗ Y)</code>);</li>
+<li>the ZymePlan actions are renamed (section 2);</li>
+<li>all the renames in the glossary are applied to the Book, zymespec_defs.txt and zpa15_vocab.txt.
+6. <strong>Aliases</strong> are kept. One is renamed (issue 5).</li>
+</ul>
+<h2>2. The operations</h2>
+<h3>2.1 Split, for cleave</h3>
+<p>Every name that uses the concept:</p>
+<ul>
+<li>the ZymePlan action cleave;</li>
+<li>the properties cleave1/cleave2 and their -tail/-front kinds;</li>
+<li>T 1's cut1-tail (ZPA 15's a-cut);</li>
+<li>the plans cutoff1/cutoff2 (T 2; before that, ZPA 5's release and the plan virulent);</li>
+<li>ZymeCode's %.</li>
+</ul>
+<p>I recommend <strong>split</strong>, for three reasons:</p>
+<ul>
+<li>It says what happens: one strand becomes two, and the piece from F on is released as a new product, exactly as
+  you describe cleave.</li>
+<li>"cut" doesn't say that the piece becomes a separate product. We had been using "cut" for "loses a piece, wherever
+  it goes", which was the source of the cleave1-tail / a-cut confusion.</li>
+<li>"snip" suggests a small piece, but the piece split off is often most of the strand.</li>
+</ul>
+<p>The renames:</p>
+<ul>
+<li><strong>The action cleave → split.</strong> The plan names cutoff1 and cutoff2 become just <strong>split₁</strong> and <strong>split₂</strong>.</li>
+<li><strong>Properties cleave1/2 → split1/2</strong>, with kinds split1-tail (the tail is released and the strand keeps its front)
+  and split1-front.</li>
+<li><strong>The "loses a piece, wherever it goes" family</strong> needs a word that does not claim a release. I propose <strong>trim</strong>:
+  trim1 means strand 1 becomes a proper, non-empty piece of itself. Its kinds name the part lost: -tail, -front,
+  -ends (only a mid piece is kept).</li>
+<li><strong>Checked</strong> (t3_laws.zspec): the kinds cover trim1, and trim1-tail ≡ ZPA 15's a-cut.
+  split1-tail ⇒ trim1-tail and split1-front ⇒ trim1-front hold. trim1-tail ⇒ split1-tail fails: A ⋗ B → [B, ⊥] with
+  A = aa, B = a, where the lost tail is not released.</li>
+</ul>
+<h3>2.2 Write, append, overwrite, and "copy" only as a noun</h3>
+<p>The generic operation is <strong>write</strong>: R's material is written at W. This is the action that was called copy, and it
+matches the pointer's name. It has two kinds, named by where the write starts:</p>
+<ul>
+<li><strong>append</strong>: W is at the end of a strand, so the strand grows.</li>
+<li><strong>overwrite</strong>: W is inside a strand, so its subunits are replaced.</li>
+<li>An overwrite may run past the end, and the strand then grows too, as in ZPA 5's autocopyoff-over. It is named
+    by where it starts.</li>
+<li>A <strong>scan</strong> is an identity overwrite: it writes a strand's own material in place, so the value is unchanged.</li>
+</ul>
+<p>I suggest <strong>overwrite</strong> rather than paste. In ordinary computing use, "paste" inserts at the cursor and pushes the
+rest along, which Stringmol never does. "Overwrite" says that subunits are replaced.</p>
+<p><strong>"copy" is now a noun only</strong>: a product, or a subunit, that is necessarily a copy of (part of) A or B, which is what
+a copy path such as B¹ records. The provenance value copy ("some product is a copy"), the kinds whole2-copy etc.,
+repl2-copy ("the extra B is a copy") and "copy path" already use it as a noun.</p>
+<h3>2.3 Does the append / overwrite distinction matter in any definition?</h3>
+<p><strong>Definitions that don't care</strong>, where the generic write is what they need:</p>
+<ul>
+<li><strong>All ZymeSpec definitions.</strong> ZymeSpec sees only values, and a copy has the same value however it was written.</li>
+<li><strong>Provenance.</strong> The copy value, the -copy kinds and copy paths record that something is a copy, not how it was
+  written. So does repl2-copy.</li>
+<li><strong>M3 L2 and L3</strong> (copy or release, and the set of product kinds).</li>
+<li><strong>rearrange1</strong> (the strand loses its tail and gains part of its partner). This can come from an overwrite of the
+  tail or from a split followed by an append. The value is the same either way. The difference shows only in the
+  products: after a split the old tail is also released, which adds part1-orig to the set.</li>
+</ul>
+<p><strong>Definitions that do care:</strong></p>
+<ul>
+<li><strong>scan1</strong> and M3's scan extents (L4). A scan is an identity overwrite by definition.</li>
+<li><strong>Full signatures.</strong> Every intermediate schema shows where W started.</li>
+<li><strong>Plan names</strong> (section 3), which list the operations.</li>
+<li><strong>grow1</strong> (the strand gains part of its partner at its tail). In all the plans so far it comes from an append.
+  I have not checked whether an overwrite can ever produce it.</li>
+</ul>
+<p>So both words are needed, plus the generic write for the definitions that don't care.</p>
+<h2>3. Plans named by their operations</h2>
+<p>A plan is named by its operations in order. Each operation carries its strands as subscripts: source then target for
+a write, and the strand split for a split. In ASCII the subscripts are plain digits.</p>
+<table>
+<thead>
+<tr>
+<th>plan</th>
+<th>reads</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>append₂₁split₁</td>
+<td>append a copy of 2 onto 1, then split 1: X ⋗ Y → X , Y , Y¹</td>
+<td>copyoff</td>
+</tr>
+<tr>
+<td>append₁₂split₂</td>
+<td>the mirror: append a copy of 1 onto 2, then split 2</td>
+<td>copyback; ZPA 5's copyoff(B, A)</td>
+</tr>
+<tr>
+<td>split₂</td>
+<td>split 2 after its front subunit: X ⋗ Y₁+Y₂ → X , Y₁ , Y₂</td>
+<td>the plan virulent; T 2's cutoff2</td>
+</tr>
+<tr>
+<td>split₁</td>
+<td>split 1, releasing its tail</td>
+<td>ZPA 5's release; T 2's cutoff1</td>
+</tr>
+<tr>
+<td>split₁-whole</td>
+<td>split 1 at its start, releasing all of it</td>
+<td>releaseall(A, B)</td>
+</tr>
+<tr>
+<td>append₁₁split₁</td>
+<td>strand 1 appends a copy of itself and splits it off</td>
+<td>autocopyoff</td>
+</tr>
+<tr>
+<td>overwrite₁₁split₁</td>
+<td>the same, with the write starting over strand 1's tail</td>
+<td>autocopyoff-over</td>
+</tr>
+<tr>
+<td>split₁append₂₁</td>
+<td>strand 1 releases its tail, then appends a copy of all of strand 2</td>
+<td>retail(B, A)</td>
+</tr>
+<tr>
+<td>overwrite₁₁append₂₁split₁</td>
+<td>scan strand 1, then append₂₁split₁</td>
+<td>scancopy</td>
+</tr>
+<tr>
+<td>append₂₁append₁₂</td>
+<td>X appends a copy of Y, then Y appends a copy of that copy</td>
+<td>recopy</td>
+</tr>
+</tbody>
+</table>
+<p>The parasite table becomes:</p>
+<pre><code>table parasite
+  X ⋗ Y ≜ append21split1(X ⋗ Y)      -- X copies Y, and releases the copy
+  Y ⋗ X ≜ split2(Y ⋗ X)              -- Y splits X
+end
+</code></pre>
+<p>A chain from a property to its plan then reads directly:</p>
+<ul>
+<li><strong>replicase ⊑ plan append₂₁split₁</strong>;</li>
+<li><strong>scan-replicase ⊑ plan overwrite₁₁append₂₁split₁</strong>.</li>
+</ul>
+<h2>4. Positions: front, mid, tail</h2>
+<p>I checked my own T 1–T 2 text:</p>
+<ul>
+<li><strong>"head".</strong> I had used it twice, for "cut after its head" (ZPA 5's release). It is now "releasing its tail".</li>
+<li><strong>"back".</strong> The scan kinds were -back; they are now <strong>scan1-tail</strong>, and "middle" is now -mid.</li>
+<li><strong>Rule.</strong> A kind named by a position names the position <em>affected</em> (released, lost or read). So split1-tail,
+  trim1-tail and scan1-tail all mean "the tail".</li>
+<li><strong>Quoted labels.</strong> M3's labels ("A scanned: back / middle") are quoted data labels. They map to scan1-tail and
+  scan1-mid.</li>
+<li><strong>Old files.</strong> The old ZPA 5 design file (zpa5_designs.txt) still has H for "head" and "last symbols". It is
+  left as it was, and will be rewritten when the names are applied.</li>
+</ul>
+<h2>5. Glossary</h2>
+<p>It is also in <a href="t3_glossary.md">t3_glossary.md</a>. The Kinds section lists every kind family with its root, its meaning,
+and whether the covering law is checked.</p>
+<p>Names as of Step T 3 (Topic 8, reaction classification terminology; not yet frozen).</p>
+<ul>
+<li><strong>"Was"</strong> gives the old name where it differs.</li>
+<li><strong>Primitives</strong> have a short prose meaning and a pointer to their full definition:</li>
+<li>zymespec_defs.txt (the library, with S&amp;H 2021 equation numbers);</li>
+<li>zpa15_vocab.txt (ZPA 15);</li>
+<li>t3_vocab.zspec (trim).</li>
+<li><strong>The library files still use the old names</strong> until the next unfreeze of the Book.</li>
+<li><strong>Languages:</strong> ZS = ZymeSpec, ZP = ZymePlan, ZC = ZymeCode. A name defined in ZS keeps its meaning in ZP and ZC.</li>
+<li><strong>Positions</strong> within a strand are front, mid and tail (never head, back or last). A kind named by a position
+  names the position <strong>affected</strong>: lost, released or read.</li>
+</ul>
+<p>Categories:</p>
+<ul>
+<li><strong>root</strong>: the core of a name; a digit 1/2 after it names the strand acted on.</li>
+<li><strong>kind -k</strong>: one of a family that together covers a root.</li>
+<li><strong>qualifier q-</strong>: adds a condition.</li>
+<li><strong>operator</strong>: changes the shape or negates; written first.</li>
+<li><strong>value</strong>: a partition value.</li>
+<li><strong>operation</strong>: a ZymePlan action.</li>
+<li><strong>plan</strong>: a ZymePlan definition.</li>
+<li><strong>alias</strong>: a short name for a compound.</li>
+</ul>
+<p>Static rules (adopted at T 3):</p>
+<ul>
+<li><strong>M:</strong> mutual- only on roots with digits.</li>
+<li><strong>D:</strong> a root has digit forms or an undigited ordered form, never both.</li>
+<li><strong>B:</strong> brackets whenever ∧ and ∨ mix.</li>
+<li><strong>H:</strong> no hyphens inside roots.</li>
+<li><strong>O:</strong> operators first, scoping over everything to their right; qualifiers follow in refinement order, the latest
+  leftmost.</li>
+</ul>
+<h4>Operators</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>lang</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>r(X, Y), the pair form</td>
+<td>ZS</td>
+<td>r2(X ⋗ Y) ∨ r1(Y ⋗ X) if r has digits, else r(X ⋗ Y) ∨ r(Y ⋗ X)</td>
+<td>separate definitions (repl, jumper, chimera2, make, harm2)</td>
+</tr>
+<tr>
+<td>mutual-r(X, Y)</td>
+<td>ZS</td>
+<td>r(X, Y) ∧ r(Y, X) (rule M)</td>
+<td>mutual-repl</td>
+</tr>
+<tr>
+<td>no-r</td>
+<td>ZS</td>
+<td>¬r</td>
+<td>no-bind, no-product</td>
+</tr>
+<tr>
+<td>minimal-p(S)</td>
+<td>ZS</td>
+<td>p(S), and no proper subset T ⊂ S has p(T)</td>
+<td>the minimality clause of autocat</td>
+</tr>
+<tr>
+<td>class formula (f ∧ g)(args)</td>
+<td>ZS, ZP, ZC</td>
+<td>f(args) ∧ g(args); likewise ∨ and ¬ (rule B)</td>
+<td>T 1's "·"</td>
+</tr>
+<tr>
+<td>{k₁, …, kₙ}</td>
+<td>ZS, ZP</td>
+<td>every kind kᵢ occurs among the products, and no other kind does</td>
+<td>ZPA 15's all- and has- forms</td>
+</tr>
+</tbody>
+</table>
+<h4>Qualifiers</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>lang</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clean-r(A ⋗ B)</td>
+<td>ZS</td>
+<td>r ∧ intact1 ∧ intact2</td>
+<td></td>
+</tr>
+<tr>
+<td>new-r</td>
+<td>ZS</td>
+<td>r, and the product r is about is neither A nor B</td>
+<td>new-prod (new-product); library chimera (new-chimera)</td>
+</tr>
+<tr>
+<td>cross-r(A, B)</td>
+<td>ZS</td>
+<td>mutual-r with the strand-2 form both ways: r2(A ⋗ B) ∧ r2(B ⋗ A)</td>
+<td>cross-hypercycle; mutual-conv → cross-conv</td>
+</tr>
+<tr>
+<td>pseudo-hypercycle(A, B)</td>
+<td>ZS</td>
+<td>hypercycle ∧ repl1(A ⋗ B) ∧ repl1(B ⋗ A) ∧ ¬repl2(A ⋗ B) ∧ ¬repl2(B ⋗ A)</td>
+<td></td>
+</tr>
+<tr>
+<td>competitive-r(A, B)</td>
+<td>ZS</td>
+<td>r ∧ harm(A, B; A) ∧ harm(A, B; B)</td>
+<td></td>
+</tr>
+<tr>
+<td>virulent-parasitic(P, R)</td>
+<td>ZS</td>
+<td>parasitic(P, R) ∧ harm(P, R; R)</td>
+<td>virulent(P, R)</td>
+</tr>
+<tr>
+<td>obligate-hyperparasite(H, P, R)</td>
+<td>ZS</td>
+<td>hyperparasite(H, P, R) ∧ ¬repl(P, P)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4>Kinds</h4>
+<p>Each family covers its root: the root implies the disjunction of its kinds. "(checked)" means the covering law
+holds in the ZymeSpec checker (t1_laws.zspec, t3_laws.zspec).</p>
+<table>
+<thead>
+<tr>
+<th>root</th>
+<th>kinds</th>
+<th>lang</th>
+<th>meaning of the kinds</th>
+<th>covering</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>product</td>
+<td>-one, -two, -three, -many</td>
+<td>ZS</td>
+<td>exactly 1, 2, 3, or ≥ 4 released strands</td>
+<td>by definition</td>
+</tr>
+<tr>
+<td>repl2</td>
+<td>-synth, -nosynth, -conv</td>
+<td>ZS</td>
+<td>the extra B is released and the total length grows / does not grow; or A is converted into B</td>
+<td>(checked as -copy / -release / -conv)</td>
+</tr>
+<tr>
+<td>repl2</td>
+<td>-copy, -release</td>
+<td>ZP</td>
+<td>the extra B is a copy / is original material</td>
+<td></td>
+</tr>
+<tr>
+<td>jumper1, jumper2</td>
+<td>-synth, -nosynth</td>
+<td>ZS</td>
+<td>the total length grows / does not grow</td>
+<td>(checked)</td>
+</tr>
+<tr>
+<td>split1, split2</td>
+<td>-tail, -front</td>
+<td>ZS</td>
+<td>the tail / the front is released; the strand keeps the rest</td>
+<td>(checked, as cleave1)</td>
+</tr>
+<tr>
+<td>trim1, trim2</td>
+<td>-tail, -front, -ends</td>
+<td>ZS</td>
+<td>the tail / the front / both ends are lost, wherever they go</td>
+<td>(checked)</td>
+</tr>
+<tr>
+<td>scan1, scan2</td>
+<td>-all, -front, -mid, -tail</td>
+<td>ZP</td>
+<td>which stretch of the strand was read</td>
+<td>M3 L4</td>
+</tr>
+<tr>
+<td>whole1/2, part1/2, chimera (product kinds)</td>
+<td>-copy, -orig</td>
+<td>ZP</td>
+<td>the product is a copy / is original material (B¹ / B₂ in the textual form)</td>
+<td>by definition</td>
+</tr>
+<tr>
+<td>write (operation)</td>
+<td>append, overwrite</td>
+<td>ZP</td>
+<td>where the write starts: at the strand's end / inside it</td>
+<td>by definition</td>
+</tr>
+<tr>
+<td>split (operation)</td>
+<td>-whole</td>
+<td>ZP</td>
+<td>the split is at the strand's start, so the whole strand is released</td>
+<td></td>
+</tr>
+<tr>
+<td>append₁₁split₁ (plan)</td>
+<td>-part, -run, -shed</td>
+<td>ZP</td>
+<td>only part is copied; the copy runs on into itself; the split falls before the copy</td>
+<td>ZPA 5 families</td>
+</tr>
+</tbody>
+</table>
+<h4>Reaction roots (ordered, A ⋗ B)</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>lang</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>react</td>
+<td>ZS</td>
+<td>primitive: A and B bind and react (S&amp;H 6)</td>
+<td></td>
+</tr>
+<tr>
+<td>product</td>
+<td>ZS</td>
+<td>primitive: at least one strand is released (S&amp;H 20)</td>
+<td></td>
+</tr>
+<tr>
+<td>clean-react</td>
+<td>ZS</td>
+<td>react ∧ intact1 ∧ intact2 (checked ≡ self-pres)</td>
+<td>self-pres (kept as an S&amp;H alias)</td>
+</tr>
+<tr>
+<td>self-mod</td>
+<td>ZS</td>
+<td>react ∧ ¬clean-react (checked)</td>
+<td>kept as an S&amp;H alias</td>
+</tr>
+<tr>
+<td>null</td>
+<td>ZS</td>
+<td>clean-react ∧ no-product (S&amp;H 23)</td>
+<td></td>
+</tr>
+<tr>
+<td>new-product</td>
+<td>ZS</td>
+<td>product, with some product neither A nor B (S&amp;H 25)</td>
+<td>new-prod</td>
+</tr>
+<tr>
+<td>gain(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: more Z after than before</td>
+<td></td>
+</tr>
+<tr>
+<td>harm(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: Z is a reactant, and there is less Z after</td>
+<td></td>
+</tr>
+<tr>
+<td>produces(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: Z is among the products</td>
+<td></td>
+</tr>
+<tr>
+<td>repl1, repl2</td>
+<td>ZS</td>
+<td>gain(A ⋗ B; A), gain(A ⋗ B; B) (checked)</td>
+<td></td>
+</tr>
+<tr>
+<td>intact(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: reactant Z survives unchanged</td>
+<td></td>
+</tr>
+<tr>
+<td>intact1, intact2</td>
+<td>ZS</td>
+<td>strand 1 / 2 survives unchanged</td>
+<td>a-kept, b-kept</td>
+</tr>
+<tr>
+<td>kept1, kept2</td>
+<td>ZP</td>
+<td>strand 1 / 2 is unchanged and not read</td>
+<td>M3 "A unchanged"</td>
+</tr>
+<tr>
+<td>scan1, scan2</td>
+<td>ZP</td>
+<td>the strand is read by an identity overwrite, so its value is unchanged; intact1 ≡ kept1 ∨ scan1</td>
+<td>M3 "A scanned"</td>
+</tr>
+<tr>
+<td>conv(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>primitive: a reactant becomes Z</td>
+<td></td>
+</tr>
+<tr>
+<td>conv1, conv2</td>
+<td>ZS</td>
+<td>conv(A ⋗ B; B): A becomes B; conv(A ⋗ B; A): B becomes A (checked)</td>
+<td></td>
+</tr>
+<tr>
+<td>jumper1, jumper2</td>
+<td>ZS</td>
+<td>the strand is changed and also appears among the products (S&amp;H 37–38)</td>
+<td></td>
+</tr>
+<tr>
+<td>split1, split2</td>
+<td>ZS</td>
+<td>the strand is split in two, and one piece is released</td>
+<td>cleave1, cleave2</td>
+</tr>
+<tr>
+<td>trim1, trim2</td>
+<td>ZS</td>
+<td>the strand becomes a proper, non-empty piece of itself, wherever the rest goes; split1-tail ⇒ trim1-tail (checked)</td>
+<td>a-cut, b-cut (T 1–2: cut1-tail)</td>
+</tr>
+<tr>
+<td>trunc1</td>
+<td>ZS</td>
+<td>alias: trim1 ∧ ¬split1. The library's trunc1 also allows A′ = A (checked), so the alias fixes it</td>
+<td>trunc1</td>
+</tr>
+<tr>
+<td>grow1, grow2</td>
+<td>ZS</td>
+<td>the strand gains (a copy of) part of its partner at its tail</td>
+<td>a-grown, b-grown</td>
+</tr>
+<tr>
+<td>rearrange1, rearrange2</td>
+<td>ZS</td>
+<td>the strand loses its tail and gains part of its partner</td>
+<td>a-rearranged, b-rearranged</td>
+</tr>
+<tr>
+<td>destroy1, destroy2</td>
+<td>ZS</td>
+<td>the strand becomes ⊥</td>
+<td>a-destroyed, b-destroyed</td>
+</tr>
+<tr>
+<td>whole1, whole2; part1, part2</td>
+<td>ZS</td>
+<td>product kinds: all of strand 1 / 2; a proper piece of it</td>
+<td>all-whole-a, part-b, …</td>
+</tr>
+<tr>
+<td>chimera</td>
+<td>ZS</td>
+<td>a product joins a stretch of strand 1 and a stretch of strand 2</td>
+<td>ZPA 15's has-chimera</td>
+</tr>
+<tr>
+<td>new-chimera</td>
+<td>ZS</td>
+<td>chimera, with the join neither A nor B</td>
+<td>library chimera</td>
+</tr>
+<tr>
+<td>copy (noun)</td>
+<td>ZP</td>
+<td>a product, or a subunit, that is necessarily a copy of (part of) A or B: it carries a copy path, B¹</td>
+<td></td>
+</tr>
+<tr>
+<td>copy, release (values)</td>
+<td>ZP</td>
+<td>some product has a -copy kind / none does</td>
+<td>copy-out, release-out</td>
+</tr>
+<tr>
+<td>overrun2, rotate1</td>
+<td>ZS</td>
+<td>primitives (library, Step 2)</td>
+<td></td>
+</tr>
+<tr>
+<td>synth</td>
+<td>ZS</td>
+<td>primitive: the total length grows</td>
+<td></td>
+</tr>
+<tr>
+<td>net(A ⋗ B; N), net-one(A ⋗ B; Z)</td>
+<td>ZS</td>
+<td>the net change is N / is exactly one more Z</td>
+<td>net1</td>
+</tr>
+<tr>
+<td>init1, init2</td>
+<td>ZC</td>
+<td>strand 1 / strand 2 began the encounter (ZPA 1)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4>Network roots</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>lang</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mutual-repl(A, B)</td>
+<td>ZS</td>
+<td>repl(A, B) ∧ repl(B, A) (S&amp;H 43)</td>
+<td></td>
+</tr>
+<tr>
+<td>hypercycle(A, B)</td>
+<td>ZS</td>
+<td>mutual-repl(A, B) ∧ ¬repl(A, A) ∧ ¬repl(B, B) (S&amp;H 47)</td>
+<td></td>
+</tr>
+<tr>
+<td>parasitic(P, R)</td>
+<td>ZS</td>
+<td>repl(R, P) ∧ ¬repl(P, R) (S&amp;H 50)</td>
+<td></td>
+</tr>
+<tr>
+<td>para1(P, R), para2(P, R)</td>
+<td>ZS</td>
+<td>repl1(P ⋗ R) ∧ ¬repl(P, R); repl2(R ⋗ P) ∧ ¬repl(P, R) (S&amp;H 55–56)</td>
+<td></td>
+</tr>
+<tr>
+<td>hyperparasite(H, P, R)</td>
+<td>ZS</td>
+<td>parasitic(H, P) ∧ parasitic(P, R) ∧ ¬repl(R, H)</td>
+<td></td>
+</tr>
+<tr>
+<td>autocat(S)</td>
+<td>ZS</td>
+<td>every member is made by a pair in S, and none replicates itself</td>
+<td>autocat0</td>
+</tr>
+<tr>
+<td>minimal-autocat(S)</td>
+<td>ZS</td>
+<td>the minimal form of autocat</td>
+<td>autocat</td>
+</tr>
+<tr>
+<td>convkept(Y; S)</td>
+<td>ZS</td>
+<td>Y is made in S only by conversion</td>
+<td>conv-maintained</td>
+</tr>
+<tr>
+<td>convcoupled(X, Y)</td>
+<td>ZS</td>
+<td>as the library's definition</td>
+<td>conversion-coupled</td>
+</tr>
+<tr>
+<td>selfmain(X; C)</td>
+<td>ZS</td>
+<td>as the library's definition</td>
+<td>self-provisioned</td>
+</tr>
+</tbody>
+</table>
+<h4>Operations (ZymePlan actions; the Book changes at its next unfreeze)</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>definition</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>write</td>
+<td>R's material is written at W: the general operation, for definitions that don't care where it starts</td>
+<td>copy (the action)</td>
+</tr>
+<tr>
+<td>append</td>
+<td>a write that starts at the end of a strand, so the strand grows</td>
+<td>copy to X.end, with W at the end</td>
+</tr>
+<tr>
+<td>overwrite</td>
+<td>a write that starts inside a strand, replacing its subunits. It may run past the end and then also grows the strand. A scan is an identity overwrite</td>
+<td>copy, with W inside</td>
+</tr>
+<tr>
+<td>split</td>
+<td>the strand is split at F, and the piece from F on is released as a new product</td>
+<td>cleave</td>
+</tr>
+</tbody>
+</table>
+<h4>Plans</h4>
+<p>A plan is named by its operations in order. Each operation carries its strands as subscripts (ASCII: digits):</p>
+<ul>
+<li>a write carries source then target: append₂₁ is "append a copy of (part of) strand 2 onto strand 1";</li>
+<li>a split carries the strand split.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>name (ASCII)</th>
+<th>the plan</th>
+<th>was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>append₂₁split₁ (append21split1)</td>
+<td>X appends a copy of Y and splits it off: X ⋗ Y → X , Y , Y¹</td>
+<td>copyoff</td>
+</tr>
+<tr>
+<td>append₁₂split₂ (append12split2)</td>
+<td>Y appends a copy of X and splits it off</td>
+<td>copyback, ZPA 5 mirror copyoff(B, A)</td>
+</tr>
+<tr>
+<td>split₂ (split2)</td>
+<td>X splits Y after its front subunit: X ⋗ Y₁+Y₂ → X , Y₁ , Y₂</td>
+<td>plan virulent</td>
+</tr>
+<tr>
+<td>split₁ (split1)</td>
+<td>strand 1 is split, releasing its tail</td>
+<td>ZPA 5 release</td>
+</tr>
+<tr>
+<td>split₁-whole, split₂-whole</td>
+<td>all of strand 1 / 2 is released unchanged</td>
+<td>releaseall(A, B), releaseall(B, A)</td>
+</tr>
+<tr>
+<td>append₁₁split₁, append₂₂split₂</td>
+<td>a strand appends a copy of itself and splits it off; kinds -part, -run, -shed</td>
+<td>autocopyoff and variants</td>
+</tr>
+<tr>
+<td>overwrite₁₁split₁</td>
+<td>the same, with the write starting over strand 1's tail</td>
+<td>autocopyoff-over</td>
+</tr>
+<tr>
+<td>split₁append₂₁</td>
+<td>strand 1 releases its tail, then appends a copy of all of strand 2</td>
+<td>retail(B, A)</td>
+</tr>
+<tr>
+<td>split₁append₁₁</td>
+<td>strand 1 releases its tail, then appends a copy of its front</td>
+<td>shed-regrow</td>
+</tr>
+<tr>
+<td>overwrite₁₁</td>
+<td>an identity overwrite of part of strand 1</td>
+<td>scan</td>
+</tr>
+<tr>
+<td>overwrite₁₁append₂₁split₁</td>
+<td>a scan of strand 1, then append₂₁split₁</td>
+<td>scancopy</td>
+</tr>
+<tr>
+<td>append₂₁append₁₂</td>
+<td>X appends a copy of Y, then Y appends a copy of that copy: X ⋗ Y → X+Y¹ , Y+Y^{1,1}</td>
+<td>recopy</td>
+</tr>
+<tr>
+<td>append₂₁split₁split₂</td>
+<td>append₂₁split₁, then Y is split</td>
+<td>copycut</td>
+</tr>
+<tr>
+<td>copyall, twocopy, founder, park, regrow-over</td>
+<td>to be renamed once their operations are checked</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h4>Aliases (kept)</h4>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>replicase</td>
+<td>clean-react ∧ product-one ∧ {whole2}, i.e. A ⋗ B → [A, B, B] (checked)</td>
+</tr>
+<tr>
+<td>self-replicase</td>
+<td>clean-react ∧ product-one ∧ {whole1}, i.e. A ⋗ B → [A, B, A] (checked); was self-copier (see issue 5)</td>
+</tr>
+<tr>
+<td>scan-replicase</td>
+<td>replicase ∧ scan1-all: A ⋗ B → A¹ , B , B¹</td>
+</tr>
+<tr>
+<td>blind-replicase</td>
+<td>replicase ∧ kept1: A ⋗ B → A , B , B¹</td>
+</tr>
+<tr>
+<td>tailswap2</td>
+<td>rearrange2 ∧ {part2-orig}: strand 2's tail is replaced by a copy of strand 1's (approximate, not checked)</td>
+</tr>
+<tr>
+<td>self-pres, self-mod</td>
+<td>S&amp;H names: clean-react; react ∧ ¬clean-react</td>
+</tr>
+<tr>
+<td>trunc1</td>
+<td>trim1 ∧ ¬split1</td>
+</tr>
+</tbody>
+</table>
+<h2>6. New issues detected</h2>
+<ol>
+<li><strong>Two plans with the same operations.</strong> copyoff and copyall (ZP 15 examples) both have the specification
+   X ⋗ Y → X , Y , Y¹. Both are append₂₁split₁, differing only in pointer detail, so naming plans by their
+   operations gives them one name.
+   - <strong>Proposal:</strong> a plan name names the operation sequence. Plans that share it are different refinements of that
+     plan, not different plans, and carry a kind only when the difference matters (as autocopyoff's -part, -run and
+     -shed do).</li>
+<li><strong>Long plan names.</strong> overwrite₁₁append₂₁split₁ is long. Plans and properties share one namespace, so the short
+   name for a plan is the property alias that it refines (scan-replicase), linked by ⊑, and not a second alias.</li>
+<li><strong>A split operation is not always a split1.</strong> A split at the strand's start (split₁-whole) releases the whole
+   strand. As a property that is destroy1 ∧ {whole1-orig}, not split1, which needs both pieces non-empty. So the
+   operation and the property share a word but differ at this edge. I think that is acceptable, since the
+   property is defined by the outcome, and the glossary says so.</li>
+<li><strong>Writes carry two digits.</strong> A write involves two strands, so its name carries two digits, source then target
+   (append₂₁). Digits still only ever name strands (rule 2), but the order for two-strand operations needs to be
+   stated, and now is.</li>
+<li><strong>self-copier</strong> uses "copy" as a verb (one who copies). The alias is kept but renamed <strong>self-replicase</strong>. The
+   example chains in zymespec_examples_ide4.txt named copier(A, B) and self-copier(A ⋗ B) would become replicase and
+   self-replicase.</li>
+<li><strong>trunc1 has a bug.</strong> The checker confirms that the library's trunc1 admits A′ = A: A ⋗ B → [A, ⊥] with A = a,
+   B = b satisfies trunc1 but not trim1. trim1 ∧ ¬split1 ⇒ trunc1 holds. So trunc1 becomes the alias
+   trim1 ∧ ¬split1, which fixes it.</li>
+<li><strong>ZymeCode's instruction names.</strong> The v0.3 report calls = "copy" and % "cleave". ZymeCode is concrete Stringmol,
+   so I propose it keeps the symbols, and that the Book describes = as a write and % as a split, citing the
+   report's names once. This is noted for the next unfreeze.</li>
+<li><strong>The remaining plans</strong> (twocopy, founder, park, regrow-over, copyall's variants) still need their operations
+   checked before they are renamed.</li>
+</ol><p>Checker output: <a href="t3_laws_check.txt">t3_laws_check.txt</a>.</p></section>
+<h2>Scripts and files</h2><p>In the tango-claude project: <code>analyses/t3_text.md</code> (this text), <code>analyses/t3_glossary.md</code> (<a href="t3_glossary.md">the glossary</a>),
+<code>analyses/t3_laws.zspec</code> (<a href="t3_laws.zspec">the laws</a>), <code>analyses/t3_vocab.zspec</code> (<a href="t3_vocab.zspec">trim</a>), <code>analyses/t3_page.py</code> (builds this page
+and reruns the check). Library: <code>analyses/zymespec_defs.txt</code>, <code>analyses/zpa15_vocab.txt</code>;
+M3 classes: <a href="../2026-12-31-zymeplan-analysis-zpa15/">ZPA 15</a>.</p>
+</main></body></html>

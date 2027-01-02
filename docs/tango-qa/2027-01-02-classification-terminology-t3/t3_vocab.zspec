@@ -1,0 +1,7 @@
+-- Topic 8, Step T 3 (Susan Stepney, 2 Jan 2027; exploratory): the trim family, which replaces ZPA 15's a-cut (T 1:
+-- cut1-tail). A strand is trimmed when it becomes a proper, non-empty piece of itself, wherever the rest goes.
+-- The kind names the position lost (as for split1-tail and scan1-tail).
+trim1(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B → [A_2, B′] + L where A_2 ≠ ⊥ ∧ A_2 ≠ A
+trim1-tail(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A_1, B′] + L where A_1, A_2 ≠ ⊥
+trim1-front(A ⋗ B) ≜ A_1+A_2 ⋗ B → [A_2, B′] + L where A_1, A_2 ≠ ⊥
+trim1-ends(A ⋗ B) ≜ A_1+A_2+A_3 ⋗ B → [A_2, B′] + L where A_1, A_2, A_3 ≠ ⊥
